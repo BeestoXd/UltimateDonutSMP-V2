@@ -774,6 +774,14 @@ public class ConfigManager {
             return true;
         }
 
+        // Order permission limits are customized by server admins.
+        // Do not merge bundled permission defaults into the live permission map.
+        if ("orders.yml".equals(resourceName)
+                && (path.equals("SETTINGS.MAX_ACTIVE_ORDERS_BY_PERMISSION")
+                || path.startsWith("SETTINGS.MAX_ACTIVE_ORDERS_BY_PERMISSION."))) {
+            return true;
+        }
+
         // Bot settings and item definitions are customized by server admins.
         if (("orders.yml".equals(resourceName) || "auction-house.yml".equals(resourceName))
                 && (path.equals("BOTS") || path.startsWith("BOTS.") || path.equals("ITEMS") || path.startsWith("ITEMS."))) {

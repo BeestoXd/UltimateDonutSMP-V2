@@ -18,6 +18,8 @@ public class DuelCreateMenu extends BaseMenu {
 
     private final UUID targetUuid;
     private final DuelPrivacyMode privacyMode;
+    // snapshot taken in build() so click indexes match what the player actually sees
+    private List<DuelManager.DuelMapOption> shownOptions = List.of();
 
     public DuelCreateMenu(UltimateDonutSmp2 plugin, UUID targetUuid) {
         this(plugin, targetUuid, DuelPrivacyMode.INVITE_ONLY);
@@ -62,7 +64,8 @@ public class DuelCreateMenu extends BaseMenu {
         }
 
         String targetName = plugin.getHideManager() != null ? plugin.getHideManager().publicName(target) : target.getName();
-        List<DuelManager.DuelMapOption> options = plugin.getDuelManager().getSelectableMapOptions(false);
+        List<DuelManager.DuelMapOption> options = plugin.getDuelManager().getSelectableMapOptions(false, true);
+        shownOptions = options;
         int[] slots = contentSlots();
         for (int i = 0; i < Math.min(options.size(), slots.length); i++) {
             DuelManager.DuelMapOption option = options.get(i);
@@ -125,7 +128,7 @@ public class DuelCreateMenu extends BaseMenu {
             return;
         }
 
-        List<DuelManager.DuelMapOption> options = plugin.getDuelManager().getSelectableMapOptions(false);
+        List<DuelManager.DuelMapOption> options = shownOptions;
         int index = optionIndex(slot);
         if (index >= 0 && index < options.size()) {
             SoundUtils.play(player, plugin.getConfigManager().getSound("DUELS.CLICK"));

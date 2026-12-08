@@ -29,26 +29,32 @@ public class PlayerDeathListener implements Listener {
     public void onDeath(PlayerDeathEvent event) {
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
-        if (plugin.getHideManager() != null) {
-            plugin.getHideManager().clearNametag(victim.getUniqueId());
-        }
-        if (plugin.getTPAManager() != null) {
-            plugin.getTPAManager().disableTpautoOnDeath(victim);
-        }
-
         PlayerData victimData = plugin.getPlayerDataManager().get(victim);
-        if (victimData != null) {
-            if (victimData.isDestroyPearlOnDeath()) {
-                for (org.bukkit.World world : org.bukkit.Bukkit.getWorlds()) {
-                    for (org.bukkit.entity.EnderPearl pearl : world.getEntitiesByClass(org.bukkit.entity.EnderPearl.class)) {
-                        if (victim.equals(pearl.getShooter())) {
-                            pearl.remove();
+        // Folia: none of this may be allowed to throw, otherwise the duel death below never runs
+        // and the player stays locked in the duel (every command blocked).
+        try {
+            if (plugin.getHideManager() != null) {
+                plugin.getHideManager().clearNametag(victim.getUniqueId());
+            }
+            if (plugin.getTPAManager() != null) {
+                plugin.getTPAManager().disableTpautoOnDeath(victim);
+            }
+
+            if (victimData != null) {
+                if (victimData.isDestroyPearlOnDeath()) {
+                    for (org.bukkit.World world : org.bukkit.Bukkit.getWorlds()) {
+                        for (org.bukkit.entity.EnderPearl pearl : world.getEntitiesByClass(org.bukkit.entity.EnderPearl.class)) {
+                            if (victim.equals(pearl.getShooter())) {
+                                pearl.remove();
+                            }
                         }
                     }
+                } else if (plugin.getEnderPearlManager() != null) {
+                    plugin.getEnderPearlManager().handlePlayerDeath(victim);
                 }
-            } else if (plugin.getEnderPearlManager() != null) {
-                plugin.getEnderPearlManager().handlePlayerDeath(victim);
             }
+        } catch (RuntimeException exception) {
+            plugin.getLogger().warning("Death pre-processing failed for " + victim.getName() + ": " + exception);
         }
 
         if (plugin.getDuelManager() != null && plugin.getDuelManager().handleDuelDeath(event)) {
