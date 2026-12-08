@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/mainn.png" alt="UltimateDonutSmp V2" width="720">
+  <img src="images/mainn.png" alt="UltimateDonutSmp V2- aligh" width="720">
 </p>
 
 <h1 align="center">UltimateDonutSmp V2</h1>

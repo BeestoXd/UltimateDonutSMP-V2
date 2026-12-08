@@ -1,4 +1,4 @@
-# Configuration section for Amethyst Tools.
+# Configuration section for Amethyst Tools .
 AMETHYST-TOOLS:
   # Configuration section for Excluded Worlds.
   EXCLUDED-WORLDS:
@@ -110,7 +110,7 @@ AMETHYST-TOOLS:
     - ''
     - '&#9B59B6✦ Self Destruct'
     - '&#BDC3C7{time}'
-    # Configuration section for Enchantments.
+    # Configuration section for Enchantments .
     ENCHANTMENTS:
     - efficiency:10
     - unbreaking:3

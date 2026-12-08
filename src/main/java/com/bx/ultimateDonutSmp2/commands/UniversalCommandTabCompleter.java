@@ -39,7 +39,7 @@ public class UniversalCommandTabCompleter implements TabCompleter {
             "create", "disband", "invite", "join", "leave", "kick", "home", "sethome", "delhome", "chat", "info", "pvp"
     );
     private static final List<String> ARENA_SUBCOMMANDS = List.of(
-            "create", "delete", "setpos1", "setpos2", "setreturn", "setdisplay", "enable", "disable", "queue", "list", "reload"
+            "create", "delete", "setpos1", "setpos2", "setspawn1", "setspawn2", "setreturn", "setdisplay", "enable", "disable", "queue", "list", "reload"
     );
     private static final List<String> FFA_ARENA_SUBCOMMANDS = List.of(
             "create", "delete", "setpos", "setdisplay", "settings", "enable", "disable", "list", "reload"
@@ -218,7 +218,7 @@ public class UniversalCommandTabCompleter implements TabCompleter {
         }
         if (args.length == 2) {
             String sub = normalize(args[0]);
-            if (Set.of("delete", "setpos1", "setpos2", "setreturn", "setdisplay", "enable", "disable", "queue").contains(sub)) {
+            if (Set.of("delete", "setpos1", "setpos2", "setspawn1", "setspawn2", "setreturn", "setdisplay", "enable", "disable", "queue").contains(sub)) {
                 return partial(args[1], duelArenaIds());
             }
         }
