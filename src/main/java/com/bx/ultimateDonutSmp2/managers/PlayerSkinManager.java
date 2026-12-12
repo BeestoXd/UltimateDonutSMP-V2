@@ -516,6 +516,30 @@ public class PlayerSkinManager {
         return null;
     }
 
+    /**
+     * Puts a player's skin on a head without making the server look the profile up on every
+     * render. {@code setOwningPlayer} on an offline player triggers a profile lookup each time the
+     * item is built, so reopening a menu full of heads (leaderboards) piled up lookups until the
+     * server crashed (#298). Cached textures are used directly; an uncached skin is fetched once in
+     * the background (deduplicated and negative-cached) and shows up the next time the menu opens.
+     */
+    public void applyCachedHead(org.bukkit.inventory.meta.SkullMeta meta, UUID uuid, String name) {
+        if (meta == null || uuid == null) {
+            return;
+        }
+        SkinTexture texture = resolveSkinTexture(uuid, name);
+        if (texture != null && texture.isValid()
+                && com.bx.ultimateDonutSmp2.utils.ItemUtils.applyTextureToSkullMeta(meta, texture.value())) {
+            return;
+        }
+        Player online = Bukkit.getPlayer(uuid);
+        if (online != null && online.isOnline()) {
+            meta.setOwningPlayer(online);
+            return;
+        }
+        resolveSkinTextureAsync(uuid, name, null);
+    }
+
     public boolean hasCachedSkin(UUID uuid) {
         return uuid != null && skinCache.containsKey(uuid);
     }

@@ -111,6 +111,12 @@ public class WorthPacketDisplay implements Listener {
         if (holder instanceof BaseMenu) {
             return true;
         }
+        // the plugin's own /enderchest and invsee screens hold real player items, not buttons (#273)
+        if (holder instanceof com.bx.ultimateDonutSmp2.enderchest.EnderChestHolder
+                || holder instanceof com.bx.ultimateDonutSmp2.enderchest.EnderChestInspectionHolder
+                || holder instanceof com.bx.ultimateDonutSmp2.invsee.InvseeHolder) {
+            return false;
+        }
         return !(holder instanceof org.bukkit.block.Container) && !(holder instanceof org.bukkit.entity.Player);
     }
 
@@ -118,10 +124,27 @@ public class WorthPacketDisplay implements Listener {
     // own rows are skipped; the player rows underneath still show what their items are worth. a
     // topSize the server would not give us means skip the window rather than guess at the boundary
     static boolean shouldSkipSlot(boolean isMenu, int windowId, int slot, int topSize) {
+        return shouldSkipSlot(isMenu, windowId, slot, topSize, 0);
+    }
+
+    // storageSlots: leading top slots of a menu that hold the player's own items, like the sell
+    // grid. Items dropped there are what is being sold, so they keep their worth line (#273, #283)
+    // while the buttons after them are still skipped.
+    static boolean shouldSkipSlot(boolean isMenu, int windowId, int slot, int topSize, int storageSlots) {
         if (!isMenu || windowId <= 0) {
             return false;
         }
-        return topSize == 0 || slot == -1 || slot < topSize;
+        if (topSize == 0 || slot == -1) {
+            return true;
+        }
+        return slot >= Math.max(0, storageSlots) && slot < topSize;
+    }
+
+    private static int storageSlots(org.bukkit.inventory.Inventory topInv) {
+        if (topInv != null && topInv.getHolder() instanceof com.bx.ultimateDonutSmp2.menus.SellMenu sellMenu) {
+            return Math.min(topInv.getSize(), sellMenu.getSellableSlotCount());
+        }
+        return 0;
     }
 
     private void registerPacketListener() {
@@ -146,6 +169,7 @@ public class WorthPacketDisplay implements Listener {
                 PacketContainer packet = event.getPacket();
                 int windowId = readWindowId(packet);
                 int topSize = 0;
+                int storageSlots = 0;
                 boolean isMenu = false;
 
                 if (windowId > 0) {
@@ -156,6 +180,7 @@ public class WorthPacketDisplay implements Listener {
                             if (topInv != null) {
                                 topSize = topInv.getSize();
                                 isMenu = isMenuInventory(player, topInv);
+                                storageSlots = storageSlots(topInv);
                             }
                         }
                     } catch (Exception ignored) {}
@@ -166,7 +191,7 @@ public class WorthPacketDisplay implements Listener {
 
                 if (event.getPacketType() == PacketType.Play.Server.SET_SLOT) {
                     int slot = readSlotIndex(packet);
-                    if (shouldSkipSlot(isMenu, windowId, slot, topSize)) {
+                    if (shouldSkipSlot(isMenu, windowId, slot, topSize, storageSlots)) {
                         return;
                     }
                     ItemStack item = packet.getItemModifier().read(0);
@@ -188,7 +213,7 @@ public class WorthPacketDisplay implements Listener {
                 boolean changed = false;
                 for (int i = 0; i < items.size(); i++) {
                     ItemStack item = items.get(i);
-                    if (shouldSkipSlot(isMenu, windowId, i, topSize)) {
+                    if (shouldSkipSlot(isMenu, windowId, i, topSize, storageSlots)) {
                         updated.add(item);
                         continue;
                     }

@@ -42,6 +42,27 @@ class WorthPacketDisplayTest {
     }
 
     @Test
+    void itemsPutIntoTheSellGridKeepTheirWorthButTheButtonDoesNot() {
+        assertFalse(
+                WorthPacketDisplay.shouldSkipSlot(true, 1, 0, 54, 53),
+                "the sell grid holds the player's own items, which are what is being sold"
+        );
+        assertFalse(WorthPacketDisplay.shouldSkipSlot(true, 1, 52, 54, 53));
+        assertTrue(
+                WorthPacketDisplay.shouldSkipSlot(true, 1, 53, 54, 53),
+                "the Confirm Sell pane after the grid is still a button"
+        );
+    }
+
+    @Test
+    void theCustomEnderChestAndInvseeAreStorageNotMenus() {
+        assertFalse(WorthPacketDisplay.isMenuHolder(
+                new com.bx.ultimateDonutSmp2.enderchest.EnderChestHolder(java.util.UUID.randomUUID(), 6)));
+        assertFalse(WorthPacketDisplay.isMenuHolder(
+                new com.bx.ultimateDonutSmp2.invsee.InvseeHolder(java.util.UUID.randomUUID(), java.util.UUID.randomUUID())));
+    }
+
+    @Test
     void aChestIsNotAMenuSoItsContentsKeepTheirPrices() {
         assertFalse(WorthPacketDisplay.isMenuHolder(holderProxy(org.bukkit.block.Container.class)));
     }

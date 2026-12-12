@@ -174,6 +174,11 @@ public class SellMenu extends BaseMenu {
         }, REFRESH_DELAY_TICKS);
     }
 
+    /** Slots 0 until this index hold the player's own items, so they keep their worth line. */
+    public int getSellableSlotCount() {
+        return sellButtonSlot;
+    }
+
     private boolean isSellableSlot(int slot) {
         return slot >= 0 && slot < sellButtonSlot;
     }
