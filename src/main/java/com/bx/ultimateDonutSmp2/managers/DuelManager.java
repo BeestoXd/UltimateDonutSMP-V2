@@ -387,7 +387,7 @@ public class DuelManager {
 
     public int getRollbackVerticalPadding() {
         return Math.max(0, config().getInt("SETTINGS.ROLLBACK_PADDING_VERTICAL", 6));
-    } 
+    }
 
     public int getRollbackChunkWorkers() {
         return Math.max(1, config().getInt("SETTINGS.ROLLBACK_CHUNK_WORKERS", 4));
@@ -3789,7 +3789,6 @@ public class DuelManager {
         return player.getInventory().getItemInMainHand().getType() == Material.TOTEM_OF_UNDYING
                 || player.getInventory().getItemInOffHand().getType() == Material.TOTEM_OF_UNDYING;
     }
-
 
     private ArenaSnapshot captureArenaSnapshot(DuelArena arena) {
         if (arena == null || !arena.hasRollbackRegion()) {

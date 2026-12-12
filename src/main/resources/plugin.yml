@@ -19,11 +19,11 @@ loadbefore:
 - UltraCosmetics
 - DeluxeMenus
 libraries:
-  - org.xerial:sqlite-jdbc:3.53.4.0
-  - com.mysql:mysql-connector-j:26.10.0
-  - com.zaxxer:HikariCP:7.1.0
-  - org.mongodb:mongodb-driver-sync:5.13.0
-  - redis.clients:jedis:8.0.2
+  - org.xerial:sqlite-jdbc:${sqlite-jdbc.version}
+  - com.mysql:mysql-connector-j:${mysql-connector-j.version}
+  - com.zaxxer:HikariCP:${hikaricp.version}
+  - org.mongodb:mongodb-driver-sync:${mongodb-driver-sync.version}
+  - redis.clients:jedis:${jedis.version}
 commands:
   team:
     description: Team management
