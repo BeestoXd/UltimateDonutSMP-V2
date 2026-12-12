@@ -142,6 +142,12 @@ public class SellMenu extends BaseMenu {
 
     @Override
     public void onClose(Player player) {
+        // SELL-MENU.SELL-ON-CLOSE (#277): closing the menu sells the grid like the button does.
+        // Whatever is not sellable is still handed back below.
+        if (plugin.getConfigManager().getMenus().getBoolean("SELL-MENU.SELL-ON-CLOSE", false)
+                && plugin.getShopManager().previewSellWorth(player, inventory, 0, sellButtonSlot) > 0D) {
+            plugin.getShopManager().sellInventoryContents(player, inventory, 0, sellButtonSlot);
+        }
         for (int slot = 0; slot < sellButtonSlot; slot++) {
             ItemStack item = inventory.getItem(slot);
             if (item == null || item.getType().isAir()) {

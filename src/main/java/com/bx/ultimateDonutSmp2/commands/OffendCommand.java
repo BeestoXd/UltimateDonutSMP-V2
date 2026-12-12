@@ -45,6 +45,25 @@ public class OffendCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        // /offend <player> (or /sus <player>) without a reason opens the offense picker (#271)
+        if (args.length == 1 && sender instanceof Player staff) {
+            ResolvedTarget menuTarget = resolveTarget(args[0]);
+            if (menuTarget == null || menuTarget.uuid() == null) {
+                sendMessage(sender, plugin.getConfigManager().getMessageOrDefault("PUNISHMENTS.NOT-FOUND", "&cPlayer not found."));
+                return true;
+            }
+            if (!PunishmentExemptPolicy.canPunish(sender, Bukkit.getPlayer(menuTarget.uuid()))) {
+                sendMessage(sender, plugin.getConfigManager().getMessageOrDefault(
+                        "PUNISHMENTS.TARGET-EXEMPT",
+                        "&cYou cannot punish that player."
+                ));
+                return true;
+            }
+            String name = menuTarget.name() == null || menuTarget.name().isBlank() ? args[0] : menuTarget.name();
+            new com.bx.ultimateDonutSmp2.menus.OffenseSelectMenu(plugin, name, 0).open(staff);
+            return true;
+        }
+
         if (args.length < 2) {
             sendMessage(sender, "&cUsage: /offend <player> <reason> [time] [wipe]");
             return true;

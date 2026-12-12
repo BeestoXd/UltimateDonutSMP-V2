@@ -3,6 +3,10 @@ AMETHYST-TOOLS:
   # Configuration section for Excluded Worlds.
   EXCLUDED-WORLDS:
   - duels
+  # Freeze a tool's self-destruct timer while it is listed in the built-in Auction House.
+  # The remaining time starts again once the tool is back in a player's inventory (bought,
+  # cancelled or returned from an expired listing). Available options: true, false
+  PAUSE-IN-AUCTION: true
   # Configuration section for Particles.
   PARTICLES:
     # Determines whether Enabled is enabled or disabled. Available options: true, false

@@ -451,7 +451,9 @@ commands:
     permission-message: "&cYou do not have permission to use /punishments."
   offend:
     description: Punish a player using preset offense rules from offenses.yml
-    usage: /offend <player> <reason> [time] [wipe]
+    usage: /offend <player> [reason] [time] [wipe] (no reason opens the offense menu)
+    aliases:
+    - sus
     permission: ultimatedonutsmp2.staff.punishments.offend
     permission-message: "&cYou do not have permission to use /offend."
   ban:
@@ -1883,4 +1885,7 @@ permissions:
     default: op
   ultimatedonutsmp2.command.amod:
     description: Access to /amod command
+    default: op
+  ultimatedonutsmp2.homes.bypassworld:
+    description: Allows /sethome in worlds listed under SETTINGS.HOME-DISABLED-WORLDS
     default: op

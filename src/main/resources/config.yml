@@ -53,6 +53,11 @@ PORTAL-SYSTEM:
 SETTINGS:
   # Determines whether Respawn On Bed is enabled or disabled. Available options: true, false
   RESPAWN-ON-BED: false
+  # Worlds where players cannot use /sethome (for example your spawn or AFK world).
+  # Players with ultimatedonutsmp2.homes.bypassworld can still set homes there.
+  # The message is HOME.WORLD-DISABLED in languages/<locale>.yml.
+  # Available options: A list of world names
+  HOME-DISABLED-WORLDS: []
   # Homes every player gets when no HOME-PERMISSIONS entry applies to them
   # Raise the HOME-PERMISSIONS entries below to hand out extra homes as a rank perk
   # Available options: Any valid integer

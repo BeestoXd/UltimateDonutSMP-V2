@@ -1124,6 +1124,10 @@ public final class AuctionHouseManager {
         ItemStack sanitized = rawItem.clone();
         sanitized = plugin.getWorthManager().stripWorthDisplay(sanitized);
         sanitized.setAmount(rawItem.getAmount());
+        var amethyst = plugin.getAmethystToolsManager();
+        if (amethyst != null && amethyst.isPauseInAuctionEnabled()) {
+            sanitized = amethyst.pauseTimer(sanitized);
+        }
         return sanitized;
     }
 

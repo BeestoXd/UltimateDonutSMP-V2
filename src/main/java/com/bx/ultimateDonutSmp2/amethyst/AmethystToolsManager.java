@@ -45,6 +45,7 @@ public class AmethystToolsManager {
     public final NamespacedKey KEY_OWNER;
     public final NamespacedKey KEY_ID;
     public final NamespacedKey KEY_LORE_TEMPLATE;
+    public final NamespacedKey KEY_PAUSED_REMAINING;
 
     private static final long DEFAULT_USE_COOLDOWN_MS = 250L;
     private static final long DEFAULT_VISUAL_SYNC_SUPPRESSION_MS = 3000L;
@@ -67,6 +68,7 @@ public class AmethystToolsManager {
         KEY_OWNER = new NamespacedKey(plugin, "amethyst_tool_owner");
         KEY_ID = new NamespacedKey(plugin, "amethyst_tool_id");
         KEY_LORE_TEMPLATE = new NamespacedKey(plugin, "amethyst_tool_lore");
+        KEY_PAUSED_REMAINING = new NamespacedKey(plugin, "amethyst_tool_paused_remaining");
         this.pendingGrants = new AmethystPendingGrants(
                 new File(plugin.getDataFolder(), "amethyst-pending.yml"),
                 plugin.getLogger()
@@ -651,6 +653,10 @@ public class AmethystToolsManager {
     }
 
     public long getRemainingSeconds(ItemStack item) {
+        long paused = getPausedRemaining(item);
+        if (paused > 0L) {
+            return paused;
+        }
         long expiry = getExpiryEpoch(item);
         if (expiry <= 0L) {
             return 0L;
@@ -660,6 +666,64 @@ public class AmethystToolsManager {
 
     public boolean isExpired(ItemStack item) {
         return getRemainingSeconds(item) <= 0L;
+    }
+
+    /** AMETHYST-TOOLS.PAUSE-IN-AUCTION: freeze the self-destruct timer while a tool is listed (#296). */
+    public boolean isPauseInAuctionEnabled() {
+        return plugin.getConfigManager().getAmethystTools().getBoolean("AMETHYST-TOOLS.PAUSE-IN-AUCTION", true);
+    }
+
+    public long getPausedRemaining(ItemStack item) {
+        if (!hasAmethystMetadata(item)) {
+            return 0L;
+        }
+        return item.getItemMeta().getPersistentDataContainer()
+                .getOrDefault(KEY_PAUSED_REMAINING, PersistentDataType.LONG, 0L);
+    }
+
+    public boolean isTimerPaused(ItemStack item) {
+        return getPausedRemaining(item) > 0L;
+    }
+
+    /**
+     * Returns a copy of the item with its timer frozen at the time it has left. A tool that has
+     * already run out is returned unchanged, so it still expires once it is back in an inventory.
+     */
+    public ItemStack pauseTimer(ItemStack item) {
+        if (!isAmethystTool(item) || isTimerPaused(item)) {
+            return item;
+        }
+        long remaining = getRemainingSeconds(item);
+        if (remaining <= 0L) {
+            return item;
+        }
+        ItemStack paused = item.clone();
+        ItemMeta meta = paused.getItemMeta();
+        if (meta == null) {
+            return item;
+        }
+        meta.getPersistentDataContainer().set(KEY_PAUSED_REMAINING, PersistentDataType.LONG, remaining);
+        paused.setItemMeta(meta);
+        updateLoreCountdown(paused);
+        return paused;
+    }
+
+    /** Starts a frozen timer again from the time it had left. Changes the item in place. */
+    public boolean resumeTimer(ItemStack item) {
+        long remaining = getPausedRemaining(item);
+        if (remaining <= 0L) {
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return false;
+        }
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        pdc.set(KEY_EXPIRY, PersistentDataType.LONG, (System.currentTimeMillis() / 1000L) + remaining);
+        pdc.remove(KEY_PAUSED_REMAINING);
+        item.setItemMeta(meta);
+        updateLoreCountdown(item);
+        return true;
     }
 
     public ItemStack createRewardCopy(ItemStack template, UUID ownerUuid, long durationSeconds) {
@@ -975,6 +1039,12 @@ public class AmethystToolsManager {
             return true;
         }
 
+        // A tool frozen in the auction house is running again as soon as it is back in a player's
+        // inventory, whichever way it got there (bought, cancelled, expired listing, claims).
+        if (resumeTimer(item)) {
+            changed = true;
+        }
+
         if (isExpired(item)) {
             expireItem(player, slot, item, notifyExpired);
             return true;
@@ -1082,6 +1152,10 @@ public class AmethystToolsManager {
         if (!hasValidSignature(cursor)) {
             player.setItemOnCursor(null);
             return true;
+        }
+
+        if (resumeTimer(cursor)) {
+            changed = true;
         }
 
         if (isExpired(cursor)) {

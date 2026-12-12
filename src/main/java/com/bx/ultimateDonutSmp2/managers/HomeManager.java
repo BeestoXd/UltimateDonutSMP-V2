@@ -253,6 +253,28 @@ public class HomeManager {
         return Math.max(1, (int) Math.ceil(maxHomes / (double) HOMES_PER_PAGE));
     }
 
+    /**
+     * SETTINGS.HOME-DISABLED-WORLDS (#267): worlds where /sethome is refused, such as the spawn
+     * or AFK world. Returns the message to send when the player's world is blocked, else null.
+     */
+    public String getSetHomeBlockedMessage(Player player) {
+        FileConfiguration config = getConfig();
+        if (player == null || player.getWorld() == null || config == null) {
+            return null;
+        }
+        String world = player.getWorld().getName();
+        for (String blocked : config.getStringList("SETTINGS.HOME-DISABLED-WORLDS")) {
+            if (blocked != null && blocked.trim().equalsIgnoreCase(world)) {
+                if (player.hasPermission("ultimatedonutsmp2.homes.bypassworld")) {
+                    return null;
+                }
+                return plugin.getConfigManager().getMessageOrDefault(
+                        "HOME.WORLD-DISABLED", "&cYou cannot set a home in this world.");
+            }
+        }
+        return null;
+    }
+
     public boolean canSetHome(Player player) {
         return getHomeCount(player.getUniqueId()) < getMaxHomes(player);
     }

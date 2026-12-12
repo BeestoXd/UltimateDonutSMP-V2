@@ -49,6 +49,11 @@ public class HomeCommand implements CommandExecutor {
                 player.sendMessage(ColorUtils.toComponent("&cYou cannot set a home inside an FFA arena."));
                 return true;
             }
+            String blockedWorld = plugin.getHomeManager().getSetHomeBlockedMessage(player);
+            if (blockedWorld != null) {
+                player.sendMessage(ColorUtils.toComponent(blockedWorld));
+                return true;
+            }
             String name = args.length > 0 ? args[0] : "home";
             boolean success = plugin.getHomeManager().setHome(player, name);
             if (success) {

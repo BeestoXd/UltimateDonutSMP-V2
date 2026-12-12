@@ -43,6 +43,15 @@ class SellMenuTest {
     }
 
     @Test
+    void sellOnCloseShipsOffSoClosingStillHandsItemsBack() throws Exception {
+        YamlConfiguration menus = new YamlConfiguration();
+        menus.load(Path.of("src/main/resources/menus.yml").toFile());
+
+        assertTrue(menus.contains("SELL-MENU.SELL-ON-CLOSE"), "owners need the switch to be visible in menus.yml");
+        org.junit.jupiter.api.Assertions.assertFalse(menus.getBoolean("SELL-MENU.SELL-ON-CLOSE"));
+    }
+
+    @Test
     void shippedSellButtonShowsTheRunningTotal() throws Exception {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(Path.of("src/main/resources/menus.yml").toFile());
