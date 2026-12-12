@@ -51,6 +51,7 @@ final class FakePlayerProtocolLibBridge implements FakePlayerPacketBridge {
     private final FakePlayerManager fakePlayerManager;
     private final ProtocolManager protocolManager;
     private PacketListener attackListener;
+    private org.bukkit.event.Listener swingListener;
     private boolean metadataWarned;
     private boolean teleportWarned;
     private boolean velocityWarned;
@@ -67,18 +68,12 @@ final class FakePlayerProtocolLibBridge implements FakePlayerPacketBridge {
 
     private void registerAttackListener() {
         attackListener = new PacketAdapter(plugin, ListenerPriority.NORMAL,
-                PacketType.Play.Client.USE_ENTITY,
-                PacketType.Play.Client.ARM_ANIMATION
+                PacketType.Play.Client.USE_ENTITY
         ) {
             @Override
             public void onPacketReceiving(PacketEvent event) {
                 Player player = event.getPlayer();
                 if (player == null) {
-                    return;
-                }
-
-                if (event.getPacketType() == PacketType.Play.Client.ARM_ANIMATION) {
-                    fakePlayerManager.handleSwingPacket(player);
                     return;
                 }
 
@@ -94,6 +89,20 @@ final class FakePlayerProtocolLibBridge implements FakePlayerPacketBridge {
             }
         };
         protocolManager.addPacketListener(attackListener);
+
+        // The arm swing used to be read from the ARM_ANIMATION packet, which 26.4 renamed (Swing)
+        // and ProtocolLib no longer registers under that name, so the hit fallback silently
+        // stopped working (#308). Bukkit's PlayerAnimationEvent carries the same swing on every
+        // supported version.
+        swingListener = new org.bukkit.event.Listener() {
+            @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+            public void onSwing(org.bukkit.event.player.PlayerAnimationEvent event) {
+                if (event.getAnimationType() == org.bukkit.event.player.PlayerAnimationType.ARM_SWING) {
+                    fakePlayerManager.handleSwingPacket(event.getPlayer());
+                }
+            }
+        };
+        Bukkit.getPluginManager().registerEvents(swingListener, plugin);
     }
 
     private Integer readTargetEntityId(PacketContainer packet) {
@@ -2066,6 +2075,10 @@ final class FakePlayerProtocolLibBridge implements FakePlayerPacketBridge {
         if (attackListener != null) {
             protocolManager.removePacketListener(attackListener);
             attackListener = null;
+        }
+        if (swingListener != null) {
+            org.bukkit.event.HandlerList.unregisterAll(swingListener);
+            swingListener = null;
         }
     }
 

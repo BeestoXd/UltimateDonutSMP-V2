@@ -25,9 +25,28 @@ public class TeleportCommand implements CommandExecutor {
         this.plugin = plugin;
     }
 
+    /**
+     * The vanilla command line for a non-player sender, or null when the label is one of the
+     * plugin's own shortcuts (tphere, tpall) that have no vanilla equivalent.
+     */
+    static String vanillaTeleportCommand(String normalizedLabel, String[] args) {
+        if ("tphere".equals(normalizedLabel) || "tpall".equals(normalizedLabel)) {
+            return null;
+        }
+        String joined = args == null ? "" : String.join(" ", args).trim();
+        return joined.isEmpty() ? "minecraft:tp" : "minecraft:tp " + joined;
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
+            // The plugin owns the bare /tp alias, so console, RCON, command blocks, execute and
+            // other plugins dispatching "tp ..." would all land here. Hand them to vanilla (#307).
+            String vanilla = vanillaTeleportCommand(CommandLabelUtils.normalizeLabel(label, command), args);
+            if (vanilla != null) {
+                Bukkit.dispatchCommand(sender, vanilla);
+                return true;
+            }
             sender.sendMessage(ColorUtils.toComponent("&cOnly players can use this command."));
             return true;
         }
