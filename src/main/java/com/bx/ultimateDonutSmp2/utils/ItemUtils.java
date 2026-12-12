@@ -83,12 +83,44 @@ public class ItemUtils {
             meta.setDisplayName("");
         }
 
-        if (lore != null && !lore.isEmpty()) {
+        boolean hasLore = lore != null && !lore.isEmpty();
+        if (hasLore) {
             meta.setLore(ColorUtils.colorizeList(cleanLoreList(lore)));
+        }
+        if (!hasLore && isBlankLabel(displayName)) {
+            hideTooltip(meta);
         }
 
         item.setItemMeta(meta);
         return item;
+    }
+
+    /**
+     * A name that shows nothing once colour codes are gone ("", " ", "&7 "). Recent servers treat
+     * an empty custom name as no name at all, so such an item would otherwise show its vanilla
+     * name ("Gray Stained Glass Pane") when hovered (#306).
+     */
+    static boolean isBlankLabel(String displayName) {
+        if (displayName == null) {
+            return true;
+        }
+        String plain = displayName
+                .replaceAll("(?i)[&\u00A7]#[0-9a-f]{6}", "")
+                .replaceAll("(?i)[&\u00A7]x([&\u00A7][0-9a-f]){6}", "")
+                .replaceAll("(?i)[&\u00A7][0-9a-fk-or]", "");
+        return plain.isBlank();
+    }
+
+    /** Hides the whole tooltip of a decoration item; ignored where the API is missing. */
+    static void hideTooltip(ItemMeta meta) {
+        if (meta == null) {
+            return;
+        }
+        try {
+            meta.setHideTooltip(true);
+        } catch (Throwable ignored) {
+            // older API or a headless test without a server
+        }
     }
 
     public static ItemStack createItem(Material material, String displayName) {
@@ -587,6 +619,7 @@ public class ItemUtils {
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
                 meta.setDisplayName("");
+                hideTooltip(meta);
                 item.setItemMeta(meta);
             }
         } catch (Throwable ignored) {

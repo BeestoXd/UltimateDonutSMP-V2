@@ -468,7 +468,7 @@ public class DuelWorldManager {
         flatWorldBiomeKeys.put(world.getName(), biomeKey);
         DuelArena arena = new DuelArena(
                 world.getName(),
-                "Flat Arena",
+                flatArenaName(biomeKey),
                 firstSpawn,
                 secondSpawn,
                 null,
@@ -886,7 +886,7 @@ public class DuelWorldManager {
         int spawnDistance = getSpawnDistance(getArenaRadius());
         DuelArena arena = new DuelArena(
                 world.getName(),
-                "Flat Arena",
+                flatArenaName(biomeKey),
                 flatSpawn(world, -spawnDistance, -90F),
                 flatSpawn(world, spawnDistance, 90F),
                 null,
@@ -1009,6 +1009,15 @@ public class DuelWorldManager {
         }
         NamespacedKey key = biome.getKey();
         return key == null ? "" : key.toString().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Generated flat arenas are named after their biome, the same text the Create Duel menu shows
+     * for that option, instead of a fixed "Flat Arena" (#309).
+     */
+    String flatArenaName(String biomeKey) {
+        String name = biomeKey == null || biomeKey.isBlank() ? "" : prettifyBiomeKey(biomeKey);
+        return name == null || name.isBlank() ? "Flat Arena" : name;
     }
 
     public String prettifyBiomeKey(String key) {

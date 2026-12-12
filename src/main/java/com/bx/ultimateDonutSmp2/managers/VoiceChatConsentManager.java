@@ -152,6 +152,10 @@ public class VoiceChatConsentManager {
         if (!isEnabled() || consent != VoiceChatConsent.UNDECIDED) {
             return;
         }
+        // Asking for voice chat consent only makes sense when Simple Voice Chat is installed (#305).
+        if (!isVoicechatInstalled()) {
+            return;
+        }
         if (!plugin.getConfigManager().getConfig().getBoolean("VOICE-CHAT.PROMPT-ON-JOIN", true)) {
             return;
         }
