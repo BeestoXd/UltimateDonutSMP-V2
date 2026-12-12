@@ -27,6 +27,7 @@ public class SpawnManager {
     private static final String MENU_LOCATION_KEY = "LOCATION";
     private static final String LEGACY_MENU_LOCATION_KEY = "location";
     private static final String SETUP_SHARD_REGION_PATH = "SHARDS.CUBOIDS.REGIONS.spawn";
+    private static final String SETUP_CREATES_SHARD_REGION_PATH = "SHARDS.CUBOIDS.SETUP-CREATES-SPAWN-REGION";
 
     public enum AreaType {
         SPAWN,
@@ -552,6 +553,11 @@ public class SpawnManager {
             String previousSetupLocation
     ) {
         if (location == null || location.getWorld() == null || serialized == null || serialized.isBlank()) {
+            return;
+        }
+        // Owners who want spawn to be just a spawn (#282) can stop /setspawn and /setafk from
+        // turning the 'spawn' shard region on.
+        if (!config.getBoolean(SETUP_CREATES_SHARD_REGION_PATH, true)) {
             return;
         }
 

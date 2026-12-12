@@ -116,6 +116,23 @@ public class DuelListener implements Listener {
         if (plugin.getDuelManager().isInCountdown(uuid)
                 || plugin.getDuelManager().isTransitioning(uuid)) {
             event.setCancelled(true);
+            return;
+        }
+
+        // EntityDamageByEntityEvent shares this handler list, so a hit from the opponent reaches
+        // this method too. Leave it to onDamageByEntity (PVP_KILL) instead of ending the match
+        // here as ENVIRONMENT, whichever of the two handlers Bukkit happens to call first.
+        if (event instanceof EntityDamageByEntityEvent byEntity) {
+            Player attacker = resolveAttacker(byEntity);
+            if (attacker != null && !attacker.getUniqueId().equals(uuid)
+                    && plugin.getDuelManager().areOpponents(attacker.getUniqueId(), uuid)) {
+                return;
+            }
+        }
+
+        if (plugin.getDuelManager().shouldHandleAsLethalEnvironment(player, event.getFinalDamage())) {
+            event.setCancelled(true);
+            plugin.getDuelManager().handleLethalEnvironmentHit(player);
         }
     }
 

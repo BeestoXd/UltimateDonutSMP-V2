@@ -506,24 +506,446 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
+# ==============================================================================
+# /shop CATEGORIES (End / Nether / Gear / Food / Shard Shop)
+# ==============================================================================
+CATEGORIES:
+  MENU-TITLE: "&8Shop"
+  MENU-SIZE: 27
+  ORDER: [END, NETHER, GEAR, FOOD, SHARD]
+  END:
+    ENABLED: true
+    OPEN-MENU: END-MENU
+    MATERIAL: END_STONE
+    DISPLAY-NAME: "&#BE29F1&lᴇɴᴅ"
+    SLOT: 11
+    LORE:
+      - ""
+      - "&7Click to open"
+  NETHER:
+    ENABLED: true
+    OPEN-MENU: NETHER-MENU
+    MATERIAL: NETHERRACK
+    DISPLAY-NAME: "&#F12941&lɴᴇᴛʜᴇʀ"
+    SLOT: 12
+    LORE:
+      - ""
+      - "&7Click to open"
+  GEAR:
+    ENABLED: true
+    OPEN-MENU: GEAR-MENU
+    MATERIAL: TOTEM_OF_UNDYING
+    DISPLAY-NAME: "&#29F1B8&lɢᴇᴀʀ"
+    SLOT: 13
+    LORE:
+      - ""
+      - "&7Click to open"
+  FOOD:
+    ENABLED: true
+    OPEN-MENU: FOOD-MENU
+    MATERIAL: COOKED_BEEF
+    DISPLAY-NAME: "&#F1DB29&lꜰᴏᴏᴅ"
+    SLOT: 14
+    LORE:
+      - ""
+      - "&7Click to open"
+  SHARD:
+    ENABLED: true
+    OPEN-MENU: SHARD-SHOP-MENU
+    MATERIAL: AMETHYST_SHARD
+    DISPLAY-NAME: "&#EE29F1&lѕ&#E226F0&lʜ&#D623EE&lᴀ&#CA1FED&lʀ&#BE1CEB&lᴅ&#B219EA&lѕ &#9A13E7&lѕ&#8E0FE6&lʜ&#820CE4&lᴏ&#7609E3&lᴘ"
+    SLOT: 15
+    LORE:
+      - ""
+      - "&7Click to open"
+
+# Back button used in every category menu (slot is set per menu with BACK-BUTTON-SLOT)
+BACK-BUTTON:
+  MATERIAL: RED_STAINED_GLASS_PANE
+  DISPLAY-NAME: "&cBack"
+  LORE:
+    - "&7Return to the shop"
+
+END-MENU:
+  TITLE: "&8End Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  BACK-BUTTON-SLOT: 18
+  ITEMS:
+    ENDER_CHEST:
+      MATERIAL: ENDER_CHEST
+      DISPLAY-NAME: "&fEnder Chest"
+      SLOT: 9
+      PRICE-PER-UNIT: 2500
+
+    ENDER_PEARL:
+      MATERIAL: ENDER_PEARL
+      DISPLAY-NAME: "&fEnder Pearl"
+      SLOT: 10
+      PRICE-PER-UNIT: 75
+
+    END_STONE:
+      MATERIAL: END_STONE
+      DISPLAY-NAME: "&fEnd Stone"
+      SLOT: 11
+      PRICE-PER-UNIT: 8
+      LORE:
+        - "&716x = &a$128"
+      MIN-QUANTITY: 1
+      MAX-QUANTITY: 64
+      DEFAULT-QUANTITY: 16
+
+    DRAGON_BREATH:
+      MATERIAL: DRAGON_BREATH
+      DISPLAY-NAME: "&fDragon Breath"
+      SLOT: 12
+      PRICE-PER-UNIT: 1000
+
+    END_ROD:
+      MATERIAL: END_ROD
+      DISPLAY-NAME: "&fEnd Rod"
+      SLOT: 13
+      PRICE-PER-UNIT: 100
+
+    CHORUS_FRUIT:
+      MATERIAL: CHORUS_FRUIT
+      DISPLAY-NAME: "&fChorus Fruit"
+      SLOT: 14
+      PRICE-PER-UNIT: 108
+
+    POPPED_CHORUS_FRUIT:
+      MATERIAL: POPPED_CHORUS_FRUIT
+      DISPLAY-NAME: "&fPopped Chorus Fruit"
+      SLOT: 15
+      PRICE-PER-UNIT: 24
+
+    SHULKER_SHELL:
+      MATERIAL: SHULKER_SHELL
+      DISPLAY-NAME: "&fShulker Shell"
+      SLOT: 16
+      PRICE-PER-UNIT: 350
+
+    SHULKER_BOX:
+      MATERIAL: SHULKER_BOX
+      DISPLAY-NAME: "&fShulker Box"
+      SLOT: 17
+      PRICE-PER-UNIT: 800
+
+NETHER-MENU:
+  TITLE: "&8Nether Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  BACK-BUTTON-SLOT: 18
+  ITEMS:
+    BLAZE_ROD:
+      MATERIAL: BLAZE_ROD
+      DISPLAY-NAME: "&fBlaze Rod"
+      SLOT: 9
+      PRICE-PER-UNIT: 150
+
+    NETHER_WART:
+      MATERIAL: NETHER_WART
+      DISPLAY-NAME: "&fNether Wart"
+      SLOT: 10
+      PRICE-PER-UNIT: 96
+
+    GLOWSTONE_DUST:
+      MATERIAL: GLOWSTONE_DUST
+      DISPLAY-NAME: "&fGlowstone Dust"
+      SLOT: 11
+      PRICE-PER-UNIT: 15
+
+    MAGMA_CREAM:
+      MATERIAL: MAGMA_CREAM
+      DISPLAY-NAME: "&fMagma Cream"
+      SLOT: 12
+      PRICE-PER-UNIT: 96
+
+    GHAST_TEAR:
+      MATERIAL: GHAST_TEAR
+      DISPLAY-NAME: "&fGhast Tear"
+      SLOT: 13
+      PRICE-PER-UNIT: 350
+
+    NETHER_QUARTZ:
+      MATERIAL: QUARTZ
+      DISPLAY-NAME: "&fNether Quartz"
+      SLOT: 14
+      PRICE-PER-UNIT: 30
+
+    SOUL_SAND:
+      MATERIAL: SOUL_SAND
+      DISPLAY-NAME: "&fSoul Sand"
+      SLOT: 15
+      PRICE-PER-UNIT: 50
+
+    MAGMA_BLOCK:
+      MATERIAL: MAGMA_BLOCK
+      DISPLAY-NAME: "&fMagma Block"
+      SLOT: 16
+      PRICE-PER-UNIT: 35
+
+    CRYING_OBSIDIAN:
+      MATERIAL: CRYING_OBSIDIAN
+      DISPLAY-NAME: "&fCrying Obsidian"
+      SLOT: 17
+      PRICE-PER-UNIT: 150
+
+GEAR-MENU:
+  TITLE: "&8Gear Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  BACK-BUTTON-SLOT: 18
+  ITEMS:
+    OBSIDIAN:
+      MATERIAL: OBSIDIAN
+      DISPLAY-NAME: "&fObsidian"
+      SLOT: 9
+      PRICE-PER-UNIT: 100
+
+    END_CRYSTAL:
+      MATERIAL: END_CRYSTAL
+      DISPLAY-NAME: "&fEnd Crystal"
+      SLOT: 10
+      PRICE-PER-UNIT: 350
+
+    RESPAWN_ANCHOR:
+      MATERIAL: RESPAWN_ANCHOR
+      DISPLAY-NAME: "&fRespawn Anchor"
+      SLOT: 11
+      PRICE-PER-UNIT: 1000
+
+    GLOWSTONE:
+      MATERIAL: GLOWSTONE
+      DISPLAY-NAME: "&fGlowstone"
+      SLOT: 12
+      PRICE-PER-UNIT: 100
+
+    TOTEM_OF_UNDYING:
+      MATERIAL: TOTEM_OF_UNDYING
+      DISPLAY-NAME: "&fTotem of Undying"
+      SLOT: 13
+      PRICE-PER-UNIT: 1500
+
+    ENDER_PEARL:
+      MATERIAL: ENDER_PEARL
+      DISPLAY-NAME: "&fEnder Pearl"
+      SLOT: 14
+      PRICE-PER-UNIT: 75
+
+    GOLDEN_APPLE:
+      MATERIAL: GOLDEN_APPLE
+      DISPLAY-NAME: "&fGolden Apple"
+      SLOT: 15
+      PRICE-PER-UNIT: 250
+
+    EXPERIENCE_BOTTLE:
+      MATERIAL: EXPERIENCE_BOTTLE
+      DISPLAY-NAME: "&fExperience Bottle"
+      SLOT: 16
+      PRICE-PER-UNIT: 100
+
+    ARROW_SLOW_FALLING:
+      MATERIAL: TIPPED_ARROW
+      DISPLAY-NAME: "&fArrow of Slow Falling (0:30)"
+      SLOT: 17
+      PRICE-PER-UNIT: 500
+      POTION-EFFECTS:
+        - "slow_falling:0:600"
+
+FOOD-MENU:
+  TITLE: "&8Food Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  BACK-BUTTON-SLOT: 18
+  ITEMS:
+    POTATO:
+      MATERIAL: POTATO
+      DISPLAY-NAME: "&fPotato"
+      SLOT: 9
+      PRICE-PER-UNIT: 96
+
+    SWEET_BERRIES:
+      MATERIAL: SWEET_BERRIES
+      DISPLAY-NAME: "&fSweet Berries"
+      SLOT: 10
+      PRICE-PER-UNIT: 50
+
+    MELON_SLICE:
+      MATERIAL: MELON_SLICE
+      DISPLAY-NAME: "&fMelon Slice"
+      SLOT: 11
+      PRICE-PER-UNIT: 36
+
+    CARROT:
+      MATERIAL: CARROT
+      DISPLAY-NAME: "&fCarrot"
+      SLOT: 12
+      PRICE-PER-UNIT: 96
+
+    APPLE:
+      MATERIAL: APPLE
+      DISPLAY-NAME: "&fApple"
+      SLOT: 13
+      PRICE-PER-UNIT: 25
+
+    COOKED_CHICKEN:
+      MATERIAL: COOKED_CHICKEN
+      DISPLAY-NAME: "&fCooked Chicken"
+      SLOT: 14
+      PRICE-PER-UNIT: 30
+
+    COOKED_BEEF:
+      MATERIAL: COOKED_BEEF
+      DISPLAY-NAME: "&fSteak"
+      SLOT: 15
+      PRICE-PER-UNIT: 30
+
+    GOLDEN_CARROT:
+      MATERIAL: GOLDEN_CARROT
+      DISPLAY-NAME: "&fGolden Carrot"
+      SLOT: 16
+      PRICE-PER-UNIT: 120
+
+    GOLDEN_APPLE:
+      MATERIAL: GOLDEN_APPLE
+      DISPLAY-NAME: "&fGolden Apple"
+      SLOT: 17
+      PRICE-PER-UNIT: 250
+
+SHARD-SHOP-MENU:
+  TITLE: "&8Shard Shop"
+  SIZE: 27
+  CURRENCY: SHARD
+  BACK-BUTTON-SLOT: 18
+  ITEMS:
+    COMMON_CRATE_KEY:
+      MATERIAL: WHITE_CANDLE
+      DISPLAY-NAME: "&fCommon Crate Key"
+      SLOT: 2
+      PRICE-PER-UNIT: 200
+      COMMAND: "crate key {player} common {amount}"
+      GIVE-ITEM: false
+
+    PRIME_CRATE_KEY:
+      MATERIAL: BLUE_CANDLE
+      DISPLAY-NAME: "&bPrime Crate Key"
+      SLOT: 3
+      PRICE-PER-UNIT: 1500
+      COMMAND: "crate key {player} prime {amount}"
+      GIVE-ITEM: false
+
+    GOLD_CRATE_KEY:
+      MATERIAL: YELLOW_CANDLE
+      DISPLAY-NAME: "&6Gold Crate Key"
+      SLOT: 4
+      PRICE-PER-UNIT: 1500
+      COMMAND: "crate key {player} gold {amount}"
+      GIVE-ITEM: false
+
+    AMETHYST_CRATE_KEY:
+      MATERIAL: PURPLE_CANDLE
+      DISPLAY-NAME: "&dAmethyst Crate Key"
+      SLOT: 5
+      PRICE-PER-UNIT: 4000
+      COMMAND: "crate key {player} amethyst {amount}"
+      GIVE-ITEM: false
+
+    CRIMSON_CRATE_KEY:
+      MATERIAL: RED_CANDLE
+      DISPLAY-NAME: "&cCrimson Crate Key"
+      SLOT: 6
+      PRICE-PER-UNIT: 2000
+      COMMAND: "crate key {player} crimson {amount}"
+      GIVE-ITEM: false
+
+    PIG_SPAWNER:
+      MATERIAL: SPAWNER
+      DISPLAY-NAME: "&ePig Spawner"
+      SLOT: 9
+      PRICE-PER-UNIT: 250
+      COMMAND: "spawner give {player} PIG {amount}"
+      GIVE-ITEM: false
+
+    COW_SPAWNER:
+      MATERIAL: SPAWNER
+      DISPLAY-NAME: "&eCow Spawner"
+      SLOT: 10
+      PRICE-PER-UNIT: 350
+      COMMAND: "spawner give {player} COW {amount}"
+      GIVE-ITEM: false
+
+    ZOMBIE_SPAWNER:
+      MATERIAL: SPAWNER
+      DISPLAY-NAME: "&eZombie Spawner"
+      SLOT: 11
+      PRICE-PER-UNIT: 400
+      COMMAND: "spawner give {player} ZOMBIE {amount}"
+      GIVE-ITEM: false
+
+    SPIDER_SPAWNER:
+      MATERIAL: SPAWNER
+      DISPLAY-NAME: "&eSpider Spawner"
+      SLOT: 12
+      PRICE-PER-UNIT: 750
+      COMMAND: "spawner give {player} SPIDER {amount}"
+      GIVE-ITEM: false
+
+    SKELETON_SPAWNER:
+      MATERIAL: SPAWNER
+      DISPLAY-NAME: "&eSkeleton Spawner"
+      SLOT: 13
+      PRICE-PER-UNIT: 500
+      COMMAND: "spawner give {player} SKELETON {amount}"
+      GIVE-ITEM: false
+
+    CREEPER_SPAWNER:
+      MATERIAL: SPAWNER
+      DISPLAY-NAME: "&eCreeper Spawner"
+      SLOT: 14
+      PRICE-PER-UNIT: 625
+      COMMAND: "spawner give {player} CREEPER {amount}"
+      GIVE-ITEM: false
+
+    PIGLIN_SPAWNER:
+      MATERIAL: SPAWNER
+      DISPLAY-NAME: "&ePiglin Spawner"
+      SLOT: 15
+      PRICE-PER-UNIT: 750
+      COMMAND: "spawner give {player} PIGLIN {amount}"
+      GIVE-ITEM: false
+
+    BLAZE_SPAWNER:
+      MATERIAL: SPAWNER
+      DISPLAY-NAME: "&eBlaze Spawner"
+      SLOT: 16
+      PRICE-PER-UNIT: 1000
+      COMMAND: "spawner give {player} BLAZE {amount}"
+      GIVE-ITEM: false
+
+    IRON_GOLEM_SPAWNER:
+      MATERIAL: SPAWNER
+      DISPLAY-NAME: "&eIron Golem Spawner"
+      SLOT: 17
+      PRICE-PER-UNIT: 1500
+      COMMAND: "spawner give {player} IRON_GOLEM {amount}"
+      GIVE-ITEM: false
+
+
 # Configuration section for Shop Web Analytics Server
 
 # Configuration section for Shop Web Analytics Server
 SHOP-GUI:
-  SHOW-AUCTION-PRICE: true
+  SHOW-AUCTION-PRICE: false
   # Configuration section for Item.
   ITEM:
     # Configuration section for Lore.
     LORE:
-    - '&7Shop price: {shop_price}'
-    - '{auction_line}'
+    - '&7Price: {shop_price}'
     - ''
-    - '{favorite_line}'
-    - '&eLeft-click to buy from the shop'
-    - '{auction_action}'
-    - '{favorite_action}'
+    - '&eClick to buy'
   FAVORITES:
-    ENABLED: true
+    ENABLED: false
   WEB-SERVER:
     # Set to true to enable the embedded Shop Analytics web server
     ENABLED: false
@@ -535,8 +957,8 @@ SHOP-GUI:
 
 # Quick Buy configuration (/shop overhaul)
 QUICK-BUY:
-  # Master toggle for Quick Buy system
-  ENABLED: true
+  # Master toggle for Quick Buy system (false => /shop opens the category menu)
+  ENABLED: false
 
   # Action bar message displayed above the hotbar when purchasing an item
   # Placeholders: {amount}, {item}, {price}, {price_formatted}

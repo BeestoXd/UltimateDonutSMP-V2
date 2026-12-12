@@ -7,7 +7,6 @@ import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -147,8 +146,7 @@ public class LeaderboardTypeMenu extends BaseMenu {
         );
 
         if (material == Material.PLAYER_HEAD && item.getItemMeta() instanceof SkullMeta meta) {
-            OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(entry.playerData().getUuid());
-            meta.setOwningPlayer(offlinePlayer);
+            applyHead(meta, entry.playerData().getUuid(), entry.playerData().getUsername());
             item.setItemMeta(meta);
         }
         return item;
@@ -181,6 +179,17 @@ public class LeaderboardTypeMenu extends BaseMenu {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    private void applyHead(SkullMeta meta, java.util.UUID uuid, String name) {
+        if (plugin.getPlayerSkinManager() != null) {
+            plugin.getPlayerSkinManager().applyCachedHead(meta, uuid, name);
+            return;
+        }
+        Player online = uuid == null ? null : Bukkit.getPlayer(uuid);
+        if (online != null) {
+            meta.setOwningPlayer(online);
+        }
     }
 
     private Material currentTypeMaterial() {

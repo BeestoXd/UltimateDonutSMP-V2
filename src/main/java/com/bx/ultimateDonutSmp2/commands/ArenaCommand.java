@@ -30,6 +30,8 @@ public class ArenaCommand implements CommandExecutor {
             sender.sendMessage(ColorUtils.toComponent("&e/arena delete <id>"));
             sender.sendMessage(ColorUtils.toComponent("&e/arena setpos1 <id>"));
             sender.sendMessage(ColorUtils.toComponent("&e/arena setpos2 <id>"));
+            sender.sendMessage(ColorUtils.toComponent("&e/arena setspawn1 <id>"));
+            sender.sendMessage(ColorUtils.toComponent("&e/arena setspawn2 <id>"));
             sender.sendMessage(ColorUtils.toComponent("&e/arena setreturn <id>"));
             sender.sendMessage(ColorUtils.toComponent("&e/arena setdisplay <id> <name>"));
             sender.sendMessage(ColorUtils.toComponent("&e/arena enable <id>"));
@@ -146,7 +148,7 @@ public class ArenaCommand implements CommandExecutor {
         if (subcommand.equals("setpos1")) {
             sender.sendMessage(ColorUtils.toComponent(
                     plugin.getDuelManager().setArenaRegionPos(id, 1, player.getLocation())
-                            ? "&aset pos 1 for arena &f" + id + "&a. this now acts as spawn 1 and rollback anchor."
+                            ? "&aset pos 1 for arena &f" + id + "&a. this is a rollback region corner; the player spawn is only set from it if none exists (use /arena setspawn1)."
                             : "&ccould not set pos 1 for that arena."
             ));
             return true;
@@ -154,8 +156,17 @@ public class ArenaCommand implements CommandExecutor {
         if (subcommand.equals("setpos2")) {
             sender.sendMessage(ColorUtils.toComponent(
                     plugin.getDuelManager().setArenaRegionPos(id, 2, player.getLocation())
-                            ? "&aset pos 2 for arena &f" + id + "&a. this now acts as spawn 2 and rollback anchor."
+                            ? "&aset pos 2 for arena &f" + id + "&a. this is a rollback region corner; the player spawn is only set from it if none exists (use /arena setspawn2)."
                             : "&ccould not set pos 2 for that arena."
+            ));
+            return true;
+        }
+        if (subcommand.equals("setspawn1") || subcommand.equals("setspawn2")) {
+            int index = subcommand.equals("setspawn1") ? 1 : 2;
+            sender.sendMessage(ColorUtils.toComponent(
+                    plugin.getDuelManager().setArenaSpawn(id, index, player.getLocation())
+                            ? "&aset spawn " + index + " for arena &f" + id + "&a."
+                            : "&ccould not set spawn " + index + " for that arena."
             ));
             return true;
         }

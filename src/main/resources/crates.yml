@@ -822,3 +822,136 @@ CRATES:
           AMOUNT: 1
           ENCHANTMENTS: []
           REQUIRES-INVENTORY-SPACE: true
+  amethyst:
+    ENABLED: true
+    OPEN-TYPE: CHOOSE_ONE
+    DISPLAY:
+      MATERIAL: PURPLE_SHULKER_BOX
+      DISPLAY-NAME: '&#9B59B6&lAmethyst Crate'
+      LORE:
+      - '&7Keys: &f{keys}'
+      - '&aClick to open and choose 1 reward.'
+    KEY-ITEM:
+      MATERIAL: TRIPWIRE_HOOK
+      DISPLAY-NAME: '&#9B59B6amethyst key'
+      LORE:
+      - '&7Opens the &#9B59B6Amethyst Crate&7.'
+    PERMISSION: ''
+    BROADCAST-ON-CLAIM: true
+    MENU:
+      OPEN-TITLE: '&8Amethyst Crate'
+      CONFIRM-TITLE: '&8Confirm Amethyst Reward'
+      SIZE: 27
+      FILLER: BLACK_STAINED_GLASS_PANE
+      BACK-SLOT: 26
+      BACK-BUTTON:
+        MATERIAL: BARRIER
+        DISPLAY-NAME: '&cBack'
+        LORE:
+        - '&7Return to the crate list.'
+    REWARDS:
+      amethyst_tree_chopper:
+        SLOT: 10
+        DISPLAY:
+          MATERIAL: NETHERITE_AXE
+          DISPLAY-NAME: '&#9B59B6&lAmethyst Tree Chopper'
+          LORE:
+          - "&fBreaks Full Tree"
+          - "&7Efficiency V"
+          - "&7Unbreaking III"
+          - "&7Mending"
+          - '&cSelf Destruct: 5h'
+          AMOUNT: 1
+          ENCHANTMENTS: []
+        GRANT:
+          TYPE: COMMAND
+          COMMANDS:
+          - amethysttool give {player} chopper 5h
+      amethyst_sell_axe:
+        SLOT: 11
+        DISPLAY:
+          MATERIAL: NETHERITE_AXE
+          DISPLAY-NAME: '&#9B59B6&lAmethyst Sell Axe'
+          LORE:
+          - '&7Sell full chests'
+          - "&7Efficiency V"
+          - "&7Unbreaking III"
+          - "&7Mending"
+          - '&cSelf Destruct: 5h'
+          AMOUNT: 1
+          ENCHANTMENTS: []
+        GRANT:
+          TYPE: COMMAND
+          COMMANDS:
+          - amethysttool give {player} sell-axe 5h
+      amethyst_drill:
+        SLOT: 12
+        DISPLAY:
+          MATERIAL: NETHERITE_PICKAXE
+          DISPLAY-NAME: '&#9B59B6&lAmethyst Drill'
+          LORE:
+          - "&fBreaks 9 Blocks at Once"
+          - "&7Fortune III"
+          - "&7Efficiency V"
+          - "&7Unbreaking III"
+          - "&7Mending"
+          - '&cSelf Destruct: 5h'
+          AMOUNT: 1
+          ENCHANTMENTS: []
+        GRANT:
+          TYPE: COMMAND
+          COMMANDS:
+          - amethysttool give {player} drill 5h
+      amethyst_shovel:
+        SLOT: 13
+        DISPLAY:
+          MATERIAL: NETHERITE_SHOVEL
+          DISPLAY-NAME: '&#9B59B6&lAmethyst Shovel'
+          LORE:
+          - "&fBreaks 9 Blocks at Once"
+          - "&7Fortune III"
+          - "&7Efficiency V"
+          - "&7Unbreaking III"
+          - "&7Mending"
+          - ''
+          - '&cSelf Destruct: 5h'
+          AMOUNT: 1
+          ENCHANTMENTS: []
+        GRANT:
+          TYPE: COMMAND
+          COMMANDS:
+          - amethysttool give {player} shovel 5h
+      shard_booster:
+        SLOT: 14
+        DISPLAY:
+          MATERIAL: POTION
+          DISPLAY-NAME: '&#9B59B6&lShard Booster'
+          LORE:
+          - '&#BDC3C7&e4x &7Shard Multiplier'
+          - '&#BDC3C7Duration: &e60 minutes'
+          - ''
+          - '&#BDC3C7Drink to &eactivate'
+          - ''
+          - '&cSelf Destruct: 5h'
+          AMOUNT: 1
+          ENCHANTMENTS: []
+        GRANT:
+          TYPE: COMMAND
+          COMMANDS:
+          - amethysttool give {player} shard-booster 5h
+      amethyst_bucket:
+        SLOT: 15
+        DISPLAY:
+          MATERIAL: BUCKET
+          DISPLAY-NAME: '&#9B59B6&lAmethyst Bucket'
+          LORE:
+          - '&#BDC3C7Drains &e27 water blocks &7at once'
+          - '&#BDC3C7Right-click water to drain'
+          - ''
+          - '&cSelf Destruct: 5h'
+          AMOUNT: 1
+          ENCHANTMENTS: []
+        GRANT:
+          TYPE: COMMAND
+          COMMANDS:
+          - amethysttool give {player} bucket 5h

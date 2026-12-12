@@ -130,6 +130,37 @@ public class TeleportManager {
         player.sendMessage(ColorUtils.toComponent(warning));
     }
 
+    /**
+     * "Teleport failed" on its own gives server owners nothing to go on (#288). The server answers
+     * false when a PlayerTeleportEvent listener cancels the move, when the destination world is not
+     * loaded, or when the player carries passengers, so log the context needed to tell these apart.
+     */
+    private void logTeleportFailure(Player player, Location destination, String type, Throwable throwable) {
+        String world = destination == null || destination.getWorld() == null
+                ? "<unloaded world>"
+                : destination.getWorld().getName();
+        String target = destination == null
+                ? "<none>"
+                : world + " " + destination.getBlockX() + "," + destination.getBlockY() + "," + destination.getBlockZ();
+        StringBuilder message = new StringBuilder("Teleport (")
+                .append(type == null ? "UNKNOWN" : type)
+                .append(") of ").append(player.getName())
+                .append(" from ").append(player.getWorld().getName())
+                .append(" to ").append(target)
+                .append(" failed");
+        if (throwable != null) {
+            message.append(": ").append(throwable);
+        } else {
+            message.append(": the server refused it. Usually another plugin cancelled the PlayerTeleportEvent"
+                    + " (world guards, combat, region or world-permission plugins), the destination world"
+                    + " is disabled/unloaded, or the player has entities riding them.");
+        }
+        if (!player.getPassengers().isEmpty()) {
+            message.append(" Player has ").append(player.getPassengers().size()).append(" passenger(s).");
+        }
+        plugin.getLogger().warning(message.toString());
+    }
+
     private void teleportNow(Player player, Location destination, String normalizedType, Consumer<Player> onSuccess) {
         boolean rtpThrottleActive = "RTP".equals(normalizedType) && applyRtpChunkThrottle(player);
         boolean quietSpawn = "SPAWN".equals(normalizedType)
@@ -146,6 +177,7 @@ public class TeleportManager {
                         if (rtpThrottleActive) {
                             restoreRtpChunkThrottle(player.getUniqueId());
                         }
+                        logTeleportFailure(player, destination, normalizedType, throwable);
                         String failed = plugin.getConfigManager().getMessageOrDefault(
                                 "TELEPORT.FAILED",
                                 "&cTeleport failed. Please try again."

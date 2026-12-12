@@ -22,6 +22,15 @@ SETTINGS:
   ROLLBACK_PADDING_HORIZONTAL: 8
   # Extra vertical padding blocks preserved around duel arena during arena rollback
   ROLLBACK_PADDING_VERTICAL: 6
+  # Number of chunk workers used when saving/restoring an arena (min 1).
+  # Higher = faster reset but more load on the server.
+  ROLLBACK_CHUNK_WORKERS: 4
+  # Max blocks each worker restores per tick (lower = less lag, slower reset)
+  ROLLBACK_BLOCKS_PER_TICK: 4096
+  # Ticks between each slice of a chunk reset
+  ROLLBACK_TICK_INTERVAL: 1
+  # Safety: if a reset takes longer than this, the arena is released anyway
+  ROLLBACK_TIMEOUT_SECONDS: 120
 
 # Countdown titles and sound notifications
 START-COUNTDOWN:

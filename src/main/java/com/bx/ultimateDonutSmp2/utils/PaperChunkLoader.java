@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.utils;
 
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.lang.reflect.Method;
@@ -24,7 +25,10 @@ public final class PaperChunkLoader {
         if (world == null) {
             return CompletableFuture.completedFuture(null);
         }
-        if (world.isChunkLoaded(chunkX, chunkZ)) {
+        // Folia: getChunkAt is only legal on the region thread that owns the chunk, and join
+        // warmup calls this from the global region (#291). Only take the shortcut when this
+        // thread owns the chunk; otherwise getChunkAtAsync below handles loaded chunks too.
+        if (ownsChunk(scheduler, world, chunkX, chunkZ) && world.isChunkLoaded(chunkX, chunkZ)) {
             return CompletableFuture.completedFuture(world.getChunkAt(chunkX, chunkZ));
         }
         try {
@@ -59,5 +63,12 @@ public final class PaperChunkLoader {
             }
         });
         return future;
+    }
+
+    private static boolean ownsChunk(SpigotScheduler scheduler, World world, int chunkX, int chunkZ) {
+        if (scheduler == null || !scheduler.isFolia()) {
+            return true;
+        }
+        return scheduler.isOwnedByCurrentRegion(new Location(world, (chunkX << 4) + 8, 64, (chunkZ << 4) + 8));
     }
 }

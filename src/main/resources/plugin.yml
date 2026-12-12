@@ -18,6 +18,12 @@ loadbefore:
 - EconomyShopGUI-Premium
 - UltraCosmetics
 - DeluxeMenus
+libraries:
+  - org.xerial:sqlite-jdbc:${sqlite-jdbc.version}
+  - com.mysql:mysql-connector-j:${mysql-connector-j.version}
+  - com.zaxxer:HikariCP:${hikaricp.version}
+  - org.mongodb:mongodb-driver-sync:${mongodb-driver-sync.version}
+  - redis.clients:jedis:${jedis.version}
 commands:
   team:
     description: Team management
@@ -153,7 +159,7 @@ commands:
     permission-message: "&cYou do not have permission to use /draw."
   arena:
     description: Manage duel arenas
-    usage: /arena <create|delete|setpos1|setpos2|setreturn|setdisplay|enable|disable|queue|list|reload>
+    usage: /arena <create|delete|setpos1|setpos2|setspawn1|setspawn2|setreturn|setdisplay|enable|disable|queue|list|reload>
     aliases:
     - duelarena
     permission: ultimatedonutsmp2.command.arena

@@ -555,6 +555,11 @@ SHARDS:
   RESET-ON-LEAVE: true
   # Configuration section for Cuboids.
   CUBOIDS:
+    # When true, /setspawn and /setafk also enable the 'spawn' shard region below and point
+    # it at the spawn/AFK area, so players start earning shards there. Set false to keep spawn
+    # a plain spawn (no shard countdown); the region can still be configured by hand.
+    # Available options: true, false
+    SETUP-CREATES-SPAWN-REGION: true
     # Configuration section for Regions.
     REGIONS:
       # Configuration section for Spawn.
