@@ -210,6 +210,22 @@ for the rank ladder and reset schedule.
 
 ---
 
+## `friends` — friends list
+
+A friend is a player you follow who follows you back. Names of disguised players show their public alias.
+
+| Placeholder | Description | Example Output |
+| --- | --- | --- |
+| `%friends_count%` | Number of friends | `8` |
+| `%friends_online_count%` | Friends online right now | `3` |
+| `%friends_online%` / `%friends_list%` | Online friends, at most 5 names, then `+N more` (`None` when nobody is online) | `Alex, Sam, Zoe` |
+| `%friends_online_<n>%` / `%friends_list_<n>%` | Same, showing at most `n` names | `%friends_online_2%` -> `Alex, Sam +1 more` |
+| `%friends_all%` / `%friends_all_<n>%` | Every friend, online or not | `Alex, Bo, Sam +5 more` |
+| `%friends_following_count%` | Players you follow | `12` |
+| `%friends_followers_count%` | Players following you | `10` |
+
+---
+
 ## Internal tokens
 
 Separately from PlaceholderAPI, the plugin substitutes `{token}` and `%token%` strings inside its

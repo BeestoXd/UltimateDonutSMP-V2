@@ -938,9 +938,12 @@ PROGRESS-MENU:
     - '&7{current_earned}/{next_goal}'
 SELL-MENU:
   TITLE: '&8Place Items In Here To Sell'
-  # Selling is always confirmed. Items sit in the grid until the player clicks the sell button,
-  # and closing the menu hands them straight back. Everything before SLOT is the sellable grid,
-  # so lowering SLOT shrinks the menu.
+  # By default selling is confirmed: items sit in the grid until the player clicks the sell
+  # button, and closing the menu hands them straight back. Everything before SLOT is the
+  # sellable grid, so lowering SLOT shrinks the menu.
+  # Set SELL-ON-CLOSE to true to also sell the grid when the menu is closed; items that can't
+  # be sold are still returned. Available options: true, false
+  SELL-ON-CLOSE: false
   SELL-BUTTON:
     MATERIAL: 'LIME_STAINED_GLASS_PANE'
     SLOT: 53

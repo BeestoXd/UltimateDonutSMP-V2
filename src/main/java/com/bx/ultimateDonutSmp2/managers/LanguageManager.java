@@ -781,6 +781,7 @@ public class LanguageManager {
         alias(aliases, "it_IT", "it", "italian", "italiano");
         alias(aliases, "pl_PL", "pl", "polish", "polski");
         alias(aliases, "nl_NL", "nl", "dutch", "nederlands");
+        alias(aliases, "vi_VN", "vi", "vietnamese", "tieng_viet", "tiếng_việt");
         return Map.copyOf(aliases);
     }
 

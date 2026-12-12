@@ -389,6 +389,12 @@ public final class HomesDialog extends DialogScreen {
             openCreate(player);
             return;
         }
+        String blockedWorld = plugin.getHomeManager().getSetHomeBlockedMessage(player);
+        if (blockedWorld != null) {
+            message(player, blockedWorld);
+            open(player);
+            return;
+        }
         if (!plugin.getHomeManager().canSetHome(player) || !plugin.getHomeManager().setHome(player, name)) {
             message(player, "&cYou cannot create another home right now.");
             open(player);

@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.amethyst.*;
 import com.bx.ultimateDonutSmp2.api.EconomyExpansion;
 import com.bx.ultimateDonutSmp2.api.EconomyLeaderboardExpansion;
 import com.bx.ultimateDonutSmp2.api.EconomyRankExpansion;
+import com.bx.ultimateDonutSmp2.api.FriendsExpansion;
 import com.bx.ultimateDonutSmp2.api.HideExpansion;
 import com.bx.ultimateDonutSmp2.api.PvpExpansion;
 import com.bx.ultimateDonutSmp2.api.UltimateDonutSmp2Expansion;
@@ -366,6 +367,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             new UltimateDonutSmp2Expansion(this).register();
             new UdsExpansion(this).register();
             new HideExpansion(this).register();
+            new FriendsExpansion(this).register();
             new PvpExpansion(this).register();
             new EconomyLeaderboardExpansion(this).register();
             new EconomyRankExpansion(this).register();

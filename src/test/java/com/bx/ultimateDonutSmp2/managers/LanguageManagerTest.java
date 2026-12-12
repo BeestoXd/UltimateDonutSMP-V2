@@ -42,6 +42,8 @@ class LanguageManagerTest {
         assertEquals("it_IT", LanguageManager.resolveLocale("Italian"));
         assertEquals("pl_PL", LanguageManager.resolveLocale("polish"));
         assertEquals("nl_NL", LanguageManager.resolveLocale("Dutch"));
+        assertEquals("vi_VN", LanguageManager.resolveLocale("Vietnamese"));
+        assertEquals("vi_VN", LanguageManager.resolveLocale("vi"));
         assertNull(LanguageManager.resolveLocale("klingon"));
     }
 

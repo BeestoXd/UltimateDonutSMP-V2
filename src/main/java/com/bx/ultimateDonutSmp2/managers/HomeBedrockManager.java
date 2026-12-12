@@ -252,6 +252,12 @@ public final class HomeBedrockManager {
                 return;
             }
 
+            String blockedWorld = plugin.getHomeManager().getSetHomeBlockedMessage(player);
+            if (blockedWorld != null) {
+                player.sendMessage(ColorUtils.toComponent(blockedWorld));
+                openMain(player);
+                return;
+            }
             boolean success = plugin.getHomeManager().setHome(player, name.trim());
             if (success) {
                 player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("HOME.SET")));
