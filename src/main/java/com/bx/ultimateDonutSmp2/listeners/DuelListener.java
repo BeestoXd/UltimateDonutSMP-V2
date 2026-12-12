@@ -116,6 +116,12 @@ public class DuelListener implements Listener {
         if (plugin.getDuelManager().isInCountdown(uuid)
                 || plugin.getDuelManager().isTransitioning(uuid)) {
             event.setCancelled(true);
+            return;
+        }
+
+        if (plugin.getDuelManager().shouldHandleAsLethalEnvironment(player, event.getFinalDamage())) {
+            event.setCancelled(true);
+            plugin.getDuelManager().handleLethalEnvironmentHit(player);
         }
     }
 

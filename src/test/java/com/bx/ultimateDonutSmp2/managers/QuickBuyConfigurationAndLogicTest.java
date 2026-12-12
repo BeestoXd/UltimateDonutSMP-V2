@@ -46,7 +46,7 @@ class QuickBuyConfigurationAndLogicTest {
     void shopConfigHasValidQuickBuySection() throws Exception {
         File file = new File("src/main/resources/shop.yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-        assertTrue(config.getBoolean("QUICK-BUY.ENABLED"), "Quick Buy should be enabled by default");
+        assertFalse(config.getBoolean("QUICK-BUY.ENABLED"), "Quick Buy is disabled so /shop opens the category menu");
 
         // Verify that shop.yml has DEFAULT-ENTRIES documented in comments with example entries
         String content = java.nio.file.Files.readString(file.toPath());
@@ -143,8 +143,7 @@ class QuickBuyConfigurationAndLogicTest {
 
         // Old shop keys must be removed
         List<String> oldKeys = List.of(
-                "CATEGORIES", "END-MENU", "NETHER-MENU", "GEAR-MENU", "FOOD-MENU",
-                "EXTRA-1-MENU", "EXTRA-2-MENU", "EXTRA-3-MENU", "BACK-BUTTON"
+                "EXTRA-1-MENU", "EXTRA-2-MENU", "EXTRA-3-MENU"
         );
         for (String oldKey : oldKeys) {
             assertFalse(config.contains(oldKey), "Old shop key should be deleted: " + oldKey);

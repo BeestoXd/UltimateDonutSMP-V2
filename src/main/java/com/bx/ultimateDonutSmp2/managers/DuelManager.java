@@ -124,7 +124,7 @@ public class DuelManager {
     private final Map<UUID, DuelMapSelection> queueSelections = new HashMap<>();
     private final Map<Long, DuelMatch> activeMatches = new HashMap<>();
     private final Map<UUID, Long> activeMatchIds = new HashMap<>();
-    private final Set<String> reservedArenaIds = new HashSet<>();
+    private final Set<String> reservedArenaIds = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final Map<UUID, PendingRespawnState> pendingRespawns = new HashMap<>();
     private final Map<UUID, DuelStats> statsCache = new HashMap<>();
     private final Map<Long, ArenaSnapshot> arenaSnapshots = new java.util.concurrent.ConcurrentHashMap<>();
@@ -387,6 +387,22 @@ public class DuelManager {
 
     public int getRollbackVerticalPadding() {
         return Math.max(0, config().getInt("SETTINGS.ROLLBACK_PADDING_VERTICAL", 6));
+    } 
+
+    public int getRollbackChunkWorkers() {
+        return Math.max(1, config().getInt("SETTINGS.ROLLBACK_CHUNK_WORKERS", 4));
+    }
+
+    public int getRollbackBlocksPerTick() {
+        return Math.max(256, config().getInt("SETTINGS.ROLLBACK_BLOCKS_PER_TICK", 4096));
+    }
+
+    public long getRollbackTickInterval() {
+        return Math.max(1, config().getInt("SETTINGS.ROLLBACK_TICK_INTERVAL", 1));
+    }
+
+    public long getRollbackTimeoutTicks() {
+        return Math.max(1, config().getInt("SETTINGS.ROLLBACK_TIMEOUT_SECONDS", 120)) * 20L;
     }
 
     public int getQueueSizeCount() {
@@ -669,8 +685,19 @@ public class DuelManager {
     }
 
     public List<DuelMapOption> getSelectableMapOptions(boolean queueOnly) {
+        return getSelectableMapOptions(queueOnly, false);
+    }
+
+    /**
+     * @param hideBusyArenas when true, static arenas that are in a match or still being reset
+     *                       (reserved) are left out, so players can't pick an arena that isn't ready.
+     */
+    public List<DuelMapOption> getSelectableMapOptions(boolean queueOnly, boolean hideBusyArenas) {
         List<DuelMapOption> options = new ArrayList<>();
-        List<DuelArena> staticArenas = queueOnly ? getReadyQueueArenas() : getReadyEnabledArenas();
+        List<DuelArena> staticArenas = new ArrayList<>(queueOnly ? getReadyQueueArenas() : getReadyEnabledArenas());
+        if (hideBusyArenas) {
+            staticArenas.removeIf(arena -> reservedArenaIds.contains(arena.getId()));
+        }
         if (!staticArenas.isEmpty()) {
             options.add(new DuelMapOption(
                     DuelMapSelection.randomStatic(),
@@ -883,11 +910,17 @@ public class DuelManager {
 
         Location blockLocation = location.getBlock().getLocation();
         if (posIndex == 1) {
-            arena.setSpawn1(location);
             arena.setRegionPos1(blockLocation);
+            // pos only defines the rollback region. A spawn is borrowed from it just once, so an
+            // arena without /arena setspawn1 still works. An existing spawn is never overwritten.
+            if (arena.getSpawn1() == null) {
+                arena.setSpawn1(location);
+            }
         } else if (posIndex == 2) {
-            arena.setSpawn2(location);
             arena.setRegionPos2(blockLocation);
+            if (arena.getSpawn2() == null) {
+                arena.setSpawn2(location);
+            }
         } else {
             return false;
         }
@@ -1396,6 +1429,54 @@ public class DuelManager {
         return true;
     }
 
+    /**
+     * Lethal damage that does not come from the opponent (cactus, respawn anchor, lava, fire,
+     * void, own crystal ...). Letting the player really die sends them through the death screen
+     * and respawn pipeline, which left them locked in the duel. Treat it exactly like a lethal
+     * PvP hit instead: the damage is cancelled and the match ends right here.
+     */
+    public boolean shouldHandleAsLethalEnvironment(Player victim, double finalDamage) {
+        if (victim == null || finalDamage <= 0D) {
+            return false;
+        }
+        if (!isMatchActive(victim.getUniqueId()) || isTransitioning(victim.getUniqueId())) {
+            return false;
+        }
+        if (hasUsableTotem(victim)) {
+            return false;
+        }
+
+        double effectiveHealth = victim.getHealth() + Math.max(0D, victim.getAbsorptionAmount());
+        return finalDamage >= effectiveHealth;
+    }
+
+    public boolean handleLethalEnvironmentHit(Player victim) {
+        if (victim == null) {
+            return false;
+        }
+
+        DuelMatch match = getActiveMatch(victim.getUniqueId());
+        if (match == null || match.getStatus() != DuelMatch.MatchStatus.ACTIVE) {
+            return false;
+        }
+
+        UUID victimUuid = victim.getUniqueId();
+        UUID winnerUuid = match.getOpponent(victimUuid);
+        if (winnerUuid == null) {
+            return false;
+        }
+        Player winner = Bukkit.getPlayer(winnerUuid);
+
+        List<ItemStack> loot = extractInventory(victim);
+        finishMatch(match, winnerUuid, victimUuid, "ENVIRONMENT", false, loot, true);
+
+        if (winner != null) {
+            sendMessage(winner, "DEFEATED_PLAYER", "&ayou defeated &f{player}&a.", "{player}", publicName(victim));
+        }
+        sendMessage(victim, "LOST_DUEL", "&cyou lost the duel against &f{player}&c.", "{player}", match.getOpponentName(victimUuid));
+        return true;
+    }
+
     public boolean consumeRespawn(Player player, org.bukkit.event.player.PlayerRespawnEvent event) {
         PendingRespawnState state = pendingRespawns.remove(player.getUniqueId());
         if (state == null || state.respawnLocation() == null || state.respawnLocation().getWorld() == null) {
@@ -1414,18 +1495,73 @@ public class DuelManager {
         }
 
         event.setRespawnLocation(state.respawnLocation());
-        plugin.getSpigotScheduler().runEntity(player, () -> {
+        final UUID respawnUuid = player.getUniqueId();
+        // The respawn event fires before the new player entity owns a live scheduler, so an
+        // entity task registered right here can be retired and silently dropped on Folia. That
+        // left the loser flagged as transitioning (every command blocked, never teleported back).
+        // Register one tick later from the global scheduler instead.
+        plugin.getSpigotScheduler().runGlobalLater(() -> {
             if (!player.isOnline()) {
+                clearTransitionTracking(respawnUuid);
                 return;
             }
-            applyTransitionState(player);
-            showStoredTransitionTitle(player);
-            if (state.restoreSnapshot() != null) {
-                restoreSnapshotDirectly(player, state.restoreSnapshot());
-            }
-            teleportAfterDelay(player.getUniqueId(), state.returnLocation(), state.delayTicks(), true);
-        });
+            plugin.getSpigotScheduler().runEntity(player, () -> {
+                if (!player.isOnline()) {
+                    clearTransitionTracking(respawnUuid);
+                    return;
+                }
+                applyTransitionState(player);
+                showStoredTransitionTitle(player);
+                if (state.restoreSnapshot() != null) {
+                    restoreSnapshotDirectly(player, state.restoreSnapshot());
+                }
+                teleportAfterDelay(respawnUuid, state.returnLocation(), state.delayTicks(), true);
+            });
+        }, 2L);
+
+        // Hard failsafe that does not depend on the entity scheduler: if the return flow above
+        // never ran, send the player back and lift the duel lock anyway.
+        plugin.getSpigotScheduler().runGlobalLater(
+                () -> forceReleaseAfterRespawn(respawnUuid, state.returnLocation()),
+                Math.max(1L, state.delayTicks()) + 60L
+        );
         return true;
+    }
+
+    private void forceReleaseAfterRespawn(UUID uuid, Location returnLocation) {
+        if (uuid == null || isInDuel(uuid)) {
+            return;
+        }
+        if (!isTransitioning(uuid) && !transitionStates.containsKey(uuid)) {
+            return;
+        }
+
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null || !player.isOnline()) {
+            clearTransitionTracking(uuid);
+            return;
+        }
+        if (player.isDead()) {
+            // Still on the death screen: check again shortly instead of releasing too early.
+            plugin.getSpigotScheduler().runGlobalLater(() -> forceReleaseAfterRespawn(uuid, returnLocation), 40L);
+            return;
+        }
+
+        plugin.getLogger().warning("Duel return flow did not complete for " + player.getName()
+                + "; forcing the return and clearing the duel lock.");
+        Runnable release = () -> plugin.getSpigotScheduler().runEntity(player, () -> {
+            if (player.isOnline()) {
+                healPlayer(player);
+                restoreTransitionState(player);
+            } else {
+                clearTransitionTracking(uuid);
+            }
+        });
+        if (returnLocation != null && returnLocation.getWorld() != null) {
+            executeInternalTeleportAsync(player, returnLocation).whenComplete((ok, error) -> release.run());
+        } else {
+            release.run();
+        }
     }
 
     public boolean isInternalTeleport(UUID uuid) {
@@ -1715,7 +1851,12 @@ public class DuelManager {
         activeMatches.remove(match.getId());
         activeMatchIds.remove(match.getPlayerOneUuid());
         activeMatchIds.remove(match.getPlayerTwoUuid());
-        reservedArenaIds.remove(match.getArena().getId());
+        boolean deferArenaRelease = !match.usesGeneratedWorld()
+                && match.getArena().hasRollbackRegion()
+                && arenaSnapshots.containsKey(match.getId());
+        if (!deferArenaRelease) {
+            reservedArenaIds.remove(match.getArena().getId());
+        }
         borderEscapeTicks.remove(match.getPlayerOneUuid());
         borderEscapeTicks.remove(match.getPlayerTwoUuid());
         recordRecentlyFinishedParticipant(match.getPlayerOneUuid());
@@ -1845,7 +1986,8 @@ public class DuelManager {
                     delayTicks + 40L
             );
         } else {
-            plugin.getSpigotScheduler().runGlobalLater(() -> rollbackArena(match.getId()), delayTicks + 1L);
+            final String arenaId = match.getArena().getId();
+            plugin.getSpigotScheduler().runGlobalLater(() -> rollbackArena(match.getId(), arenaId), delayTicks + 1L);
         }
     }
 
@@ -3648,6 +3790,7 @@ public class DuelManager {
                 || player.getInventory().getItemInOffHand().getType() == Material.TOTEM_OF_UNDYING;
     }
 
+
     private ArenaSnapshot captureArenaSnapshot(DuelArena arena) {
         if (arena == null || !arena.hasRollbackRegion()) {
             return null;
@@ -3668,92 +3811,189 @@ public class DuelManager {
         int verticalPadding = getRollbackVerticalPadding();
         int minX = Math.min(pos1.getBlockX(), pos2.getBlockX()) - horizontalPadding;
         int maxX = Math.max(pos1.getBlockX(), pos2.getBlockX()) + horizontalPadding;
-        int minY = Math.min(pos1.getBlockY(), pos2.getBlockY()) - verticalPadding;
-        int maxY = Math.max(pos1.getBlockY(), pos2.getBlockY()) + verticalPadding;
+        int minY = Math.max(world.getMinHeight(), Math.min(pos1.getBlockY(), pos2.getBlockY()) - verticalPadding);
+        int maxY = Math.min(world.getMaxHeight() - 1, Math.max(pos1.getBlockY(), pos2.getBlockY()) + verticalPadding);
         int minZ = Math.min(pos1.getBlockZ(), pos2.getBlockZ()) - horizontalPadding;
         int maxZ = Math.max(pos1.getBlockZ(), pos2.getBlockZ()) + horizontalPadding;
 
-        // Folia: a block may only be read from the region thread that owns its chunk, and an arena
-        // can span several regions. The snapshot is therefore filled chunk by chunk on the owning
-        // region threads instead of in one pass on the calling thread.
-        List<BlockSnapshot> blocks = Collections.synchronizedList(new ArrayList<>());
-        final int fMinX = minX;
-        final int fMaxX = maxX;
-        final int fMinY = Math.max(minY, world.getMinHeight());
-        final int fMaxY = Math.min(maxY, world.getMaxHeight() - 1);
-        final int fMinZ = minZ;
-        final int fMaxZ = maxZ;
-        for (int cx = minX >> 4; cx <= (maxX >> 4); cx++) {
-            for (int cz = minZ >> 4; cz <= (maxZ >> 4); cz++) {
-                final int chunkX = cx;
-                final int chunkZ = cz;
-                plugin.getSpigotScheduler().runRegion(world, chunkX, chunkZ, () -> {
-                    int fromX = Math.max(fMinX, chunkX << 4);
-                    int toX = Math.min(fMaxX, (chunkX << 4) + 15);
-                    int fromZ = Math.max(fMinZ, chunkZ << 4);
-                    int toZ = Math.min(fMaxZ, (chunkZ << 4) + 15);
-                    List<BlockSnapshot> local = new ArrayList<>();
-                    for (int x = fromX; x <= toX; x++) {
-                        for (int y = fMinY; y <= fMaxY; y++) {
-                            for (int z = fromZ; z <= toZ; z++) {
-                                Block block = world.getBlockAt(x, y, z);
-                                local.add(new BlockSnapshot(x, y, z, block.getBlockData().getAsString()));
-                            }
-                        }
-                    }
-                    blocks.addAll(local);
-                });
-            }
-        }
+        // Folia: a chunk may only be touched on the region thread that owns it, and loading a
+        // chunk synchronously from inside a region tick stalls that region (watchdog). So the
+        // chunks are loaded asynchronously, a few at a time, and each one is captured as a compact
+        // ChunkSnapshot on its owning region thread.
+        Map<Long, org.bukkit.ChunkSnapshot> chunks = new java.util.concurrent.ConcurrentHashMap<>();
+        ArenaSnapshot snapshot = new ArenaSnapshot(world.getName(), minX, maxX, minY, maxY, minZ, maxZ, chunks);
 
-        return new ArenaSnapshot(world.getName(), minX, maxX, minY, maxY, minZ, maxZ, blocks);
+        runChunkQueue(world, snapshot, (chunkX, chunkZ, done) ->
+                plugin.getSpigotScheduler().runRegion(world, chunkX, chunkZ, () -> {
+                    try {
+                        chunks.put(chunkKey(chunkX, chunkZ),
+                                world.getChunkAt(chunkX, chunkZ).getChunkSnapshot(false, false, false));
+                    } finally {
+                        done.run();
+                    }
+                }), null);
+
+        return snapshot;
     }
 
-    private void rollbackArena(long matchId) {
-        ArenaSnapshot snapshot = arenaSnapshots.remove(matchId);
-        if (snapshot == null) {
-            return;
-        }
+    private static long chunkKey(int chunkX, int chunkZ) {
+        return (((long) chunkX) << 32) ^ (chunkZ & 0xFFFFFFFFL);
+    }
 
-        World world = Bukkit.getWorld(snapshot.worldName());
-        if (world == null) {
-            return;
-        }
+    private interface ChunkStep {
+        void run(int chunkX, int chunkZ, Runnable done);
+    }
 
-        // Group the saved blocks by chunk so each chunk is restored on its own region thread.
-        Map<Long, List<BlockSnapshot>> byChunk = new HashMap<>();
-        List<BlockSnapshot> copy;
-        synchronized (snapshot.blocks()) {
-            copy = new ArrayList<>(snapshot.blocks());
-        }
-        for (BlockSnapshot b : copy) {
-            long key = (((long) (b.x() >> 4)) << 32) ^ ((b.z() >> 4) & 0xFFFFFFFFL);
-            byChunk.computeIfAbsent(key, k -> new ArrayList<>()).add(b);
-        }
-
+    /**
+     * Walks every chunk covered by the snapshot bounds with at most ARENA_CHUNK_WORKERS chunks in
+     * flight. Each chunk is loaded asynchronously first, then handed to the step, which has to run
+     * its work on the chunk's region thread and call done when it has finished.
+     */
+    private void runChunkQueue(World world, ArenaSnapshot snapshot, ChunkStep step, Runnable onComplete) {
+        java.util.concurrent.ConcurrentLinkedQueue<int[]> queue = new java.util.concurrent.ConcurrentLinkedQueue<>();
         for (int cx = snapshot.minX() >> 4; cx <= (snapshot.maxX() >> 4); cx++) {
             for (int cz = snapshot.minZ() >> 4; cz <= (snapshot.maxZ() >> 4); cz++) {
-                final int chunkX = cx;
-                final int chunkZ = cz;
-                final List<BlockSnapshot> chunkBlocks =
-                        byChunk.getOrDefault((((long) chunkX) << 32) ^ (chunkZ & 0xFFFFFFFFL), List.of());
-                plugin.getSpigotScheduler().runRegion(world, chunkX, chunkZ, () -> {
-                    for (BlockSnapshot blockSnapshot : chunkBlocks) {
-                        Block block = world.getBlockAt(blockSnapshot.x(), blockSnapshot.y(), blockSnapshot.z());
-                        try {
-                            BlockData data = Bukkit.createBlockData(blockSnapshot.blockDataString());
-                            block.setBlockData(data, false);
-                        } catch (IllegalArgumentException exception) {
-                            plugin.getLogger().log(Level.WARNING,
-                                    "failed to restore duel arena block at "
-                                            + blockSnapshot.x() + "," + blockSnapshot.y() + "," + blockSnapshot.z(),
-                                    exception);
-                        }
-                    }
-                    cleanupTransientEntitiesInChunk(snapshot, world.getChunkAt(chunkX, chunkZ));
-                });
+                queue.add(new int[]{cx, cz});
             }
         }
+        int workers = Math.max(1, Math.min(getRollbackChunkWorkers(), queue.size()));
+        java.util.concurrent.atomic.AtomicInteger active = new java.util.concurrent.atomic.AtomicInteger(workers);
+        Runnable workerFinished = () -> {
+            if (active.decrementAndGet() == 0 && onComplete != null) {
+                onComplete.run();
+            }
+        };
+        for (int i = 0; i < workers; i++) {
+            pumpChunkQueue(world, queue, step, workerFinished);
+        }
+    }
+
+    private void pumpChunkQueue(World world, java.util.concurrent.ConcurrentLinkedQueue<int[]> queue,
+                                ChunkStep step, Runnable workerFinished) {
+        int[] next = queue.poll();
+        if (next == null) {
+            workerFinished.run();
+            return;
+        }
+        final int chunkX = next[0];
+        final int chunkZ = next[1];
+        loadArenaChunkAsync(world, chunkX, chunkZ).whenComplete((available, error) -> {
+            Runnable done = () -> pumpChunkQueue(world, queue, step, workerFinished);
+            if (error != null || !Boolean.TRUE.equals(available)) {
+                plugin.getSpigotScheduler().runAsync(done);
+                return;
+            }
+            try {
+                step.run(chunkX, chunkZ, done);
+            } catch (RuntimeException exception) {
+                plugin.getLogger().log(Level.WARNING, "duel arena chunk step failed", exception);
+                plugin.getSpigotScheduler().runAsync(done);
+            }
+        });
+    }
+
+    /**
+     * Paper/Folia's World#getChunkAtAsync (looked up by reflection, the project does not compile
+     * against paper-api). Unlike PaperChunkLoader it never touches the chunk from the calling
+     * thread, which Folia forbids outside the owning region. Chunks that were never generated
+     * are not created.
+     */
+    private java.util.concurrent.CompletableFuture<Boolean> loadArenaChunkAsync(World world, int chunkX, int chunkZ) {
+        try {
+            java.lang.reflect.Method method =
+                    world.getClass().getMethod("getChunkAtAsync", int.class, int.class, boolean.class);
+            Object result = method.invoke(world, chunkX, chunkZ, false);
+            if (result instanceof java.util.concurrent.CompletableFuture<?> future) {
+                return future.handle((chunk, error) -> error == null && chunk != null);
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // fall through to the region-thread path below
+        }
+        // No async API available (non-Paper server): the step itself loads the chunk on its region.
+        return java.util.concurrent.CompletableFuture.completedFuture(true);
+    }
+
+    private void rollbackArena(long matchId, String arenaId) {
+        java.util.concurrent.atomic.AtomicBoolean released = new java.util.concurrent.atomic.AtomicBoolean(false);
+        Runnable release = () -> {
+            if (released.compareAndSet(false, true) && arenaId != null) {
+                reservedArenaIds.remove(arenaId);
+            }
+        };
+
+        ArenaSnapshot snapshot = arenaSnapshots.remove(matchId);
+        World world = snapshot == null ? null : Bukkit.getWorld(snapshot.worldName());
+        if (snapshot == null || world == null) {
+            release.run();
+            return;
+        }
+
+        // Safety net: never keep an arena locked forever if a reset gets stuck.
+        plugin.getSpigotScheduler().runGlobalLater(() -> {
+            if (released.compareAndSet(false, true)) {
+                plugin.getLogger().warning("duel arena " + arenaId + " reset timed out, releasing it");
+                if (arenaId != null) {
+                    reservedArenaIds.remove(arenaId);
+                }
+            }
+        }, getRollbackTimeoutTicks());
+
+        runChunkQueue(world, snapshot, (chunkX, chunkZ, done) ->
+                plugin.getSpigotScheduler().runRegion(world, chunkX, chunkZ, () ->
+                        restoreArenaChunk(snapshot, world, chunkX, chunkZ, done)), release);
+    }
+
+    /** Runs on the region thread owning the chunk. Restores it in slices of N blocks per tick. */
+    private void restoreArenaChunk(ArenaSnapshot snapshot, World world, int chunkX, int chunkZ, Runnable done) {
+        org.bukkit.ChunkSnapshot saved = snapshot.chunks().get(chunkKey(chunkX, chunkZ));
+        int fromX = Math.max(snapshot.minX(), chunkX << 4);
+        int toX = Math.min(snapshot.maxX(), (chunkX << 4) + 15);
+        int fromZ = Math.max(snapshot.minZ(), chunkZ << 4);
+        int toZ = Math.min(snapshot.maxZ(), (chunkZ << 4) + 15);
+        int sizeX = toX - fromX + 1;
+        int sizeZ = toZ - fromZ + 1;
+        long layer = (long) sizeX * sizeZ;
+        long total = saved == null ? 0L : layer * (snapshot.maxY() - snapshot.minY() + 1);
+        restoreArenaSlice(snapshot, world, chunkX, chunkZ, saved, fromX, fromZ, sizeZ, layer, total, 0L, done);
+    }
+
+    private void restoreArenaSlice(ArenaSnapshot snapshot, World world, int chunkX, int chunkZ,
+                                   org.bukkit.ChunkSnapshot saved, int fromX, int fromZ, int sizeZ,
+                                   long layer, long total, long cursor, Runnable done) {
+        try {
+            org.bukkit.Chunk chunk = world.getChunkAt(chunkX, chunkZ);
+            if (saved != null && cursor < total) {
+                long end = Math.min(total, cursor + getRollbackBlocksPerTick());
+                for (long i = cursor; i < end; i++) {
+                    int y = snapshot.minY() + (int) (i / layer);
+                    int rem = (int) (i % layer);
+                    int x = fromX + rem / sizeZ;
+                    int z = fromZ + rem % sizeZ;
+                    BlockData original = saved.getBlockData(x & 15, y, z & 15);
+                    Block block = chunk.getBlock(x & 15, y, z & 15);
+                    if (!block.getBlockData().equals(original)) {
+                        block.setBlockData(original, false);
+                    }
+                }
+                if (end < total) {
+                    org.bukkit.scheduler.BukkitTask task = plugin.getSpigotScheduler().runRegionLater(
+                            new Location(world, chunkX << 4, snapshot.minY(), chunkZ << 4),
+                            () -> restoreArenaSlice(snapshot, world, chunkX, chunkZ, saved, fromX, fromZ,
+                                    sizeZ, layer, total, end, done),
+                            getRollbackTickInterval());
+                    if (task != null) {
+                        return;
+                    }
+                    plugin.getLogger().warning("failed to schedule next arena reset slice");
+                    done.run();
+                    return;
+                }
+            }
+            cleanupTransientEntitiesInChunk(snapshot, chunk);
+        } catch (RuntimeException exception) {
+            plugin.getLogger().log(Level.WARNING, "duel arena reset slice failed", exception);
+        }
+        done.run();
     }
 
     private void cleanupTransientEntitiesInChunk(ArenaSnapshot snapshot, org.bukkit.Chunk chunk) {
@@ -4884,9 +5124,6 @@ public class DuelManager {
     ) {
     }
 
-    private record BlockSnapshot(int x, int y, int z, String blockDataString) {
-    }
-
     private record ArenaSnapshot(
             String worldName,
             int minX,
@@ -4895,7 +5132,7 @@ public class DuelManager {
             int maxY,
             int minZ,
             int maxZ,
-            List<BlockSnapshot> blocks
+            Map<Long, org.bukkit.ChunkSnapshot> chunks
     ) {
         private boolean contains(Location location) {
             if (location == null || location.getWorld() == null) {

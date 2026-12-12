@@ -119,9 +119,9 @@ public class AmethystToolsManager {
                 "&#A303F9Shard Axe",
                 AmethystToolType.CHOPPER,
                 Material.NETHERITE_AXE,
-                List.of("EFFICIENCY:5", "UNBREAKING:3", "MENDING:1"),
+                List.of("EFFICIENCY:5", "UNBREAKING:3", "MENDING:1"), 
                 List.of(
-                        "&fBreaks Full Tree",
+                        "&fBreaks Full Tree",                                               
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",

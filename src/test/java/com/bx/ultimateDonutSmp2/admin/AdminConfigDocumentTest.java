@@ -34,7 +34,8 @@ class AdminConfigDocumentTest {
         ));
         assertTrue(updated.contains(banner));
         assertTrue(updated.contains("TITLE: \"&8New Shop\""));
-        assertFalse(updated.contains("TITLE: \"&8Shard Shop\""));
+        // SHARD-SHOP-MENU (the /shop category) keeps its own "&8Shard Shop" title, so exactly one must remain.
+        assertEquals(1, updated.split("TITLE: \"&8Shard Shop\"", -1).length - 1);
 
         AdminConfigDocument again = AdminConfigDocument.parse("shop.yml", updated);
         assertEquals("&8New Shop", assertInstanceOf(
