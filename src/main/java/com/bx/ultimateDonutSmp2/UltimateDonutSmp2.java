@@ -1084,8 +1084,8 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
 
     private boolean checkMinecraftVersionSupport() {
         boolean isFolia = isClassAvailable("io.papermc.paper.threadedregions.RegionizedServer");
-        String minVersion = "26.1.2";
-        String maxVersion = "26.3";
+        String minVersion = MIN_SUPPORTED_MINECRAFT;
+        String maxVersion = MAX_SUPPORTED_MINECRAFT;
         String platformName = isFolia ? "Folia" : "Spigot/Paper";
 
         String bukkitVersion = getServer().getBukkitVersion();
@@ -1096,7 +1096,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             mcVersion = parts[0] + "." + parts[1] + "." + parts[2];
         }
 
-        if (compareVersions(mcVersion, minVersion) < 0 || compareVersions(mcVersion, maxVersion) > 0) {
+        if (!isSupportedMinecraftVersion(mcVersion, minVersion, maxVersion)) {
             getLogger().severe("====================================================");
             getLogger().severe("ERROR: Unsupported Minecraft version!");
             getLogger().severe("Platform detected: " + platformName);
@@ -1109,7 +1109,23 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return true;
     }
 
-    private int compareVersions(String v1, String v2) {
+    static final String MIN_SUPPORTED_MINECRAFT = "26.1.2";
+    static final String MAX_SUPPORTED_MINECRAFT = "26.4";
+
+    /**
+     * The upper bound is a release line, not an exact version: with "26.4" every 26.4.x hotfix
+     * is accepted, and only 26.5 and newer are refused.
+     */
+    static boolean isSupportedMinecraftVersion(String mcVersion, String minVersion, String maxVersion) {
+        if (mcVersion == null || mcVersion.isBlank()) {
+            return false;
+        }
+        String[] parts = mcVersion.trim().split("\\.");
+        String releaseLine = parts.length >= 2 ? parts[0] + "." + parts[1] : mcVersion.trim();
+        return compareVersions(mcVersion, minVersion) >= 0 && compareVersions(releaseLine, maxVersion) <= 0;
+    }
+
+    static int compareVersions(String v1, String v2) {
         String[] parts1 = v1.split("\\.");
         String[] parts2 = v2.split("\\.");
         int length = Math.max(parts1.length, parts2.length);

@@ -26,7 +26,7 @@
           outside com.bx.ultimateDonutSmp2.dialogs may import io.papermc.paper.*, and the
           dialog layer is gated behind DialogSupport so a Spigot server never loads it.
         -->
-        <paper-api.version>26.3.build.273-stable</paper-api.version>
+        <paper-api.version>[26.4.build,26.5)</paper-api.version>
         <!--
           paper-api drags in an older adventure-api than MiniMessage expects. Pinning the
           Adventure artifacts here keeps the shaded copy on one version instead of letting
@@ -51,7 +51,7 @@
         <folia.supported>true</folia.supported>
         <minecraft.api.version>26.1.2</minecraft.api.version>
         <server.variant>paper-spigot</server.variant>
-        <server.supported.range>26.1.2-26.3</server.supported.range>
+        <server.supported.range>26.1.2-26.4</server.supported.range>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
