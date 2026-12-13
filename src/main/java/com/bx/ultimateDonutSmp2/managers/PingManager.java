@@ -19,6 +19,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
@@ -209,27 +210,53 @@ public final class PingManager implements Listener {
      * Updates the underlying NMS ServerPlayer.latency field so player.getPing() and
      * server tablist packets reflect the updated ping value across all server systems.
      */
+    // Reflection results per runtime class. Looking up getHandle and walking the class hierarchy
+    // for "latency" (one NoSuchFieldException per level) ran on every keep-alive packet and every
+    // tablist update, which showed up as one of the plugin's largest allocation sources.
+    private static final java.util.Map<Class<?>, Optional<Method>> HANDLE_METHODS = new ConcurrentHashMap<>();
+    private static final java.util.Map<Class<?>, Optional<Field>> LATENCY_FIELDS = new ConcurrentHashMap<>();
+
     private void setNmsLatency(Player player, int latency) {
         if (player == null) return;
         try {
-            Method getHandle = player.getClass().getMethod("getHandle");
+            Method getHandle = HANDLE_METHODS.computeIfAbsent(player.getClass(), PingManager::findHandleMethod).orElse(null);
+            if (getHandle == null) return;
             Object handle = getHandle.invoke(player);
             if (handle == null) return;
 
-            Class<?> clazz = handle.getClass();
-            while (clazz != null && clazz != Object.class) {
-                try {
-                    Field f = clazz.getDeclaredField("latency");
-                    f.setAccessible(true);
-                    f.set(handle, latency);
-                    return;
-                } catch (NoSuchFieldException ignored) {
-                    clazz = clazz.getSuperclass();
-                }
+            Field field = LATENCY_FIELDS.computeIfAbsent(handle.getClass(), PingManager::findLatencyField).orElse(null);
+            if (field != null) {
+                field.set(handle, latency);
             }
         } catch (Throwable ignored) {
             // Quiet fallback if NMS field is not accessible or named differently
         }
+    }
+
+    private static Optional<Method> findHandleMethod(Class<?> playerClass) {
+        try {
+            return Optional.of(playerClass.getMethod("getHandle"));
+        } catch (NoSuchMethodException | RuntimeException exception) {
+            return Optional.empty();
+        }
+    }
+
+    private static Optional<Field> findLatencyField(Class<?> handleClass) {
+        Class<?> clazz = handleClass;
+        while (clazz != null && clazz != Object.class) {
+            for (Field field : clazz.getDeclaredFields()) {
+                if ("latency".equals(field.getName())) {
+                    try {
+                        field.setAccessible(true);
+                        return Optional.of(field);
+                    } catch (RuntimeException exception) {
+                        return Optional.empty();
+                    }
+                }
+            }
+            clazz = clazz.getSuperclass();
+        }
+        return Optional.empty();
     }
 
     public boolean isProtocolLibEnabled() {
