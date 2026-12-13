@@ -125,11 +125,33 @@ public final class PermissionUtils {
         return 0;
     }
 
+    /**
+     * Permission strings come from a small, fixed set (plugin.yml, LuckPerms nodes, config), but
+     * {@link #hasExact} normalised every one of a player's effective permissions on every call - for
+     * an op that is thousands of mojibake repairs per check, enough to dominate tablist updates. The
+     * result only depends on the input, so it is memoised.
+     */
+    private static final int NORMALIZED_CACHE_LIMIT = 16_384;
+    private static final java.util.concurrent.ConcurrentHashMap<String, String> NORMALIZED_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     public static String normalizePermissionNode(String permission) {
         if (permission == null || permission.isBlank()) {
             return "";
         }
+        String cached = NORMALIZED_CACHE.get(permission);
+        if (cached != null) {
+            return cached;
+        }
+        String normalized = computeNormalizedPermissionNode(permission);
+        if (NORMALIZED_CACHE.size() >= NORMALIZED_CACHE_LIMIT) {
+            NORMALIZED_CACHE.clear();
+        }
+        NORMALIZED_CACHE.put(permission, normalized);
+        return normalized;
+    }
 
+    private static String computeNormalizedPermissionNode(String permission) {
         String value = normalizeRawPermissionNode(permission.trim().toLowerCase(Locale.ROOT));
         String repaired = normalizeRawPermissionNode(repairMojibake(permission.trim()).toLowerCase(Locale.ROOT));
         if (scoreNormalizedPermission(repaired) < scoreNormalizedPermission(value)) {

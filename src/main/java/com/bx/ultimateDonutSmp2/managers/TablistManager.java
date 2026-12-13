@@ -46,6 +46,21 @@ import java.util.regex.Pattern;
 
 public class TablistManager {
 
+    // ── Hot path caches (performance) ────────────────────────────────────────
+    // The tablist updates every player every 2 seconds and each update resolves the Donut+ badge.
+    // Profiling showed ~45% of the main thread and ~37 MB/s of allocations coming from repeated
+    // class lookups (a ClassNotFoundException per lookup when LuckPerms is absent) and permission
+    // normalisation, enough for ~100 ms ticks with two players online.
+    private static final ClassNotFoundException OPTIONAL_PLUGIN_ABSENT =
+            new ClassNotFoundException("optional plugin is not installed");
+    private static final long BADGE_CACHE_MILLIS = 500L;
+    private final Map<String, Class<?>> optionalPluginClasses = new ConcurrentHashMap<>();
+    private final Map<UUID, CachedBadge> badgeCache = new ConcurrentHashMap<>();
+
+    private record CachedBadge(String badge, long resolvedAt) {
+    }
+
+
     /** LuckPerms user metadata may not be ready on the first join tick; retry tab names after these delays. */
     static final List<Long> DEFERRED_TABLIST_NAME_REFRESH_DELAYS = List.of(8L, 20L);
 
@@ -509,6 +524,9 @@ public class TablistManager {
     }
 
     public void removePlayer(UUID playerId) {
+        if (playerId != null) {
+            badgeCache.remove(playerId);
+        }
         refreshedSkinHeads.remove(playerId);
         pendingSkinHeadTextureRefreshes.remove(playerId);
         removeCachedSkinTexture(playerId);
@@ -1170,6 +1188,9 @@ public class TablistManager {
     }
 
     private Object resolveLuckPermsPlayerAdapter() throws ReflectiveOperationException {
+        if (!Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
+            throw OPTIONAL_PLUGIN_ABSENT;
+        }
         Class<?> providerClass = findOptionalPluginClass("LuckPerms", "net.luckperms.api.LuckPermsProvider");
         Object luckPerms = invokeStaticNoArg(providerClass, "get");
         return invokeCompatible(luckPerms, "getPlayerAdapter", Player.class);
@@ -1235,14 +1256,40 @@ public class TablistManager {
                 .replace("%money%", moneyCompact)
                 .replace("%balance%", moneyCompact)
                 .replace("%ping%", String.valueOf(ping))
-                .replace("%donut_badge%", resolveDonutPlusBadge(player))
-                .replace("<donut_badge>", resolveDonutPlusBadge(player))
-                .replace("%donutplus_badge%", resolveDonutPlusBadge(player))
-                .replace("<donutplus_badge>", resolveDonutPlusBadge(player))
-                .replace("%economy_donutplus%", resolveDonutPlusBadge(player))
-                .replace("%donutplus%", resolveDonutPlusBadge(player))
-                .replace("%economy_donutplusplus%", resolveDonutPlusBadge(player))
-                .replace("%donutplusplus%", resolveDonutPlusBadge(player));
+                .replace("%donut_badge%", badge(text, player))
+                .replace("<donut_badge>", badge(text, player))
+                .replace("%donutplus_badge%", badge(text, player))
+                .replace("<donutplus_badge>", badge(text, player))
+                .replace("%economy_donutplus%", badge(text, player))
+                .replace("%donutplus%", badge(text, player))
+                .replace("%economy_donutplusplus%", badge(text, player))
+                .replace("%donutplusplus%", badge(text, player));
+    }
+
+    static boolean containsBadgeToken(String text) {
+        return text != null && (text.contains("donut_badge")
+                || text.contains("donutplus_badge")
+                || text.contains("%economy_donutplus")
+                || text.contains("%donutplus"));
+    }
+
+    /**
+     * The badge for a text, resolved only when the text uses a badge token and at most once per
+     * player per {@link #BADGE_CACHE_MILLIS}: a single tablist pass asks for it up to eight times
+     * per text and for the header, footer and name of every player.
+     */
+    private String badge(String text, Player player) {
+        if (player == null || !containsBadgeToken(text)) {
+            return "";
+        }
+        long now = System.currentTimeMillis();
+        CachedBadge cached = badgeCache.get(player.getUniqueId());
+        if (cached != null && now - cached.resolvedAt() < BADGE_CACHE_MILLIS) {
+            return cached.badge();
+        }
+        String resolved = resolveDonutPlusBadge(player);
+        badgeCache.put(player.getUniqueId(), new CachedBadge(resolved, now));
+        return resolved;
     }
 
     private String formatCompactCount(long count) {
@@ -2292,6 +2339,35 @@ public class TablistManager {
     }
 
     private Class<?> findOptionalPluginClass(String pluginName, String className) throws ClassNotFoundException {
+        Plugin owner = findPluginIgnoreCase(pluginName);
+        if (owner == null) {
+            // Its API cannot be on the classpath without the plugin; skip the per-loader misses.
+            throw OPTIONAL_PLUGIN_ABSENT;
+        }
+        String key = pluginName + '|' + className + '|' + System.identityHashCode(owner);
+        Class<?> cached = optionalPluginClasses.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        Class<?> resolved = lookupOptionalPluginClass(pluginName, className);
+        optionalPluginClasses.put(key, resolved);
+        return resolved;
+    }
+
+    private static Plugin findPluginIgnoreCase(String pluginName) {
+        Plugin plugin = Bukkit.getPluginManager().getPlugin(pluginName);
+        if (plugin != null) {
+            return plugin;
+        }
+        for (Plugin candidate : Bukkit.getPluginManager().getPlugins()) {
+            if (candidate != null && pluginName.equalsIgnoreCase(candidate.getName())) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    private Class<?> lookupOptionalPluginClass(String pluginName, String className) throws ClassNotFoundException {
         ClassNotFoundException missing = null;
         for (ClassLoader loader : optionalPluginClassLoaders(pluginName)) {
             try {
