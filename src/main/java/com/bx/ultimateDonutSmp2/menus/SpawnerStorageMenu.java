@@ -527,7 +527,7 @@ public class SpawnerStorageMenu extends BaseMenu {
             event.setCancelled(true);
             if (rawSlot == sellSlot) {
                 plugin.getSpawnerManager().playSellConfirmOpenSound(player);
-                new SpawnerSellConfirmMenu(plugin, spawnerId, page).open(player);
+                new SpawnerSellConfirmMenu(plugin, spawnerId, page, this instanceof SpawnerMainMenu).open(player);
             } else if (rawSlot == dropSlot) {
                 ActionResult result = plugin.getSpawnerManager().dropPageLoot(player, instance, page);
                 player.sendMessage(ColorUtils.toComponent(result.message()));

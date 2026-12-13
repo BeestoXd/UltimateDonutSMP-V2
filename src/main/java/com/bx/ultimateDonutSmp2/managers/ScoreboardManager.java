@@ -663,13 +663,34 @@ public class ScoreboardManager {
         return paddedSidebarIcon(currency.symbolColor(type) + "&l" + currency.symbol(type), columnWidth);
     }
 
+    /**
+     * The arena sidebar in pvp.yml uses %player_name%, which PlaceholderAPI only fills when its
+     * separate Player expansion is installed, so without it the sidebar showed the raw text
+     * (#313). It is filled here instead, with the hide-aware public name, like the tablist does.
+     */
+    static String replacePlayerName(String line, String playerName) {
+        if (line == null || playerName == null || !line.contains("%player_name%")) {
+            return line;
+        }
+        return line.replace("%player_name%", playerName);
+    }
+
+    private String arenaPlayerName(Player player) {
+        if (player == null) {
+            return "";
+        }
+        return plugin.getHideManager() != null ? plugin.getHideManager().publicName(player) : player.getName();
+    }
+
     private List<String> getLines(Player player, SidebarSettings settings, SidebarValues values) {
         // Inside the ranked arena the sidebar is the arena's own, straight out of pvp.yml. None of
         // the survival extras below apply there, so it returns before any of them are read.
         if (usesArenaSidebar(player)) {
             List<String> arenaLines = new ArrayList<>();
+            String playerName = arenaPlayerName(player);
             for (String line : plugin.getPvpManager().getScoreboardLines()) {
-                arenaLines.add(applySidebarPlaceholders(applySidebarLayoutPlaceholders(line, settings), values));
+                arenaLines.add(applySidebarPlaceholders(
+                        applySidebarLayoutPlaceholders(replacePlayerName(line, playerName), settings), values));
             }
             return arenaLines;
         }

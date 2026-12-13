@@ -854,7 +854,7 @@ CRATES:
         SLOT: 10
         DISPLAY:
           MATERIAL: NETHERITE_AXE
-          DISPLAY-NAME: '&#9B59B6&lAmethyst Tree Chopper'
+          DISPLAY-NAME: '&#9B59B6&lShard Axe'
           LORE:
           - "&fBreaks Full Tree"
           - "&7Efficiency V"
@@ -871,7 +871,7 @@ CRATES:
         SLOT: 11
         DISPLAY:
           MATERIAL: NETHERITE_AXE
-          DISPLAY-NAME: '&#9B59B6&lAmethyst Sell Axe'
+          DISPLAY-NAME: '&#9B59B6&lShard Sell Axe'
           LORE:
           - '&7Sell full chests'
           - "&7Efficiency V"
@@ -888,7 +888,7 @@ CRATES:
         SLOT: 12
         DISPLAY:
           MATERIAL: NETHERITE_PICKAXE
-          DISPLAY-NAME: '&#9B59B6&lAmethyst Drill'
+          DISPLAY-NAME: '&#9B59B6&lShard Pickaxe'
           LORE:
           - "&fBreaks 9 Blocks at Once"
           - "&7Fortune III"
@@ -906,7 +906,7 @@ CRATES:
         SLOT: 13
         DISPLAY:
           MATERIAL: NETHERITE_SHOVEL
-          DISPLAY-NAME: '&#9B59B6&lAmethyst Shovel'
+          DISPLAY-NAME: '&#9B59B6&lShard Shovel'
           LORE:
           - "&fBreaks 9 Blocks at Once"
           - "&7Fortune III"

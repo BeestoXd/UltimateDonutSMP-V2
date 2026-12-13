@@ -61,6 +61,7 @@ public class PvpManager {
     private final UltimateDonutSmp2 plugin;
 
     private final Map<UUID, PvpSession> sessions = new ConcurrentHashMap<>();
+    private final PvpInventoryStash inventoryStash;
     private final Map<UUID, PvpStats> statsCache = new ConcurrentHashMap<>();
     private final Map<UUID, Map<UUID, KillRecord>> killHistory = new ConcurrentHashMap<>();
     private final Map<UUID, Location[]> wandSelections = new ConcurrentHashMap<>();
@@ -74,6 +75,7 @@ public class PvpManager {
 
     public PvpManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
+        this.inventoryStash = new PvpInventoryStash(plugin.getDataFolder(), plugin.getLogger());
         ensureTables();
         loadRanks();
         loadKits();
@@ -414,6 +416,15 @@ public class PvpManager {
             return;
         }
 
+        // The kit replaces whatever the player carries. Their survival inventory goes to disk
+        // first and comes back when they leave (#311). If it cannot be stored, the kit is refused
+        // rather than wiping items.
+        if (shouldStashInventory() && !inventoryStash.saveIfAbsent(player)) {
+            send(player, message("KIT_STASH_FAILED",
+                    "&cYour inventory could not be stored safely, so no kit was given. Contact staff."));
+            return;
+        }
+
         PlayerInventory inventory = player.getInventory();
         inventory.clear();
         for (int slot = 0; slot < PvpKit.CONTENT_SIZE; slot++) {
@@ -668,6 +679,28 @@ public class PvpManager {
         player.getInventory().setItemInOffHand(null);
         for (PotionEffect effect : new ArrayList<>(player.getActivePotionEffects())) {
             player.removePotionEffect(effect.getType());
+        }
+        restoreStashedInventory(player);
+    }
+
+    private boolean shouldStashInventory() {
+        // Switched off, the server owns per-world inventories (see takeKitBack) and the arena
+        // touches nothing on the way out, so it has nothing to give back either.
+        return config().getBoolean("SETTINGS.CLEAR_KIT_ON_LEAVE", true);
+    }
+
+    /**
+     * Gives back the survival inventory stored when the player got their first kit, once it is
+     * safe: not inside the arena and not on the death screen (a respawn would drop what was put
+     * back). Called on leaving, on respawn and on login, so a crash cannot lose it either.
+     */
+    public void restoreStashedInventory(Player player) {
+        if (player == null || !player.isOnline() || player.isDead()
+                || isInArena(player.getUniqueId()) || !inventoryStash.has(player.getUniqueId())) {
+            return;
+        }
+        if (inventoryStash.restore(player)) {
+            send(player, message("INVENTORY_RESTORED", "&aYour inventory was given back."));
         }
     }
 
@@ -924,7 +957,14 @@ public class PvpManager {
 
     /** Sends a player who logged out inside the arena back to the lobby on their next join. */
     public void handleJoin(Player player) {
-        if (player == null || !lobbyOnRejoin.remove(player.getUniqueId())) {
+        if (player == null) {
+            return;
+        }
+        if (inventoryStash.has(player.getUniqueId())) {
+            // Left over from a crash or a death screen logout: hand it back once they are in.
+            plugin.getSpigotScheduler().runEntityLater(player, () -> restoreStashedInventory(player), 20L);
+        }
+        if (!lobbyOnRejoin.remove(player.getUniqueId())) {
             return;
         }
 

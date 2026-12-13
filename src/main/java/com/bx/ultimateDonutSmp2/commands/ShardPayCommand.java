@@ -21,8 +21,16 @@ public class ShardPayCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
-        if (!plugin.getConfigManager().isCommandEnabled("SHARDPAY")) {
+        // Only claim the whole shards feature is off when it is. COMMANDS.SHARDPAY ships false while
+        // shards themselves stay on, and the old message said "the shards feature" was disabled (#316).
+        if (plugin.getFeatureManager() != null
+                && !plugin.getFeatureManager().isEnabled(com.bx.ultimateDonutSmp2.managers.FeatureManager.Feature.SHARDS)) {
             plugin.getFeatureManager().sendDisabledMessage(sender, com.bx.ultimateDonutSmp2.managers.FeatureManager.Feature.SHARDS, label);
+            return true;
+        }
+        if (!plugin.getConfigManager().isCommandEnabled("SHARDPAY")) {
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+                    "SHARDS.SHARDPAY-DISABLED", "&cThe /shardpay command is currently disabled.")));
             return true;
         }
         if (!(sender instanceof Player player)) { sender.sendMessage("Player only."); return true; }

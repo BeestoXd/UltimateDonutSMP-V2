@@ -19,11 +19,36 @@ public class SpawnerSellConfirmMenu extends BaseMenu {
 
     private final long spawnerId;
     private final int returnPage;
+    private final boolean returnToMainMenu;
 
     public SpawnerSellConfirmMenu(UltimateDonutSmp2 plugin, long spawnerId, int returnPage) {
+        this(plugin, spawnerId, returnPage, false);
+    }
+
+    /**
+     * @param returnToMainMenu true when opened from the main spawner menu (right-click). Cancel and
+     *                         confirm then go back to that same menu, so the ESC-back history unwinds
+     *                         to it instead of keeping this confirmation as a parent (#314).
+     */
+    public SpawnerSellConfirmMenu(UltimateDonutSmp2 plugin, long spawnerId, int returnPage, boolean returnToMainMenu) {
         super(plugin, "Confirm Sell", 27);
         this.spawnerId = spawnerId;
         this.returnPage = Math.max(1, returnPage);
+        this.returnToMainMenu = returnToMainMenu;
+    }
+
+    private void reopenParent(Player player) {
+        if (returnToMainMenu) {
+            new SpawnerMainMenu(plugin, spawnerId).open(player);
+        } else {
+            new SpawnerStorageMenu(plugin, spawnerId, returnPage).open(player);
+        }
+    }
+
+    /** A one-shot confirmation: ESC never brings it back. */
+    @Override
+    public boolean isEscBackTarget() {
+        return false;
     }
 
     @Override
@@ -99,7 +124,7 @@ public class SpawnerSellConfirmMenu extends BaseMenu {
 
         if (slot == cancelSlot) {
             plugin.getSpawnerManager().playSellCancelSound(player);
-            new SpawnerStorageMenu(plugin, spawnerId, returnPage).open(player);
+            reopenParent(player);
             return;
         }
 
@@ -109,7 +134,7 @@ public class SpawnerSellConfirmMenu extends BaseMenu {
                 plugin.getSpawnerManager().collectXp(player, instance);
             }
             player.sendMessage(ColorUtils.toComponent(sellResult.message()));
-            new SpawnerStorageMenu(plugin, spawnerId, returnPage).open(player);
+            reopenParent(player);
             return;
         }
     }
