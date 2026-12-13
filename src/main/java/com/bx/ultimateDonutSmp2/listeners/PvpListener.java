@@ -80,6 +80,10 @@ public class PvpListener implements Listener {
             return;
         }
 
+        // A player who left the arena while dead (a lost ranked match) gets their survival
+        // inventory back once they are alive again (#311). Inside the arena this does nothing.
+        plugin.getSpigotScheduler().runEntityLater(player, () -> pvp().restoreStashedInventory(player), 2L);
+
         // Losing a ranked match takes the player out of the arena while they are still dead, so the
         // lobby trip they were owed lands here instead.
         if (pvp().consumeLobbyOnRespawn(player.getUniqueId())) {

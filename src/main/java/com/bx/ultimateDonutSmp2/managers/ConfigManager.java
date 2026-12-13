@@ -742,6 +742,34 @@ public class ConfigManager {
         return configuration;
     }
 
+    /**
+     * The first bundled Amethyst Crate named its rewards "Amethyst Tree Chopper / Sell Axe / Drill /
+     * Shovel" while the tools it hands out are the Shard Axe / Sell Axe / Pickaxe / Shovel (#317).
+     * Crates are admin-owned and never re-merged, so a name still holding exactly that old default
+     * is renamed once; anything an admin changed is left alone.
+     */
+    static boolean migrateAmethystCrateRewardNames(FileConfiguration crates) {
+        if (crates == null) {
+            return false;
+        }
+        String base = "CRATES.amethyst.REWARDS.";
+        String[][] renames = {
+                {"amethyst_tree_chopper", "&#9B59B6&lAmethyst Tree Chopper", "&#9B59B6&lShard Axe"},
+                {"amethyst_sell_axe", "&#9B59B6&lAmethyst Sell Axe", "&#9B59B6&lShard Sell Axe"},
+                {"amethyst_drill", "&#9B59B6&lAmethyst Drill", "&#9B59B6&lShard Pickaxe"},
+                {"amethyst_shovel", "&#9B59B6&lAmethyst Shovel", "&#9B59B6&lShard Shovel"}
+        };
+        boolean changed = false;
+        for (String[] rename : renames) {
+            String path = base + rename[0] + ".DISPLAY.DISPLAY-NAME";
+            if (rename[1].equals(crates.getString(path))) {
+                crates.set(path, rename[2]);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
     static boolean isUserManagedBundledPath(String resourceName, String path) {
         // Crate definitions are live server content. The bundled CRATES tree is only
         // an initial example and must not be merged back after admins edit/delete it.
@@ -980,6 +1008,13 @@ public class ConfigManager {
             }
             if ("menus.yml".equals(name)) {
                 restoreAccidentallyResetAreasIfPresent(file, configuration);
+            }
+            if ("crates.yml".equals(name) && migrateAmethystCrateRewardNames(configuration)) {
+                try {
+                    configuration.save(file);
+                } catch (IOException saveException) {
+                    plugin.getLogger().log(Level.WARNING, "Could not save the renamed Amethyst Crate rewards", saveException);
+                }
             }
             return configuration;
         } catch (IOException | InvalidConfigurationException e) {

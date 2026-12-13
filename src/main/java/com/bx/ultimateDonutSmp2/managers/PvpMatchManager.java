@@ -65,8 +65,27 @@ public class PvpMatchManager {
         clearQueue();
     }
 
+    /**
+     * Every running match once. {@code active} is keyed by both players, so its values hold each
+     * match twice; iterating them directly sent every countdown line twice (#312).
+     */
+    List<PvpMatch> activeMatches() {
+        return distinctMatches(active.values());
+    }
+
+    static List<PvpMatch> distinctMatches(java.util.Collection<PvpMatch> matches) {
+        java.util.Set<PvpMatch> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        List<PvpMatch> distinct = new ArrayList<>();
+        for (PvpMatch match : matches) {
+            if (match != null && seen.add(match)) {
+                distinct.add(match);
+            }
+        }
+        return distinct;
+    }
+
     public void shutdown() {
-        for (PvpMatch match : new ArrayList<>(active.values())) {
+        for (PvpMatch match : activeMatches()) {
             endMatch(match, null, PvpMatch.Result.ABORTED, true);
         }
         queue.clear();
@@ -469,7 +488,7 @@ public class PvpMatchManager {
         long now = System.currentTimeMillis();
         long cap = PvpManager.parseDuration(config().getString("MATCH.MAX_DURATION", "5m"));
 
-        for (PvpMatch match : new ArrayList<>(active.values())) {
+        for (PvpMatch match : activeMatches()) {
             if (match.isCountingDown(now)) {
                 long seconds = Math.max(1L, (match.getCountdownEndsAt() - now + 999L) / 1000L);
                 String text = message("MATCH_COUNTDOWN", "&fStarting in &c{seconds}&f...")

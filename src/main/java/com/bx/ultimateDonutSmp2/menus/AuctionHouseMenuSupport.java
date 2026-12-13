@@ -28,27 +28,50 @@ final class AuctionHouseMenuSupport {
             boolean ownedByViewer
     ) {
         LanguageManager language = plugin.getLanguageManager();
+        List<String> defaultLore = List.of(
+                "",
+                "&7Seller: &f{seller}",
+                "&7Price: {price}",
+                "&7You receive: {payout}",
+                "&7Time left: &f{time}",
+                "&7Listing ID: &f#{id}",
+                ""
+        );
         List<String> extraLore = new ArrayList<>(language.menuList(
                 "AUCTION_HOUSE.ENTRY.LISTING_LORE",
-                List.of(
-                        "",
-                        "&7Seller: &f{seller}",
-                        "&7Price: {price}",
-                        "&7You receive: {payout}",
-                        "&7Time left: &f{time}",
-                        "&7Listing ID: &f#{id}",
-                        ""
-                ),
+                defaultLore,
                 "{seller}", plugin.getHideManager().publicName(listing.sellerUuid(), listing.sellerName()),
                 "{price}", plugin.getCurrencyManager().formatMoney(listing.price()),
                 "{payout}", plugin.getCurrencyManager().formatMoney(listing.sellerPayout()),
                 "{time}", manager.formatRemaining(listing.secondsRemaining(System.currentTimeMillis())),
                 "{id}", String.valueOf(listing.id())
         ));
+        if (!ownedByViewer) {
+            // The payout is what the seller gets after tax; a buyer read it as money coming to them (#315).
+            extraLore = withoutPayoutLines(language.menuList("AUCTION_HOUSE.ENTRY.LISTING_LORE", defaultLore), extraLore);
+        }
         extraLore.add(ownedByViewer
                 ? language.menu("AUCTION_HOUSE.ENTRY.MANAGE", "&eClick to manage listing")
                 : language.menu("AUCTION_HOUSE.ENTRY.BUY", "&eClick to buy"));
         return decorateItem(plugin, listing.item(), manager.describeItem(listing.item()), extraLore);
+    }
+
+    /**
+     * Drops the lines whose template uses {payout}. The template is read without replacements so
+     * the line is found by its placeholder, whatever the language or wording around it.
+     */
+    static List<String> withoutPayoutLines(List<String> template, List<String> resolved) {
+        if (template == null || resolved == null || template.size() != resolved.size()) {
+            return resolved == null ? new ArrayList<>() : new ArrayList<>(resolved);
+        }
+        List<String> kept = new ArrayList<>(resolved.size());
+        for (int i = 0; i < resolved.size(); i++) {
+            String raw = template.get(i);
+            if (raw == null || !raw.contains("{payout}")) {
+                kept.add(resolved.get(i));
+            }
+        }
+        return kept;
     }
 
     static ItemStack createClaimDisplay(
