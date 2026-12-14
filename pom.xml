@@ -38,10 +38,10 @@
           `libraries:` list in plugin.yml, which reads these same properties through resource
           filtering so the declared and the downloaded versions can never drift apart.
         -->
-        <sqlite-jdbc.version>3.54.1.0</sqlite-jdbc.version>
+        <sqlite-jdbc.version>3.55.0.0</sqlite-jdbc.version>
         <mysql-connector-j.version>26.10.0</mysql-connector-j.version>
         <hikaricp.version>7.1.0</hikaricp.version>
-        <mongodb-driver-sync.version>5.16.0</mongodb-driver-sync.version>
+        <mongodb-driver-sync.version>5.17.0</mongodb-driver-sync.version>
         <jedis.version>8.1.0</jedis.version>
         <placeholderapi.version>2.12.3</placeholderapi.version>
         <server-api.groupId>org.spigotmc</server-api.groupId>
