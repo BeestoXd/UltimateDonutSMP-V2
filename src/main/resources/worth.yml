@@ -20,6 +20,7 @@ BROWSER:
   # The numerical value for Items Per Page. Available options: Any valid integer
   ITEMS-PER-PAGE: 45
   # The text or value for Default Sort. Available options: Any valid string text
+  # TYPES : -> CATEGORY , PRICE_HIGH_TO_LOW , PRICE_LOW_TO_HIGH , NAME_A_TO_Z
   DEFAULT-SORT: CATEGORY
   # Configuration section for Category Sort.
   CATEGORY-SORT:
