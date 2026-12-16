@@ -1017,7 +1017,7 @@ public class ScoreboardManager {
                 i += 2;
                 continue;
             }
-            
+
             if (current == SidebarObjectTags.OPEN) {
                 int close = text.indexOf(SidebarObjectTags.CLOSE, i);
                 if (close > 0) {
@@ -1079,7 +1079,8 @@ public class ScoreboardManager {
                 break;
             }
             String text = ColorUtils.colorize(
-        styleOf(player) == ScoreboardStyle.SPRITE ? SidebarObjectTags.encode(line, player) : line, player);
+                    styleOf(player) == ScoreboardStyle.SPRITE ? SidebarObjectTags.encode(line, player) : line,
+                    player);
             rendered.add(alignSidebarIconColumn(text, settings));
         }
         return rendered;

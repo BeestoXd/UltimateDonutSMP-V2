@@ -166,7 +166,7 @@ public class SellProgressMenu extends BaseMenu {
         }
         set(slot, ItemUtils.createItem(material, title, lore));
     }
-    
+
     private List<String> applyProgressPlaceholders(
             List<String> lore,
             String nextMultiplier,
