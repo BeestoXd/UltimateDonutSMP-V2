@@ -12,10 +12,15 @@ import java.util.Locale;
  */
 public enum ScoreboardStyle {
     MODERN,
-    LEGACY;
+    LEGACY,
+    SPRITE;
 
     public ScoreboardStyle next() {
-        return this == MODERN ? LEGACY : MODERN;
+        return switch (this) {
+            case MODERN -> LEGACY;
+            case LEGACY -> SPRITE;
+            case SPRITE -> MODERN;
+        };
     }
 
     /** Config section this style reads its title and lines from. */
@@ -24,7 +29,11 @@ public enum ScoreboardStyle {
     }
 
     public String display() {
-        return this == MODERN ? "Modern" : "Legacy";
+        return switch (this) {
+            case MODERN -> "Modern";
+            case LEGACY -> "Legacy";
+            case SPRITE -> "Sprite";
+        };
     }
 
     public static ScoreboardStyle parse(String raw) {

@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.ScoreboardStyle;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.SidebarObjectTags;
 import com.bx.ultimateDonutSmp2.utils.PacketSidebarRenderer;
 import com.bx.ultimateDonutSmp2.utils.ScoreboardNumberHider;
 import org.bukkit.Bukkit;
@@ -434,6 +435,8 @@ public class ScoreboardManager {
             playerLastRawLines.put(uuid, oldRawLines);
         }
 
+        boolean spriteStyle = styleOf(player) == ScoreboardStyle.SPRITE;
+
         for (int i = 0; i < count; i++) {
             Team team = teams[i];
             if (team == null) continue;
@@ -441,10 +444,14 @@ public class ScoreboardManager {
             if (sidebarRawUnchanged(oldRawLines[i], raw)) {
                 continue;
             }
-            String text = ColorUtils.colorize(raw, player);
+            String text = ColorUtils.colorize(spriteStyle ? SidebarObjectTags.encode(raw, player) : raw, player);
             text = alignSidebarIconColumn(text, settings);
             if (rememberFormattedLine(oldLines, oldRawLines, i, raw, text)) {
-                applyLineSpigot(team, text);
+                if (SidebarObjectTags.hasObjects(text)) {
+                    PaperSidebarBridge.apply(team, text);
+                } else {
+                    applyLineSpigot(team, text);
+                }
             }
         }
 
@@ -606,11 +613,13 @@ public class ScoreboardManager {
         StyleLayout flat = readLayout(scoreboard, "SCOREBOARD", null);
         StyleLayout modern = readLayout(scoreboard, "SCOREBOARD.MODERN", flat);
         StyleLayout legacy = readLayout(scoreboard, "SCOREBOARD.LEGACY", modern);
+        StyleLayout sprite = readLayout(scoreboard, "SCOREBOARD.SPRITE", modern);
 
         return new SidebarSettings(
                 isEnabled(),
                 modern,
                 legacy,
+                sprite,
                 iconColumnWidth,
                 scoreboard.getBoolean("SCOREBOARD.ALIGN-ICON-COLUMN", true),
                 scoreboard.getBoolean("SCOREBOARD.HIDE-NUMBERS", true),
@@ -916,6 +925,13 @@ public class ScoreboardManager {
         }
 
         int iconEnd = iconStart + Character.charCount(text.codePointAt(iconStart));
+        if (text.charAt(iconStart) == SidebarObjectTags.OPEN) {
+            int close = text.indexOf(SidebarObjectTags.CLOSE, iconStart);
+            if (close < 0) {
+                return text;
+            }
+            iconEnd = close + 1;   // the whole token is the icon
+        }
         int cursor = iconEnd;
         while (cursor < text.length()) {
             int formattingEnd = formattingEnd(text, cursor);
@@ -1001,6 +1017,15 @@ public class ScoreboardManager {
                 i += 2;
                 continue;
             }
+            
+            if (current == SidebarObjectTags.OPEN) {
+                int close = text.indexOf(SidebarObjectTags.CLOSE, i);
+                if (close > 0) {
+                    width += 8;   // heads and sprites are 8px wide
+                    i = close + 1;
+                    continue;
+                }
+            }
 
             int codePoint = text.codePointAt(i);
             int charWidth = minecraftCharWidth(codePoint);
@@ -1053,7 +1078,8 @@ public class ScoreboardManager {
             if (rendered.size() >= MAX_LINES) {
                 break;
             }
-            String text = ColorUtils.colorize(line, player);
+            String text = ColorUtils.colorize(
+        styleOf(player) == ScoreboardStyle.SPRITE ? SidebarObjectTags.encode(line, player) : line, player);
             rendered.add(alignSidebarIconColumn(text, settings));
         }
         return rendered;
@@ -1127,6 +1153,7 @@ public class ScoreboardManager {
             boolean enabled,
             StyleLayout modern,
             StyleLayout legacy,
+            StyleLayout sprite,
             int iconColumnWidth,
             boolean alignIconColumn,
             boolean hideNumbers,
@@ -1136,12 +1163,16 @@ public class ScoreboardManager {
             Object shardsToken
     ) {
         StyleLayout layout(ScoreboardStyle style) {
-            return style == ScoreboardStyle.LEGACY ? legacy : modern;
+            return switch (style) {
+                case LEGACY -> legacy;
+                case SPRITE -> sprite;
+                default -> modern;
+            };
         }
 
         /** The longest frame list, so the shared animation index covers either style. */
         int titleFrameCount() {
-            return Math.max(modern.titles().size(), legacy.titles().size());
+            return Math.max(sprite.titles().size(), Math.max(modern.titles().size(), legacy.titles().size()));
         }
     }
 

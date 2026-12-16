@@ -128,7 +128,9 @@ class ScoreboardStyleLayoutTest {
     @Test
     void theStylesCycleIntoEachOther() {
         assertEquals(ScoreboardStyle.LEGACY, ScoreboardStyle.MODERN.next());
-        assertEquals(ScoreboardStyle.MODERN, ScoreboardStyle.LEGACY.next());
+        assertEquals(ScoreboardStyle.SPRITE, ScoreboardStyle.LEGACY.next());
+        assertEquals(ScoreboardStyle.MODERN, ScoreboardStyle.SPRITE.next());
         assertEquals("Legacy", ScoreboardStyle.LEGACY.display());
+        assertEquals("Sprite", ScoreboardStyle.SPRITE.display());
     }
 }
