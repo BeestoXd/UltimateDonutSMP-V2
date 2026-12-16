@@ -827,6 +827,14 @@ MENUS:
       LORE:
       - '{porcentage_level} &f{next_multiplier} {porcentage}%'
       - '&7{current_earned}/{next_goal}'
+    PREVIOUS-BUTTON:
+      TITLE: '&e◄ Previous Category'
+      LORE:
+      - '&7Go to: {category}'
+    NEXT-BUTTON:
+      TITLE: '&eNext Category ►'
+      LORE:
+      - '&7Go to: {category}'
   SELL-MENU:
     TITLE: '&8Place items in here to sell'
     CONFIRM-BUTTON:
@@ -2740,18 +2748,18 @@ MESSAGES:
         &f${previous_balance}&e.'
       TARGET-NOT-ENOUGH-SHARDS: '&c{player} Does not have enough shards. current balance:
         &#A303F9{shards}&c.'
-      ADD-SHARDS-SUCCESS: '&aAdded &#A303F9{amount} &ashards to &b{player}&a. new balance:
-        &#A303F9{shards}&a.'
-      ADD-SHARDS-RECEIVED: '&a{admin} Added &#A303F9{amount} &ashards to your balance. new
+      ADD-SHARDS-SUCCESS: '&aAdded &#A303F9{amount} &ashards to &b{player}&a. new
         balance: &#A303F9{shards}&a.'
-      REMOVE-SHARDS-SUCCESS: '&aRemoved &#A303F9{amount} &ashards from &b{player}&a. new
-        balance: &#A303F9{shards}&a.'
-      REMOVE-SHARDS-RECEIVED: '&c{admin} Removed &#A303F9{amount} &cshards from your balance. new
-        balance: &#A303F9{shards}&c.'
+      ADD-SHARDS-RECEIVED: '&a{admin} Added &#A303F9{amount} &ashards to your balance.
+        new balance: &#A303F9{shards}&a.'
+      REMOVE-SHARDS-SUCCESS: '&aRemoved &#A303F9{amount} &ashards from &b{player}&a.
+        new balance: &#A303F9{shards}&a.'
+      REMOVE-SHARDS-RECEIVED: '&c{admin} Removed &#A303F9{amount} &cshards from your
+        balance. new balance: &#A303F9{shards}&c.'
       SET-SHARDS-SUCCESS: '&aSet &b{player}&a''s shards to &#A303F9{amount}&a. previous
         balance: &#A303F9{previous_balance}&a.'
-      SET-SHARDS-RECEIVED: '&e{admin} Set your shards to &#A303F9{amount}&e. previous balance:
-        &#A303F9{previous_balance}&e.'
+      SET-SHARDS-RECEIVED: '&e{admin} Set your shards to &#A303F9{amount}&e. previous
+        balance: &#A303F9{previous_balance}&e.'
     PAY:
       CANT-PAY-SELF: '&cYou cannot pay yourself.'
       INVALID-AMOUNT: '&cInvalid amount format. use numbers with optional k, m, or

@@ -19,6 +19,8 @@ public class SellProgressMenu extends BaseMenu {
     private static final int SIZE = 54;
     private static final int TYPE_BUTTON_SLOT = 4;
     private static final int BACK_BUTTON_SLOT = 49;
+    private static final int PREVIOUS_BUTTON_SLOT = 48;
+    private static final int NEXT_BUTTON_SLOT = 50;
     private static final List<Integer> PROGRESS_SLOTS = List.of(
             10, 11, 12, 13, 14, 15, 16,
             19, 20, 21, 22, 23, 24, 25,
@@ -44,6 +46,7 @@ public class SellProgressMenu extends BaseMenu {
         buildTypeButton(menus);
         buildProgressButtons(player, menus);
         buildBackButton(menus);
+        buildCategoryButtons(menus);
     }
 
     @Override
@@ -51,6 +54,12 @@ public class SellProgressMenu extends BaseMenu {
         if (slot == TYPE_BUTTON_SLOT) {
             SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
             new WorthMenu(plugin, 1, WorthMenu.SortMode.CATEGORY, category, this).open(player);
+            return;
+        }
+
+        if (slot == PREVIOUS_BUTTON_SLOT || slot == NEXT_BUTTON_SLOT) {
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            new SellProgressMenu(plugin, neighbour(slot == NEXT_BUTTON_SLOT ? 1 : -1)).open(player);
             return;
         }
 
@@ -130,6 +139,32 @@ public class SellProgressMenu extends BaseMenu {
         String title = menus.getString("GLOBAL.PAGE-MENU.BACK-BUTTON", "&cBack");
         List<String> lore = menus.getStringList("GLOBAL.PAGE-MENU.BACK-LORE");
         set(BACK_BUTTON_SLOT, ItemUtils.createItem(material, title, lore));
+    }
+
+    /** Category before (-1) or after (+1) this one, wrapping around. */
+    private SellCategory neighbour(int step) {
+        SellCategory[] all = SellCategory.values();
+        return all[Math.floorMod(category.ordinal() + step, all.length)];
+    }
+
+    private void buildCategoryButtons(FileConfiguration menus) {
+        setCategoryButton(menus, PREVIOUS_BUTTON_SLOT, "PREVIOUS-BUTTON", "&e◄ Previous Category", neighbour(-1));
+        setCategoryButton(menus, NEXT_BUTTON_SLOT, "NEXT-BUTTON", "&eNext Category ►", neighbour(1));
+    }
+
+    private void setCategoryButton(FileConfiguration menus, int slot, String key, String defaultTitle, SellCategory target) {
+        String path = "PROGRESS-MENU." + key;
+        Material material = ItemUtils.parseMaterial(menus.getString(path + ".MATERIAL", "ARROW"));
+        String title = menus.getString(path + ".TITLE", defaultTitle);
+        String targetName = menus.getString(
+                "PROGRESS-MENU.TYPE-BUTTON.TITLE." + target.getConfigKey(), target.name());
+        List<String> lore = menus.getStringList(path + ".LORE").stream()
+                .map(line -> line.replace("{category}", targetName))
+                .toList();
+        if (lore.isEmpty()) {
+            lore = List.of("&7Go to: " + targetName);
+        }
+        set(slot, ItemUtils.createItem(material, title, lore));
     }
 
     private List<String> applyProgressPlaceholders(
