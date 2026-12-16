@@ -16,11 +16,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class SidebarObjectTags {
-    public static final char OPEN = '\uE000';
-    public static final char CLOSE = '\uE001';
+    /*
+     * Unicode noncharacters: never assigned and never mapped by a resource pack, unlike the
+     * private-use range (U+E000...), which servers use for their own font icons. A line that
+     * shows such an icon must not be mistaken for one of these tokens.
+     */
+    public static final char OPEN = '\uFDD0';
+    public static final char CLOSE = '\uFDD1';
 
     private static final Pattern TAG = Pattern.compile("<(head|sprite|item)(?::([^>]*))?>", Pattern.CASE_INSENSITIVE);
-    private static final Pattern MARK = Pattern.compile("\uE000([HS])([^\uE001]*)\uE001");
+    private static final Pattern MARK = Pattern.compile(OPEN + "([HS])([^" + CLOSE + "]*)" + CLOSE);
     private static volatile Method asVanilla;
 
     private SidebarObjectTags() {
@@ -44,7 +49,11 @@ public final class SidebarObjectTags {
                 arg = PlaceholderAPI.setPlaceholders(player, arg);
             }
             arg = arg.trim();
-            String replacement = switch (m.group(1).toLowerCase(Locale.ROOT)) {
+            String kind = m.group(1).toLowerCase(Locale.ROOT);
+            if (!kind.equals("head")) {
+                arg = arg.toLowerCase(Locale.ROOT);   // resource keys are lowercase: <item:Diamond_Sword> works too
+            }
+            String replacement = switch (kind) {
                 case "head" -> OPEN + "H" + (arg.isEmpty() ? player.getUniqueId().toString() : arg) + CLOSE;
                 case "item" -> OPEN + "S" + "items|item/" + arg + CLOSE;
                 default -> {
@@ -68,15 +77,21 @@ public final class SidebarObjectTags {
     }
 
     private static Component object(char kind, String data) {
-        if (kind == 'H') {
-            try {
-                return Component.object(ObjectContents.playerHead(UUID.fromString(data)));
-            } catch (IllegalArgumentException notUuid) {
-                return Component.object(ObjectContents.playerHead(data));
+        try {
+            if (kind == 'H') {
+                try {
+                    return Component.object(ObjectContents.playerHead(UUID.fromString(data)));
+                } catch (IllegalArgumentException notUuid) {
+                    return Component.object(ObjectContents.playerHead(data));
+                }
             }
+            String[] parts = data.split("\\|", 2);
+            return Component.object(ObjectContents.sprite(Key.key(parts[0]), Key.key(parts[1])));
+        } catch (RuntimeException invalid) {
+            // A typo in scoreboard.yml or a placeholder that resolved to something odd, such as
+            // <item:%foo%> -> "item/ " (InvalidKeyException), drops the icon, not the whole line.
+            return Component.empty();
         }
-        String[] parts = data.split("\\|", 2);
-        return Component.object(ObjectContents.sprite(Key.key(parts[0]), Key.key(parts[1])));
     }
 
     /** Folia packet path: the server's own (NMS) component, or null when it cannot be built. */
@@ -90,7 +105,7 @@ public final class SidebarObjectTags {
                 asVanilla = method;
             }
             return method.invoke(null, toComponent(colored));
-        } catch (ReflectiveOperationException | LinkageError ignored) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
             return null;
         }
     }

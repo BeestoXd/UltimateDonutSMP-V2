@@ -27,7 +27,7 @@ final class PaperSidebarBridge {
                 PREFIX.invoke(team, SidebarObjectTags.toComponent(text));
                 SUFFIX.invoke(team, Component.empty());
                 return;
-            } catch (ReflectiveOperationException | LinkageError ignored) {
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
                 // fall through to the text-only path
             }
         }
