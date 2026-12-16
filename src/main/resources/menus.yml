@@ -924,6 +924,16 @@ PROGRESS-MENU:
       BOOK: BOOK
       POTIONS: BREWING_STAND
       BLOCKS: BRICK
+  PREVIOUS-BUTTON:
+    MATERIAL: ARROW
+    TITLE: '&e◄ Previous Category'
+    LORE:
+      - '&7Go to: {category}'
+  NEXT-BUTTON:
+    MATERIAL: ARROW
+    TITLE: '&eNext Category ►'
+    LORE:
+      - '&7Go to: {category}'
   WORKING-BUTTON:
     TITLE: '&eWorking'
     MATERIAL: YELLOW_STAINED_GLASS_PANE
