@@ -19,7 +19,7 @@ on:
         description: 'Fetch commits since Commit ID or URL (e.g. c984801c...)'
         required: false
         type: string
-        default: 'b6823fe55dc02fc66060a7a5c503bcbedf4cca13'
+        default: '21ea8193fda904017b7893d1773cc04e5f5cfca0'
       is_prerelease:
         description: 'Mark as pre-release'
         required: false
