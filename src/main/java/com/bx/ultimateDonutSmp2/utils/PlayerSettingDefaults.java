@@ -379,6 +379,7 @@ public final class PlayerSettingDefaults {
         return switch (raw.trim().toLowerCase(Locale.ROOT)) {
             case "legacy", "compact", "old" -> ScoreboardStyle.LEGACY;
             case "modern", "labeled", "new" -> ScoreboardStyle.MODERN;
+            case "sprite", "icons", "heads" -> ScoreboardStyle.SPRITE;
             default -> null;
         };
     }
