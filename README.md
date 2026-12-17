@@ -110,7 +110,7 @@ Gameplay clips:
 
 | Requirement | Notes |
 | --- | --- |
-| Plugin version | `1.0` |
+| Plugin version | `1.1` |
 | Java | Bytecode targets Java 21. The supported Minecraft versions (26.1.2 and newer) require a Java 25 server runtime. |
 | Paper / Purpur / Pufferfish / Spigot | Minecraft `26.1.2` through `26.4` |
 | Folia | Minecraft `26.1.2` through `26.4` (once Folia publishes 26.4 builds) |

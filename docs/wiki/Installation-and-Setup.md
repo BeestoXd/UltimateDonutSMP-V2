@@ -53,7 +53,7 @@ without Floodgate; pinning then uses the chest catalogue instead of Bedrock form
    ```bash
    mvn clean package
    ```
-   The shaded artifact is `target/UltimateDonutSmp2-1.0.jar`.
+   The shaded artifact is `target/UltimateDonutSmp2-1.1.jar`.
 2. Copy it into the server's `plugins/` folder, next to ProtocolLib and PlaceholderAPI.
 3. Start the server. On first boot the plugin writes `plugins/UltimateDonutSmp2/` and extracts every
    bundled YAML file plus `languages/`.
