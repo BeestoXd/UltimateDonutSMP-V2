@@ -202,6 +202,33 @@ class DatabaseManagerSharedBalancesTest {
     }
 
     @Test
+    void turningSharedModeOnLaterDoesNotCountEarlierSavesTwice() throws Exception {
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite::memory:")) {
+            DatabaseManager database = sharedManager(connection);
+            database.setSharedBalances(false);
+            UUID uuid = UUID.randomUUID();
+            insertPlayer(database, uuid, 100D, 3L);
+
+            // Cross-server mode is off while the player plays and gets saved.
+            PlayerData online = database.loadPlayer(uuid);
+            online.addMoney(50D);
+            online.addShards(2L);
+            database.savePlayer(online);
+            assertEquals(150D, column(connection, uuid, "money"), 0.0001D);
+
+            // A reload turns it on; the next save must not add the 50 and 2 again.
+            database.setSharedBalances(true);
+            database.savePlayer(online);
+            assertEquals(150D, column(connection, uuid, "money"), 0.0001D);
+            assertEquals(5D, column(connection, uuid, "shards"), 0.0001D);
+
+            online.addMoney(10D);
+            database.savePlayer(online);
+            assertEquals(160D, column(connection, uuid, "money"), 0.0001D);
+        }
+    }
+
+    @Test
     void singleServerModeStillOverwritesTheWholeRow() throws Exception {
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite::memory:")) {
             DatabaseManager database = sharedManager(connection);

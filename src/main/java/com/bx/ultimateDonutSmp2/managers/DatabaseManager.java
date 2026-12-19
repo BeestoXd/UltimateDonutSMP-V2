@@ -1962,11 +1962,14 @@ public class DatabaseManager {
 
         String sql = "REPLACE INTO players (" + PLAYER_SAVE_COLUMNS + ") VALUES (" + PLAYER_SAVE_PLACEHOLDERS + ")";
 
+        // The row now holds these totals, so they are the sync point for a later shared save.
+        PlayerData.BalanceSnapshot written = data.balanceSnapshot();
         if (hikariDataSource != null && !hikariDataSource.isClosed()) {
             try (Connection conn = hikariDataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
-                bindPlayerSaveParameters(ps, data);
+                bindPlayerSaveParameters(ps, data, written);
                 ps.executeUpdate();
+                data.markBalancesSynced(written);
             } catch (SQLException e) {
                 if (plugin != null) {
                     plugin.getLogger().log(Level.WARNING, "Failed to save player " + data.getUuid(), e);
@@ -1976,8 +1979,9 @@ public class DatabaseManager {
         }
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            bindPlayerSaveParameters(ps, data);
+            bindPlayerSaveParameters(ps, data, written);
             ps.executeUpdate();
+            data.markBalancesSynced(written);
         } catch (SQLException e) {
             if (plugin != null) {
                 plugin.getLogger().log(Level.WARNING, "Failed to save player " + data.getUuid(), e);
