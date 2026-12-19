@@ -189,6 +189,13 @@ public class StatsWipeManager {
         }
     }
 
+    /** Players online on other servers still hold their old balances until they reload them. */
+    private void announceWipedBalances() {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceAllBalancesChanged();
+        }
+    }
+
     private void persistLivePlayerData() {
         for (PlayerData data : plugin.getPlayerDataManager().getAll()) {
             plugin.getDatabaseManager().savePlayer(data);
@@ -258,10 +265,12 @@ public class StatsWipeManager {
         
         for (PlayerData data : plugin.getPlayerDataManager().getAll()) {
             data.setMoney(defaultMoney);
+            data.markMoneySynced();
         }
         
         plugin.getDatabaseManager().resetAllPlayerMoney(defaultMoney);
         persistLivePlayerData();
+        announceWipedBalances();
         return affectedPlayers;
     }
 
@@ -270,10 +279,12 @@ public class StatsWipeManager {
         
         for (PlayerData data : plugin.getPlayerDataManager().getAll()) {
             data.setShards(0L);
+            data.markShardsSynced();
         }
         
         plugin.getDatabaseManager().resetAllPlayerShards();
         persistLivePlayerData();
+        announceWipedBalances();
         return affectedPlayers;
     }
 

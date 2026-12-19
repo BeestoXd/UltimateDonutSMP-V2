@@ -56,6 +56,7 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 public class DatabaseManager {
 
@@ -143,6 +144,32 @@ public class DatabaseManager {
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
     private static final String MONGO_SCHEMA_COLLECTION = "_schema";
+    // Every column savePlayer writes, in the order bindPlayerSaveParameters binds them.
+    private static final String PLAYER_SAVE_COLUMNS = """
+            uuid, username, money, shards, kills, deaths, playtime_seconds, blocks_placed, blocks_broken, mobs_killed,
+            kill_streak, highest_kill_streak, money_spent, money_made, tpauto, phantom_enabled, payments_enabled,
+            scoreboard_visible, pay_alerts_enabled, hotbar_messages_enabled, worth_display_enabled,
+            money_nametags_enabled,
+            clear_entities_messages_enabled, bounty_alerts_enabled, tpa_confirm_menu_enabled,
+            lunar_teammates_enabled, tpa_requests_enabled, auto_tpahere_enabled,
+            tpahere_requests_enabled, team_invites_enabled, mob_spawn_enabled, pay_confirm_menu_enabled,
+            totem_particles_enabled, fast_crystals_enabled, amethyst_break_messages_enabled,
+            private_messages_enabled, keyall_notifications_enabled, duel_requests_enabled,
+            public_chat_enabled, server_broadcasts_enabled, auction_notifications_enabled,
+            explosion_particles_enabled, hide_all_players_enabled, notification_sounds_enabled,
+            rtp_coordinates_enabled, order_notifications_enabled, team_chat_visible,
+            duel_music_enabled, quiet_spawn_enabled, night_vision_enabled, keyall_remaining_seconds,
+            shard_booster_expiry, mob_spawn_disabled_until, phantom_disabled_until, destroy_pearl_on_death, randomized_coords, death_messages_choice,
+            advancement_messages_choice, join_leave_messages_choice, teleport_alerts_enabled,
+            follow_alerts_enabled, explosion_sounds_enabled, display_donutplus_enabled,
+            voice_chat_consent, show_money_line, show_shards_line, show_kills_line,
+            show_deaths_line, show_playtime_line, combat_timer_enabled,
+            sell_shulkers_enabled, scoreboard_style, private_transactions_enabled""";
+    private static final List<String> PLAYER_SAVE_COLUMN_NAMES = java.util.Arrays.stream(PLAYER_SAVE_COLUMNS.split(","))
+            .map(String::trim)
+            .filter(column -> !column.isEmpty())
+            .toList();
+    private static final String PLAYER_SAVE_PLACEHOLDERS = String.join(",", java.util.Collections.nCopies(PLAYER_SAVE_COLUMN_NAMES.size(), "?"));
 
     private final UltimateDonutSmp2 plugin;
     private HikariDataSource hikariDataSource;
@@ -152,6 +179,8 @@ public class DatabaseManager {
     private MongoClient mongoClient;
     private MongoDatabase mongoDatabase;
     private boolean mongoBridgeActive;
+    private volatile boolean sharedBalances;
+    private volatile Consumer<UUID> balanceChangeListener;
     private ExecutorService asyncExecutor;
     private final Map<UUID, String> usernameCache = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<String, UUID> uuidByUsernameCache = new java.util.concurrent.ConcurrentHashMap<>();
@@ -1141,6 +1170,7 @@ public class DatabaseManager {
         data.setSellShulkersEnabled(rs.getInt("sell_shulkers_enabled") != 0);
         data.setPrivateTransactionsEnabled(rs.getInt("private_transactions_enabled") != 0);
         data.setScoreboardStyle(ScoreboardStyle.parse(rs.getString("scoreboard_style")));
+        data.markBalancesSynced();
         data.setDirty(false);
         return data;
     }
@@ -1711,29 +1741,12 @@ public class DatabaseManager {
             uuidByUsernameCache.put(data.getUsername().toLowerCase(Locale.ROOT), data.getUuid());
         }
 
-        String sql = """
-                REPLACE INTO players
-                (uuid, username, money, shards, kills, deaths, playtime_seconds, blocks_placed, blocks_broken, mobs_killed,
-                 kill_streak, highest_kill_streak, money_spent, money_made, tpauto, phantom_enabled, payments_enabled,
-                 scoreboard_visible, pay_alerts_enabled, hotbar_messages_enabled, worth_display_enabled,
-                 money_nametags_enabled,
-                 clear_entities_messages_enabled, bounty_alerts_enabled, tpa_confirm_menu_enabled,
-                 lunar_teammates_enabled, tpa_requests_enabled, auto_tpahere_enabled,
-                 tpahere_requests_enabled, team_invites_enabled, mob_spawn_enabled, pay_confirm_menu_enabled,
-                 totem_particles_enabled, fast_crystals_enabled, amethyst_break_messages_enabled,
-                 private_messages_enabled, keyall_notifications_enabled, duel_requests_enabled,
-                 public_chat_enabled, server_broadcasts_enabled, auction_notifications_enabled,
-                 explosion_particles_enabled, hide_all_players_enabled, notification_sounds_enabled,
-                 rtp_coordinates_enabled, order_notifications_enabled, team_chat_visible,
-                    duel_music_enabled, quiet_spawn_enabled, night_vision_enabled, keyall_remaining_seconds,
-                    shard_booster_expiry, mob_spawn_disabled_until, phantom_disabled_until, destroy_pearl_on_death, randomized_coords, death_messages_choice,
-                    advancement_messages_choice, join_leave_messages_choice, teleport_alerts_enabled,
-                    follow_alerts_enabled, explosion_sounds_enabled, display_donutplus_enabled,
-                    voice_chat_consent, show_money_line, show_shards_line, show_kills_line,
-                    show_deaths_line, show_playtime_line, combat_timer_enabled,
-                    sell_shulkers_enabled, scoreboard_style, private_transactions_enabled)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                """;
+        if (sharedBalances) {
+            saveSharedPlayer(data, true);
+            return;
+        }
+
+        String sql = "REPLACE INTO players (" + PLAYER_SAVE_COLUMNS + ") VALUES (" + PLAYER_SAVE_PLACEHOLDERS + ")";
 
         if (hikariDataSource != null && !hikariDataSource.isClosed()) {
             try (Connection conn = hikariDataSource.getConnection();
@@ -1758,11 +1771,218 @@ public class DatabaseManager {
         }
     }
 
+    /**
+     * Turns on the save path several servers can share. Balances are written as the change since
+     * the last sync ({@code money = money + ?}) and every other column through an upsert that
+     * never touches them, so one server's save cannot wipe out a payment another server made.
+     */
+    public void setSharedBalances(boolean sharedBalances) {
+        this.sharedBalances = sharedBalances;
+    }
+
+    public boolean isSharedBalances() {
+        return sharedBalances;
+    }
+
+    /** Told the player's UUID after a shared save actually moved their money or shards. */
+    public void setBalanceChangeListener(Consumer<UUID> balanceChangeListener) {
+        this.balanceChangeListener = balanceChangeListener;
+    }
+
+    /**
+     * Writes only a player's balance change, for economy transactions. The rest of the row stays
+     * as the server holding the player left it. Falls back to a full save in single-server mode,
+     * and to an insert when the row does not exist yet.
+     */
+    public synchronized void savePlayerBalances(PlayerData data) {
+        if (data == null || data.getUuid() == null) {
+            return;
+        }
+        if (!sharedBalances) {
+            savePlayer(data);
+            return;
+        }
+        saveSharedPlayer(data, false);
+    }
+
+    public void savePlayerBalancesAsync(PlayerData data) {
+        if (asyncExecutor == null || asyncExecutor.isShutdown()) {
+            savePlayerBalances(data);
+            return;
+        }
+        asyncExecutor.submit(() -> savePlayerBalances(data));
+    }
+
+    /** Pulls the database's balances into a cached copy, keeping what this server has not saved. */
+    public synchronized boolean refreshPlayerBalances(PlayerData data) {
+        if (data == null || data.getUuid() == null) {
+            return false;
+        }
+        boolean pooled = hikariDataSource != null && !hikariDataSource.isClosed();
+        Connection conn = null;
+        try {
+            conn = pooled ? hikariDataSource.getConnection() : connection;
+            StoredBalances balances = readBalances(conn, data.getUuid());
+            if (balances == null) {
+                return false;
+            }
+            data.refreshSyncedBalances(balances.money(), balances.shards());
+            return true;
+        } catch (SQLException e) {
+            if (plugin != null) {
+                plugin.getLogger().log(Level.WARNING, "Failed to refresh balances for " + data.getUuid(), e);
+            }
+            return false;
+        } finally {
+            if (pooled) {
+                closeQuietly(conn);
+            }
+        }
+    }
+
+    private void saveSharedPlayer(PlayerData data, boolean includeProfile) {
+        PlayerData.BalanceSnapshot snapshot = data.balanceSnapshot();
+        boolean pooled = hikariDataSource != null && !hikariDataSource.isClosed();
+        Connection conn = null;
+        try {
+            conn = pooled ? hikariDataSource.getConnection() : connection;
+            if (pooled) {
+                conn.setAutoCommit(false);
+            }
+
+            int matched;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE players SET money = money + ?, shards = shards + ? WHERE uuid = ?")) {
+                ps.setDouble(1, snapshot.moneyDelta());
+                ps.setLong(2, snapshot.shardsDelta());
+                ps.setString(3, data.getUuid().toString());
+                matched = ps.executeUpdate();
+            }
+
+            // The upsert never changes money or shards on a row that already exists; it only puts
+            // them in when the row is new. An update that matched nothing can also mean a zero
+            // delta under useAffectedRows=true, and the upsert is harmless then too.
+            if (includeProfile || matched == 0) {
+                try (PreparedStatement ps = conn.prepareStatement(sharedPlayerUpsertSql())) {
+                    bindPlayerSaveParameters(ps, data, snapshot);
+                    ps.executeUpdate();
+                }
+            }
+
+            StoredBalances balances = readBalances(conn, data.getUuid());
+            if (pooled) {
+                conn.commit();
+            }
+            if (balances != null) {
+                data.applySyncedBalances(snapshot, balances.money(), balances.shards());
+            }
+        } catch (SQLException e) {
+            if (pooled) {
+                rollbackQuietly(conn);
+            }
+            if (plugin != null) {
+                plugin.getLogger().log(Level.WARNING, "Failed to save player " + data.getUuid(), e);
+            }
+            return;
+        } finally {
+            if (pooled) {
+                resetAutoCommitAndClose(conn);
+            }
+        }
+
+        Consumer<UUID> listener = balanceChangeListener;
+        if (snapshot.hasChanges() && listener != null) {
+            try {
+                listener.accept(data.getUuid());
+            } catch (RuntimeException exception) {
+                if (plugin != null) {
+                    plugin.getLogger().log(Level.WARNING, "Failed to announce a balance change for " + data.getUuid(), exception);
+                }
+            }
+        }
+    }
+
+    private String sharedPlayerUpsertSql() {
+        StringBuilder sql = new StringBuilder("INSERT INTO players (")
+                .append(PLAYER_SAVE_COLUMNS)
+                .append(") VALUES (")
+                .append(PLAYER_SAVE_PLACEHOLDERS)
+                .append(')');
+        sql.append(isMySql() ? " ON DUPLICATE KEY UPDATE " : " ON CONFLICT(uuid) DO UPDATE SET ");
+        boolean first = true;
+        for (String column : PLAYER_SAVE_COLUMN_NAMES) {
+            if (column.equals("uuid") || column.equals("money") || column.equals("shards")) {
+                continue;
+            }
+            if (!first) {
+                sql.append(", ");
+            }
+            first = false;
+            sql.append(column).append(" = ");
+            sql.append(isMySql() ? "VALUES(" + column + ")" : "excluded." + column);
+        }
+        return sql.toString();
+    }
+
+    private record StoredBalances(double money, long shards) {
+    }
+
+    private static StoredBalances readBalances(Connection conn, UUID uuid) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT money, shards FROM players WHERE uuid = ?")) {
+            ps.setString(1, uuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return new StoredBalances(rs.getDouble("money"), rs.getLong("shards"));
+            }
+        }
+    }
+
+    private static void rollbackQuietly(Connection conn) {
+        if (conn == null) {
+            return;
+        }
+        try {
+            conn.rollback();
+        } catch (SQLException ignored) {
+            // The connection is going back to the pool or is already broken; nothing to keep.
+        }
+    }
+
+    private static void resetAutoCommitAndClose(Connection conn) {
+        if (conn == null) {
+            return;
+        }
+        try {
+            conn.setAutoCommit(true);
+        } catch (SQLException ignored) {
+            // Hikari resets this itself when the connection is returned.
+        }
+        closeQuietly(conn);
+    }
+
+    private static void closeQuietly(Connection conn) {
+        if (conn == null) {
+            return;
+        }
+        try {
+            conn.close();
+        } catch (SQLException ignored) {
+            // Nothing useful to do with a failed close.
+        }
+    }
+
     private void bindPlayerSaveParameters(PreparedStatement ps, PlayerData data) throws SQLException {
+        bindPlayerSaveParameters(ps, data, data.balanceSnapshot());
+    }
+
+    private void bindPlayerSaveParameters(PreparedStatement ps, PlayerData data, PlayerData.BalanceSnapshot balances)
+            throws SQLException {
             ps.setString(1, data.getUuid().toString());
             ps.setString(2, data.getUsername());
-            ps.setDouble(3, data.getMoney());
-            ps.setLong(4, data.getShards());
+            ps.setDouble(3, balances.money());
+            ps.setLong(4, balances.shards());
             ps.setInt(5, data.getKills());
             ps.setInt(6, data.getDeaths());
             ps.setLong(7, data.getTotalPlaytimeSeconds());

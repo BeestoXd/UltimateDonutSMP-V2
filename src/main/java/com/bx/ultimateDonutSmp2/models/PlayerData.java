@@ -8,6 +8,11 @@ public class PlayerData {
     private String username;
     private double money;
     private long shards;
+    // The balances the database held the last time this copy was loaded, saved or refreshed. In
+    // cross-server mode a save writes only the difference from these, so a payment another server
+    // made in the meantime is added to rather than overwritten.
+    private double syncedMoney;
+    private long syncedShards;
     private int kills;
     private int deaths;
     private long playtimeSeconds;
@@ -175,20 +180,20 @@ public class PlayerData {
         dirty = true;
     }
 
-    public double getMoney() {
+    public synchronized double getMoney() {
         return money;
     }
 
-    public void setMoney(double money) {
+    public synchronized void setMoney(double money) {
         this.money = Math.max(0, money);
         dirty = true;
     }
 
-    public void addMoney(double amount) {
+    public synchronized void addMoney(double amount) {
         setMoney(this.money + amount);
     }
 
-    public boolean removeMoney(double amount) {
+    public synchronized boolean removeMoney(double amount) {
         if (this.money < amount) {
             return false;
         }
@@ -196,24 +201,24 @@ public class PlayerData {
         return true;
     }
 
-    public boolean hasMoney(double amount) {
+    public synchronized boolean hasMoney(double amount) {
         return this.money >= amount;
     }
 
-    public long getShards() {
+    public synchronized long getShards() {
         return shards;
     }
 
-    public void setShards(long shards) {
+    public synchronized void setShards(long shards) {
         this.shards = Math.max(0, shards);
         dirty = true;
     }
 
-    public void addShards(long amount) {
+    public synchronized void addShards(long amount) {
         setShards(this.shards + amount);
     }
 
-    public boolean removeShards(long amount) {
+    public synchronized boolean removeShards(long amount) {
         if (this.shards < amount) {
             return false;
         }
@@ -221,8 +226,58 @@ public class PlayerData {
         return true;
     }
 
-    public boolean hasShards(long amount) {
+    public synchronized boolean hasShards(long amount) {
         return this.shards >= amount;
+    }
+
+    /** What a save would write: the current balances and how far they moved since the last sync. */
+    public record BalanceSnapshot(double money, long shards, double moneyDelta, long shardsDelta) {
+        public boolean hasChanges() {
+            return moneyDelta != 0D || shardsDelta != 0L;
+        }
+    }
+
+    public synchronized BalanceSnapshot balanceSnapshot() {
+        return new BalanceSnapshot(money, shards, money - syncedMoney, shards - syncedShards);
+    }
+
+    /** Treats the balances held now as the ones the database has. Called right after a load. */
+    public synchronized void markBalancesSynced() {
+        markMoneySynced();
+        markShardsSynced();
+    }
+
+    /**
+     * For code that has just written this same money value straight into the database, such as a
+     * wipe. Without it the next shared save would apply the reset a second time as a change.
+     */
+    public synchronized void markMoneySynced() {
+        syncedMoney = money;
+    }
+
+    /** The shards counterpart of {@link #markMoneySynced()}. */
+    public synchronized void markShardsSynced() {
+        syncedShards = shards;
+    }
+
+    /**
+     * Takes the database's balances after a save wrote {@code snapshot}'s deltas. Anything spent or
+     * earned on this server while that save was running is kept on top of the new values.
+     */
+    public synchronized void applySyncedBalances(BalanceSnapshot snapshot, double databaseMoney, long databaseShards) {
+        double flushedMoney = snapshot == null ? 0D : snapshot.moneyDelta();
+        long flushedShards = snapshot == null ? 0L : snapshot.shardsDelta();
+        double unsavedMoney = (money - syncedMoney) - flushedMoney;
+        long unsavedShards = (shards - syncedShards) - flushedShards;
+        syncedMoney = databaseMoney;
+        syncedShards = databaseShards;
+        money = Math.max(0, databaseMoney + unsavedMoney);
+        shards = Math.max(0, databaseShards + unsavedShards);
+    }
+
+    /** Takes balances another server changed, keeping what this server has not saved yet. */
+    public synchronized void refreshSyncedBalances(double databaseMoney, long databaseShards) {
+        applySyncedBalances(null, databaseMoney, databaseShards);
     }
 
     public int getKills() {

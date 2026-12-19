@@ -129,6 +129,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     private MaintenanceManager maintenanceManager;
     private NetworkStaffChatManager networkStaffChatManager;
     private NetworkStaffAlertManager networkStaffAlertManager;
+    private CrossServerManager crossServerManager;
     private StaffModeManager staffModeManager;
     private DiscordWebhookManager discordWebhookManager;
     private LunarRichPresenceManager lunarRichPresenceManager;
@@ -296,6 +297,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         networkStatusManager = new NetworkStatusManager(this);
         networkStaffChatManager = new NetworkStaffChatManager(this);
         networkStaffAlertManager = new NetworkStaffAlertManager(this);
+        crossServerManager = new CrossServerManager(this);
         ordersManager.initializeNetworkSync();
         maintenanceManager = new MaintenanceManager(this);
         maintenanceManager.initializeRedisListener();
@@ -480,6 +482,10 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         }
         if (ordersManager != null) {
             ordersManager.shutdown();
+        }
+        // Saves and lets go of every player while Redis is still there to hear it.
+        if (crossServerManager != null) {
+            crossServerManager.shutdown(!suppressWipeSaves);
         }
         if (redisManager != null) {
             redisManager.shutdown();
@@ -1217,6 +1223,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         networkStatusManager.reload();
         networkStaffChatManager.reload();
         networkStaffAlertManager.reload();
+        crossServerManager.reload();
         discordWebhookManager.reload();
         if (maintenanceManager != null) {
             maintenanceManager.load();
@@ -1651,6 +1658,10 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
 
     public NetworkStaffAlertManager getNetworkStaffAlertManager() {
         return networkStaffAlertManager;
+    }
+
+    public CrossServerManager getCrossServerManager() {
+        return crossServerManager;
     }
 
     public DiscordWebhookManager getDiscordWebhookManager() {
