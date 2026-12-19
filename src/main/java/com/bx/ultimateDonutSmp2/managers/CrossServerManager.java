@@ -42,6 +42,13 @@ public class CrossServerManager {
     static final String MESSAGE_VERSION = "1";
     static final String TYPE_BALANCE = "BALANCE";
     static final String TYPE_REFRESH_ALL = "REFRESH_ALL";
+    static final String TYPE_AUCTIONS = "AUCTIONS";
+    static final String TYPE_AUCTION_SOLD = "AUCTION_SOLD";
+    static final String TYPE_TEAM = "TEAM";
+    static final String TYPE_BOUNTY = "BOUNTY";
+    static final String TYPE_FOLLOWS = "FOLLOWS";
+    static final String TYPE_IGNORES = "IGNORES";
+    static final String TYPE_CRATE_KEYS = "CRATE_KEYS";
     private static final UUID EVERYONE = new UUID(0L, 0L);
     static final long DEFAULT_HANDOFF_WAIT_MILLIS = 3000L;
     static final long MAX_HANDOFF_WAIT_MILLIS = 30000L;
@@ -50,8 +57,19 @@ public class CrossServerManager {
     private static final long PRESENCE_REFRESH_TICKS = 200L;
     private static final long HANDOFF_POLL_MILLIS = 50L;
 
-    /** A parsed sync message. */
-    record SyncMessage(String type, String senderToken, UUID playerUuid) {
+    /** A parsed sync message. The argument is a player UUID, a team name or an auction sale. */
+    record SyncMessage(String type, String senderToken, String argument) {
+        UUID uuidArgument() {
+            try {
+                return UUID.fromString(argument);
+            } catch (IllegalArgumentException invalidUuid) {
+                return null;
+            }
+        }
+    }
+
+    /** What an {@code AUCTION_SOLD} message carries, so the seller's server can tell them. */
+    record AuctionSale(long listingId, UUID buyerUuid, String buyerName) {
     }
 
     private final UltimateDonutSmp2 plugin;
@@ -236,15 +254,55 @@ public class CrossServerManager {
 
     /** Tells the server holding this player that their balance changed in the database. */
     public void announceBalanceChange(UUID uuid) {
-        if (uuid == null) {
-            return;
-        }
-        publish(formatMessage(TYPE_BALANCE, instanceToken, uuid));
+        announcePlayer(TYPE_BALANCE, uuid);
     }
 
     /** Tells every server to reload the balances of everyone it holds, after a network-wide wipe. */
     public void announceAllBalancesChanged() {
-        publish(formatMessage(TYPE_REFRESH_ALL, instanceToken, EVERYONE));
+        publish(formatMessage(TYPE_REFRESH_ALL, instanceToken, EVERYONE.toString()));
+    }
+
+    /** Listings were created, bought or cancelled here; the others reload their auction cache. */
+    public void announceAuctionsChanged() {
+        publish(formatMessage(TYPE_AUCTIONS, instanceToken, "-"));
+    }
+
+    /** A listing sold here; the seller's server collects their payout and tells them. */
+    public void announceAuctionSold(long listingId, UUID buyerUuid, String buyerName) {
+        if (buyerUuid == null) {
+            return;
+        }
+        publish(formatMessage(TYPE_AUCTION_SOLD, instanceToken, formatAuctionSale(listingId, buyerUuid, buyerName)));
+    }
+
+    /** A team was saved or disbanded here; the others reload it by name. */
+    public void announceTeamChanged(String teamName) {
+        if (teamName == null || teamName.isBlank()) {
+            return;
+        }
+        publish(formatMessage(TYPE_TEAM, instanceToken, teamName));
+    }
+
+    public void announceBountyChanged(UUID targetUuid) {
+        announcePlayer(TYPE_BOUNTY, targetUuid);
+    }
+
+    public void announceFollowsChanged(UUID playerUuid) {
+        announcePlayer(TYPE_FOLLOWS, playerUuid);
+    }
+
+    public void announceIgnoresChanged(UUID ownerUuid) {
+        announcePlayer(TYPE_IGNORES, ownerUuid);
+    }
+
+    public void announceCrateKeysChanged(UUID playerUuid) {
+        announcePlayer(TYPE_CRATE_KEYS, playerUuid);
+    }
+
+    private void announcePlayer(String type, UUID uuid) {
+        if (uuid != null) {
+            publish(formatMessage(type, instanceToken, uuid.toString()));
+        }
     }
 
     private void publish(String payload) {
@@ -264,10 +322,72 @@ public class CrossServerManager {
         if (message == null || instanceToken.equals(message.senderToken())) {
             return;
         }
-        if (TYPE_BALANCE.equals(message.type()) && heldPlayers.contains(message.playerUuid())) {
-            refreshBalances(message.playerUuid());
-        } else if (TYPE_REFRESH_ALL.equals(message.type())) {
-            refreshBalances(null);
+        switch (message.type()) {
+            case TYPE_BALANCE -> {
+                UUID uuid = message.uuidArgument();
+                if (uuid != null && heldPlayers.contains(uuid)) {
+                    refreshBalances(uuid);
+                }
+            }
+            case TYPE_REFRESH_ALL -> refreshBalances(null);
+            case TYPE_AUCTIONS -> onMainThread(() -> {
+                if (plugin.getAuctionHouseManager() != null) {
+                    plugin.getAuctionHouseManager().refreshCache();
+                }
+            });
+            case TYPE_AUCTION_SOLD -> {
+                AuctionSale sale = parseAuctionSale(message.argument());
+                if (sale != null) {
+                    onMainThread(() -> {
+                        if (plugin.getAuctionHouseManager() != null) {
+                            plugin.getAuctionHouseManager().handleRemoteSale(
+                                    sale.listingId(), sale.buyerUuid(), sale.buyerName());
+                        }
+                    });
+                }
+            }
+            case TYPE_TEAM -> onMainThread(() -> {
+                if (plugin.getTeamManager() != null) {
+                    plugin.getTeamManager().reloadTeam(message.argument());
+                }
+            });
+            case TYPE_BOUNTY -> withPlayer(message, uuid -> {
+                if (plugin.getBountyManager() != null) {
+                    plugin.getBountyManager().reloadBounty(uuid);
+                }
+            });
+            case TYPE_FOLLOWS -> withPlayer(message, uuid -> {
+                if (plugin.getFriendsManager() != null) {
+                    plugin.getFriendsManager().reloadPlayer(uuid);
+                }
+            });
+            case TYPE_IGNORES -> withPlayer(message, uuid -> {
+                if (plugin.getIgnoreManager() != null) {
+                    plugin.getIgnoreManager().reloadPlayer(uuid);
+                }
+            });
+            case TYPE_CRATE_KEYS -> withPlayer(message, uuid -> {
+                if (plugin.getCrateManager() != null) {
+                    plugin.getCrateManager().unloadKeyBalanceCache(uuid);
+                }
+            });
+            default -> {
+                // A newer server on the network may send types this one does not know yet.
+            }
+        }
+    }
+
+    private void withPlayer(SyncMessage message, java.util.function.Consumer<UUID> action) {
+        UUID uuid = message.uuidArgument();
+        if (uuid != null) {
+            onMainThread(() -> action.accept(uuid));
+        }
+    }
+
+    /** The caches these messages touch belong to the main thread. */
+    private void onMainThread(Runnable runnable) {
+        if (plugin.isEnabled()) {
+            plugin.getSpigotScheduler().runGlobal(runnable);
         }
     }
 
@@ -393,20 +513,41 @@ public class CrossServerManager {
     }
 
     static String formatMessage(String type, String senderToken, UUID playerUuid) {
-        return MESSAGE_VERSION + "|" + type + "|" + senderToken + "|" + playerUuid;
+        return formatMessage(type, senderToken, String.valueOf(playerUuid));
+    }
+
+    static String formatMessage(String type, String senderToken, String argument) {
+        return MESSAGE_VERSION + "|" + type + "|" + senderToken + "|" + argument;
     }
 
     static SyncMessage parseMessage(String payload) {
         if (payload == null || payload.isBlank()) {
             return null;
         }
-        String[] parts = payload.split("\\|", -1);
-        if (parts.length != 4 || !MESSAGE_VERSION.equals(parts[0]) || parts[1].isBlank() || parts[2].isBlank()) {
+        // The argument is last and may hold anything, a buyer's display name included.
+        String[] parts = payload.split("\\|", 4);
+        if (parts.length != 4 || !MESSAGE_VERSION.equals(parts[0]) || parts[1].isBlank()
+                || parts[2].isBlank() || parts[3].isBlank()) {
+            return null;
+        }
+        return new SyncMessage(parts[1], parts[2], parts[3]);
+    }
+
+    static String formatAuctionSale(long listingId, UUID buyerUuid, String buyerName) {
+        return listingId + ":" + buyerUuid + ":" + (buyerName == null ? "" : buyerName);
+    }
+
+    static AuctionSale parseAuctionSale(String argument) {
+        if (argument == null) {
+            return null;
+        }
+        String[] parts = argument.split(":", 3);
+        if (parts.length != 3) {
             return null;
         }
         try {
-            return new SyncMessage(parts[1], parts[2], UUID.fromString(parts[3]));
-        } catch (IllegalArgumentException invalidUuid) {
+            return new AuctionSale(Long.parseLong(parts[0]), UUID.fromString(parts[1]), parts[2]);
+        } catch (IllegalArgumentException invalid) {
             return null;
         }
     }
