@@ -170,8 +170,7 @@ CROSS-SERVER:
 ```
 
 Each server then saves balance changes instead of overwriting the total, tells the others when a
-balance moves, and holds a player's join for a moment until the server they came from has saved
-them. Run `/ultimatedonutsmp2 setup` to check that it came up. If the database is SQLite or
+balance moves, and reads a player's data again once the server they came from has saved them. Run `/ultimatedonutsmp2 setup` to check that it came up. If the database is SQLite or
 MongoDB, or Redis is unreachable, the console says why and the server keeps running on its own.
 
 Balances, the player row, the auction house, teams, bounties, crate keys, follows and ignore

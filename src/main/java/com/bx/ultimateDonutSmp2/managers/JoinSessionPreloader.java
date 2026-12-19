@@ -64,8 +64,9 @@ public final class JoinSessionPreloader {
 
         try {
             if (plugin != null && plugin.getCrossServerManager() != null) {
-                // A player switching servers may still be saving on the one they left.
-                plugin.getCrossServerManager().awaitHandoff(uuid);
+                // A player switching servers is still held by the one they left; note it so their
+                // row is read again once that server has saved them.
+                plugin.getCrossServerManager().noteArrival(uuid);
             }
             Snapshot snapshot = loadSnapshot(uuid, name);
             pending.put(uuid, snapshot);

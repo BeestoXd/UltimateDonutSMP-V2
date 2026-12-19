@@ -1989,6 +1989,22 @@ public class DatabaseManager {
         asyncExecutor.submit(() -> savePlayerBalances(data));
     }
 
+    /**
+     * Reads a cached player's whole row again and takes it over, keeping their session and any
+     * unsaved balance change. For a player who arrived before the server they left had saved them.
+     */
+    public synchronized boolean reloadPlayerState(PlayerData data) {
+        if (data == null || data.getUuid() == null) {
+            return false;
+        }
+        PlayerData stored = loadPlayer(data.getUuid());
+        if (stored == null) {
+            return false;
+        }
+        data.adoptStoredState(stored);
+        return true;
+    }
+
     /** Pulls the database's balances into a cached copy, keeping what this server has not saved. */
     public synchronized boolean refreshPlayerBalances(PlayerData data) {
         if (data == null || data.getUuid() == null) {

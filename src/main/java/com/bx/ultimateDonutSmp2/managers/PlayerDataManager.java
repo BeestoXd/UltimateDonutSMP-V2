@@ -56,7 +56,7 @@ public class PlayerDataManager {
         PlayerData data = cache.get(uuid);
         if (data != null) {
             data.commitSession();
-            plugin.getDatabaseManager().savePlayer(data);
+            save(data);
             cache.remove(uuid);
         }
         // Only now, with the quit save written, may another server load this player.
@@ -68,8 +68,25 @@ public class PlayerDataManager {
     public void saveAll() {
         for (PlayerData data : cache.values()) {
             data.commitSession();
+            save(data);
+        }
+    }
+
+    /**
+     * Saves a player, or only their balance while the server they switched from has not saved
+     * them yet. Writing the whole row then would put back what that server is about to overwrite.
+     */
+    private void save(PlayerData data) {
+        if (isWaitingForHandoff(data)) {
+            plugin.getDatabaseManager().savePlayerBalances(data);
+        } else {
             plugin.getDatabaseManager().savePlayer(data);
         }
+    }
+
+    private boolean isWaitingForHandoff(PlayerData data) {
+        CrossServerManager crossServer = plugin.getCrossServerManager();
+        return crossServer != null && crossServer.savesPaused(data.getUuid());
     }
 
     public PlayerData get(UUID uuid) {
@@ -114,7 +131,11 @@ public class PlayerDataManager {
         }
         for (PlayerData data : cache.values()) {
             if (data.isDirty()) {
-                plugin.getDatabaseManager().savePlayerAsync(data);
+                if (isWaitingForHandoff(data)) {
+                    plugin.getDatabaseManager().savePlayerBalancesAsync(data);
+                } else {
+                    plugin.getDatabaseManager().savePlayerAsync(data);
+                }
             }
         }
     }
