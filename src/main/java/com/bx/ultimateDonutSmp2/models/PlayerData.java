@@ -280,6 +280,44 @@ public class PlayerData {
         applySyncedBalances(null, databaseMoney, databaseShards);
     }
 
+    /**
+     * Takes every saved value from a copy freshly read from the database, for a player whose row
+     * was loaded here before the server they came from had saved it. What only lives on this
+     * server stays: the session clock, the name they joined with, and any money or shards changed
+     * here and not saved yet. Copying field by field keeps a column added later from being missed.
+     */
+    public synchronized void adoptStoredState(PlayerData stored) {
+        if (stored == null || stored == this) {
+            return;
+        }
+        double unsavedMoney = money - syncedMoney;
+        long unsavedShards = shards - syncedShards;
+        long session = sessionStartMillis;
+        String name = username;
+        for (java.lang.reflect.Field field : PlayerData.class.getDeclaredFields()) {
+            int modifiers = field.getModifiers();
+            if (java.lang.reflect.Modifier.isStatic(modifiers)
+                    || java.lang.reflect.Modifier.isFinal(modifiers)
+                    || java.lang.reflect.Modifier.isTransient(modifiers)) {
+                continue;
+            }
+            try {
+                field.set(this, field.get(stored));
+            } catch (IllegalAccessException impossible) {
+                throw new IllegalStateException("Cannot copy PlayerData." + field.getName(), impossible);
+            }
+        }
+        sessionStartMillis = session;
+        username = name;
+        syncedMoney = stored.money;
+        syncedShards = stored.shards;
+        money = Math.max(0, stored.money + unsavedMoney);
+        shards = Math.max(0, stored.shards + unsavedShards);
+        // The key-all countdown is measured against total playtime, which just changed.
+        keyAllAnchorPlaytimeSeconds = getTotalPlaytimeSeconds();
+        dirty = unsavedMoney != 0D || unsavedShards != 0L;
+    }
+
     public int getKills() {
         return kills;
     }

@@ -73,9 +73,11 @@ CROSS-SERVER:
   # Prefix for the Redis keys that record which server a player is on
   # Available options: Any valid string text
   KEY-PREFIX: 'ultimatedonutsmp2:'
-  # How long a joining player waits for the server they just left to finish saving them,
-  # in milliseconds. 0 turns the wait off. Available options: 0 to 30000
-  HANDOFF-WAIT-MS: 3000
+  # A player switching servers arrives before the server they left has saved them. For up to
+  # this long, in milliseconds, the new server saves only their balance and waits for the old
+  # one to report its save, then reads their data again. 0 turns this off. Available options:
+  # 0 to 30000
+  HANDOFF-WAIT-MS: 10000
   # Spawners, crates, cuboids, portals, homes and warps saved before cross-server mode belong
   # to no server. Set this to true on the one server they came from and restart it once: it
   # claims them, and the other servers leave them alone. Available options: true, false

@@ -169,6 +169,39 @@ class DatabaseManagerSharedBalancesTest {
     }
 
     @Test
+    void aPlayerWhoArrivedEarlyTakesTheRowTheOldServerSaved() throws Exception {
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite::memory:")) {
+            DatabaseManager database = sharedManager(connection);
+            UUID uuid = UUID.randomUUID();
+            insertPlayer(database, uuid, 100D, 0L);
+
+            // The new server reads the row while the old one still holds the player.
+            PlayerData onNewServer = database.loadPlayer(uuid);
+            long sessionStart = onNewServer.getSessionStartMillis();
+            onNewServer.addMoney(5D);
+
+            // The old server saves its last session afterwards.
+            PlayerData onOldServer = database.loadPlayer(uuid);
+            onOldServer.setKills(4);
+            onOldServer.setBlocksPlaced(12L);
+            onOldServer.setScoreboardVisible(false);
+            database.savePlayer(onOldServer);
+
+            assertTrue(database.reloadPlayerState(onNewServer));
+
+            assertEquals(4, onNewServer.getKills());
+            assertEquals(12L, onNewServer.getBlocksPlaced());
+            assertEquals(false, onNewServer.isScoreboardVisible());
+            assertEquals(105D, onNewServer.getMoney(), 0.0001D, "the unsaved payment here is kept");
+            assertEquals(sessionStart, onNewServer.getSessionStartMillis(), "the session clock here is kept");
+
+            database.savePlayer(onNewServer);
+            assertEquals(105D, column(connection, uuid, "money"), 0.0001D);
+            assertEquals(4D, column(connection, uuid, "kills"), 0.0001D);
+        }
+    }
+
+    @Test
     void singleServerModeStillOverwritesTheWholeRow() throws Exception {
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite::memory:")) {
             DatabaseManager database = sharedManager(connection);

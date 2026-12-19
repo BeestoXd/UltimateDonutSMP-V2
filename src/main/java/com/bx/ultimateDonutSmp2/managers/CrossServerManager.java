@@ -33,8 +33,9 @@ import java.util.logging.Level;
  *     paying the same player both count;</li>
  *     <li>a server that changed a balance says so over Redis, and the server that player is on
  *     pulls the new value in;</li>
- *     <li>each server marks the players it holds, and a join waits briefly for the previous server
- *     to finish saving before loading the player.</li>
+ *     <li>each server marks the players it holds. A player switching servers reaches the new one
+ *     before the old one has saved them, so the new server holds back saving them until the old
+ *     one reports its save, then reads their row again.</li>
  * </ul>
  */
 public class CrossServerManager {
@@ -58,15 +59,15 @@ public class CrossServerManager {
     static final String TYPE_IGNORES = "IGNORES";
     static final String TYPE_CRATE_KEYS = "CRATE_KEYS";
     static final String TYPE_WARPS = "WARPS";
+    static final String TYPE_SAVED = "SAVED";
     private static final long PENDING_TELEPORT_TTL_SECONDS = 60L;
     private static final long PENDING_TELEPORT_DELAY_TICKS = 10L;
     private static final UUID EVERYONE = new UUID(0L, 0L);
-    static final long DEFAULT_HANDOFF_WAIT_MILLIS = 3000L;
+    static final long DEFAULT_HANDOFF_WAIT_MILLIS = 10000L;
     static final long MAX_HANDOFF_WAIT_MILLIS = 30000L;
 
     private static final long PRESENCE_TTL_SECONDS = 30L;
     private static final long PRESENCE_REFRESH_TICKS = 200L;
-    private static final long HANDOFF_POLL_MILLIS = 50L;
 
     /** A parsed sync message. The argument is a player UUID, a team name or an auction sale. */
     record SyncMessage(String type, String senderToken, String argument) {
@@ -86,6 +87,7 @@ public class CrossServerManager {
     private final UltimateDonutSmp2 plugin;
     private final String instanceToken = UUID.randomUUID().toString();
     private final Set<UUID> heldPlayers = ConcurrentHashMap.newKeySet();
+    private final HandoffTracker handoffs = new HandoffTracker();
 
     private volatile Mode mode = Mode.OFF;
     private volatile String refusal = "";
@@ -166,10 +168,12 @@ public class CrossServerManager {
         if (redis != null) {
             for (UUID uuid : heldPlayers) {
                 redis.compareAndDelete(presenceKey(uuid), instanceToken);
+                redis.publish(channel, formatMessage(TYPE_SAVED, instanceToken, uuid));
             }
             redis.unsubscribe(channel);
         }
         heldPlayers.clear();
+        handoffs.clear();
         if (plugin.getDatabaseManager() != null) {
             plugin.getDatabaseManager().setBalanceChangeListener(null);
         }
@@ -214,53 +218,72 @@ public class CrossServerManager {
                 redis.setex(presenceKey(uuid), instanceToken, PRESENCE_TTL_SECONDS);
             }
         });
+        // The server they came from may have reported its save while they were still logging in.
+        if (handoffs.takeSaved(uuid)) {
+            reloadArrivedPlayer(uuid);
+        }
     }
 
-    /** Lets go of a player. Called after their quit save has finished. */
+    /**
+     * Lets go of a player. Called after their quit save has finished, and tells the server they
+     * moved to that the row is final now.
+     */
     public void release(UUID uuid) {
+        if (uuid != null) {
+            handoffs.forget(uuid);
+        }
         if (uuid == null || !heldPlayers.remove(uuid) || mode != Mode.ACTIVE) {
             return;
         }
+        String saved = formatMessage(TYPE_SAVED, instanceToken, uuid);
         runOffMainThread(() -> {
             RedisManager redis = plugin.getRedisManager();
             if (redis != null) {
                 redis.compareAndDelete(presenceKey(uuid), instanceToken);
+                redis.publish(channel, saved);
             }
         });
     }
 
     /**
-     * Waits for another server to finish saving a player who is moving here. Runs on the
-     * pre-login thread, never on the main thread. Gives up after {@code HANDOFF-WAIT-MS} and loads
-     * the player anyway: their money is safe either way, only the last moments of stats from the
-     * other server could be missed.
+     * Whether this server must not write a player's row yet, because the server they came from has
+     * not reported its save. Balances can still be written: they go in as changes.
      */
-    public void awaitHandoff(UUID uuid) {
-        if (uuid == null || mode != Mode.ACTIVE || handoffWaitMillis <= 0L || Bukkit.isPrimaryThread()) {
+    public boolean savesPaused(UUID uuid) {
+        return mode == Mode.ACTIVE && handoffs.savesPaused(uuid, System.currentTimeMillis());
+    }
+
+    /**
+     * Notes a player logging in here while another server still holds them, which is how every
+     * switch behind a proxy looks: the proxy only disconnects them from the old server after this
+     * login. Runs on the pre-login thread and returns straight away; the row read now is corrected
+     * when that server's {@code SAVED} message arrives.
+     */
+    public void noteArrival(UUID uuid) {
+        if (uuid == null || mode != Mode.ACTIVE || handoffWaitMillis <= 0L) {
             return;
         }
         RedisManager redis = plugin.getRedisManager();
         if (redis == null) {
             return;
         }
-        long deadline = System.currentTimeMillis() + handoffWaitMillis;
-        while (true) {
-            String holder = redis.get(presenceKey(uuid));
-            if (!isHeldElsewhere(holder, instanceToken)) {
-                return;
-            }
-            if (System.currentTimeMillis() >= deadline) {
-                plugin.getLogger().warning("Player " + uuid + " is still marked online on another server after "
-                        + handoffWaitMillis + " ms. Loading their data anyway.");
-                return;
-            }
-            try {
-                Thread.sleep(HANDOFF_POLL_MILLIS);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                return;
-            }
+        if (isHeldElsewhere(redis.get(presenceKey(uuid)), instanceToken)) {
+            handoffs.begin(uuid, System.currentTimeMillis(), handoffWaitMillis);
         }
+    }
+
+    /** Reads a player's row again once the server they came from has saved it. */
+    private void reloadArrivedPlayer(UUID uuid) {
+        PlayerData data = plugin.getPlayerDataManager() == null ? null : plugin.getPlayerDataManager().get(uuid);
+        if (data == null || !plugin.isEnabled()) {
+            return;
+        }
+        plugin.getSpigotScheduler().runAsync(() -> {
+            if (plugin.getDatabaseManager().reloadPlayerState(data)) {
+                plugin.getSpigotScheduler().runGlobal(() ->
+                        com.bx.ultimateDonutSmp2.utils.PlayerSettingDefaults.applyDisabledOptions(plugin, data));
+            }
+        });
     }
 
     /** Tells the server holding this player that their balance changed in the database. */
@@ -474,6 +497,16 @@ public class CrossServerManager {
                 }
             }
             case TYPE_REFRESH_ALL -> refreshBalances(null);
+            case TYPE_SAVED -> {
+                UUID uuid = message.uuidArgument();
+                if (uuid != null && handoffs.markSaved(uuid, System.currentTimeMillis())) {
+                    onMainThread(() -> {
+                        if (plugin.getPlayerDataManager().get(uuid) != null && handoffs.takeSaved(uuid)) {
+                            reloadArrivedPlayer(uuid);
+                        }
+                    });
+                }
+            }
             case TYPE_AUCTIONS -> onMainThread(() -> {
                 if (plugin.getAuctionHouseManager() != null) {
                     plugin.getAuctionHouseManager().refreshCache();
@@ -579,6 +612,7 @@ public class CrossServerManager {
             for (UUID uuid : heldPlayers) {
                 redis.setex(presenceKey(uuid), instanceToken, PRESENCE_TTL_SECONDS);
             }
+            handoffs.prune(System.currentTimeMillis());
         }, PRESENCE_REFRESH_TICKS, PRESENCE_REFRESH_TICKS);
     }
 

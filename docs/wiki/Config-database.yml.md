@@ -181,8 +181,9 @@ Runs several servers behind one proxy on one shared database. Each server needs 
 With it on, a save writes the change to a player's money and shards instead of the total, so a
 payment made on one server is never overwritten by another server saving the same player. The
 server that changed a balance says so over Redis, and the server the player is on picks up the
-new value straight away. A player switching servers waits up to `HANDOFF-WAIT-MS` for the server
-they left to finish saving them before their data loads.
+new value straight away. Behind a proxy a player reaches the new server before the old one has
+saved them, so the new server saves only their balance until the old one reports its save (or
+`HANDOFF-WAIT-MS` runs out), then reads their data again. Switching servers is not delayed.
 
 With `SQLITE` or `MONGODB`, or without a working Redis, cross-server mode refuses to start. The
 console says why, and the server keeps running on its own as before. `/ultimatedonutsmp2 setup`
@@ -221,7 +222,7 @@ house and orders for every server, so run one only when the whole network is bei
 | `CROSS-SERVER.ENABLED` | `boolean` | `true`, `false` | `false` | Turn cross-server mode on. Needs `DATABASE.TYPE: MYSQL` and `REDIS.ENABLED: true`. |
 | `CROSS-SERVER.CHANNEL` | `string` | Any text | `ultimatedonutsmp2:sync` | Redis channel the servers use to announce balance changes. Must match on every server. |
 | `CROSS-SERVER.KEY-PREFIX` | `string` | Any text | `ultimatedonutsmp2:` | Prefix for the Redis keys that record which server a player is on. Must match on every server. |
-| `CROSS-SERVER.HANDOFF-WAIT-MS` | `integer` | `0` to `30000` | `3000` | How long a joining player waits for their previous server to finish saving, in milliseconds. `0` turns the wait off. |
+| `CROSS-SERVER.HANDOFF-WAIT-MS` | `integer` | `0` to `30000` | `10000` | How long, in milliseconds, a server saves only the balance of a player who just switched in, waiting for the server they left to report its save. `0` turns this off. |
 | `CROSS-SERVER.LEGACY-DATA-OWNER` | `boolean` | `true`, `false` | `false` | On exactly one server: claim the spawners, crates, cuboids, portals, homes and warps saved before cross-server mode. Restart once, then turn it back off. |
 
 <details>
@@ -242,9 +243,11 @@ CROSS-SERVER:
   # Prefix for the Redis keys that record which server a player is on
   # Available options: Any valid string text
   KEY-PREFIX: 'ultimatedonutsmp2:'
-  # How long a joining player waits for the server they just left to finish saving them,
-  # in milliseconds. 0 turns the wait off. Available options: 0 to 30000
-  HANDOFF-WAIT-MS: 3000
+  # A player switching servers arrives before the server they left has saved them. For up to
+  # this long, in milliseconds, the new server saves only their balance and waits for the old
+  # one to report its save, then reads their data again. 0 turns this off. Available options:
+  # 0 to 30000
+  HANDOFF-WAIT-MS: 10000
   # Spawners, crates, cuboids, portals, homes and warps saved before cross-server mode belong
   # to no server. Set this to true on the one server they came from and restart it once: it
   # claims them, and the other servers leave them alone. Available options: true, false
