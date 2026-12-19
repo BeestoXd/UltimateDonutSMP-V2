@@ -46,6 +46,9 @@ public class PlayerDataManager {
         PlayerSettingDefaults.applyDisabledOptions(plugin, data);
         data.setSessionStartMillis(System.currentTimeMillis());
         cache.put(uuid, data);
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().markHeld(uuid);
+        }
         return data;
     }
 
@@ -55,6 +58,10 @@ public class PlayerDataManager {
             data.commitSession();
             plugin.getDatabaseManager().savePlayer(data);
             cache.remove(uuid);
+        }
+        // Only now, with the quit save written, may another server load this player.
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().release(uuid);
         }
     }
 

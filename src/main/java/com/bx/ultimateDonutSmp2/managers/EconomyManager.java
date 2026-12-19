@@ -512,12 +512,23 @@ public class EconomyManager {
     }
 
     private void saveLoadedAccount(LoadedAccount loadedAccount) {
+        boolean shared = plugin.getDatabaseManager().isSharedBalances();
         if (loadedAccount.reference().isOnline()) {
+            // Other servers read this balance straight from the database, so in cross-server mode
+            // it goes out now instead of waiting for the next autosave.
+            if (shared) {
+                plugin.getDatabaseManager().savePlayerBalancesAsync(loadedAccount.data());
+            }
             if (plugin.getLeaderboardManager() != null) {
                 plugin.getLeaderboardManager().invalidate(LeaderboardManager.LeaderboardType.MONEY);
             }
         } else {
-            plugin.getDatabaseManager().savePlayerAsync(loadedAccount.data());
+            if (shared) {
+                // The player may be online on another server, which owns the rest of their row.
+                plugin.getDatabaseManager().savePlayerBalancesAsync(loadedAccount.data());
+            } else {
+                plugin.getDatabaseManager().savePlayerAsync(loadedAccount.data());
+            }
             if (plugin.getLeaderboardManager() != null) {
                 plugin.getLeaderboardManager().invalidate(LeaderboardManager.LeaderboardType.MONEY);
             }

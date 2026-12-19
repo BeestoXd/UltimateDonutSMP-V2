@@ -3,9 +3,11 @@
 Chooses where player data is stored, and optionally connects the server to Redis.
 
 `DATABASE.TYPE` picks one of three backends. `SQLITE` is the default and needs no setup —
-everything lands in a single file under the plugin folder. `MYSQL` is the right choice when
-several servers must share one set of balances, homes and punishments. `MONGODB` is
-supported as well, backed by a local cache file so the server survives a brief outage.
+everything lands in a single file under the plugin folder. `MYSQL` (MySQL or MariaDB) is the
+one several servers can point at together; turn on [`CROSS-SERVER`](#section-cross-server) as
+well so their balances stay correct. `MONGODB` is supported as well, backed by a local cache
+file so the server survives a brief outage. It is single-server only: every autosave rewrites
+the whole MongoDB database from that cache.
 
 `REDIS` is separate from your database choice and purely for cross-server messaging:
 staff chat, network alerts, maintenance state, cross-server duels and order syncing all
@@ -24,6 +26,7 @@ ride on it. Leave `REDIS.ENABLED` off on a single server; nothing else depends o
 | :--- | :--- | :--- |
 | [`DATABASE`](#section-database) | section | 4 keys |
 | [`REDIS`](#section-redis) | section | 13 keys |
+| [`CROSS-SERVER`](#section-cross-server) | section | 4 keys |
 
 ---
 
@@ -163,6 +166,61 @@ REDIS:
   TEST-WHILE-IDLE: false
   # The numerical value for Reconnect Delay Ms. Available options: Any valid integer
   RECONNECT-DELAY-MS: 5000
+```
+
+</details>
+
+---
+
+## Section: `CROSS-SERVER`
+
+Runs several servers behind one proxy on one shared database. Each server needs the same
+`MYSQL` database, the same Redis and its own `NETWORK.LOCAL_SERVER_ID` in
+[network.yml](Config-network.yml).
+
+With it on, a save writes the change to a player's money and shards instead of the total, so a
+payment made on one server is never overwritten by another server saving the same player. The
+server that changed a balance says so over Redis, and the server the player is on picks up the
+new value straight away. A player switching servers waits up to `HANDOFF-WAIT-MS` for the server
+they left to finish saving them before their data loads.
+
+With `SQLITE` or `MONGODB`, or without a working Redis, cross-server mode refuses to start. The
+console says why, and the server keeps running on its own as before. `/ultimatedonutsmp2 setup`
+shows the current state on its `cross-server` line.
+
+This covers money, shards and the rest of the player row. Homes, warps, teams, bounties, the
+auction house and location data are not shared safely yet.
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CROSS-SERVER.ENABLED` | `boolean` | `true`, `false` | `false` | Turn cross-server mode on. Needs `DATABASE.TYPE: MYSQL` and `REDIS.ENABLED: true`. |
+| `CROSS-SERVER.CHANNEL` | `string` | Any text | `ultimatedonutsmp2:sync` | Redis channel the servers use to announce balance changes. Must match on every server. |
+| `CROSS-SERVER.KEY-PREFIX` | `string` | Any text | `ultimatedonutsmp2:` | Prefix for the Redis keys that record which server a player is on. Must match on every server. |
+| `CROSS-SERVER.HANDOFF-WAIT-MS` | `integer` | `0` to `30000` | `3000` | How long a joining player waits for their previous server to finish saving, in milliseconds. `0` turns the wait off. |
+
+<details>
+<summary>Default <code>CROSS-SERVER</code> block as shipped</summary>
+
+```yaml
+# Configuration section for Cross Server.
+# Lets several servers behind one proxy share player balances. Every server needs the same
+# MYSQL database (MySQL or MariaDB) above, the same Redis, and its own NETWORK.LOCAL_SERVER_ID
+# in network.yml. SQLITE and MONGODB are refused: the console says why and the server keeps
+# running on its own. Homes, teams and the auction house are not shared yet
+CROSS-SERVER:
+  # Turn cross-server mode on. Available options: true, false
+  ENABLED: false
+  # Redis channel the servers use to tell each other that a balance changed
+  # Available options: Any valid string text
+  CHANNEL: ultimatedonutsmp2:sync
+  # Prefix for the Redis keys that record which server a player is on
+  # Available options: Any valid string text
+  KEY-PREFIX: 'ultimatedonutsmp2:'
+  # How long a joining player waits for the server they just left to finish saving them,
+  # in milliseconds. 0 turns the wait off. Available options: 0 to 30000
+  HANDOFF-WAIT-MS: 3000
 ```
 
 </details>

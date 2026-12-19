@@ -164,6 +164,9 @@ public class PlayerWipeManager {
             applyTeamRemoval(team, target.uuid(), wasLeader);
             clearCaches(target.uuid());
             resetLiveData(target.uuid());
+            if (plugin.getCrossServerManager() != null) {
+                plugin.getCrossServerManager().announceBalanceChange(target.uuid());
+            }
             refreshDisplays(target.uuid());
 
             plugin.getLogger().info("Player wipe completed by " + actorName + " for "
@@ -266,6 +269,8 @@ public class PlayerWipeManager {
         data.resetTrackedStats(System.currentTimeMillis());
         data.setMoney(defaultMoney());
         data.setShards(0L);
+        // The wipe already wrote these values to the row.
+        data.markBalancesSynced();
         plugin.getDatabaseManager().savePlayer(data);
     }
 

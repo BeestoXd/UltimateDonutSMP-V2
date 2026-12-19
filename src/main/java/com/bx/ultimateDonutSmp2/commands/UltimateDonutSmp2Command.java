@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.commands;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.CrossServerManager;
 import com.bx.ultimateDonutSmp2.managers.FeatureManager;
 import com.bx.ultimateDonutSmp2.managers.OptimizationManager;
 import com.bx.ultimateDonutSmp2.managers.SpawnManager;
@@ -369,6 +370,9 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
                 database.getString("DATABASE.TYPE", "SQLITE").toUpperCase(Locale.ROOT) + " configured");
         sendCheck(sender, isRedisReadyForSingleServer(database), "redis",
                 redisDetail(database));
+        CrossServerManager crossServer = plugin.getCrossServerManager();
+        sendCheck(sender, crossServer == null || crossServer.getMode() != CrossServerManager.Mode.REFUSED,
+                "cross-server", crossServer == null ? "off" : crossServer.describe());
         sendCheck(sender, isDiscordWebhookReady(discord), "discord webhook",
                 discordWebhookDetail(discord));
         sendCheck(sender, plugin.getSpawnManager().hasSpawn(), "spawn",
