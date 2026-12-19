@@ -104,6 +104,7 @@ public class FriendsManager {
         getFollowingMap(followerUuid).put(followedUuid, entry);
         getFollowersMap(followedUuid).put(followerUuid, entry);
         notifyFollowed(follower, followedUuid);
+        announce(followerUuid, followedUuid);
         return true;
     }
 
@@ -138,7 +139,28 @@ public class FriendsManager {
 
         getFollowingMap(followerUuid).remove(followedUuid);
         getFollowersMap(followedUuid).remove(followerUuid);
+        announce(followerUuid, followedUuid);
         return true;
+    }
+
+    /**
+     * Takes another server's change to who this player follows or is followed by. Players online
+     * here are reloaded straight away; anyone else is dropped and read again when next needed.
+     */
+    public void reloadPlayer(UUID playerUuid) {
+        if (playerUuid == null) return;
+        if (Bukkit.getPlayer(playerUuid) != null) {
+            loadPlayer(playerUuid);
+        } else {
+            unloadPlayer(playerUuid);
+        }
+    }
+
+    private void announce(UUID followerUuid, UUID followedUuid) {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceFollowsChanged(followerUuid);
+            plugin.getCrossServerManager().announceFollowsChanged(followedUuid);
+        }
     }
 
     public boolean updateFollowSettings(UUID followerUuid, UUID followedUuid, boolean transactions, boolean messages, boolean payments, boolean activity, boolean tpaAutoAccept, boolean teleportRequests) {
@@ -165,6 +187,7 @@ public class FriendsManager {
 
         getFollowingMap(followerUuid).put(followedUuid, entry);
         getFollowersMap(followedUuid).put(followerUuid, entry);
+        announce(followerUuid, followedUuid);
         return true;
     }
 

@@ -188,8 +188,13 @@ With `SQLITE` or `MONGODB`, or without a working Redis, cross-server mode refuse
 console says why, and the server keeps running on its own as before. `/ultimatedonutsmp2 setup`
 shows the current state on its `cross-server` line.
 
-This covers money, shards and the rest of the player row. Homes, warps, teams, bounties, the
-auction house and location data are not shared safely yet.
+Shared safely so far: money, shards and the rest of the player row, the auction house, teams,
+bounties, crate keys, follows and ignore lists. A listing bought on one server disappears from
+the others straight away, and a seller playing elsewhere still gets their payout and the sale
+message. Bounties and crate keys are added and taken inside the database, so two servers raising
+the same bounty both count and a bounty is only ever paid once. Homes, warps, spawners, crates,
+cuboids and portals are not shared safely yet. Team invites and the chat line announcing a new
+bounty still only reach players on the server they came from.
 
 ### Options
 
@@ -208,7 +213,7 @@ auction house and location data are not shared safely yet.
 # Lets several servers behind one proxy share player balances. Every server needs the same
 # MYSQL database (MySQL or MariaDB) above, the same Redis, and its own NETWORK.LOCAL_SERVER_ID
 # in network.yml. SQLITE and MONGODB are refused: the console says why and the server keeps
-# running on its own. Homes, teams and the auction house are not shared yet
+# running on its own. Homes, warps and placed blocks are not shared yet
 CROSS-SERVER:
   # Turn cross-server mode on. Available options: true, false
   ENABLED: false

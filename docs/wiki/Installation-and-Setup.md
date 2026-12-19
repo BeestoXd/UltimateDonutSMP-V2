@@ -174,8 +174,9 @@ balance moves, and holds a player's join for a moment until the server they came
 them. Run `/ultimatedonutsmp2 setup` to check that it came up. If the database is SQLite or
 MongoDB, or Redis is unreachable, the console says why and the server keeps running on its own.
 
-Balances, shards and the rest of the player row are covered. Homes, warps, teams, bounties and the
-auction house are not shared safely yet. Details are on [database.yml](Config-database.yml#section-cross-server).
+Balances, the player row, the auction house, teams, bounties, crate keys, follows and ignore
+lists are covered. Homes, warps and placed blocks such as spawners and crates are not shared
+safely yet. Details are on [database.yml](Config-database.yml#section-cross-server).
 
 ---
 

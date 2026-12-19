@@ -105,6 +105,7 @@ public class IgnoreManager {
         }
 
         getOrLoad(entry.ownerUuid()).put(entry.ignoredUuid(), entry);
+        announce(entry.ownerUuid());
         return true;
     }
 
@@ -119,7 +120,21 @@ public class IgnoreManager {
         }
 
         getOrLoad(ownerUuid).remove(ignoredUuid);
+        announce(ownerUuid);
         return true;
+    }
+
+    /** Takes another server's change to this player's ignore list, if this server holds it. */
+    public void reloadPlayer(UUID ownerUuid) {
+        if (ownerUuid != null && ignoredByOwner.containsKey(ownerUuid)) {
+            loadPlayer(ownerUuid);
+        }
+    }
+
+    private void announce(UUID ownerUuid) {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceIgnoresChanged(ownerUuid);
+        }
     }
 
     public boolean isIgnoring(UUID ownerUuid, UUID senderUuid) {

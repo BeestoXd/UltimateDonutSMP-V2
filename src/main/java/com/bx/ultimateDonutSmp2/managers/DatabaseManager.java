@@ -2260,30 +2260,81 @@ public class DatabaseManager {
         }
     }
 
-    public int addCrateKeys(UUID uuid, String crateId, int amount) {
-        if (amount <= 0) {
+    /**
+     * Adds keys in one statement, so keys granted on two servers at once both arrive. Returns the
+     * stored balance afterwards.
+     */
+    public synchronized int addCrateKeys(UUID uuid, String crateId, int amount) {
+        if (amount <= 0 || connection == null || uuid == null || crateId == null || crateId.isBlank()) {
             return getCrateKeyAmount(uuid, crateId);
         }
 
-        int current = getCrateKeyAmount(uuid, crateId);
-        int newAmount = current + amount;
-        if (setCrateKeyAmount(uuid, crateId, newAmount)) {
-            return newAmount;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                try (PreparedStatement update = connection.prepareStatement(
+                        "UPDATE player_crate_keys SET amount = amount + ?, updated_at = ? WHERE player_uuid = ? AND crate_id = ?")) {
+                    update.setInt(1, amount);
+                    update.setLong(2, System.currentTimeMillis());
+                    update.setString(3, uuid.toString());
+                    update.setString(4, crateId);
+                    if (update.executeUpdate() == 0) {
+                        try (PreparedStatement insert = connection.prepareStatement(
+                                "INSERT INTO player_crate_keys (player_uuid, crate_id, amount, updated_at) VALUES (?,?,?,?)")) {
+                            insert.setString(1, uuid.toString());
+                            insert.setString(2, crateId);
+                            insert.setInt(3, amount);
+                            insert.setLong(4, System.currentTimeMillis());
+                            insert.executeUpdate();
+                        }
+                    }
+                }
+                return getCrateKeyAmount(uuid, crateId);
+            } catch (SQLException e) {
+                // Another server created the row between the update and the insert; the second
+                // pass adds to it.
+                if (attempt == 1 && plugin != null) {
+                    plugin.getLogger().log(Level.WARNING, "Failed to add crate keys for " + uuid + "/" + crateId, e);
+                }
+            }
         }
-        return current;
+        return getCrateKeyAmount(uuid, crateId);
     }
 
-    public boolean removeCrateKeys(UUID uuid, String crateId, int amount) {
+    /** Takes keys only if the stored balance still covers them, checked and changed in one statement. */
+    public synchronized boolean removeCrateKeys(UUID uuid, String crateId, int amount) {
         if (amount <= 0) {
             return true;
         }
-
-        int current = getCrateKeyAmount(uuid, crateId);
-        if (current < amount) {
+        if (connection == null || uuid == null || crateId == null || crateId.isBlank()) {
             return false;
         }
 
-        return setCrateKeyAmount(uuid, crateId, current - amount);
+        try {
+            try (PreparedStatement update = connection.prepareStatement(
+                    "UPDATE player_crate_keys SET amount = amount - ?, updated_at = ? "
+                            + "WHERE player_uuid = ? AND crate_id = ? AND amount >= ?")) {
+                update.setInt(1, amount);
+                update.setLong(2, System.currentTimeMillis());
+                update.setString(3, uuid.toString());
+                update.setString(4, crateId);
+                update.setInt(5, amount);
+                if (update.executeUpdate() != 1) {
+                    return false;
+                }
+            }
+            try (PreparedStatement cleanup = connection.prepareStatement(
+                    "DELETE FROM player_crate_keys WHERE player_uuid = ? AND crate_id = ? AND amount <= 0")) {
+                cleanup.setString(1, uuid.toString());
+                cleanup.setString(2, crateId);
+                cleanup.executeUpdate();
+            }
+            return true;
+        } catch (SQLException e) {
+            if (plugin != null) {
+                plugin.getLogger().log(Level.WARNING, "Failed to remove crate keys for " + uuid + "/" + crateId, e);
+            }
+            return false;
+        }
     }
 
     public record CrateBlockData(String world, int x, int y, int z, String crateId) {
@@ -2553,17 +2604,7 @@ public class DatabaseManager {
         try (Statement st = connection.createStatement();
              ResultSet rs = st.executeQuery("SELECT * FROM teams")) {
             while (rs.next()) {
-                Team team = new Team(rs.getString("name"),
-                        UUID.fromString(rs.getString("leader_uuid")));
-                team.setFriendlyFireEnabled(rs.getInt("friendly_fire_enabled") == 1);
-                String worldName = rs.getString("home_world");
-                if (worldName != null) {
-                    Location loc = new LazyLocation(worldName,
-                            rs.getDouble("home_x"), rs.getDouble("home_y"), rs.getDouble("home_z"),
-                            rs.getFloat("home_yaw"), rs.getFloat("home_pitch"));
-                    team.setHome(loc);
-                }
-                teams.add(team);
+                teams.add(mapTeamRow(rs));
             }
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to load teams", e);
@@ -2573,6 +2614,44 @@ public class DatabaseManager {
             loadTeamMembers(team);
         }
         return teams;
+    }
+
+    /** One team with its members, or {@code null} when no team has that name any more. */
+    public Team loadTeam(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        Team team = null;
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM teams WHERE LOWER(name) = ?")) {
+            ps.setString(1, name.toLowerCase(Locale.ROOT));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    team = mapTeamRow(rs);
+                }
+            }
+        } catch (SQLException e) {
+            if (plugin != null) {
+                plugin.getLogger().log(Level.WARNING, "Failed to load team " + name, e);
+            }
+            return null;
+        }
+        if (team != null) {
+            loadTeamMembers(team);
+        }
+        return team;
+    }
+
+    private static Team mapTeamRow(ResultSet rs) throws SQLException {
+        Team team = new Team(rs.getString("name"), UUID.fromString(rs.getString("leader_uuid")));
+        team.setFriendlyFireEnabled(rs.getInt("friendly_fire_enabled") == 1);
+        String worldName = rs.getString("home_world");
+        if (worldName != null) {
+            Location loc = new LazyLocation(worldName,
+                    rs.getDouble("home_x"), rs.getDouble("home_y"), rs.getDouble("home_z"),
+                    rs.getFloat("home_yaw"), rs.getFloat("home_pitch"));
+            team.setHome(loc);
+        }
+        return team;
     }
 
     private void loadTeamMembers(Team team) {
@@ -2713,6 +2792,92 @@ public class DatabaseManager {
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save bounty", e);
         }
+    }
+
+    /**
+     * Adds to a bounty in one statement, creating it when there is none, so two servers adding at
+     * once both count. Returns the stored total, or a negative number when the write failed.
+     */
+    public synchronized double addToBounty(UUID targetUuid, double amount, UUID placerUuid) {
+        if (connection == null || targetUuid == null || placerUuid == null) {
+            return -1D;
+        }
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                try (PreparedStatement update = connection.prepareStatement(
+                        "UPDATE bounties SET amount = amount + ?, placer_uuid = ? WHERE target_uuid = ?")) {
+                    update.setDouble(1, amount);
+                    update.setString(2, placerUuid.toString());
+                    update.setString(3, targetUuid.toString());
+                    if (update.executeUpdate() == 0) {
+                        try (PreparedStatement insert = connection.prepareStatement(
+                                "INSERT INTO bounties (target_uuid, amount, placer_uuid) VALUES (?,?,?)")) {
+                            insert.setString(1, targetUuid.toString());
+                            insert.setDouble(2, amount);
+                            insert.setString(3, placerUuid.toString());
+                            insert.executeUpdate();
+                        }
+                    }
+                }
+                Bounty stored = loadBounty(targetUuid);
+                return stored == null ? -1D : stored.getAmount();
+            } catch (SQLException e) {
+                // Another server inserted the same target between the update and the insert; the
+                // second pass adds to its row instead.
+                if (attempt == 1 && plugin != null) {
+                    plugin.getLogger().log(Level.WARNING, "Failed to add to the bounty on " + targetUuid, e);
+                }
+            }
+        }
+        return -1D;
+    }
+
+    public Bounty loadBounty(UUID targetUuid) {
+        if (connection == null || targetUuid == null) {
+            return null;
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT target_uuid, amount, placer_uuid FROM bounties WHERE target_uuid = ?")) {
+            ps.setString(1, targetUuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return new Bounty(targetUuid, rs.getDouble("amount"), UUID.fromString(rs.getString("placer_uuid")));
+            }
+        } catch (SQLException e) {
+            if (plugin != null) {
+                plugin.getLogger().log(Level.WARNING, "Failed to load the bounty on " + targetUuid, e);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Removes a bounty and returns what it held, or a negative number when there was none. The
+     * delete only goes through if the amount is still the one read, so only one server can take it.
+     */
+    public synchronized double takeBounty(UUID targetUuid) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            Bounty current = loadBounty(targetUuid);
+            if (current == null) {
+                return -1D;
+            }
+            try (PreparedStatement delete = connection.prepareStatement(
+                    "DELETE FROM bounties WHERE target_uuid = ? AND amount = ?")) {
+                delete.setString(1, targetUuid.toString());
+                delete.setDouble(2, current.getAmount());
+                if (delete.executeUpdate() == 1) {
+                    return current.getAmount();
+                }
+            } catch (SQLException e) {
+                if (plugin != null) {
+                    plugin.getLogger().log(Level.WARNING, "Failed to take the bounty on " + targetUuid, e);
+                }
+                return -1D;
+            }
+        }
+        return -1D;
     }
 
     public void deleteBounty(UUID targetUuid) {

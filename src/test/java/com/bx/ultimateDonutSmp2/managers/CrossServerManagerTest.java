@@ -57,7 +57,7 @@ class CrossServerManagerTest {
         assertNotNull(message);
         assertEquals(CrossServerManager.TYPE_BALANCE, message.type());
         assertEquals("token-1", message.senderToken());
-        assertEquals(player, message.playerUuid());
+        assertEquals(player, message.uuidArgument());
     }
 
     @Test
@@ -74,8 +74,43 @@ class CrossServerManagerTest {
         assertNull(CrossServerManager.parseMessage(null));
         assertNull(CrossServerManager.parseMessage(""));
         assertNull(CrossServerManager.parseMessage("1|BALANCE|token"));
-        assertNull(CrossServerManager.parseMessage("1|BALANCE|token|not-a-uuid"));
+        assertNull(CrossServerManager.parseMessage("1|BALANCE|token|"));
         assertNull(CrossServerManager.parseMessage("2|BALANCE|token|" + UUID.randomUUID()));
+        assertNull(CrossServerManager.parseMessage("1|BALANCE|token|not-a-uuid").uuidArgument());
+    }
+
+    @Test
+    void aTeamNameTravelsAsIs() {
+        CrossServerManager.SyncMessage message = CrossServerManager.parseMessage(
+                CrossServerManager.formatMessage(CrossServerManager.TYPE_TEAM, "token-3", "Donut_1"));
+
+        assertNotNull(message);
+        assertEquals("Donut_1", message.argument());
+    }
+
+    @Test
+    void anAuctionSaleKeepsABuyerNameWithSeparatorsInIt() {
+        UUID buyer = UUID.randomUUID();
+        String payload = CrossServerManager.formatMessage(
+                CrossServerManager.TYPE_AUCTION_SOLD,
+                "token-4",
+                CrossServerManager.formatAuctionSale(42L, buyer, "&bWeird|Name:x"));
+
+        CrossServerManager.SyncMessage message = CrossServerManager.parseMessage(payload);
+        assertNotNull(message);
+        CrossServerManager.AuctionSale sale = CrossServerManager.parseAuctionSale(message.argument());
+
+        assertNotNull(sale);
+        assertEquals(42L, sale.listingId());
+        assertEquals(buyer, sale.buyerUuid());
+        assertEquals("&bWeird|Name:x", sale.buyerName());
+    }
+
+    @Test
+    void aBrokenAuctionSaleIsIgnored() {
+        assertNull(CrossServerManager.parseAuctionSale("x:" + UUID.randomUUID() + ":Name"));
+        assertNull(CrossServerManager.parseAuctionSale("42:not-a-uuid:Name"));
+        assertNull(CrossServerManager.parseAuctionSale("42"));
     }
 
     @Test

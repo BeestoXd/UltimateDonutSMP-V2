@@ -18,6 +18,7 @@ public enum EconomyReason {
     ORDER_REFUND,
     BOUNTY_PLACE,
     BOUNTY_REWARD,
+    BOUNTY_REFUND,
     BILLFORD_REWARD,
     AMETHYST_SELL
 }

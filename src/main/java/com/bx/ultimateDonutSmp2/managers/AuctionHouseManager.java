@@ -594,6 +594,7 @@ public final class AuctionHouseManager {
                     if (plugin.getServerNotificationManager() != null) {
                         plugin.getServerNotificationManager().announceAuctionListing(seller, created.listing());
                     }
+                    announceAuctionsChanged();
                     result.complete(new CreateListingResult(true, null, created.listing(), listingFee));
                 });
             } finally {
@@ -680,7 +681,15 @@ public final class AuctionHouseManager {
                                     Player seller = plugin.getServer().getPlayer(purchased.sellerUuid());
                                     if (seller != null) {
                                         processAutoClaims(seller);
+                                    } else if (plugin.getCrossServerManager() != null) {
+                                        // The seller may be on another server; that one pays them out.
+                                        plugin.getCrossServerManager().announceAuctionSold(
+                                                purchased.id(),
+                                                buyer.getUniqueId(),
+                                                plugin.getHideManager().publicName(buyer)
+                                        );
                                     }
+                                    announceAuctionsChanged();
                                     boolean delivered = deliveryError == null
                                             && deliveryResult != null
                                             && deliveryResult.success();
@@ -748,6 +757,9 @@ public final class AuctionHouseManager {
                 .thenCompose(cancelled -> refreshCache().thenApply(ignored -> cancelled))
                 .thenCompose(cancelled -> {
                     endAction(owner.getUniqueId());
+                    if (cancelled.isPresent()) {
+                        announceAuctionsChanged();
+                    }
                     if (cancelled.isEmpty()) {
                         return CompletableFuture.completedFuture(
                                 new CancelListingResult(false, CancelFailureReason.NOT_ACTIVE, listing)
@@ -1209,7 +1221,41 @@ public final class AuctionHouseManager {
         }
     }
 
+    /**
+     * Runs on the seller's server when the listing sold on another one: collects the payout the
+     * way a local sale would and tells the seller who bought it.
+     */
+    public void handleRemoteSale(long listingId, UUID buyerUuid, String buyerName) {
+        if (!isEnabled()) {
+            return;
+        }
+        refreshCache().thenRun(() -> plugin.getSpigotScheduler().runGlobal(() -> {
+            AuctionListing listing = getListing(listingId);
+            if (listing == null) {
+                return;
+            }
+            Player seller = plugin.getServer().getPlayer(listing.sellerUuid());
+            if (seller == null) {
+                return;
+            }
+            plugin.getSpigotScheduler().runEntity(seller, () -> {
+                notifySellerOfSale(listing, buyerUuid, buyerName);
+                processAutoClaims(seller);
+            });
+        }));
+    }
+
+    private void announceAuctionsChanged() {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceAuctionsChanged();
+        }
+    }
+
     private void notifySellerOfSale(AuctionListing listing, Player buyer) {
+        notifySellerOfSale(listing, buyer.getUniqueId(), plugin.getHideManager().publicName(buyer));
+    }
+
+    private void notifySellerOfSale(AuctionListing listing, UUID buyerUuid, String buyerName) {
         Player seller = plugin.getServer().getPlayer(listing.sellerUuid());
         if (seller == null) {
             return;
@@ -1223,7 +1269,7 @@ public final class AuctionHouseManager {
         }
         if (plugin.getFriendsManager() != null
                 && plugin.getFriendsManager().isTransactionMessageBlocked(
-                buyer.getUniqueId(),
+                buyerUuid,
                 seller.getUniqueId()
         )) {
             return;
@@ -1231,7 +1277,7 @@ public final class AuctionHouseManager {
         String message = plugin.getConfigManager().getMessageOrDefault(
                 "AUCTION_HOUSE.ITEM_SOLD",
                 "&#00FC88{buyer} &7bought your {item} for &#00FC88${price}",
-                "{buyer}", plugin.getHideManager().publicName(buyer),
+                "{buyer}", buyerName,
                 "{item}", describeItem(listing.item()),
                 "{price}", NumberUtils.format(listing.price()),
                 "{price_formatted}", plugin.getCurrencyManager().formatMoney(listing.price()),
@@ -1242,7 +1288,7 @@ public final class AuctionHouseManager {
         String actionBar = plugin.getConfigManager().getMessageOrDefault(
                 "AUCTION_HOUSE.ITEM_SOLD_ACTION_BAR",
                 "&#00FC88{buyer} &7bought your {item} for &#00FC88${price}",
-                "{buyer}", plugin.getHideManager().publicName(buyer),
+                "{buyer}", buyerName,
                 "{item}", describeItem(listing.item()),
                 "{price}", NumberUtils.format(listing.price()),
                 "{price_formatted}", plugin.getCurrencyManager().formatMoney(listing.price())

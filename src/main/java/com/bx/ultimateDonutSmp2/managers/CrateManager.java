@@ -526,6 +526,7 @@ public class CrateManager {
         }
         int balance = plugin.getDatabaseManager().addCrateKeys(uuid, crate.id(), amount);
         cacheKeyBalance(uuid, crate.id(), balance);
+        announceKeys(uuid);
         return balance;
     }
 
@@ -538,6 +539,7 @@ public class CrateManager {
         boolean success = plugin.getDatabaseManager().setCrateKeyAmount(uuid, crate.id(), amount);
         if (success) {
             cacheKeyBalance(uuid, crate.id(), amount);
+            announceKeys(uuid);
             return amount;
         } else {
             return getKeyBalance(uuid, crate.id());
@@ -554,13 +556,21 @@ public class CrateManager {
             return true;
         }
 
-        int currentBalance = getKeyBalance(uuid, crate.id());
         if (!plugin.getDatabaseManager().removeCrateKeys(uuid, crate.id(), amount)) {
+            // The cached count may have been behind another server; read it again next time.
+            unloadKeyBalanceCache(uuid);
             return false;
         }
 
-        cacheKeyBalance(uuid, crate.id(), currentBalance - amount);
+        cacheKeyBalance(uuid, crate.id(), plugin.getDatabaseManager().getCrateKeyAmount(uuid, crate.id()));
+        announceKeys(uuid);
         return true;
+    }
+
+    private void announceKeys(UUID uuid) {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceCrateKeysChanged(uuid);
+        }
     }
 
     public void unloadKeyBalanceCache(UUID uuid) {

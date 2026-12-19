@@ -137,19 +137,22 @@ public class BountyManager {
             return PlacementResult.FAILED_FUNDS;
         }
 
-        Bounty existing = bounties.get(targetUuid);
-        PlacementResult result;
-        if (existing != null) {
-            existing.addAmount(amount);
-            existing.setPlacerUuid(placer.getUniqueId());
-            plugin.getDatabaseManager().saveBounty(existing);
-            result = PlacementResult.INCREASED;
-        } else {
-            Bounty bounty = new Bounty(targetUuid, amount, placer.getUniqueId());
-            bounties.put(targetUuid, bounty);
-            plugin.getDatabaseManager().saveBounty(bounty);
-            result = PlacementResult.NEW;
+        // Added in the database rather than from this server's copy, so a bounty another server
+        // raised a moment ago is not overwritten.
+        double total = plugin.getDatabaseManager().addToBounty(targetUuid, amount, placer.getUniqueId());
+        if (total < 0D) {
+            plugin.getEconomyManager().deposit(placer, amount, EconomyReason.BOUNTY_REFUND);
+            return PlacementResult.FAILED_FUNDS;
         }
+        PlacementResult result = total > amount + 1e-6 ? PlacementResult.INCREASED : PlacementResult.NEW;
+        Bounty existing = bounties.get(targetUuid);
+        if (existing != null) {
+            existing.addAmount(total - existing.getAmount());
+            existing.setPlacerUuid(placer.getUniqueId());
+        } else {
+            bounties.put(targetUuid, new Bounty(targetUuid, total, placer.getUniqueId()));
+        }
+        announce(targetUuid);
 
         if (plugin.getPlayerSkinManager() != null) {
             String name = getDisplayName(targetUuid);
@@ -201,19 +204,50 @@ public class BountyManager {
             return 0;
         }
 
-        var depositResult = plugin.getEconomyManager().deposit(killer, bounty.getAmount(), EconomyReason.BOUNTY_REWARD);
-        if (!depositResult.success()) {
+        // Taken from the database first: whatever it holds now is the reward, and no other server
+        // can pay the same bounty out a second time.
+        double amount = plugin.getDatabaseManager().takeBounty(targetUuid);
+        bounties.remove(targetUuid);
+        announce(targetUuid);
+        if (amount <= 0D) {
             return 0;
         }
 
-        bounties.remove(targetUuid);
-        plugin.getDatabaseManager().deleteBounty(targetUuid);
-        return bounty.getAmount();
+        var depositResult = plugin.getEconomyManager().deposit(killer, amount, EconomyReason.BOUNTY_REWARD);
+        if (!depositResult.success()) {
+            double restored = plugin.getDatabaseManager().addToBounty(targetUuid, amount, bounty.getPlacerUuid());
+            if (restored > 0D) {
+                bounties.put(targetUuid, new Bounty(targetUuid, restored, bounty.getPlacerUuid()));
+            }
+            announce(targetUuid);
+            return 0;
+        }
+        return amount;
     }
 
     public void removeBounty(UUID targetUuid) {
         bounties.remove(targetUuid);
         plugin.getDatabaseManager().deleteBounty(targetUuid);
+        announce(targetUuid);
+    }
+
+    /** Takes another server's change to one bounty from the database. */
+    public void reloadBounty(UUID targetUuid) {
+        if (targetUuid == null) {
+            return;
+        }
+        Bounty stored = plugin.getDatabaseManager().loadBounty(targetUuid);
+        if (stored == null) {
+            bounties.remove(targetUuid);
+        } else {
+            bounties.put(targetUuid, stored);
+        }
+    }
+
+    private void announce(UUID targetUuid) {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceBountyChanged(targetUuid);
+        }
     }
 
     public boolean isExcludedWorld(String worldName) {

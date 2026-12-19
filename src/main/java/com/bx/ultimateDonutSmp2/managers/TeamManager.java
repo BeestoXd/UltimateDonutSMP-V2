@@ -126,6 +126,7 @@ public class TeamManager {
 
         teams.remove(team.getName().toLowerCase());
         plugin.getDatabaseManager().deleteTeam(team.getName());
+        announce(team.getName());
         refreshTablist(affectedMembers);
         refreshRichPresence(affectedMembers);
     }
@@ -274,6 +275,52 @@ public class TeamManager {
     public void save(Team team) {
         if (team == null) return;
         plugin.getDatabaseManager().saveTeam(team);
+        announce(team.getName());
+    }
+
+    private void announce(String teamName) {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceTeamChanged(teamName);
+        }
+    }
+
+    /**
+     * Takes another server's change to a team: reloads it from the database, or drops it when it
+     * was disbanded, and moves the member index along with it.
+     */
+    public void reloadTeam(String teamName) {
+        if (teamName == null || teamName.isBlank()) return;
+        String internalName = teamName.toLowerCase();
+        Team loaded = plugin.getDatabaseManager().loadTeam(teamName);
+        Team previous = loaded == null ? teams.remove(internalName) : teams.put(internalName, loaded);
+
+        Set<UUID> before = previous == null ? Set.of() : new HashSet<>(previous.getMemberUuids());
+        Set<UUID> after = loaded == null ? Set.of() : new HashSet<>(loaded.getMemberUuids());
+        for (UUID uuid : before) {
+            if (!after.contains(uuid) && internalName.equals(playerTeamMap.get(uuid))) {
+                playerTeamMap.remove(uuid);
+                setTeamChat(uuid, false);
+                clearSearchState(uuid);
+            }
+        }
+        for (UUID uuid : after) {
+            playerTeamMap.put(uuid, internalName);
+        }
+
+        if (loaded == null && previous != null) {
+            for (UUID uuid : before) {
+                Player member = Bukkit.getPlayer(uuid);
+                if (member != null) {
+                    member.sendMessage(ColorUtils.toComponent(
+                            plugin.getConfigManager().getMessage("TEAM.TEAM-DISBANDED")));
+                }
+            }
+        }
+
+        Set<UUID> affected = new HashSet<>(before);
+        affected.addAll(after);
+        refreshTablist(affected);
+        refreshRichPresence(affected);
     }
 
     public boolean isTeamChatEnabled(UUID uuid) {
