@@ -226,6 +226,15 @@ public class RedisManager {
         }
     }
 
+    /**
+     * Whether a consumer is still registered for the channel. reload() drops every subscription,
+     * so a manager that remembers its own "already subscribed" flag has to check this as well.
+     */
+    public boolean isSubscribed(String channel) {
+        String normalizedChannel = normalizeChannel(channel);
+        return !normalizedChannel.isBlank() && subscriptions.containsKey(normalizedChannel);
+    }
+
     public void stopSubscriber() {
         synchronized (lifecycleLock) {
             stopSubscriber(true);

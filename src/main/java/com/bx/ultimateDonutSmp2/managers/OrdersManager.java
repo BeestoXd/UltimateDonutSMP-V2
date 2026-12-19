@@ -409,7 +409,8 @@ public class OrdersManager {
         if (configuredChannel == null || configuredChannel.isBlank()) {
             configuredChannel = "ultimatedonutsmp2:orders";
         }
-        if (networkSubscribed && configuredChannel.equals(networkChannel)) {
+        if (networkSubscribed && configuredChannel.equals(networkChannel)
+                && plugin.getRedisManager().isSubscribed(networkChannel)) {
             return;
         }
         if (networkSubscribed && !networkChannel.isBlank()) {
