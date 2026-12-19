@@ -1221,6 +1221,13 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         if (maintenanceManager != null) {
             maintenanceManager.load();
         }
+        // networkStaffChatManager.reload() reloads Redis, which drops every subscription. Orders,
+        // duels and maintenance subscribed before that, so they have to subscribe again here.
+        ordersManager.initializeNetworkSync();
+        duelManager.initializeCrossServer();
+        if (maintenanceManager != null) {
+            maintenanceManager.initializeRedisListener();
+        }
         if (anvilModerationManager != null) {
             anvilModerationManager.load();
         }

@@ -215,7 +215,8 @@ public class DuelManager {
         }
 
         String channel = getCrossServerChannel();
-        if (crossServerSubscribed && channel.equals(crossServerSubscribedChannel)) {
+        if (crossServerSubscribed && channel.equals(crossServerSubscribedChannel)
+                && plugin.getRedisManager().isSubscribed(channel)) {
             return;
         }
 
