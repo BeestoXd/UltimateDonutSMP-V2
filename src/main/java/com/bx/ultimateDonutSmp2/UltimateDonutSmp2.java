@@ -188,6 +188,14 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
 
         databaseManager = new DatabaseManager(this);
         databaseManager.initialize();
+        if (!databaseManager.isReady()) {
+            // Everything past this point reads or writes the database. Carrying on would only
+            // bury the real cause, logged just above, under an unrelated error from a manager.
+            getLogger().severe("UltimateDonutSmp2 is disabling itself because its database could not be opened."
+                    + " Fix database.yml as described above and restart the server.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         playerLogsManager = new PlayerLogsManager(this);
         serverWipeManager = new ServerWipeManager(this);
         serverWipeManager.recoverOrRecreatePendingWorlds();
