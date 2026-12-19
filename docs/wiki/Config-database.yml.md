@@ -26,7 +26,7 @@ ride on it. Leave `REDIS.ENABLED` off on a single server; nothing else depends o
 | :--- | :--- | :--- |
 | [`DATABASE`](#section-database) | section | 4 keys |
 | [`REDIS`](#section-redis) | section | 13 keys |
-| [`CROSS-SERVER`](#section-cross-server) | section | 4 keys |
+| [`CROSS-SERVER`](#section-cross-server) | section | 5 keys |
 
 ---
 
@@ -176,7 +176,7 @@ REDIS:
 
 Runs several servers behind one proxy on one shared database. Each server needs the same
 `MYSQL` database, the same Redis and its own `NETWORK.LOCAL_SERVER_ID` in
-[network.yml](Config-network.yml).
+[network.yml](Config-network.yml), set to the name the proxy uses for that server.
 
 With it on, a save writes the change to a player's money and shards instead of the total, so a
 payment made on one server is never overwritten by another server saving the same player. The
@@ -188,13 +188,31 @@ With `SQLITE` or `MONGODB`, or without a working Redis, cross-server mode refuse
 console says why, and the server keeps running on its own as before. `/ultimatedonutsmp2 setup`
 shows the current state on its `cross-server` line.
 
-Shared safely so far: money, shards and the rest of the player row, the auction house, teams,
-bounties, crate keys, follows and ignore lists. A listing bought on one server disappears from
-the others straight away, and a seller playing elsewhere still gets their payout and the sale
-message. Bounties and crate keys are added and taken inside the database, so two servers raising
-the same bounty both count and a bounty is only ever paid once. Homes, warps, spawners, crates,
-cuboids and portals are not shared safely yet. Team invites and the chat line announcing a new
-bounty still only reach players on the server they came from.
+Money, shards and the rest of the player row, the auction house, teams, bounties, crate keys,
+follows and ignore lists are shared. A listing bought on one server disappears from the others
+straight away, and a seller playing elsewhere still gets their payout and the sale message.
+Bounties and crate keys are added and taken inside the database, so two servers raising the same
+bounty both count and a bounty is only ever paid once.
+
+Homes, warps and team homes are shared too, and each one remembers the server it was set on.
+Using one from another server runs the usual countdown, sends the player to that server through
+the proxy, and teleports them when they arrive. Warp names are shared across the network, so
+two servers cannot each have their own warp with the same name.
+
+Spawners, crates, cuboids and portals belong to the server they were placed on, and each server
+loads only its own. Cuboid and portal names must be unique across the network: a name another
+server already uses is refused, with a console warning. Two servers also cannot bind crates, or
+place managed spawners, at the same world name and coordinates.
+
+Data saved before cross-server mode was turned on belongs to no server. Set
+`LEGACY-DATA-OWNER: true` on the one server it came from and restart that server once; it claims
+those rows and logs how many. Until then the other servers leave those spawners, crates, cuboids
+and portals alone and say so in the console, and old homes and warps act as if they were on
+whichever server the player is using.
+
+Not shared yet: team invites, and the chat line announcing a new bounty, only reach players on
+the server they came from. A server wipe still clears network-wide tables such as the auction
+house and orders for every server, so run one only when the whole network is being wiped.
 
 ### Options
 
@@ -204,16 +222,17 @@ bounty still only reach players on the server they came from.
 | `CROSS-SERVER.CHANNEL` | `string` | Any text | `ultimatedonutsmp2:sync` | Redis channel the servers use to announce balance changes. Must match on every server. |
 | `CROSS-SERVER.KEY-PREFIX` | `string` | Any text | `ultimatedonutsmp2:` | Prefix for the Redis keys that record which server a player is on. Must match on every server. |
 | `CROSS-SERVER.HANDOFF-WAIT-MS` | `integer` | `0` to `30000` | `3000` | How long a joining player waits for their previous server to finish saving, in milliseconds. `0` turns the wait off. |
+| `CROSS-SERVER.LEGACY-DATA-OWNER` | `boolean` | `true`, `false` | `false` | On exactly one server: claim the spawners, crates, cuboids, portals, homes and warps saved before cross-server mode. Restart once, then turn it back off. |
 
 <details>
 <summary>Default <code>CROSS-SERVER</code> block as shipped</summary>
 
 ```yaml
 # Configuration section for Cross Server.
-# Lets several servers behind one proxy share player balances. Every server needs the same
+# Lets several servers behind one proxy share one database. Every server needs the same
 # MYSQL database (MySQL or MariaDB) above, the same Redis, and its own NETWORK.LOCAL_SERVER_ID
-# in network.yml. SQLITE and MONGODB are refused: the console says why and the server keeps
-# running on its own. Homes, warps and placed blocks are not shared yet
+# in network.yml, matching the proxy's name for it. SQLITE and MONGODB are refused: the
+# console says why and the server keeps running on its own
 CROSS-SERVER:
   # Turn cross-server mode on. Available options: true, false
   ENABLED: false
@@ -226,6 +245,10 @@ CROSS-SERVER:
   # How long a joining player waits for the server they just left to finish saving them,
   # in milliseconds. 0 turns the wait off. Available options: 0 to 30000
   HANDOFF-WAIT-MS: 3000
+  # Spawners, crates, cuboids, portals, homes and warps saved before cross-server mode belong
+  # to no server. Set this to true on the one server they came from and restart it once: it
+  # claims them, and the other servers leave them alone. Available options: true, false
+  LEGACY-DATA-OWNER: false
 ```
 
 </details>

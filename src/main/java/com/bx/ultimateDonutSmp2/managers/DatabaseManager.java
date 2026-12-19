@@ -144,6 +144,10 @@ public class DatabaseManager {
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
     private static final String MONGO_SCHEMA_COLLECTION = "_schema";
+    // Rows that only make sense on the server whose world they sit in.
+    private static final List<String> SERVER_SCOPED_TABLES = List.of("spawners", "crate_blocks", "cuboids", "portals");
+    // Rows every server sees, each remembering the server it was saved on.
+    private static final List<String> SERVER_TAGGED_TABLES = List.of("homes", "warps");
     // Every column savePlayer writes, in the order bindPlayerSaveParameters binds them.
     private static final String PLAYER_SAVE_COLUMNS = """
             uuid, username, money, shards, kills, deaths, playtime_seconds, blocks_placed, blocks_broken, mobs_killed,
@@ -180,6 +184,10 @@ public class DatabaseManager {
     private MongoDatabase mongoDatabase;
     private boolean mongoBridgeActive;
     private volatile boolean sharedBalances;
+    // This server's NETWORK.LOCAL_SERVER_ID while cross-server mode is on with MySQL, null otherwise.
+    // Blocks placed in a world (spawners, crates, cuboids, portals) are read and written only for
+    // this server; homes, warps and team homes are shared but remember which server they are on.
+    private volatile String serverScope;
     private volatile Consumer<UUID> balanceChangeListener;
     private ExecutorService asyncExecutor;
     private final Map<UUID, String> usernameCache = new java.util.concurrent.ConcurrentHashMap<>();
@@ -219,6 +227,8 @@ public class DatabaseManager {
             ensureStaffModeColumns();
             ensureHomeColumns();
             ensureSpawnerColumns();
+            ensureServerColumns();
+            configureServerScope();
 
             if (mongoBridgeActive) {
                 importMongoSnapshotIntoSqlite();
@@ -467,7 +477,8 @@ public class DatabaseManager {
             "  home_z REAL," +
             "  home_yaw REAL," +
             "  home_pitch REAL," +
-            "  friendly_fire_enabled INTEGER DEFAULT 0" +
+            "  friendly_fire_enabled INTEGER DEFAULT 0," +
+            "  home_server_id VARCHAR(64) DEFAULT ''" +
             ")"
         );
         execute(
@@ -491,6 +502,7 @@ public class DatabaseManager {
             "  yaw REAL, pitch REAL," +
             "  created_at BIGINT DEFAULT 0," +
             "  icon TEXT DEFAULT ''," +
+            "  server_id VARCHAR(64) DEFAULT ''," +
             "  PRIMARY KEY (player_uuid, home_name)" +
             ")"
         );
@@ -506,7 +518,8 @@ public class DatabaseManager {
             "  name TEXT PRIMARY KEY," +
             "  world TEXT," +
             "  x REAL, y REAL, z REAL," +
-            "  yaw REAL, pitch REAL" +
+            "  yaw REAL, pitch REAL," +
+            "  server_id VARCHAR(64) DEFAULT ''" +
             ")"
         );
         execute(
@@ -524,7 +537,8 @@ public class DatabaseManager {
             "  hologram_world TEXT," +
             "  hologram_x REAL DEFAULT 0," +
             "  hologram_y REAL DEFAULT 0," +
-            "  hologram_z REAL DEFAULT 0" +
+            "  hologram_z REAL DEFAULT 0," +
+            "  server_id VARCHAR(64) DEFAULT ''" +
             ")"
         );
         execute(
@@ -609,7 +623,8 @@ public class DatabaseManager {
             "  name TEXT PRIMARY KEY," +
             "  world TEXT," +
             "  x1 INTEGER, y1 INTEGER, z1 INTEGER," +
-            "  x2 INTEGER, y2 INTEGER, z2 INTEGER" +
+            "  x2 INTEGER, y2 INTEGER, z2 INTEGER," +
+            "  server_id VARCHAR(64) DEFAULT ''" +
             ")"
         );
         execute(
@@ -650,6 +665,7 @@ public class DatabaseManager {
             "  z INTEGER," +
             "  crate_id TEXT," +
             "  updated_at INTEGER DEFAULT 0," +
+            "  server_id VARCHAR(64) DEFAULT ''," +
             "  PRIMARY KEY (world, x, y, z)" +
             ")"
         );
@@ -669,6 +685,7 @@ public class DatabaseManager {
             "  created_at INTEGER NOT NULL," +
             "  updated_at INTEGER NOT NULL," +
             "  disabled_loot_keys TEXT DEFAULT ''," +
+            "  server_id VARCHAR(64) DEFAULT ''," +
             "  UNIQUE(world, x, y, z)" +
             ")"
         );
@@ -863,6 +880,165 @@ public class DatabaseManager {
     private void ensureSpawnerColumns() throws SQLException {
         ensureColumnExists("spawners", "disabled_loot_keys", "TEXT DEFAULT ''");
         ensureColumnExists("spawners", "stored_xp", "REAL DEFAULT 0.0");
+    }
+
+    /**
+     * Decides whether this server reads only its own placed blocks, from {@code CROSS-SERVER} in
+     * database.yml. It needs only the shared MySQL database, not Redis: a server that cannot reach
+     * Redis must still not load another server's spawners into its own world.
+     */
+    private void configureServerScope() throws SQLException {
+        serverScope = null;
+        if (plugin == null || plugin.getConfigManager() == null || !isMySql()) {
+            return;
+        }
+        FileConfiguration config = getDatabaseConfig();
+        if (!config.getBoolean("CROSS-SERVER.ENABLED", false)) {
+            return;
+        }
+        FileConfiguration network = plugin.getConfigManager().getNetwork();
+        String serverId = network == null ? null : network.getString("NETWORK.LOCAL_SERVER_ID");
+        if (serverId == null || serverId.isBlank()) {
+            plugin.getLogger().severe("CROSS-SERVER.ENABLED is on but NETWORK.LOCAL_SERVER_ID in network.yml is empty."
+                    + " Spawners, crates, cuboids and portals are not split per server until it is set.");
+            return;
+        }
+        serverScope = serverId.trim();
+
+        if (config.getBoolean("CROSS-SERVER.LEGACY-DATA-OWNER", false)) {
+            Map<String, Integer> adopted = adoptUnownedRows(serverScope);
+            int total = adopted.values().stream().mapToInt(Integer::intValue).sum();
+            if (total > 0) {
+                plugin.getLogger().info("Claimed " + total + " row(s) saved before cross-server mode for server '"
+                        + serverScope + "': " + adopted + ". Turn CROSS-SERVER.LEGACY-DATA-OWNER back off.");
+            }
+            return;
+        }
+        Map<String, Integer> unowned = countUnownedScopedRows();
+        int total = unowned.values().stream().mapToInt(Integer::intValue).sum();
+        if (total > 0) {
+            plugin.getLogger().warning(total + " spawner, crate, cuboid or portal row(s) " + unowned
+                    + " were saved before cross-server mode and belong to no server yet, so this server does not"
+                    + " load them. On the one server they came from, set CROSS-SERVER.LEGACY-DATA-OWNER: true"
+                    + " and restart it once.");
+        }
+    }
+
+    /** For tests, and for anything that must act as a given server. Null turns scoping off. */
+    public void setServerScope(String serverScope) {
+        this.serverScope = serverScope == null || serverScope.isBlank() ? null : serverScope.trim();
+    }
+
+    public String getServerScope() {
+        return serverScope;
+    }
+
+    /** Stamps every row with no server on this one. Run once, on the server the old data came from. */
+    public Map<String, Integer> adoptUnownedRows(String serverId) throws SQLException {
+        Map<String, Integer> adopted = new LinkedHashMap<>();
+        List<String> tables = new ArrayList<>(SERVER_SCOPED_TABLES);
+        tables.addAll(SERVER_TAGGED_TABLES);
+        for (String table : tables) {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "UPDATE " + table + " SET server_id = ? WHERE server_id IS NULL OR server_id = ''")) {
+                ps.setString(1, serverId);
+                int changed = ps.executeUpdate();
+                if (changed > 0) {
+                    adopted.put(table, changed);
+                }
+            }
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "UPDATE teams SET home_server_id = ? WHERE home_world IS NOT NULL "
+                        + "AND (home_server_id IS NULL OR home_server_id = '')")) {
+            ps.setString(1, serverId);
+            int changed = ps.executeUpdate();
+            if (changed > 0) {
+                adopted.put("teams", changed);
+            }
+        }
+        return adopted;
+    }
+
+    private Map<String, Integer> countUnownedScopedRows() throws SQLException {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String table : SERVER_SCOPED_TABLES) {
+            try (Statement st = connection.createStatement();
+                 ResultSet rs = st.executeQuery(
+                         "SELECT COUNT(*) FROM " + table + " WHERE server_id IS NULL OR server_id = ''")) {
+                if (rs.next() && rs.getInt(1) > 0) {
+                    counts.put(table, rs.getInt(1));
+                }
+            }
+        }
+        return counts;
+    }
+
+    /** {@code " WHERE server_id = ?"} while scoped, or an empty string. */
+    private String scopeWhere() {
+        return serverScope == null ? "" : " WHERE server_id = ?";
+    }
+
+    /** {@code " AND server_id = ?"} while scoped, or an empty string. */
+    private String scopeAnd() {
+        return serverScope == null ? "" : " AND server_id = ?";
+    }
+
+    /** Binds the scope at {@code index} when there is one; returns the next free index. */
+    private int bindScope(PreparedStatement ps, int index) throws SQLException {
+        if (serverScope != null) {
+            ps.setString(index++, serverScope);
+        }
+        return index;
+    }
+
+    /** What a new row of a scoped table is stamped with. */
+    private String scopeValue() {
+        return serverScope == null ? "" : serverScope;
+    }
+
+    /** What a home, warp or team home is stamped with: where it was saved, else this server. */
+    private String serverIdFor(Location location) {
+        String saved = LazyLocation.serverIdOf(location);
+        return saved != null ? saved : scopeValue();
+    }
+
+    /**
+     * Whether another server already holds a per-server row with this name. Names of cuboids and
+     * portals are the primary key, so saving one would take it over from that server.
+     */
+    private boolean nameHeldByOtherServer(String table, String keyColumn, String key) throws SQLException {
+        if (serverScope == null) {
+            return false;
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT server_id FROM " + table + " WHERE " + keyColumn + " = ?")) {
+            ps.setString(1, key);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return false;
+                }
+                String owner = rs.getString(1);
+                return owner != null && !owner.isBlank() && !owner.equals(serverScope);
+            }
+        }
+    }
+
+    private void warn(String message) {
+        if (plugin != null) {
+            plugin.getLogger().warning(message);
+        }
+    }
+
+    /** The server each location-bearing row belongs to, for cross-server mode. */
+    private void ensureServerColumns() throws SQLException {
+        for (String table : SERVER_SCOPED_TABLES) {
+            ensureColumnExists(table, "server_id", "VARCHAR(64) DEFAULT ''");
+        }
+        for (String table : SERVER_TAGGED_TABLES) {
+            ensureColumnExists(table, "server_id", "VARCHAR(64) DEFAULT ''");
+        }
+        ensureColumnExists("teams", "home_server_id", "VARCHAR(64) DEFAULT ''");
     }
 
     private void ensureColumnExists(String table, String column, String definition) throws SQLException {
@@ -2347,7 +2523,9 @@ public class DatabaseManager {
         }
 
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT world, x, y, z, crate_id FROM crate_blocks ORDER BY world ASC, y ASC, x ASC, z ASC")) {
+                "SELECT world, x, y, z, crate_id FROM crate_blocks" + scopeWhere()
+                        + " ORDER BY world ASC, y ASC, x ASC, z ASC")) {
+            bindScope(ps, 1);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     blocks.add(new CrateBlockData(
@@ -2370,14 +2548,25 @@ public class DatabaseManager {
             return false;
         }
 
+        try {
+            if (crateBlockHeldByOtherServer(world, x, y, z)) {
+                warn("Another server already has a crate bound at " + world + " " + x + ","
+                        + y + "," + z + ". Two servers cannot bind crates at the same world name and coordinates.");
+                return false;
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to check the crate block binding at " + world, e);
+            return false;
+        }
         try (PreparedStatement ps = connection.prepareStatement(
-                "REPLACE INTO crate_blocks (world, x, y, z, crate_id, updated_at) VALUES (?,?,?,?,?,?)")) {
+                "REPLACE INTO crate_blocks (world, x, y, z, crate_id, updated_at, server_id) VALUES (?,?,?,?,?,?,?)")) {
             ps.setString(1, world);
             ps.setInt(2, x);
             ps.setInt(3, y);
             ps.setInt(4, z);
             ps.setString(5, crateId);
             ps.setLong(6, System.currentTimeMillis());
+            ps.setString(7, scopeValue());
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
@@ -2387,17 +2576,38 @@ public class DatabaseManager {
         return false;
     }
 
+    private boolean crateBlockHeldByOtherServer(String world, int x, int y, int z) throws SQLException {
+        if (serverScope == null) {
+            return false;
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT server_id FROM crate_blocks WHERE world = ? AND x = ? AND y = ? AND z = ?")) {
+            ps.setString(1, world);
+            ps.setInt(2, x);
+            ps.setInt(3, y);
+            ps.setInt(4, z);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return false;
+                }
+                String owner = rs.getString(1);
+                return owner != null && !owner.isBlank() && !owner.equals(serverScope);
+            }
+        }
+    }
+
     public boolean deleteCrateBlock(String world, int x, int y, int z) {
         if (connection == null || world == null || world.isBlank()) {
             return false;
         }
 
         try (PreparedStatement ps = connection.prepareStatement(
-                "DELETE FROM crate_blocks WHERE world = ? AND x = ? AND y = ? AND z = ?")) {
+                "DELETE FROM crate_blocks WHERE world = ? AND x = ? AND y = ? AND z = ?" + scopeAnd())) {
             ps.setString(1, world);
             ps.setInt(2, x);
             ps.setInt(3, y);
             ps.setInt(4, z);
+            bindScope(ps, 5);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to delete crate block binding for "
@@ -2427,8 +2637,9 @@ public class DatabaseManager {
         }
 
         try (PreparedStatement ps = connection.prepareStatement(
-                "DELETE FROM crate_blocks WHERE crate_id = ?")) {
+                "DELETE FROM crate_blocks WHERE crate_id = ?" + scopeAnd())) {
             ps.setString(1, crateId);
+            bindScope(ps, 2);
             return ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to delete crate block bindings for " + crateId, e);
@@ -2524,7 +2735,7 @@ public class DatabaseManager {
                 while (rs.next()) {
                     String worldName = rs.getString("world");
                     if (worldName == null) continue;
-                    Location loc = new LazyLocation(worldName,
+                    Location loc = new LazyLocation(rs.getString("server_id"), worldName,
                             rs.getDouble("x"), rs.getDouble("y"), rs.getDouble("z"),
                             rs.getFloat("yaw"), rs.getFloat("pitch"));
                     long createdAt = rs.getLong("created_at");
@@ -2542,8 +2753,8 @@ public class DatabaseManager {
 
     public void saveHome(Home home) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "REPLACE INTO homes (player_uuid, home_name, world, x, y, z, yaw, pitch, created_at, icon)" +
-                " VALUES (?,?,?,?,?,?,?,?,?,?)")) {
+                "REPLACE INTO homes (player_uuid, home_name, world, x, y, z, yaw, pitch, created_at, icon, server_id)" +
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?)")) {
             ps.setString(1, home.getOwnerUuid().toString());
             ps.setString(2, home.getName());
             Location l = home.getLocation();
@@ -2563,6 +2774,7 @@ public class DatabaseManager {
             ps.setFloat(8, l != null ? l.getPitch() : 0.0f);
             ps.setLong(9, home.getCreatedAt());
             ps.setString(10, home.getIcon());
+            ps.setString(11, serverIdFor(l));
             ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save home", e);
@@ -2646,7 +2858,7 @@ public class DatabaseManager {
         team.setFriendlyFireEnabled(rs.getInt("friendly_fire_enabled") == 1);
         String worldName = rs.getString("home_world");
         if (worldName != null) {
-            Location loc = new LazyLocation(worldName,
+            Location loc = new LazyLocation(rs.getString("home_server_id"), worldName,
                     rs.getDouble("home_x"), rs.getDouble("home_y"), rs.getDouble("home_z"),
                     rs.getFloat("home_yaw"), rs.getFloat("home_pitch"));
             team.setHome(loc);
@@ -2679,8 +2891,8 @@ public class DatabaseManager {
 
     public void saveTeam(Team team) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "REPLACE INTO teams (name, leader_uuid, home_world, home_x, home_y, home_z, home_yaw, home_pitch, friendly_fire_enabled)" +
-                " VALUES (?,?,?,?,?,?,?,?,?)")) {
+                "REPLACE INTO teams (name, leader_uuid, home_world, home_x, home_y, home_z, home_yaw, home_pitch, friendly_fire_enabled, home_server_id)" +
+                " VALUES (?,?,?,?,?,?,?,?,?,?)")) {
             ps.setString(1, team.getName());
             ps.setString(2, team.getLeaderUuid().toString());
             Location h = team.getHome();
@@ -2706,6 +2918,7 @@ public class DatabaseManager {
                 ps.setNull(8, Types.REAL);
             }
             ps.setInt(9, team.isFriendlyFireEnabled() ? 1 : 0);
+            ps.setString(10, h != null && worldName != null ? serverIdFor(h) : "");
             ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save team " + team.getName(), e);
@@ -2900,7 +3113,8 @@ public class DatabaseManager {
                 String worldName = rs.getString("world");
                 if (worldName == null) continue;
                 warps.put(rs.getString("name").toLowerCase(),
-                        new LazyLocation(worldName, rs.getDouble("x"), rs.getDouble("y"), rs.getDouble("z"),
+                        new LazyLocation(rs.getString("server_id"), worldName,
+                                rs.getDouble("x"), rs.getDouble("y"), rs.getDouble("z"),
                                 rs.getFloat("yaw"), rs.getFloat("pitch")));
             }
         } catch (SQLException e) {
@@ -2911,7 +3125,7 @@ public class DatabaseManager {
 
     public void saveWarp(String name, Location loc) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "REPLACE INTO warps (name, world, x, y, z, yaw, pitch) VALUES (?,?,?,?,?,?,?)")) {
+                "REPLACE INTO warps (name, world, x, y, z, yaw, pitch, server_id) VALUES (?,?,?,?,?,?,?,?)")) {
             ps.setString(1, name.toLowerCase());
             String worldName = null;
             if (loc != null) {
@@ -2927,6 +3141,7 @@ public class DatabaseManager {
             ps.setDouble(5, loc != null ? loc.getZ() : 0.0);
             ps.setFloat(6, loc != null ? loc.getYaw() : 0.0f);
             ps.setFloat(7, loc != null ? loc.getPitch() : 0.0f);
+            ps.setString(8, serverIdFor(loc));
             ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save warp " + name, e);
@@ -2962,8 +3177,10 @@ public class DatabaseManager {
 
     public Map<String, PortalData> loadPortals() {
         Map<String, PortalData> portals = new LinkedHashMap<>();
-        try (Statement st = connection.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM portals ORDER BY LOWER(id)")) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT * FROM portals" + scopeWhere() + " ORDER BY LOWER(id)")) {
+            bindScope(ps, 1);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 portals.put(rs.getString("id"), new PortalData(
                         rs.getString("display_name"),
@@ -2987,14 +3204,24 @@ public class DatabaseManager {
         return portals;
     }
 
-    public void savePortal(String id, String displayName, String cuboidName, String destinationType,
+    public boolean savePortal(String id, String displayName, String cuboidName, String destinationType,
                            String destinationValue, boolean enabled, String permission, int priority,
                            long triggerCooldownMs, String enterMessage, String hologramWorld,
                            double hologramX, double hologramY, double hologramZ) {
+        try {
+            if (nameHeldByOtherServer("portals", "id", id)) {
+                warn("Portal '" + id + "' already belongs to another server on the network."
+                        + " Portal names must be unique across servers; this one was not saved.");
+                return false;
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to check portal " + id, e);
+            return false;
+        }
         try (PreparedStatement ps = connection.prepareStatement(
                 "REPLACE INTO portals " +
-                        "(id, display_name, cuboid_name, destination_type, destination_value, enabled, permission, priority, trigger_cooldown_ms, enter_message, hologram_world, hologram_x, hologram_y, hologram_z) " +
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                        "(id, display_name, cuboid_name, destination_type, destination_value, enabled, permission, priority, trigger_cooldown_ms, enter_message, hologram_world, hologram_x, hologram_y, hologram_z, server_id) " +
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
             ps.setString(1, id);
             ps.setString(2, displayName);
             ps.setString(3, cuboidName);
@@ -3009,15 +3236,19 @@ public class DatabaseManager {
             ps.setDouble(12, hologramX);
             ps.setDouble(13, hologramY);
             ps.setDouble(14, hologramZ);
+            ps.setString(15, scopeValue());
             ps.executeUpdate();
+            return true;
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save portal " + id, e);
+            return false;
         }
     }
 
     public void deletePortal(String id) {
-        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM portals WHERE id = ?")) {
+        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM portals WHERE id = ?" + scopeAnd())) {
             ps.setString(1, id);
+            bindScope(ps, 2);
             ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to delete portal " + id, e);
@@ -4315,8 +4546,9 @@ public class DatabaseManager {
 
     public Map<String, CuboidData> loadCuboids() {
         Map<String, CuboidData> cuboids = new LinkedHashMap<>();
-        try (Statement st = connection.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM cuboids")) {
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM cuboids" + scopeWhere())) {
+            bindScope(ps, 1);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 cuboids.put(rs.getString("name"), new CuboidData(
                         rs.getString("world"),
@@ -4334,22 +4566,36 @@ public class DatabaseManager {
         return cuboids;
     }
 
-    public void saveCuboid(String name, String world, int x1, int y1, int z1, int x2, int y2, int z2) {
+    public boolean saveCuboid(String name, String world, int x1, int y1, int z1, int x2, int y2, int z2) {
+        try {
+            if (nameHeldByOtherServer("cuboids", "name", name)) {
+                warn("Cuboid '" + name + "' already belongs to another server on the network."
+                        + " Cuboid names must be unique across servers; this one was not saved.");
+                return false;
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to check cuboid " + name, e);
+            return false;
+        }
         try (PreparedStatement ps = connection.prepareStatement(
-                "REPLACE INTO cuboids (name, world, x1, y1, z1, x2, y2, z2) VALUES (?,?,?,?,?,?,?,?)")) {
+                "REPLACE INTO cuboids (name, world, x1, y1, z1, x2, y2, z2, server_id) VALUES (?,?,?,?,?,?,?,?,?)")) {
             ps.setString(1, name);
             ps.setString(2, world);
             ps.setInt(3, x1); ps.setInt(4, y1); ps.setInt(5, z1);
             ps.setInt(6, x2); ps.setInt(7, y2); ps.setInt(8, z2);
+            ps.setString(9, scopeValue());
             ps.executeUpdate();
+            return true;
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save cuboid " + name, e);
+            return false;
         }
     }
 
     public void deleteCuboid(String name) {
-        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM cuboids WHERE name = ?")) {
+        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM cuboids WHERE name = ?" + scopeAnd())) {
             ps.setString(1, name);
+            bindScope(ps, 2);
             ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to delete cuboid " + name, e);
@@ -4360,8 +4606,10 @@ public class DatabaseManager {
 
     public List<SpawnerInstance> loadAllSpawners() {
         List<SpawnerInstance> spawners = new ArrayList<>();
-        try (Statement st = connection.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spawners ORDER BY id ASC")) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT * FROM spawners" + scopeWhere() + " ORDER BY id ASC")) {
+            bindScope(ps, 1);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 double storedXp = 0.0;
                 try {
@@ -4418,8 +4666,8 @@ public class DatabaseManager {
 
     public long createSpawner(SpawnerInstance instance) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT INTO spawners (world, x, y, z, owner_uuid, owner_name, mob_type, stack_amount, access_mode, last_processed_at, created_at, updated_at, disabled_loot_keys, stored_xp) " +
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO spawners (world, x, y, z, owner_uuid, owner_name, mob_type, stack_amount, access_mode, last_processed_at, created_at, updated_at, disabled_loot_keys, stored_xp, server_id) " +
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 Statement.RETURN_GENERATED_KEYS
         )) {
             ps.setString(1, instance.getWorld());
@@ -4436,6 +4684,7 @@ public class DatabaseManager {
             ps.setLong(12, instance.getUpdatedAt());
             ps.setString(13, String.join(",", instance.getDisabledLootKeys()));
             ps.setDouble(14, instance.getStoredXp());
+            ps.setString(15, scopeValue());
             ps.executeUpdate();
 
             try (ResultSet generatedKeys = ps.getGeneratedKeys()) {
@@ -4460,8 +4709,8 @@ public class DatabaseManager {
 
         try (PreparedStatement ps = connection.prepareStatement(
                 "REPLACE INTO spawners " +
-                        "(id, world, x, y, z, owner_uuid, owner_name, mob_type, stack_amount, access_mode, last_processed_at, created_at, updated_at, disabled_loot_keys, stored_xp) " +
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                        "(id, world, x, y, z, owner_uuid, owner_name, mob_type, stack_amount, access_mode, last_processed_at, created_at, updated_at, disabled_loot_keys, stored_xp, server_id) " +
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
             ps.setLong(1, instance.getId());
             ps.setString(2, instance.getWorld());
             ps.setInt(3, instance.getX());
@@ -4477,6 +4726,7 @@ public class DatabaseManager {
             ps.setLong(13, instance.getUpdatedAt());
             ps.setString(14, String.join(",", instance.getDisabledLootKeys()));
             ps.setDouble(15, instance.getStoredXp());
+            ps.setString(16, scopeValue());
             ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save managed spawner " + instance.getId(), e);
@@ -5018,8 +5268,10 @@ public class DatabaseManager {
                     String placeholders = String.join(",", Collections.nCopies(normalizedWorlds.size(), "?"));
                     try (PreparedStatement statement = connection.prepareStatement(
                             "DELETE FROM spawner_loot WHERE spawner_id IN "
-                                    + "(SELECT id FROM spawners WHERE LOWER(world) IN (" + placeholders + "))")) {
+                                    + "(SELECT id FROM spawners WHERE LOWER(world) IN (" + placeholders + ")"
+                                    + scopeAnd() + ")")) {
                         bindWorldNames(statement, normalizedWorlds);
+                        bindScope(statement, normalizedWorlds.size() + 1);
                         affected.put("spawner_loot", statement.executeUpdate());
                     }
                 }
@@ -5599,8 +5851,12 @@ public class DatabaseManager {
         }
         String placeholders = String.join(",", Collections.nCopies(worlds.size(), "?"));
         try (PreparedStatement statement = connection.prepareStatement(
-                "DELETE FROM " + quoteIdentifier(table) + " WHERE LOWER(world) IN (" + placeholders + ")")) {
+                "DELETE FROM " + quoteIdentifier(table) + " WHERE LOWER(world) IN (" + placeholders + ")"
+                        + (SERVER_SCOPED_TABLES.contains(table) ? scopeAnd() : ""))) {
             bindWorldNames(statement, worlds);
+            if (SERVER_SCOPED_TABLES.contains(table)) {
+                bindScope(statement, worlds.size() + 1);
+            }
             affected.put(resultKey, statement.executeUpdate());
         }
     }

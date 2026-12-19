@@ -2,10 +2,18 @@ package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.LazyLocation;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -49,6 +57,9 @@ public class CrossServerManager {
     static final String TYPE_FOLLOWS = "FOLLOWS";
     static final String TYPE_IGNORES = "IGNORES";
     static final String TYPE_CRATE_KEYS = "CRATE_KEYS";
+    static final String TYPE_WARPS = "WARPS";
+    private static final long PENDING_TELEPORT_TTL_SECONDS = 60L;
+    private static final long PENDING_TELEPORT_DELAY_TICKS = 10L;
     private static final UUID EVERYONE = new UUID(0L, 0L);
     static final long DEFAULT_HANDOFF_WAIT_MILLIS = 3000L;
     static final long MAX_HANDOFF_WAIT_MILLIS = 30000L;
@@ -299,6 +310,139 @@ public class CrossServerManager {
         announcePlayer(TYPE_CRATE_KEYS, playerUuid);
     }
 
+    /** A warp was set or deleted here; the others reload theirs. */
+    public void announceWarpsChanged() {
+        publish(formatMessage(TYPE_WARPS, instanceToken, "-"));
+    }
+
+    /**
+     * The server a home, warp or team home has to be reached on, when that is not this one. Null
+     * when the destination is here, has no server recorded, or cross-server mode is off.
+     */
+    public String remoteServerFor(Location destination) {
+        if (mode != Mode.ACTIVE) {
+            return null;
+        }
+        String target = LazyLocation.serverIdOf(destination);
+        return target == null || target.equalsIgnoreCase(serverId()) ? null : target;
+    }
+
+    /**
+     * Sends a player to the server a destination lives on and teleports them there once they
+     * arrive. The destination is parked in Redis first, so the receiving server can find it when
+     * the player joins; the proxy switch happens only after that write.
+     */
+    public void transferAndTeleport(Player player, Location destination, String targetServer) {
+        if (player == null || destination == null || targetServer == null) {
+            return;
+        }
+        String world = destination instanceof LazyLocation lazy ? lazy.getWorldName()
+                : destination.getWorld() == null ? null : destination.getWorld().getName();
+        if (world == null) {
+            return;
+        }
+        String value = formatPendingTeleport(targetServer, world, destination.getX(), destination.getY(),
+                destination.getZ(), destination.getYaw(), destination.getPitch());
+        UUID uuid = player.getUniqueId();
+        plugin.getSpigotScheduler().runAsync(() -> {
+            RedisManager redis = plugin.getRedisManager();
+            boolean stored = redis != null && redis.setex(pendingTeleportKey(uuid), value, PENDING_TELEPORT_TTL_SECONDS);
+            plugin.getSpigotScheduler().runEntity(player, () -> {
+                if (!player.isOnline()) {
+                    return;
+                }
+                if (!stored) {
+                    player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+                            "TELEPORT.FAILED", "&cTeleport failed. Please try again.")));
+                    return;
+                }
+                connect(player, targetServer);
+            });
+        });
+    }
+
+    /**
+     * Finishes a transfer that started on another server. Waits a few ticks so the join's own
+     * spawn handling has run, then moves the player and clears the record.
+     */
+    public void applyPendingTeleport(Player player) {
+        if (player == null || mode != Mode.ACTIVE) {
+            return;
+        }
+        UUID uuid = player.getUniqueId();
+        String key = pendingTeleportKey(uuid);
+        plugin.getSpigotScheduler().runAsync(() -> {
+            RedisManager redis = plugin.getRedisManager();
+            String value = redis == null ? null : redis.get(key);
+            if (value == null || !redis.compareAndDelete(key, value)) {
+                return;
+            }
+            PendingTeleport pending = parsePendingTeleport(value);
+            if (pending == null || !pending.serverId().equalsIgnoreCase(serverId())) {
+                return;
+            }
+            plugin.getSpigotScheduler().runEntityLater(player, () -> {
+                if (!player.isOnline()) {
+                    return;
+                }
+                World world = Bukkit.getWorld(pending.world());
+                if (world == null) {
+                    plugin.getLogger().warning("Could not finish the cross-server teleport of " + player.getName()
+                            + ": world '" + pending.world() + "' is not loaded on this server.");
+                    return;
+                }
+                Location target = new Location(world, pending.x(), pending.y(), pending.z(), pending.yaw(), pending.pitch());
+                plugin.getSpigotScheduler().teleport(player, target).whenComplete((success, throwable) ->
+                        plugin.getSpigotScheduler().runEntity(player, () -> {
+                            if (player.isOnline() && throwable == null && Boolean.TRUE.equals(success)) {
+                                player.sendMessage(ColorUtils.toComponent(
+                                        plugin.getConfigManager().getMessage("TELEPORT.SUCCESS")));
+                            }
+                        }));
+            }, PENDING_TELEPORT_DELAY_TICKS);
+        });
+    }
+
+    private void connect(Player player, String targetServer) {
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bytes);
+            out.writeUTF("Connect");
+            out.writeUTF(targetServer);
+            player.sendPluginMessage(plugin, "BungeeCord", bytes.toByteArray());
+        } catch (IOException exception) {
+            plugin.getLogger().log(Level.WARNING, "Failed to send " + player.getName() + " to " + targetServer, exception);
+        }
+    }
+
+    private String pendingTeleportKey(UUID uuid) {
+        return keyPrefix + "teleport:" + uuid;
+    }
+
+    record PendingTeleport(String serverId, String world, double x, double y, double z, float yaw, float pitch) {
+    }
+
+    static String formatPendingTeleport(String serverId, String world, double x, double y, double z, float yaw, float pitch) {
+        return serverId + "|" + world + "|" + x + "|" + y + "|" + z + "|" + yaw + "|" + pitch;
+    }
+
+    static PendingTeleport parsePendingTeleport(String value) {
+        if (value == null) {
+            return null;
+        }
+        String[] parts = value.split("\\|", -1);
+        if (parts.length != 7 || parts[0].isBlank() || parts[1].isBlank()) {
+            return null;
+        }
+        try {
+            return new PendingTeleport(parts[0], parts[1],
+                    Double.parseDouble(parts[2]), Double.parseDouble(parts[3]), Double.parseDouble(parts[4]),
+                    Float.parseFloat(parts[5]), Float.parseFloat(parts[6]));
+        } catch (NumberFormatException invalid) {
+            return null;
+        }
+    }
+
     private void announcePlayer(String type, UUID uuid) {
         if (uuid != null) {
             publish(formatMessage(type, instanceToken, uuid.toString()));
@@ -364,6 +508,11 @@ public class CrossServerManager {
             case TYPE_IGNORES -> withPlayer(message, uuid -> {
                 if (plugin.getIgnoreManager() != null) {
                     plugin.getIgnoreManager().reloadPlayer(uuid);
+                }
+            });
+            case TYPE_WARPS -> onMainThread(() -> {
+                if (plugin.getWarpManager() != null) {
+                    plugin.getWarpManager().loadAll();
                 }
             });
             case TYPE_CRATE_KEYS -> withPlayer(message, uuid -> {

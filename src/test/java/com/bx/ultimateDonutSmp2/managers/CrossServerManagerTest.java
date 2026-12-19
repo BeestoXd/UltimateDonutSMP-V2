@@ -107,6 +107,27 @@ class CrossServerManagerTest {
     }
 
     @Test
+    void aParkedTeleportRoundTrips() {
+        String value = CrossServerManager.formatPendingTeleport("alpha", "world_nether", 1.5D, 64D, -20.25D, 90F, -10F);
+
+        CrossServerManager.PendingTeleport pending = CrossServerManager.parsePendingTeleport(value);
+
+        assertNotNull(pending);
+        assertEquals("alpha", pending.serverId());
+        assertEquals("world_nether", pending.world());
+        assertEquals(-20.25D, pending.z());
+        assertEquals(90F, pending.yaw());
+    }
+
+    @Test
+    void aBrokenParkedTeleportIsIgnored() {
+        assertNull(CrossServerManager.parsePendingTeleport(null));
+        assertNull(CrossServerManager.parsePendingTeleport("alpha|world|1|2|3|4"));
+        assertNull(CrossServerManager.parsePendingTeleport("alpha|world|x|2|3|4|5"));
+        assertNull(CrossServerManager.parsePendingTeleport("|world|1|2|3|4|5"));
+    }
+
+    @Test
     void aBrokenAuctionSaleIsIgnored() {
         assertNull(CrossServerManager.parseAuctionSale("x:" + UUID.randomUUID() + ":Name"));
         assertNull(CrossServerManager.parseAuctionSale("42:not-a-uuid:Name"));
