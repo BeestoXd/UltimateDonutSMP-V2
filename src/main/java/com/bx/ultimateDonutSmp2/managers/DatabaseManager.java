@@ -183,6 +183,7 @@ public class DatabaseManager {
     private MongoClient mongoClient;
     private MongoDatabase mongoDatabase;
     private boolean mongoBridgeActive;
+    private volatile boolean ready;
     private volatile boolean sharedBalances;
     // This server's NETWORK.LOCAL_SERVER_ID while cross-server mode is on with MySQL, null otherwise.
     // Blocks placed in a world (spawners, crates, cuboids, portals) are read and written only for
@@ -198,6 +199,7 @@ public class DatabaseManager {
     }
 
     public void initialize() {
+        ready = false;
         try {
             databaseType = DatabaseType.fromConfig(getDatabaseConfig().getString("DATABASE.TYPE", "SQLITE"));
             if (databaseType == DatabaseType.MYSQL) {
@@ -235,9 +237,45 @@ public class DatabaseManager {
             }
 
             plugin.getLogger().info("Database connected successfully using " + databaseType.name() + ".");
+            ready = true;
         } catch (Exception e) {
-            plugin.getLogger().log(Level.SEVERE, "Failed to initialize database", e);
+            plugin.getLogger().log(Level.SEVERE, "Could not open the " + databaseType.name() + " database: "
+                    + rootCauseMessage(e) + ". " + failureHint(databaseType), e);
         }
+    }
+
+    /** Whether {@link #initialize()} opened the database and prepared every table. */
+    public boolean isReady() {
+        return ready;
+    }
+
+    /** The setting a server owner should look at when this kind of database will not open. */
+    static String failureHint(DatabaseType type) {
+        return switch (type) {
+            case MYSQL -> "Check DATABASE.MYSQL in database.yml (host, port, database name, username and"
+                    + " password) and that the MySQL or MariaDB server is running and reachable from here.";
+            case MONGODB -> "Check DATABASE.MONGODB.URI in database.yml and that MongoDB is running and"
+                    + " reachable from here.";
+            case SQLITE -> "Check DATABASE.SQLITE.FILE in database.yml and that the plugin folder can be"
+                    + " written to.";
+        };
+    }
+
+    /** The innermost message of a failure, which is where drivers put the actual reason. */
+    static String rootCauseMessage(Throwable failure) {
+        Throwable current = failure;
+        String message = null;
+        java.util.Set<Throwable> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        while (current != null && seen.add(current)) {
+            if (current.getMessage() != null && !current.getMessage().isBlank()) {
+                message = current.getMessage().lines().findFirst().orElse(current.getMessage()).strip();
+            }
+            current = current.getCause();
+        }
+        if (message == null) {
+            return failure == null ? "unknown error" : failure.getClass().getSimpleName();
+        }
+        return message.endsWith(".") ? message.substring(0, message.length() - 1) : message;
     }
 
     private void initializeSqliteConnection(File dbFile) throws Exception {
