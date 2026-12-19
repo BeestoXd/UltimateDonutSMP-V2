@@ -55,6 +55,7 @@ public class WarpManager {
         Location storedLocation = location.clone();
         warps.put(normalized, storedLocation);
         plugin.getDatabaseManager().saveWarp(normalized, storedLocation);
+        announce();
         return true;
     }
 
@@ -66,7 +67,14 @@ public class WarpManager {
 
         warps.remove(normalized);
         plugin.getDatabaseManager().deleteWarp(normalized);
+        announce();
         return true;
+    }
+
+    private void announce() {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceWarpsChanged();
+        }
     }
 
     public List<String> getSortedWarpNames() {
@@ -137,6 +145,7 @@ public class WarpManager {
         Location storedLocation = location.clone();
         warps.put(normalized, storedLocation);
         plugin.getDatabaseManager().saveWarp(normalized, storedLocation);
+        announce();
     }
 
     public Set<String> getWarpNames() {

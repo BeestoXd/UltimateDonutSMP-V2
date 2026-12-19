@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.LazyLocation;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.RtpChunkPreloadPolicy;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
@@ -162,6 +163,25 @@ public class TeleportManager {
     }
 
     private void teleportNow(Player player, Location destination, String normalizedType, Consumer<Player> onSuccess) {
+        CrossServerManager crossServer = plugin.getCrossServerManager();
+        String remoteServer = crossServer == null ? null : crossServer.remoteServerFor(destination);
+        if (remoteServer != null) {
+            // A home, warp or team home saved on another server: the proxy takes the player there
+            // and that server finishes the teleport when they arrive.
+            crossServer.transferAndTeleport(player, destination, remoteServer);
+            return;
+        }
+        String savedOn = LazyLocation.serverIdOf(destination);
+        String thisServer = plugin.getDatabaseManager() == null ? null : plugin.getDatabaseManager().getServerScope();
+        if (savedOn != null && thisServer != null && !savedOn.equalsIgnoreCase(thisServer)) {
+            // Saved on another server, and Redis is not there to hand the player over. A world with
+            // the same name here would put them at the right coordinates on the wrong map.
+            plugin.getLogger().warning("Cannot send " + player.getName() + " to a " + normalizedType
+                    + " on server '" + savedOn + "': cross-server mode is not active, so the transfer is unavailable.");
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+                    "TELEPORT.FAILED", "&cTeleport failed. Please try again.")));
+            return;
+        }
         boolean rtpThrottleActive = "RTP".equals(normalizedType) && applyRtpChunkThrottle(player);
         boolean quietSpawn = "SPAWN".equals(normalizedType)
                 && PlayerSettingUtils.quietSpawnEnabled(plugin, player);

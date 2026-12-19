@@ -60,10 +60,10 @@ REDIS:
   # The numerical value for Reconnect Delay Ms. Available options: Any valid integer
   RECONNECT-DELAY-MS: 5000
 # Configuration section for Cross Server.
-# Lets several servers behind one proxy share player balances. Every server needs the same
+# Lets several servers behind one proxy share one database. Every server needs the same
 # MYSQL database (MySQL or MariaDB) above, the same Redis, and its own NETWORK.LOCAL_SERVER_ID
-# in network.yml. SQLITE and MONGODB are refused: the console says why and the server keeps
-# running on its own. Homes, warps and placed blocks are not shared yet
+# in network.yml, matching the proxy's name for it. SQLITE and MONGODB are refused: the
+# console says why and the server keeps running on its own
 CROSS-SERVER:
   # Turn cross-server mode on. Available options: true, false
   ENABLED: false
@@ -76,3 +76,7 @@ CROSS-SERVER:
   # How long a joining player waits for the server they just left to finish saving them,
   # in milliseconds. 0 turns the wait off. Available options: 0 to 30000
   HANDOFF-WAIT-MS: 3000
+  # Spawners, crates, cuboids, portals, homes and warps saved before cross-server mode belong
+  # to no server. Set this to true on the one server they came from and restart it once: it
+  # claims them, and the other servers leave them alone. Available options: true, false
+  LEGACY-DATA-OWNER: false

@@ -175,8 +175,14 @@ them. Run `/ultimatedonutsmp2 setup` to check that it came up. If the database i
 MongoDB, or Redis is unreachable, the console says why and the server keeps running on its own.
 
 Balances, the player row, the auction house, teams, bounties, crate keys, follows and ignore
-lists are covered. Homes, warps and placed blocks such as spawners and crates are not shared
-safely yet. Details are on [database.yml](Config-database.yml#section-cross-server).
+lists are shared. Homes, warps and team homes are shared as well; using one that was set on
+another server sends the player there through the proxy, so `LOCAL_SERVER_ID` has to match the
+proxy's name for each server. Spawners, crates, cuboids and portals stay with the server they were
+placed on.
+
+If the database already holds data from before, set `LEGACY-DATA-OWNER: true` under
+`CROSS-SERVER` on the one server that data came from, restart it once, then set it back to
+`false`. Details are on [database.yml](Config-database.yml#section-cross-server).
 
 ---
 

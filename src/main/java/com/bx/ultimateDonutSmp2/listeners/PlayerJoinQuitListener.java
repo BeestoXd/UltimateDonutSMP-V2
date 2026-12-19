@@ -155,6 +155,10 @@ public class PlayerJoinQuitListener implements Listener {
         }
 
         plugin.getPlayerDataManager().loadOrCreate(player, snapshot);
+        if (plugin.getCrossServerManager() != null) {
+            // Finishes a /home, /warp or team home that sent this player here from another server.
+            plugin.getCrossServerManager().applyPendingTeleport(player);
+        }
         NightVisionUtils.restoreIfEnabled(plugin, player);
         plugin.getShopManager().loadPreference(player.getUniqueId());
         if (snapshot != null) {
