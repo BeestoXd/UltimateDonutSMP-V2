@@ -107,6 +107,7 @@ public class CrossServerManager {
         FileConfiguration config = plugin.getConfigManager().getDatabase();
         boolean enabled = config.getBoolean("CROSS-SERVER.ENABLED", false);
         String previousChannel = channel;
+        String previousKeyPrefix = keyPrefix;
         channel = nonBlank(config.getString("CROSS-SERVER.CHANNEL"), DEFAULT_CHANNEL);
         keyPrefix = nonBlank(config.getString("CROSS-SERVER.KEY-PREFIX"), DEFAULT_KEY_PREFIX);
         handoffWaitMillis = Math.max(0L, Math.min(MAX_HANDOFF_WAIT_MILLIS,
@@ -129,6 +130,7 @@ public class CrossServerManager {
         if (!enabled || reason != null) {
             mode = enabled ? Mode.REFUSED : Mode.OFF;
             refusal = reason == null ? "" : reason;
+            letGoOfEveryone(redis, previousKeyPrefix);
             if (database != null) {
                 database.setSharedBalances(false);
                 database.setBalanceChangeListener(null);
@@ -146,9 +148,42 @@ public class CrossServerManager {
         database.setBalanceChangeListener(this::announceBalanceChange);
         redis.subscribe(channel, this::handleMessage);
         startPresenceTask();
+        holdOnlinePlayers();
         plugin.getLogger().info("Cross-server mode is on as server '" + serverId()
                 + "'. Player balances are shared through MySQL and kept in step over Redis channel '"
                 + channel + "'.");
+    }
+
+    /**
+     * Holds everyone already online. A reload can turn cross-server mode on while players are on
+     * this server, and they would otherwise stay invisible to the network until they rejoin.
+     */
+    private void holdOnlinePlayers() {
+        PlayerDataManager players = plugin.getPlayerDataManager();
+        if (players == null) {
+            return;
+        }
+        for (PlayerData data : new ArrayList<>(players.getAll())) {
+            markHeld(data.getUuid());
+        }
+    }
+
+    /** Drops this server's claim on its players when a reload turns cross-server mode off. */
+    private void letGoOfEveryone(RedisManager redis, String presencePrefix) {
+        if (heldPlayers.isEmpty()) {
+            return;
+        }
+        List<UUID> released = new ArrayList<>(heldPlayers);
+        heldPlayers.clear();
+        handoffs.clear();
+        if (redis == null) {
+            return;
+        }
+        runOffMainThread(() -> {
+            for (UUID uuid : released) {
+                redis.compareAndDelete(presencePrefix + "presence:" + uuid, instanceToken);
+            }
+        });
     }
 
     /**

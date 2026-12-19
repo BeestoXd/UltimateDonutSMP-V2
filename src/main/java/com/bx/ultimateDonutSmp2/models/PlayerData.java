@@ -248,6 +248,19 @@ public class PlayerData {
     }
 
     /**
+     * Records that a save wrote the balances in {@code written} as totals. Keeps the sync point
+     * right while cross-server mode is off, so turning it on later does not count those
+     * changes a second time.
+     */
+    public synchronized void markBalancesSynced(BalanceSnapshot written) {
+        if (written == null) {
+            return;
+        }
+        syncedMoney = written.money();
+        syncedShards = written.shards();
+    }
+
+    /**
      * For code that has just written this same money value straight into the database, such as a
      * wipe. Without it the next shared save would apply the reset a second time as a change.
      */
