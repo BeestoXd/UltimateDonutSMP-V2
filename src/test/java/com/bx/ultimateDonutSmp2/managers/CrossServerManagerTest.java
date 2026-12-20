@@ -128,6 +128,34 @@ class CrossServerManagerTest {
     }
 
     @Test
+    void aPunishmentNoticeRoundTrips() {
+        String payload = CrossServerManager.formatMessage(
+                CrossServerManager.TYPE_PUNISHMENT,
+                "token-5",
+                CrossServerManager.formatPunishmentNotice(17L, true));
+
+        CrossServerManager.SyncMessage message = CrossServerManager.parseMessage(payload);
+        assertNotNull(message);
+        assertEquals(CrossServerManager.TYPE_PUNISHMENT, message.type());
+        CrossServerManager.PunishmentNotice notice = CrossServerManager.parsePunishmentNotice(message.argument());
+
+        assertNotNull(notice);
+        assertEquals(17L, notice.recordId());
+        assertTrue(notice.closingAdvice());
+        assertFalse(CrossServerManager.parsePunishmentNotice(
+                CrossServerManager.formatPunishmentNotice(3L, false)).closingAdvice());
+    }
+
+    @Test
+    void aBrokenPunishmentNoticeIsIgnored() {
+        assertNull(CrossServerManager.parsePunishmentNotice(null));
+        assertNull(CrossServerManager.parsePunishmentNotice("17"));
+        assertNull(CrossServerManager.parsePunishmentNotice("x:1"));
+        assertNull(CrossServerManager.parsePunishmentNotice("0:1"));
+        assertNull(CrossServerManager.parsePunishmentNotice("17:yes"));
+    }
+
+    @Test
     void aBrokenAuctionSaleIsIgnored() {
         assertNull(CrossServerManager.parseAuctionSale("x:" + UUID.randomUUID() + ":Name"));
         assertNull(CrossServerManager.parseAuctionSale("42:not-a-uuid:Name"));
