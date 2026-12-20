@@ -116,7 +116,7 @@ Gameplay clips:
 | Folia | Minecraft `26.1.2` through `26.4` (once Folia publishes 26.4 builds) |
 | Java client | **1.21.6 or newer.** 1.21.5 and older cannot render Dialog API menus. Block those versions on the proxy or ViaVersion. See [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md). |
 | Bedrock (Geyser) | **Dialog API menus do not work** (`/menu`, `/ah`, `/pay`, and similar). `/shop` opens a chest grid; pinning items needs **Floodgate** (Geyser alone is not enough). See [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md#bedrock-players-geyser--floodgate). |
-| Hard dependencies | PlaceholderAPI and ProtocolLib (declared under `depend` in `plugin.yml`; the plugin will not load without them) |
+| Hard dependencies | PlaceholderAPI and ProtocolLib (declared under `depend` in `plugin.yml`; the plugin will not load without them). On Minecraft 26.4, use the [ProtocolLib dev build](https://github.com/dmulloy2/ProtocolLib/releases/tag/dev-build): the 5.4.0 release can't read items there, so worth tooltips break. |
 | Default storage | SQLite, bundled through the shaded JDBC driver |
 | Alternative storage | MySQL or MongoDB |
 | Optional network layer | Redis for cross-server staff chat, alerts, maintenance, reports, helpop, and server status |
