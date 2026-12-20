@@ -124,6 +124,9 @@ public class StatsWipeManager {
                 affectedCounts.put(target, wipeSingleTarget(target));
             }
             refreshRuntimeStateAfterWipe(normalizedTargets);
+            if (plugin.getCrossServerManager() != null) {
+                plugin.getCrossServerManager().announceStatsWiped(normalizedTargets);
+            }
             plugin.getLogger().info("Stats wipe completed by " + actorName + " for targets " + normalizedTargets + ".");
             return new WipeResult(true, false, Map.copyOf(affectedCounts), null);
         } catch (Exception exception) {
@@ -144,6 +147,30 @@ public class StatsWipeManager {
             case MONEY -> wipeMoney();
             case SHARDS -> wipeShards();
         };
+    }
+
+    /**
+     * Another server ran a stats wipe and already changed the database. This server resets the
+     * same data in its caches, so its players' next save does not write the old stats back. Money
+     * and shards come in through the balance refresh that wipe sends on its own.
+     */
+    public void applyRemoteWipe(Set<WipeTarget> targets) {
+        if (targets == null || targets.isEmpty()) {
+            return;
+        }
+        if (targets.contains(WipeTarget.PLAYER_STATS)) {
+            resetLivePlayerStats(System.currentTimeMillis());
+        }
+        if (targets.contains(WipeTarget.TEAM_DOCUMENTS)) {
+            plugin.getTeamManager().loadAll();
+        }
+        if (targets.contains(WipeTarget.HOME_DOCUMENTS)) {
+            plugin.getHomeManager().clearAllCaches();
+        }
+        if (targets.contains(WipeTarget.BOUNTIES)) {
+            plugin.getBountyManager().clearAll();
+        }
+        refreshRuntimeStateAfterWipe(targets);
     }
 
     private int wipePlayerStats() {
