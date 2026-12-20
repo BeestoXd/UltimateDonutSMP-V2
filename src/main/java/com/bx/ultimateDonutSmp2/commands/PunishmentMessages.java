@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.CrossServerManager;
 import com.bx.ultimateDonutSmp2.managers.VoiceChatConsentManager;
 import com.bx.ultimateDonutSmp2.models.PunishmentRecord;
 import com.bx.ultimateDonutSmp2.models.PunishmentType;
@@ -19,19 +20,26 @@ import java.util.UUID;
  * <p>The two callers differ in one respect. The direct commands close the message with a line of
  * advice ("appeal at", "you may reconnect"); {@code /offend} leaves it off. That is what
  * {@code closingAdvice} selects between.
+ *
+ * <p>In cross-server mode the target may be online on another server. Then the record goes out over
+ * Redis, and that server delivers the same effect to them.
  */
-class PunishmentMessages {
+public class PunishmentMessages {
 
     private final UltimateDonutSmp2 plugin;
     private final boolean closingAdvice;
 
-    PunishmentMessages(UltimateDonutSmp2 plugin, boolean closingAdvice) {
+    public PunishmentMessages(UltimateDonutSmp2 plugin, boolean closingAdvice) {
         this.plugin = plugin;
         this.closingAdvice = closingAdvice;
     }
 
-    void applyRuntimeEffect(PunishmentType type, Player onlineTarget, PunishmentRecord record) {
+    public void applyRuntimeEffect(PunishmentType type, Player onlineTarget, PunishmentRecord record) {
         if (onlineTarget == null) {
+            CrossServerManager crossServer = plugin.getCrossServerManager();
+            if (crossServer != null && record != null && record.getId() > 0L) {
+                crossServer.announcePunishment(record.getId(), closingAdvice);
+            }
             return;
         }
 
@@ -60,6 +68,10 @@ class PunishmentMessages {
         VoiceChatConsentManager manager = plugin.getVoiceChatConsentManager();
         if (manager != null) {
             manager.refreshVoiceMute(targetUuid, targetName);
+        }
+        CrossServerManager crossServer = plugin.getCrossServerManager();
+        if (crossServer != null) {
+            crossServer.announceVoiceMuteChanged(targetUuid);
         }
     }
 

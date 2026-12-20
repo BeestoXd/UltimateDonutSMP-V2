@@ -332,6 +332,10 @@ public class PunishmentManager {
             if (voiceChat != null) {
                 voiceChat.refreshVoiceMute(existing.getTargetUuid(), existing.getTargetNameSnapshot());
             }
+            CrossServerManager crossServer = plugin.getCrossServerManager();
+            if (crossServer != null) {
+                crossServer.announceVoiceMuteChanged(existing.getTargetUuid());
+            }
         }
         return true;
     }

@@ -195,6 +195,10 @@ straight away, and a seller playing elsewhere still gets their payout and the sa
 Bounties and crate keys are added and taken inside the database, so two servers raising the same
 bounty both count and a bounty is only ever paid once.
 
+Punishments reach players wherever they are. A ban or blacklist issued on one server kicks the
+player from the server they're playing on, and a warn, mute or voice mute shows them its message
+there.
+
 Homes, warps and team homes are shared too, and each one remembers the server it was set on.
 Using one from another server runs the usual countdown, sends the player to that server through
 the proxy, and teleports them when they arrive. Warp names are shared across the network, so

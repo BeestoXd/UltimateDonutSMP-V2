@@ -1,7 +1,9 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.commands.PunishmentMessages;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import com.bx.ultimateDonutSmp2.models.PunishmentRecord;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.LazyLocation;
 import org.bukkit.Bukkit;
@@ -60,6 +62,8 @@ public class CrossServerManager {
     static final String TYPE_CRATE_KEYS = "CRATE_KEYS";
     static final String TYPE_WARPS = "WARPS";
     static final String TYPE_SAVED = "SAVED";
+    static final String TYPE_PUNISHMENT = "PUNISHMENT";
+    static final String TYPE_VOICE_MUTE = "VOICE_MUTE";
     private static final long PENDING_TELEPORT_TTL_SECONDS = 60L;
     private static final long PENDING_TELEPORT_DELAY_TICKS = 10L;
     private static final UUID EVERYONE = new UUID(0L, 0L);
@@ -82,6 +86,10 @@ public class CrossServerManager {
 
     /** What an {@code AUCTION_SOLD} message carries, so the seller's server can tell them. */
     record AuctionSale(long listingId, UUID buyerUuid, String buyerName) {
+    }
+
+    /** What a {@code PUNISHMENT} message carries: the record, and which message ending to use. */
+    record PunishmentNotice(long recordId, boolean closingAdvice) {
     }
 
     private final UltimateDonutSmp2 plugin;
@@ -368,6 +376,22 @@ public class CrossServerManager {
         announcePlayer(TYPE_CRATE_KEYS, playerUuid);
     }
 
+    /**
+     * A punishment was issued here for a player who is not on this server. Whichever server holds
+     * them reads the record and kicks them or tells them, as the issuing server would have.
+     */
+    public void announcePunishment(long recordId, boolean closingAdvice) {
+        if (recordId <= 0L) {
+            return;
+        }
+        publish(formatMessage(TYPE_PUNISHMENT, instanceToken, formatPunishmentNotice(recordId, closingAdvice)));
+    }
+
+    /** A voice mute was added or removed here; the others refresh their voice chat cache for the player. */
+    public void announceVoiceMuteChanged(UUID playerUuid) {
+        announcePlayer(TYPE_VOICE_MUTE, playerUuid);
+    }
+
     /** A warp was set or deleted here; the others reload theirs. */
     public void announceWarpsChanged() {
         publish(formatMessage(TYPE_WARPS, instanceToken, "-"));
@@ -501,6 +525,26 @@ public class CrossServerManager {
         }
     }
 
+    static String formatPunishmentNotice(long recordId, boolean closingAdvice) {
+        return recordId + ":" + (closingAdvice ? "1" : "0");
+    }
+
+    static PunishmentNotice parsePunishmentNotice(String value) {
+        if (value == null) {
+            return null;
+        }
+        String[] parts = value.split(":", -1);
+        if (parts.length != 2 || !(parts[1].equals("0") || parts[1].equals("1"))) {
+            return null;
+        }
+        try {
+            long recordId = Long.parseLong(parts[0]);
+            return recordId > 0L ? new PunishmentNotice(recordId, parts[1].equals("1")) : null;
+        } catch (NumberFormatException invalid) {
+            return null;
+        }
+    }
+
     private void announcePlayer(String type, UUID uuid) {
         if (uuid != null) {
             publish(formatMessage(type, instanceToken, uuid.toString()));
@@ -583,6 +627,20 @@ public class CrossServerManager {
                     plugin.getWarpManager().loadAll();
                 }
             });
+            case TYPE_PUNISHMENT -> {
+                PunishmentNotice notice = parsePunishmentNotice(message.argument());
+                if (notice != null) {
+                    deliverPunishment(notice);
+                }
+            }
+            case TYPE_VOICE_MUTE -> withPlayer(message, uuid -> {
+                Player player = Bukkit.getPlayer(uuid);
+                VoiceChatConsentManager voiceChat = plugin.getVoiceChatConsentManager();
+                if (player != null && voiceChat != null) {
+                    String name = player.getName();
+                    plugin.getSpigotScheduler().runAsync(() -> voiceChat.refreshVoiceMute(uuid, name));
+                }
+            });
             case TYPE_CRATE_KEYS -> withPlayer(message, uuid -> {
                 if (plugin.getCrateManager() != null) {
                     plugin.getCrateManager().unloadKeyBalanceCache(uuid);
@@ -592,6 +650,32 @@ public class CrossServerManager {
                 // A newer server on the network may send types this one does not know yet.
             }
         }
+    }
+
+    /** Reads the record, then gives it to its target if they are on this server and it still applies. */
+    private void deliverPunishment(PunishmentNotice notice) {
+        if (!plugin.isEnabled()) {
+            return;
+        }
+        plugin.getSpigotScheduler().runAsync(() -> {
+            PunishmentRecord record = plugin.getDatabaseManager().loadPunishmentRecord(notice.recordId());
+            PunishmentManager punishments = plugin.getPunishmentManager();
+            if (record == null || record.getTargetUuid() == null || punishments == null || !punishments.isActive(record)) {
+                return;
+            }
+            onMainThread(() -> {
+                Player target = Bukkit.getPlayer(record.getTargetUuid());
+                if (target == null) {
+                    return;
+                }
+                plugin.getSpigotScheduler().runEntity(target, () -> {
+                    if (target.isOnline()) {
+                        new PunishmentMessages(plugin, notice.closingAdvice())
+                                .applyRuntimeEffect(record.getType(), target, record);
+                    }
+                });
+            });
+        });
     }
 
     private void withPlayer(SyncMessage message, java.util.function.Consumer<UUID> action) {
