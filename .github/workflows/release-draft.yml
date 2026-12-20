@@ -19,7 +19,9 @@ on:
         description: 'Fetch commits since Commit ID or URL (e.g. c984801c...). Leave both empty to start from the previous release tag.'
         required: false
         type: string
-        default: '21ea8193fda904017b7893d1773cc04e5f5cfca0'
+        # Keep this empty. GitHub fills a cleared field with this default, so a hash here would
+        # override the automatic start at the previous release tag on every run.
+        default: ''
       is_prerelease:
         description: 'Mark as pre-release'
         required: false
