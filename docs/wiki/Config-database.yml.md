@@ -195,6 +195,10 @@ straight away, and a seller playing elsewhere still gets their payout and the sa
 Bounties and crate keys are added and taken inside the database, so two servers raising the same
 bounty both count and a bounty is only ever paid once.
 
+Wipes cover the whole network. `/playerwipe` and `/playerunwipe` make the server holding that
+player read their data back from the database, and `/ultimatedonutsmp2 statswipe` resets stats, teams, homes and
+bounties on every server, not only the one that ran it.
+
 Punishments reach players wherever they are. A ban or blacklist issued on one server kicks the
 player from the server they're playing on, and a warn, mute or voice mute shows them its message
 there.

@@ -156,6 +156,31 @@ class CrossServerManagerTest {
     }
 
     @Test
+    void wipeTargetsRoundTripInAFixedOrder() {
+        java.util.Set<StatsWipeManager.WipeTarget> targets = java.util.EnumSet.of(
+                StatsWipeManager.WipeTarget.BOUNTIES,
+                StatsWipeManager.WipeTarget.PLAYER_STATS,
+                StatsWipeManager.WipeTarget.HOME_DOCUMENTS);
+
+        String argument = CrossServerManager.formatWipeTargets(targets);
+        CrossServerManager.SyncMessage message = CrossServerManager.parseMessage(
+                CrossServerManager.formatMessage(CrossServerManager.TYPE_STATS_WIPED, "token-6", argument));
+
+        assertEquals("PLAYER_STATS,HOME_DOCUMENTS,BOUNTIES", argument);
+        assertNotNull(message);
+        assertEquals(targets, CrossServerManager.parseWipeTargets(message.argument()));
+    }
+
+    @Test
+    void unknownWipeTargetsAreSkipped() {
+        assertEquals(java.util.EnumSet.of(StatsWipeManager.WipeTarget.TEAM_DOCUMENTS),
+                CrossServerManager.parseWipeTargets("TEAM_DOCUMENTS,SOMETHING_NEW,"));
+        assertTrue(CrossServerManager.parseWipeTargets("").isEmpty());
+        assertTrue(CrossServerManager.parseWipeTargets(null).isEmpty());
+        assertEquals("", CrossServerManager.formatWipeTargets(java.util.Set.of()));
+    }
+
+    @Test
     void aBrokenAuctionSaleIsIgnored() {
         assertNull(CrossServerManager.parseAuctionSale("x:" + UUID.randomUUID() + ":Name"));
         assertNull(CrossServerManager.parseAuctionSale("42:not-a-uuid:Name"));

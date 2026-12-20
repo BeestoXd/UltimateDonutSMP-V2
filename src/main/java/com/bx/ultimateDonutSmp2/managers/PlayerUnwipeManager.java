@@ -208,6 +208,9 @@ public class PlayerUnwipeManager {
                     .restorePlayerWipeArchive(archive);
             reloadCaches(playerUuid);
             refreshDisplays(playerUuid);
+            if (plugin.getCrossServerManager() != null) {
+                plugin.getCrossServerManager().announcePlayerDataReset(playerUuid);
+            }
 
             plugin.getLogger().info("Player wipe restored by " + actorName + " for "
                     + archive.playerName() + " (" + playerUuid + ").");
@@ -218,6 +221,24 @@ public class PlayerUnwipeManager {
         } finally {
             restoreInProgress.set(false);
         }
+    }
+
+    /**
+     * Another server wiped this player, or restored them from a backup. If they are on this server,
+     * the cached copy is thrown away unsaved and read back, so the next save cannot write the old
+     * data over the new rows. Otherwise only their bounty, which every server caches, is reloaded.
+     */
+    public void reloadAfterRemoteChange(UUID playerUuid) {
+        if (playerUuid == null) {
+            return;
+        }
+        if (!plugin.getPlayerDataManager().isLoaded(playerUuid)) {
+            plugin.getBountyManager().reloadBounty(playerUuid);
+            return;
+        }
+        discardOpenState(playerUuid);
+        reloadCaches(playerUuid);
+        refreshDisplays(playerUuid);
     }
 
     /** Closes anything showing the player's current contents before those rows are replaced. */

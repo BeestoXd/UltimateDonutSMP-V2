@@ -64,6 +64,8 @@ public class CrossServerManager {
     static final String TYPE_SAVED = "SAVED";
     static final String TYPE_PUNISHMENT = "PUNISHMENT";
     static final String TYPE_VOICE_MUTE = "VOICE_MUTE";
+    static final String TYPE_PLAYER_DATA_RESET = "PLAYER_DATA_RESET";
+    static final String TYPE_STATS_WIPED = "STATS_WIPED";
     private static final long PENDING_TELEPORT_TTL_SECONDS = 60L;
     private static final long PENDING_TELEPORT_DELAY_TICKS = 10L;
     private static final UUID EVERYONE = new UUID(0L, 0L);
@@ -392,6 +394,51 @@ public class CrossServerManager {
         announcePlayer(TYPE_VOICE_MUTE, playerUuid);
     }
 
+    /**
+     * A player's stored data was wiped or restored from a backup here. The server holding them
+     * drops its cached copy without saving it and reads everything back from the database.
+     */
+    public void announcePlayerDataReset(UUID playerUuid) {
+        announcePlayer(TYPE_PLAYER_DATA_RESET, playerUuid);
+    }
+
+    /** A stats wipe ran here; the others reset the same data in their own caches. */
+    public void announceStatsWiped(Set<StatsWipeManager.WipeTarget> targets) {
+        String argument = formatWipeTargets(targets);
+        if (!argument.isEmpty()) {
+            publish(formatMessage(TYPE_STATS_WIPED, instanceToken, argument));
+        }
+    }
+
+    static String formatWipeTargets(Set<StatsWipeManager.WipeTarget> targets) {
+        if (targets == null || targets.isEmpty()) {
+            return "";
+        }
+        List<String> names = new ArrayList<>();
+        for (StatsWipeManager.WipeTarget target : StatsWipeManager.WipeTarget.values()) {
+            if (targets.contains(target)) {
+                names.add(target.name());
+            }
+        }
+        return String.join(",", names);
+    }
+
+    /** Names this server does not know, from a newer server on the network, are skipped. */
+    static java.util.EnumSet<StatsWipeManager.WipeTarget> parseWipeTargets(String value) {
+        java.util.EnumSet<StatsWipeManager.WipeTarget> targets = java.util.EnumSet.noneOf(StatsWipeManager.WipeTarget.class);
+        if (value == null || value.isBlank()) {
+            return targets;
+        }
+        for (String name : value.split(",")) {
+            try {
+                targets.add(StatsWipeManager.WipeTarget.valueOf(name.trim()));
+            } catch (IllegalArgumentException unknown) {
+                // Skipped on purpose.
+            }
+        }
+        return targets;
+    }
+
     /** A warp was set or deleted here; the others reload theirs. */
     public void announceWarpsChanged() {
         publish(formatMessage(TYPE_WARPS, instanceToken, "-"));
@@ -641,6 +688,21 @@ public class CrossServerManager {
                     plugin.getSpigotScheduler().runAsync(() -> voiceChat.refreshVoiceMute(uuid, name));
                 }
             });
+            case TYPE_PLAYER_DATA_RESET -> withPlayer(message, uuid -> {
+                if (plugin.getPlayerUnwipeManager() != null) {
+                    plugin.getPlayerUnwipeManager().reloadAfterRemoteChange(uuid);
+                }
+            });
+            case TYPE_STATS_WIPED -> {
+                java.util.EnumSet<StatsWipeManager.WipeTarget> targets = parseWipeTargets(message.argument());
+                if (!targets.isEmpty()) {
+                    onMainThread(() -> {
+                        if (plugin.getStatsWipeManager() != null) {
+                            plugin.getStatsWipeManager().applyRemoteWipe(targets);
+                        }
+                    });
+                }
+            }
             case TYPE_CRATE_KEYS -> withPlayer(message, uuid -> {
                 if (plugin.getCrateManager() != null) {
                     plugin.getCrateManager().unloadKeyBalanceCache(uuid);

@@ -165,7 +165,8 @@ public class PlayerWipeManager {
             clearCaches(target.uuid());
             resetLiveData(target.uuid());
             if (plugin.getCrossServerManager() != null) {
-                plugin.getCrossServerManager().announceBalanceChange(target.uuid());
+                // Covers the balance too: the server holding the player reads their whole row again.
+                plugin.getCrossServerManager().announcePlayerDataReset(target.uuid());
             }
             refreshDisplays(target.uuid());
 
