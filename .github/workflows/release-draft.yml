@@ -19,7 +19,7 @@ on:
         description: 'Fetch commits since Commit ID or URL (e.g. c984801c...). Leave both empty to start from the previous release tag.'
         required: false
         type: string
-        default: ''
+        default: '21ea8193fda904017b7893d1773cc04e5f5cfca0'
       is_prerelease:
         description: 'Mark as pre-release'
         required: false
