@@ -17,11 +17,27 @@ Reload later with `/uds reload`. [config.yml](Config-config.yml) ·
 | **Java client** | **1.21.6 or newer** | 1.21.5 and older cannot render Dialog API menus. Block them on the proxy or ViaVersion. See [Dialog API & older clients](Dialog-API-and-Older-Clients). |
 | **Server** | Paper, Purpur, Pufferfish, Spigot, Folia | Folia uses the plugin's own scheduler abstraction; everything else uses Bukkit's. |
 | **Java** | Java 21+ | The plugin is compiled with `--release 21`. Use the JDK your Paper or Folia build requires. `/ultimatedonutsmp2 setup` reports the running Java version. |
-| **Required plugins** | ProtocolLib, PlaceholderAPI | Both are hard dependencies. Missing either one disables UltimateDonutSMP V2. |
+| **Required plugins** | ProtocolLib, PlaceholderAPI | Both are hard dependencies. Missing either one disables UltimateDonutSMP V2. On Minecraft 26.4, use the ProtocolLib dev build (see below). |
 | **Optional plugins** | Vault, LuckPerms, SkinsRestorer, Apollo, Floodgate, Geyser, Simple Voice Chat, WorldEdit or FAWE | See [Placeholders & Integrations](Placeholders-and-Integrations). |
 
 Install ProtocolLib and PlaceholderAPI in `plugins/` **before** the first boot. The plugin does not
 soft-fail and wait for them later.
+
+### ProtocolLib on Minecraft 26.4
+
+ProtocolLib 5.4.0, its latest release, can't read items on Minecraft 26.4. Item tooltips then
+never show their worth, and the console prints a stack trace whenever a menu or inventory with
+items in it is sent to a player. The trace starts with
+`Unhandled exception occurred in onPacketSending(PacketEvent) for UltimateDonutSmp2` and ends with:
+
+```
+java.lang.NoSuchMethodException: org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(net.minecraft.world.item.ItemStack)
+```
+
+On 26.4, install `ProtocolLib.jar` from ProtocolLib's
+[dev build](https://github.com/dmulloy2/ProtocolLib/releases/tag/dev-build) instead, until
+ProtocolLib publishes a release with 26.4 support. `ProtocolLib 5.5.0-SNAPSHOT-f23b365` from that
+page works.
 
 ### Client version (Dialog API)
 
