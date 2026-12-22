@@ -192,6 +192,8 @@ CROSS_SERVER:
   TRANSFER_TIMEOUT_SECONDS: 20
   # Proxy server target name
   PROXY_SERVER_NAME: ""
+  # Send a player who was moved here for a duel back to their own server afterwards (true / false)
+  RETURN_TO_ORIGIN: true
   # List of server IDs allowed for duel matchmaking queues
   ALLOWED_QUEUE_SERVERS: []
   # List of server IDs allowed to host duel matches

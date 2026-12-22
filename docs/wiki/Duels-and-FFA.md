@@ -58,6 +58,8 @@ plugin builds a managed world around those points and rolls it back after the ma
 `SETTINGS` in [duels.yml](Config-duels.yml) holds countdown, match duration, request timeouts and
 rollback padding. `COMMAND_BLOCK` is the list of commands players may not run mid-match.
 `CROSS_SERVER` spans a queue across backends and needs Redis in [database.yml](Config-database.yml).
+The player who was moved goes back to their own server after the match; `RETURN_TO_ORIGIN: false`
+leaves them where they are.
 `MAP_SOURCES` decides how arena worlds are produced. `ARENA_SETTINGS` ships empty and is filled as
 you create arenas in-game.
 
