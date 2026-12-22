@@ -1,10 +1,16 @@
 package com.bx.ultimateDonutSmp2.utils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.CrossServerManager;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
+import com.bx.ultimateDonutSmp2.managers.FriendsManager;
+import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.models.EconomyReason;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import com.bx.ultimateDonutSmp2.models.ThreeChoice;
 import org.bukkit.entity.Player;
+
+import java.util.UUID;
 
 public final class PaymentUtils {
 
@@ -21,35 +27,22 @@ public final class PaymentUtils {
             return false;
         }
 
-        Player target = plugin.getHideManager().findOnlinePlayer(sender, targetName);
+        Recipient target = findRecipient(plugin, sender, targetName);
         if (target == null) {
             sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
             return false;
         }
 
-        if (target.getUniqueId().equals(sender.getUniqueId())) {
+        if (target.uuid().equals(sender.getUniqueId())) {
             sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.CANT-PAY-SELF")));
             return false;
         }
         PlayerData senderData = plugin.getPlayerDataManager().get(sender);
-        PlayerData targetData = plugin.getPlayerDataManager().get(target);
-        if (targetData == null) {
+        if (target.data() == null) {
             sender.sendMessage(ColorUtils.toComponent("&cTarget profile not found."));
             return false;
         }
-        if (targetData.getPaymentsChoice() == com.bx.ultimateDonutSmp2.models.ThreeChoice.OFF) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.TARGET-DISABLED-PAYMENTS")));
-            return false;
-        }
-        if (targetData.getPaymentsChoice() == com.bx.ultimateDonutSmp2.models.ThreeChoice.FRIENDS_FOLLOWED) {
-            boolean isFriendOrFollowed = plugin.getFriendsManager() != null && plugin.getFriendsManager().isFollowing(target.getUniqueId(), sender.getUniqueId());
-            if (!isFriendOrFollowed) {
-                sender.sendMessage(ColorUtils.toComponent("&c" + plugin.getHideManager().publicName(target) + " only accepts payments from friends/followed."));
-                return false;
-            }
-        }
-        if (plugin.getFriendsManager() != null && plugin.getFriendsManager().isPaymentBlocked(sender.getUniqueId(), target.getUniqueId())) {
-            sender.sendMessage(ColorUtils.toComponent("&c" + plugin.getHideManager().publicName(target) + " has disabled payments from you."));
+        if (refusesPayment(plugin, sender, target, "BALANCE.PAY.TARGET-DISABLED-PAYMENTS")) {
             return false;
         }
         if (senderData == null) {
@@ -61,7 +54,14 @@ public final class PaymentUtils {
             return false;
         }
 
-        var transferResult = plugin.getEconomyManager().transfer(sender, target, amount, EconomyReason.PLAYER_PAY);
+        var transferResult = plugin.getEconomyManager().transfer(
+                sender.getUniqueId(),
+                sender.getName(),
+                target.uuid(),
+                target.name(),
+                amount,
+                EconomyReason.PLAYER_PAY
+        );
         if (!transferResult.success()) {
             sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.TRANSACTION-ERROR")));
             return false;
@@ -69,23 +69,35 @@ public final class PaymentUtils {
 
         sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                 "BALANCE.PAY.SUCCESS-SENDER",
-                "{player}", plugin.getHideManager().publicName(target),
+                "{player}", target.publicName(),
                 "{amount}", compactMoneyAmount(plugin, amount),
                 "{amount_full}", fullMoneyAmount(plugin, amount),
                 "{money}", plugin.getCurrencyManager().formatMoneyCompact(amount),
                 "{money_full}", fullMoney(plugin, amount))));
         SoundUtils.play(plugin, sender, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
-        if (targetData.isPayAlertsEnabled()) {
+        String senderName = plugin.getHideManager().publicName(sender);
+        if (target.online() != null) {
+            tellMoneyReceived(plugin, target.online(), senderName, amount);
+        } else {
+            plugin.getCrossServerManager().sendNotice(
+                    target.uuid(), CrossServerManager.NOTICE_MONEY_PAID, senderName, Double.toString(amount));
+        }
+        return true;
+    }
+
+    /** Tells a player on this server that somebody paid them, wherever that somebody is. */
+    public static void tellMoneyReceived(UltimateDonutSmp2 plugin, Player target, String senderName, double amount) {
+        PlayerData targetData = plugin.getPlayerDataManager().get(target);
+        if (targetData != null && targetData.isPayAlertsEnabled()) {
             target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                     "BALANCE.PAY.SUCCESS-RECEIVER",
-                    "{player}", plugin.getHideManager().publicName(sender),
+                    "{player}", senderName,
                     "{amount}", compactMoneyAmount(plugin, amount),
                     "{amount_full}", fullMoneyAmount(plugin, amount),
                     "{money}", plugin.getCurrencyManager().formatMoneyCompact(amount),
                     "{money_full}", fullMoney(plugin, amount))));
             SoundUtils.play(plugin, target, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
         }
-        return true;
     }
 
     public static boolean transferShards(UltimateDonutSmp2 plugin, Player sender, String targetName, long amount) {
@@ -98,35 +110,22 @@ public final class PaymentUtils {
             return false;
         }
 
-        Player target = plugin.getHideManager().findOnlinePlayer(sender, targetName);
+        Recipient target = findRecipient(plugin, sender, targetName);
         if (target == null) {
             sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
             return false;
         }
 
-        if (target.getUniqueId().equals(sender.getUniqueId())) {
+        if (target.uuid().equals(sender.getUniqueId())) {
             sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.CANT-PAY-SELF")));
             return false;
         }
         PlayerData senderData = plugin.getPlayerDataManager().get(sender);
-        PlayerData targetData = plugin.getPlayerDataManager().get(target);
-        if (targetData == null) {
+        if (target.data() == null) {
             sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.TARGET-PROFILE-NOT-FOUND")));
             return false;
         }
-        if (targetData.getPaymentsChoice() == com.bx.ultimateDonutSmp2.models.ThreeChoice.OFF) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.TARGET-DISABLED-PAYMENTS")));
-            return false;
-        }
-        if (targetData.getPaymentsChoice() == com.bx.ultimateDonutSmp2.models.ThreeChoice.FRIENDS_FOLLOWED) {
-            boolean isFriendOrFollowed = plugin.getFriendsManager() != null && plugin.getFriendsManager().isFollowing(target.getUniqueId(), sender.getUniqueId());
-            if (!isFriendOrFollowed) {
-                sender.sendMessage(ColorUtils.toComponent("&c" + plugin.getHideManager().publicName(target) + " only accepts payments from friends/followed."));
-                return false;
-            }
-        }
-        if (plugin.getFriendsManager() != null && plugin.getFriendsManager().isPaymentBlocked(sender.getUniqueId(), target.getUniqueId())) {
-            sender.sendMessage(ColorUtils.toComponent("&c" + plugin.getHideManager().publicName(target) + " has disabled payments from you."));
+        if (refusesPayment(plugin, sender, target, "SHARD_PAY.TARGET-DISABLED-PAYMENTS")) {
             return false;
         }
         if (senderData == null || !senderData.hasShards(amount)) {
@@ -135,23 +134,79 @@ public final class PaymentUtils {
         }
 
         senderData.removeShards(amount);
-        targetData.addShards(amount);
+        target.data().addShards(amount);
+        if (target.online() == null) {
+            // Nobody on this server holds the recipient, so their change has to be written now. The
+            // sender's goes with it, or a crash before the next autosave would pay it out twice.
+            plugin.getDatabaseManager().savePlayerBalances(senderData);
+            plugin.getDatabaseManager().savePlayerBalances(target.data());
+        }
 
         sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                 "SHARD_PAY.SUCCESS-SENDER",
-                "{player}", plugin.getHideManager().publicName(target),
+                "{player}", target.publicName(),
                 "{amount}", String.valueOf(amount),
                 "{shards}", plugin.getCurrencyManager().formatShards(amount))));
         SoundUtils.play(plugin, sender, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
-        if (targetData.isPayAlertsEnabled()) {
+        String senderName = plugin.getHideManager().publicName(sender);
+        if (target.online() != null) {
+            tellShardsReceived(plugin, target.online(), senderName, amount);
+        } else {
+            plugin.getCrossServerManager().sendNotice(
+                    target.uuid(), CrossServerManager.NOTICE_SHARDS_PAID, senderName, Long.toString(amount));
+        }
+        return true;
+    }
+
+    /** The shards counterpart of {@link #tellMoneyReceived}. */
+    public static void tellShardsReceived(UltimateDonutSmp2 plugin, Player target, String senderName, long amount) {
+        PlayerData targetData = plugin.getPlayerDataManager().get(target);
+        if (targetData != null && targetData.isPayAlertsEnabled()) {
             target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                     "SHARD_PAY.SUCCESS-RECEIVER",
-                    "{player}", plugin.getHideManager().publicName(sender),
+                    "{player}", senderName,
                     "{amount}", String.valueOf(amount),
                     "{shards}", plugin.getCurrencyManager().formatShards(amount))));
             SoundUtils.play(plugin, target, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
         }
-        return true;
+    }
+
+    /** Somebody who can be paid. {@code online} is null while they are on another server. */
+    private record Recipient(UUID uuid, String name, String publicName, PlayerData data, Player online) {
+    }
+
+    /** Looks on this server first, then on the rest of the network. */
+    private static Recipient findRecipient(UltimateDonutSmp2 plugin, Player sender, String targetName) {
+        Player online = plugin.getHideManager().findOnlinePlayer(sender, targetName);
+        if (online != null) {
+            return new Recipient(online.getUniqueId(), online.getName(), plugin.getHideManager().publicName(online),
+                    plugin.getPlayerDataManager().get(online), online);
+        }
+        CrossServerManager crossServer = plugin.getCrossServerManager();
+        NetworkRoster.RemotePlayer remote = crossServer == null ? null : crossServer.findRemotePlayer(sender, targetName);
+        if (remote == null) {
+            return null;
+        }
+        return new Recipient(remote.uuid(), remote.name(), remote.publicName(),
+                plugin.getDatabaseManager().loadPlayer(remote.uuid()), null);
+    }
+
+    private static boolean refusesPayment(UltimateDonutSmp2 plugin, Player sender, Recipient target, String disabledMessage) {
+        if (target.data().getPaymentsChoice() == ThreeChoice.OFF) {
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(disabledMessage)));
+            return true;
+        }
+        FriendsManager friends = plugin.getFriendsManager();
+        if (target.data().getPaymentsChoice() == ThreeChoice.FRIENDS_FOLLOWED
+                && (friends == null || !friends.isFollowing(target.uuid(), sender.getUniqueId()))) {
+            sender.sendMessage(ColorUtils.toComponent("&c" + target.publicName() + " only accepts payments from friends/followed."));
+            return true;
+        }
+        if (friends != null && friends.isPaymentBlocked(sender.getUniqueId(), target.uuid())) {
+            sender.sendMessage(ColorUtils.toComponent("&c" + target.publicName() + " has disabled payments from you."));
+            return true;
+        }
+        return false;
     }
 
     private static String compactMoneyAmount(UltimateDonutSmp2 plugin, double amount) {
