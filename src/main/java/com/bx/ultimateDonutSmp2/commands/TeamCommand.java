@@ -1,6 +1,8 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.CrossServerManager;
+import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.menus.TeamDisbandConfirmMenu;
 import com.bx.ultimateDonutSmp2.menus.TeamInfoMenu;
 import com.bx.ultimateDonutSmp2.menus.TeamMenu;
@@ -128,7 +130,13 @@ public class TeamCommand implements CommandExecutor {
 
         Player target = plugin.getHideManager().findOnlinePlayer(player, args[1]);
         if (target == null) {
-            send(player, "&cPlayer not online.");
+            CrossServerManager crossServer = plugin.getCrossServerManager();
+            NetworkRoster.RemotePlayer remote = crossServer == null ? null : crossServer.findRemotePlayer(player, args[1]);
+            if (remote == null) {
+                send(player, "&cPlayer not online.");
+            } else {
+                crossServer.sendTeamInvite(player, remote, team.getName());
+            }
             return;
         }
 
@@ -148,16 +156,20 @@ public class TeamCommand implements CommandExecutor {
 
         plugin.getTeamManager().sendInvite(player, target);
         send(player, plugin.getConfigManager().getMessage("TEAM.INVITE-SENT", "{player}", publicName(target)));
+        showInvite(target, team.getName());
+    }
 
-        String joinCommand = "/team join " + team.getName();
+    /** The clickable invite line, for an invite from this server or another one. */
+    public void showInvite(Player target, String teamName) {
+        String joinCommand = "/team join " + teamName;
         TextComponent inviteMessage = ColorUtils.toBaseComponent(
-                plugin.getConfigManager().getMessage("TEAM.INVITED-TO-JOIN", "{team}", team.getName()));
+                plugin.getConfigManager().getMessage("TEAM.INVITED-TO-JOIN", "{team}", teamName));
         inviteMessage.addExtra(" ");
         TextComponent joinPart = ColorUtils.toBaseComponent(plugin.getConfigManager().getMessage("TEAM.CLICK-TO-JOIN"));
         joinPart.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, joinCommand));
         joinPart.setHoverEvent(new HoverEvent(
                 HoverEvent.Action.SHOW_TEXT,
-                ColorUtils.toBaseComponents(plugin.getConfigManager().getMessage("TEAM.HOVER-JOIN", "{team}", team.getName()))
+                ColorUtils.toBaseComponents(plugin.getConfigManager().getMessage("TEAM.HOVER-JOIN", "{team}", teamName))
         ));
         inviteMessage.addExtra(joinPart);
         target.spigot().sendMessage(inviteMessage);
@@ -196,6 +208,10 @@ public class TeamCommand implements CommandExecutor {
                 if (member != null && !member.getUniqueId().equals(player.getUniqueId())) {
                     member.sendMessage(ColorUtils.toComponent(broadcast));
                 }
+            }
+            if (plugin.getCrossServerManager() != null) {
+                plugin.getCrossServerManager().announceTeamLine(
+                        team.getName(), player.getUniqueId(), ColorUtils.toBaseComponent(broadcast));
             }
         }
     }

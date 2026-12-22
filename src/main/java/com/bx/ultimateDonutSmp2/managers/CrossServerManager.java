@@ -72,8 +72,12 @@ public class CrossServerManager {
     static final String TYPE_ROSTER_REQUEST = "ROSTER_REQUEST";
     static final String TYPE_ROSTER_GONE = "ROSTER_GONE";
     static final String TYPE_NOTICE = "NOTICE";
+    static final String TYPE_TEAM_LINE = "TEAM_LINE";
     static final String NOTICE_MESSAGE = "MESSAGE";
     static final String NOTICE_MESSAGE_RESULT = "MESSAGE_RESULT";
+    static final String NOTICE_TEAM_INVITE = "TEAM_INVITE";
+    static final String NOTICE_TEAM_INVITE_ANSWER = "TEAM_INVITE_ANSWER";
+    static final String NOTICE_TEAM_KICKED = "TEAM_KICKED";
     static final String NOTICE_TPA_REQUEST = "TPA_REQUEST";
     static final String NOTICE_TPA_ANSWER = "TPA_ANSWER";
     static final String NOTICE_TPA_CANCEL = "TPA_CANCEL";
@@ -558,6 +562,10 @@ public class CrossServerManager {
         plugin.getSpigotScheduler().runEntity(player, () -> {
             try {
                 switch (notice.kind()) {
+                    case NOTICE_TEAM_INVITE -> receiveTeamInvite(player, notice.fields());
+                    case NOTICE_TEAM_INVITE_ANSWER -> receiveTeamInviteAnswer(player, notice.fields());
+                    case NOTICE_TEAM_KICKED -> player.sendMessage(ColorUtils.toComponent(
+                            plugin.getConfigManager().getMessage("TEAM.KICKED-FROM-TEAM")));
                     case NOTICE_TPA_REQUEST -> teleportRequests.receive(player, notice.fields(),
                             new com.bx.ultimateDonutSmp2.commands.TPACommand(plugin)::showRemoteRequest);
                     case NOTICE_TPA_ANSWER -> teleportRequests.receiveAnswer(player, notice.fields());
@@ -600,6 +608,60 @@ public class CrossServerManager {
             return;
         }
         publish(formatMessage(TYPE_AUCTION_SOLD, instanceToken, formatAuctionSale(listingId, buyerUuid, buyerName)));
+    }
+
+    /**
+     * Shows a chat line to a team's members on the other servers.
+     *
+     * @param except a member who already saw it here, or null
+     */
+    public void announceTeamLine(String teamName, UUID except, net.md_5.bungee.api.chat.BaseComponent... line) {
+        if (teamName == null || teamName.isBlank() || line == null) {
+            return;
+        }
+        publish(formatMessage(TYPE_TEAM_LINE, instanceToken, NetworkRoster.encode(teamName) + ","
+                + (except == null ? EVERYONE : except) + ","
+                + NetworkRoster.encode(net.md_5.bungee.chat.ComponentSerializer.toString(line))));
+    }
+
+    /** Invites a player on another server. Their server checks their settings and answers. */
+    public void sendTeamInvite(Player inviter, NetworkRoster.RemotePlayer target, String teamName) {
+        sendNotice(target.uuid(), NOTICE_TEAM_INVITE, teamName, inviter.getUniqueId().toString());
+    }
+
+    private void receiveTeamInvite(Player target, List<String> fields) {
+        TeamManager.InviteAnswer answer = plugin.getTeamManager().receiveInvite(target, fields.get(0));
+        if (answer == TeamManager.InviteAnswer.SENT) {
+            new com.bx.ultimateDonutSmp2.commands.TeamCommand(plugin).showInvite(
+                    target, plugin.getTeamManager().getTeam(fields.get(0)).getName());
+        }
+        sendNotice(UUID.fromString(fields.get(1)), NOTICE_TEAM_INVITE_ANSWER, answer.name(),
+                plugin.getHideManager().publicName(target));
+    }
+
+    private void receiveTeamInviteAnswer(Player inviter, List<String> fields) {
+        String message = switch (TeamManager.InviteAnswer.valueOf(fields.get(0))) {
+            case SENT -> "TEAM.INVITE-SENT";
+            case ALREADY_IN_TEAM -> "TEAM.PLAYER-IN-TEAM";
+            case TURNED_OFF -> "TEAM.PLAYER-NO-INVITES";
+        };
+        inviter.sendMessage(ColorUtils.toComponent(
+                plugin.getConfigManager().getMessage(message, "{player}", fields.get(1))));
+    }
+
+    private void showTeamLine(String argument) {
+        String[] parts = argument.split(",", 3);
+        if (parts.length != 3 || plugin.getTeamManager() == null) {
+            return;
+        }
+        try {
+            plugin.getTeamManager().showToMembers(
+                    NetworkRoster.decode(parts[0]),
+                    UUID.fromString(parts[1]),
+                    net.md_5.bungee.chat.ComponentSerializer.parse(NetworkRoster.decode(parts[2])));
+        } catch (RuntimeException malformed) {
+            plugin.getLogger().warning("Ignored an unreadable team chat line from another server.");
+        }
     }
 
     /** A team was saved or disbanded here; the others reload it by name. */
@@ -963,6 +1025,7 @@ public class CrossServerManager {
                     onMainThread(() -> deliverNotice(notice));
                 }
             }
+            case TYPE_TEAM_LINE -> onMainThread(() -> showTeamLine(message.argument()));
             case TYPE_FREEZE -> withPlayer(message, uuid -> {
                 if (plugin.getFreezeManager() != null) {
                     plugin.getFreezeManager().syncFromDatabase(uuid);
