@@ -153,6 +153,7 @@ public class DuelManager {
         this.plugin = plugin;
         this.worldManager = new DuelWorldManager(plugin);
         ensureTables();
+        prepareArenaTable();
         reload();
     }
 
@@ -828,7 +829,8 @@ public class DuelManager {
 
     public boolean createArena(String id) {
         String normalized = normalizeArenaId(id);
-        if (normalized == null || arenas.containsKey(normalized)) {
+        if (normalized == null || arenas.containsKey(normalized)
+                || plugin.getDatabaseManager().isNameTakenElsewhere("duel_arenas", "id", normalized)) {
             return false;
         }
 
@@ -4543,6 +4545,18 @@ public class DuelManager {
         return max;
     }
 
+    /** Arenas sit at coordinates of one server's world, so each server only loads its own (#359). */
+    private void prepareArenaTable() {
+        if (connection() == null) {
+            return;
+        }
+        try {
+            plugin.getDatabaseManager().prepareServerScopedTable("duel_arenas", "duel arena(s)");
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to prepare duel_arenas for cross-server mode", e);
+        }
+    }
+
     private void loadArenas() {
         worldManager.loadConfiguredStaticWorlds();
         Map<String, DuelArena> previousArenas = new HashMap<>(arenas);
@@ -4551,9 +4565,13 @@ public class DuelManager {
             return;
         }
 
+        String serverId = plugin.getDatabaseManager().serverIdForNewRows();
         try (PreparedStatement ps = connection().prepareStatement(
-                "select id, display_name, spawn1_data, spawn2_data, return_data, region_pos1_data, region_pos2_data, enabled, queue_enabled from duel_arenas");
-             ResultSet rs = ps.executeQuery()) {
+                "select id, display_name, spawn1_data, spawn2_data, return_data, region_pos1_data, region_pos2_data, enabled, queue_enabled from duel_arenas" + (serverId.isEmpty() ? "" : " where server_id = ?"))) {
+            if (!serverId.isEmpty()) {
+                ps.setString(1, serverId);
+            }
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 String arenaId = rs.getString("id");
                 DuelArena loadedArena = new DuelArena(
@@ -4631,8 +4649,8 @@ public class DuelManager {
                 existingData == null ? null : existingData.regionPos2Data());
 
         try (PreparedStatement ps = connection().prepareStatement(
-                "replace into duel_arenas (id, display_name, spawn1_data, spawn2_data, return_data, region_pos1_data, region_pos2_data, enabled, queue_enabled) " +
-                        "values (?,?,?,?,?,?,?,?,?)")) {
+                "replace into duel_arenas (id, display_name, spawn1_data, spawn2_data, return_data, region_pos1_data, region_pos2_data, enabled, queue_enabled, server_id) " +
+                        "values (?,?,?,?,?,?,?,?,?,?)")) {
             ps.setString(1, arena.getId());
             ps.setString(2, arena.getDisplayName());
             ps.setString(3, spawn1Data);
@@ -4642,6 +4660,7 @@ public class DuelManager {
             ps.setString(7, regionPos2Data);
             ps.setInt(8, arena.isEnabled() ? 1 : 0);
             ps.setInt(9, arena.isQueueEnabled() ? 1 : 0);
+            ps.setString(10, plugin.getDatabaseManager().serverIdForNewRows());
             ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save duel arena " + arena.getId(), e);

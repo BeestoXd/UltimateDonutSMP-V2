@@ -105,6 +105,7 @@ public class FfaManager {
     public FfaManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
         ensureTables();
+        prepareArenaTable();
         reload();
     }
 
@@ -423,7 +424,8 @@ public class FfaManager {
 
     public boolean createArena(String id) {
         String normalized = normalizeArenaId(id);
-        if (normalized == null || arenas.containsKey(normalized)) {
+        if (normalized == null || arenas.containsKey(normalized)
+                || plugin.getDatabaseManager().isNameTakenElsewhere("ffa_arenas", "id", normalized)) {
             return false;
         }
 
@@ -4635,6 +4637,18 @@ public class FfaManager {
         }
     }
 
+    /** Arenas sit at coordinates of one server's world, so each server only loads its own (#359). */
+    private void prepareArenaTable() {
+        if (connection() == null) {
+            return;
+        }
+        try {
+            plugin.getDatabaseManager().prepareServerScopedTable("ffa_arenas", "FFA arena(s)");
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to prepare ffa_arenas for cross-server mode", e);
+        }
+    }
+
     private void loadArenas() {
         Map<String, FfaArena> previousArenas = new HashMap<>(arenas);
         arenas.clear();
@@ -4644,9 +4658,13 @@ public class FfaManager {
             return;
         }
 
+        String serverId = plugin.getDatabaseManager().serverIdForNewRows();
         try (PreparedStatement ps = connection().prepareStatement(
-                "select id, display_name, spawn1_data, spawn2_data, return_data, region_pos1_data, region_pos2_data, enabled, queue_enabled, no_hunger, no_weather, always_morning, no_fall_damage from ffa_arenas");
-             ResultSet rs = ps.executeQuery()) {
+                "select id, display_name, spawn1_data, spawn2_data, return_data, region_pos1_data, region_pos2_data, enabled, queue_enabled, no_hunger, no_weather, always_morning, no_fall_damage from ffa_arenas" + (serverId.isEmpty() ? "" : " where server_id = ?"))) {
+            if (!serverId.isEmpty()) {
+                ps.setString(1, serverId);
+            }
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 String arenaId = rs.getString("id");
                 FfaArena loadedArena = new FfaArena(
@@ -4710,8 +4728,8 @@ public class FfaManager {
         }
 
         try (PreparedStatement ps = connection().prepareStatement(
-                "replace into ffa_arenas (id, display_name, spawn1_data, spawn2_data, return_data, region_pos1_data, region_pos2_data, enabled, queue_enabled, no_hunger, no_weather, always_morning, no_fall_damage) " +
-                        "values (?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                "replace into ffa_arenas (id, display_name, spawn1_data, spawn2_data, return_data, region_pos1_data, region_pos2_data, enabled, queue_enabled, no_hunger, no_weather, always_morning, no_fall_damage, server_id) " +
+                        "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
             ps.setString(1, arena.getId());
             ps.setString(2, arena.getDisplayName());
             ps.setString(3, LocationUtils.serialize(arena.getSpawn1()));
@@ -4725,6 +4743,7 @@ public class FfaManager {
             ps.setInt(11, arena.isNoWeather() ? 1 : 0);
             ps.setInt(12, arena.isAlwaysMorning() ? 1 : 0);
             ps.setInt(13, arena.isNoFallDamage() ? 1 : 0);
+            ps.setString(14, plugin.getDatabaseManager().serverIdForNewRows());
             ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save FFA arena " + arena.getId(), e);
