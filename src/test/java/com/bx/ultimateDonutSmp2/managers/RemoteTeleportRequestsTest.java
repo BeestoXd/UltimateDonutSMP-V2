@@ -2,9 +2,15 @@ package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.utils.LazyLocation;
 import com.bx.ultimateDonutSmp2.utils.PlayerLocation;
+import org.bukkit.Bukkit;
+import org.bukkit.Server;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
@@ -18,6 +24,27 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RemoteTeleportRequestsTest {
 
     private static final UUID BOB = UUID.fromString("00000000-0000-0000-0000-00000000000b");
+
+    private Server originalServer;
+
+    /** A location looks its world up as soon as it is made, and there is no server in a test. */
+    @BeforeEach
+    void installServer() throws Exception {
+        originalServer = Bukkit.getServer();
+        setServer((Server) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[]{Server.class}, (instance, method, args) -> null));
+    }
+
+    @AfterEach
+    void restoreServer() throws Exception {
+        setServer(originalServer);
+    }
+
+    private static void setServer(Server server) throws Exception {
+        Field field = Bukkit.class.getDeclaredField("server");
+        field.setAccessible(true);
+        field.set(null, server);
+    }
 
     @Test
     void aSpotNamesItsServerSoTheTeleportGoesThroughTheProxy() {
