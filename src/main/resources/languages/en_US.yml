@@ -2784,6 +2784,7 @@ MESSAGES:
     SUCCESS-SENDER: '&7You paid &b{player} &#A303F9{amount}&7 shards.'
     SUCCESS-RECEIVER: '&7You received &#A303F9{amount}&7 shards from &b{player}&7.'
   FINDPLAYER:
+    OTHER_SERVER: '&7{player} is on server &b{server}'
     AFK: '&7{player}''S in the &#A303F9afk'
     RTP_ZONE: '&7{player}''S in the &crtpzone'
     SPAWN: '&7{player}''S in the &bspawn'

@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.commands;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -50,6 +51,13 @@ public class ReportCommand implements TabExecutor {
 
         Player reported = plugin.getHideManager().findOnlinePlayer(reporter, args[0]);
 
+        NetworkRoster.RemotePlayer remote = reported != null || plugin.getCrossServerManager() == null
+                ? null
+                : plugin.getCrossServerManager().findRemotePlayer(reporter, args[0]);
+        if (remote != null) {
+            plugin.getNetworkStaffAlertManager().sendReport(reporter, remote.uuid(), remote.name(), joinArgs(args, 1));
+            return true;
+        }
         if (reported == null) {
             reporter.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                     "REPORT.PLAYER_NOT_FOUND",
@@ -78,6 +86,13 @@ public class ReportCommand implements TabExecutor {
             }
             if (name.toLowerCase().startsWith(input)) {
                 suggestions.add(name);
+            }
+        }
+        if (plugin.getCrossServerManager() != null) {
+            for (String name : plugin.getCrossServerManager().remoteNames(sender)) {
+                if (name.toLowerCase().startsWith(input)) {
+                    suggestions.add(name);
+                }
             }
         }
         return suggestions;

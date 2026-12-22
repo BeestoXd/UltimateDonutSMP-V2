@@ -30,8 +30,20 @@ public final class NetworkRoster {
      * @param publicName what other players may call them: the alias while they use /hide
      * @param vanished   whether staff vanish hides them, in which case only staff may find them
      * @param serverId   the server they are on, by its proxy name
+     * @param punishExempt whether their permissions protect them from punishments
+     * @param freezeExempt whether their permissions protect them from /freeze
      */
-    public record RemotePlayer(UUID uuid, String name, String publicName, boolean vanished, String serverId) {
+    public record RemotePlayer(UUID uuid, String name, String publicName, boolean vanished, String serverId,
+                               boolean punishExempt, boolean freezeExempt) {
+
+        RemotePlayer(UUID uuid, String name, String publicName, boolean vanished, String serverId) {
+            this(uuid, name, publicName, vanished, serverId, false, false);
+        }
+
+        /** One letter for each thing that is true, so another one can be added without a new format. */
+        private String flags() {
+            return (vanished ? "v" : "") + (punishExempt ? "p" : "") + (freezeExempt ? "f" : "");
+        }
     }
 
     private record RemoteServer(String serverId, long heardAt, Map<UUID, RemotePlayer> players) {
@@ -115,7 +127,7 @@ public final class NetworkRoster {
         parts.add(encode(serverId));
         for (RemotePlayer player : players) {
             parts.add(player.uuid() + "," + encode(player.name()) + "," + encode(player.publicName())
-                    + "," + (player.vanished() ? "1" : "0"));
+                    + "," + player.flags());
         }
         return String.join(";", parts);
     }
@@ -134,8 +146,9 @@ public final class NetworkRoster {
             }
             try {
                 UUID uuid = UUID.fromString(fields[0]);
-                players.put(uuid, new RemotePlayer(
-                        uuid, decode(fields[1]), decode(fields[2]), "1".equals(fields[3]), serverId));
+                String flags = fields[3];
+                players.put(uuid, new RemotePlayer(uuid, decode(fields[1]), decode(fields[2]), flags.contains("v"),
+                        serverId, flags.contains("p"), flags.contains("f")));
             } catch (IllegalArgumentException invalid) {
                 // One unreadable entry should not hide everybody else.
             }

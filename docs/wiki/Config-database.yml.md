@@ -203,6 +203,12 @@ side switches. The receiving server checks that player's ignore list and message
 countdown, goes through the proxy and lands where the other player is standing at that moment.
 
 Team chat reaches members on every server, and so do team invites, join notices and kicks.
+
+Staff can use `/kick`, `/freeze`, `/report` and `/findplayer` on a player who is on another server; the
+exempt permissions count there as well. `/friends` and `/alts` show who is online anywhere on the
+network. A proxy set up to catch kicked players, like Velocity's
+`failover-on-unexpected-server-disconnect`, moves them to its fallback server instead of
+disconnecting them.
 Bounties and crate keys are added and taken inside the database, so two servers raising the same
 bounty both count and a bounty is only ever paid once.
 

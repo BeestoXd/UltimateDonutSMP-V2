@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.utils.PunishmentExemptPolicy;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.managers.PunishmentManager;
 import com.bx.ultimateDonutSmp2.models.PunishmentRecord;
 import com.bx.ultimateDonutSmp2.models.PunishmentScope;
@@ -131,7 +132,10 @@ public class PunishmentCommand implements CommandExecutor {
         }
 
         Player onlineTarget = Bukkit.getPlayer(target.uuid());
-        if (onlineOnly && onlineTarget == null) {
+        NetworkRoster.RemotePlayer remoteTarget = onlineTarget != null || plugin.getCrossServerManager() == null
+                ? null
+                : plugin.getCrossServerManager().roster().byUuid(target.uuid());
+        if (onlineOnly && onlineTarget == null && remoteTarget == null) {
             send(sender, plugin.getConfigManager().getMessageOrDefault(
                     "PUNISHMENTS.TARGET-OFFLINE",
                     "&cThat player is not online."
@@ -139,7 +143,9 @@ public class PunishmentCommand implements CommandExecutor {
             return true;
         }
 
-        if (!PunishmentExemptPolicy.canPunish(sender, onlineTarget)) {
+        boolean protectedElsewhere = remoteTarget != null && remoteTarget.punishExempt()
+                && !PermissionUtils.has(sender, PunishmentExemptPolicy.BYPASS_PERMISSION);
+        if (protectedElsewhere || !PunishmentExemptPolicy.canPunish(sender, onlineTarget)) {
             send(sender, plugin.getConfigManager().getMessageOrDefault(
                     "PUNISHMENTS.TARGET-EXEMPT",
                     "&cYou cannot punish that player."

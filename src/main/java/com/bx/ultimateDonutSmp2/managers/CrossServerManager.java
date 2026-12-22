@@ -475,6 +475,18 @@ public class CrossServerManager {
         return teleportRequests;
     }
 
+    /** Whether a player is online on any server of the network, vanished staff not included. */
+    public boolean isOnlineAnywhere(UUID uuid) {
+        if (uuid == null) {
+            return false;
+        }
+        if (Bukkit.getPlayer(uuid) != null) {
+            return true;
+        }
+        NetworkRoster.RemotePlayer remote = mode == Mode.ACTIVE ? roster.byUuid(uuid) : null;
+        return remote != null && !remote.vanished();
+    }
+
     /** Finds a player on another server by the name this viewer may use for them, or null. */
     public NetworkRoster.RemotePlayer findRemotePlayer(org.bukkit.command.CommandSender viewer, String name) {
         if (mode != Mode.ACTIVE) {
@@ -515,7 +527,9 @@ public class CrossServerManager {
                     player.getName(),
                     plugin.getHideManager() == null ? player.getName() : plugin.getHideManager().plainPublicName(player),
                     plugin.getStaffModeManager() != null && plugin.getStaffModeManager().isVanished(uuid),
-                    serverId()
+                    serverId(),
+                    com.bx.ultimateDonutSmp2.utils.PunishmentExemptPolicy.isExempt(player),
+                    plugin.getFreezeManager() != null && plugin.getFreezeManager().isExempt(player)
             ));
         }
         publish(formatMessage(TYPE_ROSTER, instanceToken, NetworkRoster.format(serverId(), players)));
