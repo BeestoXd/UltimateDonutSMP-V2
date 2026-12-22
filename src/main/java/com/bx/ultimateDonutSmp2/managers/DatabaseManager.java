@@ -908,6 +908,54 @@ public class DatabaseManager {
 
     private void ensureStaffModeColumns() throws SQLException {
         ensureColumnExists("staff_mode_states", "previous_game_mode", "TEXT DEFAULT 'SURVIVAL'");
+        ensureColumnExists("staff_mode_states", "server_id", "VARCHAR(64) NOT NULL DEFAULT ''");
+        ensureColumnExists("staff_mode_snapshot_items", "server_id", "VARCHAR(64) NOT NULL DEFAULT ''");
+    }
+
+    /**
+     * Gives every server its own staff mode rows. Both tables started out with one row set per staff
+     * member, so turning staff mode on in a second server replaced the inventory stored by the first
+     * (#353). Only MySQL can be shared, and only then does the server belong in the primary key.
+     */
+    private void splitStaffModePerServer() throws SQLException {
+        addServerToPrimaryKey("staff_mode_states", "staff_uuid");
+        addServerToPrimaryKey("staff_mode_snapshot_items", "staff_uuid, section, slot");
+
+        // Rows from before this carry the network.yml id of the server that wrote them.
+        FileConfiguration network = plugin.getConfigManager().getNetwork();
+        String sourceServer = network == null ? "" : network.getString("NETWORK-STATUS.LOCAL-SERVER-ID", "");
+        claimStaffModeRows(serverScope, sourceServer);
+    }
+
+    private void addServerToPrimaryKey(String table, String otherColumns) throws SQLException {
+        Set<String> keyColumns = new HashSet<>();
+        try (ResultSet rs = connection.getMetaData().getPrimaryKeys(connection.getCatalog(), null, table)) {
+            while (rs.next()) {
+                keyColumns.add(rs.getString("COLUMN_NAME").toLowerCase(Locale.ROOT));
+            }
+        }
+        if (keyColumns.contains("server_id")) {
+            return;
+        }
+        try (Statement st = connection.createStatement()) {
+            st.execute("ALTER TABLE " + table + " DROP PRIMARY KEY, ADD PRIMARY KEY (server_id, " + otherColumns + ")");
+        }
+    }
+
+    /** Takes over staff mode rows saved by this server before they recorded one. */
+    void claimStaffModeRows(String serverId, String sourceServer) throws SQLException {
+        try (PreparedStatement items = connection.prepareStatement(
+                "UPDATE staff_mode_snapshot_items SET server_id = ? WHERE server_id = '' AND staff_uuid IN "
+                        + "(SELECT staff_uuid FROM staff_mode_states WHERE server_id = '' AND LOWER(source_server) IN (LOWER(?), LOWER(?)))");
+             PreparedStatement states = connection.prepareStatement(
+                     "UPDATE staff_mode_states SET server_id = ? WHERE server_id = '' AND LOWER(source_server) IN (LOWER(?), LOWER(?))")) {
+            for (PreparedStatement ps : List.of(items, states)) {
+                ps.setString(1, serverId);
+                ps.setString(2, serverId);
+                ps.setString(3, sourceServer == null ? "" : sourceServer.trim());
+                ps.executeUpdate();
+            }
+        }
     }
 
     private void ensureHomeColumns() throws SQLException {
@@ -942,6 +990,7 @@ public class DatabaseManager {
             return;
         }
         serverScope = serverId.trim();
+        splitStaffModePerServer();
 
         if (config.getBoolean("CROSS-SERVER.LEGACY-DATA-OWNER", false)) {
             Map<String, Integer> adopted = adoptUnownedRows(serverScope);
@@ -4275,6 +4324,23 @@ public class DatabaseManager {
         return states;
     }
 
+    /** The freeze a player is under, read straight from the database, or null. */
+    public FreezeState loadFreezeState(UUID targetUuid) {
+        if (targetUuid == null) {
+            return null;
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT * FROM freeze_states WHERE target_uuid = ? AND active = 1")) {
+            ps.setString(1, targetUuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapFreezeRow(rs) : null;
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to load the freeze state of " + targetUuid, e);
+        }
+        return null;
+    }
+
     public void saveFreezeState(FreezeState state) {
         if (state == null || state.getTargetUuid() == null) {
             return;
@@ -4313,7 +4379,8 @@ public class DatabaseManager {
     public List<StaffModeState> loadActiveStaffModeStates() {
         List<StaffModeState> states = new ArrayList<>();
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT * FROM staff_mode_states")) {
+                "SELECT * FROM staff_mode_states" + scopeWhere())) {
+            bindScope(ps, 1);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     states.add(mapStaffModeStateRow(rs));
@@ -4332,8 +4399,8 @@ public class DatabaseManager {
 
         try (PreparedStatement ps = connection.prepareStatement(
                 "REPLACE INTO staff_mode_states " +
-                        "(staff_uuid, staff_name_snapshot, enabled_at, source_server, vanish_active, better_view_active, snapshot_present, previous_allow_flight, previous_flying, previous_selected_slot, night_vision_owned, previous_game_mode) " +
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                        "(staff_uuid, staff_name_snapshot, enabled_at, source_server, vanish_active, better_view_active, snapshot_present, previous_allow_flight, previous_flying, previous_selected_slot, night_vision_owned, previous_game_mode, server_id) " +
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
             ps.setString(1, state.getStaffUuid().toString());
             ps.setString(2, state.getStaffNameSnapshot());
             ps.setLong(3, state.getEnabledAt());
@@ -4346,14 +4413,20 @@ public class DatabaseManager {
             ps.setInt(10, state.getPreviousSelectedSlot());
             ps.setInt(11, state.isNightVisionOwned() ? 1 : 0);
             ps.setString(12, state.getPreviousGameMode().name());
+            ps.setString(13, scopeValue());
             ps.executeUpdate();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save staff mode state for " + state.getStaffUuid(), e);
         }
     }
 
+    /**
+     * The inventory stored for a staff member on this server, or null when there is none. An empty
+     * inventory is stored as no items at all, so having no items only counts as a snapshot while the
+     * staff mode row it belongs to is still there. Restoring anything else would clear the player.
+     */
     public StaffInventorySnapshot loadStaffModeSnapshot(UUID staffUuid) {
-        if (staffUuid == null) {
+        if (staffUuid == null || !hasStaffModeSnapshot(staffUuid)) {
             return null;
         }
 
@@ -4362,8 +4435,10 @@ public class DatabaseManager {
         ItemStack offhand = null;
 
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT section, slot, item_data FROM staff_mode_snapshot_items WHERE staff_uuid = ? ORDER BY section ASC, slot ASC")) {
+                "SELECT section, slot, item_data FROM staff_mode_snapshot_items WHERE staff_uuid = ?" + scopeAnd()
+                        + " ORDER BY section ASC, slot ASC")) {
             ps.setString(1, staffUuid.toString());
+            bindScope(ps, 2);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     String section = rs.getString("section");
@@ -4394,6 +4469,26 @@ public class DatabaseManager {
         return new StaffInventorySnapshot(storageContents, armorContents, offhand);
     }
 
+    private boolean hasStaffModeSnapshot(UUID staffUuid) {
+        for (String table : List.of("staff_mode_snapshot_items", "staff_mode_states")) {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT 1 FROM " + table + " WHERE staff_uuid = ?" + scopeAnd()
+                            + (table.equals("staff_mode_states") ? " AND snapshot_present = 1" : "") + " LIMIT 1")) {
+                ps.setString(1, staffUuid.toString());
+                bindScope(ps, 2);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return true;
+                    }
+                }
+            } catch (SQLException e) {
+                plugin.getLogger().log(Level.WARNING, "Failed to look up the staff mode snapshot for " + staffUuid, e);
+                return false;
+            }
+        }
+        return false;
+    }
+
     public boolean saveStaffModeSnapshot(UUID staffUuid, StaffInventorySnapshot snapshot) {
         if (staffUuid == null || snapshot == null || connection == null) {
             return false;
@@ -4413,13 +4508,14 @@ public class DatabaseManager {
             autoCommitDisabled = true;
 
             try (PreparedStatement deleteStatement = connection.prepareStatement(
-                    "DELETE FROM staff_mode_snapshot_items WHERE staff_uuid = ?")) {
+                    "DELETE FROM staff_mode_snapshot_items WHERE staff_uuid = ?" + scopeAnd())) {
                 deleteStatement.setString(1, staffUuid.toString());
+                bindScope(deleteStatement, 2);
                 deleteStatement.executeUpdate();
             }
 
             try (PreparedStatement insertStatement = connection.prepareStatement(
-                    "INSERT INTO staff_mode_snapshot_items (staff_uuid, section, slot, item_data) VALUES (?,?,?,?)")) {
+                    "INSERT INTO staff_mode_snapshot_items (staff_uuid, section, slot, item_data, server_id) VALUES (?,?,?,?,?)")) {
                 ItemStack[] storageContents = snapshot.getStorageContents();
                 for (int slot = 0; slot < storageContents.length; slot++) {
                     insertSnapshotItem(insertStatement, staffUuid, "STORAGE", slot, storageContents[slot]);
@@ -4463,8 +4559,9 @@ public class DatabaseManager {
         }
 
         try (PreparedStatement ps = connection.prepareStatement(
-                "DELETE FROM staff_mode_snapshot_items WHERE staff_uuid = ?")) {
+                "DELETE FROM staff_mode_snapshot_items WHERE staff_uuid = ?" + scopeAnd())) {
             ps.setString(1, staffUuid.toString());
+            bindScope(ps, 2);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to delete staff mode snapshot for " + staffUuid, e);
@@ -4478,8 +4575,9 @@ public class DatabaseManager {
         }
 
         try (PreparedStatement ps = connection.prepareStatement(
-                "DELETE FROM staff_mode_states WHERE staff_uuid = ?")) {
+                "DELETE FROM staff_mode_states WHERE staff_uuid = ?" + scopeAnd())) {
             ps.setString(1, staffUuid.toString());
+            bindScope(ps, 2);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to delete staff mode state for " + staffUuid, e);
@@ -5026,6 +5124,7 @@ public class DatabaseManager {
         insertStatement.setString(2, section);
         insertStatement.setInt(3, slot);
         insertStatement.setString(4, serializeItemStack(item));
+        insertStatement.setString(5, scopeValue());
         insertStatement.addBatch();
     }
 

@@ -192,8 +192,8 @@ public class PlayerJoinQuitListener implements Listener {
             }, 5L);
         }
         if (plugin.getHideManager() != null) {
-            if (snapshot != null && snapshot.hideState() != null) {
-                plugin.getHideManager().rememberState(snapshot.hideState());
+            if (snapshot != null) {
+                plugin.getHideManager().replaceState(player.getUniqueId(), snapshot.hideState());
             }
             plugin.getHideManager().handleJoin(player,
                     message -> player.sendMessage(ColorUtils.toComponent(message, player)));
@@ -282,7 +282,7 @@ public class PlayerJoinQuitListener implements Listener {
         if (announcement != null) {
             broadcastJoin(player, announcement);
         } else if (PaperJoinQuitMessages.hasText(joinMsg)) {
-            broadcastJoin(player, joinMsg);
+            broadcastJoin(player, withPublicName(player, joinMsg, "multiplayer.player.joined"));
         }
     }
 
@@ -313,6 +313,18 @@ public class PlayerJoinQuitListener implements Listener {
                 }
             }, 1L);
         }
+    }
+
+    /**
+     * The server's own join and leave lines carry the account name, which gives a hidden player away
+     * the moment their alias speaks (#356). For them the same vanilla line is built with the alias,
+     * still translated by each client so it doesn't stand out.
+     */
+    private Object withPublicName(Player player, Object message, String translationKey) {
+        if (plugin.getHideManager() == null || plugin.getHideManager().getState(player.getUniqueId()) == null) {
+            return message;
+        }
+        return PaperJoinQuitMessages.vanilla(translationKey, plugin.getHideManager().plainPublicName(player));
     }
 
     /**
@@ -568,7 +580,7 @@ public class PlayerJoinQuitListener implements Listener {
         if (announcement != null) {
             broadcastQuit(player, announcement);
         } else if (PaperJoinQuitMessages.hasText(quitMsg)) {
-            broadcastQuit(player, quitMsg);
+            broadcastQuit(player, withPublicName(player, quitMsg, "multiplayer.player.left"));
         }
         if (plugin.getStartupJoinWarmup() != null) {
             plugin.getStartupJoinWarmup().releaseTicketsIfServerEmpty();

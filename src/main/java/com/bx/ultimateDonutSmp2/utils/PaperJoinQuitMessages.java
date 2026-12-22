@@ -1,5 +1,8 @@
 package com.bx.ultimateDonutSmp2.utils;
 
+import net.md_5.bungee.api.ChatColor;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TranslatableComponent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -106,8 +109,19 @@ public final class PaperJoinQuitMessages {
         return EMPTY_COMPONENT == null || !EMPTY_COMPONENT.equals(message);
     }
 
+    /** A vanilla join or leave line about the given name, translated by the client that reads it. */
+    public static BaseComponent vanilla(String translationKey, String name) {
+        TranslatableComponent line = new TranslatableComponent(translationKey, name);
+        line.setColor(ChatColor.YELLOW);
+        return line;
+    }
+
     public static void send(Player player, Object message) {
         if (player == null || !hasText(message)) {
+            return;
+        }
+        if (message instanceof BaseComponent line) {
+            player.spigot().sendMessage(line);
             return;
         }
         if (message instanceof String text) {
