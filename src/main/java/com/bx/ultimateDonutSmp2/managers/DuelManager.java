@@ -138,6 +138,9 @@ public class DuelManager {
     private final Map<Long, Map<BlockKey, String>> generatedBlockSnapshots = new HashMap<>();
     private final Map<String, PendingCrossServerMatch> pendingCrossServerMatches = new HashMap<>();
     private final Set<String> seenCrossServerMessages = new HashSet<>();
+    private final java.util.concurrent.atomic.AtomicBoolean crossServerPollRunning =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+    private volatile java.util.concurrent.ExecutorService crossServerIo;
     private final Set<String> activeClaimOperations = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> recentlyFinishedParticipants = new HashMap<>();
     private final Map<UUID, Location> pendingQuitReturns = new HashMap<>();
@@ -199,6 +202,7 @@ public class DuelManager {
         recentlyFinishedParticipants.clear();
         seenCrossServerMessages.clear();
         unsubscribeCrossServer();
+        stopCrossServerIo();
         worldManager.shutdownFlatPool();
         worldManager.shutdownVanillaPool();
         showAllVanishedPlayers();
@@ -2680,9 +2684,59 @@ public class DuelManager {
         values.put("queuedAt", Long.toString(now));
 
         String dataKey = getCrossQueueDataKey(player.getUniqueId());
-        plugin.getRedisManager().hset(dataKey, values);
-        plugin.getRedisManager().expire(dataKey, getCrossServerStaleQueueSeconds());
-        plugin.getRedisManager().zadd(getCrossQueueKey(), now, uuid);
+        String queueKey = getCrossQueueKey();
+        long staleSeconds = getCrossServerStaleQueueSeconds();
+        runCrossServerIo(() -> {
+            plugin.getRedisManager().hset(dataKey, values);
+            plugin.getRedisManager().expire(dataKey, staleSeconds);
+            plugin.getRedisManager().zadd(queueKey, now, uuid);
+        });
+    }
+
+    /**
+     * Runs Redis work for cross-server duels on its own thread, one job at a time. The matchmaking
+     * poll runs every second, and on the main thread a Redis that stops answering held the whole
+     * server for the full timeout each time (#351). One thread keeps the order, so leaving the queue
+     * can never reach Redis before the join it undoes.
+     */
+    private void runCrossServerIo(Runnable work) {
+        java.util.concurrent.ExecutorService executor = crossServerIo;
+        if (executor == null || executor.isShutdown()) {
+            if (!plugin.isEnabled()) {
+                return;
+            }
+            executor = java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "UltimateDonutSmp2-DuelsRedis");
+                thread.setDaemon(true);
+                return thread;
+            });
+            crossServerIo = executor;
+        }
+        try {
+            executor.execute(() -> {
+                try {
+                    work.run();
+                } catch (RuntimeException exception) {
+                    plugin.getLogger().log(Level.WARNING, "Cross-server duel sync failed", exception);
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            // The plugin is shutting down.
+        }
+    }
+
+    private void stopCrossServerIo() {
+        java.util.concurrent.ExecutorService executor = crossServerIo;
+        crossServerIo = null;
+        if (executor == null) {
+            return;
+        }
+        executor.shutdown();
+        try {
+            executor.awaitTermination(2, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private void removeCrossServerQueueEntry(UUID uuid) {
@@ -2690,20 +2744,39 @@ public class DuelManager {
             return;
         }
         String key = uuid.toString();
-        plugin.getRedisManager().zrem(getCrossQueueKey(), key);
-        plugin.getRedisManager().del(getCrossQueueDataKey(uuid));
+        String queueKey = getCrossQueueKey();
+        String dataKey = getCrossQueueDataKey(uuid);
+        runCrossServerIo(() -> {
+            plugin.getRedisManager().zrem(queueKey, key);
+            plugin.getRedisManager().del(dataKey);
+        });
     }
 
+    /** Reads the shared queue off the main thread, then pairs players on it. */
     private void attemptCrossServerMatchmaking() {
-        if (!isCrossServerEnabled()) {
+        if (!isCrossServerEnabled() || !crossServerPollRunning.compareAndSet(false, true)) {
             return;
         }
-        if (!plugin.getRedisManager().setIfAbsent(getCrossLockKey(), getLocalServerId(), 3L)) {
-            return;
-        }
+        String lockKey = getCrossLockKey();
+        String localServerId = getLocalServerId();
+        runCrossServerIo(() -> {
+            List<CrossQueueEntry> entries = List.of();
+            try {
+                if (plugin.getRedisManager().setIfAbsent(lockKey, localServerId, 3L)) {
+                    entries = loadCrossQueueEntries();
+                }
+            } finally {
+                crossServerPollRunning.set(false);
+            }
+            if (entries.size() >= 2 && plugin.isEnabled()) {
+                List<CrossQueueEntry> loaded = entries;
+                plugin.getSpigotScheduler().runGlobal(() -> pairCrossServerPlayers(loaded));
+            }
+        });
+    }
 
-        List<CrossQueueEntry> entries = loadCrossQueueEntries();
-        if (entries.size() < 2) {
+    private void pairCrossServerPlayers(List<CrossQueueEntry> entries) {
+        if (!isCrossServerEnabled()) {
             return;
         }
 
@@ -2715,6 +2788,10 @@ public class DuelManager {
                     continue;
                 }
                 if (first.serverId().equals(getLocalServerId()) && second.serverId().equals(getLocalServerId())) {
+                    continue;
+                }
+                // The list was read a moment ago. Someone here may have left the queue since.
+                if (leftLocalQueue(first) || leftLocalQueue(second)) {
                     continue;
                 }
 
@@ -2744,6 +2821,10 @@ public class DuelManager {
                 return;
             }
         }
+    }
+
+    private boolean leftLocalQueue(CrossQueueEntry entry) {
+        return entry.serverId().equals(getLocalServerId()) && !queue.contains(entry.uuid());
     }
 
     private List<CrossQueueEntry> loadCrossQueueEntries() {
@@ -2817,10 +2898,19 @@ public class DuelManager {
         payload.put("playerTwoName", match.secondName());
         payload.put("map", match.selection().serialize());
         payload.put("createdAt", Long.toString(System.currentTimeMillis()));
-        plugin.getRedisManager().publish(getCrossServerChannel(), serializeProperties(payload));
+        String channel = getCrossServerChannel();
+        String message = serializeProperties(payload);
+        runCrossServerIo(() -> plugin.getRedisManager().publish(channel, message));
     }
 
+    /** Called on the Redis subscriber thread. The queue and the player belong to the main thread. */
     private void handleCrossServerPayload(String rawPayload) {
+        if (plugin.isEnabled()) {
+            plugin.getSpigotScheduler().runGlobal(() -> applyCrossServerPayload(rawPayload));
+        }
+    }
+
+    private void applyCrossServerPayload(String rawPayload) {
         Map<String, String> payload = deserializeProperties(rawPayload);
         String messageId = payload.getOrDefault("messageId", "");
         if (messageId.isBlank() || !seenCrossServerMessages.add(messageId)) {

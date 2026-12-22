@@ -74,6 +74,7 @@ public class CrossServerManager {
 
     private static final long PRESENCE_TTL_SECONDS = 30L;
     private static final long PRESENCE_REFRESH_TICKS = 200L;
+    private static final long REDIS_RETRY_TICKS = 200L;
 
     /** A parsed sync message. The argument is a player UUID, a team name or an auction sale. */
     record SyncMessage(String type, String senderToken, String argument) {
@@ -105,6 +106,7 @@ public class CrossServerManager {
     private volatile String keyPrefix = DEFAULT_KEY_PREFIX;
     private volatile long handoffWaitMillis = DEFAULT_HANDOFF_WAIT_MILLIS;
     private volatile BukkitTask presenceTask;
+    private volatile BukkitTask redisRetryTask;
 
     public CrossServerManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
@@ -113,6 +115,7 @@ public class CrossServerManager {
 
     public void reload() {
         stopPresenceTask();
+        stopRedisRetryTask();
 
         FileConfiguration config = plugin.getConfigManager().getDatabase();
         boolean enabled = config.getBoolean("CROSS-SERVER.ENABLED", false);
@@ -129,25 +132,36 @@ public class CrossServerManager {
             redis.unsubscribe(previousChannel);
         }
 
+        boolean mySqlConnected = database != null && database.isMySql() && database.getConnection() != null;
+        boolean redisEnabled = redis != null && redis.isEnabled();
         String reason = refusalReason(
                 enabled,
                 storageType(database),
-                database != null && database.isMySql() && database.getConnection() != null,
-                redis != null && redis.isEnabled(),
-                redis != null && redis.isConnected()
+                mySqlConnected,
+                redisEnabled,
+                enabled && mySqlConnected && redisEnabled && redis.ping()
         );
 
         if (!enabled || reason != null) {
             mode = enabled ? Mode.REFUSED : Mode.OFF;
             refusal = reason == null ? "" : reason;
             letGoOfEveryone(redis, previousKeyPrefix);
+            boolean waitsForRedis = waitsForRedis(enabled, mySqlConnected, redisEnabled);
             if (database != null) {
-                database.setSharedBalances(false);
+                // The other servers still use this database, so balances go in as changes even while
+                // Redis is away. Writing totals would undo whatever they paid out in the meantime.
+                database.setSharedBalances(waitsForRedis);
                 database.setBalanceChangeListener(null);
             }
             if (enabled) {
                 plugin.getLogger().severe("Cross-server mode is NOT active: " + reason
-                        + " This server keeps running on its own with the database it already has.");
+                        + (waitsForRedis
+                        ? " It turns on by itself once Redis answers. Until then changes made on other"
+                                + " servers only show up here after a player rejoins."
+                        : " This server keeps running on its own with the database it already has."));
+            }
+            if (waitsForRedis) {
+                startRedisRetryTask();
             }
             return;
         }
@@ -159,6 +173,7 @@ public class CrossServerManager {
         redis.subscribe(channel, this::handleMessage);
         startPresenceTask();
         holdOnlinePlayers();
+        refreshBalances(null);
         plugin.getLogger().info("Cross-server mode is on as server '" + serverId()
                 + "'. Player balances are shared through MySQL and kept in step over Redis channel '"
                 + channel + "'.");
@@ -203,6 +218,7 @@ public class CrossServerManager {
      */
     public void shutdown(boolean savePlayers) {
         stopPresenceTask();
+        stopRedisRetryTask();
         if (mode != Mode.ACTIVE) {
             return;
         }
@@ -800,11 +816,44 @@ public class CrossServerManager {
     private void stopPresenceTask() {
         BukkitTask task = presenceTask;
         presenceTask = null;
+        cancel(task);
+    }
+
+    /** Whether the only thing keeping cross-server mode off is a Redis that does not answer yet. */
+    static boolean waitsForRedis(boolean enabled, boolean mySqlConnected, boolean redisEnabled) {
+        return enabled && mySqlConnected && redisEnabled;
+    }
+
+    /** Tries Redis again every few seconds after a refused start, and reloads once it answers. */
+    private void startRedisRetryTask() {
+        if (!plugin.isEnabled()) {
+            return;
+        }
+        redisRetryTask = plugin.getSpigotScheduler().runAsyncTimer(() -> {
+            RedisManager redis = plugin.getRedisManager();
+            if (redis == null || !redis.ping()) {
+                return;
+            }
+            onMainThread(() -> {
+                if (mode == Mode.REFUSED && redisRetryTask != null) {
+                    reload();
+                }
+            });
+        }, REDIS_RETRY_TICKS, REDIS_RETRY_TICKS);
+    }
+
+    private void stopRedisRetryTask() {
+        BukkitTask task = redisRetryTask;
+        redisRetryTask = null;
+        cancel(task);
+    }
+
+    private void cancel(BukkitTask task) {
         if (task != null) {
             try {
                 task.cancel();
             } catch (RuntimeException exception) {
-                plugin.getLogger().log(Level.FINE, "Failed to cancel the cross-server presence task", exception);
+                plugin.getLogger().log(Level.FINE, "Failed to cancel a cross-server task", exception);
             }
         }
     }
