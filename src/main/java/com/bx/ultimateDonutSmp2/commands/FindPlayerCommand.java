@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -34,7 +35,19 @@ public class FindPlayerCommand implements CommandExecutor {
         if (args.length == 0) { player.sendMessage(ColorUtils.toComponent("&cUsage: /findplayer <player>")); return true; }
 
         Player target = plugin.getHideManager().findOnlinePlayer(player, args[0]);
-        if (target == null) { player.sendMessage(ColorUtils.toComponent("&cPlayer not online.")); return true; }
+        if (target == null) {
+            NetworkRoster.RemotePlayer remote = plugin.getCrossServerManager() == null
+                    ? null
+                    : plugin.getCrossServerManager().findRemotePlayer(player, args[0]);
+            player.sendMessage(ColorUtils.toComponent(remote == null
+                    ? "&cPlayer not online."
+                    : plugin.getConfigManager().getMessageOrDefault(
+                            "FINDPLAYER.OTHER_SERVER",
+                            "&7{player} is on server &b{server}",
+                            "{player}", remote.publicName(),
+                            "{server}", remote.serverId())));
+            return true;
+        }
 
         LocationMessage locationMessage = resolveLocationMessage(target);
         String msg = plugin.getConfigManager().getMessageOrDefault(

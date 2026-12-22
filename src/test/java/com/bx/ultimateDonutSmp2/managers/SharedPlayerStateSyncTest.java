@@ -32,8 +32,8 @@ class SharedPlayerStateSyncTest {
         assertTrue(crossServer.contains("case TYPE_HIDE -> withPlayer("));
 
         String freeze = read("managers/FreezeManager.java");
-        // Three writes a player can notice: freeze, unfreeze, and dropping the freeze on quit.
-        assertEquals(4, freeze.split("announceChange\\(", -1).length - 1, "three calls and the method itself");
+        // Freezing here or on another server, unfreezing, and dropping the freeze on quit.
+        assertEquals(5, freeze.split("announceChange\\(", -1).length - 1, "four calls and the method itself");
         assertTrue(freeze.contains("syncFromDatabase(player.getUniqueId())"), "a join reads the freeze again");
     }
 

@@ -72,7 +72,9 @@ public class AltsCommand implements CommandExecutor {
         }
 
         for (DatabaseManager.AltAccountMatch match : matches) {
-            boolean online = Bukkit.getPlayer(match.uuid()) != null;
+            boolean online = plugin.getCrossServerManager() == null
+                    ? Bukkit.getPlayer(match.uuid()) != null
+                    : plugin.getCrossServerManager().isOnlineAnywhere(match.uuid());
             sender.sendMessage(ColorUtils.toComponent(
                     plugin.getConfigManager().getMessageOrDefault(
                                     "ALTS.ENTRY",

@@ -278,6 +278,9 @@ public class FriendsManager {
             Player followedPlayer = Bukkit.getPlayer(entry.followedUuid());
             if (followedPlayer != null && followedPlayer.isOnline()) {
                 onlineFollowed.add(plugin.getHideManager().publicName(followedPlayer));
+            } else if (plugin.getCrossServerManager() != null
+                    && plugin.getCrossServerManager().isOnlineAnywhere(entry.followedUuid())) {
+                onlineFollowed.add(plugin.getCrossServerManager().roster().byUuid(entry.followedUuid()).publicName());
             }
         }
 

@@ -129,8 +129,17 @@ public class NetworkStaffAlertManager {
             reporter.sendMessage(ColorUtils.toComponent(message("REPORT.PLAYER_NOT_FOUND", "&cPlayer not found.")));
             return;
         }
+        sendReport(reporter, reported.getUniqueId(), reported.getName(), rawReason);
+    }
 
-        if (reporter.getUniqueId().equals(reported.getUniqueId())) {
+    /** Reports a player on this server or any other of the network. */
+    public void sendReport(Player reporter, UUID reportedUuid, String reportedName, String rawReason) {
+        if (!isReportEnabled()) {
+            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.DISABLED", "&cReports are currently disabled.")));
+            return;
+        }
+
+        if (reporter.getUniqueId().equals(reportedUuid)) {
             reporter.sendMessage(ColorUtils.toComponent(message("REPORT.CANNOT_REPORT_SELF", "&cYou can't report yourself!")));
             return;
         }
@@ -162,8 +171,8 @@ public class NetworkStaffAlertManager {
                 getLocalDisplayName(),
                 reporter.getUniqueId().toString(),
                 reporter.getName(),
-                reported.getUniqueId().toString(),
-                reported.getName(),
+                reportedUuid.toString(),
+                reportedName,
                 reason,
                 worldName(location),
                 location.getX(),

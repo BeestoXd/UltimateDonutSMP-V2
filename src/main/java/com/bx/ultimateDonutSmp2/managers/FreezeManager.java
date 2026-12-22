@@ -132,6 +132,36 @@ public class FreezeManager {
         return canAdmin(sender);
     }
 
+    public boolean isExempt(Player target) {
+        return PermissionUtils.has(target, getExemptPermission());
+    }
+
+    /**
+     * Freezes a player on another server. The state is saved and announced here; the server holding
+     * them applies it. Returns null when their permissions protect them from this staff member.
+     */
+    public FreezeToggleResult freezeRemote(CommandSender actor, NetworkRoster.RemotePlayer target) {
+        if (!canUse(actor) || target.freezeExempt() && !canAdmin(actor)) {
+            return null;
+        }
+        FreezeState state = new FreezeState(
+                target.uuid(),
+                target.name(),
+                actor instanceof Player player ? player.getUniqueId() : null,
+                actor instanceof Player player ? player.getName() : "console",
+                System.currentTimeMillis(),
+                getServerName()
+        );
+        activeStates.put(target.uuid(), state);
+        plugin.getDatabaseManager().saveFreezeState(state);
+        announceChange(target.uuid());
+        if (shouldLogUsage()) {
+            plugin.getLogger().info("Freeze enabled: target=" + target.name() + " on " + target.serverId()
+                    + " actor=" + state.getFrozenByNameSnapshot());
+        }
+        return new FreezeToggleResult(true, state);
+    }
+
     public boolean hasActiveFreeze(UUID targetUuid) {
         return targetUuid != null && activeStates.containsKey(targetUuid);
     }

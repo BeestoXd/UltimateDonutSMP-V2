@@ -540,14 +540,21 @@ public final class FriendsDialog extends DialogScreen {
             list.add(row);
         }
         list.sort((left, right) -> {
-            boolean leftOnline = Bukkit.getPlayer(left.uuid()) != null;
-            boolean rightOnline = Bukkit.getPlayer(right.uuid()) != null;
+            boolean leftOnline = isOnline(left.uuid());
+            boolean rightOnline = isOnline(right.uuid());
             if (leftOnline != rightOnline) {
                 return leftOnline ? -1 : 1;
             }
             return left.name().compareToIgnoreCase(right.name());
         });
         return list;
+    }
+
+    /** Online here or on another server of the network. */
+    private boolean isOnline(UUID uuid) {
+        return plugin.getCrossServerManager() == null
+                ? Bukkit.getPlayer(uuid) != null
+                : plugin.getCrossServerManager().isOnlineAnywhere(uuid);
     }
 
     private int countFriends(UUID viewer) {
@@ -625,7 +632,7 @@ public final class FriendsDialog extends DialogScreen {
         } else {
             relation = "";
         }
-        boolean online = Bukkit.getPlayer(row.uuid()) != null;
+        boolean online = isOnline(row.uuid());
         String status = online
                 ? config.string(path + "ONLINE", "&#00FC00Online")
                 : config.string(path + "OFFLINE", "&7Offline");

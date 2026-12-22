@@ -1,6 +1,8 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
+import com.bx.ultimateDonutSmp2.managers.CrossServerManager;
 import com.bx.ultimateDonutSmp2.managers.FreezeManager;
 import com.bx.ultimateDonutSmp2.models.FreezeState;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -93,6 +95,18 @@ public class FreezeCommand implements CommandExecutor {
             if (result != null) {
                 sender.sendMessage(ColorUtils.toComponent(freezeManager.buildToggleMessage(result)));
             }
+            return true;
+        }
+
+        CrossServerManager crossServer = plugin.getCrossServerManager();
+        NetworkRoster.RemotePlayer remote = crossServer == null || !crossServer.isActive()
+                ? null
+                : crossServer.roster().byName(args[0], true);
+        if (remote != null) {
+            FreezeManager.FreezeToggleResult result = freezeManager.freezeRemote(sender, remote);
+            sender.sendMessage(ColorUtils.toComponent(result == null
+                    ? freezeManager.getMessage("TARGET-EXEMPT", "&cYou cannot freeze that player.")
+                    : freezeManager.buildToggleMessage(result)));
             return true;
         }
 
