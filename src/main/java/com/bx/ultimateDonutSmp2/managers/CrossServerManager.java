@@ -74,6 +74,9 @@ public class CrossServerManager {
     static final String TYPE_NOTICE = "NOTICE";
     static final String NOTICE_MESSAGE = "MESSAGE";
     static final String NOTICE_MESSAGE_RESULT = "MESSAGE_RESULT";
+    static final String NOTICE_TPA_REQUEST = "TPA_REQUEST";
+    static final String NOTICE_TPA_ANSWER = "TPA_ANSWER";
+    static final String NOTICE_TPA_CANCEL = "TPA_CANCEL";
     public static final String NOTICE_MONEY_PAID = "MONEY_PAID";
     public static final String NOTICE_SHARDS_PAID = "SHARDS_PAID";
     private static final long PENDING_TELEPORT_TTL_SECONDS = 60L;
@@ -121,6 +124,7 @@ public class CrossServerManager {
     private final Set<UUID> heldPlayers = ConcurrentHashMap.newKeySet();
     private final HandoffTracker handoffs = new HandoffTracker();
     private final NetworkRoster roster = new NetworkRoster();
+    private final RemoteTeleportRequests teleportRequests;
     private final java.util.concurrent.atomic.AtomicBoolean rosterQueued =
             new java.util.concurrent.atomic.AtomicBoolean(false);
     /** Players logging in who had team chat on at the server they are coming from. */
@@ -137,6 +141,7 @@ public class CrossServerManager {
 
     public CrossServerManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
+        this.teleportRequests = new RemoteTeleportRequests(plugin);
         reload();
     }
 
@@ -461,6 +466,11 @@ public class CrossServerManager {
         return roster;
     }
 
+    /** /tpa and /tpahere requests to and from other servers. */
+    public RemoteTeleportRequests teleportRequests() {
+        return teleportRequests;
+    }
+
     /** Finds a player on another server by the name this viewer may use for them, or null. */
     public NetworkRoster.RemotePlayer findRemotePlayer(org.bukkit.command.CommandSender viewer, String name) {
         if (mode != Mode.ACTIVE) {
@@ -548,6 +558,10 @@ public class CrossServerManager {
         plugin.getSpigotScheduler().runEntity(player, () -> {
             try {
                 switch (notice.kind()) {
+                    case NOTICE_TPA_REQUEST -> teleportRequests.receive(player, notice.fields(),
+                            new com.bx.ultimateDonutSmp2.commands.TPACommand(plugin)::showRemoteRequest);
+                    case NOTICE_TPA_ANSWER -> teleportRequests.receiveAnswer(player, notice.fields());
+                    case NOTICE_TPA_CANCEL -> teleportRequests.receiveCancel(player, notice.fields());
                     case NOTICE_MESSAGE -> plugin.getPrivateMessageManager().receiveRemote(player, notice.fields());
                     case NOTICE_MESSAGE_RESULT ->
                             plugin.getPrivateMessageManager().receiveRemoteResult(player, notice.fields());
@@ -716,7 +730,8 @@ public class CrossServerManager {
             return;
         }
         String value = formatPendingTeleport(targetServer, world, destination.getX(), destination.getY(),
-                destination.getZ(), destination.getYaw(), destination.getPitch());
+                destination.getZ(), destination.getYaw(), destination.getPitch())
+                + (destination instanceof com.bx.ultimateDonutSmp2.utils.PlayerLocation follow ? "|" + follow.getPlayer() : "");
         UUID uuid = player.getUniqueId();
         plugin.getSpigotScheduler().runAsync(() -> {
             RedisManager redis = plugin.getRedisManager();
@@ -759,13 +774,16 @@ public class CrossServerManager {
                 if (!player.isOnline()) {
                     return;
                 }
-                World world = Bukkit.getWorld(pending.world());
+                Player follow = pending.follow() == null ? null : Bukkit.getPlayer(pending.follow());
+                World world = follow != null ? follow.getWorld() : Bukkit.getWorld(pending.world());
                 if (world == null) {
                     plugin.getLogger().warning("Could not finish the cross-server teleport of " + player.getName()
                             + ": world '" + pending.world() + "' is not loaded on this server.");
                     return;
                 }
-                Location target = new Location(world, pending.x(), pending.y(), pending.z(), pending.yaw(), pending.pitch());
+                Location target = follow != null
+                        ? follow.getLocation()
+                        : new Location(world, pending.x(), pending.y(), pending.z(), pending.yaw(), pending.pitch());
                 plugin.getSpigotScheduler().teleport(player, target).whenComplete((success, throwable) ->
                         plugin.getSpigotScheduler().runEntity(player, () -> {
                             if (player.isOnline() && throwable == null && Boolean.TRUE.equals(success)) {
@@ -793,7 +811,9 @@ public class CrossServerManager {
         return keyPrefix + "teleport:" + uuid;
     }
 
-    record PendingTeleport(String serverId, String world, double x, double y, double z, float yaw, float pitch) {
+    /** {@code follow} is the player to land next to, or null when the coordinates are the destination. */
+    record PendingTeleport(String serverId, String world, double x, double y, double z, float yaw, float pitch,
+                           UUID follow) {
     }
 
     static String formatPendingTeleport(String serverId, String world, double x, double y, double z, float yaw, float pitch) {
@@ -805,14 +825,15 @@ public class CrossServerManager {
             return null;
         }
         String[] parts = value.split("\\|", -1);
-        if (parts.length != 7 || parts[0].isBlank() || parts[1].isBlank()) {
+        if (parts.length != 7 && parts.length != 8 || parts[0].isBlank() || parts[1].isBlank()) {
             return null;
         }
         try {
             return new PendingTeleport(parts[0], parts[1],
                     Double.parseDouble(parts[2]), Double.parseDouble(parts[3]), Double.parseDouble(parts[4]),
-                    Float.parseFloat(parts[5]), Float.parseFloat(parts[6]));
-        } catch (NumberFormatException invalid) {
+                    Float.parseFloat(parts[5]), Float.parseFloat(parts[6]),
+                    parts.length == 8 ? UUID.fromString(parts[7]) : null);
+        } catch (IllegalArgumentException invalid) {
             return null;
         }
     }

@@ -2,6 +2,8 @@ package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.ChatClickMessages;
+import com.bx.ultimateDonutSmp2.managers.CrossServerManager;
+import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.managers.TPAManager;
 import com.bx.ultimateDonutSmp2.menus.TpaConfirmMenu;
 import com.bx.ultimateDonutSmp2.menus.TpaQueueMenu;
@@ -43,6 +45,7 @@ public class TPACommand implements CommandExecutor {
             case "tpadeny" -> handleDeny(player, args);
             case "tpacancel" -> {
                 plugin.getTPAManager().cancelRequestsByRequester(player.getUniqueId());
+                plugin.getCrossServerManager().teleportRequests().cancelAll(player.getUniqueId());
                 send(player, plugin.getConfigManager().getMessage("TPA.CANCELLED-REQUESTS"));
             }
             default -> {
@@ -66,6 +69,9 @@ public class TPACommand implements CommandExecutor {
         }
 
         Player target = plugin.getHideManager().findOnlinePlayer(player, args[0]);
+        if (target == null && sendToOtherServer(player, args[0], false)) {
+            return;
+        }
         if (target == null || target.equals(player)) {
             send(player, target == null ? "&cPlayer not online."
                     : plugin.getConfigManager().getMessage("TPA.CANNOT-INVITE-YOURSELF"));
@@ -153,6 +159,9 @@ public class TPACommand implements CommandExecutor {
         }
 
         Player target = plugin.getHideManager().findOnlinePlayer(player, args[0]);
+        if (target == null && sendToOtherServer(player, args[0], true)) {
+            return;
+        }
         if (target == null || target.equals(player)) {
             send(player, target == null ? "&cPlayer not online."
                     : plugin.getConfigManager().getMessage("TPA.CANNOT-INVITE-YOURSELF"));
@@ -228,6 +237,52 @@ public class TPACommand implements CommandExecutor {
         sendIncomingRequest(player, target, true);
     }
 
+    /** Hands the request to the other server when the player is there. False when they aren't anywhere. */
+    private boolean sendToOtherServer(Player player, String name, boolean tpaHere) {
+        CrossServerManager crossServer = plugin.getCrossServerManager();
+        NetworkRoster.RemotePlayer remote = crossServer == null ? null : crossServer.findRemotePlayer(player, name);
+        if (remote == null) {
+            return false;
+        }
+        if (plugin.getDuelManager() != null && plugin.getDuelManager().isInDuel(player.getUniqueId())) {
+            send(player, "&cyou cannot use TPA during a duel.");
+        } else {
+            crossServer.teleportRequests().send(player, remote, tpaHere);
+        }
+        return true;
+    }
+
+    /** The message, click and confirm menu for a request that came from another server. */
+    public void showRemoteRequest(Player target, String requesterName, String requesterDisplayName, boolean tpaHere) {
+        PlayerData targetData = plugin.getPlayerDataManager().get(target);
+        if (targetData != null && !targetData.isTeleportAlertsEnabled()) {
+            return;
+        }
+        playNotification(target, "TPA.REQUEST-RECEIVED");
+        String message = plugin.getConfigManager().getMessage(
+                tpaHere ? "TPA.REQUEST-HERE-RECEIVED" : "TPA.REQUEST-RECEIVED", "{player}", requesterDisplayName);
+        boolean sent = ChatClickMessages.sendInstantAction(plugin, target, message, "&eClick to accept", clicker -> {
+            if (plugin.getCrossServerManager().teleportRequests().isWaiting(clicker.getUniqueId(), requesterName, tpaHere)) {
+                clicker.closeInventory();
+                handleAccept(clicker, new String[] {requesterName});
+            }
+        });
+        if (!sent) {
+            TextComponent line = ColorUtils.toBaseComponent(message);
+            line.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tpaccept " + requesterName));
+            target.spigot().sendMessage(line);
+        }
+        if (shouldOpenTpaConfirmMenu(target)) {
+            plugin.getSpigotScheduler().runEntityLater(target, () -> {
+                if (target.isOnline() && shouldOpenTpaConfirmMenu(target)
+                        && plugin.getCrossServerManager().teleportRequests()
+                        .isWaiting(target.getUniqueId(), requesterName, tpaHere)) {
+                    new TpaConfirmMenu(plugin, requesterName, tpaHere).open(target);
+                }
+            }, 1L);
+        }
+    }
+
     private void handleAccept(Player player, String[] args) {
         if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId())) {
             send(player, plugin.getCombatManager().getBlockMessage());
@@ -238,6 +293,9 @@ public class TPACommand implements CommandExecutor {
             Player requester = plugin.getHideManager().findOnlinePlayer(player, args[0]);
             if (requester == null
                     || !plugin.getTPAManager().hasPendingFrom(player.getUniqueId(), requester.getUniqueId())) {
+                if (plugin.getCrossServerManager().teleportRequests().accept(player, args[0])) {
+                    return;
+                }
                 send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUEST", "{player}", args[0]));
                 return;
             }
@@ -246,6 +304,9 @@ public class TPACommand implements CommandExecutor {
         }
 
         if (!plugin.getTPAManager().hasRequest(player.getUniqueId())) {
+            if (plugin.getCrossServerManager().teleportRequests().accept(player, null)) {
+                return;
+            }
             send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUEST", "{player}", ""));
             return;
         }
@@ -261,12 +322,18 @@ public class TPACommand implements CommandExecutor {
                     ? null
                     : plugin.getTPAManager().removePendingFrom(player.getUniqueId(), requester.getUniqueId());
             if (request == null) {
+                if (plugin.getCrossServerManager().teleportRequests().deny(player, args[0])) {
+                    return;
+                }
                 send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUEST", "{player}", args[0]));
                 return;
             }
         } else {
             request = plugin.getTPAManager().removeNewestPending(player.getUniqueId());
             if (request == null) {
+                if (plugin.getCrossServerManager().teleportRequests().deny(player, null)) {
+                    return;
+                }
                 send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUEST", "{player}", ""));
                 return;
             }

@@ -508,6 +508,7 @@ public class PlayerJoinQuitListener implements Listener {
         plugin.getTPAManager().removeRequest(player.getUniqueId());
         plugin.getTPAManager().clearQueuedRequestsForTarget(player.getUniqueId());
         plugin.getTPAManager().cancelRequestsByRequester(player.getUniqueId());
+        plugin.getCrossServerManager().teleportRequests().forget(player.getUniqueId());
 
         // Remove temporary worth lore before the inventory is persisted by the server
         plugin.getWorthManager().clearWorthDisplay(player);
