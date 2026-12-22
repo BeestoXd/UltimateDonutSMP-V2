@@ -107,8 +107,8 @@ public class UniversalCommandTabCompleter implements TabCompleter {
             case "ban", "tempban", "mute", "tempmute", "warn", "kick", "blacklist", "unban", "unmute",
                     "unblacklist" -> completePunishment(sender, commandName, args);
             case "bounty" -> completeBounty(sender, args);
-            case "tpa", "tpahere" -> completeOnlinePlayer(args, sender, false);
-            case "tpaccept", "tpadeny" -> completeOnlinePlayer(args, sender, true);
+            case "tpa", "tpahere" -> completeNetworkPlayer(args, sender);
+            case "tpaccept", "tpadeny" -> completeTeleportRequest(args, sender);
             case "leaderboard" -> singleArg(args, leaderboardTypes());
             case "spawner" -> completeSpawner(sender, args);
             case "cuboid" -> completeCuboid(sender, args);
@@ -526,6 +526,23 @@ public class UniversalCommandTabCompleter implements TabCompleter {
 
     private List<String> singleArg(String[] args, Collection<String> options) {
         return args.length == 1 ? partial(args[0], options) : List.of();
+    }
+
+    /** Players on this server and on the others of the network. */
+    private List<String> completeNetworkPlayer(String[] args, CommandSender sender) {
+        List<String> names = new ArrayList<>(onlinePlayerNames(sender, false));
+        if (plugin.getCrossServerManager() != null) {
+            names.addAll(plugin.getCrossServerManager().remoteNames(sender));
+        }
+        return singleArg(args, names);
+    }
+
+    private List<String> completeTeleportRequest(String[] args, CommandSender sender) {
+        List<String> names = new ArrayList<>(onlinePlayerNames(sender, true));
+        if (sender instanceof Player player && plugin.getCrossServerManager() != null) {
+            names.addAll(plugin.getCrossServerManager().teleportRequests().waitingNames(player.getUniqueId()));
+        }
+        return singleArg(args, names);
     }
 
     private List<String> onlinePlayerNames(CommandSender sender, boolean includeSelf) {

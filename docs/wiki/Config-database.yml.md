@@ -198,6 +198,9 @@ straight away, and a seller playing elsewhere still gets their payout and the sa
 
 `/msg` and `/r` reach players on every server as well, and a conversation carries on after either
 side switches. The receiving server checks that player's ignore list and message settings.
+
+`/tpa` and `/tpahere` work between servers too. Once accepted, the player who travels gets the usual
+countdown, goes through the proxy and lands where the other player is standing at that moment.
 Bounties and crate keys are added and taken inside the database, so two servers raising the same
 bounty both count and a bounty is only ever paid once.
 
