@@ -195,6 +195,9 @@ Money, shards and the rest of the player row, the auction house, teams, bounties
 follows and ignore lists are shared. A listing bought on one server disappears from the others
 straight away, and a seller playing elsewhere still gets their payout and the sale message.
 `/pay` and `/shardpay` find players on every server; the recipient's own payment settings apply.
+
+`/msg` and `/r` reach players on every server as well, and a conversation carries on after either
+side switches. The receiving server checks that player's ignore list and message settings.
 Bounties and crate keys are added and taken inside the database, so two servers raising the same
 bounty both count and a bounty is only ever paid once.
 

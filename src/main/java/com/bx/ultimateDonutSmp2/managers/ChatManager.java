@@ -120,6 +120,11 @@ public class ChatManager {
         return fallback;
     }
 
+    /** Whether a muted player is kept from /msg and /r as well as from public chat. */
+    public boolean muteBlocksPrivateMessages() {
+        return config().getBoolean(CHAT_ROOT + ".MUTE-BLOCKS-PRIVATE-MESSAGES", true);
+    }
+
     public boolean isGlobalChatMuted() {
         return config().getBoolean(CHAT_ROOT + ".GLOBAL-CHAT-MUTED", false);
     }

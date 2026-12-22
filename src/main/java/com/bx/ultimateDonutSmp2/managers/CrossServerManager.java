@@ -72,9 +72,13 @@ public class CrossServerManager {
     static final String TYPE_ROSTER_REQUEST = "ROSTER_REQUEST";
     static final String TYPE_ROSTER_GONE = "ROSTER_GONE";
     static final String TYPE_NOTICE = "NOTICE";
+    static final String NOTICE_MESSAGE = "MESSAGE";
+    static final String NOTICE_MESSAGE_RESULT = "MESSAGE_RESULT";
     public static final String NOTICE_MONEY_PAID = "MONEY_PAID";
     public static final String NOTICE_SHARDS_PAID = "SHARDS_PAID";
     private static final long PENDING_TELEPORT_TTL_SECONDS = 60L;
+    /** How long /r still knows its conversation after a server switch. */
+    private static final long REPLY_TTL_SECONDS = 600L;
     private static final long PENDING_TELEPORT_DELAY_TICKS = 10L;
     private static final UUID EVERYONE = new UUID(0L, 0L);
     static final long DEFAULT_HANDOFF_WAIT_MILLIS = 10000L;
@@ -121,6 +125,7 @@ public class CrossServerManager {
             new java.util.concurrent.atomic.AtomicBoolean(false);
     /** Players logging in who had team chat on at the server they are coming from. */
     private final Set<UUID> teamChatArrivals = ConcurrentHashMap.newKeySet();
+    private final java.util.Map<UUID, UUID> replyArrivals = new ConcurrentHashMap<>();
 
     private volatile Mode mode = Mode.OFF;
     private volatile String refusal = "";
@@ -309,6 +314,10 @@ public class CrossServerManager {
         if (teamChatArrivals.remove(uuid) && plugin.getTeamManager() != null) {
             plugin.getTeamManager().setTeamChat(uuid, true);
         }
+        UUID replyTarget = replyArrivals.remove(uuid);
+        if (replyTarget != null && plugin.getPrivateMessageManager() != null) {
+            plugin.getPrivateMessageManager().restoreReplyTarget(uuid, replyTarget);
+        }
         // The server they came from may have reported its save while they were still logging in.
         if (handoffs.takeSaved(uuid)) {
             reloadArrivedPlayer(uuid);
@@ -364,6 +373,15 @@ public class CrossServerManager {
         } else {
             teamChatArrivals.remove(uuid);
         }
+        replyArrivals.remove(uuid);
+        String replyTarget = redis.get(replyKey(uuid));
+        if (replyTarget != null) {
+            try {
+                replyArrivals.put(uuid, UUID.fromString(replyTarget));
+            } catch (IllegalArgumentException invalid) {
+                // Not one of ours.
+            }
+        }
         if (handoffWaitMillis <= 0L) {
             return;
         }
@@ -389,6 +407,19 @@ public class CrossServerManager {
                 redis.setex(teamChatKey(uuid), "1", PRESENCE_TTL_SECONDS);
             } else {
                 redis.del(teamChatKey(uuid));
+            }
+        });
+    }
+
+    /** Lets /r find its conversation again on the next server this player joins. */
+    void rememberReplyTarget(UUID uuid, UUID other) {
+        if (uuid == null || other == null || mode != Mode.ACTIVE) {
+            return;
+        }
+        runOffMainThread(() -> {
+            RedisManager redis = plugin.getRedisManager();
+            if (redis != null) {
+                redis.setex(replyKey(uuid), other.toString(), REPLY_TTL_SECONDS);
             }
         });
     }
@@ -437,6 +468,14 @@ public class CrossServerManager {
         }
         boolean seesEveryone = plugin.getHideManager() != null && plugin.getHideManager().canSeeRealIdentity(viewer);
         return roster.byName(name, seesEveryone);
+    }
+
+    /** Names of players on the other servers, for tab completion. */
+    public java.util.Collection<String> remoteNames(org.bukkit.command.CommandSender viewer) {
+        if (mode != Mode.ACTIVE) {
+            return List.of();
+        }
+        return roster.names(plugin.getHideManager() != null && plugin.getHideManager().canSeeRealIdentity(viewer));
     }
 
     /** Announces this server's players on the next tick, once for however many changes happen until then. */
@@ -509,6 +548,9 @@ public class CrossServerManager {
         plugin.getSpigotScheduler().runEntity(player, () -> {
             try {
                 switch (notice.kind()) {
+                    case NOTICE_MESSAGE -> plugin.getPrivateMessageManager().receiveRemote(player, notice.fields());
+                    case NOTICE_MESSAGE_RESULT ->
+                            plugin.getPrivateMessageManager().receiveRemoteResult(player, notice.fields());
                     case NOTICE_MONEY_PAID -> com.bx.ultimateDonutSmp2.utils.PaymentUtils.tellMoneyReceived(
                             plugin, player, notice.fields().get(0), Double.parseDouble(notice.fields().get(1)));
                     case NOTICE_SHARDS_PAID -> com.bx.ultimateDonutSmp2.utils.PaymentUtils.tellShardsReceived(
@@ -517,7 +559,7 @@ public class CrossServerManager {
                         // From a newer server on the network.
                     }
                 }
-            } catch (IndexOutOfBoundsException | NumberFormatException malformed) {
+            } catch (IndexOutOfBoundsException | IllegalArgumentException malformed) {
                 plugin.getLogger().warning("Ignored an unreadable " + notice.kind() + " notice from another server.");
             }
         });
@@ -1083,6 +1125,10 @@ public class CrossServerManager {
 
     private String teamChatKey(UUID uuid) {
         return keyPrefix + "teamchat:" + uuid;
+    }
+
+    private String replyKey(UUID uuid) {
+        return keyPrefix + "reply:" + uuid;
     }
 
     private static String storageType(DatabaseManager database) {
