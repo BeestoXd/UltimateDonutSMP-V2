@@ -66,6 +66,8 @@ public class CrossServerManager {
     static final String TYPE_VOICE_MUTE = "VOICE_MUTE";
     static final String TYPE_PLAYER_DATA_RESET = "PLAYER_DATA_RESET";
     static final String TYPE_STATS_WIPED = "STATS_WIPED";
+    static final String TYPE_FREEZE = "FREEZE";
+    static final String TYPE_HIDE = "HIDE";
     private static final long PENDING_TELEPORT_TTL_SECONDS = 60L;
     private static final long PENDING_TELEPORT_DELAY_TICKS = 10L;
     private static final UUID EVERYONE = new UUID(0L, 0L);
@@ -410,6 +412,16 @@ public class CrossServerManager {
         announcePlayer(TYPE_VOICE_MUTE, playerUuid);
     }
 
+    /** A player was frozen or released here; the others apply the same to them. */
+    public void announceFreezeChanged(UUID playerUuid) {
+        announcePlayer(TYPE_FREEZE, playerUuid);
+    }
+
+    /** A player's alias was set, changed or removed here; the others read it again. */
+    public void announceHideChanged(UUID playerUuid) {
+        announcePlayer(TYPE_HIDE, playerUuid);
+    }
+
     /**
      * A player's stored data was wiped or restored from a backup here. The server holding them
      * drops its cached copy without saving it and reads everything back from the database.
@@ -702,6 +714,16 @@ public class CrossServerManager {
                 if (player != null && voiceChat != null) {
                     String name = player.getName();
                     plugin.getSpigotScheduler().runAsync(() -> voiceChat.refreshVoiceMute(uuid, name));
+                }
+            });
+            case TYPE_FREEZE -> withPlayer(message, uuid -> {
+                if (plugin.getFreezeManager() != null) {
+                    plugin.getFreezeManager().syncFromDatabase(uuid);
+                }
+            });
+            case TYPE_HIDE -> withPlayer(message, uuid -> {
+                if (plugin.getHideManager() != null) {
+                    plugin.getHideManager().reloadPlayer(uuid);
                 }
             });
             case TYPE_PLAYER_DATA_RESET -> withPlayer(message, uuid -> {

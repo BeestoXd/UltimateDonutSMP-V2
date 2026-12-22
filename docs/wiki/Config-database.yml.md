@@ -205,6 +205,10 @@ Punishments reach players wherever they are. A ban or blacklist issued on one se
 player from the server they're playing on, and a warn, mute or voice mute shows them its message
 there.
 
+A freeze holds on every server, and staff can lift it from any of them. `/hide` aliases follow the
+player the same way. Staff mode belongs to the server it was turned on in: each one stores that
+server's inventory and gives it back there.
+
 Homes, warps and team homes are shared too, and each one remembers the server it was set on.
 Using one from another server runs the usual countdown, sends the player to that server through
 the proxy, and teleports them when they arrive. Warp names are shared across the network, so

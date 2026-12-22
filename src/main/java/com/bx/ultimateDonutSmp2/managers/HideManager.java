@@ -506,6 +506,7 @@ public class HideManager {
         }
         aliasOwners.remove(previous.aliasNormalized(), player.getUniqueId());
         plugin.getDatabaseManager().deleteHideState(player.getUniqueId());
+        announceChange(player.getUniqueId());
         lastChanges.put(player.getUniqueId(), System.currentTimeMillis());
         restoreOriginalSkin(player);
         return new Result(ResultType.SUCCESS, previous, 0L);
@@ -518,6 +519,7 @@ public class HideManager {
         }
         aliasOwners.remove(previous.aliasNormalized(), playerUuid);
         plugin.getDatabaseManager().deleteHideState(playerUuid);
+        announceChange(playerUuid);
         Player online = Bukkit.getPlayer(playerUuid);
         if (online != null) {
             restoreOriginalSkin(online);
@@ -525,10 +527,52 @@ public class HideManager {
         return new Result(ResultType.SUCCESS, previous, 0L);
     }
 
-    public void rememberState(HideState state) {
-        if (state != null) {
-            cache(state);
+    private void announceChange(UUID playerUuid) {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceHideChanged(playerUuid);
         }
+    }
+
+    /**
+     * Takes over the hide state stored in the database, which may be none. Another server can add,
+     * change or remove it while this one still remembers the old alias (#355).
+     */
+    public void replaceState(UUID playerUuid, HideState stored) {
+        if (playerUuid == null) {
+            return;
+        }
+        HideState previous = states.get(playerUuid);
+        if (previous != null) {
+            aliasOwners.remove(previous.aliasNormalized(), playerUuid);
+        }
+        if (stored == null) {
+            states.remove(playerUuid);
+        } else {
+            cache(stored);
+        }
+    }
+
+    /** Another server changed this player's hide state; read it again and redraw them if they are here. */
+    public void reloadPlayer(UUID playerUuid) {
+        if (playerUuid == null || !plugin.isEnabled()) {
+            return;
+        }
+        plugin.getSpigotScheduler().runAsync(() -> {
+            HideState stored = plugin.getDatabaseManager().loadHideState(playerUuid);
+            plugin.getSpigotScheduler().runGlobal(() -> {
+                boolean wasHidden = states.containsKey(playerUuid);
+                replaceState(playerUuid, stored);
+                Player online = Bukkit.getPlayer(playerUuid);
+                if (online == null) {
+                    return;
+                }
+                if (stored != null) {
+                    handleJoin(online, null);
+                } else if (wasHidden) {
+                    restoreOriginalSkin(online);
+                }
+            });
+        });
     }
 
     public void handleJoin(Player player, Consumer<String> notification) {
@@ -721,6 +765,7 @@ public class HideManager {
             aliasOwners.remove(previous.aliasNormalized(), state.playerUuid());
         }
         cache(state);
+        announceChange(state.playerUuid());
         lastChanges.put(state.playerUuid(), System.currentTimeMillis());
         Player online = Bukkit.getPlayer(state.playerUuid());
         if (online != null) {

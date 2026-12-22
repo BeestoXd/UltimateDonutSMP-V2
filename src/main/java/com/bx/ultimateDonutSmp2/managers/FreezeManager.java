@@ -203,6 +203,7 @@ public class FreezeManager {
 
         activeStates.put(target.getUniqueId(), state);
         plugin.getDatabaseManager().saveFreezeState(state);
+        announceChange(target.getUniqueId());
         createOrUpdateSession(target, target.getLocation());
         sendAlert(target, true);
 
@@ -225,14 +226,8 @@ public class FreezeManager {
 
         runtimeSessions.remove(targetUuid);
         plugin.getDatabaseManager().deleteFreezeState(targetUuid);
-
-        Player target = Bukkit.getPlayer(targetUuid);
-        if (target != null && target.isOnline()) {
-            target.sendMessage(ColorUtils.toComponent(getMessage(
-                    "UNFROZEN",
-                    "&aYou are no longer frozen."
-            )));
-        }
+        announceChange(targetUuid);
+        tellUnfrozen(targetUuid);
 
         if (shouldLogUsage()) {
             String actorName = actor instanceof Player player ? player.getName() : "console";
@@ -242,7 +237,62 @@ public class FreezeManager {
         return new FreezeToggleResult(false, removed);
     }
 
+    private void tellUnfrozen(UUID targetUuid) {
+        Player target = Bukkit.getPlayer(targetUuid);
+        if (target != null && target.isOnline()) {
+            target.sendMessage(ColorUtils.toComponent(getMessage(
+                    "UNFROZEN",
+                    "&aYou are no longer frozen."
+            )));
+        }
+    }
+
+    private void announceChange(UUID targetUuid) {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().announceFreezeChanged(targetUuid);
+        }
+    }
+
+    /**
+     * Reads one player's freeze from the database again and applies it here. Runs when another
+     * server froze or released them and when they join in cross-server mode, so a freeze can't be
+     * left behind by switching servers (#354).
+     */
+    public void syncFromDatabase(UUID targetUuid) {
+        if (targetUuid == null || !plugin.isEnabled()) {
+            return;
+        }
+        plugin.getSpigotScheduler().runAsync(() -> {
+            FreezeState stored = plugin.getDatabaseManager().loadFreezeState(targetUuid);
+            plugin.getSpigotScheduler().runGlobal(() -> applyStoredState(targetUuid, stored));
+        });
+    }
+
+    private void applyStoredState(UUID targetUuid, FreezeState stored) {
+        boolean wasFrozen = hasActiveFreeze(targetUuid);
+        if (stored == null) {
+            if (wasFrozen) {
+                activeStates.remove(targetUuid);
+                runtimeSessions.remove(targetUuid);
+                tellUnfrozen(targetUuid);
+            }
+            return;
+        }
+
+        activeStates.put(targetUuid, stored);
+        Player target = Bukkit.getPlayer(targetUuid);
+        if (!wasFrozen && isEnabled() && target != null && target.isOnline()) {
+            plugin.getSpigotScheduler().runEntity(target, () -> {
+                createOrUpdateSession(target, target.getLocation());
+                sendAlert(target, true);
+            });
+        }
+    }
+
     public void handleJoin(Player player) {
+        if (player != null && plugin.getCrossServerManager() != null && plugin.getCrossServerManager().isActive()) {
+            syncFromDatabase(player.getUniqueId());
+        }
         if (player == null || !isFrozen(player.getUniqueId())) {
             return;
         }
@@ -285,6 +335,7 @@ public class FreezeManager {
         if (!shouldPersistOnQuit()) {
             activeStates.remove(player.getUniqueId());
             plugin.getDatabaseManager().deleteFreezeState(player.getUniqueId());
+            announceChange(player.getUniqueId());
         }
     }
 
