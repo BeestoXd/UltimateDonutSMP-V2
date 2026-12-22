@@ -68,6 +68,12 @@ public class CrossServerManager {
     static final String TYPE_STATS_WIPED = "STATS_WIPED";
     static final String TYPE_FREEZE = "FREEZE";
     static final String TYPE_HIDE = "HIDE";
+    static final String TYPE_ROSTER = "ROSTER";
+    static final String TYPE_ROSTER_REQUEST = "ROSTER_REQUEST";
+    static final String TYPE_ROSTER_GONE = "ROSTER_GONE";
+    static final String TYPE_NOTICE = "NOTICE";
+    public static final String NOTICE_MONEY_PAID = "MONEY_PAID";
+    public static final String NOTICE_SHARDS_PAID = "SHARDS_PAID";
     private static final long PENDING_TELEPORT_TTL_SECONDS = 60L;
     private static final long PENDING_TELEPORT_DELAY_TICKS = 10L;
     private static final UUID EVERYONE = new UUID(0L, 0L);
@@ -77,6 +83,15 @@ public class CrossServerManager {
     private static final long PRESENCE_TTL_SECONDS = 30L;
     private static final long PRESENCE_REFRESH_TICKS = 200L;
     private static final long REDIS_RETRY_TICKS = 200L;
+
+    /**
+     * Something for one player, handled by whichever server they are on.
+     *
+     * @param kind   one of the {@code NOTICE_} constants
+     * @param fields whatever that kind needs, in the order its sender wrote them
+     */
+    record Notice(UUID player, String kind, List<String> fields) {
+    }
 
     /** A parsed sync message. The argument is a player UUID, a team name or an auction sale. */
     record SyncMessage(String type, String senderToken, String argument) {
@@ -101,6 +116,9 @@ public class CrossServerManager {
     private final String instanceToken = UUID.randomUUID().toString();
     private final Set<UUID> heldPlayers = ConcurrentHashMap.newKeySet();
     private final HandoffTracker handoffs = new HandoffTracker();
+    private final NetworkRoster roster = new NetworkRoster();
+    private final java.util.concurrent.atomic.AtomicBoolean rosterQueued =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
     /** Players logging in who had team chat on at the server they are coming from. */
     private final Set<UUID> teamChatArrivals = ConcurrentHashMap.newKeySet();
 
@@ -150,6 +168,7 @@ public class CrossServerManager {
             mode = enabled ? Mode.REFUSED : Mode.OFF;
             refusal = reason == null ? "" : reason;
             letGoOfEveryone(redis, previousKeyPrefix);
+            roster.clear();
             boolean waitsForRedis = waitsForRedis(enabled, mySqlConnected, redisEnabled);
             if (database != null) {
                 // The other servers still use this database, so balances go in as changes even while
@@ -178,6 +197,8 @@ public class CrossServerManager {
         startPresenceTask();
         holdOnlinePlayers();
         refreshBalances(null);
+        publish(formatMessage(TYPE_ROSTER_REQUEST, instanceToken, "-"));
+        queueRoster();
         plugin.getLogger().info("Cross-server mode is on as server '" + serverId()
                 + "'. Player balances are shared through MySQL and kept in step over Redis channel '"
                 + channel + "'.");
@@ -235,6 +256,7 @@ public class CrossServerManager {
                 redis.compareAndDelete(presenceKey(uuid), instanceToken);
                 redis.publish(channel, formatMessage(TYPE_SAVED, instanceToken, uuid));
             }
+            redis.publish(channel, formatMessage(TYPE_ROSTER_GONE, instanceToken, "-"));
             redis.unsubscribe(channel);
         }
         heldPlayers.clear();
@@ -283,6 +305,7 @@ public class CrossServerManager {
                 redis.setex(presenceKey(uuid), instanceToken, PRESENCE_TTL_SECONDS);
             }
         });
+        queueRoster();
         if (teamChatArrivals.remove(uuid) && plugin.getTeamManager() != null) {
             plugin.getTeamManager().setTeamChat(uuid, true);
         }
@@ -303,6 +326,7 @@ public class CrossServerManager {
         if (uuid == null || !heldPlayers.remove(uuid) || mode != Mode.ACTIVE) {
             return;
         }
+        queueRoster();
         String saved = formatMessage(TYPE_SAVED, instanceToken, uuid);
         runOffMainThread(() -> {
             RedisManager redis = plugin.getRedisManager();
@@ -401,6 +425,104 @@ public class CrossServerManager {
         }
     }
 
+    /** Players on the other servers. Empty while cross-server mode is off. */
+    public NetworkRoster roster() {
+        return roster;
+    }
+
+    /** Finds a player on another server by the name this viewer may use for them, or null. */
+    public NetworkRoster.RemotePlayer findRemotePlayer(org.bukkit.command.CommandSender viewer, String name) {
+        if (mode != Mode.ACTIVE) {
+            return null;
+        }
+        boolean seesEveryone = plugin.getHideManager() != null && plugin.getHideManager().canSeeRealIdentity(viewer);
+        return roster.byName(name, seesEveryone);
+    }
+
+    /** Announces this server's players on the next tick, once for however many changes happen until then. */
+    public void queueRoster() {
+        if (mode != Mode.ACTIVE || !plugin.isEnabled() || !rosterQueued.compareAndSet(false, true)) {
+            return;
+        }
+        plugin.getSpigotScheduler().runGlobalLater(() -> {
+            rosterQueued.set(false);
+            publishRoster();
+        }, 1L);
+    }
+
+    private void publishRoster() {
+        if (mode != Mode.ACTIVE) {
+            return;
+        }
+        List<NetworkRoster.RemotePlayer> players = new ArrayList<>();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            UUID uuid = player.getUniqueId();
+            players.add(new NetworkRoster.RemotePlayer(
+                    uuid,
+                    player.getName(),
+                    plugin.getHideManager() == null ? player.getName() : plugin.getHideManager().plainPublicName(player),
+                    plugin.getStaffModeManager() != null && plugin.getStaffModeManager().isVanished(uuid),
+                    serverId()
+            ));
+        }
+        publish(formatMessage(TYPE_ROSTER, instanceToken, NetworkRoster.format(serverId(), players)));
+    }
+
+    /** Hands something to a player on another server. Their server decides how to show it. */
+    public void sendNotice(UUID player, String kind, String... fields) {
+        if (player != null) {
+            publish(formatMessage(TYPE_NOTICE, instanceToken, formatNotice(player, kind, fields)));
+        }
+    }
+
+    static String formatNotice(UUID player, String kind, String... fields) {
+        List<String> parts = new ArrayList<>();
+        parts.add(player.toString());
+        parts.add(kind);
+        for (String field : fields) {
+            parts.add(NetworkRoster.encode(field));
+        }
+        return String.join(",", parts);
+    }
+
+    static Notice parseNotice(String value) {
+        String[] parts = value == null ? new String[0] : value.split(",", -1);
+        if (parts.length < 2) {
+            return null;
+        }
+        try {
+            List<String> fields = new ArrayList<>();
+            for (int i = 2; i < parts.length; i++) {
+                fields.add(NetworkRoster.decode(parts[i]));
+            }
+            return new Notice(UUID.fromString(parts[0]), parts[1], List.copyOf(fields));
+        } catch (IllegalArgumentException invalid) {
+            return null;
+        }
+    }
+
+    private void deliverNotice(Notice notice) {
+        Player player = Bukkit.getPlayer(notice.player());
+        if (player == null) {
+            return;
+        }
+        plugin.getSpigotScheduler().runEntity(player, () -> {
+            try {
+                switch (notice.kind()) {
+                    case NOTICE_MONEY_PAID -> com.bx.ultimateDonutSmp2.utils.PaymentUtils.tellMoneyReceived(
+                            plugin, player, notice.fields().get(0), Double.parseDouble(notice.fields().get(1)));
+                    case NOTICE_SHARDS_PAID -> com.bx.ultimateDonutSmp2.utils.PaymentUtils.tellShardsReceived(
+                            plugin, player, notice.fields().get(0), Long.parseLong(notice.fields().get(1)));
+                    default -> {
+                        // From a newer server on the network.
+                    }
+                }
+            } catch (IndexOutOfBoundsException | NumberFormatException malformed) {
+                plugin.getLogger().warning("Ignored an unreadable " + notice.kind() + " notice from another server.");
+            }
+        });
+    }
+
     /** Tells the server holding this player that their balance changed in the database. */
     public void announceBalanceChange(UUID uuid) {
         announcePlayer(TYPE_BALANCE, uuid);
@@ -472,6 +594,7 @@ public class CrossServerManager {
     /** A player's alias was set, changed or removed here; the others read it again. */
     public void announceHideChanged(UUID playerUuid) {
         announcePlayer(TYPE_HIDE, playerUuid);
+        queueRoster();
     }
 
     /**
@@ -768,6 +891,15 @@ public class CrossServerManager {
                     plugin.getSpigotScheduler().runAsync(() -> voiceChat.refreshVoiceMute(uuid, name));
                 }
             });
+            case TYPE_ROSTER -> roster.update(message.senderToken(), message.argument(), System.currentTimeMillis());
+            case TYPE_ROSTER_REQUEST -> queueRoster();
+            case TYPE_ROSTER_GONE -> roster.forget(message.senderToken());
+            case TYPE_NOTICE -> {
+                Notice notice = parseNotice(message.argument());
+                if (notice != null) {
+                    onMainThread(() -> deliverNotice(notice));
+                }
+            }
             case TYPE_FREEZE -> withPlayer(message, uuid -> {
                 if (plugin.getFreezeManager() != null) {
                     plugin.getFreezeManager().syncFromDatabase(uuid);
@@ -887,6 +1019,8 @@ public class CrossServerManager {
                 }
             }
             handoffs.prune(System.currentTimeMillis());
+            roster.prune(System.currentTimeMillis());
+            queueRoster();
         }, PRESENCE_REFRESH_TICKS, PRESENCE_REFRESH_TICKS);
     }
 
