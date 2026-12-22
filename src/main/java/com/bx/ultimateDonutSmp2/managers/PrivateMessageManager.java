@@ -3,6 +3,10 @@ package com.bx.ultimateDonutSmp2.managers;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.models.PunishmentType;
+import com.bx.ultimateDonutSmp2.models.ThreeChoice;
+import com.bx.ultimateDonutSmp2.models.PunishmentRecord;
+import com.bx.ultimateDonutSmp2.commands.PunishmentMessages;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
@@ -15,6 +19,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,10 +29,182 @@ public class PrivateMessageManager {
     private static final String BYPASS_DISABLED_PERMISSION = "ultimatedonutsmp2.message.bypass-disabled";
 
     private final UltimateDonutSmp2 plugin;
+    /** How long the sender waits for the other server to answer before being told nobody is there. */
+    private static final long REMOTE_ANSWER_TICKS = 60L;
+
+    /** What the receiving server made of a message that came from another one. */
+    enum RemoteResult {
+        DELIVERED,
+        BLOCKED,
+        BLOCKED_FOLLOWER,
+        DISABLED,
+        FRIENDS_ONLY
+    }
+
+    private record AwaitedMessage(String id, UUID target, String targetName, String message) {
+    }
+
     private final Map<UUID, UUID> replyTargets = new ConcurrentHashMap<>();
+    private final Map<UUID, AwaitedMessage> awaitedMessages = new ConcurrentHashMap<>();
 
     public PrivateMessageManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
+    }
+
+    /**
+     * Shows a muted player their mute and reports true, so nothing is sent. A mute that left /msg
+     * open only moved the problem out of public chat (#377).
+     */
+    public boolean refuseMuted(CommandSender sender) {
+        if (!(sender instanceof Player player) || !plugin.getChatManager().muteBlocksPrivateMessages()) {
+            return false;
+        }
+        PunishmentRecord mute = plugin.getPunishmentManager()
+                .getActiveRecord(player.getUniqueId(), player.getName(), PunishmentType.MUTE)
+                .orElse(null);
+        if (mute == null) {
+            return false;
+        }
+        player.sendMessage(ColorUtils.toComponent(new PunishmentMessages(plugin, true).build(mute)));
+        return true;
+    }
+
+    /**
+     * Writes to a player on another server. That server knows the player's settings, so it decides
+     * whether the message gets through and answers; the sender sees the same lines as for somebody
+     * next to them.
+     */
+    public void sendRemotePrivateMessage(CommandSender sender, NetworkRoster.RemotePlayer target, String message) {
+        if (sender == null || target == null || message == null || message.isBlank()) {
+            return;
+        }
+        message = TypedColorPolicy.apply(sender, message);
+        boolean bypassIgnore = plugin.getIgnoreManager().canBypassIgnore(sender);
+        boolean bypassDisabled = PermissionUtils.has(sender, BYPASS_DISABLED_PERMISSION);
+        String messageId = UUID.randomUUID().toString();
+
+        if (sender instanceof Player player) {
+            AwaitedMessage awaited = new AwaitedMessage(messageId, target.uuid(), target.publicName(), message);
+            awaitedMessages.put(player.getUniqueId(), awaited);
+            plugin.getSpigotScheduler().runEntityLater(player, () -> {
+                if (awaitedMessages.remove(player.getUniqueId(), awaited)) {
+                    send(player, configuredMessage(
+                            "MESSAGES.PLAYER_NOT_ONLINE", "PRIVATE-MESSAGE.PLAYER-NOT-ONLINE", "&cPlayer not online."));
+                }
+            }, REMOTE_ANSWER_TICKS);
+            plugin.getCrossServerManager().sendNotice(target.uuid(), CrossServerManager.NOTICE_MESSAGE,
+                    messageId, player.getUniqueId().toString(), player.getName(),
+                    plugin.getHideManager().publicName(player), replyName(player), message,
+                    Boolean.toString(bypassIgnore), Boolean.toString(bypassDisabled));
+            return;
+        }
+
+        plugin.getCrossServerManager().sendNotice(target.uuid(), CrossServerManager.NOTICE_MESSAGE,
+                messageId, "", "Console", "console", "", message, "true", Boolean.toString(bypassDisabled));
+        send(sender, applyPlaceholders(sentFormat(), target.publicName(), message));
+    }
+
+    /** A message from another server for a player on this one. */
+    void receiveRemote(Player target, List<String> fields) {
+        String messageId = fields.get(0);
+        UUID senderUuid = fields.get(1).isEmpty() ? null : UUID.fromString(fields.get(1));
+        String senderName = fields.get(2);
+        String senderPublicName = fields.get(3);
+        String replyName = fields.get(4);
+        String message = fields.get(5);
+        RemoteResult result = judge(target, senderUuid, Boolean.parseBoolean(fields.get(6)), Boolean.parseBoolean(fields.get(7)));
+
+        if (result == RemoteResult.DELIVERED) {
+            deliverReceived(target, applyPlaceholders(receivedFormat(), senderPublicName, message),
+                    replyName.isEmpty() ? null : replyName);
+            playReceiveSound(target);
+            if (senderUuid != null) {
+                rememberReply(target.getUniqueId(), senderUuid);
+            }
+            if (plugin.getChatManager().isPrivateChatLoggingEnabled()) {
+                plugin.getPlayerLogsManager().log(target.getUniqueId(), target.getName(), "messages",
+                        "MSG_RECEIVED", "From " + senderName + ": " + message);
+            }
+        }
+        if (senderUuid != null) {
+            plugin.getCrossServerManager().sendNotice(
+                    senderUuid, CrossServerManager.NOTICE_MESSAGE_RESULT, messageId, result.name());
+        }
+    }
+
+    private RemoteResult judge(Player target, UUID senderUuid, boolean bypassIgnore, boolean bypassDisabled) {
+        if (senderUuid != null) {
+            if (!bypassIgnore && plugin.getIgnoreManager().isIgnoring(target.getUniqueId(), senderUuid)) {
+                return RemoteResult.BLOCKED;
+            }
+            if (plugin.getFriendsManager() != null
+                    && plugin.getFriendsManager().isMessageBlocked(senderUuid, target.getUniqueId())) {
+                return RemoteResult.BLOCKED_FOLLOWER;
+            }
+        }
+        if (bypassDisabled) {
+            return RemoteResult.DELIVERED;
+        }
+        PlayerData data = plugin.getPlayerDataManager().get(target);
+        if (senderUuid != null && data != null) {
+            if (data.getPrivateMessagesChoice() == ThreeChoice.OFF) {
+                return RemoteResult.DISABLED;
+            }
+            if (data.getPrivateMessagesChoice() == ThreeChoice.FRIENDS_FOLLOWED
+                    && (plugin.getFriendsManager() == null
+                    || !plugin.getFriendsManager().isFollowing(target.getUniqueId(), senderUuid))) {
+                return RemoteResult.FRIENDS_ONLY;
+            }
+        }
+        return targetPrivateMessagesEnabled(target) ? RemoteResult.DELIVERED : RemoteResult.DISABLED;
+    }
+
+    /** The other server's answer to a message sent from here. */
+    void receiveRemoteResult(Player sender, List<String> fields) {
+        AwaitedMessage awaited = awaitedMessages.get(sender.getUniqueId());
+        if (awaited == null || !awaited.id().equals(fields.get(0))
+                || !awaitedMessages.remove(sender.getUniqueId(), awaited)) {
+            return;
+        }
+        String name = awaited.targetName();
+        switch (RemoteResult.valueOf(fields.get(1))) {
+            case DELIVERED -> {
+                send(sender, applyPlaceholders(sentFormat(), name, awaited.message()));
+                rememberReply(sender.getUniqueId(), awaited.target());
+                if (plugin.getChatManager().isPrivateChatLoggingEnabled()) {
+                    plugin.getPlayerLogsManager().log(sender.getUniqueId(), sender.getName(), "messages",
+                            "MSG_SENT", "To " + ColorUtils.strip(name) + ": " + awaited.message());
+                }
+            }
+            case BLOCKED -> send(sender, applyPlaceholders(configuredMessage(
+                    "MESSAGES.PLAYER_BLOCKED", "IGNORE.MESSAGE-BLOCKED-SENDER", "&c%player% has blocked you."), name, ""));
+            case BLOCKED_FOLLOWER -> send(sender, "&c" + name + " has disabled private messages from you.");
+            case DISABLED -> send(sender, applyPlaceholders(configuredMessage(
+                    "MESSAGES.PMS_DISABLED", null, "&c%player% has private messages disabled."), name, ""));
+            case FRIENDS_ONLY -> send(sender, applyPlaceholders(configuredMessage(
+                    "MESSAGES.PMS_DISABLED_FRIENDS", null,
+                    "&c%player% only accepts private messages from friends/followed."), name, ""));
+        }
+    }
+
+    private void rememberReply(UUID player, UUID other) {
+        replyTargets.put(player, other);
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().rememberReplyTarget(player, other);
+        }
+    }
+
+    /** Puts a conversation back for a player who arrived from another server. */
+    void restoreReplyTarget(UUID player, UUID other) {
+        replyTargets.putIfAbsent(player, other);
+    }
+
+    private String sentFormat() {
+        return configuredMessage("MESSAGES.SENDER_FORMAT", "PRIVATE-MESSAGE.SENT", "&e(to &a%player%&e) %message%");
+    }
+
+    private String receivedFormat() {
+        return configuredMessage("MESSAGES.RECEIVER_FORMAT", "PRIVATE-MESSAGE.RECEIVED", "&e(from &a%player%&e) %message%");
     }
 
     public boolean sendPrivateMessage(CommandSender sender, Player target, String message) {
@@ -104,27 +281,16 @@ public class PrivateMessageManager {
             return false;
         }
 
-        String sentFormat = configuredMessage(
-                "MESSAGES.SENDER_FORMAT",
-                "PRIVATE-MESSAGE.SENT",
-                "&e(to &a%player%&e) %message%"
-        );
-        String receivedFormat = configuredMessage(
-                "MESSAGES.RECEIVER_FORMAT",
-                "PRIVATE-MESSAGE.RECEIVED",
-                "&e(from &a%player%&e) %message%"
-        );
-
-        send(sender, applyPlaceholders(sentFormat, targetName, message));
+        send(sender, applyPlaceholders(sentFormat(), targetName, message));
         String replyName = sender instanceof Player playerSender ? replyName(playerSender) : null;
-        deliverReceived(target, applyPlaceholders(receivedFormat, senderName, message), replyName);
+        deliverReceived(target, applyPlaceholders(receivedFormat(), senderName, message), replyName);
         playReceiveSound(target);
 
         boolean logPrivateMessages = plugin.getChatManager().isPrivateChatLoggingEnabled();
 
         if (sender instanceof Player player) {
-            replyTargets.put(player.getUniqueId(), target.getUniqueId());
-            replyTargets.put(target.getUniqueId(), player.getUniqueId());
+            rememberReply(player.getUniqueId(), target.getUniqueId());
+            rememberReply(target.getUniqueId(), player.getUniqueId());
 
             if (!logPrivateMessages) {
                 return true;
@@ -169,6 +335,13 @@ public class PrivateMessageManager {
 
         Player target = Bukkit.getPlayer(targetUuid);
         if (target == null || !target.isOnline()) {
+            NetworkRoster.RemotePlayer remote = plugin.getCrossServerManager() == null
+                    ? null
+                    : plugin.getCrossServerManager().roster().byUuid(targetUuid);
+            if (remote != null) {
+                sendRemotePrivateMessage(sender, remote, message);
+                return true;
+            }
             replyTargets.remove(sender.getUniqueId());
             sendNoConversation(sender);
             return true;
@@ -184,7 +357,11 @@ public class PrivateMessageManager {
         }
 
         replyTargets.remove(uuid);
-        replyTargets.entrySet().removeIf(entry -> uuid.equals(entry.getValue()));
+        awaitedMessages.remove(uuid);
+        // On a network they may only have changed servers. reply() finds out when it matters.
+        if (plugin.getCrossServerManager() == null || !plugin.getCrossServerManager().isActive()) {
+            replyTargets.entrySet().removeIf(entry -> uuid.equals(entry.getValue()));
+        }
     }
 
     public void clear() {

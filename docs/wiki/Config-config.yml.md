@@ -357,6 +357,7 @@ FEATURES_SETTINGS:
 | `CHAT.FORMAT-ENABLED` | `boolean` | `true`, `false` | `true` | On/off for format enabled. |
 | `CHAT.FORMAT` | `string` | Any text | `&f%prefix%%player%&7: &f%message%` | How the value is printed. Placeholders are listed on the feature page. |
 | `CHAT.GLOBAL-CHAT-MUTED` | `boolean` | `true`, `false` | `false` | On/off for global chat muted. |
+| `CHAT.MUTE-BLOCKS-PRIVATE-MESSAGES` | `boolean` | `true`, `false` | `true` | Stops muted players from writing to others with `/msg` and `/r`, not only in public chat. |
 | `CHAT.GLOBAL-CHAT-DELAY-ENABLED` | `boolean` | `true`, `false` | `false` | On/off for global chat delay enabled. |
 | `CHAT.GLOBAL-CHAT-DELAY` | `integer` | Any integer | `3` | Global chat delay. |
 | `CHAT.MAX-DELAY-SECONDS` | `integer` | Any integer | `30` | Max delay seconds. Seconds. |
@@ -551,6 +552,9 @@ CHAT:
     SUGGEST-COMMAND: '/msg <player> '
   # Determines whether Global Chat Muted is enabled or disabled. Available options: true, false
   GLOBAL-CHAT-MUTED: false
+  # Stops muted players from writing to others with /msg and /r, not only in public chat.
+  # /helpop still works, so they can ask staff about the mute. Available options: true, false
+  MUTE-BLOCKS-PRIVATE-MESSAGES: true
   # Determines whether Global Chat Delay Enabled is enabled or disabled. Available options: true, false
   GLOBAL-CHAT-DELAY-ENABLED: false
   # The numerical value for Global Chat Delay. Available options: Any valid integer

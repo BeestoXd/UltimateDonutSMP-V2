@@ -75,7 +75,8 @@ public class PunishmentMessages {
         }
     }
 
-    String build(PunishmentRecord record) {
+    /** The message a punished player is shown, with the reason, the time left and who issued it. */
+    public String build(PunishmentRecord record) {
         return plugin.getConfigManager().getMessageOrDefault(
                 messagePath(record.getType()),
                 defaultMessage(record.getType()),

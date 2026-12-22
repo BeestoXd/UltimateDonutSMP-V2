@@ -187,6 +187,9 @@ CHAT:
     SUGGEST-COMMAND: '/msg <player> '
   # Determines whether Global Chat Muted is enabled or disabled. Available options: true, false
   GLOBAL-CHAT-MUTED: false
+  # Stops muted players from writing to others with /msg and /r, not only in public chat.
+  # /helpop still works, so they can ask staff about the mute. Available options: true, false
+  MUTE-BLOCKS-PRIVATE-MESSAGES: true
   # Determines whether Global Chat Delay Enabled is enabled or disabled. Available options: true, false
   GLOBAL-CHAT-DELAY-ENABLED: false
   # The numerical value for Global Chat Delay. Available options: Any valid integer

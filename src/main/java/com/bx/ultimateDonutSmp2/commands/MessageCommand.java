@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -46,13 +47,23 @@ public class MessageCommand implements CommandExecutor {
             return true;
         }
 
+        String privateMessage = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
         Player target = plugin.getHideManager().findOnlinePlayer(sender, args[0]);
         if (target == null) {
-            send(sender, message("PLAYER-NOT-ONLINE", "&cPlayer not online."));
+            NetworkRoster.RemotePlayer remote = plugin.getCrossServerManager() == null
+                    ? null
+                    : plugin.getCrossServerManager().findRemotePlayer(sender, args[0]);
+            if (remote == null) {
+                send(sender, message("PLAYER-NOT-ONLINE", "&cPlayer not online."));
+            } else if (!plugin.getPrivateMessageManager().refuseMuted(sender)) {
+                plugin.getPrivateMessageManager().sendRemotePrivateMessage(sender, remote, privateMessage);
+            }
+            return true;
+        }
+        if (plugin.getPrivateMessageManager().refuseMuted(sender)) {
             return true;
         }
 
-        String privateMessage = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
         plugin.getPrivateMessageManager().sendPrivateMessage(sender, target, privateMessage);
         return true;
     }
@@ -68,7 +79,9 @@ public class MessageCommand implements CommandExecutor {
             return true;
         }
 
-        plugin.getPrivateMessageManager().reply(player, String.join(" ", args));
+        if (!plugin.getPrivateMessageManager().refuseMuted(player)) {
+            plugin.getPrivateMessageManager().reply(player, String.join(" ", args));
+        }
         return true;
     }
 

@@ -35,6 +35,9 @@ public class MessageTabCompleter implements TabCompleter {
             }
             completions.add(name);
         }
+        if (plugin.getCrossServerManager() != null) {
+            completions.addAll(plugin.getCrossServerManager().remoteNames(sender));
+        }
         List<String> matches = new ArrayList<>();
         StringUtil.copyPartialMatches(args[0], completions, matches);
         matches.sort(String.CASE_INSENSITIVE_ORDER);
