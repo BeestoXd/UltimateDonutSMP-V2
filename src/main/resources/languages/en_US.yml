@@ -2918,7 +2918,7 @@ MESSAGES:
     CANNOT_DELIVER_OWN: '&cYou cannot deliver to your own order.'
     NO_MATCHING_ITEMS: '&cYou do not have the required items to deliver.'
     ORDER_FULL: '&cThat order is already full.'
-    DELIVERY_SUCCESS: '&aDelivered &e{quantity} {item}&a and received &a${payout}&a.'
+    DELIVERY_SUCCESS: '&aDelivered &e{quantity} {item}&a and received &a{payout}&a.'
     CANCELLED: '&eOrder #{order_id} &ehas been closed. Remaining money has been refunded.'
     CLAIM_NOT_FOUND: '&cThat claim no longer exists.'
     CLAIMS_DISABLED: '&cOrders claims are currently disabled.'

@@ -778,7 +778,7 @@ public class ConfigManager {
             return true;
         }
 
-        // Key-all random weights are keyed by live crate ids, so the bundled common/rare/epic
+        // Key-all random weights are keyed by live crate ids, so the bundled crate
         // examples must not be merged back after admins delete or replace them. The KEYS section
         // itself stays mergeable so configs that predate the feature still receive it once.
         if ("config.yml".equals(resourceName)

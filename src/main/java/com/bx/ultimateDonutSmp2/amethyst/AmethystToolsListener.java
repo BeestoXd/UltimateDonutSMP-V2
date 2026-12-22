@@ -10,6 +10,7 @@ import com.bx.ultimateDonutSmp2.models.EconomyReason;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import org.bukkit.GameMode;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -32,6 +33,7 @@ import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -47,6 +49,8 @@ import java.util.Queue;
 import java.util.Set;
 
 public class AmethystToolsListener implements Listener {
+    private static final int BUCKET_REACH = 5;
+
 
     /** PlayerInventory keeps the off hand at slot 40; the main hand moves with the hotbar cursor. */
     private static final int OFF_HAND_SLOT = 40;
@@ -329,7 +333,8 @@ public class AmethystToolsListener implements Listener {
                     return;
                 }
                 event.setCancelled(true);
-                handleBucket(event, player);
+                // The clicked block is whatever the ray hits behind the water, never the water itself.
+                handleBucket(player, player.getTargetBlockExact(BUCKET_REACH, FluidCollisionMode.ALWAYS));
             }
             default -> {
             }
@@ -383,9 +388,29 @@ public class AmethystToolsListener implements Listener {
                         "{amount_formatted}", plugin.getCurrencyManager().formatMoney(result.totalPayout()))));
     }
 
-    private void handleBucket(PlayerInteractEvent event, Player player) {
+    /**
+     * Water too deep for a block behind it to be in reach arrives here as an ordinary bucket fill,
+     * which replaced the tool with a vanilla water bucket (#364). Filling it any other way, from
+     * lava or a cow, is stopped as well.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBucketFill(PlayerBucketFillEvent event) {
+        Player player = event.getPlayer();
+        ItemStack item = event.getHand() == EquipmentSlot.OFF_HAND
+                ? player.getInventory().getItemInOffHand()
+                : player.getInventory().getItemInMainHand();
+        if (!manager.isAmethystTool(item) || manager.getToolType(item) != AmethystToolType.BUCKET) {
+            return;
+        }
+        event.setCancelled(true);
+        if (event.getHand() != EquipmentSlot.OFF_HAND
+                && canUseTool(player, item, AmethystToolType.BUCKET, true, true, EquipmentSlot.HAND)) {
+            handleBucket(player, event.getBlock());
+        }
+    }
+
+    private void handleBucket(Player player, Block clicked) {
         manager.suppressVisualSync(player.getUniqueId(), 10000L);
-        Block clicked = event.getClickedBlock();
         if (clicked == null || clicked.getType() != Material.WATER) {
             player.sendMessage(ColorUtils.toComponent(manager.getMessage("BUCKET-NO-WATER")));
             return;

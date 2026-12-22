@@ -334,12 +334,28 @@ public class TeamManager {
         } else {
             teamChatEnabled.remove(uuid);
         }
+        rememberTeamChat(uuid, enabled);
     }
 
     public void toggleTeamChat(UUID uuid) {
         if (uuid == null) return;
-        if (!teamChatEnabled.remove(uuid)) {
-            teamChatEnabled.add(uuid);
+        setTeamChat(uuid, !teamChatEnabled.contains(uuid));
+    }
+
+    /**
+     * Turns team chat off here because the player left this server. Unlike {@link #setTeamChat} it
+     * leaves the note for the other servers alone, so a proxy switch keeps the mode on. Losing it
+     * there sent the next team message to everyone (#363).
+     */
+    public void dropTeamChatOnQuit(UUID uuid) {
+        if (uuid != null) {
+            teamChatEnabled.remove(uuid);
+        }
+    }
+
+    private void rememberTeamChat(UUID uuid, boolean enabled) {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().rememberTeamChat(uuid, enabled);
         }
     }
 

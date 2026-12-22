@@ -4213,10 +4213,10 @@ public class OrdersManager {
             return;
         }
         plugin.getSpigotScheduler().forEachOnlinePlayer(player -> {
+            // Only the order list goes stale. Every other order menu belongs to something the player is
+            // in the middle of, and replacing it threw their items back out of the delivery menu (#361).
             if (!player.isOnline()
-                    || player.getOpenInventory().getTopInventory().getHolder() == null
-                    || !player.getOpenInventory().getTopInventory().getHolder()
-                    .getClass().getSimpleName().startsWith("Orders")) {
+                    || !(player.getOpenInventory().getTopInventory().getHolder() instanceof OrdersBrowseMenu)) {
                 return;
             }
             OrderUiState state = getUiState(player.getUniqueId());

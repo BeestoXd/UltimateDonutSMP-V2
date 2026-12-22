@@ -19,6 +19,9 @@ import java.util.*;
 import java.util.logging.Level;
 
 public class MaintenanceManager {
+    static final long[] JOIN_REDIRECT_TICKS = {10L, 60L};
+    static final long JOIN_KICK_TICKS = 120L;
+
 
     private static final String REDIS_MAINTENANCE_CHANNEL = "ultimatedonutsmp2:maintenance";
 
@@ -243,6 +246,7 @@ public class MaintenanceManager {
         boolean useProxy = isUseProxy();
         Location localDestination = useProxy ? null : resolveLocalDestination();
 
+        java.util.Set<UUID> redirected = new java.util.HashSet<>();
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.hasPermission(bypassPerm)) {
                 String bypassJoinMsg = config.getString("MAINTENANCE.MESSAGES.BYPASS_JOIN", "&e[Maintenance] &7you joined while maintenance mode is active.");
@@ -265,6 +269,7 @@ public class MaintenanceManager {
                 );
             }
 
+            redirected.add(player.getUniqueId());
             player.sendMessage(ColorUtils.toComponent(enteringMessage));
             if (useProxy) {
                 sendToLobby(player, lobby);
@@ -279,7 +284,8 @@ public class MaintenanceManager {
             plugin.getSpigotScheduler().runGlobalLater(() -> {
                 String kickMessage = config.getString("MAINTENANCE.MESSAGES.KICK_FALLBACK", "&cThis server is in maintenance and no lobby is available.");
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    if (!player.hasPermission(bypassPerm)) {
+                    // Someone who joined in the meantime has their own redirect running.
+                    if (redirected.contains(player.getUniqueId()) && !player.hasPermission(bypassPerm)) {
                         player.kickPlayer(ColorUtils.colorize(kickMessage));
                     }
                 }
@@ -292,6 +298,29 @@ public class MaintenanceManager {
         setMaintenanceActive(false);
         save();
         broadcastOnline();
+    }
+
+    /**
+     * Sends a player who has just joined on to the lobby. The proxy is still finishing the switch
+     * that brought them here while the join event runs, and drops a connect request sent then
+     * (#367). So the request goes out a moment later and once more if they are still around, and the
+     * kick waits until both had time to work.
+     */
+    public void redirectJoiningPlayer(Player player) {
+        for (long delay : JOIN_REDIRECT_TICKS) {
+            plugin.getSpigotScheduler().runEntityLater(player, () -> {
+                if (player.isOnline() && isMaintenanceActive()) {
+                    sendToLobby(player, getLobbyServer());
+                }
+            }, delay);
+        }
+        plugin.getSpigotScheduler().runEntityLater(player, () -> {
+            if (player.isOnline() && isMaintenanceActive()) {
+                player.kickPlayer(ColorUtils.colorize(plugin.getConfigManager().getNetwork().getString(
+                        "MAINTENANCE.MESSAGES.KICK_FALLBACK",
+                        "&cThis server is in maintenance and no lobby is available.")));
+            }
+        }, JOIN_KICK_TICKS);
     }
 
     public void sendToLobby(Player player, String lobby) {

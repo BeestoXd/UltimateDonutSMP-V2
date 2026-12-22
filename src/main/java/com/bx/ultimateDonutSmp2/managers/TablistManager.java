@@ -265,11 +265,24 @@ public class TablistManager {
         }
 
         Player player = Bukkit.getPlayer(playerId);
-        if (player != null && player.isOnline()) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        Runnable apply = () -> {
+            if (!player.isOnline()) {
+                return;
+            }
             applySkinTexture(player, texture);
             refreshTablistAvatar(player);
             updateTablistName(player);
             update(player);
+        };
+        // Lookups finish on whichever thread fetched the skin, and changing a player's profile is
+        // only allowed on theirs (#366).
+        if (Bukkit.isPrimaryThread()) {
+            apply.run();
+        } else {
+            plugin.getSpigotScheduler().runEntity(player, apply);
         }
     }
 
