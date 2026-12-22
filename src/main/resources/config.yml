@@ -666,10 +666,10 @@ KEY-ALL:
     KEYS:
       # The numerical value for Common. Available options: Any valid integer
       common: 60
-      # The numerical value for Rare. Available options: Any valid integer
-      rare: 30
-      # The numerical value for Epic. Available options: Any valid integer
-      epic: 10
+      # The numerical value for Prime. Available options: Any valid integer
+      prime: 30
+      # The numerical value for Crimson. Available options: Any valid integer
+      crimson: 10
   # Configuration section for One Key Only.
   ONE-KEY-ONLY:
     # The text or value for Key. Available options: Any valid string text

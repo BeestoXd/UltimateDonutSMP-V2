@@ -1411,8 +1411,8 @@ COMMANDS:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `KEY-ALL.RANDOM.KEYS.common` | `integer` | Any integer | `60` | Common. |
-| `KEY-ALL.RANDOM.KEYS.rare` | `integer` | Any integer | `30` | Rare. |
-| `KEY-ALL.RANDOM.KEYS.epic` | `integer` | Any integer | `10` | Epic. |
+| `KEY-ALL.RANDOM.KEYS.prime` | `integer` | Any integer | `30` | Prime. |
+| `KEY-ALL.RANDOM.KEYS.crimson` | `integer` | Any integer | `10` | Crimson. |
 
 ### `KEY-ALL.ONE-KEY-ONLY`
 
@@ -1464,10 +1464,10 @@ KEY-ALL:
     KEYS:
       # The numerical value for Common. Available options: Any valid integer
       common: 60
-      # The numerical value for Rare. Available options: Any valid integer
-      rare: 30
-      # The numerical value for Epic. Available options: Any valid integer
-      epic: 10
+      # The numerical value for Prime. Available options: Any valid integer
+      prime: 30
+      # The numerical value for Crimson. Available options: Any valid integer
+      crimson: 10
   # Configuration section for One Key Only.
   ONE-KEY-ONLY:
     # The text or value for Key. Available options: Any valid string text

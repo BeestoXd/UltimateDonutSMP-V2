@@ -122,6 +122,8 @@ public class OrdersDepositMenu extends BaseMenu {
                     "&aDelivered &e{quantity} {item}&a and received &a{payout}&a.",
                     "{quantity}", String.valueOf(result.deliveredQuantity()),
                     "{item}", manager.describeItem(quote.order().requestedItem()),
+                    // Language files from before #362 have their own "$" in front of the amount.
+                    "${payout}", plugin.getCurrencyManager().formatMoney(result.payout()),
                     "{payout}", plugin.getCurrencyManager().formatMoney(result.payout())
             )));
             OrdersMenuSupport.play(player, plugin, "ORDERS.DELIVER");

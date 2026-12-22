@@ -101,6 +101,8 @@ public class CrossServerManager {
     private final String instanceToken = UUID.randomUUID().toString();
     private final Set<UUID> heldPlayers = ConcurrentHashMap.newKeySet();
     private final HandoffTracker handoffs = new HandoffTracker();
+    /** Players logging in who had team chat on at the server they are coming from. */
+    private final Set<UUID> teamChatArrivals = ConcurrentHashMap.newKeySet();
 
     private volatile Mode mode = Mode.OFF;
     private volatile String refusal = "";
@@ -281,6 +283,9 @@ public class CrossServerManager {
                 redis.setex(presenceKey(uuid), instanceToken, PRESENCE_TTL_SECONDS);
             }
         });
+        if (teamChatArrivals.remove(uuid) && plugin.getTeamManager() != null) {
+            plugin.getTeamManager().setTeamChat(uuid, true);
+        }
         // The server they came from may have reported its save while they were still logging in.
         if (handoffs.takeSaved(uuid)) {
             reloadArrivedPlayer(uuid);
@@ -323,16 +328,45 @@ public class CrossServerManager {
      * when that server's {@code SAVED} message arrives.
      */
     public void noteArrival(UUID uuid) {
-        if (uuid == null || mode != Mode.ACTIVE || handoffWaitMillis <= 0L) {
+        if (uuid == null || mode != Mode.ACTIVE) {
             return;
         }
         RedisManager redis = plugin.getRedisManager();
         if (redis == null) {
             return;
         }
+        if (redis.get(teamChatKey(uuid)) != null) {
+            teamChatArrivals.add(uuid);
+        } else {
+            teamChatArrivals.remove(uuid);
+        }
+        if (handoffWaitMillis <= 0L) {
+            return;
+        }
         if (isHeldElsewhere(redis.get(presenceKey(uuid)), instanceToken)) {
             handoffs.begin(uuid, System.currentTimeMillis(), handoffWaitMillis);
         }
+    }
+
+    /**
+     * Keeps a short-lived note that a player is in team chat, so the next server they join turns it
+     * on as well. It is renewed while they stay here and runs out soon after they really log off.
+     */
+    public void rememberTeamChat(UUID uuid, boolean enabled) {
+        if (uuid == null || mode != Mode.ACTIVE) {
+            return;
+        }
+        runOffMainThread(() -> {
+            RedisManager redis = plugin.getRedisManager();
+            if (redis == null) {
+                return;
+            }
+            if (enabled) {
+                redis.setex(teamChatKey(uuid), "1", PRESENCE_TTL_SECONDS);
+            } else {
+                redis.del(teamChatKey(uuid));
+            }
+        });
     }
 
     /** Reads a player's row again once the server they came from has saved it. */
@@ -848,6 +882,9 @@ public class CrossServerManager {
             }
             for (UUID uuid : heldPlayers) {
                 redis.setex(presenceKey(uuid), instanceToken, PRESENCE_TTL_SECONDS);
+                if (plugin.getTeamManager() != null && plugin.getTeamManager().isTeamChatEnabled(uuid)) {
+                    redis.expire(teamChatKey(uuid), PRESENCE_TTL_SECONDS);
+                }
             }
             handoffs.prune(System.currentTimeMillis());
         }, PRESENCE_REFRESH_TICKS, PRESENCE_REFRESH_TICKS);
@@ -908,6 +945,10 @@ public class CrossServerManager {
 
     private String presenceKey(UUID uuid) {
         return keyPrefix + "presence:" + uuid;
+    }
+
+    private String teamChatKey(UUID uuid) {
+        return keyPrefix + "teamchat:" + uuid;
     }
 
     private static String storageType(DatabaseManager database) {

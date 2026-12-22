@@ -92,15 +92,7 @@ public class PlayerJoinQuitListener implements Listener {
                 player.sendMessage(ColorUtils.toComponent(notAllowedMsg));
 
                 if (useProxy) {
-                    String lobby = plugin.getMaintenanceManager().getLobbyServer();
-                    plugin.getMaintenanceManager().sendToLobby(player, lobby);
-
-                    plugin.getSpigotScheduler().runEntityLater(player, () -> {
-                        if (player.isOnline()) {
-                            String kickMessage = plugin.getConfigManager().getNetwork().getString("MAINTENANCE.MESSAGES.KICK_FALLBACK", "&cThis server is in maintenance and no lobby is available.");
-                            player.kickPlayer(ColorUtils.colorize(kickMessage));
-                        }
-                    }, 40L);
+                    plugin.getMaintenanceManager().redirectJoiningPlayer(player);
                 } else {
                     // Local server: Teleport them to the lobby world spawn
                     String localServerId = plugin.getConfigManager().getNetwork().getString("NETWORK.LOCAL_SERVER_ID", "local");
@@ -574,7 +566,7 @@ public class PlayerJoinQuitListener implements Listener {
         plugin.getPlayerVisibilityManager().clearPlayer(player.getUniqueId());
 
         // Remove team chat
-        plugin.getTeamManager().setTeamChat(player.getUniqueId(), false);
+        plugin.getTeamManager().dropTeamChatOnQuit(player.getUniqueId());
         plugin.getTeamManager().clearSearchState(player.getUniqueId());
 
         String announcement = plugin.getServerNotificationManager() == null
