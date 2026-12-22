@@ -98,6 +98,9 @@ public class ChatListener implements Listener {
                     plugin.getSpigotScheduler().runEntity(member, () -> member.spigot().sendMessage(component));
                 }
             }
+            if (plugin.getCrossServerManager() != null) {
+                plugin.getCrossServerManager().announceTeamLine(team.getName(), player.getUniqueId(), component);
+            }
             return;
         }
 

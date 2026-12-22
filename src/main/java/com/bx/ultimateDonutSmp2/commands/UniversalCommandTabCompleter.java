@@ -128,7 +128,7 @@ public class UniversalCommandTabCompleter implements TabCompleter {
         }
 
         return switch (normalize(args[0])) {
-            case "invite" -> partial(args[1], onlinePlayerNames(sender, false));
+            case "invite" -> partial(args[1], networkPlayerNames(sender));
             case "join" -> partial(args[1], plugin.getTeamManager().getPendingInvites(player.getUniqueId()));
             case "kick" -> partial(args[1], teamMemberNames(player, false));
             case "info" -> partial(args[1], teamNames());
@@ -530,11 +530,15 @@ public class UniversalCommandTabCompleter implements TabCompleter {
 
     /** Players on this server and on the others of the network. */
     private List<String> completeNetworkPlayer(String[] args, CommandSender sender) {
+        return singleArg(args, networkPlayerNames(sender));
+    }
+
+    private List<String> networkPlayerNames(CommandSender sender) {
         List<String> names = new ArrayList<>(onlinePlayerNames(sender, false));
         if (plugin.getCrossServerManager() != null) {
             names.addAll(plugin.getCrossServerManager().remoteNames(sender));
         }
-        return singleArg(args, names);
+        return names;
     }
 
     private List<String> completeTeleportRequest(String[] args, CommandSender sender) {

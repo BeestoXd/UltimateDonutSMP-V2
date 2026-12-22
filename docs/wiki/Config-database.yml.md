@@ -201,6 +201,8 @@ side switches. The receiving server checks that player's ignore list and message
 
 `/tpa` and `/tpahere` work between servers too. Once accepted, the player who travels gets the usual
 countdown, goes through the proxy and lands where the other player is standing at that moment.
+
+Team chat reaches members on every server, and so do team invites, join notices and kicks.
 Bounties and crate keys are added and taken inside the database, so two servers raising the same
 bounty both count and a bounty is only ever paid once.
 
@@ -232,8 +234,7 @@ those rows and logs how many. Until then the other servers leave those spawners,
 and portals alone and say so in the console, and old homes and warps act as if they were on
 whichever server the player is using.
 
-Not shared yet: team invites, and the chat line announcing a new bounty, only reach players on
-the server they came from. A server wipe still clears network-wide tables such as the auction
+Not shared yet: the chat line announcing a new bounty only reaches players on the server it came from. A server wipe still clears network-wide tables such as the auction
 house and orders for every server, so run one only when the whole network is being wiped.
 
 ### Options

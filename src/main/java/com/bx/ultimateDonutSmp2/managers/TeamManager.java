@@ -4,6 +4,8 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.menus.TeamMenu;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import net.md_5.bungee.api.chat.BaseComponent;
+import com.bx.ultimateDonutSmp2.models.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -131,10 +133,51 @@ public class TeamManager {
         refreshRichPresence(affectedMembers);
     }
 
+    /** What the server an invited player is on says about the invite. */
+    enum InviteAnswer {
+        SENT,
+        ALREADY_IN_TEAM,
+        TURNED_OFF
+    }
+
+    /**
+     * An invite from another server for a player on this one. The caller shows it when the answer
+     * is {@code SENT}.
+     */
+    InviteAnswer receiveInvite(Player target, String teamName) {
+        PlayerData data = plugin.getPlayerDataManager().get(target);
+        if (data != null && !data.isTeamInvitesEnabled()) {
+            return InviteAnswer.TURNED_OFF;
+        }
+        Team team = getTeam(teamName);
+        if (team == null || isInTeam(target)) {
+            return InviteAnswer.ALREADY_IN_TEAM;
+        }
+        rememberInvite(team, target);
+        return InviteAnswer.SENT;
+    }
+
+    /** Shows a line to every member of a team on this server, except the one it came from. */
+    public void showToMembers(String teamName, UUID except, BaseComponent... line) {
+        Team team = getTeam(teamName);
+        if (team == null) {
+            return;
+        }
+        for (UUID uuid : team.getMemberUuids()) {
+            Player member = uuid.equals(except) ? null : Bukkit.getPlayer(uuid);
+            if (member != null) {
+                plugin.getSpigotScheduler().runEntity(member, () -> member.spigot().sendMessage(line));
+            }
+        }
+    }
+
     public void sendInvite(Player inviter, Player target) {
         Team team = getTeam(inviter);
         if (team == null || target == null) return;
+        rememberInvite(team, target);
+    }
 
+    private void rememberInvite(Team team, Player target) {
         String internalName = team.getName().toLowerCase();
         List<String> invites = pendingInvites.computeIfAbsent(target.getUniqueId(), ignored -> new ArrayList<>());
         if (!invites.contains(internalName)) {
@@ -228,6 +271,8 @@ public class TeamManager {
         if (target != null) {
             target.sendMessage(ColorUtils.toComponent(
                     plugin.getConfigManager().getMessage("TEAM.KICKED-FROM-TEAM")));
+        } else if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().sendNotice(targetUuid, CrossServerManager.NOTICE_TEAM_KICKED);
         }
 
         save(team);
