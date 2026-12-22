@@ -214,8 +214,8 @@ Using one from another server runs the usual countdown, sends the player to that
 the proxy, and teleports them when they arrive. Warp names are shared across the network, so
 two servers cannot each have their own warp with the same name.
 
-Spawners, crates, cuboids and portals belong to the server they were placed on, and each server
-loads only its own. Cuboid and portal names must be unique across the network: a name another
+Spawners, crates, cuboids, portals, duel arenas and FFA arenas belong to the server they were made
+on, and each server loads only its own. Cuboid, portal and arena names must be unique across the network: a name another
 server already uses is refused, with a console warning. Two servers also cannot bind crates, or
 place managed spawners, at the same world name and coordinates.
 

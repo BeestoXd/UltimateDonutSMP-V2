@@ -180,6 +180,13 @@ public class PvpManager {
         return statsCache.computeIfAbsent(uuid, this::loadStats);
     }
 
+    /** Drops the cached stats so the next read comes from the database. */
+    public void forgetStats(UUID uuid) {
+        if (uuid != null) {
+            statsCache.remove(uuid);
+        }
+    }
+
     private void updateStats(UUID uuid, PvpStats stats) {
         if (uuid == null || stats == null) {
             return;
@@ -664,13 +671,17 @@ public class PvpManager {
     /**
      * Empties the kit out of a player on their way back to survival.
      *
+     * <p>Only a player who was given a kit has a stored inventory. Someone who leaves from the kit
+     * menu still carries their own items, and there is nothing to take from them (#357).</p>
+     *
      * <p>Switched off, nothing is touched on the way out. That is the right setting on a server
      * where Multiverse-Inventories - or anything else that separates inventories per world -
      * already owns this, since the arena clearing an inventory it does not own would undo that
      * plugin's work rather than help it.</p>
      */
     private void takeKitBack(Player player) {
-        if (!config().getBoolean("SETTINGS.CLEAR_KIT_ON_LEAVE", true)) {
+        if (!config().getBoolean("SETTINGS.CLEAR_KIT_ON_LEAVE", true)
+                || !inventoryStash.has(player.getUniqueId())) {
             return;
         }
 

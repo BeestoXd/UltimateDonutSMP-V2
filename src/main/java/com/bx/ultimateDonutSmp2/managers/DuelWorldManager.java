@@ -305,7 +305,7 @@ public class DuelWorldManager {
     }
 
     public void prepareGeneratedArena(DuelMapSelection selection) {
-        if (!isRandomBiomesEnabled() || selection == null || selection.type() != DuelMapSelection.Type.BIOME) {
+        if (!isRandomBiomesEnabled() || selection == null || !selection.usesGeneratedWorld()) {
             return;
         }
         Biome biome = resolveSelectedBiome(selection);
@@ -351,13 +351,26 @@ public class DuelWorldManager {
     }
 
     private void requestFlatArena(DuelMapSelection selection, Biome biome) {
-        if (biome == null || selection == null || selection.type() != DuelMapSelection.Type.BIOME) {
-            return;
-        }
-        if (hasReadyFlatArenaFor(biome) || isFlatBiomeRequested(biome)) {
+        if (biome == null || selection == null || !shouldRequestArena(
+                selection.type(),
+                hasReadyFlatArenaFor(biome) || isFlatBiomeRequested(biome),
+                !readyFlatArenas.isEmpty() || !requestedFlatBiomes.isEmpty()
+        )) {
             return;
         }
         requestedFlatBiomes.addLast(biome);
+    }
+
+    /**
+     * Whether a map selection needs a world prepared for it. A random biome takes any world that is
+     * ready, so one on the way is enough; it used to ask for none and never found one (#358).
+     */
+    static boolean shouldRequestArena(DuelMapSelection.Type type, boolean biomeCovered, boolean anyCovered) {
+        return switch (type) {
+            case BIOME -> !biomeCovered;
+            case RANDOM_BIOME -> !anyCovered;
+            default -> false;
+        };
     }
 
     public void ensureFlatPool() {
@@ -518,10 +531,11 @@ public class DuelWorldManager {
     }
 
     private void requestVanillaArena(DuelMapSelection selection, Biome biome) {
-        if (biome == null || selection == null || selection.type() != DuelMapSelection.Type.BIOME) {
-            return;
-        }
-        if (hasReadyVanillaArenaFor(biome) || isVanillaPreparationFor(biome) || isVanillaBiomeRequested(biome)) {
+        if (biome == null || selection == null || !shouldRequestArena(
+                selection.type(),
+                hasReadyVanillaArenaFor(biome) || isVanillaPreparationFor(biome) || isVanillaBiomeRequested(biome),
+                !readyVanillaArenas.isEmpty() || activeVanillaPreparation != null || !requestedVanillaBiomes.isEmpty()
+        )) {
             return;
         }
         requestedVanillaBiomes.addLast(biome);

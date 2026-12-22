@@ -61,6 +61,10 @@ rollback padding. `COMMAND_BLOCK` is the list of commands players may not run mi
 `MAP_SOURCES` decides how arena worlds are produced. `ARENA_SETTINGS` ships empty and is filled as
 you create arenas in-game.
 
+In [cross-server mode](Config-database.yml#section-cross-server) an arena belongs to the server it was
+created on, and its name can't be used again on another one. Arenas made before that mode are claimed
+by the server with `LEGACY-DATA-OWNER: true`.
+
 ---
 
 ## Instanced FFA

@@ -343,10 +343,28 @@ public class CrossServerManager {
         }
         plugin.getSpigotScheduler().runAsync(() -> {
             if (plugin.getDatabaseManager().reloadPlayerState(data)) {
-                plugin.getSpigotScheduler().runGlobal(() ->
-                        com.bx.ultimateDonutSmp2.utils.PlayerSettingDefaults.applyDisabledOptions(plugin, data));
+                plugin.getSpigotScheduler().runGlobal(() -> {
+                    com.bx.ultimateDonutSmp2.utils.PlayerSettingDefaults.applyDisabledOptions(plugin, data);
+                    forgetArenaStats(uuid);
+                });
             }
         });
+    }
+
+    /**
+     * Duel, FFA and ranked stats are cached here and saved as totals. The player may have finished
+     * matches on another server since they were last here, and saving over those would lose them (#360).
+     */
+    public void forgetArenaStats(UUID uuid) {
+        if (plugin.getDuelManager() != null) {
+            plugin.getDuelManager().forgetStats(uuid);
+        }
+        if (plugin.getFfaManager() != null) {
+            plugin.getFfaManager().forgetStats(uuid);
+        }
+        if (plugin.getPvpManager() != null) {
+            plugin.getPvpManager().forgetStats(uuid);
+        }
     }
 
     /** Tells the server holding this player that their balance changed in the database. */

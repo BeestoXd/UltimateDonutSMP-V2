@@ -1026,13 +1026,9 @@ public class DatabaseManager {
         List<String> tables = new ArrayList<>(SERVER_SCOPED_TABLES);
         tables.addAll(SERVER_TAGGED_TABLES);
         for (String table : tables) {
-            try (PreparedStatement ps = connection.prepareStatement(
-                    "UPDATE " + table + " SET server_id = ? WHERE server_id IS NULL OR server_id = ''")) {
-                ps.setString(1, serverId);
-                int changed = ps.executeUpdate();
-                if (changed > 0) {
-                    adopted.put(table, changed);
-                }
+            int changed = adoptUnownedRows(table, serverId);
+            if (changed > 0) {
+                adopted.put(table, changed);
             }
         }
         try (PreparedStatement ps = connection.prepareStatement(
@@ -1050,15 +1046,69 @@ public class DatabaseManager {
     private Map<String, Integer> countUnownedScopedRows() throws SQLException {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (String table : SERVER_SCOPED_TABLES) {
-            try (Statement st = connection.createStatement();
-                 ResultSet rs = st.executeQuery(
-                         "SELECT COUNT(*) FROM " + table + " WHERE server_id IS NULL OR server_id = ''")) {
-                if (rs.next() && rs.getInt(1) > 0) {
-                    counts.put(table, rs.getInt(1));
-                }
+            int unowned = countUnownedRows(table);
+            if (unowned > 0) {
+                counts.put(table, unowned);
             }
         }
         return counts;
+    }
+
+    /**
+     * Gives a table its manager creates the same per-server treatment as the tables above: a
+     * server_id column, and in cross-server mode the rows saved before it. The legacy data owner
+     * takes those over; the other servers leave them alone and say so.
+     */
+    public void prepareServerScopedTable(String table, String contents) throws SQLException {
+        ensureColumnExists(table, "server_id", "VARCHAR(64) DEFAULT ''");
+        if (serverScope == null) {
+            return;
+        }
+        if (getDatabaseConfig().getBoolean("CROSS-SERVER.LEGACY-DATA-OWNER", false)) {
+            int adopted = adoptUnownedRows(table, serverScope);
+            if (adopted > 0) {
+                plugin.getLogger().info("Claimed " + adopted + " " + contents
+                        + " saved before cross-server mode for server '" + serverScope + "'.");
+            }
+            return;
+        }
+        int unowned = countUnownedRows(table);
+        if (unowned > 0) {
+            plugin.getLogger().warning(unowned + " " + contents + " belong to no server yet, so this server does"
+                    + " not load them. On the one server they came from, set CROSS-SERVER.LEGACY-DATA-OWNER: true"
+                    + " and restart it once.");
+        }
+    }
+
+    int adoptUnownedRows(String table, String serverId) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "UPDATE " + table + " SET server_id = ? WHERE server_id IS NULL OR server_id = ''")) {
+            ps.setString(1, serverId);
+            return ps.executeUpdate();
+        }
+    }
+
+    private int countUnownedRows(String table) throws SQLException {
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery(
+                     "SELECT COUNT(*) FROM " + table + " WHERE server_id IS NULL OR server_id = ''")) {
+            return rs.next() ? rs.getInt(1) : 0;
+        }
+    }
+
+    /** What a new row of a per-server table is stamped with; empty outside cross-server mode. */
+    public String serverIdForNewRows() {
+        return scopeValue();
+    }
+
+    /** Whether another server of the network already uses this name in a per-server table. */
+    public boolean isNameTakenElsewhere(String table, String keyColumn, String key) {
+        try {
+            return nameHeldByOtherServer(table, keyColumn, key);
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to check " + table + " for '" + key + "'", e);
+            return false;
+        }
     }
 
     /** {@code " WHERE server_id = ?"} while scoped, or an empty string. */
