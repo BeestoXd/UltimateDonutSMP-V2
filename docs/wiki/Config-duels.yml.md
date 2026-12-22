@@ -464,6 +464,7 @@ Cross-server BungeeCord / Velocity Redis sync settings
 | `CROSS_SERVER.STALE_QUEUE_TIMEOUT_SECONDS` | `integer` | Any integer | `45` | Stale queue request timeout (in seconds) |
 | `CROSS_SERVER.TRANSFER_TIMEOUT_SECONDS` | `integer` | Any integer | `20` | Player proxy transfer timeout (in seconds) |
 | `CROSS_SERVER.PROXY_SERVER_NAME` | `string` | Any text | `''` | Proxy server target name |
+| `CROSS_SERVER.RETURN_TO_ORIGIN` | `boolean` | `true`, `false` | `true` | Send a player who was moved here for a duel back to their own server afterwards |
 | `CROSS_SERVER.ALLOWED_QUEUE_SERVERS` | `list` | A list of values | _(empty list)_ | List of server IDs allowed for duel matchmaking queues |
 | `CROSS_SERVER.ALLOWED_MATCH_SERVERS` | `list` | A list of values | _(empty list)_ | List of server IDs allowed to host duel matches |
 
@@ -487,6 +488,8 @@ CROSS_SERVER:
   TRANSFER_TIMEOUT_SECONDS: 20
   # Proxy server target name
   PROXY_SERVER_NAME: ""
+  # Send a player who was moved here for a duel back to their own server afterwards (true / false)
+  RETURN_TO_ORIGIN: true
   # List of server IDs allowed for duel matchmaking queues
   ALLOWED_QUEUE_SERVERS: []
   # List of server IDs allowed to host duel matches

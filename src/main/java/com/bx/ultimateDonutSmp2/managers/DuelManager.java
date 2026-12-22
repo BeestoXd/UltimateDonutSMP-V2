@@ -104,13 +104,18 @@ public class DuelManager {
     ) {
     }
 
-    private record CrossQueueEntry(UUID uuid, String name, String serverId, DuelMapSelection selection, long queuedAt) {
+    /** {@code proxyServer} is what the proxy calls their server, which is where they go back to. */
+    private record CrossQueueEntry(UUID uuid, String name, String serverId, String proxyServer,
+                                   DuelMapSelection selection, long queuedAt) {
     }
 
-    private record PendingCrossServerMatch(String matchId, UUID firstUuid, String firstName,
-                                           UUID secondUuid, String secondName,
+    /** The {@code Origin} fields are null for a player who queued on this server. */
+    private record PendingCrossServerMatch(String matchId, UUID firstUuid, String firstName, String firstOrigin,
+                                           UUID secondUuid, String secondName, String secondOrigin,
                                            DuelMapSelection selection, long expiresAt) {
     }
+
+    private static final long RETURN_TO_ORIGIN_DELAY_TICKS = 20L;
 
     private static final String TERRAIN_MODE_SETTINGS_PATH = "MAP_SOURCES.RANDOM_BIOMES.TERRAIN_MODE_SETTINGS";
     /** Extra time on top of the configured return delay before a transition is considered stuck. */
@@ -137,6 +142,8 @@ public class DuelManager {
     private final Map<Long, Map<UUID, GeneratedInventorySnapshot>> generatedMatchInventorySnapshots = new HashMap<>();
     private final Map<Long, Map<BlockKey, String>> generatedBlockSnapshots = new HashMap<>();
     private final Map<String, PendingCrossServerMatch> pendingCrossServerMatches = new HashMap<>();
+    /** Players the proxy brought here for a duel, and the server they came from. */
+    private final Map<UUID, String> duelOrigins = new HashMap<>();
     private final Set<String> seenCrossServerMessages = new HashSet<>();
     private final java.util.concurrent.atomic.AtomicBoolean crossServerPollRunning =
             new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -200,6 +207,7 @@ public class DuelManager {
         generatedMatchInventorySnapshots.clear();
         generatedBlockSnapshots.clear();
         pendingCrossServerMatches.clear();
+        duelOrigins.clear();
         recentlyFinishedParticipants.clear();
         seenCrossServerMessages.clear();
         unsubscribeCrossServer();
@@ -1666,6 +1674,7 @@ public class DuelManager {
         }
 
         UUID uuid = player.getUniqueId();
+        duelOrigins.remove(uuid);
         if (isTransitioning(uuid) || transitionStates.containsKey(uuid)) {
             restoreTransitionState(player);
         }
@@ -2682,6 +2691,7 @@ public class DuelManager {
         values.put("uuid", uuid);
         values.put("name", plainPublicName(player));
         values.put("serverId", getLocalServerId());
+        values.put("proxyServer", getCrossProxyServerName());
         values.put("map", (selection == null ? DuelMapSelection.randomStatic() : selection).serialize());
         values.put("queuedAt", Long.toString(now));
 
@@ -2807,8 +2817,10 @@ public class DuelManager {
                         matchId,
                         first.uuid(),
                         first.name(),
+                        originOf(first),
                         second.uuid(),
                         second.name(),
+                        originOf(second),
                         selection,
                         System.currentTimeMillis() + getCrossTransferTimeoutMillis()
                 );
@@ -2823,6 +2835,47 @@ public class DuelManager {
                 return;
             }
         }
+    }
+
+    private String originOf(CrossQueueEntry entry) {
+        return entry.serverId().equals(getLocalServerId()) ? null : entry.proxyServer();
+    }
+
+    /**
+     * Sends a player who was brought here for a duel back to the server they queued on, once
+     * nothing about the match holds them any more (#378).
+     */
+    private void returnToOrigin(Player player) {
+        String origin = player == null ? null : duelOrigins.get(player.getUniqueId());
+        if (origin == null || getActiveMatch(player.getUniqueId()) != null) {
+            return;
+        }
+        duelOrigins.remove(player.getUniqueId());
+        if (!config().getBoolean("CROSS_SERVER.RETURN_TO_ORIGIN", true)) {
+            return;
+        }
+        plugin.getSpigotScheduler().runEntityLater(player, () -> {
+            if (player.isOnline() && getActiveMatch(player.getUniqueId()) == null) {
+                transferPlayerToProxyServer(player, origin);
+            }
+        }, RETURN_TO_ORIGIN_DELAY_TICKS);
+    }
+
+    /** Remembers where the players of a match came from; {@code returnToOrigin} sends them back. */
+    private void rememberOrigins(PendingCrossServerMatch match) {
+        if (match.firstOrigin() != null) {
+            duelOrigins.put(match.firstUuid(), match.firstOrigin());
+        }
+        if (match.secondOrigin() != null) {
+            duelOrigins.put(match.secondUuid(), match.secondOrigin());
+        }
+    }
+
+    private void cancelPendingMatch(PendingCrossServerMatch match, Set<String> completed) {
+        completed.add(match.matchId());
+        rememberOrigins(match);
+        returnToOrigin(Bukkit.getPlayer(match.firstUuid()));
+        returnToOrigin(Bukkit.getPlayer(match.secondUuid()));
     }
 
     private boolean leftLocalQueue(CrossQueueEntry entry) {
@@ -2865,7 +2918,9 @@ public class DuelManager {
             if (serverId.isBlank()) {
                 return null;
             }
-            return new CrossQueueEntry(uuid, name, serverId, parseMapSelection(values.get("map")), queuedAt);
+            String proxyServer = values.getOrDefault("proxyServer", "");
+            return new CrossQueueEntry(uuid, name, serverId, proxyServer.isBlank() ? serverId : proxyServer,
+                    parseMapSelection(values.get("map")), queuedAt);
         } catch (IllegalArgumentException exception) {
             return null;
         }
@@ -2954,10 +3009,10 @@ public class DuelManager {
         }
 
         long now = System.currentTimeMillis();
-        List<String> completed = new ArrayList<>();
+        Set<String> completed = new HashSet<>();
         for (PendingCrossServerMatch match : new ArrayList<>(pendingCrossServerMatches.values())) {
             if (now >= match.expiresAt()) {
-                completed.add(match.matchId());
+                cancelPendingMatch(match, completed);
                 continue;
             }
 
@@ -2968,7 +3023,7 @@ public class DuelManager {
             }
 
             if (!canEnterDuel(first, true) || !canEnterDuel(second, false)) {
-                completed.add(match.matchId());
+                cancelPendingMatch(match, completed);
                 continue;
             }
 
@@ -2977,7 +3032,7 @@ public class DuelManager {
                 if (worldManager.canPrepareGeneratedArenas()) {
                     continue;
                 }
-                completed.add(match.matchId());
+                cancelPendingMatch(match, completed);
                 sendMessage(first, "CROSS_SERVER_NO_ARENA", "&ccross-server duel could not start because no arena is available.");
                 sendMessage(second, "CROSS_SERVER_NO_ARENA", "&ccross-server duel could not start because no arena is available.");
                 continue;
@@ -2986,6 +3041,11 @@ public class DuelManager {
             removeLocalQueueEntry(first.getUniqueId());
             removeLocalQueueEntry(second.getUniqueId());
             startMatch(first, second, resolvedArena, DuelMatch.MatchType.QUEUE, DuelPrivacyMode.INVITE_ONLY, getLocalServerId());
+            // Only now: starting a match also clears leftovers of an earlier one, which would send
+            // them straight back. If it did not start after all, going back is the right thing.
+            rememberOrigins(match);
+            returnToOrigin(first);
+            returnToOrigin(second);
             completed.add(match.matchId());
         }
         completed.forEach(pendingCrossServerMatches::remove);
@@ -4241,6 +4301,7 @@ public class DuelManager {
         TitleUtils.clearTitle(player);
         clearTemporaryVanish(player);
         transitioningPlayers.remove(uuid);
+        returnToOrigin(player);
     }
 
     private boolean isProtectedByOtherFeature(UUID uuid) {
