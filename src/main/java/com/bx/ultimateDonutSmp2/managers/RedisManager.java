@@ -13,10 +13,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -26,12 +24,10 @@ public class RedisManager {
 
     private final UltimateDonutSmp2 plugin;
     private final Object lifecycleLock = new Object();
-    private final AtomicBoolean subscriberRunning = new AtomicBoolean(false);
     private final Map<String, Consumer<String>> subscriptions = new ConcurrentHashMap<>();
 
     private volatile JedisPool pool;
-    private volatile JedisPubSub subscriber;
-    private volatile ExecutorService subscriberExecutor;
+    private volatile SubscriberSession subscriber;
     private volatile boolean connected;
     private volatile String lastFailureMessage = "";
 
@@ -71,6 +67,14 @@ public class RedisManager {
 
     public boolean isConnected() {
         return connected;
+    }
+
+    /**
+     * Asks Redis right now instead of trusting the last result, for a caller that decides something
+     * long-lived on the answer. Blocks for up to {@code REDIS.TIMEOUT}.
+     */
+    public boolean ping() {
+        return withJedis(jedis -> "PONG".equalsIgnoreCase(jedis.ping()), false);
     }
 
     public boolean publish(String channel, String payload) {
@@ -266,89 +270,106 @@ public class RedisManager {
     private void restartSubscriber() {
         stopSubscriber(false);
 
-        if (!isEnabled() || pool == null || subscriptions.isEmpty()) {
+        String[] channels = subscriptions.keySet().stream()
+                .filter(channel -> channel != null && !channel.isBlank())
+                .toArray(String[]::new);
+        if (!isEnabled() || pool == null || channels.length == 0) {
             return;
         }
 
-        subscriberRunning.set(true);
-        subscriberExecutor = Executors.newSingleThreadExecutor(runnable -> {
-            Thread thread = new Thread(runnable, "UltimateDonutSmp2-RedisSubscriber");
-            thread.setDaemon(true);
-            return thread;
-        });
-        subscriberExecutor.submit(this::runSubscriber);
+        SubscriberSession session = new SubscriberSession(channels);
+        subscriber = session;
+        Thread thread = new Thread(session, "UltimateDonutSmp2-RedisSubscriber");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void stopSubscriber(boolean clearSubscriptions) {
-        subscriberRunning.set(false);
-
-        JedisPubSub currentSubscriber = subscriber;
-        if (currentSubscriber != null) {
-            try {
-                currentSubscriber.unsubscribe();
-            } catch (Exception ignored) {
-            }
-        }
+        SubscriberSession current = subscriber;
         subscriber = null;
-
-        ExecutorService currentExecutor = subscriberExecutor;
-        if (currentExecutor != null) {
-            currentExecutor.shutdownNow();
-            try {
-                currentExecutor.awaitTermination(2, TimeUnit.SECONDS);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-            }
+        if (current != null) {
+            current.stop();
         }
-        subscriberExecutor = null;
 
         if (clearSubscriptions) {
             subscriptions.clear();
         }
     }
 
-    private void runSubscriber() {
-        while (subscriberRunning.get() && isEnabled()) {
-            JedisPool currentPool = pool;
-            if (currentPool == null) {
-                connected = false;
-                sleepBeforeReconnect();
-                continue;
-            }
+    /**
+     * One subscriber connection and the thread reading it. Channels are registered one after another
+     * while the plugin starts, and each one replaces the session. Sending UNSUBSCRIBE from the
+     * registering thread used to land inside the SUBSCRIBE this thread was still writing, which
+     * Redis answers with a protocol error (#350). Stopping a session closes its connection instead
+     * and writes nothing.
+     */
+    private final class SubscriberSession implements Runnable {
 
-            String[] channels = subscriptions.keySet().stream()
-                    .filter(channel -> channel != null && !channel.isBlank())
-                    .toArray(String[]::new);
-            if (channels.length == 0) {
-                return;
-            }
+        private final String[] channels;
+        private final CountDownLatch stopSignal = new CountDownLatch(1);
+        private volatile Jedis connection;
 
-            JedisPubSub currentSubscriber = new JedisPubSub() {
-                @Override
-                public void onMessage(String subscribedChannel, String message) {
-                    Consumer<String> consumer = subscriptions.get(subscribedChannel);
-                    if (consumer == null) {
+        private SubscriberSession(String[] channels) {
+            this.channels = channels;
+        }
+
+        private boolean stopped() {
+            return stopSignal.getCount() == 0L;
+        }
+
+        private void stop() {
+            stopSignal.countDown();
+            Jedis current = connection;
+            if (current != null) {
+                try {
+                    current.disconnect();
+                } catch (Exception ignored) {
+                    // Already closed.
+                }
+            }
+        }
+
+        @Override
+        public void run() {
+            while (!stopped() && isEnabled()) {
+                JedisPool currentPool = pool;
+                if (currentPool == null) {
+                    return;
+                }
+
+                try (Jedis jedis = currentPool.getResource()) {
+                    connection = jedis;
+                    if (stopped()) {
                         return;
                     }
-                    consumer.accept(message);
+                    jedis.subscribe(new JedisPubSub() {
+                        @Override
+                        public void onMessage(String subscribedChannel, String message) {
+                            Consumer<String> consumer = subscriptions.get(subscribedChannel);
+                            if (consumer != null && !stopped()) {
+                                consumer.accept(message);
+                            }
+                        }
+                    }, channels);
+                } catch (Exception exception) {
+                    // Only this connection failed. Whether Redis itself answers is for the calls
+                    // that use the pool to say, so the connected flag stays out of it.
+                    if (!stopped()) {
+                        logFailure("redis subscriber failed: " + exception.getMessage());
+                        waitBeforeReconnect();
+                    }
+                } finally {
+                    connection = null;
                 }
-            };
-            subscriber = currentSubscriber;
+            }
+        }
 
-            try (Jedis jedis = currentPool.getResource()) {
-                connected = true;
-                lastFailureMessage = "";
-                jedis.subscribe(currentSubscriber, channels);
-            } catch (Exception exception) {
-                connected = false;
-                if (subscriberRunning.get()) {
-                    logFailure("redis subscriber failed: " + exception.getMessage());
-                    sleepBeforeReconnect();
-                }
-            } finally {
-                if (subscriber == currentSubscriber) {
-                    subscriber = null;
-                }
+        private void waitBeforeReconnect() {
+            try {
+                stopSignal.await(getReconnectDelayMillis(), TimeUnit.MILLISECONDS);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                stopSignal.countDown();
             }
         }
     }
@@ -403,14 +424,6 @@ public class RedisManager {
                 currentPool.close();
             } catch (Exception ignored) {
             }
-        }
-    }
-
-    private void sleepBeforeReconnect() {
-        try {
-            Thread.sleep(getReconnectDelayMillis());
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
         }
     }
 

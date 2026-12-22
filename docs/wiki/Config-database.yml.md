@@ -185,9 +185,11 @@ new value straight away. Behind a proxy a player reaches the new server before t
 saved them, so the new server saves only their balance until the old one reports its save (or
 `HANDOFF-WAIT-MS` runs out), then reads their data again. Switching servers is not delayed.
 
-With `SQLITE` or `MONGODB`, or without a working Redis, cross-server mode refuses to start. The
-console says why, and the server keeps running on its own as before. `/ultimatedonutsmp2 setup`
-shows the current state on its `cross-server` line.
+With `SQLITE` or `MONGODB`, or with `REDIS.ENABLED: false`, cross-server mode refuses to start.
+The console says why, and the server keeps running on its own as before. If Redis is enabled but
+doesn't answer, the server tries again every 10 seconds and turns cross-server mode on once it
+does; in the meantime it already saves balances as changes, so it can't overwrite the others.
+`/ultimatedonutsmp2 setup` shows the current state on its `cross-server` line.
 
 Money, shards and the rest of the player row, the auction house, teams, bounties, crate keys,
 follows and ignore lists are shared. A listing bought on one server disappears from the others
