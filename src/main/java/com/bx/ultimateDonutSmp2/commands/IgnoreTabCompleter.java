@@ -2,7 +2,6 @@ package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.IgnoreEntry;
-import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
@@ -35,12 +34,9 @@ public class IgnoreTabCompleter implements TabCompleter {
             return partialMatches(args[0], completions);
         }
 
+        completions.addAll(plugin.getHideManager().onlineNames(player));
+        completions.remove(plugin.getHideManager().plainPublicName(player));
         completions.add("list");
-        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            if (!onlinePlayer.getUniqueId().equals(player.getUniqueId())) {
-                completions.add(onlinePlayer.getName());
-            }
-        }
         return partialMatches(args[0], completions);
     }
 

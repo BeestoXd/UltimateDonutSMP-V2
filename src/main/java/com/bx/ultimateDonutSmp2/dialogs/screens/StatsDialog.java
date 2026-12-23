@@ -407,11 +407,8 @@ public final class StatsDialog extends DialogScreen {
     }
 
     private boolean hiddenFrom(Player viewer, Player target) {
-        if (plugin.getHideManager() == null) {
-            return false;
-        }
-        return plugin.getHideManager().isHidden(target.getUniqueId())
-                && !plugin.getHideManager().canSeeRealIdentity(viewer);
+        return target != null && plugin.getHideManager() != null
+                && plugin.getHideManager().isConcealedFrom(viewer, target);
     }
 
     private boolean online(Player viewer, UUID target) {

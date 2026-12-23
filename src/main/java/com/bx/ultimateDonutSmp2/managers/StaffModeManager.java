@@ -977,6 +977,7 @@ public class StaffModeManager {
 
         runtimeSessions.remove(player.getUniqueId());
         activeStates.remove(player.getUniqueId());
+        announceToNetwork();
         restartRecoveryOnly.remove(player.getUniqueId());
         plugin.getDatabaseManager().deleteStaffModeState(player.getUniqueId());
         plugin.getDatabaseManager().deleteStaffModeSnapshot(player.getUniqueId());
@@ -1025,6 +1026,13 @@ public class StaffModeManager {
         return true;
     }
 
+    /** The other servers would find a vanished player until the next regular announcement. */
+    private void announceToNetwork() {
+        if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().queueRoster();
+        }
+    }
+
     private boolean setVanish(Player player, boolean active, boolean notify) {
         if (player == null || !isInStaffMode(player.getUniqueId())) {
             return false;
@@ -1044,6 +1052,7 @@ public class StaffModeManager {
         refreshTool(player, StaffToolType.VANISH);
 
         if (wasVanished != active) {
+            announceToNetwork();
             if (active && shouldSendFakeLeaveOnVanish()) {
                 broadcastFakeLeave(player);
             } else if (!active && shouldSendFakeJoinOnUnvanish()) {
@@ -1202,7 +1211,7 @@ public class StaffModeManager {
         }
     }
 
-    private boolean canSeeVanished(Player viewer, Player vanishedTarget) {
+    public boolean canSeeVanished(Player viewer, Player vanishedTarget) {
         return viewer != null
                 && vanishedTarget != null
                 && (viewer.getUniqueId().equals(vanishedTarget.getUniqueId())

@@ -238,7 +238,14 @@ public class HideManager {
         return config().getString("STAFF-MARKER", "&8[&cH&8] ");
     }
 
+    /** Finds a player by what the viewer may call them. Vanished staff are offline to everybody else. */
     public Player findOnlinePlayer(CommandSender viewer, String input) {
+        Player found = findOnlineOrVanished(viewer, input);
+        return found == null || isVanishedFrom(viewer, found) ? null : found;
+    }
+
+    /** For answering somebody who wrote first, such as a teleport request from a vanished staff member. */
+    public Player findOnlineOrVanished(CommandSender viewer, String input) {
         if (input == null || input.isBlank()) {
             return null;
         }
@@ -288,10 +295,25 @@ public class HideManager {
         return stored;
     }
 
+    private boolean isVanishedFrom(CommandSender viewer, Player target) {
+        StaffModeManager staffMode = plugin.getStaffModeManager();
+        return viewer instanceof Player player && staffMode != null
+                && staffMode.isVanished(target.getUniqueId())
+                && !staffMode.canSeeVanished(player, target);
+    }
+
+    /** Whether somebody is behind an alias or in staff vanish, and must not turn up in the viewer's lists. */
+    public boolean isConcealedFrom(CommandSender viewer, Player target) {
+        return isHidden(target.getUniqueId()) && !canSeeRealIdentity(viewer) || isVanishedFrom(viewer, target);
+    }
+
     public List<String> onlineNames(CommandSender viewer) {
         boolean bypass = canSeeRealIdentity(viewer);
         List<String> names = new ArrayList<>();
         for (Player player : Bukkit.getOnlinePlayers()) {
+            if (isVanishedFrom(viewer, player)) {
+                continue;
+            }
             HideState state = getState(player.getUniqueId());
             if (state == null) {
                 names.add(player.getName());

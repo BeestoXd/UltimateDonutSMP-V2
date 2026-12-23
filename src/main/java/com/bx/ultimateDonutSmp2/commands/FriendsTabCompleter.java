@@ -2,7 +2,6 @@ package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.FollowEntry;
-import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
@@ -45,12 +44,8 @@ public class FriendsTabCompleter implements TabCompleter {
         if (args.length == 2) {
             String sub = args[0].toLowerCase();
             if (sub.equals("follow") || sub.equals("add")) {
-                List<String> players = new ArrayList<>();
-                for (Player online : Bukkit.getOnlinePlayers()) {
-                    if (!online.getUniqueId().equals(player.getUniqueId())) {
-                        players.add(plugin.getHideManager().plainPublicName(online));
-                    }
-                }
+                List<String> players = plugin.getHideManager().onlineNames(player);
+                players.remove(plugin.getHideManager().plainPublicName(player));
                 return partialMatches(args[1], players);
             }
 
