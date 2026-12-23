@@ -4664,6 +4664,7 @@ BEDROCK:
     TEAM_DELETE: 'Delete team home'
     TEAM_DELETE_TITLE: 'Delete the team home?'
     ENTRY: "{home}\n({world})"
+    ENTRY_OTHER_SERVER: "{home}\n({world}, {server})"
     TELEPORT: 'Teleport'
     RENAME: 'Rename'
     RENAME_TITLE: 'Rename {home}'

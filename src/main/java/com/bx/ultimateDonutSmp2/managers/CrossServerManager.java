@@ -791,6 +791,12 @@ public class CrossServerManager {
         return target == null || target.equalsIgnoreCase(serverId()) ? null : target;
     }
 
+    /** What to call the server from {@link #remoteServerFor} in a menu, or null for a place on this one. */
+    public String remoteServerName(Location destination) {
+        String server = remoteServerFor(destination);
+        return server == null ? null : plugin.getNetworkStatusManager().resolveDisplayName(server);
+    }
+
     /**
      * Sends a player to the server a destination lives on and teleports them there once they
      * arrive. The destination is parked in Redis first, so the receiving server can find it when

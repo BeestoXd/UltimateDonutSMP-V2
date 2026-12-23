@@ -62,6 +62,7 @@ COLUMNS controls how many buttons sit side by side.
 | [`ENABLED`](#section-enabled) | boolean | `true` |
 | [`PAUSE-SCREEN`](#section-pause-screen) | section | 3 keys |
 | [`SCREENS`](#section-screens) | section | 10 keys |
+| [`OTHER-SERVER`](#section-other-server) | string | ` &7(%server%)` |
 | [`DONUT_SMP_DIALOG`](#section-donut-smp-dialog) | section | 8 keys |
 | [`SETTINGS_DIALOG`](#section-settings-dialog) | section | 15 keys |
 | [`PAY_DIALOG`](#section-pay-dialog) | section | 10 keys |
@@ -184,6 +185,27 @@ SCREENS:
   TELEPORT: true
   RTP-QUEUE: true
   AMETHYST: true
+```
+
+</details>
+
+---
+
+## Section: `OTHER-SERVER`
+
+Added to the name of a home or a player that is on another server of the network. `%server%` is that server's `DISPLAY` name in `network.yml`.
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `OTHER-SERVER` | `string` | Any text | ` &7(%server%)` | Added to the name of a home or a player that is on another server of the network. |
+
+<details>
+<summary>Default <code>OTHER-SERVER</code> block as shipped</summary>
+
+```yaml
+# Added to the name of a home or a player that is on another server of the network.
+# %server% is that server's DISPLAY name in network.yml.
+OTHER-SERVER: " &7(%server%)"
 ```
 
 </details>

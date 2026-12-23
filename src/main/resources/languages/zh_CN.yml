@@ -3961,6 +3961,7 @@ BEDROCK:
     TEAM_DELETE: '删除队伍的家'
     TEAM_DELETE_TITLE: '删除队伍的家？'
     ENTRY: "{home}\n({world})"
+    ENTRY_OTHER_SERVER: "{home}\n({world}, {server})"
     TELEPORT: '传送'
     RENAME: '重命名'
     RENAME_TITLE: '重命名 {home}'

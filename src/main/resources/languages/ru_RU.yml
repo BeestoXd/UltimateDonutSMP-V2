@@ -4032,6 +4032,7 @@ BEDROCK:
     TEAM_DELETE: 'Удалить дом команды'
     TEAM_DELETE_TITLE: 'Удалить дом команды?'
     ENTRY: "{home}\n({world})"
+    ENTRY_OTHER_SERVER: "{home}\n({world}, {server})"
     TELEPORT: 'Телепортироваться'
     RENAME: 'Переименовать'
     RENAME_TITLE: 'Переименовать {home}'

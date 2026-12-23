@@ -4102,6 +4102,7 @@ BEDROCK:
     TEAM_DELETE: 'Team-Home löschen'
     TEAM_DELETE_TITLE: 'Team-Home löschen?'
     ENTRY: "{home}\n({world})"
+    ENTRY_OTHER_SERVER: "{home}\n({world}, {server})"
     TELEPORT: 'Teleportieren'
     RENAME: 'Umbenennen'
     RENAME_TITLE: '{home} umbenennen'

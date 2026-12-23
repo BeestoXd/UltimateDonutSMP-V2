@@ -98,17 +98,22 @@ public final class HomesDialog extends DialogScreen {
         String entryFormat = config.string(LIST + ".ENTRY-FORMAT", "%icon% %name%");
         String plainFormat = config.string(LIST + ".ENTRY-FORMAT-NO-ICON", "%name%");
         String tooltip = config.string(LIST + ".HOME-TOOLTIP", "%name%\nClick to manage");
+        String otherServer = config.string("OTHER-SERVER", " &7(%server%)");
         for (int index = 0; index < shown; index++) {
             if (index < homes.size()) {
                 Home home = homes.get(index);
                 String icon = iconTagOf(home);
+                String server = plugin.getCrossServerManager().remoteServerName(home.getLocation());
                 Map<String, String> entryTokens = DialogConfig.tokens(
                         "name", home.getName(),
                         "slot", String.valueOf(index + 1),
-                        "icon", icon
+                        "icon", icon,
+                        "server", server == null ? "" : server
                 );
                 screen.button(
-                        DialogConfig.apply(icon.isEmpty() ? plainFormat : entryFormat, entryTokens),
+                        DialogConfig.apply(
+                                (icon.isEmpty() ? plainFormat : entryFormat) + (server == null ? "" : otherServer),
+                                entryTokens),
                         DialogConfig.apply(tooltip, entryTokens),
                         width,
                         DialogActions.HOME_MANAGE + index
