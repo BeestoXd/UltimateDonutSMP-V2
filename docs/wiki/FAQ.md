@@ -46,22 +46,15 @@ players onto a live network. Full write-up: [Dialog API & older clients](Dialog-
 
 ## Shop or menus do not work on Bedrock (Geyser)
 
-That is expected for anything that uses Mojang's **Java Dialog API**. Bedrock clients — including
-everyone joining through **Geyser** — do not render those screens. `/menu`, `/ah`, `/pay`,
-`/settings`, `/homes` (dialog path), and most other DonutSMP-style menus are **Java Edition only**.
+They should. Bedrock gets the chest menus as they are, and dialogs as forms. When that doesn't happen, it is
+nearly always the setup:
 
-**`/shop` (Quick Buy)** is different: the main grid is a **chest menu**, which Geyser can display.
-To **pin a new item** from Bedrock without opening the Java Choose Item dialog:
+1. Run `/ultimatedonutsmp2 setup` and read the `bedrock` line.
+2. Behind a proxy, Floodgate has to be on the proxy **and** on this server, with the proxy's `key.pem` and
+   `send-floodgate-data: true`.
+3. Update Geyser. Versions from before mid-2025 can't show dialogs.
 
-1. Install **Floodgate** on the backend (not Geyser alone) and link it to Geyser.
-2. Leave `QUICK-BUY.BEDROCK.ENABLED: true` in `shop.yml` (default).
-
-Floodgate players get a paged Bedrock form with search. Without Floodgate, pinning uses the chest
-catalogue, and search asks for the item name in chat. Search does not open a Java dialog or a sign
-on Bedrock. Either one can leave the player unable to open the shop until they rejoin.
-
-This cannot be "fixed" into full Bedrock parity while the network relies on Dialog API for Java.
-Full tables and operator steps: [Dialog API & older clients — Bedrock](Dialog-API-and-Older-Clients#bedrock-players-geyser--floodgate).
+The whole setup, what is different on Bedrock, and a list of symptoms: [Bedrock players](Bedrock-Players).
 
 ---
 

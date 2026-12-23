@@ -53,13 +53,9 @@ versions on Velocity, BungeeCord, or ViaVersion. Full detail:
 
 ### Bedrock (Geyser / Floodgate)
 
-Bedrock clients do not implement Java dialogs. Geyser does not change that — dialog-first commands
-(`/menu`, `/ah`, `/pay`, and similar) stay **Java-only**.
-
-If Bedrock players should use **Quick Buy pinning**, **Orders** text prompts, or **Homes** forms,
-install **Floodgate** on the backend and pair it with Geyser. `/shop` still opens a chest grid
-without Floodgate; pinning then uses the chest catalogue instead of Bedrock forms. See
-[Dialog API & older clients — Bedrock](Dialog-API-and-Older-Clients#bedrock-players-geyser--floodgate).
+Bedrock players can join through Geyser, and the menus work for them. Install **Floodgate** too, or they get
+chests and questions in chat where forms would be easier. Behind a proxy it has to be on the proxy and on
+every server, with the same `key.pem`. Step by step: [Bedrock players](Bedrock-Players).
 
 ---
 
@@ -194,6 +190,10 @@ lists are shared. Homes, warps and team homes are shared as well; using one that
 another server sends the player there through the proxy, so `LOCAL_SERVER_ID` has to match the
 proxy's name for each server. Spawners, crates, cuboids and portals stay with the server they were
 placed on.
+
+Private messages, teleport requests, payments, team chat and staff commands reach players on every server.
+Public chat stays on its own server unless you turn on `CHAT.NETWORK-CHAT` in
+[config.yml](Config-config.yml) on each of them.
 
 If the database already holds data from before, set `LEGACY-DATA-OWNER: true` under
 `CROSS-SERVER` on the one server that data came from, restart it once, then set it back to
