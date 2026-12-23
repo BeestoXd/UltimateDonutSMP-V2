@@ -216,7 +216,7 @@ Buying from the browse menu is checked against `ultimatedonutsmp2.auctionhouse.b
 | `key` | `<player> <id> <amount>` | `ultimatedonutsmp2.admin.crate` | Add keys to a player. |
 | `take` | `<player> <id> <amount>` | `ultimatedonutsmp2.admin.crate` | Remove keys from a player. |
 | `set` | `<player> <id> <amount>` | `ultimatedonutsmp2.admin.crate` | Set a player's key balance. |
-| `keyall` | `<id> <amount>` | `ultimatedonutsmp2.admin.crate.keyall` | Give keys to every online player. |
+| `keyall` | `<id> <amount> [network]` | `ultimatedonutsmp2.admin.crate.keyall` | Give keys to every online player on this server. With `network` every server in cross-server mode gives them to its own players, and you see how many that were and where. |
 | `add` | `<id>` | `ultimatedonutsmp2.admin.crate` | Open the GUI editor. |
 | `add` | `<id> <slot>` | `ultimatedonutsmp2.admin.crate` | Add the held item as a reward at that slot. |
 | `add` | `<id> <slot> command <cmd…>` | `ultimatedonutsmp2.admin.crate` | Add a console-command reward. `{player}` is replaced when it runs. |

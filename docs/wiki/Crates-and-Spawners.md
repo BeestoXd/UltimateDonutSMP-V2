@@ -28,7 +28,7 @@ balances. Administrators use `/crate`. All three share `CrateCommand`. The featu
 | `/crate key <player> <id> <amount>` | `.admin.crate` | Add keys |
 | `/crate take <player> <id> <amount>` | `.admin.crate` | Remove keys |
 | `/crate set <player> <id> <amount>` | `.admin.crate` | Set a key balance |
-| `/crate keyall <id> <amount>` | `ultimatedonutsmp2.admin.crate.keyall` | Give keys to everyone online |
+| `/crate keyall <id> <amount> [network]` | `ultimatedonutsmp2.admin.crate.keyall` | Give keys to everyone online on this server, or on every server of the network |
 | `/crate add <id>` | `.admin.crate` | Open the GUI editor |
 | `/crate add <id> <slot>` | `.admin.crate` | Add the held item as a reward |
 | `/crate add <id> <slot> command <cmd…>` | `.admin.crate` | Add a console-command reward |
@@ -47,7 +47,9 @@ Rewards are **weighted**, not percentages. A reward's chance is its weight divid
 weight of that crate's pool, so adding a reward dilutes everything else unless you rebalance.
 
 The scheduled Key-All broadcast is a separate task (`KeyAllManager`) configured under `KEY-ALL` in
-[config.yml](Config-config.yml). `/crate keyall` is the manual version of the same idea.
+[config.yml](Config-config.yml). `/crate keyall` is the manual version of the same idea. The timed one runs on each server for itself. The
+manual one does too, unless you add `network`: then every server in cross-server mode takes part, as long
+as it has a crate with the same id.
 
 ### GUI shorthand for non-item rewards
 

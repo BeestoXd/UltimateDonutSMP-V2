@@ -73,6 +73,8 @@ public class CrossServerManager {
     static final String TYPE_ROSTER_GONE = "ROSTER_GONE";
     static final String TYPE_NOTICE = "NOTICE";
     static final String TYPE_TEAM_LINE = "TEAM_LINE";
+    static final String TYPE_KEY_ALL = "KEY_ALL";
+    static final String TYPE_KEY_ALL_ANSWER = "KEY_ALL_ANSWER";
     static final String NOTICE_MESSAGE = "MESSAGE";
     static final String NOTICE_MESSAGE_RESULT = "MESSAGE_RESULT";
     static final String NOTICE_TEAM_INVITE = "TEAM_INVITE";
@@ -129,6 +131,7 @@ public class CrossServerManager {
     private final HandoffTracker handoffs = new HandoffTracker();
     private final NetworkRoster roster = new NetworkRoster();
     private final RemoteTeleportRequests teleportRequests;
+    private final NetworkKeyAll keyAll;
     private final java.util.concurrent.atomic.AtomicBoolean rosterQueued =
             new java.util.concurrent.atomic.AtomicBoolean(false);
     /** Players logging in who had team chat on at the server they are coming from. */
@@ -146,6 +149,7 @@ public class CrossServerManager {
     public CrossServerManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
         this.teleportRequests = new RemoteTeleportRequests(plugin);
+        this.keyAll = new NetworkKeyAll(plugin);
         reload();
     }
 
@@ -471,6 +475,10 @@ public class CrossServerManager {
     }
 
     /** /tpa and /tpahere requests to and from other servers. */
+    public NetworkKeyAll keyAll() {
+        return keyAll;
+    }
+
     public RemoteTeleportRequests teleportRequests() {
         return teleportRequests;
     }
@@ -946,6 +954,11 @@ public class CrossServerManager {
         }
     }
 
+    /** Sends something to all the other servers, which get it in {@link #handleMessage}. */
+    void tellServers(String type, String argument) {
+        publish(formatMessage(type, instanceToken, argument));
+    }
+
     private void publish(String payload) {
         if (mode != Mode.ACTIVE) {
             return;
@@ -1046,6 +1059,8 @@ public class CrossServerManager {
                 }
             }
             case TYPE_TEAM_LINE -> onMainThread(() -> showTeamLine(message.argument()));
+            case TYPE_KEY_ALL -> onMainThread(() -> keyAll.receive(message.argument()));
+            case TYPE_KEY_ALL_ANSWER -> keyAll.receiveAnswer(message.argument());
             case TYPE_FREEZE -> withPlayer(message, uuid -> {
                 if (plugin.getFreezeManager() != null) {
                     plugin.getFreezeManager().syncFromDatabase(uuid);
