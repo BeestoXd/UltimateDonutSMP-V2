@@ -34,7 +34,7 @@ overwriting it, and drops a copy of the previous version into `config-backups/<t
 | [`PORTAL-SYSTEM`](#section-portal-system) | section | 5 keys |
 | [`SETTINGS`](#section-settings) | section | 20 keys |
 | [`FEATURES_SETTINGS`](#section-features-settings) | section | 1 keys |
-| [`CHAT`](#section-chat) | section | 11 keys |
+| [`CHAT`](#section-chat) | section | 12 keys |
 | [`SERVER-NOTIFICATIONS`](#section-server-notifications) | section | 5 keys |
 | [`AFK-SYSTEM`](#section-afk-system) | section | 5 keys |
 | [`PREVENT-ITEM-DROP`](#section-prevent-item-drop) | section | 4 keys |
@@ -400,6 +400,15 @@ HOVER-TEXT:
 
 </details>
 
+### `CHAT.NETWORK-CHAT`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CHAT.NETWORK-CHAT.ENABLED` | `boolean` | `true`, `false` | `false` | Shows public chat from the other servers of the network, as long as it is on there too. Needs cross-server mode in `database.yml`, and `CHAT.FORMAT-ENABLED`. Mutes and the filter work where a line is typed; players who ignore the sender or turned public chat off don't see it. |
+| `CHAT.NETWORK-CHAT.PREFIX` | `string` | Any text | `&8[&7%server%&8] ` | Put in front of a line from another server. `%server%` is its `DISPLAY` name in `network.yml`. |
+
 ### `CHAT.LOGGING`
 
 #### Options
@@ -550,6 +559,14 @@ CHAT:
     - '&7click to view stats'
     # The text or value for Suggest Command. Available options: Any valid string text
     SUGGEST-COMMAND: '/msg <player> '
+  # Shows public chat from the other servers of the network, as long as it is on there too. Needs
+  # cross-server mode in database.yml, and FORMAT-ENABLED above. Mutes and the filter work where a line is
+  # typed; players who ignore the sender or turned public chat off don't see it.
+  NETWORK-CHAT:
+    # Available options: true, false
+    ENABLED: false
+    # Put in front of a line from another server. %server% is its DISPLAY name in network.yml
+    PREFIX: '&8[&7%server%&8] '
   # Determines whether Global Chat Muted is enabled or disabled. Available options: true, false
   GLOBAL-CHAT-MUTED: false
   # Stops muted players from writing to others with /msg and /r, not only in public chat.

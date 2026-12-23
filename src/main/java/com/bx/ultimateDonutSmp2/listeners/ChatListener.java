@@ -156,6 +156,7 @@ public class ChatListener implements Listener {
                 p.spigot().sendMessage(finalMsg);
             }
         });
+        plugin.getCrossServerManager().chat().share(player.getUniqueId(), finalMsg);
         chatManager.trackAcceptedGlobalMessage(player, rawMessage);
     }
 
