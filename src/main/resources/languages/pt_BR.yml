@@ -4036,6 +4036,7 @@ BEDROCK:
     TEAM_DELETE: 'Excluir a casa do time'
     TEAM_DELETE_TITLE: 'Excluir a casa do time?'
     ENTRY: "{home}\n({world})"
+    ENTRY_OTHER_SERVER: "{home}\n({world}, {server})"
     TELEPORT: 'Teleportar'
     RENAME: 'Renomear'
     RENAME_TITLE: 'Renomear {home}'

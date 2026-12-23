@@ -55,6 +55,10 @@ SCREENS:
   RTP-QUEUE: true
   AMETHYST: true
 
+# Added to the name of a home or a player that is on another server of the network.
+# %server% is that server's DISPLAY name in network.yml.
+OTHER-SERVER: " &7(%server%)"
+
 DONUT_SMP_DIALOG:
   TITLE: "UltimateDonutSmp V2"
   EXTERNAL-TITLE: "UltimateDonutSmp V2"

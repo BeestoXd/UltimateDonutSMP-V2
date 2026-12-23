@@ -4098,6 +4098,7 @@ BEDROCK:
     TEAM_DELETE: 'Hapus home tim'
     TEAM_DELETE_TITLE: 'Hapus home tim?'
     ENTRY: "{home}\n({world})"
+    ENTRY_OTHER_SERVER: "{home}\n({world}, {server})"
     TELEPORT: 'Teleport'
     RENAME: 'Ganti nama'
     RENAME_TITLE: 'Ganti nama {home}'

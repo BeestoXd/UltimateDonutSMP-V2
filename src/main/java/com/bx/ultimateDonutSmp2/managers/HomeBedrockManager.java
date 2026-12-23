@@ -82,8 +82,13 @@ public final class HomeBedrockManager {
         }
 
         for (Home home : homes) {
-            button(form, actions, text("ENTRY", "{home}\n({world})",
-                    "{home}", home.getName(), "{world}", worldName(home.getLocation())),
+            String server = plugin.getCrossServerManager().remoteServerName(home.getLocation());
+            button(form, actions, server == null
+                            ? text("ENTRY", "{home}\n({world})",
+                                    "{home}", home.getName(), "{world}", worldName(home.getLocation()))
+                            : text("ENTRY_OTHER_SERVER", "{home}\n({world}, {server})",
+                                    "{home}", home.getName(), "{world}", worldName(home.getLocation()),
+                                    "{server}", server),
                     () -> openHomeOptions(player, home));
         }
         return send(player, form, actions);
