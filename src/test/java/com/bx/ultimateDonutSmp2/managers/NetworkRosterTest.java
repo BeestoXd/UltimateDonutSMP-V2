@@ -51,6 +51,23 @@ class NetworkRosterTest {
     }
 
     @Test
+    void menusOfferNobodyWhoIsHidingButStaffSeeAll() {
+        NetworkRoster roster = betaWith(
+                new RemotePlayer(MOD, "Mod", "Mod", true, "beta"),
+                new RemotePlayer(EVE, "Eve", "q2UULz_QOH", false, "beta"),
+                new RemotePlayer(BOB, "Bob", "Bob", false, "beta"));
+        roster.update("token-gamma", NetworkRoster.format("gamma", List.of(
+                new RemotePlayer(new UUID(0L, 5L), "adam", "adam", false, "gamma"))), 1_000L);
+
+        assertEquals(List.of("adam", "Bob"), names(roster.listed(false)));
+        assertEquals(List.of("adam", "Bob", "Eve", "Mod"), names(roster.listed(true)));
+    }
+
+    private static List<String> names(List<RemotePlayer> players) {
+        return players.stream().map(RemotePlayer::name).toList();
+    }
+
+    @Test
     void aNewListReplacesTheOldOneAndSilentServersDropOut() {
         NetworkRoster roster = betaWith(new RemotePlayer(BOB, "Bob", "Bob", false, "beta"));
         roster.update("token-beta", NetworkRoster.format("beta", List.of()), 2_000L);

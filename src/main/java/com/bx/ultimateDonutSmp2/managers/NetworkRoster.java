@@ -109,6 +109,23 @@ public final class NetworkRoster {
         return null;
     }
 
+    /**
+     * Everybody to offer in a menu, by name. Players behind an alias are left out like on their own
+     * server, because an entry in a menu carries the player's ID.
+     */
+    public List<RemotePlayer> listed(boolean seesEveryone) {
+        List<RemotePlayer> listed = new ArrayList<>();
+        for (RemoteServer server : servers.values()) {
+            for (RemotePlayer player : server.players().values()) {
+                if (seesEveryone || !player.vanished() && player.publicName().equals(player.name())) {
+                    listed.add(player);
+                }
+            }
+        }
+        listed.sort(java.util.Comparator.comparing(RemotePlayer::name, String.CASE_INSENSITIVE_ORDER));
+        return listed;
+    }
+
     /** Names to suggest while typing a command. */
     public Collection<String> names(boolean seesEveryone) {
         TreeSet<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);

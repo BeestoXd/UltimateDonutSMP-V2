@@ -4,7 +4,6 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogActions;
 import com.bx.ultimateDonutSmp2.dialogs.DialogConfig;
 import com.bx.ultimateDonutSmp2.dialogs.DialogFactory;
-import com.bx.ultimateDonutSmp2.dialogs.DialogScreen;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
 import com.bx.ultimateDonutSmp2.dialogs.DialogText;
 import com.bx.ultimateDonutSmp2.models.FollowEntry;
@@ -34,7 +33,7 @@ import java.util.UUID;
  * <p>{@code + Follow} opens a name search, then a picker of matches. Follow only happens after
  * the player clicks a result.
  */
-public final class FriendsDialog extends DialogScreen {
+public final class FriendsDialog extends PlayerListDialog {
 
     private static final String MENU = "FRIENDS_MENU_DIALOG";
     private static final String SEARCH = "FRIENDS_SEARCH_DIALOG";
@@ -408,11 +407,6 @@ public final class FriendsDialog extends DialogScreen {
             }
         }
         return results;
-    }
-
-    private boolean hiddenFrom(Player viewer, Player target) {
-        return target != null && plugin.getHideManager() != null
-                && plugin.getHideManager().isConcealedFrom(viewer, target);
     }
 
     private void followTarget(Player player, UUID target) {

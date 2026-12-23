@@ -4,11 +4,9 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogActions;
 import com.bx.ultimateDonutSmp2.dialogs.DialogConfig;
 import com.bx.ultimateDonutSmp2.dialogs.DialogFactory;
-import com.bx.ultimateDonutSmp2.dialogs.DialogScreen;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
-import com.bx.ultimateDonutSmp2.models.FollowEntry;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PaymentUtils;
@@ -29,7 +27,7 @@ import java.util.UUID;
  * added anyone, and grows as they pay names typed into the prompt. The payment itself still
  * goes through {@link PaymentUtils}, so every check the chat command applies applies here too.
  */
-public final class PayDialog extends DialogScreen {
+public final class PayDialog extends PlayerListDialog {
 
     private static final String LIST = "PAY_DIALOG";
     private static final String ADD = "ADD_PAY_PLAYER_DIALOG";
@@ -44,7 +42,6 @@ public final class PayDialog extends DialogScreen {
     public boolean open(Player player) {
         DialogSession session = session(player);
         session.setOverlayReturnAction(null);
-        seedShortlist(player, session);
 
         Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
         int width = config.buttonWidth(LIST, 150);
@@ -54,16 +51,14 @@ public final class PayDialog extends DialogScreen {
                 .columns(config.columns(LIST, 2))
                 .text(config.string(LIST + ".DESCRIPTION", "Click a player to pay", tokens));
 
-        List<DialogSession.Shortcut> shortcuts = session.getPayList();
+        List<DialogSession.Shortcut> shortcuts = playersToPick(
+                player, session.getPayList(), config.integer(LIST + ".LIST-SIZE", 24));
         if (shortcuts.isEmpty()) {
             screen.text(config.string(LIST + ".EMPTY-TEXT", "&7Nobody on your list yet."));
         }
         for (DialogSession.Shortcut shortcut : shortcuts) {
-            Component head = DialogPlayerHeads.component(shortcut.uuid(), shortcut.name());
-            Component label = head == null || head.equals(Component.empty())
-                    ? Component.text(shortcut.name())
-                    : head.append(Component.space()).append(Component.text(shortcut.name()));
-            screen.button(label, null, width, DialogActions.PAY_TARGET + shortcut.uuid());
+            screen.button(playerLabel(player, shortcut.uuid(), shortcut.name()), null, width,
+                    DialogActions.PAY_TARGET + shortcut.uuid());
         }
         screen.button(
                 config.string(LIST + ".ADD-BUTTON-LABEL", "&7+ Add Player to List"),
@@ -374,16 +369,6 @@ public final class PayDialog extends DialogScreen {
     @FunctionalInterface
     private interface TargetAmountStep {
         boolean run(Player player, UUID target, double amount);
-    }
-
-    /** Fills an empty shortlist with the people this player follows. */
-    private void seedShortlist(Player player, DialogSession session) {
-        if (!session.getPayList().isEmpty() || plugin.getFriendsManager() == null) {
-            return;
-        }
-        for (FollowEntry entry : plugin.getFriendsManager().getFollowing(player.getUniqueId())) {
-            session.rememberPay(entry.followedUuid(), entry.followedNameSnapshot());
-        }
     }
 
     /** A head for the dialog banner, or null when the target has never joined. */

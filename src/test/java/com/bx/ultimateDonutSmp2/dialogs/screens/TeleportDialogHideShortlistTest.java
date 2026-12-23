@@ -10,16 +10,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TeleportDialogHideShortlistTest {
 
     private static final Path SOURCE = Path.of(
-            "src/main/java/com/bx/ultimateDonutSmp2/dialogs/screens/TeleportDialog.java");
+            "src/main/java/com/bx/ultimateDonutSmp2/dialogs/screens/PlayerListDialog.java");
 
     @Test
-    void seedShortlistDoesNotListHiddenOnlinePlayersByRealName() throws Exception {
+    void theListDoesNotShowHiddenOnlinePlayersByRealName() throws Exception {
         String source = Files.readString(SOURCE);
-        int start = source.indexOf("private void seedShortlist");
-        assertTrue(start >= 0, "seedShortlist should still exist");
+        int start = source.indexOf("playersToPick(");
+        assertTrue(start >= 0, "playersToPick should still exist");
 
         String method = source.substring(start);
-        assertTrue(method.contains("getOnlinePlayers"), "seedShortlist still walks online players");
+        assertTrue(method.contains("getOnlinePlayers"), "playersToPick still walks online players");
         assertTrue(
                 method.contains("isHidden")
                         || method.contains("hiddenFrom")

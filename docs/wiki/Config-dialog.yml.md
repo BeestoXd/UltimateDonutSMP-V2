@@ -65,7 +65,7 @@ COLUMNS controls how many buttons sit side by side.
 | [`OTHER-SERVER`](#section-other-server) | string | ` &7(%server%)` |
 | [`DONUT_SMP_DIALOG`](#section-donut-smp-dialog) | section | 8 keys |
 | [`SETTINGS_DIALOG`](#section-settings-dialog) | section | 15 keys |
-| [`PAY_DIALOG`](#section-pay-dialog) | section | 10 keys |
+| [`PAY_DIALOG`](#section-pay-dialog) | section | 11 keys |
 | [`ADD_PAY_PLAYER_DIALOG`](#section-add-pay-player-dialog) | section | 7 keys |
 | [`PAY_AMOUNTS_DIALOG`](#section-pay-amounts-dialog) | section | 8 keys |
 | [`PAY_CUSTOM_DIALOG`](#section-pay-custom-dialog) | section | 7 keys |
@@ -81,7 +81,7 @@ COLUMNS controls how many buttons sit side by side.
 | [`STATS_SEARCH_DIALOG`](#section-stats-search-dialog) | section | 15 keys |
 | [`ADD_STATS_PLAYER_DIALOG`](#section-add-stats-player-dialog) | section | 7 keys |
 | [`PLAYER_STATS_DIALOG`](#section-player-stats-dialog) | section | 9 keys |
-| [`TELEPORT_DIALOG`](#section-teleport-dialog) | section | 10 keys |
+| [`TELEPORT_DIALOG`](#section-teleport-dialog) | section | 11 keys |
 | [`ADD_TELEPORT_PLAYER_DIALOG`](#section-add-teleport-player-dialog) | section | 5 keys |
 | [`TELEPORT_CONFIRM_DIALOG`](#section-teleport-confirm-dialog) | section | 7 keys |
 | [`TELEPORT_REQUEST_DIALOG`](#section-teleport-request-dialog) | section | 5 keys |
@@ -457,6 +457,7 @@ SETTINGS_DIALOG:
 | `PAY_DIALOG.TITLE` | `string` | Any text | `Pay` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `PAY_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Pay` | External title. |
 | `PAY_DIALOG.DESCRIPTION` | `string` | Any text | `&7Click a player to pay` | Description. |
+| `PAY_DIALOG.LIST-SIZE` | `integer` | Any integer | `24` | How many players the list offers: those picked before, then followed ones, then everybody online, on this server first and then on the others of the network. |
 | `PAY_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
 | `PAY_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
 | `PAY_DIALOG.ADD-BUTTON-LABEL` | `string` | Any text | `&7+ Add Player to List` | Add button label. |
@@ -473,6 +474,9 @@ PAY_DIALOG:
   TITLE: "Pay"
   EXTERNAL-TITLE: "Pay"
   DESCRIPTION: "&7Click a player to pay"
+  # How many players the list offers: those picked before, then followed ones, then everybody online,
+  # on this server first and then on the others of the network.
+  LIST-SIZE: 24
   COLUMNS: 2
   BUTTON-WIDTH: 150
   ADD-BUTTON-LABEL: "&7+ Add Player to List"
@@ -1357,6 +1361,7 @@ PLAYER_STATS_DIALOG:
 | `TELEPORT_DIALOG.TITLE` | `string` | Any text | `Teleport` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `TELEPORT_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Teleport` | External title. |
 | `TELEPORT_DIALOG.DESCRIPTION` | `string` | Any text | `Click a player to teleport` | Description. |
+| `TELEPORT_DIALOG.LIST-SIZE` | `integer` | Any integer | `24` | How many players the list offers: those picked before, then followed ones, then everybody online, on this server first and then on the others of the network. |
 | `TELEPORT_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
 | `TELEPORT_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `100` | Button width. |
 | `TELEPORT_DIALOG.ADD-BUTTON-LABEL` | `string` | Any text | `&7+ Add Player to List` | Add button label. |
@@ -1373,6 +1378,9 @@ TELEPORT_DIALOG:
   TITLE: "Teleport"
   EXTERNAL-TITLE: "Teleport"
   DESCRIPTION: "Click a player to teleport"
+  # How many players the list offers: those picked before, then followed ones, then everybody online,
+  # on this server first and then on the others of the network.
+  LIST-SIZE: 24
   COLUMNS: 2
   BUTTON-WIDTH: 100
   ADD-BUTTON-LABEL: "&7+ Add Player to List"

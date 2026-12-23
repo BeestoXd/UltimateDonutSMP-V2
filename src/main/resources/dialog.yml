@@ -232,6 +232,9 @@ PAY_DIALOG:
   TITLE: "Pay"
   EXTERNAL-TITLE: "Pay"
   DESCRIPTION: "&7Click a player to pay"
+  # How many players the list offers: those picked before, then followed ones, then everybody online,
+  # on this server first and then on the others of the network.
+  LIST-SIZE: 24
   COLUMNS: 2
   BUTTON-WIDTH: 150
   ADD-BUTTON-LABEL: "&7+ Add Player to List"
@@ -518,6 +521,9 @@ TELEPORT_DIALOG:
   TITLE: "Teleport"
   EXTERNAL-TITLE: "Teleport"
   DESCRIPTION: "Click a player to teleport"
+  # How many players the list offers: those picked before, then followed ones, then everybody online,
+  # on this server first and then on the others of the network.
+  LIST-SIZE: 24
   COLUMNS: 2
   BUTTON-WIDTH: 100
   ADD-BUTTON-LABEL: "&7+ Add Player to List"
