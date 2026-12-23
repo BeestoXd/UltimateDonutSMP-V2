@@ -10,9 +10,11 @@ plugin disables itself.
 
 **Java clients must be 1.21.6 or newer.** Minecraft 1.21.5 and older cannot render the Dialog API
 menus (broken `/ah`, `/menu`, `/homes`, and similar). That is a Mojang client limit, not a plugin
-bug — block those versions on the proxy or ViaVersion. **Bedrock players on Geyser** have the same
-Dialog API limit; `/shop` uses chest menus but pinning items needs **Floodgate**. See
+bug — block those versions on the proxy or ViaVersion. See
 [Dialog API & older clients](Dialog-API-and-Older-Clients).
+
+**Bedrock players** can join through Geyser, and the menus work for them. Install **Floodgate** as well,
+also on the servers behind a proxy. See [Bedrock players](Bedrock-Players).
 
 ---
 

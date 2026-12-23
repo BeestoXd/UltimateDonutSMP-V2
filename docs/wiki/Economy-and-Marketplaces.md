@@ -80,14 +80,9 @@ you want players trading shards between themselves.
 
 ### Bedrock and Geyser
 
-Dialog-based economy UIs (`/pay`, `/ah` browser, `/worth` pickers, and most hub menus) are
-**Java Edition only**. Bedrock cannot render them through Geyser.
-
-**`/shop` (Quick Buy)** is partly chest-based: the pinned grid works on Bedrock. Pinning a new
-item uses the Java Choose Item dialog unless **Floodgate** is installed — then Bedrock players get
-the paged form under `QUICK-BUY.BEDROCK` in `shop.yml`. Geyser without Floodgate falls back to the
-chest catalogue. Operator checklist and feature table:
-[Dialog API & older clients — Bedrock](Dialog-API-and-Older-Clients#bedrock-players-geyser--floodgate).
+Everything on this page works on Bedrock. Pinning an item in `/shop`, orders, searches and prices are Bedrock
+forms when Floodgate is on the server. Without it they are chests and questions in chat. See
+[Bedrock players](Bedrock-Players).
 
 ### `/shop` — Quick Buy
 

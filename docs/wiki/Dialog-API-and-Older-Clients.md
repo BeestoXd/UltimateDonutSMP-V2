@@ -60,54 +60,9 @@ Layout and copy for the dialogs themselves live in [dialog.yml](Config-dialog.ym
 
 ## Bedrock players (Geyser / Floodgate)
 
-**Minecraft Bedrock Edition does not implement Mojang's Java Dialog API.** Geyser translates
-Java packets to Bedrock, but it cannot turn a Java dialog into a working Bedrock UI. That is
-expected: it is the same class of limitation as an old Java client on ViaBackwards, not a
-UltimateDonutSMP V2 bug.
+Bedrock isn't affected by any of this. Geyser turns dialogs into Bedrock forms, so `/menu`, `/pay`,
+`/settings` and the other dialog screens open there. Homes, orders, searches and prices have forms of their
+own when Floodgate is on the server.
 
-### What Bedrock players cannot use
-
-Any flow that opens a **Java dialog** on Paper 26.x will fail or look broken on Bedrock. That
-includes most of the DonutSMP-style hub, not only one command:
-
-| Area | Examples | On Bedrock |
-| :--- | :--- | :--- |
-| Hub / navigation | `/menu`, `/settings`, `/stats`, `/friends`, leaderboards | Dialog — not usable |
-| Economy UI | `/pay`, `/ah` (dialog browser), `/worth` choose-item | Dialog — not usable |
-| Teleport / social | `/homes` (dialog path), `/rtp` queue, teleport menus | Dialog — not usable |
-
-Tell Bedrock players to use **Java Edition 1.21.6+** for the full experience, or accept that
-dialog-first features stay Java-only.
-
-### `/shop` (Quick Buy) on Bedrock
-
-Quick Buy is **not** entirely dialog-based. `/shop` opens a **chest menu** (the pinned-item grid)
-that Geyser can display. Pinning a new item is different:
-
-1. **Java** — empty slot opens the Choose Item **dialog** (one button per material).
-2. **Bedrock with Floodgate** — the plugin sends a **paged Floodgate form** with search
-   (`QUICK-BUY.BEDROCK` in [shop.yml](Config-shop.yml)). Geyser alone is not enough; install
-   **Floodgate** on the backend and link it to Geyser.
-3. **Bedrock without Floodgate** — the plugin falls back to the **chest item catalogue**
-   (45 materials per page) instead of the dialog. Search on that screen, and Search on the
-   main Quick Buy grid, asks for the item name in chat.
-
-If someone reports "the shop does not work on Bedrock," check:
-
-- Is **only Geyser** installed? Install **Floodgate** for Quick Buy pinning and for Orders /
-  Homes Bedrock forms (see [Placeholders & Integrations](Placeholders-and-Integrations)).
-- Are they using **Search**? With Floodgate, search is a form. Without it, they type the item
-  name in chat (`cancel` goes back). It does not open a Java dialog or a sign. Either of those
-  can leave Bedrock unable to open the shop until the player rejoins. A search for nothing, or
-  `clear` in chat, removes the search that is on.
-- Are they expecting `/menu`, `/ah`, or `/pay` dialogs? Those remain **Java-only**.
-
-Bedrock search on the auction browser, Your Items, transaction history, the orders chest, the bounty list, the team menu, and `/punishments` works the same way: a form with a text field with Floodgate, a question in chat without it. After an answer in chat the player has to close the chat, because Bedrock leaves it open and no menu can open behind it. Java keeps the dialog where the server has one, and the sign where it does not.
-
-### What operators should do for Bedrock
-
-1. Run **Geyser + Floodgate** together if Bedrock players should use Quick Buy pinning, Orders
-   prompts, or Homes forms.
-2. Keep `QUICK-BUY.BEDROCK.ENABLED: true` in `shop.yml` (default) when Floodgate is present.
-3. Set player expectations: Bedrock can use chest-based Quick Buy and configured Floodgate
-   flows; the rest of the Dialog API network UI requires a Java 1.21.6+ client.
+How to set that up, on one server or behind a proxy, and what is different on Bedrock:
+[Bedrock players](Bedrock-Players).

@@ -41,7 +41,8 @@ This README is the quick reference. The full documentation set lives in [`docs/w
 | [Placeholders & Integrations](docs/wiki/Placeholders-and-Integrations.md) | PlaceholderAPI expansions and third-party plugin support |
 | [Localization & Messages](docs/wiki/Localization-and-Messages.md) | 8-language translations, language selection, and message keys |
 | [FAQ](docs/wiki/FAQ.md) | Common questions and troubleshooting |
-| [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md) | Java 1.21.5-and-older clients and Bedrock (Geyser) limits; Quick Buy + Floodgate |
+| [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md) | Why Java 1.21.5 and older can't use the menus |
+| [Bedrock players](docs/wiki/Bedrock-Players.md) | Geyser and Floodgate, on one server or behind a proxy |
 
 ## Highlights
 
@@ -115,7 +116,7 @@ Gameplay clips:
 | Paper / Purpur / Pufferfish / Spigot | Minecraft `26.1.2` through `26.4` |
 | Folia | Minecraft `26.1.2` through `26.4` (once Folia publishes 26.4 builds) |
 | Java client | **1.21.6 or newer.** 1.21.5 and older cannot render Dialog API menus. Block those versions on the proxy or ViaVersion. See [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md). |
-| Bedrock (Geyser) | **Dialog API menus do not work** (`/menu`, `/ah`, `/pay`, and similar). `/shop` opens a chest grid; pinning items needs **Floodgate** (Geyser alone is not enough). See [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md#bedrock-players-geyser--floodgate). |
+| Bedrock (Geyser) | Supported. Menus open as chests and forms. Install **Floodgate** as well, behind a proxy also on every server. See [Bedrock players](docs/wiki/Bedrock-Players.md). |
 | Hard dependencies | PlaceholderAPI and ProtocolLib (declared under `depend` in `plugin.yml`; the plugin will not load without them). On Minecraft 26.4, use the [ProtocolLib dev build](https://github.com/dmulloy2/ProtocolLib/releases/tag/dev-build): the 5.4.0 release can't read items there, so worth tooltips break. |
 | Default storage | SQLite, bundled through the shaded JDBC driver |
 | Alternative storage | MySQL or MongoDB |
@@ -146,7 +147,7 @@ The plugin starts without the optional integrations. Their related permission, e
 >
 > **Require Java clients 1.21.6 or newer.** Block 1.21.5 and below on Velocity, BungeeCord, or ViaVersion. Full write-up: [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md).
 >
-> **Bedrock players (Geyser)** cannot use Java Dialog API screens. That is expected, not a plugin bug. Most hub and economy menus (`/menu`, `/ah`, `/pay`, `/homes` dialog flow, and similar) are Java-only. **`/shop` (Quick Buy)** uses a chest menu Geyser can show; to pin items from Bedrock install **Floodgate** alongside Geyser so the plugin can send Bedrock forms (`QUICK-BUY.BEDROCK` in `shop.yml`). Without Floodgate, pinning falls back to a chest catalogue. Details: [Bedrock players (Geyser / Floodgate)](docs/wiki/Dialog-API-and-Older-Clients.md#bedrock-players-geyser--floodgate).
+> **Bedrock players (Geyser)** aren't affected. Geyser turns dialogs into Bedrock forms, and with **Floodgate** the plugin sends forms of its own for homes, orders, searches and prices. Details: [Bedrock players](docs/wiki/Bedrock-Players.md).
 
 ## Building
 
