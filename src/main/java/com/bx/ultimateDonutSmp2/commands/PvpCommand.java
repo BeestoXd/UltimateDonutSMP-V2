@@ -596,9 +596,7 @@ public class PvpCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 2 && args[0].equalsIgnoreCase("stats")) {
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                options.add(online.getName());
-            }
+            options.addAll(plugin.getHideManager().onlineNames(sender));
             return filter(options, args[1]);
         }
 

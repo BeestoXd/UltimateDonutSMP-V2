@@ -200,10 +200,7 @@ public final class TeleportDialog extends DialogScreen {
     }
 
     private boolean hiddenFrom(Player viewer, Player target) {
-        if (target == null || plugin.getHideManager() == null) {
-            return false;
-        }
-        return plugin.getHideManager().isHidden(target.getUniqueId())
-                && !plugin.getHideManager().canSeeRealIdentity(viewer);
+        return target != null && plugin.getHideManager() != null
+                && plugin.getHideManager().isConcealedFrom(viewer, target);
     }
 }

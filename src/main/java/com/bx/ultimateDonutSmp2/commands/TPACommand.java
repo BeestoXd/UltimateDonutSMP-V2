@@ -292,7 +292,7 @@ public class TPACommand implements CommandExecutor {
         }
 
         if (args.length > 0) {
-            Player requester = plugin.getHideManager().findOnlinePlayer(player, args[0]);
+            Player requester = plugin.getHideManager().findOnlineOrVanished(player, args[0]);
             if (requester == null
                     || !plugin.getTPAManager().hasPendingFrom(player.getUniqueId(), requester.getUniqueId())) {
                 if (plugin.getCrossServerManager().teleportRequests().accept(player, args[0])) {
@@ -319,7 +319,7 @@ public class TPACommand implements CommandExecutor {
     private void handleDeny(Player player, String[] args) {
         TPAManager.TpaRequest request;
         if (args.length > 0) {
-            Player requester = plugin.getHideManager().findOnlinePlayer(player, args[0]);
+            Player requester = plugin.getHideManager().findOnlineOrVanished(player, args[0]);
             request = requester == null
                     ? null
                     : plugin.getTPAManager().removePendingFrom(player.getUniqueId(), requester.getUniqueId());
