@@ -83,6 +83,12 @@ COMMON:
   DISABLED: "残疾人"
   ACTIVE: "活跃"
   INACTIVE: "不活跃"
+  SEARCH_ACTIVE:
+  - '&7当前：&e{query}'
+  - '&8右键清除'
+  SEARCH_ACTIVE_BEDROCK:
+  - '&7当前：&e{query}'
+  - '&8提交空搜索即可清除'
 TIME:
   SEPARATOR: ' '
   UNITS:
@@ -1164,6 +1170,7 @@ CONFIG:
         SHULKER:
           ITEM_COUNT_LORE: "&bItems inside: &3{count}"
           PREVIEW_LORE: "&8Right-click to preview"
+          PREVIEW_LORE_BEDROCK: '&8购买前可以先查看内容'
         CONTROLS:
           PREVIOUS:
             NAME: "&fPrevious page"
@@ -1195,6 +1202,8 @@ CONFIG:
             NAME: "&f快捷购买"
             LORE:
             - "&o&7点击查看"
+      CONFIRM_PURCHASE:
+        PREVIEW_LORE: '&8点击查看内容'
       MY_LISTINGS:
         TITLE: "拍卖 -> 你的物品"
       CLAIMS:
@@ -3922,4 +3931,16 @@ QUICK_BUY:
     BUTTON_SKIP: 跳过附魔
     BUTTON_CONFIRM: 确认附魔
     BUTTON_ADD: 加入快捷购买
-
+BEDROCK:
+  PROMPT:
+    SEARCH_TITLE: 搜索
+    SEARCH_ITEM: 物品名称
+    SEARCH_ORDER: '物品、玩家或分类'
+    SEARCH_PLAYER: 玩家名称
+    PRICE_TITLE: 价格
+    PRICE: '价格，例如 30k'
+    PRICE_EACH: '单价，例如 5k'
+    AMOUNT_TITLE: 数量
+    AMOUNT: '数量，例如 64 或 1k'
+    CHAT_CLEAR: '&7当前搜索：&f{query}&7。输入 &cclear &7可将其清除。'
+    CHAT_CLOSE: '&7关闭聊天框以继续。'

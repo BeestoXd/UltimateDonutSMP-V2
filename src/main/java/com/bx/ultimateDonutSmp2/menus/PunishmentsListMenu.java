@@ -228,11 +228,19 @@ public class PunishmentsListMenu extends BaseMenu {
         if (BedrockChatPrompt.askIfBedrock(
                 plugin,
                 player,
+                BedrockChatPrompt.Kind.PLAYER_SEARCH,
                 plugin.getConfigManager().getMessageOrDefault(
                         "PUNISHMENTS.BEDROCK_SEARCH_PROMPT",
                         "&7Type a player name in chat. Type &ccancel &7to go back."
                 ),
-                apply
+                search,
+                text -> {
+                    if (text != null && text.isEmpty()) {
+                        search = "";
+                        page = 0;
+                    }
+                    apply.accept(text);
+                }
         )) {
             return;
         }

@@ -5,9 +5,11 @@ import com.bx.ultimateDonutSmp2.models.AuctionBrowseRequest;
 import com.bx.ultimateDonutSmp2.models.AuctionListing;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.ShulkerBoxSupport;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -55,13 +57,20 @@ public final class ConfirmPurchaseGui extends BaseMenu {
     public void build(Player player) {
         clear();
         fill(Material.GRAY_STAINED_GLASS_PANE);
-        set(AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.ITEM", 11),
-                AuctionHouseMenuSupport.createListingDisplay(
-                        plugin,
-                        plugin.getAuctionHouseManager(),
-                        listing,
-                        false
-                ));
+        ItemStack display = AuctionHouseMenuSupport.createListingDisplay(
+                plugin,
+                plugin.getAuctionHouseManager(),
+                listing,
+                false
+        );
+        if (ShulkerBoxSupport.isShulkerBox(display)) {
+            AuctionHouseMenuSupport.addLore(display, AuctionHouseMenuSupport.configText(
+                    plugin,
+                    "GUI.CONFIRM_PURCHASE.PREVIEW_LORE",
+                    "&8Click to look inside"
+            ));
+        }
+        set(AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.ITEM", 11), display);
         set(AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.CONFIRM", 15),
                 AuctionHouseMenuSupport.control(
                         plugin,
@@ -86,6 +95,17 @@ public final class ConfirmPurchaseGui extends BaseMenu {
         if (slot == AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.CANCEL", 22)) {
             AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.CANCEL);
             reopen(player, false);
+            return;
+        }
+        if (slot == AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.ITEM", 11)
+                && ShulkerBoxSupport.isShulkerBox(listing.item())) {
+            AuctionHouseSounds.click(player, plugin);
+            plugin.getAuctionHouseManager().startNavigating(player.getUniqueId());
+            new ShulkerPreviewGui(
+                    plugin,
+                    listing.item(),
+                    viewer -> new ConfirmPurchaseGui(plugin, listing, returnRequest, returnAction).open(viewer)
+            ).open(player);
             return;
         }
         if (slot != AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.CONFIRM", 15)) {

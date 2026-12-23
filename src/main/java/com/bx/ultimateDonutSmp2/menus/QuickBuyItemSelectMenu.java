@@ -67,10 +67,10 @@ public class QuickBuyItemSelectMenu extends BaseMenu {
             ));
         }
 
-        fillBottomRow(effectivePage, totalPages);
+        fillBottomRow(player, effectivePage, totalPages);
     }
 
-    private void fillBottomRow(int currentPage, int totalPages) {
+    private void fillBottomRow(Player player, int currentPage, int totalPages) {
         for (int slot = 45; slot < 54; slot++) {
             set(slot, ItemUtils.createPlaceholder(Material.GRAY_STAINED_GLASS_PANE));
         }
@@ -81,10 +81,7 @@ public class QuickBuyItemSelectMenu extends BaseMenu {
 
         List<String> searchLore = new ArrayList<>();
         searchLore.add("&7Click to search items");
-        if (!query.isBlank()) {
-            searchLore.add("&7Current: &e" + query);
-            searchLore.add("&8Right-click to clear");
-        }
+        searchLore.addAll(ActiveSearch.lore(plugin, player, query));
         set(SEARCH_SLOT, ItemUtils.createItem(Material.OAK_SIGN, "&fSearch", searchLore));
 
         set(CANCEL_SLOT, ItemUtils.createItem(Material.RED_STAINED_GLASS_PANE, "&cCancel", List.of("&7Return to Quick Buy")));

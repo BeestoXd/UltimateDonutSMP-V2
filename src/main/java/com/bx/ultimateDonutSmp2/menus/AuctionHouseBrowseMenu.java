@@ -9,6 +9,7 @@ import com.bx.ultimateDonutSmp2.models.AuctionBrowseRequest;
 import com.bx.ultimateDonutSmp2.models.AuctionCategory;
 import com.bx.ultimateDonutSmp2.models.AuctionListing;
 import com.bx.ultimateDonutSmp2.models.AuctionPage;
+import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
@@ -18,7 +19,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -91,25 +91,27 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
                     listing.sellerUuid().equals(player.getUniqueId())
             );
             if (ShulkerBoxSupport.isShulkerBox(display)) {
-                ItemMeta meta = display.getItemMeta();
-                if (meta != null) {
-                    List<String> lore = meta.hasLore() && meta.getLore() != null
-                            ? new ArrayList<>(meta.getLore())
-                            : new ArrayList<>();
-                    lore.add(ColorUtils.colorize(AuctionHouseMenuSupport.configText(
-                            plugin,
-                            "GUI.BROWSE.SHULKER.ITEM_COUNT_LORE",
-                            "&bItems inside: &3{count}",
-                            "{count}", String.valueOf(ShulkerBoxSupport.getItemCount(display))
-                    )));
-                    lore.add(ColorUtils.colorize(AuctionHouseMenuSupport.configText(
-                            plugin,
-                            "GUI.BROWSE.SHULKER.PREVIEW_LORE",
-                            "&8Right-click to preview"
-                    )));
-                    meta.setLore(lore);
-                    display.setItemMeta(meta);
-                }
+                AuctionHouseMenuSupport.addLore(
+                        display,
+                        AuctionHouseMenuSupport.configText(
+                                plugin,
+                                "GUI.BROWSE.SHULKER.ITEM_COUNT_LORE",
+                                "&bItems inside: &3{count}",
+                                "{count}", String.valueOf(ShulkerBoxSupport.getItemCount(display))
+                        ),
+                        // Bedrock has no right-click in menus, so those players look inside from the confirm menu.
+                        BedrockPlayers.isBedrock(player)
+                                ? AuctionHouseMenuSupport.configText(
+                                        plugin,
+                                        "GUI.BROWSE.SHULKER.PREVIEW_LORE_BEDROCK",
+                                        "&8You can look inside before you buy"
+                                )
+                                : AuctionHouseMenuSupport.configText(
+                                        plugin,
+                                        "GUI.BROWSE.SHULKER.PREVIEW_LORE",
+                                        "&8Right-click to preview"
+                                )
+                );
             }
             set(slot, display);
             slotMappings.put(slot, listing);
@@ -148,12 +150,19 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
         set(controlSlot("REFRESH", 49), control("REFRESH", Material.ANVIL, "&fAuction", List.of("&o&7Buy and sell items")));
 
         // Slot 50: Search (Oak Sign) matching Design/Auction/Main Gui or Menu/4.png
-        List<String> searchLore = new ArrayList<>(List.of("&o&7Click to search"));
-        if (!effective.search().isBlank()) {
-            searchLore.add("&7Current: &e" + effective.search());
-            searchLore.add("&8Right-click to clear");
-        }
-        set(controlSlot("SEARCH", 50), control("SEARCH", Material.OAK_SIGN, "&fSearch", searchLore));
+        List<String> searchLore = new ArrayList<>(AuctionHouseMenuSupport.configList(
+                plugin,
+                "GUI.BROWSE.CONTROLS.SEARCH.LORE",
+                List.of("&o&7Click to search")
+        ));
+        searchLore.addAll(ActiveSearch.lore(plugin, player, effective.search()));
+        set(controlSlot("SEARCH", 50), AuctionHouseMenuSupport.controlUsingLore(
+                plugin,
+                "GUI.BROWSE.CONTROLS.SEARCH",
+                Material.OAK_SIGN,
+                "&fSearch",
+                searchLore
+        ));
 
         // Slot 51: Your Items (Chest) matching Design/Auction/Main Gui or Menu/5.png
         set(controlSlot("PLAYER_ITEMS", 51), control("PLAYER_ITEMS", Material.CHEST, "&fYour Items", List.of("&o&7Click to view")));
@@ -178,7 +187,11 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
 
             if (clickType.isRightClick() && ShulkerBoxSupport.isShulkerBox(listing.item())) {
                 AuctionHouseSounds.click(player, plugin);
-                navigate(player, () -> new ShulkerPreviewGui(plugin, listing.item(), current).open(player));
+                navigate(player, () -> new ShulkerPreviewGui(
+                        plugin,
+                        listing.item(),
+                        viewer -> new AuctionHouseBrowseMenu(plugin, current).open(viewer)
+                ).open(player));
                 return;
             }
             manager.getPreferenceAsync(player.getUniqueId()).thenAccept(preference ->
@@ -214,9 +227,7 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
             ));
         } else if (slot == controlSlot("SEARCH", 50)) {
             if (clickType.isRightClick()) {
-                AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.SEARCH);
-                manager.clearSearchQuery(player.getUniqueId());
-                open(player, current.withSearch(""), false);
+                clearSearch(player, current);
                 return;
             }
             AuctionHouseSounds.click(player, plugin);
@@ -234,11 +245,19 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
             if (BedrockChatPrompt.askIfBedrock(
                     plugin,
                     player,
+                    BedrockChatPrompt.Kind.ITEM_SEARCH,
                     plugin.getConfigManager().getMessageOrDefault(
                             "AUCTION_HOUSE.BEDROCK_SEARCH_PROMPT",
                             "&7Type an item name in chat. Type &ccancel &7to go back."
                     ),
-                    apply
+                    current.search(),
+                    text -> {
+                        if (text != null && text.isEmpty()) {
+                            clearSearch(player, current);
+                        } else {
+                            apply.accept(text);
+                        }
+                    }
             )) {
                 return;
             }
@@ -262,6 +281,12 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
             AuctionHouseSounds.pageTurn(player, plugin);
             open(player, current.withPage(renderedPage.page() + 1), false);
         }
+    }
+
+    private void clearSearch(Player player, AuctionBrowseRequest current) {
+        AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.SEARCH);
+        plugin.getAuctionHouseManager().clearSearchQuery(player.getUniqueId());
+        open(player, current.withSearch(""), false);
     }
 
     private void purchase(Player player, AuctionListing listing, AuctionBrowseRequest current) {

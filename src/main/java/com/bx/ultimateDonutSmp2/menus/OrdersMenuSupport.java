@@ -241,7 +241,8 @@ final class OrdersMenuSupport {
             int page,
             boolean hasPrev,
             boolean hasNext,
-            OrderSort sort
+            OrderSort sort,
+            String query
     ) {
         UltimateDonutSmp2 plugin = menu.plugin;
         int prevSlot = slot(plugin, "GUI.MAIN.BUTTONS.PREV.SLOT", PREV_SLOT);
@@ -285,9 +286,14 @@ final class OrdersMenuSupport {
                 Material.BOOK, "&fOrders", List.of("&7Request and deliver items")
         ));
         if (includeSearch) {
-            menu.set(searchSlot, button(
-                    plugin, "GUI.MAIN.BUTTONS.SEARCH", "ORDERS.GUI.MAIN.SEARCH",
-                    Material.OAK_SIGN, "&fSearch", List.of("&7Click to search")
+            List<String> searchLore = new ArrayList<>(list(
+                    plugin, "ORDERS.GUI.MAIN.SEARCH.LORE", List.of("&7Click to search")
+            ));
+            searchLore.addAll(ActiveSearch.lore(plugin, player, query));
+            menu.set(searchSlot, ItemUtils.createItem(
+                    material(plugin, "GUI.MAIN.BUTTONS.SEARCH.MATERIAL", Material.OAK_SIGN),
+                    text(plugin, "ORDERS.GUI.MAIN.SEARCH.NAME", "&fSearch"),
+                    searchLore
             ));
         }
         menu.set(myOrdersSlot, button(
@@ -380,7 +386,7 @@ final class OrdersMenuSupport {
             String query
     ) {
         if (BedrockPlayers.isBedrock(player)) {
-            plugin.getOrdersManager().promptOrdersMenuSearch(player, sort, categoryFilter, false);
+            plugin.getOrdersManager().promptOrdersMenuSearch(player, sort, categoryFilter, query, false);
             return;
         }
         if (DialogSupport.isAvailable() && plugin.getDialogManager() != null) {
@@ -390,7 +396,7 @@ final class OrdersMenuSupport {
                 return;
             }
         }
-        plugin.getOrdersManager().promptOrdersMenuSearch(player, sort, categoryFilter, false);
+        plugin.getOrdersManager().promptOrdersMenuSearch(player, sort, categoryFilter, query, false);
     }
 
     static void click(Player player, UltimateDonutSmp2 plugin) {

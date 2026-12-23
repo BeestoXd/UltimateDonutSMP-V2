@@ -184,12 +184,9 @@ public class QuickBuyTransactionsMenu extends BaseMenu {
         Material searchMat = ItemUtils.parseMaterial(shopCfg.getString("TRANSACTIONS.BUTTONS.SEARCH.MATERIAL", "OAK_SIGN"));
         String searchName = shopCfg.getString("TRANSACTIONS.BUTTONS.SEARCH.NAME", "&fSearch");
         List<String> searchLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "TRANSACTIONS.BUTTONS.SEARCH.LORE", List.of("&o&7Click to search")));
-        if (!searchQuery.isBlank()) {
-            List<String> activeLore = ItemUtils.readLore(shopCfg, "TRANSACTIONS.BUTTONS.SEARCH.ACTIVE-QUERY-LORE", List.of("&7Current: &e{query}", "&8Right-click to clear"));
-            for (String l : activeLore) {
-                searchLore.add(l.replace("{query}", searchQuery));
-            }
-        }
+        searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery, ItemUtils.readLore(
+                shopCfg, "TRANSACTIONS.BUTTONS.SEARCH.ACTIVE-QUERY-LORE",
+                List.of("&7Current: &e{query}", "&8Right-click to clear"))));
         set(searchSlot, ItemUtils.createItem(searchMat, searchName, searchLore));
 
         // Next page
@@ -264,10 +261,12 @@ public class QuickBuyTransactionsMenu extends BaseMenu {
             if (BedrockChatPrompt.askIfBedrock(
                     plugin,
                     player,
+                    BedrockChatPrompt.Kind.ITEM_SEARCH,
                     plugin.getConfigManager().getMessageOrDefault(
                             "AUCTION_HOUSE.BEDROCK_SEARCH_PROMPT",
                             "&7Type an item name in chat. Type &ccancel &7to go back."
                     ),
+                    searchQuery,
                     input -> {
                         if (input == null) {
                             new QuickBuyTransactionsMenu(plugin, page, searchQuery, origin).open(player);

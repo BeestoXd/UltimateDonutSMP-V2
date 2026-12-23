@@ -85,6 +85,12 @@ COMMON:
   DISABLED: Discapacitado
   ACTIVE: Activo
   INACTIVE: Inactivo
+  SEARCH_ACTIVE:
+  - '&7Actual: &e{query}'
+  - '&8Clic derecho para quitarla'
+  SEARCH_ACTIVE_BEDROCK:
+  - '&7Actual: &e{query}'
+  - '&8Busca sin escribir nada para quitarla'
 TIME:
   SEPARATOR: ' '
   UNITS:
@@ -1166,6 +1172,7 @@ CONFIG:
         SHULKER:
           ITEM_COUNT_LORE: "&bItems inside: &3{count}"
           PREVIEW_LORE: "&8Right-click to preview"
+          PREVIEW_LORE_BEDROCK: '&8Puedes mirar dentro antes de comprar'
         CONTROLS:
           PREVIOUS:
             NAME: "&fPrevious page"
@@ -1197,6 +1204,8 @@ CONFIG:
             NAME: "&fCompra rápida"
             LORE:
             - "&o&7Haz clic para ver"
+      CONFIRM_PURCHASE:
+        PREVIEW_LORE: '&8Haz clic para mirar dentro'
       MY_LISTINGS:
         TITLE: "Subasta -> Tus artículos"
       CLAIMS:
@@ -3998,4 +4007,16 @@ QUICK_BUY:
     BUTTON_SKIP: Saltar encantamientos
     BUTTON_CONFIRM: Confirmar encantamientos
     BUTTON_ADD: Añadir a Compra Rápida
-
+BEDROCK:
+  PROMPT:
+    SEARCH_TITLE: Buscar
+    SEARCH_ITEM: Nombre del objeto
+    SEARCH_ORDER: 'Objeto, jugador o categoría'
+    SEARCH_PLAYER: Nombre del jugador
+    PRICE_TITLE: Precio
+    PRICE: 'Precio, por ejemplo 30k'
+    PRICE_EACH: 'Precio por unidad, por ejemplo 5k'
+    AMOUNT_TITLE: Cantidad
+    AMOUNT: 'Cantidad, por ejemplo 64 o 1k'
+    CHAT_CLEAR: '&7Búsqueda actual: &f{query}&7. Escribe &cclear &7para quitarla.'
+    CHAT_CLOSE: '&7Cierra el chat para continuar.'

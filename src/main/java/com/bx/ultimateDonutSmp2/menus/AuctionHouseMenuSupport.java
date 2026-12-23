@@ -236,6 +236,21 @@ final class AuctionHouseMenuSupport {
         };
     }
 
+    static void addLore(ItemStack item, String... lines) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        List<String> lore = meta.hasLore() && meta.getLore() != null
+                ? new ArrayList<>(meta.getLore())
+                : new ArrayList<>();
+        for (String line : lines) {
+            lore.add(ColorUtils.colorize(line));
+        }
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+    }
+
     static String configText(
             UltimateDonutSmp2 plugin,
             String path,

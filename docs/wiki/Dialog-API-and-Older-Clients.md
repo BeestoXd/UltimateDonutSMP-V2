@@ -98,11 +98,11 @@ If someone reports "the shop does not work on Bedrock," check:
   Homes Bedrock forms (see [Placeholders & Integrations](Placeholders-and-Integrations)).
 - Are they using **Search**? With Floodgate, search is a form. Without it, they type the item
   name in chat (`cancel` goes back). It does not open a Java dialog or a sign. Either of those
-  can leave Bedrock unable to open the shop until the player rejoins. Right-click still clears
-  an active search on the chest buttons.
+  can leave Bedrock unable to open the shop until the player rejoins. A search for nothing, or
+  `clear` in chat, removes the search that is on.
 - Are they expecting `/menu`, `/ah`, or `/pay` dialogs? Those remain **Java-only**.
 
-Bedrock search on the auction browser, Your Items, transaction history, the orders chest, the bounty list, and `/punishments` is a chat line too. `cancel` goes back. Java keeps the dialog where the server has one, and the sign where it does not.
+Bedrock search on the auction browser, Your Items, transaction history, the orders chest, the bounty list, the team menu, and `/punishments` works the same way: a form with a text field with Floodgate, a question in chat without it. After an answer in chat the player has to close the chat, because Bedrock leaves it open and no menu can open behind it. Java keeps the dialog where the server has one, and the sign where it does not.
 
 ### What operators should do for Bedrock
 

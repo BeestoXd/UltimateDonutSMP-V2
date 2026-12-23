@@ -253,9 +253,13 @@ price source Quick Buy reads from, so its health directly affects what `/shop` c
 
 `/ah neth boot prot 4` is that search without the word `search`. Each word has to show up inside the item name, so `neth` matches netherite and `boot` matches boots. An enchant abbreviation followed by a number, such as `prot 4` or `prot iv`, keeps items with that enchant at that level or higher. `/ah search` uses the same rules.
 
-Your Items has a sell hopper for listing without `/ah sell`. Java players type the price on a sign after the item is in the hopper. Bedrock players type it in chat (`30k`, `1.5M`, or a plain number). `cancel` puts the item back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so the price never goes through that sign.
+Your Items has a sell hopper for listing without `/ah sell`. Java players type the price on a sign after the item is in the hopper. Bedrock players get a form with a price field (`30k`, `1.5M`, or a plain number), and closing it puts the item back. Without Floodgate on the server they type the price in chat, where `cancel` puts the item back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so the price never goes through that sign.
 
-Search on the auction browser, Your Items, and the transactions list is a dialog for Java when the server can show one, and a sign otherwise. Bedrock players type the item name in chat. `cancel` returns them to the menu they already had open.
+Search on the auction browser, Your Items, and the transactions list is a dialog for Java when the server can show one, and a sign otherwise. Bedrock players get a form with a search field, or type the item name in chat when the server has no Floodgate. In chat, `cancel` returns them to the menu they already had open.
+
+The search button names the search that is on. A right-click removes it on Java. Menus on Bedrock have no right-click, so a search for nothing removes it there, or `clear` in chat.
+
+A shulker box can be looked into before buying: right-click the listing on Java, or click the box in the confirm menu on either edition.
 
 The `ultimatedonutsmp2.auctionhouse.*` nodes gate individual actions and default to `true`; the
 `donutauction.*` family mirrors them as legacy aliases.
@@ -318,7 +322,7 @@ plugin uses for item categorisation. `CATEGORY_FILTERS` in `orders.yml` is only 
 `filter.yml` produces nothing usable, and a single hardcoded `BLOCKS` category is the last resort. If
 you want to change what the category buttons show, edit `filter.yml`.
 
-Bedrock players with Floodgate and `BEDROCK.ENABLED` get native forms for browsing, creating, and editing orders. Java players get the chest menus. Bedrock players without Floodgate get those chests too. On that chest, quantity, price, and the item search are a sign for Java and a chat line for Bedrock. `64` and `30k` fill in the draft, and `cancel` leaves the draft where it was. A search is that same chat line: an item or a category, and `cancel` goes back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so those prompts never use the sign. `SEARCH_SIGN`, `AMOUNT_SIGN`, and `PRICE_SIGN` are only the Java sign text.
+Bedrock players with Floodgate and `BEDROCK.ENABLED` get native forms for browsing, creating, and editing orders. Java players get the chest menus. Bedrock players without Floodgate get those chests too. On that chest, quantity, price, and the item search are a sign for Java. Bedrock gets a form with a text field, or a question in chat when the server has no Floodgate. `64` and `30k` fill in the draft. Closing the form, or `cancel` in chat, leaves the draft where it was. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so those prompts never use the sign. `SEARCH_SIGN`, `AMOUNT_SIGN`, and `PRICE_SIGN` are only the Java sign text.
 
 `NETWORK.ENABLED` with `NETWORK.REDIS_CHANNEL` publishes order events to other servers, which requires
 Redis to be enabled in [database.yml](Config-database.yml). `BOTS` works the same way as the auction

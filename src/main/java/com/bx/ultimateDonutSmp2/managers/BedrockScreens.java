@@ -9,6 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Map;
@@ -33,7 +34,9 @@ public final class BedrockScreens implements Listener {
     static final long BOUNCE_MILLIS = 400L;
     /** How long a chest can hang behind an open chat screen before the client gives it up. */
     static final long BEHIND_CHAT_MILLIS = 2_500L;
-    static final long CHAT_PATIENCE_MILLIS = 20_000L;
+    static final long CHAT_PATIENCE_MILLIS = 60_000L;
+    /** Between two tries while the chat is open. Looking around ends the wait early. */
+    static final long CHAT_RETRY_MILLIS = 3_000L;
     private static final int MAX_BOUNCES = 2;
     private static final long MILLIS_PER_TICK = 50L;
 
@@ -126,6 +129,18 @@ public final class BedrockScreens implements Listener {
         }
     }
 
+    /** Nobody can look around with the chat in front of them, so it is gone by now. */
+    void looksAround(Player player) {
+        UUID id = player.getUniqueId();
+        if (chatOpenUntil.remove(id) == null) {
+            return;
+        }
+        Opening opening = waiting.remove(id);
+        if (opening != null) {
+            schedule(player, opening.menu(), 0, SETTLE_MILLIS);
+        }
+    }
+
     /**
      * Whether a menu was closed by the client without the player having seen it. It is opened again
      * then, and must not be treated as closed.
@@ -151,7 +166,7 @@ public final class BedrockScreens implements Listener {
             chatOpenUntil.remove(id);
             return false;
         }
-        schedule(player, menu, opening.attempt() + 1, SETTLE_MILLIS);
+        schedule(player, menu, opening.attempt() + 1, behindChat ? CHAT_RETRY_MILLIS : SETTLE_MILLIS);
         return true;
     }
 
@@ -231,6 +246,18 @@ public final class BedrockScreens implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onInventoryClick(InventoryClickEvent event) {
         chatOpenUntil.remove(event.getWhoClicked().getUniqueId());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        if (chatOpenUntil.isEmpty() || event.getTo() == null) {
+            return;
+        }
+        // Being pushed around doesn't count, that happens behind the chat as well.
+        if (event.getFrom().getYaw() != event.getTo().getYaw()
+                || event.getFrom().getPitch() != event.getTo().getPitch()) {
+            looksAround(event.getPlayer());
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

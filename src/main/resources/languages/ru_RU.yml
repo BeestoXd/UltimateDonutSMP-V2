@@ -84,6 +84,12 @@ COMMON:
   DISABLED: "Отключено"
   ACTIVE: "Активный"
   INACTIVE: "Неактивный"
+  SEARCH_ACTIVE:
+  - '&7Сейчас: &e{query}'
+  - '&8ПКМ, чтобы сбросить'
+  SEARCH_ACTIVE_BEDROCK:
+  - '&7Сейчас: &e{query}'
+  - '&8Чтобы сбросить, отправьте пустой поиск'
 TIME:
   SEPARATOR: ' '
   UNITS:
@@ -1165,6 +1171,7 @@ CONFIG:
         SHULKER:
           ITEM_COUNT_LORE: "&bItems inside: &3{count}"
           PREVIEW_LORE: "&8Right-click to preview"
+          PREVIEW_LORE_BEDROCK: '&8Перед покупкой можно заглянуть внутрь'
         CONTROLS:
           PREVIOUS:
             NAME: "&fPrevious page"
@@ -1196,6 +1203,8 @@ CONFIG:
             NAME: "&fБыстрая покупка"
             LORE:
             - "&o&7Нажмите для просмотра"
+      CONFIRM_PURCHASE:
+        PREVIEW_LORE: '&8Нажмите, чтобы заглянуть внутрь'
       MY_LISTINGS:
         TITLE: "Аукцион -> Ваши предметы"
       CLAIMS:
@@ -3993,4 +4002,16 @@ QUICK_BUY:
     BUTTON_SKIP: Пропустить чары
     BUTTON_CONFIRM: Подтвердить чары
     BUTTON_ADD: Добавить в быструю покупку
-
+BEDROCK:
+  PROMPT:
+    SEARCH_TITLE: Поиск
+    SEARCH_ITEM: Название предмета
+    SEARCH_ORDER: 'Предмет, игрок или категория'
+    SEARCH_PLAYER: Имя игрока
+    PRICE_TITLE: Цена
+    PRICE: 'Цена, например 30k'
+    PRICE_EACH: 'Цена за штуку, например 5k'
+    AMOUNT_TITLE: Количество
+    AMOUNT: 'Количество, например 64 или 1k'
+    CHAT_CLEAR: '&7Текущий поиск: &f{query}&7. Напишите &cclear&7, чтобы убрать его.'
+    CHAT_CLOSE: '&7Закройте чат, чтобы продолжить.'
