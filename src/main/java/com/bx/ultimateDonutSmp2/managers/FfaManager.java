@@ -8,6 +8,7 @@ import com.bx.ultimateDonutSmp2.models.FfaStats;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.AttributeUtils;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.utils.LocationUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
@@ -285,6 +286,18 @@ public class FfaManager {
 
     public boolean isBusy(UUID uuid) {
         return isInQueue(uuid) || isCombatLocked(uuid);
+    }
+
+    /** Whether the player is in a match, or on the way into one, and can't use commands there. */
+    public boolean blocksCommands(Player player) {
+        UUID uuid = player.getUniqueId();
+        return shouldBlockCommands()
+                && (isInQueue(uuid) || isInMatch(uuid) || isTransitioning(uuid))
+                && !PermissionUtils.has(player, "ultimatedonutsmp2.admin.ffa");
+    }
+
+    public void sendCommandBlocked(Player player) {
+        player.sendMessage(ColorUtils.toComponent("&cYou cannot use that command during FFA."));
     }
 
     public boolean isInSession(UUID uuid) {

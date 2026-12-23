@@ -7,6 +7,7 @@ import com.bx.ultimateDonutSmp2.models.OrderCatalogEntry;
 import com.bx.ultimateDonutSmp2.models.OrderCollectionClaim;
 import com.bx.ultimateDonutSmp2.models.OrderUiState;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.SpigotScheduler;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.CustomForm;
 import org.geysermc.cumulus.form.Form;
@@ -388,8 +389,13 @@ public final class OrdersBedrockManager {
         }
     }
 
+    /** Runs the answer to a form, unless the player isn't allowed to use /orders any more. */
     private void schedule(Player player, Runnable runnable) {
-        plugin.getSpigotScheduler().runEntity(player, runnable);
+        plugin.getSpigotScheduler().runEntity(player, () -> {
+            if (player.isOnline() && SpigotScheduler.mayRunCommand(player, "orders")) {
+                runnable.run();
+            }
+        });
     }
 
     private void sendResult(Player player, boolean success, String successSound, String path, String fallback, String... placeholders) {

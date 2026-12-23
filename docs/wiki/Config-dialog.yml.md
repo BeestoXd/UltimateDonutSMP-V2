@@ -19,6 +19,10 @@ versions on the proxy. Full write-up: [Dialog API & older clients](Dialog-API-an
 `PAUSE-SCREEN` is written out as a datapack during `onLoad()`, before worlds load, so
 changes there need a full server restart rather than a reload.
 
+The pause screen offers its buttons at any time, so every button follows the rules of the command it
+stands for. A player who is frozen, in a duel, in FFA or in combat gets the same message as for
+`/homes` or `/pay`, and commands that another plugin blocks stay blocked here too.
+
 Comment at the top of the shipped file:
 
 ```text

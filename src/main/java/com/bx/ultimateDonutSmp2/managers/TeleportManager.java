@@ -63,6 +63,16 @@ public class TeleportManager {
             return;
         }
 
+        // The command is blocked by then, but somebody else can still accept an older /tpa.
+        if (plugin.getFreezeManager() != null && plugin.getFreezeManager().isFrozen(uuid)) {
+            plugin.getFreezeManager().sendBlockedCommandMessage(player);
+            return;
+        }
+        if (plugin.getFfaManager() != null && plugin.getFfaManager().blocksCommands(player)) {
+            plugin.getFfaManager().sendCommandBlocked(player);
+            return;
+        }
+
         String normalizedType = normalizeType(type);
         int cooldownSecs = warmupSeconds(plugin.getConfigManager().getConfig(), normalizedType);
         boolean quietSpawn = "SPAWN".equals(normalizedType)

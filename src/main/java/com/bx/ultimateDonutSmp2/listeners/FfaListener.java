@@ -1,6 +1,5 @@
 package com.bx.ultimateDonutSmp2.listeners;
 
-import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -195,27 +194,13 @@ public class FfaListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onCommand(PlayerCommandPreprocessEvent event) {
-        if (!plugin.getFfaManager().shouldBlockCommands()) {
-            return;
-        }
-
-        if (PermissionUtils.has(event.getPlayer(), "ultimatedonutsmp2.admin.ffa")) {
-            return;
-        }
-
-        UUID uuid = event.getPlayer().getUniqueId();
-        if (!plugin.getFfaManager().isInQueue(uuid)
-                && !plugin.getFfaManager().isInMatch(uuid)
-                && !plugin.getFfaManager().isTransitioning(uuid)) {
-            return;
-        }
-
-        if (isAllowedFfaCommand(event.getMessage())) {
+        if (!plugin.getFfaManager().blocksCommands(event.getPlayer())
+                || isAllowedFfaCommand(event.getMessage())) {
             return;
         }
 
         event.setCancelled(true);
-        event.getPlayer().sendMessage(ColorUtils.toComponent("&cYou cannot use that command during FFA."));
+        plugin.getFfaManager().sendCommandBlocked(event.getPlayer());
     }
 
     static boolean isAllowedFfaCommand(String raw) {

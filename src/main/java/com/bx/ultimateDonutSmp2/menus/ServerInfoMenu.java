@@ -128,7 +128,7 @@ public class ServerInfoMenu extends BaseMenu {
                     return;
                 }
 
-                boolean executed = player.performCommand(action.command());
+                boolean executed = plugin.getSpigotScheduler().dispatchPlayerCommand(player, action.command());
                 if (!executed) {
                     player.sendMessage(ColorUtils.toComponent("&cThat action is unavailable right now."));
                 }
