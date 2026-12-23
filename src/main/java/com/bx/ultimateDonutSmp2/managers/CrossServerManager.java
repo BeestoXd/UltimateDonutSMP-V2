@@ -511,6 +511,14 @@ public class CrossServerManager {
         return roster.byName(name, seesEveryone);
     }
 
+    /** Players on the other servers that a menu may offer to somebody. */
+    public List<NetworkRoster.RemotePlayer> listRemotePlayers(org.bukkit.command.CommandSender viewer) {
+        if (mode != Mode.ACTIVE) {
+            return List.of();
+        }
+        return roster.listed(plugin.getHideManager() != null && plugin.getHideManager().canSeeRealIdentity(viewer));
+    }
+
     /** Names of players on the other servers, for tab completion. */
     public java.util.Collection<String> remoteNames(org.bukkit.command.CommandSender viewer) {
         if (mode != Mode.ACTIVE) {

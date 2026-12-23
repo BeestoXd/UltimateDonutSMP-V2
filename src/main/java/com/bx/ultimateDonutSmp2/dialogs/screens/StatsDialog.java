@@ -4,12 +4,12 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogActions;
 import com.bx.ultimateDonutSmp2.dialogs.DialogConfig;
 import com.bx.ultimateDonutSmp2.dialogs.DialogFactory;
-import com.bx.ultimateDonutSmp2.dialogs.DialogScreen;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
 import com.bx.ultimateDonutSmp2.dialogs.DialogText;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.FeatureManager;
+import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.managers.ProfileViewerManager;
 import com.bx.ultimateDonutSmp2.menus.ProfileViewerMenu;
 import com.bx.ultimateDonutSmp2.menus.StatsMenu;
@@ -39,7 +39,7 @@ import java.util.function.Consumer;
  * next open. A player who is not online has to be read out of the database, so that read is
  * pushed off the main thread and the sheet opens when it comes back.
  */
-public final class StatsDialog extends DialogScreen {
+public final class StatsDialog extends PlayerListDialog {
 
     private static final String LIST = "STATS_SEARCH_DIALOG";
     private static final String ADD = "ADD_STATS_PLAYER_DIALOG";
@@ -72,12 +72,8 @@ public final class StatsDialog extends DialogScreen {
             screen.text(config.string(LIST + ".EMPTY-TEXT", "&7Nobody on your list yet."));
         }
         for (Entry entry : entries) {
-            Component head = DialogPlayerHeads.component(entry.uuid(), entry.name());
-            Component text = DialogText.of(entry.name(), player);
-            Component label = head == null || head.equals(Component.empty())
-                    ? text
-                    : head.append(Component.space()).append(text);
-            screen.button(label, tooltipOf(player, entry), width, DialogActions.STATS_VIEW + entry.uuid());
+            screen.button(playerLabel(player, entry.uuid(), entry.name()), tooltipOf(player, entry), width,
+                    DialogActions.STATS_VIEW + entry.uuid());
         }
         int addWidth = config.integer(LIST + ".ADD-BUTTON-WIDTH", 200);
         screen.button(
@@ -324,7 +320,8 @@ public final class StatsDialog extends DialogScreen {
 
     /**
      * Self, then anyone the player pinned, then incoming follow requests, then people they
-     * follow, then other online players as recommendations — cut to {@code LIST-SIZE}.
+     * follow, then other online players as recommendations, on this server first and then on the
+     * others. Cut to {@code LIST-SIZE}.
      */
     private List<Entry> buildList(Player player) {
         int limit = Math.max(1, config.integer(LIST + ".LIST-SIZE", 5));
@@ -372,6 +369,9 @@ public final class StatsDialog extends DialogScreen {
             add(out, seen, new Entry(online.getUniqueId(), publicName(player, online.getUniqueId(),
                     online.getName()), Kind.RECOMMENDED, 0L), limit);
         }
+        for (NetworkRoster.RemotePlayer remote : plugin.getCrossServerManager().listRemotePlayers(player)) {
+            add(out, seen, new Entry(remote.uuid(), remote.name(), Kind.RECOMMENDED, 0L), limit);
+        }
         return out;
     }
 
@@ -404,11 +404,6 @@ public final class StatsDialog extends DialogScreen {
             return plugin.getHideManager().visibleName(viewer, online);
         }
         return plugin.getHideManager().publicName(uuid, fallback);
-    }
-
-    private boolean hiddenFrom(Player viewer, Player target) {
-        return target != null && plugin.getHideManager() != null
-                && plugin.getHideManager().isConcealedFrom(viewer, target);
     }
 
     private boolean online(Player viewer, UUID target) {

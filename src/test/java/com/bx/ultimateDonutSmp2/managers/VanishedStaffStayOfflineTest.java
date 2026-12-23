@@ -28,9 +28,13 @@ class VanishedStaffStayOfflineTest {
 
     @Test
     void dialogsThatListPlayersSkipConcealedOnes() throws Exception {
-        for (String dialog : List.of("FriendsDialog", "StatsDialog", "TeleportDialog")) {
+        assertEquals(1, count(Files.readString(DIALOGS.resolve("PlayerListDialog.java")),
+                "isConcealedFrom(viewer, target)"));
+        for (String dialog : List.of("FriendsDialog", "StatsDialog", "PlayerListDialog")) {
             String source = Files.readString(DIALOGS.resolve(dialog + ".java"));
-            assertEquals(1, count(source, "isConcealedFrom(viewer, target)"), dialog);
+            assertEquals(1, count(source, "getOnlinePlayers()"), dialog);
+            assertEquals(1, count(source, "hiddenFrom(player, online)") + count(source, "!hiddenFrom(viewer, online)) {"),
+                    dialog);
         }
     }
 
