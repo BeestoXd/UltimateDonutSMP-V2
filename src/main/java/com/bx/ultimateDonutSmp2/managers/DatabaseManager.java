@@ -25,6 +25,7 @@ import com.bx.ultimateDonutSmp2.models.SpawnerLootEntry;
 import com.bx.ultimateDonutSmp2.models.StaffModeState;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.staff.StaffInventorySnapshot;
+import com.bx.ultimateDonutSmp2.storage.SchemaErrors;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -138,6 +139,10 @@ public class DatabaseManager {
             }
         }
     }
+
+    // MySQL can't index TEXT, so TEXT columns become VARCHAR(191) there. These hold more than that.
+    private static final String LONG_TEXT_COLUMNS = "item_data|requested_item_data|requested_material_key"
+            + "|details|reason|removal_reason|texture_value|texture_signature|disabled_loot_keys|enter_message";
 
     private static final Pattern CREATE_INDEX_PATTERN = Pattern.compile(
             "^CREATE\\s+INDEX\\s+IF\\s+NOT\\s+EXISTS\\s+([A-Za-z0-9_]+)\\s+ON\\s+([A-Za-z0-9_]+)\\s*\\((.+)\\)\\s*$",
@@ -885,6 +890,7 @@ public class DatabaseManager {
     }
 
     private void ensurePortalColumns() throws SQLException {
+        widenToText("portals", "enter_message");
         ensureColumnExists("portals", "hologram_world", "TEXT");
         ensureColumnExists("portals", "hologram_x", "REAL DEFAULT 0");
         ensureColumnExists("portals", "hologram_y", "REAL DEFAULT 0");
@@ -1182,6 +1188,32 @@ public class DatabaseManager {
         if (hasColumn(table, column)) return;
         try (Statement st = connection.createStatement()) {
             st.execute(adaptSchemaSql("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition));
+        } catch (SQLException e) {
+            SchemaErrors.ignoreIfAlreadyDone(e);
+        }
+    }
+
+    /**
+     * Turns a MySQL column that was created as {@code VARCHAR(191)} into {@code TEXT}. Serialized items
+     * and free text outgrow that limit, and MySQL then refuses the whole row (#385).
+     */
+    public void widenToText(String table, String column) throws SQLException {
+        if (!isMySql()) {
+            return;
+        }
+        boolean narrow = false;
+        boolean required = false;
+        try (ResultSet rs = connection.getMetaData().getColumns(connection.getCatalog(), null, table, column)) {
+            if (rs.next()) {
+                narrow = "VARCHAR".equalsIgnoreCase(rs.getString("TYPE_NAME"));
+                required = "NO".equalsIgnoreCase(rs.getString("IS_NULLABLE"));
+            }
+        }
+        if (!narrow) {
+            return;
+        }
+        try (Statement st = connection.createStatement()) {
+            st.execute("ALTER TABLE " + table + " MODIFY " + column + " TEXT" + (required ? " NOT NULL" : ""));
         }
     }
 
@@ -5028,7 +5060,7 @@ public class DatabaseManager {
         String adapted = sql.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGINT PRIMARY KEY AUTO_INCREMENT");
         adapted = adapted.replaceAll("(?i)\\bINTEGER\\b", "BIGINT");
         adapted = adapted.replaceAll("(?i)\\bREAL\\b", "DOUBLE");
-        adapted = adapted.replaceAll("(?i)(`?)\\b(?!(?:item_data|details|reason|removal_reason|texture_value|texture_signature|disabled_loot_keys)\\b)([a-z0-9_]+)\\b(`?)\\s+TEXT\\b", "$1$2$3 VARCHAR(191)");
+        adapted = adapted.replaceAll("(?i)(`?)\\b(?!(?:" + LONG_TEXT_COLUMNS + ")\\b)([a-z0-9_]+)\\b(`?)\\s+TEXT\\b", "$1$2$3 VARCHAR(191)");
         adapted = adapted.replaceAll("(?i)\\b(?<!`)rows(?!`)\\b", "`rows`");
         return adapted;
     }
@@ -5067,6 +5099,8 @@ public class DatabaseManager {
 
             try (Statement statement = connection.createStatement()) {
                 statement.execute("CREATE INDEX " + indexName + " ON " + table + " (" + columns + ")");
+            } catch (SQLException e) {
+                SchemaErrors.ignoreIfAlreadyDone(e);
             }
             return;
         }

@@ -696,6 +696,8 @@ public final class AuctionHouseRepository {
             statement.execute(schemaAdapter.apply(
                     "ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition
             ));
+        } catch (SQLException exception) {
+            SchemaErrors.ignoreIfAlreadyDone(exception);
         }
     }
 
@@ -723,6 +725,8 @@ public final class AuctionHouseRepository {
         String prefix = mySql ? "CREATE INDEX " : "CREATE INDEX IF NOT EXISTS ";
         try (Statement statement = connection().createStatement()) {
             statement.execute(prefix + index + " ON " + table + " (" + columns + ")");
+        } catch (SQLException exception) {
+            SchemaErrors.ignoreIfAlreadyDone(exception);
         }
     }
 
