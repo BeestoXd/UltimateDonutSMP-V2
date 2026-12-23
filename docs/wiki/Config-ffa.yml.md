@@ -27,10 +27,10 @@ UltimateDonutSMP2 - Free For All (FFA) Configuration
 | :--- | :--- | :--- |
 | [`SETTINGS`](#section-settings) | section | 2 keys |
 | [`ROLLBACK`](#section-rollback) | section | 7 keys |
-| [`PLAYER_STATE`](#section-player-state) | section | 3 keys |
+| [`PLAYER_STATE`](#section-player_state) | section | 3 keys |
 | [`RULES`](#section-rules) | section | 3 keys |
 | [`RESULT-TITLES`](#section-result-titles) | section | 2 keys |
-| [`ARENA_SETTINGS`](#section-arena-settings) | section | 0 keys |
+| [`ARENA_SETTINGS`](#section-arena_settings) | section | 0 keys |
 
 ---
 

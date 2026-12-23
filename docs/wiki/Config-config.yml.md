@@ -33,7 +33,7 @@ overwriting it, and drops a copy of the previous version into `config-backups/<t
 | [`LOCATIONS`](#section-locations) | section | 2 keys |
 | [`PORTAL-SYSTEM`](#section-portal-system) | section | 5 keys |
 | [`SETTINGS`](#section-settings) | section | 20 keys |
-| [`FEATURES_SETTINGS`](#section-features-settings) | section | 1 keys |
+| [`FEATURES_SETTINGS`](#section-features_settings) | section | 1 keys |
 | [`CHAT`](#section-chat) | section | 12 keys |
 | [`SERVER-NOTIFICATIONS`](#section-server-notifications) | section | 5 keys |
 | [`AFK-SYSTEM`](#section-afk-system) | section | 5 keys |
