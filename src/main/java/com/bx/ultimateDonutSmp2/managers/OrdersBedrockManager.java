@@ -13,6 +13,7 @@ import org.geysermc.cumulus.form.CustomForm;
 import org.geysermc.cumulus.form.Form;
 import org.geysermc.cumulus.form.ModalForm;
 import org.geysermc.cumulus.form.SimpleForm;
+import org.geysermc.cumulus.response.CustomFormResponse;
 import org.geysermc.floodgate.api.FloodgateApi;
 
 import java.util.List;
@@ -42,6 +43,11 @@ public final class OrdersBedrockManager {
     }
 
     public boolean openMain(Player player, String query) {
+        return openMain(player, query, "");
+    }
+
+    /** A form covers the chat, so the result of what the player just did stands above the list. */
+    private boolean openMain(Player player, String query, String notice) {
         if (!isBedrockPlayer(player)) {
             return false;
         }
@@ -55,9 +61,9 @@ public final class OrdersBedrockManager {
 
         SimpleForm.Builder form = SimpleForm.builder()
                 .title(text("ORDERS.BEDROCK.MAIN.TITLE", "Orders"))
-                .content(normalizedQuery.isBlank()
+                .content(notice + (normalizedQuery.isBlank()
                         ? text("ORDERS.BEDROCK.MAIN.CONTENT", "Browse open orders.")
-                        : text("ORDERS.BEDROCK.MAIN.SEARCHING", "Search: {query}", "{query}", normalizedQuery))
+                        : text("ORDERS.BEDROCK.MAIN.SEARCHING", "Search: {query}", "{query}", normalizedQuery)))
                 .button(text("ORDERS.BEDROCK.BUTTON.SEARCH", "Search"))
                 .button(text("ORDERS.BEDROCK.BUTTON.NEW", "New Order"))
                 .button(text("ORDERS.BEDROCK.BUTTON.MY", "My Orders"))
@@ -86,6 +92,10 @@ public final class OrdersBedrockManager {
     }
 
     public boolean openMyOrders(Player player) {
+        return openMyOrders(player, "");
+    }
+
+    private boolean openMyOrders(Player player, String notice) {
         if (!isBedrockPlayer(player)) {
             return false;
         }
@@ -96,7 +106,7 @@ public final class OrdersBedrockManager {
                 .toList();
         SimpleForm.Builder form = SimpleForm.builder()
                 .title(text("ORDERS.BEDROCK.MY.TITLE", "My orders"))
-                .content(text("ORDERS.BEDROCK.MY.CONTENT", "Select an order to manage it."))
+                .content(notice + text("ORDERS.BEDROCK.MY.CONTENT", "Select an order to manage it."))
                 .button(text("ORDERS.BEDROCK.BUTTON.BACK", "Back"))
                 .button(text("ORDERS.BEDROCK.BUTTON.NEW", "New Order"));
         for (Order order : orders) {
@@ -206,7 +216,7 @@ public final class OrdersBedrockManager {
             } else {
                 int index = button - 2;
                 if (index >= 0 && index < entries.size()) {
-                    openNewOrder(player, entries.get(index));
+                    openNewOrder(player, entries.get(index), "", "", "");
                 }
             }
         }));
@@ -223,71 +233,91 @@ public final class OrdersBedrockManager {
         send(player, form.build());
     }
 
-    private void openNewOrder(Player player, OrderCatalogEntry entry) {
+    private void openNewOrder(
+            Player player,
+            OrderCatalogEntry entry,
+            String typedAmount,
+            String typedPrice,
+            String notice
+    ) {
         CustomForm.Builder form = CustomForm.builder()
                 .title(text("ORDERS.BEDROCK.NEW.TITLE", "New order"))
-                .input(text("ORDERS.BEDROCK.NEW.AMOUNT", "Amount"), "64", "")
-                .input(text("ORDERS.BEDROCK.NEW.PRICE", "Price each"), "100", "");
-        form.validResultHandler(response -> schedule(player, () -> {
-            try {
-                int amount = Integer.parseInt(response.asInput(0).trim());
-                double price = Double.parseDouble(response.asInput(1).trim());
-                OrdersManager.NewOrderSession session = plugin.getOrdersManager()
-                        .getOrCreateNewOrderSession(player.getUniqueId());
-                session.setChosenItem(entry.createPreviewItem());
-                session.setCategoryKey(entry.categoryKey());
-                session.setAmount(amount);
-                session.setPriceEach(price);
-                OrdersManager.CreateOrderResult result = plugin.getOrdersManager().createOrder(player);
-                sendResult(player, result.success(), "ORDERS.CREATE",
-                        result.success() ? "ORDERS.BEDROCK.NEW.SUCCESS" : "ORDERS.BEDROCK.NEW.FAILED",
-                        result.success() ? "order created." : "could not create order: {reason}",
-                        "{reason}", result.reason() == null ? "unknown" : result.reason().name());
-                openMyOrders(player);
-            } catch (NumberFormatException exception) {
-                sendResult(player, false, "ORDERS.FAIL", "ORDERS.BEDROCK.INVALID_NUMBER",
-                        "amount and price must be valid numbers.");
-                openNewOrder(player, entry);
-            }
-        }));
+                .input(notice + entry.displayName() + "\n" + text("ORDERS.BEDROCK.NEW.AMOUNT", "Amount"), "64", typedAmount)
+                .input(text("ORDERS.BEDROCK.NEW.PRICE", "Price each"), "5k", typedPrice);
+        form.validResultHandler(response -> {
+            String amount = typed(response, 0);
+            String price = typed(response, 1);
+            schedule(player, () -> createOrder(player, entry, amount, price));
+        });
         form.closedResultHandler(() -> schedule(player, () -> openItemSelection(player, "")));
         send(player, form.build());
+    }
+
+    private void createOrder(Player player, OrderCatalogEntry entry, String typedAmount, String typedPrice) {
+        OrdersManager manager = plugin.getOrdersManager();
+        OrdersManager.NumberInput amount = manager.readQuantity(typedAmount);
+        OrdersManager.NumberInput price = manager.readPriceEach(typedPrice);
+        String problem = amount.problem() != null ? amount.problem() : price.problem();
+        if (problem == null) {
+            OrdersManager.NewOrderSession session = manager.getOrCreateNewOrderSession(player.getUniqueId());
+            session.setChosenItem(entry.createPreviewItem());
+            session.setCategoryKey(entry.categoryKey());
+            session.setAmount((int) amount.value());
+            session.setPriceEach(price.value());
+            OrdersManager.CreateOrderResult result = manager.createOrder(player);
+            if (result.success()) {
+                manager.playSound(player, "ORDERS.CREATE");
+                openMyOrders(player, done(text("ORDERS.BEDROCK.NEW.SUCCESS", "Order created.")));
+                return;
+            }
+            problem = manager.createFailureMessage(result);
+        }
+        manager.playSound(player, "ORDERS.FAIL");
+        openNewOrder(player, entry, typedAmount, typedPrice, problem(problem));
     }
 
     private void openOrder(Player player, Order order) {
         if (order.ownerUuid().equals(player.getUniqueId())) {
             openOwnerActions(player, order);
         } else {
-            openDelivery(player, order);
+            openDelivery(player, order, "", "");
         }
     }
 
-    private void openDelivery(Player player, Order order) {
+    private void openDelivery(Player player, Order order, String typedAmount, String notice) {
         CustomForm.Builder form = CustomForm.builder()
                 .title(text("ORDERS.BEDROCK.DELIVERY.TITLE", "Deliver items"))
-                .input(text("ORDERS.BEDROCK.DELIVERY.AMOUNT", "Amount (max {max})",
-                        "{max}", String.valueOf(order.remainingQuantity())), "64", "");
-        form.validResultHandler(response -> schedule(player, () -> {
-            try {
-                int amount = Integer.parseInt(response.asInput(0).trim());
-                OrdersManager.DeliverOrderResult result = plugin.getOrdersManager()
-                        .deliverFromInventory(player, order.id(), amount);
-                sendResult(player, result.success(), "ORDERS.DELIVER",
-                        result.success() ? "ORDERS.BEDROCK.DELIVERY.SUCCESS" : "ORDERS.BEDROCK.DELIVERY.FAILED",
-                        result.success()
-                                ? "delivered {amount} items for {payout}."
-                                : "delivery failed: {reason}",
-                        "{amount}", String.valueOf(result.deliveredQuantity()),
-                        "{payout}", plugin.getCurrencyManager().formatMoney(result.payout()),
-                        "{reason}", result.reason() == null ? "unknown" : result.reason().name());
-                openMain(player);
-            } catch (NumberFormatException exception) {
-                sendResult(player, false, "ORDERS.FAIL", "ORDERS.BEDROCK.INVALID_NUMBER", "enter a valid amount.");
-                openDelivery(player, order);
-            }
-        }));
+                .input(notice + orderButton(order) + "\n" + text("ORDERS.BEDROCK.DELIVERY.AMOUNT", "Amount (max {max})",
+                        "{max}", String.valueOf(order.remainingQuantity())), "64", typedAmount);
+        form.validResultHandler(response -> {
+            String amount = typed(response, 0);
+            schedule(player, () -> deliver(player, order, amount));
+        });
         form.closedResultHandler(() -> schedule(player, () -> openMain(player)));
         send(player, form.build());
+    }
+
+    private void deliver(Player player, Order order, String typedAmount) {
+        OrdersManager manager = plugin.getOrdersManager();
+        OrdersManager.NumberInput amount = manager.readQuantity(typedAmount);
+        String problem = amount.problem();
+        if (problem == null) {
+            OrdersManager.DeliverOrderResult result =
+                    manager.deliverFromInventory(player, order.id(), (int) amount.value());
+            if (result.success()) {
+                manager.playSound(player, "ORDERS.DELIVER");
+                openMain(player, "", done(text(
+                        "ORDERS.BEDROCK.DELIVERY.SUCCESS",
+                        "Delivered {amount} items for {payout}.",
+                        "{amount}", String.valueOf(result.deliveredQuantity()),
+                        "{payout}", plugin.getCurrencyManager().formatMoney(result.payout())
+                )));
+                return;
+            }
+            problem = manager.deliveryFailureMessage(result);
+        }
+        manager.playSound(player, "ORDERS.FAIL");
+        openDelivery(player, order, typedAmount, problem(problem));
     }
 
     private void openOwnerActions(Player player, Order order) {
@@ -337,11 +367,11 @@ public final class OrdersBedrockManager {
                 .button2(text("ORDERS.BEDROCK.BUTTON.BACK", "Back"));
         form.validResultHandler(response -> schedule(player, () -> {
             if (response.clickedFirst()) {
-                OrdersManager.CancelOrderResult result = plugin.getOrdersManager().cancelOrder(player, order.id());
-                sendResult(player, result.success(), "ORDERS.CANCEL",
-                        result.success() ? "ORDERS.BEDROCK.CANCEL.SUCCESS" : "ORDERS.BEDROCK.CANCEL.FAILED",
-                        result.success() ? "order cancelled." : "order could not be cancelled.");
-                openMyOrders(player);
+                boolean cancelled = plugin.getOrdersManager().cancelOrder(player, order.id()).success();
+                plugin.getOrdersManager().playSound(player, cancelled ? "ORDERS.CANCEL" : "ORDERS.FAIL");
+                openMyOrders(player, cancelled
+                        ? done(text("ORDERS.BEDROCK.CANCEL.SUCCESS", "Order cancelled."))
+                        : problem(text("ORDERS.BEDROCK.CANCEL.FAILED", "Order could not be cancelled.")));
             } else {
                 openOwnerActions(player, order);
             }
@@ -398,9 +428,17 @@ public final class OrdersBedrockManager {
         });
     }
 
-    private void sendResult(Player player, boolean success, String successSound, String path, String fallback, String... placeholders) {
-        player.sendMessage(ColorUtils.toComponent((success ? "&a" : "&c") + text(path, fallback, placeholders)));
-        plugin.getOrdersManager().playSound(player, success ? successSound : "ORDERS.FAIL");
+    private String done(String message) {
+        return "§a" + plain(message) + "§r\n\n";
+    }
+
+    private String problem(String message) {
+        return "§c" + plain(message) + "§r\n\n";
+    }
+
+    private static String typed(CustomFormResponse response, int index) {
+        String typed = response.asInput(index);
+        return typed == null ? "" : typed.trim();
     }
 
     private void playCollectResult(Player player, OrderBatchClaimResult result, boolean dropItems) {
@@ -424,7 +462,7 @@ public final class OrdersBedrockManager {
     }
 
     private String plain(String value) {
-        return value == null ? "" : value.replaceAll("(?i)[&§][0-9A-FK-ORX]", "");
+        return ColorUtils.strip(value);
     }
 
     private int maxResults() {

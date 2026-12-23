@@ -420,6 +420,7 @@ CHANGE_HOME_ICON_DIALOG:
   RESULT-WIDTH: 128
   COLUMNS: 4
   # Icon results shown per search. The default lists every item and lets the client scroll.
+  # Bedrock players get 50 at most, because a longer list freezes their client.
   MAX-RESULTS: 2000
 
 RENAME_HOME_DIALOG:

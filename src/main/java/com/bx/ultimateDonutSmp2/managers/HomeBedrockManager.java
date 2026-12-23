@@ -4,7 +4,9 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.Home;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.LazyLocation;
 import com.bx.ultimateDonutSmp2.utils.SpigotScheduler;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.CustomForm;
 import org.geysermc.cumulus.form.Form;
@@ -12,21 +14,25 @@ import org.geysermc.cumulus.form.ModalForm;
 import org.geysermc.cumulus.form.SimpleForm;
 import org.geysermc.floodgate.api.FloodgateApi;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
+/**
+ * Homes as Bedrock forms, for /homes and for the server menu. The Java dialog would come through as a
+ * form too, but its icon picker sends every item in the game as one list, and that freezes Bedrock.
+ *
+ * <p>A form covers the chat, so what went wrong or right is written into the next form.
+ */
 public final class HomeBedrockManager {
+
+    /** The Java dialog stops typing at this length. */
+    private static final int MAX_NAME_LENGTH = 16;
 
     private final UltimateDonutSmp2 plugin;
 
     public HomeBedrockManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
-    }
-
-    private String homesTitle() {
-        if (plugin.getConfigManager() == null || plugin.getConfigManager().getDialog() == null) {
-            return "Homes";
-        }
-        return plugin.getConfigManager().getDialog().getString("HOMES_DIALOG.TITLE", "Homes");
     }
 
     public boolean isBedrockPlayer(Player player) {
@@ -41,300 +47,239 @@ public final class HomeBedrockManager {
     }
 
     public boolean openMain(Player player) {
+        return openMain(player, "");
+    }
+
+    private boolean openMain(Player player, String notice) {
         if (!isBedrockPlayer(player)) {
             return false;
         }
 
         List<Home> homes = plugin.getHomeManager().getHomes(player.getUniqueId());
         int maxHomes = plugin.getHomeManager().getMaxHomes(player);
-        Team team = plugin.getTeamManager().getTeam(player);
-
+        List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
-                .title(plain(homesTitle()))
-                .content(plain("Homes (" + homes.size() + "/" + maxHomes + "):"));
+                .title(title())
+                .content(notice + text("COUNT", "Homes ({count}/{max}):",
+                        "{count}", String.valueOf(homes.size()), "{max}", String.valueOf(maxHomes)));
 
-        // Button 0: Create new home
         if (homes.size() < maxHomes) {
-            form.button("Set New Home");
+            button(form, actions, text("NEW", "Set new home"),
+                    () -> openCreateForm(player, nextAvailableHomeName(player), ""));
         } else {
-            form.button("Home Limit Reached");
+            button(form, actions, text("LIMIT", "Home limit reached"),
+                    () -> openMain(player, limitReached()));
         }
 
-        // Button 1: Team Home option
+        Team team = plugin.getFeatureManager().isEnabled(FeatureManager.Feature.TEAMS)
+                ? plugin.getTeamManager().getTeam(player)
+                : null;
         if (team != null) {
-            if (team.hasHome()) {
-                form.button("Team Home (Manage)");
-            } else {
-                form.button("Team Home (Not Set)");
-            }
+            button(form, actions, team.hasHome()
+                            ? text("TEAM", "Team home")
+                            : text("TEAM_UNSET", "Team home (not set)"),
+                    () -> openTeamHomeOptions(player));
         }
 
-        // Buttons for each home
         for (Home home : homes) {
-            String worldName = home.getLocation() != null && home.getLocation().getWorld() != null
-                    ? home.getLocation().getWorld().getName()
-                    : "overworld";
-            form.button(home.getName() + "\n(" + worldName + ")");
+            button(form, actions, text("ENTRY", "{home}\n({world})",
+                    "{home}", home.getName(), "{world}", worldName(home.getLocation())),
+                    () -> openHomeOptions(player, home));
         }
-
-        form.validResultHandler(response -> schedule(player, () -> {
-            int buttonId = response.clickedButtonId();
-            int currentOffset = 0;
-
-            // New Home button
-            if (buttonId == currentOffset) {
-                if (homes.size() < maxHomes) {
-                    openCreateForm(player);
-                } else {
-                    player.sendMessage(ColorUtils.toComponent("&cYou've reached your home limit."));
-                    openMain(player);
-                }
-                return;
-            }
-            currentOffset++;
-
-            // Team Home button
-            if (team != null) {
-                if (buttonId == currentOffset) {
-                    openTeamHomeOptions(player);
-                    return;
-                }
-                currentOffset++;
-            }
-
-            // Home buttons
-            int homeIndex = buttonId - currentOffset;
-            if (homeIndex >= 0 && homeIndex < homes.size()) {
-                openHomeOptions(player, homes.get(homeIndex));
-            }
-        }));
-
-        return send(player, form.build());
+        return send(player, form, actions);
     }
 
-    public void openHomeOptions(Player player, Home home) {
-        if (home == null) {
-            openMain(player);
-            return;
-        }
-
-        SimpleForm.Builder form = SimpleForm.builder()
-                .title(plain("Home: " + home.getName()))
-                .content(plain("Manage home '" + home.getName() + "':"))
-                .button("Teleport")
-                .button("Rename Home")
-                .button("Delete Home")
-                .button("Back");
-
-        form.validResultHandler(response -> schedule(player, () -> {
-            int button = response.clickedButtonId();
-            if (button == 0) {
-                plugin.getTeleportManager().queue(player, home.getLocation(), "HOME", null);
-            } else if (button == 1) {
-                openRenameForm(player, home);
-            } else if (button == 2) {
-                openDeleteConfirmation(player, home);
-            } else {
-                openMain(player);
-            }
-        }));
-
-        send(player, form.build());
+    private void openHomeOptions(Player player, Home home) {
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder().title(home.getName());
+        button(form, actions, text("TELEPORT", "Teleport"),
+                () -> plugin.getTeleportManager().queue(player, home.getLocation(), "HOME", null));
+        button(form, actions, text("RENAME", "Rename"), () -> openRenameForm(player, home, home.getName(), ""));
+        button(form, actions, text("DELETE", "Delete"), () -> openDeleteConfirmation(player, home));
+        button(form, actions, text("BACK", "Back"), () -> openMain(player));
+        send(player, form, actions);
     }
 
-    public void openDeleteConfirmation(Player player, Home home) {
-        if (home == null) {
-            openMain(player);
-            return;
-        }
-
-        ModalForm.Builder form = ModalForm.builder()
-                .title(plain("Delete Home: " + home.getName()))
-                .content(plain("Are you sure you want to delete home '" + home.getName() + "'?\nThis action cannot be undone."))
-                .button1("Confirm Delete")
-                .button2("Cancel");
-
-        form.validResultHandler(response -> schedule(player, () -> {
-            if (response.clickedFirst()) {
-                boolean deleted = plugin.getHomeManager().deleteHome(player.getUniqueId(), home.getName());
-                if (deleted) {
-                    player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("HOME.DELETED")));
-                } else {
-                    player.sendMessage(ColorUtils.toComponent("&cHome not found."));
-                }
-                openMain(player);
-            } else {
-                openHomeOptions(player, home);
-            }
-        }));
-
-        send(player, form.build());
+    private void openDeleteConfirmation(Player player, Home home) {
+        confirm(player,
+                text("DELETE_TITLE", "Delete {home}?", "{home}", home.getName()),
+                () -> {
+                    boolean deleted = plugin.getHomeManager().deleteHome(player.getUniqueId(), home.getName());
+                    openMain(player, deleted
+                            ? done(plugin.getConfigManager().getMessage("HOME.DELETED"))
+                            : problem(text("NOT_FOUND", "That home doesn't exist any more.")));
+                },
+                () -> openHomeOptions(player, home));
     }
 
+    /** For /delhome without a name. */
     public void openDeleteSelect(Player player) {
-        if (!isBedrockPlayer(player)) return;
-
+        if (!isBedrockPlayer(player)) {
+            return;
+        }
         List<Home> homes = plugin.getHomeManager().getHomes(player.getUniqueId());
         if (homes.isEmpty()) {
-            player.sendMessage(ColorUtils.toComponent("&cYou do not have any homes to delete."));
+            player.sendMessage(ColorUtils.toComponent("&c" + text("NONE", "You don't have any homes to delete.")));
             return;
         }
 
+        List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
-                .title(plain("Select Home to Delete"))
-                .content(plain("Choose a home you want to delete:"))
-                .button("Back");
-
+                .title(text("PICK_DELETE_TITLE", "Delete a home"))
+                .content(text("PICK_DELETE_CONTENT", "Choose the home to delete."));
+        button(form, actions, text("BACK", "Back"), () -> openMain(player));
         for (Home home : homes) {
-            form.button("Delete " + home.getName());
+            button(form, actions, home.getName(), () -> openDeleteConfirmation(player, home));
         }
-
-        form.validResultHandler(response -> schedule(player, () -> {
-            int button = response.clickedButtonId();
-            if (button == 0) {
-                openMain(player);
-            } else {
-                int index = button - 1;
-                if (index >= 0 && index < homes.size()) {
-                    openDeleteConfirmation(player, homes.get(index));
-                }
-            }
-        }));
-
-        send(player, form.build());
+        send(player, form, actions);
     }
 
-    public void openRenameForm(Player player, Home home) {
-        if (home == null) {
-            openMain(player);
-            return;
-        }
-
-        CustomForm.Builder form = CustomForm.builder()
-                .title(plain("Rename Home: " + home.getName()))
-                .input("New Home Name", home.getName(), home.getName());
-
-        form.validResultHandler(response -> schedule(player, () -> {
-            String newName = response.asInput(0);
-            if (newName == null || newName.isBlank() || newName.contains(" ")) {
-                player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("HOME.INVALID-NAME")));
-                openRenameForm(player, home);
-                return;
-            }
-
-            boolean ok = plugin.getHomeManager().renameHome(player.getUniqueId(), home.getName(), newName.trim());
-            if (ok) {
-                player.sendMessage(ColorUtils.toComponent(
-                        plugin.getConfigManager().getMessage("HOME.RENAME-SUCCESS", "{name}", newName.trim())));
-                openMain(player);
-            } else {
-                player.sendMessage(ColorUtils.toComponent("&cFailed to rename home. Name may already exist."));
-                openHomeOptions(player, home);
-            }
-        }));
-
-        form.closedResultHandler(() -> schedule(player, () -> openHomeOptions(player, home)));
-
-        send(player, form.build());
+    private void openRenameForm(Player player, Home home, String typed, String notice) {
+        ask(player,
+                text("RENAME_TITLE", "Rename {home}", "{home}", home.getName()),
+                notice + text("RENAME_INPUT", "New name"),
+                typed,
+                name -> {
+                    String problem = nameProblem(name);
+                    if (problem == null && !plugin.getHomeManager()
+                            .renameHome(player.getUniqueId(), home.getName(), name)) {
+                        problem = plugin.getConfigManager().getMessage("HOME.ALREADY-EXISTS");
+                    }
+                    if (problem != null) {
+                        openRenameForm(player, home, name, problem(problem));
+                        return;
+                    }
+                    openMain(player, done(plugin.getConfigManager()
+                            .getMessage("HOME.RENAME-SUCCESS", "{name}", name)));
+                },
+                () -> openHomeOptions(player, home));
     }
 
-    public void openCreateForm(Player player) {
-        String defaultName = nextAvailableHomeName(player);
-
-        CustomForm.Builder form = CustomForm.builder()
-                .title(plain("Set New Home"))
-                .input("Home Name", defaultName, defaultName);
-
-        form.validResultHandler(response -> schedule(player, () -> {
-            String name = response.asInput(0);
-            if (name == null || name.isBlank() || name.contains(" ")) {
-                player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("HOME.INVALID-NAME")));
-                openCreateForm(player);
-                return;
-            }
-
-            String blockedWorld = plugin.getHomeManager().getSetHomeBlockedMessage(player);
-            if (blockedWorld != null) {
-                player.sendMessage(ColorUtils.toComponent(blockedWorld));
-                openMain(player);
-                return;
-            }
-            boolean success = plugin.getHomeManager().setHome(player, name.trim());
-            if (success) {
-                player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("HOME.SET")));
-            } else {
-                player.sendMessage(ColorUtils.toComponent("&cYou've reached your home limit or the home already exists."));
-            }
-            openMain(player);
-        }));
-
-        form.closedResultHandler(() -> schedule(player, () -> openMain(player)));
-
-        send(player, form.build());
+    private void openCreateForm(Player player, String typed, String notice) {
+        ask(player,
+                text("CREATE_TITLE", "Set new home"),
+                notice + text("CREATE_INPUT", "Home name"),
+                typed,
+                name -> {
+                    String problem = nameProblem(name);
+                    if (problem == null && plugin.getHomeManager().getHome(player.getUniqueId(), name) != null) {
+                        // setHome would move that home here without asking (#407).
+                        problem = plugin.getConfigManager().getMessage("HOME.ALREADY-EXISTS");
+                    }
+                    if (problem != null) {
+                        openCreateForm(player, name, problem(problem));
+                        return;
+                    }
+                    String blocked = plugin.getHomeManager().getSetHomeBlockedMessage(player);
+                    if (blocked != null) {
+                        openMain(player, problem(blocked));
+                        return;
+                    }
+                    openMain(player, plugin.getHomeManager().setHome(player, name)
+                            ? done(plugin.getConfigManager().getMessage("HOME.SET"))
+                            : limitReached());
+                },
+                () -> openMain(player));
     }
 
-    public void openTeamHomeOptions(Player player) {
+    /** The team buttons run the /team commands, which know who may do what. */
+    private void openTeamHomeOptions(Player player) {
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
             openMain(player);
             return;
         }
 
-        boolean canEdit = plugin.getTeamManager().canEditHome(team, player.getUniqueId());
-        boolean canVisit = plugin.getTeamManager().canVisitHome(team, player.getUniqueId());
-
-        SimpleForm.Builder form = SimpleForm.builder()
-                .title(plain("Team Home"))
-                .content(plain("Manage team home:"));
-
-        if (team.hasHome() && canVisit) {
-            form.button("Teleport to Team Home");
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder().title(text("TEAM", "Team home"));
+        if (team.hasHome() && plugin.getTeamManager().canVisitHome(team, player.getUniqueId())) {
+            button(form, actions, text("TELEPORT", "Teleport"), () -> runCommand(player, "team home"));
         }
-        if (canEdit) {
-            form.button("Set Team Home Here");
+        if (plugin.getTeamManager().canEditHome(team, player.getUniqueId())) {
+            button(form, actions, text("TEAM_SET", "Set team home here"), () -> runCommand(player, "team sethome"));
             if (team.hasHome()) {
-                form.button("Delete Team Home");
+                button(form, actions, text("TEAM_DELETE", "Delete team home"), () -> confirm(player,
+                        text("TEAM_DELETE_TITLE", "Delete the team home?"),
+                        () -> runCommand(player, "team delhome"),
+                        () -> openTeamHomeOptions(player)));
             }
         }
-        form.button("Back");
+        button(form, actions, text("BACK", "Back"), () -> openMain(player));
+        send(player, form, actions);
+    }
 
+    private void runCommand(Player player, String command) {
+        plugin.getSpigotScheduler().dispatchPlayerCommand(player, command);
+    }
+
+    private String nameProblem(String name) {
+        if (!plugin.getHomeManager().isValidHomeName(name)) {
+            return plugin.getConfigManager().getMessage("HOME.INVALID-NAME");
+        }
+        return name.length() <= MAX_NAME_LENGTH
+                ? null
+                : text("NAME_TOO_LONG", "Use at most {max} characters.", "{max}", String.valueOf(MAX_NAME_LENGTH));
+    }
+
+    private String limitReached() {
+        return problem(text("LIMIT_REACHED", "You've reached your home limit."));
+    }
+
+    private static String done(String message) {
+        return "§a" + ColorUtils.strip(message) + "§r\n\n";
+    }
+
+    private static String problem(String message) {
+        return "§c" + ColorUtils.strip(message) + "§r\n\n";
+    }
+
+    private static String worldName(Location location) {
+        if (location instanceof LazyLocation lazy) {
+            return lazy.getWorldName();
+        }
+        return location == null || location.getWorld() == null ? "?" : location.getWorld().getName();
+    }
+
+    private static void button(SimpleForm.Builder form, List<Runnable> actions, String label, Runnable action) {
+        form.button(label);
+        actions.add(action);
+    }
+
+    private boolean send(Player player, SimpleForm.Builder form, List<Runnable> actions) {
         form.validResultHandler(response -> schedule(player, () -> {
-            String clicked = response.clickedButton().text();
-            if (clicked.contains("Teleport")) {
-                plugin.getTeleportManager().queue(player, team.getHome(), "TEAM-HOME", null);
-            } else if (clicked.contains("Set Team Home")) {
-                team.setHome(player.getLocation());
-                plugin.getTeamManager().save(team);
-                player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TEAM.TEAM-HOME-SET")));
-                openMain(player);
-            } else if (clicked.contains("Delete Team Home")) {
-                openDeleteTeamHomeConfirmation(player, team);
-            } else {
-                openMain(player);
+            int clicked = response.clickedButtonId();
+            if (clicked >= 0 && clicked < actions.size()) {
+                actions.get(clicked).run();
             }
         }));
+        return send(player, form.build());
+    }
 
+    private void confirm(Player player, String title, Runnable onConfirm, Runnable onCancel) {
+        ModalForm.Builder form = ModalForm.builder()
+                .title(title)
+                .content(text("NO_UNDO", "This can't be undone."))
+                .button1(text("DELETE", "Delete"))
+                .button2(text("CANCEL", "Cancel"));
+        form.validResultHandler(response ->
+                schedule(player, response.clickedFirst() ? onConfirm : onCancel));
         send(player, form.build());
     }
 
-    public void openDeleteTeamHomeConfirmation(Player player, Team team) {
-        ModalForm.Builder form = ModalForm.builder()
-                .title(plain("Delete Team Home"))
-                .content(plain("Are you sure you want to delete your team home?"))
-                .button1("Confirm Delete")
-                .button2("Cancel");
-
-        form.validResultHandler(response -> schedule(player, () -> {
-            if (response.clickedFirst()) {
-                team.setHome(null);
-                plugin.getTeamManager().save(team);
-                player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TEAM.TEAM-HOME-DELETED")));
-                openMain(player);
-            } else {
-                openTeamHomeOptions(player);
-            }
-        }));
-
+    private void ask(
+            Player player,
+            String title,
+            String label,
+            String typed,
+            Consumer<String> onAnswer,
+            Runnable onClose
+    ) {
+        CustomForm.Builder form = CustomForm.builder().title(title).input(label, "", typed);
+        form.validResultHandler(response -> {
+            String answer = response.asInput(0);
+            schedule(player, () -> onAnswer.accept(answer == null ? "" : answer.trim()));
+        });
+        form.closedResultHandler(() -> schedule(player, onClose));
         send(player, form.build());
     }
 
@@ -372,7 +317,15 @@ public final class HomeBedrockManager {
         }
     }
 
-    private String plain(String value) {
-        return value == null ? "" : value.replaceAll("(?i)[&§][0-9A-FK-ORX]", "");
+    private String title() {
+        return ColorUtils.strip(plugin.getConfigManager().getDialog().getString("HOMES_DIALOG.TITLE", "Homes"));
+    }
+
+    private String text(String key, String fallback, String... placeholders) {
+        String text = ColorUtils.strip(plugin.getLanguageManager().text("BEDROCK.HOMES." + key, null, fallback));
+        for (int index = 0; index + 1 < placeholders.length; index += 2) {
+            text = text.replace(placeholders[index], placeholders[index + 1]);
+        }
+        return text;
     }
 }

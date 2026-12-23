@@ -1013,7 +1013,7 @@ HOME_MANAGE_DIALOG:
 | `CHANGE_HOME_ICON_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `96` | BUTTON-WIDTH sizes the three controls above the results; the results themselves are wider so the longest item names still fit on one line. |
 | `CHANGE_HOME_ICON_DIALOG.RESULT-WIDTH` | `integer` | Any integer | `128` | Result width. |
 | `CHANGE_HOME_ICON_DIALOG.COLUMNS` | `integer` | Any integer | `4` | Columns. |
-| `CHANGE_HOME_ICON_DIALOG.MAX-RESULTS` | `integer` | Any integer | `2000` | Icon results shown per search. The default lists every item and lets the client scroll. |
+| `CHANGE_HOME_ICON_DIALOG.MAX-RESULTS` | `integer` | Any integer | `2000` | Icon results shown per search. The default lists every item and lets the client scroll. Bedrock players get 50 at most, because a longer list freezes their client. |
 
 <details>
 <summary>Default <code>CHANGE_HOME_ICON_DIALOG</code> block as shipped</summary>
@@ -1032,6 +1032,7 @@ CHANGE_HOME_ICON_DIALOG:
   RESULT-WIDTH: 128
   COLUMNS: 4
   # Icon results shown per search. The default lists every item and lets the client scroll.
+  # Bedrock players get 50 at most, because a longer list freezes their client.
   MAX-RESULTS: 2000
 ```
 

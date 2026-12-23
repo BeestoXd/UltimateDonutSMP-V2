@@ -173,7 +173,7 @@ public class OrdersDeliverConfirmMenu extends BaseMenu {
 
             if (!result.success()) {
                 returnHeldItems(player);
-                player.sendMessage(ColorUtils.toComponent(resolveFailure(result)));
+                player.sendMessage(ColorUtils.toComponent(plugin.getOrdersManager().deliveryFailureMessage(result)));
                 OrdersMenuSupport.play(player, plugin, "ORDERS.FAIL");
             } else {
                 player.sendMessage(ColorUtils.toComponent(OrdersMenuSupport.text(
@@ -206,18 +206,5 @@ public class OrdersDeliverConfirmMenu extends BaseMenu {
         if (draft != null && !draft.acceptedItems().isEmpty()) {
             plugin.getOrdersManager().giveOrDrop(player, draft.acceptedItems());
         }
-    }
-
-    private String resolveFailure(OrdersManager.DeliverOrderResult result) {
-        if (result == null || result.reason() == null) {
-            return OrdersMenuSupport.text(plugin, "ORDERS.DELIVERY_FAILED", "&cDelivery failed.");
-        }
-        return switch (result.reason()) {
-            case OWN_ORDER -> OrdersMenuSupport.text(plugin, "ORDERS.CANNOT_DELIVER_OWN", "&cYou cannot deliver to your own order.");
-            case NO_MATCHING_ITEMS -> OrdersMenuSupport.text(plugin, "ORDERS.NO_MATCHING_ITEMS", "&cThe deposited items no longer match.");
-            case ORDER_FULL -> OrdersMenuSupport.text(plugin, "ORDERS.ORDER_FULL", "&cThat order is already full.");
-            case PAYOUT_ERROR -> OrdersMenuSupport.text(plugin, "ORDERS.DELIVERY_FAILED_ECONOMY", "&cThe payout transaction failed.");
-            default -> OrdersMenuSupport.text(plugin, "ORDERS.ORDER_NOT_ACTIVE", "&cThat order is no longer active.");
-        };
     }
 }

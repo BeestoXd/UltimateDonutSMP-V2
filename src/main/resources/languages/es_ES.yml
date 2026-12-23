@@ -62,12 +62,16 @@ ORDERS:
       TITLE: Nuevo pedido
       AMOUNT: Cantidad
       PRICE: Precio por unidad
+      SUCCESS: "Pedido creado."
     DELIVERY:
       TITLE: Entregar objetos
       AMOUNT: "Cantidad (máx. {max})"
+      SUCCESS: "Entregaste {amount} objetos por {payout}."
     CANCEL:
       TITLE: Cancelar pedido
       CONTENT: "¿Cancelar el pedido #{id}? el depósito restante se devolverá."
+      SUCCESS: "Pedido cancelado."
+      FAILED: "No se pudo cancelar el pedido."
     BUTTON:
       SEARCH: Buscar
       NEW: Nuevo pedido
@@ -4020,3 +4024,30 @@ BEDROCK:
     AMOUNT: 'Cantidad, por ejemplo 64 o 1k'
     CHAT_CLEAR: '&7Búsqueda actual: &f{query}&7. Escribe &cclear &7para quitarla.'
     CHAT_CLOSE: '&7Cierra el chat para continuar.'
+  HOMES:
+    COUNT: 'Hogares ({count}/{max}):'
+    NEW: 'Crear hogar'
+    LIMIT: 'Límite de hogares alcanzado'
+    LIMIT_REACHED: 'Has alcanzado tu límite de hogares.'
+    TEAM: 'Hogar del equipo'
+    TEAM_UNSET: 'Hogar del equipo (sin definir)'
+    TEAM_SET: 'Poner aquí el hogar del equipo'
+    TEAM_DELETE: 'Borrar el hogar del equipo'
+    TEAM_DELETE_TITLE: '¿Borrar el hogar del equipo?'
+    ENTRY: "{home}\n({world})"
+    TELEPORT: 'Teletransportarse'
+    RENAME: 'Cambiar nombre'
+    RENAME_TITLE: 'Cambiar nombre de {home}'
+    RENAME_INPUT: 'Nombre nuevo'
+    CREATE_TITLE: 'Crear hogar'
+    CREATE_INPUT: 'Nombre del hogar'
+    NAME_TOO_LONG: 'Usa como máximo {max} caracteres.'
+    DELETE: 'Borrar'
+    DELETE_TITLE: '¿Borrar {home}?'
+    NO_UNDO: 'No se puede deshacer.'
+    PICK_DELETE_TITLE: 'Borrar un hogar'
+    PICK_DELETE_CONTENT: 'Elige el hogar que quieres borrar.'
+    NONE: 'No tienes hogares que borrar.'
+    NOT_FOUND: 'Ese hogar ya no existe.'
+    BACK: 'Volver'
+    CANCEL: 'Cancelar'

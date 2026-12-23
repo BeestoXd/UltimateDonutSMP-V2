@@ -62,12 +62,16 @@ ORDERS:
       TITLE: Novo pedido
       AMOUNT: Quantidade
       PRICE: "Preço por item"
+      SUCCESS: "Pedido criado."
     DELIVERY:
       TITLE: Entregar itens
       AMOUNT: "Quantidade (máx. {max})"
+      SUCCESS: "{amount} itens entregues por {payout}."
     CANCEL:
       TITLE: Cancelar pedido
       CONTENT: "Cancelar o pedido #{id}? o depósito restante será reembolsado."
+      SUCCESS: "Pedido cancelado."
+      FAILED: "Não foi possível cancelar o pedido."
     BUTTON:
       SEARCH: Buscar
       NEW: Novo pedido
@@ -4019,3 +4023,30 @@ BEDROCK:
     AMOUNT: 'Quantidade, por exemplo 64 ou 1k'
     CHAT_CLEAR: '&7Busca atual: &f{query}&7. Digite &cclear &7para remover.'
     CHAT_CLOSE: '&7Feche o chat para continuar.'
+  HOMES:
+    COUNT: 'Casas ({count}/{max}):'
+    NEW: 'Criar casa'
+    LIMIT: 'Limite de casas atingido'
+    LIMIT_REACHED: 'Você atingiu seu limite de casas.'
+    TEAM: 'Casa do time'
+    TEAM_UNSET: 'Casa do time (não definida)'
+    TEAM_SET: 'Definir a casa do time aqui'
+    TEAM_DELETE: 'Excluir a casa do time'
+    TEAM_DELETE_TITLE: 'Excluir a casa do time?'
+    ENTRY: "{home}\n({world})"
+    TELEPORT: 'Teleportar'
+    RENAME: 'Renomear'
+    RENAME_TITLE: 'Renomear {home}'
+    RENAME_INPUT: 'Novo nome'
+    CREATE_TITLE: 'Criar casa'
+    CREATE_INPUT: 'Nome da casa'
+    NAME_TOO_LONG: 'Use no máximo {max} caracteres.'
+    DELETE: 'Excluir'
+    DELETE_TITLE: 'Excluir {home}?'
+    NO_UNDO: 'Isso não pode ser desfeito.'
+    PICK_DELETE_TITLE: 'Excluir uma casa'
+    PICK_DELETE_CONTENT: 'Escolha a casa que deseja excluir.'
+    NONE: 'Você não tem casas para excluir.'
+    NOT_FOUND: 'Essa casa não existe mais.'
+    BACK: 'Voltar'
+    CANCEL: 'Cancelar'

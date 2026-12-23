@@ -60,12 +60,16 @@ ORDERS:
       TITLE: "新建订单"
       AMOUNT: "数量"
       PRICE: "单价"
+      SUCCESS: "订单已创建。"
     DELIVERY:
       TITLE: "交付物品"
       AMOUNT: "数量（最多 {max}）"
+      SUCCESS: "已交付 {amount} 个物品，获得 {payout}。"
     CANCEL:
       TITLE: "取消订单"
       CONTENT: "取消订单 #{id}？剩余托管金额将退还。"
+      SUCCESS: "订单已取消。"
+      FAILED: "无法取消订单。"
     BUTTON:
       SEARCH: "搜索"
       NEW: "新建订单"
@@ -3944,3 +3948,30 @@ BEDROCK:
     AMOUNT: '数量，例如 64 或 1k'
     CHAT_CLEAR: '&7当前搜索：&f{query}&7。输入 &cclear &7可将其清除。'
     CHAT_CLOSE: '&7关闭聊天框以继续。'
+  HOMES:
+    COUNT: '家（{count}/{max}）：'
+    NEW: '设置新的家'
+    LIMIT: '家的数量已达上限'
+    LIMIT_REACHED: '你的家数量已达上限。'
+    TEAM: '队伍的家'
+    TEAM_UNSET: '队伍的家（未设置）'
+    TEAM_SET: '将队伍的家设在这里'
+    TEAM_DELETE: '删除队伍的家'
+    TEAM_DELETE_TITLE: '删除队伍的家？'
+    ENTRY: "{home}\n({world})"
+    TELEPORT: '传送'
+    RENAME: '重命名'
+    RENAME_TITLE: '重命名 {home}'
+    RENAME_INPUT: '新名称'
+    CREATE_TITLE: '设置新的家'
+    CREATE_INPUT: '家的名称'
+    NAME_TOO_LONG: '最多使用 {max} 个字符。'
+    DELETE: '删除'
+    DELETE_TITLE: '删除 {home}？'
+    NO_UNDO: '此操作无法撤销。'
+    PICK_DELETE_TITLE: '删除家'
+    PICK_DELETE_CONTENT: '选择要删除的家。'
+    NONE: '你没有可以删除的家。'
+    NOT_FOUND: '这个家已经不存在了。'
+    BACK: '返回'
+    CANCEL: '取消'

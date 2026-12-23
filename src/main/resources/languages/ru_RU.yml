@@ -61,12 +61,16 @@ ORDERS:
       TITLE: "Новый заказ"
       AMOUNT: "Количество"
       PRICE: "Цена за предмет"
+      SUCCESS: "Заказ создан."
     DELIVERY:
       TITLE: "Доставка предметов"
       AMOUNT: "Количество (макс. {max})"
+      SUCCESS: "Доставлено предметов: {amount}, получено {payout}."
     CANCEL:
       TITLE: "Отменить заказ"
       CONTENT: "Отменить заказ #{id}? остаток депозита будет возвращён."
+      SUCCESS: "Заказ отменён."
+      FAILED: "Не удалось отменить заказ."
     BUTTON:
       SEARCH: "Поиск"
       NEW: "Новый заказ"
@@ -4015,3 +4019,30 @@ BEDROCK:
     AMOUNT: 'Количество, например 64 или 1k'
     CHAT_CLEAR: '&7Текущий поиск: &f{query}&7. Напишите &cclear&7, чтобы убрать его.'
     CHAT_CLOSE: '&7Закройте чат, чтобы продолжить.'
+  HOMES:
+    COUNT: 'Дома ({count}/{max}):'
+    NEW: 'Создать дом'
+    LIMIT: 'Достигнут лимит домов'
+    LIMIT_REACHED: 'Вы достигли лимита домов.'
+    TEAM: 'Дом команды'
+    TEAM_UNSET: 'Дом команды (не задан)'
+    TEAM_SET: 'Установить дом команды здесь'
+    TEAM_DELETE: 'Удалить дом команды'
+    TEAM_DELETE_TITLE: 'Удалить дом команды?'
+    ENTRY: "{home}\n({world})"
+    TELEPORT: 'Телепортироваться'
+    RENAME: 'Переименовать'
+    RENAME_TITLE: 'Переименовать {home}'
+    RENAME_INPUT: 'Новое название'
+    CREATE_TITLE: 'Создать дом'
+    CREATE_INPUT: 'Название дома'
+    NAME_TOO_LONG: 'Не больше {max} символов.'
+    DELETE: 'Удалить'
+    DELETE_TITLE: 'Удалить {home}?'
+    NO_UNDO: 'Это нельзя отменить.'
+    PICK_DELETE_TITLE: 'Удалить дом'
+    PICK_DELETE_CONTENT: 'Выберите дом, который нужно удалить.'
+    NONE: 'У вас нет домов, которые можно удалить.'
+    NOT_FOUND: 'Этого дома больше нет.'
+    BACK: 'Назад'
+    CANCEL: 'Отмена'
