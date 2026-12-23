@@ -3906,6 +3906,8 @@ public class OrdersManager {
                       closed_at INTEGER DEFAULT 0
                     )
                     """);
+            plugin.getDatabaseManager().widenToText("orders", "requested_item_data");
+            plugin.getDatabaseManager().widenToText("orders", "requested_material_key");
             plugin.getDatabaseManager().executeSchema(statement, """
                     CREATE TABLE IF NOT EXISTS order_deliveries (
                       id INTEGER PRIMARY KEY AUTOINCREMENT,

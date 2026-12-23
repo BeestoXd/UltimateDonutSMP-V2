@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.managers;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PvpKit;
 import com.bx.ultimateDonutSmp2.models.PvpMatch;
+import com.bx.ultimateDonutSmp2.storage.SchemaErrors;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -719,8 +720,12 @@ public class PvpMatchManager {
         if (plugin.getDatabaseManager().hasColumn("pvp_matches", column)) {
             return;
         }
-        statement.execute(plugin.getDatabaseManager().adaptSchemaSql(
-                "ALTER TABLE pvp_matches ADD COLUMN " + column + " " + definition));
+        try {
+            statement.execute(plugin.getDatabaseManager().adaptSchemaSql(
+                    "ALTER TABLE pvp_matches ADD COLUMN " + column + " " + definition));
+        } catch (SQLException exception) {
+            SchemaErrors.ignoreIfAlreadyDone(exception);
+        }
     }
 
     private void insertMatch(PvpMatch match) {
