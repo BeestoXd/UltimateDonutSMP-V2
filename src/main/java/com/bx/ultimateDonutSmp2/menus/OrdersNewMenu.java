@@ -153,23 +153,11 @@ public class OrdersNewMenu extends BaseMenu {
                     "{item}", itemLabel
             ), session.getAmount(), config, text -> {
                 if (text != null && !text.isBlank()) {
-                    try {
-                        int quantity = Math.toIntExact(NumberUtils.parseLong(text));
-                        if (quantity > 0 && quantity <= manager.getMaxQuantityPerOrder()) {
-                            session.setAmount(quantity);
-                        } else {
-                            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                                    "ORDERS.QUANTITY_OUT_OF_RANGE",
-                                    "&cQuantity must be between 1 and {max}.",
-                                    "{max}", String.valueOf(manager.getMaxQuantityPerOrder())
-                            )));
-                            OrdersMenuSupport.play(player, plugin, "ORDERS.FAIL");
-                        }
-                    } catch (Exception e) {
-                        player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                                "ORDERS.INVALID_QUANTITY",
-                                "&cInvalid quantity. Use a whole number greater than 0."
-                        )));
+                    OrdersManager.NumberInput quantity = manager.readQuantity(text);
+                    if (quantity.problem() == null) {
+                        session.setAmount((int) quantity.value());
+                    } else {
+                        player.sendMessage(ColorUtils.toComponent(quantity.problem()));
                         OrdersMenuSupport.play(player, plugin, "ORDERS.FAIL");
                     }
                 }
@@ -190,29 +178,11 @@ public class OrdersNewMenu extends BaseMenu {
                     "{item}", itemLabel
             ), session.getPriceEach(), config, text -> {
                 if (text != null && !text.isBlank()) {
-                    try {
-                        double priceEach = NumberUtils.parse(text);
-                        double normalizedPrice = manager.roundCurrency(priceEach);
-                        if (normalizedPrice >= manager.getMinPriceEach() && normalizedPrice <= manager.getMaxPriceEach()) {
-                            session.setPriceEach(normalizedPrice);
-                        } else {
-                            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                                    "ORDERS.PRICE_OUT_OF_RANGE",
-                                    "&cPrice each must be between &f{min_formatted}&c and &f{max_formatted}&c.",
-                                    "{min}", NumberUtils.format(manager.getMinPriceEach()),
-                                    "{min_formatted}", plugin.getCurrencyManager().formatMoney(manager.getMinPriceEach()),
-                                    "${min}", plugin.getCurrencyManager().formatMoney(manager.getMinPriceEach()),
-                                    "{max}", NumberUtils.format(manager.getMaxPriceEach()),
-                                    "{max_formatted}", plugin.getCurrencyManager().formatMoney(manager.getMaxPriceEach()),
-                                    "${max}", plugin.getCurrencyManager().formatMoney(manager.getMaxPriceEach())
-                            )));
-                            OrdersMenuSupport.play(player, plugin, "ORDERS.FAIL");
-                        }
-                    } catch (Exception e) {
-                        player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                                "ORDERS.INVALID_PRICE",
-                                "&cInvalid price format. Use numbers like 100, 5k, or 1.5M."
-                        )));
+                    OrdersManager.NumberInput price = manager.readPriceEach(text);
+                    if (price.problem() == null) {
+                        session.setPriceEach(price.value());
+                    } else {
+                        player.sendMessage(ColorUtils.toComponent(price.problem()));
                         OrdersMenuSupport.play(player, plugin, "ORDERS.FAIL");
                     }
                 }
@@ -242,7 +212,7 @@ public class OrdersNewMenu extends BaseMenu {
 
                 OrdersManager.CreateOrderResult result = manager.createOrder(player);
                 if (!result.success()) {
-                    player.sendMessage(ColorUtils.toComponent(resolveFailureMessage(result)));
+                    player.sendMessage(ColorUtils.toComponent(manager.createFailureMessage(result)));
                     OrdersMenuSupport.play(player, plugin, "ORDERS.FAIL");
                     return;
                 }
@@ -279,41 +249,5 @@ public class OrdersNewMenu extends BaseMenu {
             return;
         }
         SignInputUtil.openFromConfig(plugin, player, config, callback);
-    }
-
-    private String resolveFailureMessage(OrdersManager.CreateOrderResult result) {
-        return switch (result.reason()) {
-            case DISABLED -> plugin.getConfigManager().getMessageOrDefault("ORDERS.DISABLED", "&cOrders is currently disabled.");
-            case NO_PENDING_ORDER -> plugin.getConfigManager().getMessageOrDefault("ORDERS.NO_PENDING_ORDER", "&cThere is no pending order draft to confirm.");
-            case NO_PLAYER_DATA -> "&cYour player data could not be loaded.";
-            case INVALID_ITEM -> plugin.getConfigManager().getMessageOrDefault("ORDERS.ITEM_BLOCKED", "&cThat item cannot be ordered.");
-            case UNSAFE_ITEM -> plugin.getConfigManager().getMessageOrDefault(
-                    "CRASH_PROTECTION.ITEM_BLOCKED",
-                    "&cThat item cannot be used here because its data looks unsafe. &7Context: &f{context}&7. Reason: &f{reason}",
-                    "{context}", "Orders",
-                    "{reason}", result.safetyResult() == null ? "Unsafe item data" : result.safetyResult().reason()
-            );
-            case INVALID_QUANTITY -> plugin.getConfigManager().getMessageOrDefault("ORDERS.INVALID_QUANTITY", "&cInvalid quantity.");
-            case INVALID_PRICE -> plugin.getConfigManager().getMessageOrDefault("ORDERS.INVALID_PRICE", "&cInvalid price.");
-            case TOTAL_TOO_HIGH -> plugin.getConfigManager().getMessageOrDefault(
-                    "ORDERS.TOTAL_TOO_HIGH",
-                    "&cTotal order budget cannot exceed &f{max_formatted}&c.",
-                    "{max}", NumberUtils.format(
-                            plugin.getConfigManager().getOrders().getDouble("PRICING.MAX_TOTAL_BUDGET", 250_000_000D)
-                    ),
-                    "{max_formatted}", plugin.getCurrencyManager().formatMoney(
-                            plugin.getConfigManager().getOrders().getDouble("PRICING.MAX_TOTAL_BUDGET", 250_000_000D)
-                    ),
-                    "${max}", plugin.getCurrencyManager().formatMoney(
-                            plugin.getConfigManager().getOrders().getDouble("PRICING.MAX_TOTAL_BUDGET", 250_000_000D)
-                    )
-            );
-            case NO_MONEY -> plugin.getConfigManager().getMessageOrDefault(
-                    "ORDERS.NOT_ENOUGH_MONEY",
-                    "&cYou do not have enough money for that order."
-            );
-            case MAX_ORDERS_REACHED -> plugin.getConfigManager().getMessageOrDefault("ORDERS.MAX_ACTIVE_REACHED", "&cYou have reached your active order limit.");
-            case DATABASE_ERROR -> "&cOrders could not save your order right now. Try again.";
-        };
     }
 }

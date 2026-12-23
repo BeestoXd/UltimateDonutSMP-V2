@@ -625,7 +625,7 @@ public final class OrdersDialog extends DialogScreen {
             OrdersManager.CreateOrderResult result = manager.createOrder(player);
             if (!result.success() || result.order() == null) {
                 if (result.reason() != null) {
-                    player.sendMessage(ColorUtils.toComponent(createFailureMessage(result)));
+                    player.sendMessage(ColorUtils.toComponent(manager.createFailureMessage(result)));
                     plugin.getOrdersManager().playSound(player, "ORDERS.FAIL");
                 }
                 reopenMyOrders(player);
@@ -649,27 +649,6 @@ public final class OrdersDialog extends DialogScreen {
         } finally {
             manager.endAction(player.getUniqueId());
         }
-    }
-
-    private String createFailureMessage(OrdersManager.CreateOrderResult result) {
-        return switch (result.reason()) {
-            case DISABLED -> plugin.getConfigManager().getMessageOrDefault("ORDERS.DISABLED", "&cOrders is currently disabled.");
-            case NO_PENDING_ORDER -> plugin.getConfigManager().getMessageOrDefault("ORDERS.NO_PENDING_ORDER", "&cThere is no pending order draft to confirm.");
-            case NO_PLAYER_DATA -> "&cYour player data could not be loaded.";
-            case INVALID_ITEM -> plugin.getConfigManager().getMessageOrDefault("ORDERS.ITEM_BLOCKED", "&cThat item cannot be ordered.");
-            case UNSAFE_ITEM -> plugin.getConfigManager().getMessageOrDefault(
-                    "CRASH_PROTECTION.ITEM_BLOCKED",
-                    "&cThat item cannot be used here because its data looks unsafe.",
-                    "{context}", "Orders",
-                    "{reason}", result.safetyResult() == null ? "Unsafe item data" : result.safetyResult().reason()
-            );
-            case INVALID_QUANTITY -> plugin.getConfigManager().getMessageOrDefault("ORDERS.INVALID_QUANTITY", "&cInvalid quantity.");
-            case INVALID_PRICE -> plugin.getConfigManager().getMessageOrDefault("ORDERS.INVALID_PRICE", "&cInvalid price.");
-            case TOTAL_TOO_HIGH -> plugin.getConfigManager().getMessageOrDefault("ORDERS.TOTAL_TOO_HIGH", "&cTotal order budget is too high.");
-            case NO_MONEY -> plugin.getConfigManager().getMessageOrDefault("ORDERS.NOT_ENOUGH_MONEY", "&cYou do not have enough money for that order.");
-            case MAX_ORDERS_REACHED -> plugin.getConfigManager().getMessageOrDefault("ORDERS.MAX_ACTIVE_REACHED", "&cYou have reached your active order limit.");
-            case DATABASE_ERROR -> "&cOrders could not save your order right now. Try again.";
-        };
     }
 
     private void reopenBrowse(Player player) {

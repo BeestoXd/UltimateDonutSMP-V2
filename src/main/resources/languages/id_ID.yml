@@ -127,12 +127,10 @@ ORDERS:
       AMOUNT: Jumlah
       PRICE: Harga per item
       SUCCESS: Order berhasil dibuat.
-      FAILED: 'Order gagal dibuat: {reason}'
     DELIVERY:
       TITLE: Kirim item
       AMOUNT: Jumlah (maks {max})
       SUCCESS: Berhasil mengirim {amount} item senilai {payout}.
-      FAILED: 'Pengiriman gagal: {reason}'
     ORDER:
       TITLE: 'Order #{id}'
       BUTTON: '#{id} {item} X{remaining}
@@ -146,7 +144,6 @@ ORDERS:
     CLAIM:
       REFUND: 'Refund #{order}: {amount}'
       ITEM: 'Order #{order}: {item}'
-    INVALID_NUMBER: Masukkan angka yang valid.
     BUTTON:
       SEARCH: Cari
       NEW: Order baru
@@ -4088,3 +4085,30 @@ BEDROCK:
     AMOUNT: 'Jumlah, misalnya 64 atau 1k'
     CHAT_CLEAR: '&7Pencarian sekarang: &f{query}&7. Ketik &cclear &7untuk menghapusnya.'
     CHAT_CLOSE: '&7Tutup chat untuk melanjutkan.'
+  HOMES:
+    COUNT: 'Home ({count}/{max}):'
+    NEW: 'Buat home baru'
+    LIMIT: 'Batas home tercapai'
+    LIMIT_REACHED: 'Batas jumlah home kamu sudah tercapai.'
+    TEAM: 'Home tim'
+    TEAM_UNSET: 'Home tim (belum diatur)'
+    TEAM_SET: 'Atur home tim di sini'
+    TEAM_DELETE: 'Hapus home tim'
+    TEAM_DELETE_TITLE: 'Hapus home tim?'
+    ENTRY: "{home}\n({world})"
+    TELEPORT: 'Teleport'
+    RENAME: 'Ganti nama'
+    RENAME_TITLE: 'Ganti nama {home}'
+    RENAME_INPUT: 'Nama baru'
+    CREATE_TITLE: 'Buat home baru'
+    CREATE_INPUT: 'Nama home'
+    NAME_TOO_LONG: 'Maksimal {max} karakter.'
+    DELETE: 'Hapus'
+    DELETE_TITLE: 'Hapus {home}?'
+    NO_UNDO: 'Ini tidak bisa dibatalkan.'
+    PICK_DELETE_TITLE: 'Hapus home'
+    PICK_DELETE_CONTENT: 'Pilih home yang ingin dihapus.'
+    NONE: 'Kamu tidak punya home untuk dihapus.'
+    NOT_FOUND: 'Home itu sudah tidak ada.'
+    BACK: 'Kembali'
+    CANCEL: 'Batal'

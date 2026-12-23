@@ -61,12 +61,16 @@ ORDERS:
       TITLE: Nouvelle commande
       AMOUNT: "Quantité"
       PRICE: Prix unitaire
+      SUCCESS: "Commande créée."
     DELIVERY:
       TITLE: Livrer des objets
       AMOUNT: "Quantité (max. {max})"
+      SUCCESS: "{amount} objets livrés pour {payout}."
     CANCEL:
       TITLE: Annuler la commande
       CONTENT: "Annuler la commande #{id} ? le séquestre restant sera remboursé."
+      SUCCESS: "Commande annulée."
+      FAILED: "La commande n'a pas pu être annulée."
     BUTTON:
       SEARCH: Rechercher
       NEW: Nouvelle commande
@@ -3985,3 +3989,30 @@ BEDROCK:
     AMOUNT: 'Quantité, par exemple 64 ou 1k'
     CHAT_CLEAR: "&7Recherche actuelle : &f{query}&7. Écris &cclear &7pour l'enlever."
     CHAT_CLOSE: '&7Ferme le chat pour continuer.'
+  HOMES:
+    COUNT: 'Homes ({count}/{max}) :'
+    NEW: 'Créer un home'
+    LIMIT: 'Limite de homes atteinte'
+    LIMIT_REACHED: 'Tu as atteint ta limite de homes.'
+    TEAM: "Home de l'équipe"
+    TEAM_UNSET: "Home de l'équipe (non défini)"
+    TEAM_SET: "Définir le home de l'équipe ici"
+    TEAM_DELETE: "Supprimer le home de l'équipe"
+    TEAM_DELETE_TITLE: "Supprimer le home de l'équipe ?"
+    ENTRY: "{home}\n({world})"
+    TELEPORT: 'Se téléporter'
+    RENAME: 'Renommer'
+    RENAME_TITLE: 'Renommer {home}'
+    RENAME_INPUT: 'Nouveau nom'
+    CREATE_TITLE: 'Créer un home'
+    CREATE_INPUT: 'Nom du home'
+    NAME_TOO_LONG: 'Utilise {max} caractères au maximum.'
+    DELETE: 'Supprimer'
+    DELETE_TITLE: 'Supprimer {home} ?'
+    NO_UNDO: "C'est irréversible."
+    PICK_DELETE_TITLE: 'Supprimer un home'
+    PICK_DELETE_CONTENT: 'Choisis le home à supprimer.'
+    NONE: "Tu n'as aucun home à supprimer."
+    NOT_FOUND: "Ce home n'existe plus."
+    BACK: 'Retour'
+    CANCEL: 'Annuler'

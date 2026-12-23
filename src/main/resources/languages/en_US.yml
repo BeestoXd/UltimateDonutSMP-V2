@@ -216,12 +216,10 @@ ORDERS:
       AMOUNT: Amount
       PRICE: Price each
       SUCCESS: Order created.
-      FAILED: 'Could not create order: {reason}'
     DELIVERY:
       TITLE: Deliver items
       AMOUNT: Amount (max {max})
       SUCCESS: Delivered {amount} items for {payout}.
-      FAILED: 'Delivery failed: {reason}'
     ORDER:
       TITLE: 'Order #{id}'
       BUTTON: |-
@@ -235,7 +233,6 @@ ORDERS:
     CLAIM:
       REFUND: 'Refund #{order}: {amount}'
       ITEM: 'Order #{order}: {item}'
-    INVALID_NUMBER: Enter a valid number.
     BUTTON:
       SEARCH: Search
       NEW: New order
@@ -4654,3 +4651,30 @@ BEDROCK:
     AMOUNT: 'Amount, for example 64 or 1k'
     CHAT_CLEAR: '&7Current search: &f{query}&7. Type &cclear &7to remove it.'
     CHAT_CLOSE: '&7Close the chat to go on.'
+  HOMES:
+    COUNT: 'Homes ({count}/{max}):'
+    NEW: 'Set new home'
+    LIMIT: 'Home limit reached'
+    LIMIT_REACHED: "You've reached your home limit."
+    TEAM: 'Team home'
+    TEAM_UNSET: 'Team home (not set)'
+    TEAM_SET: 'Set team home here'
+    TEAM_DELETE: 'Delete team home'
+    TEAM_DELETE_TITLE: 'Delete the team home?'
+    ENTRY: "{home}\n({world})"
+    TELEPORT: 'Teleport'
+    RENAME: 'Rename'
+    RENAME_TITLE: 'Rename {home}'
+    RENAME_INPUT: 'New name'
+    CREATE_TITLE: 'Set new home'
+    CREATE_INPUT: 'Home name'
+    NAME_TOO_LONG: 'Use at most {max} characters.'
+    DELETE: 'Delete'
+    DELETE_TITLE: 'Delete {home}?'
+    NO_UNDO: "This can't be undone."
+    PICK_DELETE_TITLE: 'Delete a home'
+    PICK_DELETE_CONTENT: 'Choose the home to delete.'
+    NONE: "You don't have any homes to delete."
+    NOT_FOUND: "That home doesn't exist any more."
+    BACK: 'Back'
+    CANCEL: 'Cancel'

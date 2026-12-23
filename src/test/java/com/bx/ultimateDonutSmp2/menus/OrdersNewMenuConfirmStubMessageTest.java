@@ -16,8 +16,8 @@ class OrdersNewMenuConfirmStubMessageTest {
     void confirmBusyAndCooldownDoNotSendStubEllipsis() throws Exception {
         String source = Files.readString(SOURCE);
         int start = source.indexOf("if (slot == 16) {");
-        int end = source.indexOf("private String resolveFailureMessage(");
-        assertFalse(start < 0 || end <= start, "confirm click should still sit above resolveFailureMessage");
+        int end = source.indexOf("private void askOrSign(");
+        assertFalse(start < 0 || end <= start, "confirm click should still sit above askOrSign");
 
         String confirm = source.substring(start, end);
         assertFalse(

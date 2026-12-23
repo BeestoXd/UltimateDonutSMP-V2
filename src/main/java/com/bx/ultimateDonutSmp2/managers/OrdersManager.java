@@ -2664,6 +2664,108 @@ public class OrdersManager {
         return deliverFromInventory(player, orderId, preview.deliverQuantity());
     }
 
+    /** What to tell a player whose order couldn't be created. */
+    public String createFailureMessage(CreateOrderResult result) {
+        return switch (result.reason()) {
+            case DISABLED -> plugin.getConfigManager().getMessageOrDefault("ORDERS.DISABLED", "&cOrders is currently disabled.");
+            case NO_PENDING_ORDER -> plugin.getConfigManager().getMessageOrDefault("ORDERS.NO_PENDING_ORDER", "&cThere is no pending order draft to confirm.");
+            case NO_PLAYER_DATA -> "&cYour player data could not be loaded.";
+            case INVALID_ITEM -> plugin.getConfigManager().getMessageOrDefault("ORDERS.ITEM_BLOCKED", "&cThat item cannot be ordered.");
+            case UNSAFE_ITEM -> plugin.getConfigManager().getMessageOrDefault(
+                    "CRASH_PROTECTION.ITEM_BLOCKED",
+                    "&cThat item cannot be used here because its data looks unsafe. &7Context: &f{context}&7. Reason: &f{reason}",
+                    "{context}", "Orders",
+                    "{reason}", result.safetyResult() == null ? "Unsafe item data" : result.safetyResult().reason()
+            );
+            case INVALID_QUANTITY -> plugin.getConfigManager().getMessageOrDefault("ORDERS.INVALID_QUANTITY", "&cInvalid quantity.");
+            case INVALID_PRICE -> plugin.getConfigManager().getMessageOrDefault("ORDERS.INVALID_PRICE", "&cInvalid price.");
+            case TOTAL_TOO_HIGH -> plugin.getConfigManager().getMessageOrDefault(
+                    "ORDERS.TOTAL_TOO_HIGH",
+                    "&cTotal order budget cannot exceed &f{max_formatted}&c.",
+                    "{max}", NumberUtils.format(
+                            plugin.getConfigManager().getOrders().getDouble("PRICING.MAX_TOTAL_BUDGET", 250_000_000D)
+                    ),
+                    "{max_formatted}", plugin.getCurrencyManager().formatMoney(
+                            plugin.getConfigManager().getOrders().getDouble("PRICING.MAX_TOTAL_BUDGET", 250_000_000D)
+                    ),
+                    "${max}", plugin.getCurrencyManager().formatMoney(
+                            plugin.getConfigManager().getOrders().getDouble("PRICING.MAX_TOTAL_BUDGET", 250_000_000D)
+                    )
+            );
+            case NO_MONEY -> plugin.getConfigManager().getMessageOrDefault(
+                    "ORDERS.NOT_ENOUGH_MONEY",
+                    "&cYou do not have enough money for that order."
+            );
+            case MAX_ORDERS_REACHED -> plugin.getConfigManager().getMessageOrDefault("ORDERS.MAX_ACTIVE_REACHED", "&cYou have reached your active order limit.");
+            case DATABASE_ERROR -> "&cOrders could not save your order right now. Try again.";
+        };
+    }
+
+    /** What to tell a player whose delivery failed. */
+    public String deliveryFailureMessage(DeliverOrderResult result) {
+        if (result == null || result.reason() == null) {
+            return plugin.getLanguageManager().text("ORDERS.DELIVERY_FAILED", "&cDelivery failed.");
+        }
+        return switch (result.reason()) {
+            case OWN_ORDER -> plugin.getLanguageManager().text("ORDERS.CANNOT_DELIVER_OWN", "&cYou cannot deliver to your own order.");
+            case NO_MATCHING_ITEMS -> plugin.getLanguageManager().text("ORDERS.NO_MATCHING_ITEMS", "&cThe deposited items no longer match.");
+            case ORDER_FULL -> plugin.getLanguageManager().text("ORDERS.ORDER_FULL", "&cThat order is already full.");
+            case PAYOUT_ERROR -> plugin.getLanguageManager().text("ORDERS.DELIVERY_FAILED_ECONOMY", "&cThe payout transaction failed.");
+            default -> plugin.getLanguageManager().text("ORDERS.ORDER_NOT_ACTIVE", "&cThat order is no longer active.");
+        };
+    }
+
+    /** A number somebody typed: either a value, or the reason why it can't be used. */
+    public record NumberInput(double value, String problem) {
+    }
+
+    /** Reads how many items to order, for example 64 or 1k. */
+    public NumberInput readQuantity(String typed) {
+        int quantity;
+        try {
+            quantity = Math.toIntExact(NumberUtils.parseLong(typed));
+        } catch (RuntimeException notANumber) {
+            return new NumberInput(0D, plugin.getConfigManager().getMessageOrDefault(
+                    "ORDERS.INVALID_QUANTITY",
+                    "&cInvalid quantity. Use a whole number greater than 0."
+            ));
+        }
+        if (quantity <= 0 || quantity > getMaxQuantityPerOrder()) {
+            return new NumberInput(0D, plugin.getConfigManager().getMessageOrDefault(
+                    "ORDERS.QUANTITY_OUT_OF_RANGE",
+                    "&cQuantity must be between 1 and {max}.",
+                    "{max}", String.valueOf(getMaxQuantityPerOrder())
+            ));
+        }
+        return new NumberInput(quantity, null);
+    }
+
+    /** Reads a price for one item, for example 250, 5k or 1.5M. */
+    public NumberInput readPriceEach(String typed) {
+        double price;
+        try {
+            price = roundCurrency(NumberUtils.parse(typed));
+        } catch (RuntimeException notANumber) {
+            return new NumberInput(0D, plugin.getConfigManager().getMessageOrDefault(
+                    "ORDERS.INVALID_PRICE",
+                    "&cInvalid price format. Use numbers like 100, 5k, or 1.5M."
+            ));
+        }
+        if (!(price >= getMinPriceEach() && price <= getMaxPriceEach())) {
+            return new NumberInput(0D, plugin.getConfigManager().getMessageOrDefault(
+                    "ORDERS.PRICE_OUT_OF_RANGE",
+                    "&cPrice each must be between &f{min_formatted}&c and &f{max_formatted}&c.",
+                    "{min}", NumberUtils.format(getMinPriceEach()),
+                    "{min_formatted}", plugin.getCurrencyManager().formatMoney(getMinPriceEach()),
+                    "${min}", plugin.getCurrencyManager().formatMoney(getMinPriceEach()),
+                    "{max}", NumberUtils.format(getMaxPriceEach()),
+                    "{max_formatted}", plugin.getCurrencyManager().formatMoney(getMaxPriceEach()),
+                    "${max}", plugin.getCurrencyManager().formatMoney(getMaxPriceEach())
+            ));
+        }
+        return new NumberInput(price, null);
+    }
+
     public synchronized CancelOrderResult cancelOrder(Player player, long orderId) {
         if (!isEnabled()) {
             return new CancelOrderResult(false, CancelFailureReason.DISABLED, null);

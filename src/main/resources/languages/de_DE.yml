@@ -132,12 +132,10 @@ ORDERS:
       AMOUNT: Menge
       PRICE: "Preis pro stück"
       SUCCESS: Bestellung erstellt.
-      FAILED: 'Bestellung konnte nicht erstellt werden: {reason}'
     DELIVERY:
       TITLE: "Gegenstände liefern"
       AMOUNT: Menge (max. {max})
       SUCCESS: "{amount} Gegenstände für {payout} geliefert."
-      FAILED: 'Lieferung fehlgeschlagen: {reason}'
     ORDER:
       TITLE: 'Bestellung #{id}'
       BUTTON: "#{id} {item} X{remaining}\n{price} Pro stück - {owner}"
@@ -149,7 +147,6 @@ ORDERS:
     CLAIM:
       REFUND: "Rückzahlung #{order}: {amount}"
       ITEM: 'Bestellung #{order}: {item}'
-    INVALID_NUMBER: "Gib eine gültige zahl ein."
     BUTTON:
       SEARCH: Suchen
       NEW: Neue bestellung
@@ -4092,3 +4089,30 @@ BEDROCK:
     AMOUNT: 'Menge, zum Beispiel 64 oder 1k'
     CHAT_CLEAR: '&7Aktuelle Suche: &f{query}&7. Schreibe &cclear&7, um sie zu entfernen.'
     CHAT_CLOSE: '&7Schließe den Chat, um fortzufahren.'
+  HOMES:
+    COUNT: 'Homes ({count}/{max}):'
+    NEW: 'Neues Home setzen'
+    LIMIT: 'Home-Limit erreicht'
+    LIMIT_REACHED: 'Du hast dein Home-Limit erreicht.'
+    TEAM: 'Team-Home'
+    TEAM_UNSET: 'Team-Home (nicht gesetzt)'
+    TEAM_SET: 'Team-Home hier setzen'
+    TEAM_DELETE: 'Team-Home löschen'
+    TEAM_DELETE_TITLE: 'Team-Home löschen?'
+    ENTRY: "{home}\n({world})"
+    TELEPORT: 'Teleportieren'
+    RENAME: 'Umbenennen'
+    RENAME_TITLE: '{home} umbenennen'
+    RENAME_INPUT: 'Neuer Name'
+    CREATE_TITLE: 'Neues Home setzen'
+    CREATE_INPUT: 'Name des Homes'
+    NAME_TOO_LONG: 'Verwende höchstens {max} Zeichen.'
+    DELETE: 'Löschen'
+    DELETE_TITLE: '{home} löschen?'
+    NO_UNDO: 'Das kann nicht rückgängig gemacht werden.'
+    PICK_DELETE_TITLE: 'Home löschen'
+    PICK_DELETE_CONTENT: 'Wähle das Home aus, das du löschen willst.'
+    NONE: 'Du hast keine Homes zum Löschen.'
+    NOT_FOUND: 'Dieses Home gibt es nicht mehr.'
+    BACK: 'Zurück'
+    CANCEL: 'Abbrechen'

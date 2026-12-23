@@ -55,7 +55,7 @@ class BedrockPricePromptTest {
     @Test
     void newOrderAmountAndPriceAskInChatBeforeTheSign() throws Exception {
         String source = source("src/main/java/com/bx/ultimateDonutSmp2/menus/OrdersNewMenu.java");
-        String helper = between(source, "private void askOrSign", "private String resolveFailureMessage");
+        String helper = source.substring(source.indexOf("private void askOrSign"));
         int ask = helper.indexOf("BedrockChatPrompt.askIfBedrock");
         assertTrue(ask >= 0 && ask < helper.indexOf("SignInputUtil.openFromConfig"));
         assertTrue(source.contains("ORDERS.PROMPT_QUANTITY"));

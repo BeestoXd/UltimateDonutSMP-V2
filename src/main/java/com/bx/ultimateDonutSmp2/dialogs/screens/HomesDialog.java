@@ -6,11 +6,13 @@ import com.bx.ultimateDonutSmp2.dialogs.DialogConfig;
 import com.bx.ultimateDonutSmp2.dialogs.DialogFactory;
 import com.bx.ultimateDonutSmp2.dialogs.DialogScreen;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
+import com.bx.ultimateDonutSmp2.managers.HomeBedrockManager;
 import com.bx.ultimateDonutSmp2.models.Home;
 import com.bx.ultimateDonutSmp2.models.Team;
 import org.bukkit.Material;
 import io.papermc.paper.dialog.DialogResponseView;
 import org.bukkit.entity.Player;
+import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 
 import java.util.ArrayList;
@@ -35,6 +37,8 @@ public final class HomesDialog extends DialogScreen {
     private static final String RENAME = "RENAME_HOME_DIALOG";
     private static final String DELETE = "DELETE_HOME_CONFIRM_DIALOG";
     private static final String TEAM_SLOT = "team";
+    /** Hundreds of buttons in one form freeze a Bedrock client. It still has the search. */
+    private static final int MAX_BEDROCK_ICONS = 50;
 
     public HomesDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
         super(plugin, config, sessions);
@@ -43,6 +47,10 @@ public final class HomesDialog extends DialogScreen {
     private static final int[] DEFAULT_TIERS = {3, 9, 27, 90};
 
     public boolean open(Player player) {
+        HomeBedrockManager bedrock = plugin.getHomeBedrockManager();
+        if (bedrock != null && bedrock.openMain(player)) {
+            return true;
+        }
         return open(player, 0);
     }
 
@@ -266,7 +274,10 @@ public final class HomesDialog extends DialogScreen {
                 DialogActions.HOME_MANAGE + index);
 
         int resultWidth = config.integer(ICON + ".RESULT-WIDTH", 128);
-        for (Material material : searchIcons(query, config.integer(ICON + ".MAX-RESULTS", 2000))) {
+        int limit = config.integer(ICON + ".MAX-RESULTS", 2000);
+        for (Material material : searchIcons(query, BedrockPlayers.isBedrock(player)
+                ? Math.min(limit, MAX_BEDROCK_ICONS)
+                : limit)) {
             String sprite = QuickBuyItemDialog.getSpriteTag(material);
             String label = "&f" + prettify(material);
             screen.button(
