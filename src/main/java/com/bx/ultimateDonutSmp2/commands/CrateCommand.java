@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CrateManager;
+import com.bx.ultimateDonutSmp2.managers.NetworkKeyAll;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.menus.CrateEditorMenu;
 import com.bx.ultimateDonutSmp2.menus.CrateGachaMenu;
@@ -32,6 +33,7 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
     private static final String ADMIN_PERMISSION = "ultimatedonutsmp2.admin.crate";
     private static final String RELOAD_PERMISSION = "ultimatedonutsmp2.admin.crate.reload";
     private static final String KEYALL_PERMISSION = "ultimatedonutsmp2.admin.crate.keyall";
+    private static final String NETWORK = "network";
     private static final String CRATES_USE_PERMISSION = "ultimatedonutsmp2.command.crates";
     private static final int TARGET_BLOCK_DISTANCE = 6;
     private static final List<String> PLAYER_SUBCOMMANDS = List.of("keys", "open");
@@ -159,6 +161,11 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
                     : Collections.emptyList();
         }
 
+        if (args.length == 4 && subcommand.equals("keyall") && hasKeyAllPermission(sender)
+                && plugin.getCrossServerManager().isActive()) {
+            return partialMatches(args[3], List.of(NETWORK));
+        }
+
         return Collections.emptyList();
     }
 
@@ -206,7 +213,7 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(ColorUtils.toComponent("&f/" + label + " key <player> <crate> <amount> &7- give keys"));
         sender.sendMessage(ColorUtils.toComponent("&f/" + label + " take <player> <crate> <amount> &7- remove keys"));
         sender.sendMessage(ColorUtils.toComponent("&f/" + label + " set <player> <crate> <amount> &7- set key balance"));
-        sender.sendMessage(ColorUtils.toComponent("&f/" + label + " keyall <crate> <amount> &7- grant keys to online players"));
+        sender.sendMessage(ColorUtils.toComponent("&f/" + label + " keyall <crate> <amount> [network] &7- grant keys to online players"));
         sender.sendMessage(ColorUtils.toComponent("&f/" + label + " add <crate> [slot] &7- add reward by gui or hand"));
         sender.sendMessage(ColorUtils.toComponent("&f/" + label + " edit <crate> [slot] &7- edit reward by gui or hand"));
         sender.sendMessage(ColorUtils.toComponent("&f/" + label + " remove <crate> <slot> &7- remove a reward"));
@@ -392,7 +399,13 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length < 3) {
-            sender.sendMessage(ColorUtils.toComponent("&cUsage: /" + label + " keyall <crate> <amount>"));
+            sender.sendMessage(ColorUtils.toComponent("&cUsage: /" + label + " keyall <crate> <amount> [network]"));
+            return true;
+        }
+        boolean network = args.length > 3 && args[3].equalsIgnoreCase(NETWORK);
+        if (network && !plugin.getCrossServerManager().isActive()) {
+            sender.sendMessage(ColorUtils.toComponent(
+                    "&cCross-server mode is off here, so there are no other servers to reach."));
             return true;
         }
 
@@ -409,9 +422,31 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
         }
 
         int granted = plugin.getKeyAllManager().grantCrateKeys(crate.id(), amount, false);
-        sender.sendMessage(ColorUtils.toComponent("&aGranted &f" + amount + "x "
-                + plugin.getCrateManager().getReadableCrateName(crate)
-                + "&a key(s) to &f" + granted + "&a online player(s)."));
+        String keys = "&aGranted &f" + amount + "x " + plugin.getCrateManager().getReadableCrateName(crate)
+                + "&a key(s) to &f";
+        if (!network) {
+            sender.sendMessage(ColorUtils.toComponent(keys + granted + "&a online player(s)."));
+            return true;
+        }
+        plugin.getCrossServerManager().keyAll().ask(crate.id(), amount, answers -> {
+            int players = granted;
+            List<String> reached = new ArrayList<>(List.of(plugin.getCrossServerManager().serverId()));
+            List<String> withoutCrate = new ArrayList<>();
+            for (NetworkKeyAll.Answer answer : answers) {
+                if (answer.knowsTheCrate()) {
+                    players += answer.granted();
+                    reached.add(answer.serverId());
+                } else {
+                    withoutCrate.add(answer.serverId());
+                }
+            }
+            sender.sendMessage(ColorUtils.toComponent(keys + players + "&a online player(s) on &f"
+                    + String.join("&a, &f", reached) + "&a."));
+            if (!withoutCrate.isEmpty()) {
+                sender.sendMessage(ColorUtils.toComponent("&eThere is no crate called &f" + crate.id()
+                        + "&e on &f" + String.join("&e, &f", withoutCrate) + "&e."));
+            }
+        });
         return true;
     }
 
