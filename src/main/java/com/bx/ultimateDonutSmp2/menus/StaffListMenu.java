@@ -35,7 +35,11 @@ public class StaffListMenu extends BaseMenu {
     @Override
     public void open(Player player) {
         build(player);
-        player.openInventory(inventory);
+        show(player);
+    }
+
+    @Override
+    protected void onShown(Player player) {
         startRefresh(player);
     }
 

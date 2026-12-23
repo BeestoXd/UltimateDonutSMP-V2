@@ -225,11 +225,11 @@ public final class DialogManager {
             return;
         }
         DialogSupport.close(player);
-        plugin.getSpigotScheduler().runEntityLater(player, () -> {
+        plugin.getBedrockScreens().afterScreen(player, () -> {
             if (player.isOnline()) {
                 plugin.getSpigotScheduler().dispatchPlayerCommand(player, trimmedCmd);
             }
-        }, 1L);
+        });
     }
 
     public void forget(UUID playerId) {

@@ -54,8 +54,16 @@ public class CrateGachaMenu extends BaseMenu {
         finished = false;
         allowClose = false;
         build(player);
-        player.openInventory(inventory);
-        startSpin(player);
+        show(player);
+    }
+
+    @Override
+    protected void onShown(Player player) {
+        if (spinTask == null) {
+            startSpin(player);
+        } else {
+            player.updateInventory();
+        }
     }
 
     @Override
@@ -85,8 +93,7 @@ public class CrateGachaMenu extends BaseMenu {
             if (!plugin.isEnabled() || allowClose || finished || !player.isOnline()) {
                 return;
             }
-            player.openInventory(inventory);
-            player.updateInventory();
+            show(player);
         });
     }
 

@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
+import com.bx.ultimateDonutSmp2.managers.BedrockScreens;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
@@ -51,12 +52,52 @@ public abstract class BaseMenu implements InventoryHolder {
         }
         try {
             build(player);
-            player.openInventory(inventory);
+            show(player);
         } finally {
             if (tracker != null) {
                 tracker.setTransitioning(player.getUniqueId(), false);
             }
         }
+    }
+
+    /**
+     * Puts the chest on the player's screen. For a Bedrock player that can take half a second, so
+     * whatever needs the menu to be visible belongs into {@link #onShown(Player)}.
+     */
+    protected final void show(Player player) {
+        BedrockScreens screens = plugin == null ? null : plugin.getBedrockScreens();
+        if (screens == null || !screens.defer(player, this)) {
+            showNow(player);
+        }
+    }
+
+    /** For {@link BedrockScreens}, which decides when. Everything else calls {@link #open(Player)}. */
+    public final void showNow(Player player) {
+        player.openInventory(inventory);
+        onShown(player);
+    }
+
+    /** Called when the menu has appeared on the player's screen. */
+    protected void onShown(Player player) {}
+
+    /** Whether this menu is on the player's screen, or about to be. */
+    protected final boolean isShownTo(Player player) {
+        // Compared by inventory, because asking a chest block for its holder reads the world and Folia
+        // only allows that from the region the block is in.
+        if (inventory.equals(player.getOpenInventory().getTopInventory())) {
+            return true;
+        }
+        BedrockScreens screens = plugin == null ? null : plugin.getBedrockScreens();
+        return screens != null && screens.isWaiting(player, this);
+    }
+
+    /** Whether the player is still somewhere in the plugin's menus, or on the way to the next one. */
+    protected final boolean isInAnyMenu(Player player) {
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof BaseMenu) {
+            return true;
+        }
+        BedrockScreens screens = plugin == null ? null : plugin.getBedrockScreens();
+        return screens != null && screens.isWaiting(player);
     }
 
     /**
@@ -68,6 +109,9 @@ public abstract class BaseMenu implements InventoryHolder {
         }
         if (plugin != null && plugin.getMenuNavigationTracker() != null) {
             plugin.getMenuNavigationTracker().clear(player.getUniqueId());
+        }
+        if (plugin != null && plugin.getBedrockScreens() != null) {
+            plugin.getBedrockScreens().discard(player);
         }
         player.closeInventory();
     }

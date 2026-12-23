@@ -132,7 +132,8 @@ public class CrateChestListener implements Listener {
         // a burst of interact events can schedule several opens in one tick; once the
         // first one opened a crate menu, silently drop the rest
         var holder = player.getOpenInventory().getTopInventory().getHolder();
-        if (holder instanceof CrateRewardMenu || holder instanceof CrateGachaMenu) {
+        if (holder instanceof CrateRewardMenu || holder instanceof CrateGachaMenu
+                || plugin.getBedrockScreens().isWaiting(player)) {
             return;
         }
 

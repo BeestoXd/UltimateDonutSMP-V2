@@ -4217,18 +4217,12 @@ public class OrdersManager {
         plugin.getSpigotScheduler().forEachOnlinePlayer(player -> {
             // Only the order list goes stale. Every other order menu belongs to something the player is
             // in the middle of, and replacing it threw their items back out of the delivery menu (#361).
-            if (!player.isOnline()
-                    || !(player.getOpenInventory().getTopInventory().getHolder() instanceof OrdersBrowseMenu)) {
-                return;
+            // It is filled in again where it is: on Bedrock a menu that opens anew is gone for half a
+            // second, every time somebody on another server touches an order (#386).
+            if (player.isOnline()
+                    && player.getOpenInventory().getTopInventory().getHolder() instanceof OrdersBrowseMenu menu) {
+                menu.build(player);
             }
-            OrderUiState state = getUiState(player.getUniqueId());
-            new OrdersBrowseMenu(
-                    plugin,
-                    state.page() + 1,
-                    state.sort(),
-                    state.filter(),
-                    state.search()
-            ).open(player);
         });
     }
 

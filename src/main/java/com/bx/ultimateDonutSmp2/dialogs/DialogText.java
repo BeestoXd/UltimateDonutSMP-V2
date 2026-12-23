@@ -3,6 +3,8 @@ package com.bx.ultimateDonutSmp2.dialogs;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.ObjectComponent;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -67,6 +69,67 @@ public final class DialogText {
             return net.kyori.adventure.text.Component.text(text.content(), style).children(children);
         }
         return component.style(style).children(children);
+    }
+
+    /**
+     * The same text for a Bedrock form. Bedrock has no icons in text, so Geyser would write out their
+     * names, as in "[item/oak_sign@items] Chat" (#390).
+     */
+    public static Component withoutIcons(Component component) {
+        return trimStart(rebuild(component, false));
+    }
+
+    /**
+     * A button label for a Bedrock form: no icons and no colours. The buttons are light grey there, and
+     * the white, grey and green labels made for Java's dark ones can't be read on them.
+     */
+    public static Component bedrockLabel(Component component) {
+        return trimStart(rebuild(component, true));
+    }
+
+    private static Component rebuild(Component component, boolean dropColours) {
+        if (component == null) {
+            return Component.empty();
+        }
+        List<Component> children = new ArrayList<>();
+        for (Component child : component.children()) {
+            children.add(rebuild(child, dropColours));
+        }
+        Component self = isIcon(component) ? Component.empty() : component;
+        if (dropColours) {
+            self = self.color(null);
+        }
+        return self.children(children);
+    }
+
+    private static boolean isIcon(Component component) {
+        return component instanceof ObjectComponent;
+    }
+
+    /** Drops the space that stood between an icon and its text. */
+    private static Component trimStart(Component component) {
+        if (!(component instanceof TextComponent text)) {
+            return component;
+        }
+        String content = text.content().stripLeading();
+        if (!content.isEmpty()) {
+            return text.content(content);
+        }
+        List<Component> children = new ArrayList<>(component.children());
+        for (int index = 0; index < children.size(); index++) {
+            Component trimmed = trimStart(children.get(index));
+            children.set(index, trimmed);
+            if (!isBlankText(trimmed)) {
+                break;
+            }
+        }
+        return text.content("").children(children);
+    }
+
+    private static boolean isBlankText(Component component) {
+        return component instanceof TextComponent text
+                && text.content().isEmpty()
+                && component.children().stream().allMatch(DialogText::isBlankText);
     }
 
     private static boolean hasSpriteTag(String text) {

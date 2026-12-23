@@ -64,7 +64,11 @@ public class PunishmentsListMenu extends BaseMenu {
     public void open(Player player) {
         loading = true;
         build(player);
-        player.openInventory(inventory);
+        show(player);
+    }
+
+    @Override
+    protected void onShown(Player player) {
         reload(player);
     }
 

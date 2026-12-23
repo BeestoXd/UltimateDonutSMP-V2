@@ -145,6 +145,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     /** Null on a server without the 1.21.6 dialog API; every caller checks before use. */
     private com.bx.ultimateDonutSmp2.dialogs.DialogManager dialogManager;
     private com.bx.ultimateDonutSmp2.menus.MenuNavigationTracker menuNavigationTracker;
+    private BedrockScreens bedrockScreens;
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
@@ -185,6 +186,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         optimizationManager = new OptimizationManager(this);
         optimizationManager.start();
         menuNavigationTracker = new com.bx.ultimateDonutSmp2.menus.MenuNavigationTracker(this);
+        bedrockScreens = new BedrockScreens(getSpigotScheduler()::runEntityLater);
 
         databaseManager = new DatabaseManager(this);
         databaseManager.initialize();
@@ -406,6 +408,9 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (bedrockScreens != null) {
+            bedrockScreens.shutdown();
+        }
         if (tpaManager != null) {
             tpaManager.stopTpautoReminder();
         }
@@ -620,6 +625,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         pm.registerEvents(new PortalListener(this), this);
         pm.registerEvents(new CuboidWandListener(this), this);
         pm.registerEvents(new InventoryClickListener(this), this);
+        pm.registerEvents(bedrockScreens, this);
         pm.registerEvents(new CrateChestListener(this), this);
         pm.registerEvents(new EnderChestListener(this), this);
         pm.registerEvents(enderPearlManager, this);
@@ -1478,6 +1484,10 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
 
     public OrdersManager getOrdersManager() {
         return ordersManager;
+    }
+
+    public BedrockScreens getBedrockScreens() {
+        return bedrockScreens;
     }
 
     public OrdersBedrockManager getOrdersBedrockManager() {

@@ -120,8 +120,7 @@ public class CrateRewardMenu extends BaseMenu {
                 plugin.getCrateManager().clearSession(player.getUniqueId());
                 return;
             }
-            org.bukkit.inventory.Inventory top = player.getOpenInventory().getTopInventory();
-            if (!(top.getHolder() instanceof BaseMenu)) {
+            if (!isInAnyMenu(player)) {
                 plugin.getCrateManager().clearSession(player.getUniqueId());
             }
         });

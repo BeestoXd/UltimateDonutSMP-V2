@@ -628,7 +628,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
     }
 
     private void rebuildIfOpen(Player player) {
-        if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == this) {
+        if (player.isOnline() && isShownTo(player)) {
             build(player);
         }
     }
