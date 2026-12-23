@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.BedrockChatPrompt;
 import com.bx.ultimateDonutSmp2.managers.ShopManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
@@ -153,9 +154,12 @@ public class QuickBuyInsertItemMenu extends BaseMenu {
                     "AUCTION_HOUSE.BEDROCK_PRICE_PROMPT",
                     "&7Type a price in chat, like &f30k&7. Type &ccancel &7to put the item back."
             );
-            if (plugin.getBedrockChatPrompt() != null && plugin.getBedrockChatPrompt().ask(
+            if (BedrockChatPrompt.askIfBedrock(
+                    plugin,
                     player,
+                    BedrockChatPrompt.Kind.PRICE,
                     prompt,
+                    "",
                     applyPrice,
                     () -> plugin.getAuctionHouseManager().restoreEscrow(player, itemToSell)
             )) {

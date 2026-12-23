@@ -253,6 +253,12 @@ COMMON:
   DISABLED: Disabled
   ACTIVE: Active
   INACTIVE: Inactive
+  SEARCH_ACTIVE:
+  - '&7Current: &e{query}'
+  - '&8Right-click to clear'
+  SEARCH_ACTIVE_BEDROCK:
+  - '&7Current: &e{query}'
+  - '&8Search for nothing to clear it'
 TIME:
   SEPARATOR: ' '
   UNITS:
@@ -1486,6 +1492,7 @@ CONFIG:
         SHULKER:
           ITEM_COUNT_LORE: '&bItems inside: &3{count}'
           PREVIEW_LORE: '&8Right-click to preview'
+          PREVIEW_LORE_BEDROCK: '&8You can look inside before you buy'
         CONTROLS:
           PREVIOUS:
             NAME: '&fPrevious page'
@@ -1517,6 +1524,8 @@ CONFIG:
             NAME: '&fQuick Buy'
             LORE:
             - '&o&7Click to view'
+      CONFIRM_PURCHASE:
+        PREVIEW_LORE: '&8Click to look inside'
       MY_LISTINGS:
         TITLE: Auction -> Your Items
       CLAIMS:
@@ -4632,4 +4641,16 @@ QUICK_BUY:
     BUTTON_SKIP: Skip enchantments
     BUTTON_CONFIRM: Confirm enchantments
     BUTTON_ADD: Add to Quick Buy
-
+BEDROCK:
+  PROMPT:
+    SEARCH_TITLE: Search
+    SEARCH_ITEM: Item name
+    SEARCH_ORDER: 'Item, player or category'
+    SEARCH_PLAYER: Player name
+    PRICE_TITLE: Price
+    PRICE: 'Price, for example 30k'
+    PRICE_EACH: 'Price each, for example 5k'
+    AMOUNT_TITLE: Amount
+    AMOUNT: 'Amount, for example 64 or 1k'
+    CHAT_CLEAR: '&7Current search: &f{query}&7. Type &cclear &7to remove it.'
+    CHAT_CLOSE: '&7Close the chat to go on.'

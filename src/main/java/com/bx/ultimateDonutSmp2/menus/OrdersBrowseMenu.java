@@ -67,7 +67,8 @@ public class OrdersBrowseMenu extends BaseMenu {
                 page,
                 page > 1,
                 hasNextPage(orders.size(), itemsPerPage),
-                sortMode
+                sortMode,
+                query
         );
     }
 

@@ -79,6 +79,14 @@ public final class QuickBuySearchPrompt implements Listener {
             return;
         }
         String input = raw == null ? "" : raw.trim();
+        if (!input.isBlank()) {
+            plugin.getBedrockChatPrompt().chatAnswered(player);
+        }
+        if (input.equalsIgnoreCase("clear") && !request.query.isBlank()) {
+            pending.remove(player.getUniqueId());
+            reopen(player, request, "");
+            return;
+        }
         if (input.equalsIgnoreCase("cancel")) {
             pending.remove(player.getUniqueId());
             player.sendMessage(ColorUtils.toComponent(text(
@@ -118,6 +126,10 @@ public final class QuickBuySearchPrompt implements Listener {
                     "QUICK_BUY.BEDROCK.CHAT_SEARCH",
                     "&7Type an item name in chat. Type &ccancel &7to go back."
             )));
+            Pending request = pending.get(player.getUniqueId());
+            if (request != null && !request.query.isBlank()) {
+                plugin.getBedrockChatPrompt().tellHowToClear(player, request.query);
+            }
         }, 1L);
     }
 

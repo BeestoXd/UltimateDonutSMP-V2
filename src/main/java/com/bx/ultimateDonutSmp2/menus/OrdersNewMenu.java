@@ -147,11 +147,11 @@ public class OrdersNewMenu extends BaseMenu {
             String itemLabel = session.getChosenItem() == null
                     ? "this order"
                     : manager.describeItem(session.getChosenItem());
-            askOrSign(player, plugin.getConfigManager().getMessageOrDefault(
+            askOrSign(player, BedrockChatPrompt.Kind.AMOUNT, plugin.getConfigManager().getMessageOrDefault(
                     "ORDERS.PROMPT_QUANTITY",
                     "&7Enter the order quantity for &f{item}&7 in chat. type &ccancel&7 to abort.",
                     "{item}", itemLabel
-            ), config, text -> {
+            ), session.getAmount(), config, text -> {
                 if (text != null && !text.isBlank()) {
                     try {
                         int quantity = Math.toIntExact(NumberUtils.parseLong(text));
@@ -184,11 +184,11 @@ public class OrdersNewMenu extends BaseMenu {
             String itemLabel = session.getChosenItem() == null
                     ? "this order"
                     : manager.describeItem(session.getChosenItem());
-            askOrSign(player, plugin.getConfigManager().getMessageOrDefault(
+            askOrSign(player, BedrockChatPrompt.Kind.PRICE_EACH, plugin.getConfigManager().getMessageOrDefault(
                     "ORDERS.PROMPT_PRICE",
                     "&7Enter the price each for &f{item}&7 in chat. type &ccancel&7 to abort.",
                     "{item}", itemLabel
-            ), config, text -> {
+            ), session.getPriceEach(), config, text -> {
                 if (text != null && !text.isBlank()) {
                     try {
                         double priceEach = NumberUtils.parse(text);
@@ -266,9 +266,16 @@ public class OrdersNewMenu extends BaseMenu {
         }
     }
 
-    private void askOrSign(Player player, String message, ConfigurationSection config, Consumer<String> callback) {
-        BedrockChatPrompt prompt = plugin.getBedrockChatPrompt();
-        if (prompt != null && prompt.ask(player, message, callback, null)) {
+    private void askOrSign(
+            Player player,
+            BedrockChatPrompt.Kind kind,
+            String message,
+            double current,
+            ConfigurationSection config,
+            Consumer<String> callback
+    ) {
+        String value = current > 0D ? NumberUtils.plain(current) : "";
+        if (BedrockChatPrompt.askIfBedrock(plugin, player, kind, message, value, callback)) {
             return;
         }
         SignInputUtil.openFromConfig(plugin, player, config, callback);

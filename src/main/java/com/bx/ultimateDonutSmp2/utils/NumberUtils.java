@@ -32,6 +32,13 @@ public class NumberUtils {
         return COMMA_FMT.format(number);
     }
 
+    /** Without commas or suffix, so it can be put into a text field: 250.0 -> 250 */
+    public static String plain(double number) {
+        return Double.isFinite(number)
+                ? java.math.BigDecimal.valueOf(number).stripTrailingZeros().toPlainString()
+                : "";
+    }
+
     /** Format with suffix: 1500 -> 1.5K */
     public static String formatNice(double number) {
         if (!Double.isFinite(number)) {

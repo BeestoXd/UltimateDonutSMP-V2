@@ -167,6 +167,12 @@ COMMON:
   DISABLED: Deaktiviert
   ACTIVE: Aktiv
   INACTIVE: Inaktiv
+  SEARCH_ACTIVE:
+  - '&7Aktuell: &e{query}'
+  - '&8Rechtsklick zum Entfernen'
+  SEARCH_ACTIVE_BEDROCK:
+  - '&7Aktuell: &e{query}'
+  - '&8Leere Suche absenden zum Entfernen'
 TIME:
   SEPARATOR: ' '
   UNITS:
@@ -1248,6 +1254,7 @@ CONFIG:
         SHULKER:
           ITEM_COUNT_LORE: "&bItems inside: &3{count}"
           PREVIEW_LORE: "&8Right-click to preview"
+          PREVIEW_LORE_BEDROCK: '&8Du kannst vor dem Kauf hineinsehen'
         CONTROLS:
           PREVIOUS:
             NAME: "&fPrevious page"
@@ -1279,6 +1286,8 @@ CONFIG:
             NAME: "&fSchnellkauf"
             LORE:
             - "&o&7Klicken zum Anzeigen"
+      CONFIRM_PURCHASE:
+        PREVIEW_LORE: '&8Klicke, um hineinzusehen'
       MY_LISTINGS:
         TITLE: "Auktion -> Deine Gegenstände"
       CLAIMS:
@@ -4070,4 +4079,16 @@ QUICK_BUY:
     BUTTON_SKIP: Verzauberungen überspringen
     BUTTON_CONFIRM: Verzauberungen bestätigen
     BUTTON_ADD: Zum Schnellkauf hinzufügen
-
+BEDROCK:
+  PROMPT:
+    SEARCH_TITLE: Suche
+    SEARCH_ITEM: Gegenstandsname
+    SEARCH_ORDER: 'Gegenstand, Spieler oder Kategorie'
+    SEARCH_PLAYER: Spielername
+    PRICE_TITLE: Preis
+    PRICE: 'Preis, zum Beispiel 30k'
+    PRICE_EACH: 'Preis pro Stück, zum Beispiel 5k'
+    AMOUNT_TITLE: Menge
+    AMOUNT: 'Menge, zum Beispiel 64 oder 1k'
+    CHAT_CLEAR: '&7Aktuelle Suche: &f{query}&7. Schreibe &cclear&7, um sie zu entfernen.'
+    CHAT_CLOSE: '&7Schließe den Chat, um fortzufahren.'

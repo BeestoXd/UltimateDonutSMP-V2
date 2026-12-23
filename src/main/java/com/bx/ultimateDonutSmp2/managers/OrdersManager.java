@@ -949,7 +949,9 @@ public class OrdersManager {
         if (BedrockChatPrompt.askIfBedrock(
                 plugin,
                 player,
+                BedrockChatPrompt.Kind.ITEM_SEARCH,
                 searchPrompt(),
+                "",
                 apply,
                 () -> pendingSearchInputs.remove(player.getUniqueId())
         )) {
@@ -960,7 +962,13 @@ public class OrdersManager {
         SignInputUtil.openFromConfig(plugin, player, configSection, apply);
     }
 
-    public void promptOrdersMenuSearch(Player player, OrderSort sortMode, String categoryFilter, boolean isMyOrders) {
+    public void promptOrdersMenuSearch(
+            Player player,
+            OrderSort sortMode,
+            String categoryFilter,
+            String currentQuery,
+            boolean isMyOrders
+    ) {
         if (player == null) {
             return;
         }
@@ -979,7 +987,14 @@ public class OrdersManager {
                 }
             });
         };
-        if (BedrockChatPrompt.askIfBedrock(plugin, player, searchPrompt(), apply)) {
+        if (BedrockChatPrompt.askIfBedrock(
+                plugin,
+                player,
+                BedrockChatPrompt.Kind.ORDER_SEARCH,
+                searchPrompt(),
+                currentQuery,
+                text -> apply.accept(text == null ? currentQuery : text)
+        )) {
             return;
         }
 
@@ -1015,7 +1030,9 @@ public class OrdersManager {
         if (BedrockChatPrompt.askIfBedrock(
                 plugin,
                 player,
+                BedrockChatPrompt.Kind.ITEM_SEARCH,
                 searchPrompt(),
+                "",
                 apply,
                 () -> pendingSearchInputs.remove(player.getUniqueId())
         )) {
@@ -1293,7 +1310,7 @@ public class OrdersManager {
         pendingEdits.put(player.getUniqueId(), pendingEdit);
         player.closeInventory();
         Order order = validation.order();
-        if (order != null && promptBedrockInChat(player, editQuantityPrompt(order))) {
+        if (order != null && askForEditOnBedrock(player, pendingEdit, order)) {
             return;
         }
 
@@ -1334,7 +1351,7 @@ public class OrdersManager {
         pendingEdits.put(player.getUniqueId(), pendingEdit);
         player.closeInventory();
         Order order = validation.order();
-        if (order != null && promptBedrockInChat(player, editPricePrompt(order))) {
+        if (order != null && askForEditOnBedrock(player, pendingEdit, order)) {
             return;
         }
 
@@ -2118,7 +2135,7 @@ public class OrdersManager {
         if (pendingEdit == null) {
             return;
         }
-        if (promptBedrockInChat(player, editQuantityPrompt(order))) {
+        if (askForEditOnBedrock(player, pendingEdit, order)) {
             return;
         }
         player.sendMessage(ColorUtils.toComponent(editQuantityPrompt(order)));
@@ -2142,7 +2159,7 @@ public class OrdersManager {
         if (pendingEdit == null) {
             return;
         }
-        if (promptBedrockInChat(player, editPricePrompt(order))) {
+        if (askForEditOnBedrock(player, pendingEdit, order)) {
             return;
         }
         player.sendMessage(ColorUtils.toComponent(editPricePrompt(order)));
@@ -2168,12 +2185,17 @@ public class OrdersManager {
         );
     }
 
-    private boolean promptBedrockInChat(Player player, String message) {
-        if (player == null || !BedrockPlayers.isBedrock(player)) {
-            return false;
-        }
-        player.sendMessage(ColorUtils.toComponent(message));
-        return true;
+    private boolean askForEditOnBedrock(Player player, PendingOrderEdit pendingEdit, Order order) {
+        boolean quantity = pendingEdit.field() == EditField.QUANTITY;
+        return BedrockChatPrompt.askIfBedrock(
+                plugin,
+                player,
+                quantity ? BedrockChatPrompt.Kind.AMOUNT : BedrockChatPrompt.Kind.PRICE_EACH,
+                quantity ? editQuantityPrompt(order) : editPricePrompt(order),
+                NumberUtils.plain(quantity ? order.requestedQuantity() : order.priceEach()),
+                text -> handleEditInput(player, pendingEdit, text == null ? "cancel" : text),
+                () -> pendingEdits.remove(player.getUniqueId())
+        );
     }
 
     private String editQuantityPrompt(Order order) {

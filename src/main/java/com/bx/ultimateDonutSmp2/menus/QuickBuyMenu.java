@@ -244,12 +244,9 @@ public class QuickBuyMenu extends BaseMenu {
         Material searchMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.SEARCH.MATERIAL", "OAK_SIGN"));
         String searchName = shopCfg.getString("QUICK-BUY.BUTTONS.SEARCH.NAME", "&fSearch");
         List<String> searchLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.SEARCH.LORE", List.of("&o&7Click to search")));
-        if (!searchQuery.isBlank()) {
-            List<String> activeLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.SEARCH.ACTIVE-QUERY-LORE", List.of("&7Current: &e{query}", "&8Right-click to clear"));
-            for (String l : activeLore) {
-                searchLore.add(l.replace("{query}", searchQuery));
-            }
-        }
+        searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery, ItemUtils.readLore(
+                shopCfg, "QUICK-BUY.BUTTONS.SEARCH.ACTIVE-QUERY-LORE",
+                List.of("&7Current: &e{query}", "&8Right-click to clear"))));
         set(searchSlot, ItemUtils.createItem(searchMat, searchName, searchLore));
 
         // Chest (Your Items)

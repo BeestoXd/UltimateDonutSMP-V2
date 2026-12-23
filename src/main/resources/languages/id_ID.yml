@@ -164,6 +164,12 @@ COMMON:
   DISABLED: Dengan disabilitas
   ACTIVE: Aktif
   INACTIVE: Tidak aktif
+  SEARCH_ACTIVE:
+  - '&7Sekarang: &e{query}'
+  - '&8Klik kanan untuk menghapus'
+  SEARCH_ACTIVE_BEDROCK:
+  - '&7Sekarang: &e{query}'
+  - '&8Cari dengan kolom kosong untuk menghapus'
 TIME:
   SEPARATOR: ' '
   UNITS:
@@ -1245,6 +1251,7 @@ CONFIG:
         SHULKER:
           ITEM_COUNT_LORE: "&bItems inside: &3{count}"
           PREVIEW_LORE: "&8Right-click to preview"
+          PREVIEW_LORE_BEDROCK: '&8Isinya bisa dilihat sebelum membeli'
         CONTROLS:
           PREVIOUS:
             NAME: "&fPrevious page"
@@ -1276,6 +1283,8 @@ CONFIG:
             NAME: "&fBeli Cepat"
             LORE:
             - "&o&7Klik untuk melihat"
+      CONFIRM_PURCHASE:
+        PREVIEW_LORE: '&8Klik untuk melihat isinya'
       MY_LISTINGS:
         TITLE: "Lelang -> Barang Kamu"
       CLAIMS:
@@ -4066,4 +4075,16 @@ QUICK_BUY:
     BUTTON_SKIP: Lewati enchantment
     BUTTON_CONFIRM: Konfirmasi enchantment
     BUTTON_ADD: Tambahkan ke Quick Buy
-
+BEDROCK:
+  PROMPT:
+    SEARCH_TITLE: Cari
+    SEARCH_ITEM: Nama item
+    SEARCH_ORDER: 'Item, pemain, atau kategori'
+    SEARCH_PLAYER: Nama pemain
+    PRICE_TITLE: Harga
+    PRICE: 'Harga, misalnya 30k'
+    PRICE_EACH: 'Harga per item, misalnya 5k'
+    AMOUNT_TITLE: Jumlah
+    AMOUNT: 'Jumlah, misalnya 64 atau 1k'
+    CHAT_CLEAR: '&7Pencarian sekarang: &f{query}&7. Ketik &cclear &7untuk menghapusnya.'
+    CHAT_CLOSE: '&7Tutup chat untuk melanjutkan.'

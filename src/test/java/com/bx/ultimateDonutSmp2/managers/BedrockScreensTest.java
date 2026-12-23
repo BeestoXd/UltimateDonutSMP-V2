@@ -141,10 +141,40 @@ class BedrockScreensTest {
         for (int attempt = 0; attempt < 5; attempt++) {
             now += 1_200L;
             assertTrue(screens.reopens(player, menu, true), "attempt " + attempt);
-            advance(BedrockScreens.SETTLE_MILLIS + 50L);
+            assertTrue(screens.isWaiting(player, menu));
+            advance(BedrockScreens.CHAT_RETRY_MILLIS + 50L);
         }
         now += 10_000L;
         assertFalse(screens.reopens(player, menu, true), "it was on screen long enough to be read");
+    }
+
+    @Test
+    void lookingAroundShowsThatTheChatIsClosed() {
+        screens.chatIsOpen(player);
+        Menu menu = new Menu("results");
+        screens.defer(player, menu);
+        now += 1_200L;
+        assertTrue(screens.reopens(player, menu, true));
+
+        now += 300L;
+        screens.looksAround(player);
+        advance(BedrockScreens.SETTLE_MILLIS);
+        assertEquals(List.of("open", "shown results"), calls, "no need to wait for the next try");
+
+        now += 1_200L;
+        assertFalse(screens.reopens(player, menu, true), "this time the player closed it");
+        advance(BedrockScreens.CHAT_RETRY_MILLIS);
+        assertEquals(List.of("open", "shown results"), calls);
+    }
+
+    @Test
+    void theChatIsGivenUpAfterAMinute() {
+        screens.chatIsOpen(player);
+        Menu menu = new Menu("results");
+        now += BedrockScreens.CHAT_PATIENCE_MILLIS;
+        screens.defer(player, menu);
+        now += 1_200L;
+        assertFalse(screens.reopens(player, menu, true));
     }
 
     @Test

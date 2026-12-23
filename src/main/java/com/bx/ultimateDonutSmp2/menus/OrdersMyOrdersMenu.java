@@ -78,7 +78,8 @@ public class OrdersMyOrdersMenu extends BaseMenu {
                 page,
                 false,
                 true,
-                sortMode
+                sortMode,
+                ""
         );
     }
 
@@ -143,7 +144,8 @@ public class OrdersMyOrdersMenu extends BaseMenu {
                 page,
                 true,
                 false,
-                sortMode
+                sortMode,
+                ""
         );
     }
 

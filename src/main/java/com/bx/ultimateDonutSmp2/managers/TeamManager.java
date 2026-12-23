@@ -407,6 +407,21 @@ public class TeamManager {
     public void promptTeamSearch(Player player, int currentPage, TeamMenu.SortMode sortMode) {
         if (player == null) return;
 
+        String activeQuery = getActiveSearchQuery(player.getUniqueId());
+        if (BedrockChatPrompt.askIfBedrock(
+                plugin,
+                player,
+                BedrockChatPrompt.Kind.PLAYER_SEARCH,
+                "&7Type a team member name in chat to search. Type &ccancel &7to abort.",
+                activeQuery,
+                text -> {
+                    pendingSearchInputs.put(player.getUniqueId(), new PendingTeamSearch(currentPage, sortMode));
+                    handlePendingSearchInput(player, text == null ? "cancel" : text.isEmpty() ? "clear" : text);
+                }
+        )) {
+            return;
+        }
+
         pendingSearchInputs.put(player.getUniqueId(), new PendingTeamSearch(currentPage, sortMode));
         player.closeInventory();
 

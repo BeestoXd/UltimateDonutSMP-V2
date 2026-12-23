@@ -1,7 +1,6 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
-import com.bx.ultimateDonutSmp2.models.AuctionBrowseRequest;
 import com.bx.ultimateDonutSmp2.utils.ShulkerBoxSupport;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -9,24 +8,18 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class ShulkerPreviewGui extends BaseMenu {
 
     private final ItemStack shulkerItem;
-    private final AuctionBrowseRequest returnRequest;
+    private final Consumer<Player> returnAction;
 
-    public ShulkerPreviewGui(UltimateDonutSmp2 plugin, ItemStack shulkerItem) {
-        this(plugin, shulkerItem, null);
-    }
-
-    public ShulkerPreviewGui(
-            UltimateDonutSmp2 plugin,
-            ItemStack shulkerItem,
-            AuctionBrowseRequest returnRequest
-    ) {
+    /** @param returnAction where the back button leads */
+    public ShulkerPreviewGui(UltimateDonutSmp2 plugin, ItemStack shulkerItem, Consumer<Player> returnAction) {
         super(plugin, getTitle(plugin, shulkerItem), 54);
         this.shulkerItem = shulkerItem.clone();
-        this.returnRequest = returnRequest;
+        this.returnAction = returnAction;
     }
 
     private static String getTitle(UltimateDonutSmp2 plugin, ItemStack item) {
@@ -70,22 +63,12 @@ public class ShulkerPreviewGui extends BaseMenu {
         if (slot == AuctionHouseMenuSupport.slot(plugin, "GUI.SHULKER_PREVIEW.BACK", 49)) {
             AuctionHouseSounds.click(player, plugin);
             plugin.getAuctionHouseManager().startNavigating(player.getUniqueId());
-            AuctionBrowseRequest request = returnRequest == null
-                    ? plugin.getAuctionHouseManager().session(player.getUniqueId()).request()
-                    : returnRequest;
-            new AuctionHouseBrowseMenu(
-                    plugin,
-                    request.page(),
-                    request.sort(),
-                    request.category().name()
-            ).open(player);
+            returnAction.accept(player);
         }
     }
 
     @Override
     public void onClose(Player player) {
-        if (!plugin.getAuctionHouseManager().stopNavigating(player.getUniqueId())) {
-            plugin.getAuctionHouseManager().clearSearchQuery(player.getUniqueId());
-        }
+        plugin.getAuctionHouseManager().stopNavigating(player.getUniqueId());
     }
 }

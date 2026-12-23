@@ -276,6 +276,11 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             } catch (LinkageError error) {
                 getLogger().warning("Floodgate is present but its API could not be loaded; Quick Buy will use the chest catalogue.");
             }
+            try {
+                bedrockChatPrompt.useForms(new BedrockTextForm());
+            } catch (LinkageError error) {
+                getLogger().warning("Floodgate is present but its API could not be loaded; Bedrock players will be asked in chat.");
+            }
         }
         duelManager = new DuelManager(this);
         ffaManager = new FfaManager(this);

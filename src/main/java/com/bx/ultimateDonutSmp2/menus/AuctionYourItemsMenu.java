@@ -159,7 +159,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
 
         if (page > 1) {
             buildPlusPage(listings);
-            buildBottomRow();
+            buildBottomRow(player);
             return;
         }
 
@@ -179,7 +179,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
             }
         }
 
-        buildBottomRow();
+        buildBottomRow(player);
     }
 
     private void buildPlusPage(List<AuctionListing> listings) {
@@ -215,7 +215,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
         return ItemUtils.withDisplay(display, "&f" + name, lore);
     }
 
-    private void buildBottomRow() {
+    private void buildBottomRow(Player player) {
         var shopCfg = plugin.getConfigManager().getShop();
 
         if (page > 1) {
@@ -258,12 +258,9 @@ public class AuctionYourItemsMenu extends BaseMenu {
         int searchSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
         List<String> searchLore = new ArrayList<>(ItemUtils.readLore(
                 shopCfg, "YOUR-ITEMS.BUTTONS.SEARCH.LORE", List.of("&o&7Click to search")));
-        if (!searchQuery.isBlank()) {
-            for (String line : ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.SEARCH.ACTIVE-QUERY-LORE",
-                    List.of("&7Current: &e{query}", "&8Right-click to clear"))) {
-                searchLore.add(line.replace("{query}", searchQuery));
-            }
-        }
+        searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery, ItemUtils.readLore(
+                shopCfg, "YOUR-ITEMS.BUTTONS.SEARCH.ACTIVE-QUERY-LORE",
+                List.of("&7Current: &e{query}", "&8Right-click to clear"))));
         set(searchSlot, chrome(
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.SEARCH.MATERIAL", "OAK_SIGN")),
                 shopCfg.getString("YOUR-ITEMS.BUTTONS.SEARCH.NAME", "&fSearch"),
@@ -377,10 +374,12 @@ public class AuctionYourItemsMenu extends BaseMenu {
             if (BedrockChatPrompt.askIfBedrock(
                     plugin,
                     player,
+                    BedrockChatPrompt.Kind.ITEM_SEARCH,
                     plugin.getConfigManager().getMessageOrDefault(
                             "AUCTION_HOUSE.BEDROCK_SEARCH_PROMPT",
                             "&7Type an item name in chat. Type &ccancel &7to go back."
                     ),
+                    searchQuery,
                     input -> {
                         if (input == null) {
                             reopen(player, 1);

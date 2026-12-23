@@ -113,7 +113,7 @@ public class BountyMenu extends BaseMenu {
             displayedBounties.add(bounty);
         }
 
-        buildNavigation(menus);
+        buildNavigation(player, menus);
     }
 
     @Override
@@ -164,11 +164,19 @@ public class BountyMenu extends BaseMenu {
             if (BedrockChatPrompt.askIfBedrock(
                     plugin,
                     player,
+                    BedrockChatPrompt.Kind.PLAYER_SEARCH,
                     plugin.getConfigManager().getMessageOrDefault(
                             "BOUNTY.BEDROCK_SEARCH_PROMPT",
                             "&7Type a player name in chat. Type &ccancel &7to go back."
                     ),
-                    apply
+                    searchQuery,
+                    text -> {
+                        if (text != null && text.isEmpty()) {
+                            new BountyMenu(plugin, 0, null, sortByRecent).open(player);
+                        } else {
+                            apply.accept(text);
+                        }
+                    }
             )) {
                 return;
             }
@@ -277,7 +285,7 @@ public class BountyMenu extends BaseMenu {
         }
     }
 
-    private void buildNavigation(FileConfiguration menus) {
+    private void buildNavigation(Player player, FileConfiguration menus) {
         int prevSlot = menus.getInt("BOUNTIES-MENU.PREVIOUS-PAGE-BUTTON.SLOT", PREVIOUS_PAGE_SLOT);
         int sortSlot = menus.getInt("BOUNTIES-MENU.SORT-BUTTON.SLOT", SORT_SLOT);
         int refreshSlot = menus.getInt("BOUNTIES-MENU.REFRESH-BUTTON.SLOT", REFRESH_SLOT);
@@ -336,10 +344,7 @@ public class BountyMenu extends BaseMenu {
         } else {
             searchLore.addAll(rawSearchLore);
         }
-        if (searchQuery != null && !searchQuery.isBlank()) {
-            searchLore.add("&7Current: &e" + searchQuery);
-            searchLore.add("&8Right-click to clear");
-        }
+        searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery));
         set(searchSlot, ItemUtils.createItem(searchMaterial, searchName, searchLore));
 
         // Slot 53: Next page (Arrow) - only appears if there is a next page

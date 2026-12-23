@@ -13,8 +13,9 @@ class BedrockSearchPromptTest {
 
     @Test
     void aMissingPlayerIsNotAskedInChat() {
-        assertFalse(BedrockChatPrompt.askIfBedrock(null, null, "search", (Consumer<String>) text -> {
-        }));
+        assertFalse(BedrockChatPrompt.askIfBedrock(
+                null, null, BedrockChatPrompt.Kind.ITEM_SEARCH, "search", "", (Consumer<String>) text -> {
+                }));
     }
 
     @Test
