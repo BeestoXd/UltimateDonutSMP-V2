@@ -35,7 +35,9 @@ Java ones. It belongs to the name in commands: `/pay .Steve 100`, `/tpa .Steve`,
 
 1. Put Geyser and Floodgate for Spigot/Paper into `plugins/` and start the server once.
 2. In `plugins/Geyser-Spigot/config.yml`, set `auth-type: floodgate` in the `java` section.
-3. Open the Bedrock port, UDP `19132` by default, and restart.
+3. Open the Bedrock port, `19132` by default, for TCP **and** UDP. Players find the server over TCP and play
+   over UDP. It can't be the port of the Java server.
+4. Restart the server.
 
 ---
 
@@ -44,13 +46,16 @@ Java ones. It belongs to the name in commands: `/pay .Steve 100`, `/tpa .Steve`,
 Floodgate has to be on the proxy **and** on every server behind it. With only the proxy set up, Bedrock
 players get in, but the servers can't send them forms.
 
-1. **Proxy:** install Geyser and Floodgate for your proxy and start it once.
+1. **Proxy:** install Geyser and Floodgate for your proxy and start it once. Geyser belongs only here, not on
+   the servers.
 2. **Proxy:** in Geyser's `config.yml`, set `auth-type: floodgate` in the `java` section.
 3. **Proxy:** in `plugins/floodgate/config.yml`, set `send-floodgate-data: true`.
-4. **Every server:** install Floodgate for Spigot/Paper and start the server once.
-5. **Every server:** copy `plugins/floodgate/key.pem` from the proxy over the one in
+4. **Proxy:** open the Bedrock port, `19132` by default, for TCP **and** UDP. The servers behind the proxy
+   don't need it.
+5. **Every server:** install Floodgate for Spigot/Paper and start the server once.
+6. **Every server:** copy `plugins/floodgate/key.pem` from the proxy over the one in
    `plugins/floodgate/`. Treat it like a password: whoever has it can join as any Bedrock player.
-6. Restart the proxy and the servers.
+7. Restart the proxy and the servers.
 
 Run `/ultimatedonutsmp2 setup` on each server afterwards. The `bedrock` line says whether Floodgate is
 there, and names a Bedrock player who came in without this server's Floodgate knowing them. The console
@@ -72,6 +77,7 @@ behind it. Players with a linked Java account look like Java players on such a s
 
 | What you see | What to do |
 | :--- | :--- |
+| Bedrock players can't find or reach the server | Open the Bedrock port for TCP as well as UDP. Older Geyser versions only needed UDP. |
 | Bedrock players get chests where this page promises forms | Floodgate is missing on that server, or `key.pem` differs from the proxy's. Check the `bedrock` line of `/ultimatedonutsmp2 setup`. |
 | "Please connect through the official Geyser" when joining | The two `key.pem` files are different. Copy the proxy's again and restart. |
 | `/orders` opens a chest although Floodgate works | `BEDROCK.ENABLED` in [orders.yml](Config-orders.yml) is `false`. |
