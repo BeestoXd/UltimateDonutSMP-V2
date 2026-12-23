@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.Home;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.SpigotScheduler;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.CustomForm;
 import org.geysermc.cumulus.form.Form;
@@ -347,8 +348,13 @@ public final class HomeBedrockManager {
         }
     }
 
+    /** Runs the answer to a form, unless the player isn't allowed to use /homes any more. */
     private void schedule(Player player, Runnable runnable) {
-        plugin.getSpigotScheduler().runEntity(player, runnable);
+        plugin.getSpigotScheduler().runEntity(player, () -> {
+            if (player.isOnline() && SpigotScheduler.mayRunCommand(player, "homes")) {
+                runnable.run();
+            }
+        });
     }
 
     private boolean enabled() {

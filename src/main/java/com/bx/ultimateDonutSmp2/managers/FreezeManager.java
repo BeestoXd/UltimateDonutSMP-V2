@@ -235,6 +235,7 @@ public class FreezeManager {
         plugin.getDatabaseManager().saveFreezeState(state);
         announceChange(target.getUniqueId());
         createOrUpdateSession(target, target.getLocation());
+        plugin.getTeleportManager().cancel(target.getUniqueId());
         sendAlert(target, true);
 
         if (shouldLogUsage()) {

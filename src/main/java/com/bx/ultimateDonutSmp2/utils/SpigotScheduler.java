@@ -5,6 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -289,7 +290,10 @@ public final class SpigotScheduler {
      * thread check instead of running. When the caller already holds the player's region the command
      * runs straight away, otherwise it goes to the player's own entity scheduler.</p>
      *
+     * <p>Everything that blocks typed commands, such as freeze, combat or a duel, blocks these too.</p>
+     *
      * @return the dispatch result when the command ran inline, or {@code true} when it was scheduled
+     *         or blocked, because the player has been told why by then
      */
     public boolean dispatchPlayerCommand(Player player, String command) {
         if (player == null || command == null || command.isBlank()) {
@@ -300,7 +304,7 @@ public final class SpigotScheduler {
         PlayerCommandRoute route = playerCommandRoute(
                 isFolia(), Bukkit.isPrimaryThread(), isOwnedByCurrentRegion(player));
         if (route == PlayerCommandRoute.INLINE) {
-            return player.performCommand(resolved);
+            return runLikeTyped(player, resolved);
         }
 
         Runnable dispatch = () -> {
@@ -308,7 +312,7 @@ public final class SpigotScheduler {
                 return;
             }
             try {
-                player.performCommand(resolved);
+                runLikeTyped(player, resolved);
             } catch (Exception exception) {
                 plugin.getLogger().log(Level.WARNING, "Failed to dispatch command '" + resolved
                         + "' as " + player.getName(), exception);
@@ -321,6 +325,31 @@ public final class SpigotScheduler {
             runGlobal(dispatch);
         }
         return true;
+    }
+
+    /**
+     * Whether the player could type this command right now. Whatever blocks it has told them so when the
+     * answer is no. Has to be called from the thread that owns the player.
+     */
+    public static boolean mayRunCommand(Player player, String command) {
+        return !typed(player, command).isCancelled();
+    }
+
+    private static boolean runLikeTyped(Player player, String command) {
+        PlayerCommandPreprocessEvent event = typed(player, command);
+        if (event.isCancelled()) {
+            return true;
+        }
+        String message = event.getMessage();
+        return player.performCommand(message.startsWith("/") ? message.substring(1) : message);
+    }
+
+    /** {@code performCommand} skips this event, and with it every command block there is (#405). */
+    private static PlayerCommandPreprocessEvent typed(Player player, String command) {
+        PlayerCommandPreprocessEvent event = new PlayerCommandPreprocessEvent(
+                player, command.startsWith("/") ? command : "/" + command);
+        Bukkit.getPluginManager().callEvent(event);
+        return event;
     }
 
     /** Where the dispatch of a player command has to happen. */

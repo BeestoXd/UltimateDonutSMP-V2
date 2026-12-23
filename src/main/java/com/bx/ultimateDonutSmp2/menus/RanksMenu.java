@@ -85,7 +85,7 @@ public class RanksMenu extends BaseMenu {
                 return;
             }
 
-            if (!player.performCommand(button.command())) {
+            if (!plugin.getSpigotScheduler().dispatchPlayerCommand(player, button.command())) {
                 player.sendMessage(ColorUtils.toComponent("&cThat action is unavailable right now."));
             }
         });

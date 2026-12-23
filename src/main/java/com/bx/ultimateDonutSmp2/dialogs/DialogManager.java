@@ -13,6 +13,7 @@ import com.bx.ultimateDonutSmp2.dialogs.screens.RtpQueueDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.SettingsDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.StatsDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.TeleportDialog;
+import com.bx.ultimateDonutSmp2.utils.SpigotScheduler;
 import io.papermc.paper.dialog.DialogResponseView;
 import net.kyori.adventure.key.Key;
 import org.bukkit.entity.Player;
@@ -193,6 +194,11 @@ public final class DialogManager {
         if (!config.isEnabled()) {
             return;
         }
+        String command = DialogActions.commandOf(action);
+        if (command != null && !SpigotScheduler.mayRunCommand(player, command)) {
+            DialogSupport.close(player);
+            return;
+        }
         if (DialogActions.ORDERS.equals(action) || DialogActions.ORDERS_MENU.equals(action)) {
             main.openOrders(player);
             return;
@@ -221,7 +227,7 @@ public final class DialogManager {
         String cmdStr = command.trim();
         String trimmedCmd = cmdStr.startsWith("/") ? cmdStr.substring(1) : cmdStr;
         if (trimmedCmd.equalsIgnoreCase("orders")) {
-            main.openOrders(player);
+            main.openOrdersIfAllowed(player);
             return;
         }
         DialogSupport.close(player);

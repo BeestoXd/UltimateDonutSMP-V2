@@ -8,6 +8,7 @@ import com.bx.ultimateDonutSmp2.dialogs.DialogScreen;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
 import com.bx.ultimateDonutSmp2.menus.OrdersBrowseMenu;
+import com.bx.ultimateDonutSmp2.utils.SpigotScheduler;
 import io.papermc.paper.dialog.DialogResponseView;
 import org.bukkit.entity.Player;
 
@@ -63,6 +64,15 @@ public final class MainDialog extends DialogScreen {
         }, 1L);
     }
 
+    /** For a button with the command "orders", which opens the menu without going through the command. */
+    public void openOrdersIfAllowed(Player player) {
+        if (SpigotScheduler.mayRunCommand(player, "orders")) {
+            openOrders(player);
+        } else {
+            DialogSupport.close(player);
+        }
+    }
+
     /**
      * Runs a COMMAND button clicked on the generated pause-screen copy of this grid. That file is
      * static, so the button carries its position and the command is read back out of the config
@@ -92,7 +102,7 @@ public final class MainDialog extends DialogScreen {
         String cmdStr = String.valueOf(command).trim();
         String trimmedCmd = cmdStr.startsWith("/") ? cmdStr.substring(1) : cmdStr;
         if (trimmedCmd.equalsIgnoreCase("orders")) {
-            openOrders(player);
+            openOrdersIfAllowed(player);
             return;
         }
 

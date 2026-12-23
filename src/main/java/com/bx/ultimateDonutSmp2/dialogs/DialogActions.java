@@ -2,7 +2,10 @@ package com.bx.ultimateDonutSmp2.dialogs;
 
 import net.kyori.adventure.key.Key;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Builds and validates the namespaced ids behind every dialog button.
@@ -127,8 +130,64 @@ public final class DialogActions {
     public static final String AMETHYST_TIME_CUSTOM = "amy_time_custom";
     public static final String AMETHYST_TIME_CUSTOM_GO = "amy_time_go";
 
+    /** Buttons by the start of their id, and the command each group stands for. The first match counts. */
+    private static final Map<String, String> COMMANDS = commands();
 
     private DialogActions() {
+    }
+
+    private static Map<String, String> commands() {
+        Map<String, String> commands = new LinkedHashMap<>();
+        commands.put(HOME_TELEPORT, "home");
+        commands.put(HOME_CREATE_PROMPT, "sethome");
+        commands.put(HOME_CREATE_EXECUTE, "sethome");
+        for (String homes : List.of(HOMES, HOME_MANAGE, HOME_RENAME_PROMPT, HOME_RENAME_EXECUTE,
+                HOME_DELETE_PROMPT, HOME_DELETE_EXECUTE, HOME_ICON_PROMPT, HOME_ICON_SEARCH, HOME_ICON_SET,
+                HOME_ICON_DEFAULT)) {
+            commands.put(homes, "homes");
+        }
+        commands.put(TPA_HERE, "tpahere");
+        commands.put(TPA, "tpa");
+        commands.put(TPA_EXECUTE, "tpa");
+        commands.put(TPA_ADD_EXECUTE, "tpa");
+        commands.put(RTP_QUEUE, "rtpq");
+        commands.put("pay_", "pay");
+        commands.put(PAY_ADD_EXECUTE, "pay");
+        commands.put("stats_", "stats");
+        commands.put(STATS_ADD_EXECUTE, "stats");
+        commands.put(LEADERBOARDS_MENU, "leaderboard");
+        commands.put("lb_", "leaderboard");
+        commands.put(FRIENDS, "friends");
+        commands.put(FRIENDS_SEARCH_EXECUTE, "friends");
+        commands.put(FRIENDS_FOLLOW_EXECUTE, "friends");
+        commands.put(SETTINGS, "settings");
+        commands.put(TOGGLE, "settings");
+        commands.put(ORDERS, "orders");
+        commands.put("ord_", "orders");
+        commands.put("qb_", "shop");
+        commands.put("bty_", "bounty");
+        commands.put("amy_", "amethysttool");
+        commands.put(MAIN_MENU, "menu");
+        return commands;
+    }
+
+    /**
+     * The command a button stands for, so that what blocks the command blocks the button as well.
+     * The pause screen offers these buttons at any time, also to somebody who is frozen (#405).
+     *
+     * @return null for closing a dialog, and for buttons that run a command, which is checked then
+     */
+    public static String commandOf(String action) {
+        if (action == null || CLOSE.equals(action) || HOME_TEAM.equals(action)
+                || action.startsWith(RUN_COMMAND) || action.startsWith(MAIN_COMMAND)) {
+            return null;
+        }
+        for (Map.Entry<String, String> entry : COMMANDS.entrySet()) {
+            if (action.startsWith(entry.getKey())) {
+                return entry.getValue();
+            }
+        }
+        return COMMANDS.get(MAIN_MENU);
     }
 
     /** Builds a key inside the plugin namespace, sanitising the value first. */
