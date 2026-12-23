@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.dialogs;
 
+import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
@@ -37,6 +38,8 @@ public final class DialogFactory {
 
         private final Player viewer;
         private final CommandRegistrar commands;
+        /** Geyser shows dialogs as Bedrock forms, which can do less and look different. */
+        private final boolean bedrock;
         private final List<DialogBody> body = new ArrayList<>();
         private final List<DialogInput> inputs = new ArrayList<>();
         private final List<ActionButton> buttons = new ArrayList<>();
@@ -51,10 +54,26 @@ public final class DialogFactory {
         private Screen(Player viewer, CommandRegistrar commands) {
             this.viewer = viewer;
             this.commands = commands;
+            this.bedrock = BedrockPlayers.isBedrock(viewer);
+        }
+
+        private Component content(Component component) {
+            return bedrock ? DialogText.withoutIcons(component) : component;
+        }
+
+        private Component label(Component component) {
+            return bedrock ? DialogText.bedrockLabel(component) : component;
+        }
+
+        private void addText(Component component, int width) {
+            Component shown = content(component);
+            body.add(width > 0
+                    ? DialogBody.plainMessage(shown, DialogConfig.clampWidth(width))
+                    : DialogBody.plainMessage(shown));
         }
 
         public Screen title(String raw) {
-            this.title = DialogText.of(raw, viewer);
+            this.title = label(DialogText.of(raw, viewer));
             return this;
         }
 
@@ -102,9 +121,7 @@ public final class DialogFactory {
         public Screen text(String raw, int width) {
             if (raw != null && !raw.isBlank()) {
                 for (Component line : DialogText.lines(raw, viewer)) {
-                    body.add(width > 0
-                            ? DialogBody.plainMessage(line, DialogConfig.clampWidth(width))
-                            : DialogBody.plainMessage(line));
+                    addText(line, width);
                 }
             }
             return this;
@@ -112,7 +129,7 @@ public final class DialogFactory {
 
         public Screen text(Component component) {
             if (component != null) {
-                body.add(DialogBody.plainMessage(component));
+                addText(component, 0);
             }
             return this;
         }
@@ -197,18 +214,18 @@ public final class DialogFactory {
                     boolean initial = anyDefault ? option.isDefault() : index == 0;
                     entries.add(SingleOptionDialogInput.OptionEntry.create(
                             option.id(),
-                            DialogText.ofOrEmpty(option.label(), viewer),
+                            label(DialogText.ofOrEmpty(option.label(), viewer)),
                             initial
                     ));
                 }
-                inputs.add(DialogInput.singleOption(spec.id(), DialogText.ofOrEmpty(spec.label(), viewer), entries)
+                inputs.add(DialogInput.singleOption(spec.id(), content(DialogText.ofOrEmpty(spec.label(), viewer)), entries)
                         .width(spec.width())
                         .labelVisible(false)
                         .build());
                 return this;
             }
 
-            var builder = DialogInput.text(spec.id(), DialogText.ofOrEmpty(spec.label(), viewer))
+            var builder = DialogInput.text(spec.id(), content(DialogText.ofOrEmpty(spec.label(), viewer)))
                     .width(spec.width())
                     .maxLength(spec.maxLength());
             if (spec.initial() != null && !spec.initial().isEmpty()) {
@@ -226,7 +243,10 @@ public final class DialogFactory {
         }
 
         public Screen button(DialogConfig.ButtonSpec spec) {
-            ActionButton button = toButton(spec, viewer, commands);
+            if (bedrock && spec != null && !spec.hasAction() && !spec.hasCommand()) {
+                return inertButton(spec.label(), spec.tooltip(), spec.width());
+            }
+            ActionButton button = toButton(spec, viewer, commands, bedrock);
             if (button != null) {
                 buttons.add(button);
             }
@@ -242,7 +262,7 @@ public final class DialogFactory {
             if (label == null) {
                 return this;
             }
-            var builder = ActionButton.builder(label)
+            var builder = ActionButton.builder(label(label))
                     .width(DialogConfig.clampWidth(width));
             if (tooltip != null) {
                 builder.tooltip(tooltip);
@@ -268,6 +288,10 @@ public final class DialogFactory {
             if (label == null) {
                 return this;
             }
+            if (bedrock) {
+                // Every button in a form closes it, so one that does nothing is only text there.
+                return label.isBlank() ? this : text(label);
+            }
             var builder = ActionButton.builder(DialogText.of(label, viewer))
                     .width(DialogConfig.clampWidth(width));
             applyTooltip(builder, tooltip, viewer);
@@ -283,13 +307,14 @@ public final class DialogFactory {
             this.exitAction = toButton(
                     new DialogConfig.ButtonSpec(label, null, DialogConfig.clampWidth(width), action, null),
                     viewer,
-                    commands
+                    commands,
+                    bedrock
             );
             return this;
         }
 
         public Screen exit(DialogConfig.ButtonSpec spec) {
-            this.exitAction = toButton(spec, viewer, commands);
+            this.exitAction = toButton(spec, viewer, commands, bedrock);
             return this;
         }
 
@@ -324,7 +349,9 @@ public final class DialogFactory {
             DialogBase.Builder builder = DialogBase.builder(title)
                     .canCloseWithEscape(canCloseWithEscape)
                     .pause(pause)
-                    .afterAction(afterAction)
+                    // NONE keeps the dialog open until the server answers. Geyser does that by sending the
+                    // same form again after every press, and the copy then blocks the next screen (#387).
+                    .afterAction(bedrock ? DialogBase.DialogAfterAction.CLOSE : afterAction)
                     .body(List.copyOf(body))
                     .inputs(List.copyOf(inputs));
             if (externalTitle != null) {
@@ -336,8 +363,8 @@ public final class DialogFactory {
         /** Builds a yes/no dialog instead of a button grid. */
         public Dialog buildConfirmation(DialogConfig.ButtonSpec yes, DialogConfig.ButtonSpec no) {
             DialogBase base = base();
-            ActionButton yesButton = toButton(yes, viewer, commands);
-            ActionButton noButton = toButton(no, viewer, commands);
+            ActionButton yesButton = toButton(yes, viewer, commands, bedrock);
+            ActionButton noButton = toButton(no, viewer, commands, bedrock);
             return Dialog.create(factory -> factory.empty()
                     .base(base)
                     .type(DialogType.confirmation(yesButton, noButton)));
@@ -362,11 +389,17 @@ public final class DialogFactory {
         return new Screen(viewer, null);
     }
 
-    private static ActionButton toButton(DialogConfig.ButtonSpec spec, Player viewer, CommandRegistrar commands) {
+    private static ActionButton toButton(
+            DialogConfig.ButtonSpec spec,
+            Player viewer,
+            CommandRegistrar commands,
+            boolean bedrock
+    ) {
         if (spec == null || spec.label() == null) {
             return null;
         }
-        var builder = ActionButton.builder(DialogText.of(spec.label(), viewer))
+        Component label = DialogText.of(spec.label(), viewer);
+        var builder = ActionButton.builder(bedrock ? DialogText.bedrockLabel(label) : label)
                 .width(DialogConfig.clampWidth(spec.width()));
         applyTooltip(builder, spec.tooltip(), viewer);
 

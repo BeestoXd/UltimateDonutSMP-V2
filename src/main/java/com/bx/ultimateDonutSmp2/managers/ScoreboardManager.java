@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.managers;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.ScoreboardStyle;
+import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.SidebarObjectTags;
@@ -662,10 +663,13 @@ public class ScoreboardManager {
     /** The style chosen by the player, falling back to the configured default style. */
     private ScoreboardStyle styleOf(Player player) {
         PlayerData data = plugin.getPlayerDataManager().get(player);
-        if (data != null && data.getScoreboardStyle() != null) {
-            return data.getScoreboardStyle();
-        }
-        return defaultStyle();
+        ScoreboardStyle style = data != null && data.getScoreboardStyle() != null
+                ? data.getScoreboardStyle()
+                : defaultStyle();
+        // Bedrock has no icons in text and would show their names instead (#390).
+        return style == ScoreboardStyle.SPRITE && BedrockPlayers.isBedrock(player)
+                ? ScoreboardStyle.MODERN
+                : style;
     }
 
     private String sidebarCurrencyIcon(CurrencyManager currency, CurrencyManager.CurrencyType type, int columnWidth) {

@@ -52,8 +52,7 @@ public class SpawnerStorageMenu extends BaseMenu {
     }
 
     @Override
-    public void open(Player player) {
-        super.open(player);
+    protected void onShown(Player player) {
         plugin.getSpawnerManager().registerOpenStorageMenu(player, this);
     }
 

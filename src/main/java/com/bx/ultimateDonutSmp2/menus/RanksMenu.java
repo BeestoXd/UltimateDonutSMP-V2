@@ -80,7 +80,7 @@ public class RanksMenu extends BaseMenu {
         }
 
         player.closeInventory();
-        plugin.getSpigotScheduler().runEntity(player, () -> {
+        plugin.getBedrockScreens().afterScreen(player, () -> {
             if (!player.isOnline()) {
                 return;
             }

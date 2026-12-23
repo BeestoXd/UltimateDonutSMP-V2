@@ -33,8 +33,8 @@ public class SpawnerMainMenu extends SpawnerStorageMenu {
     }
 
     @Override
-    public void open(Player player) {
-        super.open(player);
+    protected void onShown(Player player) {
+        super.onShown(player);
         plugin.getSpawnerManager().registerOpenMainMenu(player, this);
     }
 

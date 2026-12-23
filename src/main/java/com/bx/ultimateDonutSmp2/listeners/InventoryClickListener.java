@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.listeners;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.BedrockScreens;
 import com.bx.ultimateDonutSmp2.menus.BaseMenu;
 import com.bx.ultimateDonutSmp2.menus.CrateEditorMenu;
 import com.bx.ultimateDonutSmp2.menus.OrdersInventoryItemMenu;
@@ -157,9 +158,15 @@ public class InventoryClickListener implements Listener {
         if (!(event.getPlayer() instanceof Player player)) return;
         if (!(event.getInventory().getHolder() instanceof BaseMenu menu)) return;
 
+        MenuNavigationTracker tracker = plugin != null ? plugin.getMenuNavigationTracker() : null;
+        BedrockScreens screens = plugin != null ? plugin.getBedrockScreens() : null;
+        if (screens != null && screens.reopens(player, menu,
+                tracker == null || tracker.isPlayerInitiatedClose(event, player.getUniqueId()))) {
+            return;
+        }
+
         menu.onClose(player);
 
-        MenuNavigationTracker tracker = plugin != null ? plugin.getMenuNavigationTracker() : null;
         if (tracker == null || !tracker.isEnabled()) {
             return;
         }

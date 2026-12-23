@@ -85,7 +85,7 @@ public class DisguiseAliasMenu extends BaseMenu {
             }
             plugin.getSpigotScheduler().runEntity(player, () -> {
                 if (!player.isOnline()
-                        || player.getOpenInventory().getTopInventory().getHolder() != this
+                        || !isShownTo(player)
                         || !option.key().equals(aliasesBySlot.get(slot))) {
                     return;
                 }

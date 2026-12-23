@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.dialogs;
 
+import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.dialog.DialogLike;
 import org.bukkit.entity.Player;
@@ -60,6 +61,11 @@ public final class DialogSupport {
             // Always drop a real chest first. Player screens (CRAFTING/CREATIVE) are skipped, so
             // replacing an already-open dialog does not closeInventory or recenter the cursor.
             closeContainerIfNeeded(player);
+            UltimateDonutSmp2 plugin = UltimateDonutSmp2.getInstance();
+            if (plugin != null && plugin.getBedrockScreens() != null) {
+                // A chest still on its way to a Bedrock player would open on top of the dialog.
+                plugin.getBedrockScreens().discard(player);
+            }
             audience.showDialog(dialog);
             OPEN_DIALOGS.add(player.getUniqueId());
             return true;

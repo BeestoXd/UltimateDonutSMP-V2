@@ -36,6 +36,7 @@ public final class DialogListener implements Listener {
         if (player == null) {
             return;
         }
+        plugin.getBedrockScreens().screenGone(player);
         // The event object is only valid for the duration of the call, so read what we need out
         // of it before hopping onto the player's own region — which is where the click has to be
         // handled on Folia, since it touches player data and opens the next screen.
