@@ -84,6 +84,11 @@ actions re-check `ultimatedonutsmp2.admin.spawner`.
 | `/spawner remove` / `forcebreak` | Admin | Remove the targeted block |
 | `/spawner reload` | Admin | Reload [spawners.yml](Config-spawners.yml) |
 
+Selling one from `/shardshop` is a `SHARD-MENU` entry in [shop.yml](Config-shop.yml), with
+`COMMAND` set to `spawner give {player} <type> {amount}` and `GIVE-ITEM: false`. `<type>` is the
+`TYPES` key (`pig`, `iron_golem`, and the rest). The shipped types, free slots, and a paste-ready
+block are in [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
+
 Breaking a managed spawner puts it in your inventory. Without crouching, that is one spawner.
 Crouching takes a stack of up to 64, and anything past that stays on the block.
 `SETTINGS.DROP_ON_BREAK_IF_INVENTORY_FULL` (default `true` in [spawners.yml](Config-spawners.yml))
@@ -100,8 +105,10 @@ place when a player is banned. See [offenses.yml](Config-offenses.yml).
 
 ## Amethyst Tools
 
-Timed premium tools sold from the Shard Shop or given with `/amethysttool give <player> <type>
-[duration]`. `AmethystToolsTask` removes the item when `DURATION` runs out.
+Timed premium tools sold from the Shard Shop, given with `/amethysttool` (Dialog API: pick
+type, online or last-online player, then `1h`/`5d`/custom), or `/amethysttool give <player>
+<type> [duration]`. Offline grants are queued in `amethyst-pending.yml` and delivered on join
+with the same `{type}` `{time}` chat. `AmethystToolsTask` removes the item when `DURATION` runs out.
 
 | Type | What it does |
 | :--- | :--- |

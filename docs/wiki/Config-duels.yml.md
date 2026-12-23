@@ -23,11 +23,11 @@ defence against someone escaping a losing duel.
 | [`SETTINGS`](#section-settings) | section | 9 keys |
 | [`START-COUNTDOWN`](#section-start-countdown) | section | 5 keys |
 | [`RESULT-TITLES`](#section-result-titles) | section | 3 keys |
-| [`COMMAND_BLOCK`](#section-command-block) | section | 4 keys |
+| [`COMMAND_BLOCK`](#section-command_block) | section | 4 keys |
 | [`WORLDBORDER`](#section-worldborder) | section | 8 keys |
-| [`MAP_SOURCES`](#section-map-sources) | section | 2 keys |
-| [`CROSS_SERVER`](#section-cross-server) | section | 9 keys |
-| [`ARENA_SETTINGS`](#section-arena-settings) | section | 0 keys |
+| [`MAP_SOURCES`](#section-map_sources) | section | 2 keys |
+| [`CROSS_SERVER`](#section-cross_server) | section | 9 keys |
+| [`ARENA_SETTINGS`](#section-arena_settings) | section | 0 keys |
 | [`GUI`](#section-gui) | section | 3 keys |
 
 ---

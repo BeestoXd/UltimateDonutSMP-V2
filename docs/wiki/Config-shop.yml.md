@@ -9,6 +9,10 @@ Shard shop entries can do more than give an item: `COMMAND` runs a console comma
 `amethyst-tools.yml`, and the quantity keys control how many a player may buy in one go.
 Sell prices are not set here — they come from `worth.yml`.
 
+A managed spawner is a `SHARD-MENU` entry whose `COMMAND` is
+`spawner give {player} <type> {amount}`. The full list of shipped types and a paste-ready
+block are in [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
+
 Comment at the top of the shipped file:
 
 ```text
@@ -322,6 +326,10 @@ Dynamic pricing settings for Quick Buy and market price estimation
 | `QUICK-BUY.PRICING.AUTO-BALANCE-MULTIPLIER` | `decimal` | Any decimal number | `1.0` | Multiplier applied to automatically balanced prices (default: 1.0) |
 | `QUICK-BUY.PRICING.UNLISTED` | `string` | `WORTH`, `AUCTION-ONLY` | `WORTH` | WORTH (default) still prices items that are not listed under FIXED-ITEMS from worth.yml. AUCTION-ONLY leaves those items out of stock until a matching auction listing exists. |
 | `QUICK-BUY.PRICING.FIXED-ITEMS` | `map` | Bukkit material, or `ENCHANTED_BOOK:<ENCHANT>:<LEVEL>`, to a price per item | _commented out_ | A material under FIXED-ITEMS sells at that price per item even when the auction house is empty. A cheaper auction listing still wins. A more expensive listing is ignored. Enchantment worth from worth.yml is added on top of a sword or tool. `ENCHANTED_BOOK: 23332` covers every enchanted book at that price. A line such as `ENCHANTED_BOOK:SHARPNESS:3` overrides just that book. |
+
+For how players pick enchants on those pins and how `worth.yml` surcharges stack on the base price,
+see [How to add enchants to fixed items](Economy-and-Marketplaces#how-to-add-enchants-to-fixed-items)
+in the economy guide.
 
 ### `QUICK-BUY.CHOOSE-ITEM`
 

@@ -29,14 +29,14 @@ UltimateDonutSMP2 - Player Item Orders Configuration
 | [`PRICING`](#section-pricing) | section | 4 keys |
 | [`DELIVERY`](#section-delivery) | section | 3 keys |
 | [`MATCHING`](#section-matching) | section | 1 keys |
-| [`CATEGORY_FILTERS`](#section-category-filters) | section | 9 keys |
+| [`CATEGORY_FILTERS`](#section-category_filters) | section | 9 keys |
 | [`GUI`](#section-gui) | section | 9 keys |
 | [`SORTING`](#section-sorting) | section | 2 keys |
 | [`BEDROCK`](#section-bedrock) | section | 1 keys |
 | [`NETWORK`](#section-network) | section | 2 keys |
-| [`SEARCH_SIGN`](#section-search-sign) | section | 2 keys |
-| [`AMOUNT_SIGN`](#section-amount-sign) | section | 2 keys |
-| [`PRICE_SIGN`](#section-price-sign) | section | 2 keys |
+| [`SEARCH_SIGN`](#section-search_sign) | section | 2 keys |
+| [`AMOUNT_SIGN`](#section-amount_sign) | section | 2 keys |
+| [`PRICE_SIGN`](#section-price_sign) | section | 2 keys |
 | [`BOTS`](#section-bots) | section | 9 keys |
 
 ---

@@ -447,6 +447,10 @@ shop.yml:
     `amethyst-tools.yml`, and the quantity keys control how many a player may buy in one go.
     Sell prices are not set here — they come from `worth.yml`.
 
+    A managed spawner is a `SHARD-MENU` entry whose `COMMAND` is
+    `spawner give {player} <type> {amount}`. The full list of shipped types and a paste-ready
+    block are in [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
+
 sounds.yml:
   manager: '`ConfigManager.getSound()`, called throughout the menus and managers'
   reload: '`/ultimatedonutsmp2 reload`'

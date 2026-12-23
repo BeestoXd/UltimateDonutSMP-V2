@@ -23,7 +23,7 @@ this build, and nothing reads it. See [FAQ](FAQ) for the details.
 | [`SPAWN`](#section-spawn) | section | 1 keys |
 | [`SELL`](#section-sell) | section | 2 keys |
 | [`PAY`](#section-pay) | section | 1 keys |
-| [`PRIVATE_MESSAGE`](#section-private-message) | section | 1 keys |
+| [`PRIVATE_MESSAGE`](#section-private_message) | section | 1 keys |
 | [`AMETHYST`](#section-amethyst) | section | 2 keys |
 | [`BOOSTER`](#section-booster) | section | 2 keys |
 | [`SHARDS`](#section-shards) | section | 3 keys |
@@ -35,12 +35,12 @@ this build, and nothing reads it. See [FAQ](FAQ) for the details.
 | [`RTP-ZONE`](#section-rtp-zone) | section | 2 keys |
 | [`RTP`](#section-rtp) | section | 4 keys |
 | [`SHOP`](#section-shop) | section | 2 keys |
-| [`QUICK_BUY`](#section-quick-buy) | section | 14 keys |
+| [`QUICK_BUY`](#section-quick_buy) | section | 14 keys |
 | [`BUY`](#section-buy) | section | 1 keys |
 | [`GENERAL`](#section-general) | section | 1 keys |
 | [`DRILL`](#section-drill) | section | 2 keys |
 | [`BILLFORD`](#section-billford) | section | 4 keys |
-| [`AUCTION_HOUSE`](#section-auction-house) | section | 14 keys |
+| [`AUCTION_HOUSE`](#section-auction_house) | section | 14 keys |
 | [`ORDERS`](#section-orders) | section | 14 keys |
 | [`DUELS`](#section-duels) | section | 10 keys |
 | [`KEY-ALL`](#section-key-all) | section | 1 keys |

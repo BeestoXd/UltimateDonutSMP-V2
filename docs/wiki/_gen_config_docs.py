@@ -151,6 +151,11 @@ def esc(s):
             .replace('\r', ' ').replace('<', '&lt;').replace('>', '&gt;'))
 
 
+def heading_anchor(text):
+    """The anchor GitHub gives a heading: punctuation dropped, spaces to hyphens, underscores kept."""
+    return re.sub(r'[^\w\- ]', '', text.lower()).replace(' ', '-')
+
+
 def render_default(v, limit=58):
     if isinstance(v, bool):
         return '`%s`' % ('true' if v else 'false')
@@ -684,7 +689,7 @@ class Page(object):
             else:
                 kind = type_of(v)
                 contents = render_default(v)
-            anchor = re.sub(r'[^a-z0-9]+', '-', ('section-%s' % k).lower()).strip('-')
+            anchor = heading_anchor('Section: %s' % k)
             self.w('| [`%s`](#%s) | %s | %s |' % (esc(k), anchor, kind, contents))
         self.w()
         self.w('---')

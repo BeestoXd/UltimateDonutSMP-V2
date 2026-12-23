@@ -38,11 +38,11 @@ run stays in charge of that.
 | [`RESET`](#section-reset) | section | 8 keys |
 | [`MATCH`](#section-match) | section | 8 keys |
 | [`SYNC`](#section-sync) | section | 3 keys |
-| [`BLOCKED_COMMANDS`](#section-blocked-commands) | section | 3 keys |
+| [`BLOCKED_COMMANDS`](#section-blocked_commands) | section | 3 keys |
 | [`ELO`](#section-elo) | section | 5 keys |
 | [`RANKS`](#section-ranks) | section | 10 keys |
 | [`LEVELS`](#section-levels) | section | 4 keys |
-| [`ANTI_KILL_FARMING`](#section-anti-kill-farming) | section | 6 keys |
+| [`ANTI_KILL_FARMING`](#section-anti_kill_farming) | section | 6 keys |
 | [`BROADCASTS`](#section-broadcasts) | section | 3 keys |
 | [`SCOREBOARD`](#section-scoreboard) | section | 5 keys |
 | [`MENUS`](#section-menus) | section | 4 keys |

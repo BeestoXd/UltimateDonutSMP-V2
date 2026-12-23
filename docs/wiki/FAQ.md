@@ -272,6 +272,67 @@ The tab list is also in `config.yml` under `TABLIST`, not in `scoreboard.yml`.
 
 ---
 
+## LuckPerms prefix on the nametag above the head
+
+UltimateDonutSMP V2 puts text next to a player's name in **three places**, and LuckPerms does not wire
+itself into all of them automatically.
+
+| Where players see text | What controls it | LuckPerms `prefix` meta? |
+| :--- | :--- | :--- |
+| **Tab list** (Tab key) | `TABLIST.NAME-FORMAT` in [config.yml](Config-config.yml) — default includes `%prefix%` | Yes, when LuckPerms (or Vault chat) is installed and PlaceholderAPI resolves `%luckperms_prefix%` |
+| **Chat** | `CHAT.FORMAT` when `CHAT.FORMAT-ENABLED: true` | Yes, via `%luckperms_prefix%` / `%prefix%` in the format string |
+| **Line under the username** (balance) | [MONEY-NAMETAGS](Config-config.yml#section-money-nametags) and each viewer’s **Money Nametags** setting | No — that line is only `MONEY-NAMETAGS.FORMAT` (`{balance}`), not a rank prefix |
+| **Floating nametag in the world** (text above the player model) | **Not** drawn by this plugin | Setting a LuckPerms prefix does **not** by itself change the in-world nametag. You need a nametag owner such as **TAB**, **NametagEdit**, or another plugin that applies scoreboard **team prefix/suffix** to players |
+
+So if LuckPerms prefixes work in chat or on TAB but **not** above the player’s head, you are not
+doing LuckPerms wrong — this plugin simply does not implement in-world nametag prefixes. Point your
+nametag plugin at `%luckperms_prefix%` (or enable TAB’s LuckPerms hook), and keep only one plugin
+updating the same nametag.
+
+### `rank.media` is not the LuckPerms rank prefix
+
+Nodes like `rank.media`, `media`, `rank.media.plus`, and `rank.media.include` only gate the **📹
+Media** badge (and related tab-list pieces) in `TABLIST.NAME-FORMAT` — see
+[Commands & Permissions — `rank.*`](Commands-and-Permissions#rank). They do **not** grant or
+replace a LuckPerms `prefix`.
+
+Grant `rank.media` (or `media`) when you want the pink media icon before the name **on the tab
+list**, not when you want `[Admin]` from LuckPerms. Donut+ `+` / `++` / `+++` badges use
+`ultimatedonutsmp2.donutplus` / `donutplusplus` / `donutplusplusplus`, not a LuckPerms prefix either.
+
+### Making LuckPerms prefixes show on the **tab list**
+
+1. Set the prefix in LuckPerms (group meta), for example:
+   ` /lp group vip meta setprefix 100 "&6[VIP] &r" `
+2. Install **LuckPerms** and **PlaceholderAPI**.
+3. In `config.yml`, keep or edit:
+
+```yaml
+TABLIST:
+  ENABLED: true
+  LUCKPERMS-PRIORITY: true
+  NAME-FORMAT: '<media_badge>%prefix%<donut_badge>&f<nick>%team_suffix%'
+```
+
+`%prefix%` is filled from LuckPerms first when `LUCKPERMS-PRIORITY` is `true`. Remove
+`<media_badge>` or `%prefix%` from `NAME-FORMAT` if you do not want those parts.
+
+4. Reload (`/ultimatedonutsmp2 reload`) or rejoin. LuckPerms changes usually refresh the tab list
+   automatically; if not, toggle the rank or relog once.
+
+If `%prefix%` stays empty on tab while chat works, check that the group **weight** and **prefix
+meta** are on the player’s active track, and that another tab plugin is not overriding names with
+`TABLIST.ENABLED: false` on this plugin **and** your external TAB configured separately.
+
+### Making prefixes show **above the head** (like the money line, but on top)
+
+Use a **nametag** plugin and its LuckPerms integration. Configure that plugin’s nametag format to
+include `%luckperms_prefix%` (and `%player%` / `%player_name%`). This plugin’s **Money Nametags**
+feature only uses the scoreboard **below-name** slot for balances; it does not duplicate LuckPerms
+prefixes above the name.
+
+---
+
 ## Adding potions to the shop
 
 `/shop` is Quick Buy against the Auction House, not a classic admin stock list. Custom give
