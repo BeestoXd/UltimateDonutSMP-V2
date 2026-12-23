@@ -25,7 +25,20 @@ public final class BedrockPlayers {
             return false;
         }
         UUID uuid = player.getUniqueId();
-        return isFloodgate(uuid) || isGeyser(uuid);
+        return hasFloodgateId(uuid) || isFloodgate(uuid) || isGeyser(uuid);
+    }
+
+    /**
+     * Floodgate gives Bedrock players without a linked Java account an ID that starts with zeros, and no
+     * Java account has one like that. It tells them apart on a server that only has Floodgate on its proxy.
+     */
+    public static boolean hasFloodgateId(UUID uuid) {
+        return uuid != null && uuid.getMostSignificantBits() == 0L && uuid.getLeastSignificantBits() != 0L;
+    }
+
+    /** Whether Floodgate on this server knows the player, which it has to before it can send them forms. */
+    public static boolean isKnownToFloodgate(Player player) {
+        return player != null && isFloodgate(player.getUniqueId());
     }
 
     private static boolean isFloodgate(UUID uuid) {

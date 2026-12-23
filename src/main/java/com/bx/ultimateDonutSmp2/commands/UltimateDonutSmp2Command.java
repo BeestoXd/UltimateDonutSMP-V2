@@ -373,6 +373,7 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
         CrossServerManager crossServer = plugin.getCrossServerManager();
         sendCheck(sender, crossServer == null || crossServer.getMode() != CrossServerManager.Mode.REFUSED,
                 "cross-server", crossServer == null ? "off" : crossServer.describe());
+        sendCheck(sender, plugin.getBedrockSetup().isComplete(), "bedrock", plugin.getBedrockSetup().describe());
         sendCheck(sender, isDiscordWebhookReady(discord), "discord webhook",
                 discordWebhookDetail(discord));
         sendCheck(sender, plugin.getSpawnManager().hasSpawn(), "spawn",
