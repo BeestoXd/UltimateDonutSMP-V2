@@ -155,13 +155,8 @@ public class LanguageManager {
 
         NumberUtils.setDurationFormatter(new NumberUtils.DurationFormatter() {
             @Override
-            public String formatTime(long totalSeconds) {
-                return formatDuration(totalSeconds, false);
-            }
-
-            @Override
             public String formatTimeLong(long totalSeconds) {
-                return formatDuration(totalSeconds, true);
+                return formatDuration(totalSeconds);
             }
 
             @Override
@@ -272,7 +267,7 @@ public class LanguageManager {
         );
     }
 
-    public String formatDuration(long totalSeconds, boolean includeDays) {
+    public String formatDuration(long totalSeconds) {
         long seconds = Math.max(0L, totalSeconds);
         long days = seconds / 86400L;
         long hours = (seconds % 86400L) / 3600L;
@@ -281,7 +276,7 @@ public class LanguageManager {
         String separator = text("TIME.SEPARATOR", null, " ");
         List<String> parts = new ArrayList<>(4);
 
-        if (includeDays && days > 0L) {
+        if (days > 0L) {
             parts.add(days + text("TIME.UNITS.DAY_SHORT", null, "d"));
         }
         if (hours > 0L) {

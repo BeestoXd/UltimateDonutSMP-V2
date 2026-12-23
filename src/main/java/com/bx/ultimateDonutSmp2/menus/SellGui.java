@@ -220,18 +220,8 @@ public final class SellGui extends BaseMenu {
                 return;
             }
 
-            String key = switch (result.reason()) {
-                case DISABLED -> "AUCTION_HOUSE.DISABLED";
-                case NO_PERMISSION -> "AUCTION_HOUSE.NO_PERMISSION";
-                case NO_ITEM -> "AUCTION_HOUSE.NO_ITEM_IN_HAND";
-                case INVALID_ITEM, UNSAFE_ITEM -> "AUCTION_HOUSE.ITEM_BLOCKED";
-                case INVALID_PRICE -> "AUCTION_HOUSE.PRICE_OUT_OF_RANGE";
-                case INVALID_DURATION -> "AUCTION_HOUSE.INVALID_DURATION";
-                case NO_MONEY -> "AUCTION_HOUSE.NO_MONEY_FOR_FEE";
-                case MAX_LISTINGS_REACHED -> "AUCTION_HOUSE.MAX_LISTINGS_REACHED";
-                case NO_PLAYER_DATA, DATABASE_ERROR -> "AUCTION_HOUSE.CREATE_DATABASE_ERROR";
-            };
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(key)));
+            player.sendMessage(ColorUtils.toComponent(
+                    plugin.getAuctionHouseManager().createFailureMessage(result)));
             AuctionHouseSounds.fail(player, plugin);
             plugin.getAuctionHouseManager().startNavigating(player.getUniqueId());
             new AuctionHouseBrowseMenu(

@@ -16,11 +16,6 @@ class NumberUtilsLanguageTest {
     void delegatesAllDurationFormatsToTheActiveLanguageFormatter() {
         NumberUtils.setDurationFormatter(new NumberUtils.DurationFormatter() {
             @Override
-            public String formatTime(long totalSeconds) {
-                return "short:" + totalSeconds;
-            }
-
-            @Override
             public String formatTimeLong(long totalSeconds) {
                 return "long:" + totalSeconds;
             }
@@ -36,7 +31,6 @@ class NumberUtilsLanguageTest {
             }
         });
 
-        assertEquals("short:65", NumberUtils.formatTime(65));
         assertEquals("long:90061", NumberUtils.formatTimeLong(90061));
         assertEquals("countdown:5", NumberUtils.formatCountdown(5));
         assertEquals("scoreboard:4107", NumberUtils.formatTimeScoreboard(4107));
@@ -46,7 +40,8 @@ class NumberUtilsLanguageTest {
     void retainsLegacyEnglishFormattingBeforeLanguageInitialization() {
         NumberUtils.setDurationFormatter(null);
 
-        assertEquals("1h 1m 5s", NumberUtils.formatTime(3665));
+        assertEquals("1h 1m 5s", NumberUtils.formatTimeLong(3665));
+        assertEquals("1d 23h 57m", NumberUtils.formatTimeLong(172620), "a listing kept two days said 23h 57m (#392)");
         assertEquals("1d 1h 1m 1s", NumberUtils.formatTimeLong(90061));
         assertEquals("9m 34s", NumberUtils.formatTimeLong(574));
         assertEquals("10m 56s", NumberUtils.formatTimeLong(656));

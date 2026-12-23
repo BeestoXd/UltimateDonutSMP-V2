@@ -134,21 +134,8 @@ public class QuickBuyConfirmListingMenu extends BaseMenu {
                     PlayerSettingUtils.sendActionBar(plugin, player, actionBar);
                 } else {
                     QuickBuySounds.fail(player, plugin);
-                    String errorMsg = switch (result.reason()) {
-                        case NO_MONEY -> plugin.getConfigManager().getMessageOrDefault(
-                                "AUCTION_HOUSE.NOT_ENOUGH_MONEY_FEE",
-                                "&cYou don't have enough money to pay the listing fee."
-                        );
-                        case MAX_LISTINGS_REACHED -> plugin.getConfigManager().getMessageOrDefault(
-                                "AUCTION_HOUSE.LIMIT_REACHED",
-                                "&cYou have reached the maximum active listings limit."
-                        );
-                        default -> plugin.getConfigManager().getMessageOrDefault(
-                                "AUCTION_HOUSE.LISTING_FAILED",
-                                "&cFailed to create listing."
-                        );
-                    };
-                    player.sendMessage(ColorUtils.toComponent(errorMsg));
+                    player.sendMessage(ColorUtils.toComponent(
+                            plugin.getAuctionHouseManager().createFailureMessage(result)));
                 }
                 new AuctionYourItemsMenu(plugin).open(player);
             }));

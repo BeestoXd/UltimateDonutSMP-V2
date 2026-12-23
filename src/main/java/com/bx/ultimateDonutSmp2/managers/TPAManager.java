@@ -46,6 +46,8 @@ public class TPAManager {
     private final Map<UUID, Deque<QueuedTpaRequest>> manualTpaHereQueues = new ConcurrentHashMap<>();
     private final Set<UUID> autoTpaWorkers = ConcurrentHashMap.newKeySet();
     private final Set<UUID> autoTpaHereWorkers = ConcurrentHashMap.newKeySet();
+    /** Requests that are announced and about to be accepted. */
+    private final Set<TpaRequest> autoAccepting = ConcurrentHashMap.newKeySet();
     private final Set<UUID> tpautoReminderVisible = ConcurrentHashMap.newKeySet();
     private BukkitTask tpautoReminderTask;
 
@@ -304,6 +306,7 @@ public class TPAManager {
     }
 
     public void cancelRequestsByRequester(UUID requesterUuid) {
+        autoAccepting.removeIf(request -> request.requester().equals(requesterUuid));
         pendingRequests.entrySet().removeIf(entry -> {
             entry.getValue().removeIf(request -> request.requester().equals(requesterUuid));
             return entry.getValue().isEmpty();
@@ -331,6 +334,7 @@ public class TPAManager {
             return;
         }
 
+        autoAccepting.removeIf(request -> request.target().equals(targetUuid));
         autoTpaQueues.remove(targetUuid);
         autoTpaHereQueues.remove(targetUuid);
         manualTpaQueues.remove(targetUuid);
@@ -585,16 +589,7 @@ public class TPAManager {
         }
 
         rememberPending(request);
-
-        target.sendMessage(ColorUtils.toComponent(
-                "&7Auto-accepting &b/tpa&7 request from &f" + publicName(requester) + "&7."
-        ));
-        requester.sendMessage(ColorUtils.toComponent(
-                "&7" + publicName(target) + " has &aTPA auto-accept&7 enabled. Your &b/tpa&7 request is being processed."
-        ));
-
-        plugin.getSpigotScheduler().runEntity(target, () ->
-                target.performCommand("tpaccept " + plainPublicName(requester)));
+        autoAccept(target, requester, request);
 
         long delayTicks = Math.max(20L, getTpaCooldownTicks() + 20L);
         plugin.getSpigotScheduler().runEntityLater(target, () -> processNextAutoTpa(targetUuid), delayTicks);
@@ -646,16 +641,7 @@ public class TPAManager {
         }
 
         rememberPending(request);
-
-        target.sendMessage(ColorUtils.toComponent(
-                "&7Auto-accepting &b/tpahere&7 request from &f" + publicName(requester) + "&7."
-        ));
-        requester.sendMessage(ColorUtils.toComponent(
-                "&7" + publicName(target) + " has &aTPAHere auto-accept&7 enabled. Your &b/tpahere&7 request is being processed."
-        ));
-
-        plugin.getSpigotScheduler().runEntity(target, () ->
-                target.performCommand("tpaccept " + plainPublicName(requester)));
+        autoAccept(target, requester, request);
 
         long delayTicks = Math.max(20L, getTpaCooldownTicks() + 20L);
         plugin.getSpigotScheduler().runEntityLater(target, () -> processNextAutoTpaHere(targetUuid), delayTicks);
@@ -729,24 +715,35 @@ public class TPAManager {
             return false;
         }
 
-        String requestType = tpaHere ? "/tpahere" : "/tpa";
-        String autoName = tpaHere ? "tpahere auto-accept" : "tpa auto-accept";
+        autoAccept(target, requester, request);
+        return true;
+    }
 
+    /**
+     * Tells both sides and accepts a moment later. A request that was just taken from the queue is pending
+     * too, and whoever finds it there must not announce it a second time (#395).
+     */
+    private void autoAccept(Player target, Player requester, TpaRequest request) {
+        if (!autoAccepting.add(request)) {
+            return;
+        }
+        String requestType = request.tpaHere() ? "/tpahere" : "/tpa";
         target.sendMessage(ColorUtils.toComponent(
-                "&7Auto-accepting pending &b" + requestType + "&7 request from &f" + publicName(requester) + "&7."
+                "&7Auto-accepting &b" + requestType + "&7 request from &f" + publicName(requester) + "&7."
         ));
         requester.sendMessage(ColorUtils.toComponent(
-                "&7" + publicName(target) + " has &a" + autoName + "&7 enabled. Your &b" + requestType + "&7 request is being processed."
+                "&7" + publicName(target) + " accepts &b" + requestType + "&7 requests automatically. "
+                        + "Your request is being processed."
         ));
 
         plugin.getSpigotScheduler().runEntity(target, () -> {
+            autoAccepting.remove(request);
             if (isBlockedByCombat(target)) {
                 target.sendMessage(ColorUtils.toComponent(plugin.getCombatManager().getBlockMessage()));
                 return;
             }
-            acceptPendingRequest(target, request.requester(), tpaHere);
+            acceptPendingRequest(target, request.requester(), request.tpaHere());
         });
-        return true;
     }
 
     private boolean isBlockedByDuel(Player player) {
@@ -984,9 +981,5 @@ public class TPAManager {
 
     private String publicName(Player player) {
         return plugin.getHideManager() == null ? player.getName() : plugin.getHideManager().publicName(player);
-    }
-
-    private String plainPublicName(Player player) {
-        return plugin.getHideManager() == null ? player.getName() : plugin.getHideManager().plainPublicName(player);
     }
 }

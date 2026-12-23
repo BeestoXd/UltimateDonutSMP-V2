@@ -8,6 +8,7 @@ import com.bx.ultimateDonutSmp2.managers.TPAManager;
 import com.bx.ultimateDonutSmp2.menus.TpaConfirmMenu;
 import com.bx.ultimateDonutSmp2.menus.TpaQueueMenu;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
@@ -272,6 +273,7 @@ public class TPACommand implements CommandExecutor {
             line.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tpaccept " + requesterName));
             target.spigot().sendMessage(line);
         }
+        nameTheCommand(target, requesterName);
         if (shouldOpenTpaConfirmMenu(target)) {
             plugin.getSpigotScheduler().runEntityLater(target, () -> {
                 if (target.isOnline() && shouldOpenTpaConfirmMenu(target)
@@ -307,7 +309,7 @@ public class TPACommand implements CommandExecutor {
             if (plugin.getCrossServerManager().teleportRequests().accept(player, null)) {
                 return;
             }
-            send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUEST", "{player}", ""));
+            send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUESTS"));
             return;
         }
 
@@ -334,7 +336,7 @@ public class TPACommand implements CommandExecutor {
                 if (plugin.getCrossServerManager().teleportRequests().deny(player, null)) {
                     return;
                 }
-                send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUEST", "{player}", ""));
+                send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUESTS"));
                 return;
             }
         }
@@ -401,12 +403,20 @@ public class TPACommand implements CommandExecutor {
                 "&eClick to accept",
                 clicker -> acceptFromChat(clicker, requesterUuid, tpaHere)
         );
-        if (sent) {
-            return;
+        if (!sent) {
+            TextComponent requestMsg = ColorUtils.toBaseComponent(message);
+            requestMsg.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tpaccept " + requesterName));
+            target.spigot().sendMessage(requestMsg);
         }
-        TextComponent requestMsg = ColorUtils.toBaseComponent(message);
-        requestMsg.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tpaccept " + requesterName));
-        target.spigot().sendMessage(requestMsg);
+        nameTheCommand(target, requesterName);
+    }
+
+    /** Bedrock has no chat lines to click on. */
+    private void nameTheCommand(Player target, String requesterName) {
+        if (BedrockPlayers.isBedrock(target)) {
+            send(target, plugin.getConfigManager().getMessage(
+                    "TPA.OR-TYPE-COMMAND", "{command}", "/tpaccept " + requesterName));
+        }
     }
 
     private void acceptFromChat(Player clicker, UUID requesterUuid, boolean tpaHere) {

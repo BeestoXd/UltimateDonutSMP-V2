@@ -208,7 +208,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
         long remainingSec = Math.max(0, (listing.expiresAt() - System.currentTimeMillis()) / 1000);
         List<String> lore = List.of(
                 priceFmt.replace("{price}", NumberUtils.format(listing.price())),
-                expiresFmt.replace("{time}", NumberUtils.formatTime(remainingSec)),
+                expiresFmt.replace("{time}", NumberUtils.formatTimeLong(remainingSec)),
                 "",
                 cancelLore
         );

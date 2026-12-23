@@ -79,7 +79,7 @@ public class MaintenanceCommand implements CommandExecutor, TabCompleter {
                 if (durationMillis > 0L) {
                     sender.sendMessage(ColorUtils.toComponent(
                             "&aMaintenance mode has been enabled for &b"
-                                    + plugin.getLanguageManager().formatDuration(durationMillis / 1000L, true)
+                                    + plugin.getLanguageManager().formatDuration(durationMillis / 1000L)
                                     + "&a. Players are being redirected."));
                     return;
                 }

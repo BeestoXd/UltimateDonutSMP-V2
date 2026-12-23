@@ -107,7 +107,7 @@ public class QuickBuyTransactionsMenu extends BaseMenu {
 
                 long soldTime = listing.soldAt() > 0 ? listing.soldAt() : listing.createdAt();
                 long elapsedSeconds = Math.max(0, (System.currentTimeMillis() - soldTime) / 1000L);
-                lore.add(ColorUtils.colorize("&a" + NumberUtils.formatTime(elapsedSeconds) + " ago"));
+                lore.add(ColorUtils.colorize("&a" + NumberUtils.formatTimeLong(elapsedSeconds) + " ago"));
 
                 meta.setLore(lore);
                 display.setItemMeta(meta);
