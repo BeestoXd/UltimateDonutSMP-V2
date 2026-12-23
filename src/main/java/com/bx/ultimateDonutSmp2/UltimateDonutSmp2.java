@@ -146,6 +146,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     private com.bx.ultimateDonutSmp2.dialogs.DialogManager dialogManager;
     private com.bx.ultimateDonutSmp2.menus.MenuNavigationTracker menuNavigationTracker;
     private BedrockScreens bedrockScreens;
+    private BedrockSetup bedrockSetup;
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
@@ -187,6 +188,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         optimizationManager.start();
         menuNavigationTracker = new com.bx.ultimateDonutSmp2.menus.MenuNavigationTracker(this);
         bedrockScreens = new BedrockScreens(getSpigotScheduler()::runEntityLater);
+        bedrockSetup = new BedrockSetup(this);
 
         databaseManager = new DatabaseManager(this);
         databaseManager.initialize();
@@ -631,6 +633,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         pm.registerEvents(new CuboidWandListener(this), this);
         pm.registerEvents(new InventoryClickListener(this), this);
         pm.registerEvents(bedrockScreens, this);
+        pm.registerEvents(bedrockSetup, this);
         pm.registerEvents(new CrateChestListener(this), this);
         pm.registerEvents(new EnderChestListener(this), this);
         pm.registerEvents(enderPearlManager, this);
@@ -1493,6 +1496,10 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
 
     public BedrockScreens getBedrockScreens() {
         return bedrockScreens;
+    }
+
+    public BedrockSetup getBedrockSetup() {
+        return bedrockSetup;
     }
 
     public OrdersBedrockManager getOrdersBedrockManager() {

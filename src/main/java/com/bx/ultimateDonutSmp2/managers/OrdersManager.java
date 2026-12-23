@@ -1120,7 +1120,9 @@ public class OrdersManager {
         if (player == null) {
             return;
         }
-        if (com.bx.ultimateDonutSmp2.dialogs.DialogSupport.isAvailable() && plugin.getDialogManager() != null) {
+        // The dialog has a button for every item, and a list that long freezes Bedrock.
+        if (!BedrockPlayers.isBedrock(player)
+                && com.bx.ultimateDonutSmp2.dialogs.DialogSupport.isAvailable() && plugin.getDialogManager() != null) {
             com.bx.ultimateDonutSmp2.dialogs.screens.OrdersDialog dialog =
                     plugin.getDialogManager().getScreen(com.bx.ultimateDonutSmp2.dialogs.screens.OrdersDialog.class);
             if (dialog != null) {
