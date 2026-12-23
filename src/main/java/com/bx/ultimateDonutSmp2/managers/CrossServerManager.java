@@ -73,6 +73,7 @@ public class CrossServerManager {
     static final String TYPE_ROSTER_GONE = "ROSTER_GONE";
     static final String TYPE_NOTICE = "NOTICE";
     static final String TYPE_TEAM_LINE = "TEAM_LINE";
+    static final String TYPE_CHAT = "CHAT";
     static final String TYPE_KEY_ALL = "KEY_ALL";
     static final String TYPE_KEY_ALL_ANSWER = "KEY_ALL_ANSWER";
     static final String NOTICE_MESSAGE = "MESSAGE";
@@ -132,6 +133,7 @@ public class CrossServerManager {
     private final NetworkRoster roster = new NetworkRoster();
     private final RemoteTeleportRequests teleportRequests;
     private final NetworkKeyAll keyAll;
+    private final NetworkChat chat;
     private final java.util.concurrent.atomic.AtomicBoolean rosterQueued =
             new java.util.concurrent.atomic.AtomicBoolean(false);
     /** Players logging in who had team chat on at the server they are coming from. */
@@ -150,6 +152,7 @@ public class CrossServerManager {
         this.plugin = plugin;
         this.teleportRequests = new RemoteTeleportRequests(plugin);
         this.keyAll = new NetworkKeyAll(plugin);
+        this.chat = new NetworkChat(plugin);
         reload();
     }
 
@@ -475,6 +478,10 @@ public class CrossServerManager {
     }
 
     /** /tpa and /tpahere requests to and from other servers. */
+    public NetworkChat chat() {
+        return chat;
+    }
+
     public NetworkKeyAll keyAll() {
         return keyAll;
     }
@@ -1059,6 +1066,7 @@ public class CrossServerManager {
                 }
             }
             case TYPE_TEAM_LINE -> onMainThread(() -> showTeamLine(message.argument()));
+            case TYPE_CHAT -> onMainThread(() -> chat.receive(message.argument()));
             case TYPE_KEY_ALL -> onMainThread(() -> keyAll.receive(message.argument()));
             case TYPE_KEY_ALL_ANSWER -> keyAll.receiveAnswer(message.argument());
             case TYPE_FREEZE -> withPlayer(message, uuid -> {
