@@ -401,7 +401,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 if (disabled && data.getMobSpawnDisabledUntil() > 0) {
                     long remainingSecs = (data.getMobSpawnDisabledUntil() - System.currentTimeMillis()) / 1000L;
                     if (remainingSecs > 0) {
-                        yield new ButtonState("&aEnabled &7(" + com.bx.ultimateDonutSmp2.utils.NumberUtils.formatTime(remainingSecs) + " left)", true);
+                        yield new ButtonState("&aEnabled &7(" + com.bx.ultimateDonutSmp2.utils.NumberUtils.formatTimeLong(remainingSecs) + " left)", true);
                     }
                 }
                 yield state(disabled);
@@ -438,7 +438,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 if (disabled && data.getPhantomDisabledUntil() > 0) {
                     long remainingSecs = (data.getPhantomDisabledUntil() - System.currentTimeMillis()) / 1000L;
                     if (remainingSecs > 0) {
-                        yield new ButtonState("&aEnabled &7(" + com.bx.ultimateDonutSmp2.utils.NumberUtils.formatTime(remainingSecs) + " left)", true);
+                        yield new ButtonState("&aEnabled &7(" + com.bx.ultimateDonutSmp2.utils.NumberUtils.formatTimeLong(remainingSecs) + " left)", true);
                     }
                 }
                 yield state(disabled);

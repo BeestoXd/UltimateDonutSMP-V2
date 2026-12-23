@@ -1092,6 +1092,50 @@ public final class AuctionHouseManager {
         }));
     }
 
+    /** Why an item can't be listed at this price, or null when it can. */
+    public CreateListingResult checkListing(Player seller, ItemStack item, double price) {
+        return validateListing(seller, item, price, defaultDurationHours());
+    }
+
+    /** What to tell a player whose item couldn't be listed. */
+    public String createFailureMessage(CreateListingResult result) {
+        return switch (result.reason()) {
+            case DISABLED -> plugin.getConfigManager().getMessage("AUCTION_HOUSE.DISABLED");
+            case NO_PERMISSION -> plugin.getConfigManager().getMessage("AUCTION_HOUSE.NO_PERMISSION");
+            case NO_PLAYER_DATA -> plugin.getLanguageManager().message(
+                    "AUCTION_HOUSE.PLAYER_DATA_UNAVAILABLE",
+                    "&cYour player data could not be loaded."
+            );
+            case NO_ITEM -> plugin.getConfigManager().getMessage("AUCTION_HOUSE.NO_ITEM_IN_HAND");
+            case INVALID_ITEM -> plugin.getConfigManager().getMessage("AUCTION_HOUSE.ITEM_BLOCKED");
+            case UNSAFE_ITEM -> plugin.getConfigManager().getMessageOrDefault(
+                    "CRASH_PROTECTION.ITEM_BLOCKED",
+                    "&cThat item cannot be used here. &7Reason: &f{reason}",
+                    "{context}", "Auction house",
+                    "{reason}", result.safetyResult() == null ? "Unsafe item data" : result.safetyResult().reason()
+            );
+            case INVALID_PRICE -> plugin.getConfigManager().getMessage(
+                    "AUCTION_HOUSE.PRICE_OUT_OF_RANGE",
+                    "{min_formatted}", plugin.getCurrencyManager().formatMoney(getMinPrice()),
+                    "{max_formatted}", plugin.getCurrencyManager().formatMoney(getMaxPrice())
+            );
+            case INVALID_DURATION -> plugin.getConfigManager().getMessageOrDefault(
+                    "AUCTION_HOUSE.INVALID_DURATION",
+                    "&cThat listing duration is not allowed."
+            );
+            case NO_MONEY -> plugin.getConfigManager().getMessage(
+                    "AUCTION_HOUSE.NO_MONEY_FOR_FEE",
+                    "{fee}", NumberUtils.format(result.listingFee()),
+                    "{fee_formatted}", plugin.getCurrencyManager().formatMoney(result.listingFee())
+            );
+            case MAX_LISTINGS_REACHED -> plugin.getConfigManager().getMessage("AUCTION_HOUSE.MAX_LISTINGS_REACHED");
+            case DATABASE_ERROR -> plugin.getLanguageManager().message(
+                    "AUCTION_HOUSE.CREATE_DATABASE_ERROR",
+                    "&cAuction house could not save your listing."
+            );
+        };
+    }
+
     private CreateListingResult validateListing(
             Player seller,
             ItemStack item,

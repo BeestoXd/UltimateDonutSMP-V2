@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.AuctionHouseManager;
 import com.bx.ultimateDonutSmp2.managers.BedrockChatPrompt;
 import com.bx.ultimateDonutSmp2.managers.ShopManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -134,6 +135,17 @@ public class QuickBuyInsertItemMenu extends BaseMenu {
                                 "AUCTION_HOUSE.INVALID_PRICE",
                                 "&cInvalid price entered."
                         )));
+                        QuickBuySounds.fail(player, plugin);
+                        new AuctionYourItemsMenu(plugin).open(player);
+                        return;
+                    }
+
+                    AuctionHouseManager.CreateListingResult refused =
+                            plugin.getAuctionHouseManager().checkListing(player, itemToSell, price);
+                    if (refused != null) {
+                        plugin.getAuctionHouseManager().restoreEscrow(player, itemToSell);
+                        player.sendMessage(ColorUtils.toComponent(
+                                plugin.getAuctionHouseManager().createFailureMessage(refused)));
                         QuickBuySounds.fail(player, plugin);
                         new AuctionYourItemsMenu(plugin).open(player);
                         return;

@@ -178,7 +178,7 @@ public class PunishmentMessages {
             return "Expired";
         }
         if (plugin != null && plugin.getLanguageManager() != null) {
-            return plugin.getLanguageManager().formatDuration(remainingSeconds, true);
+            return plugin.getLanguageManager().formatDuration(remainingSeconds);
         }
         return NumberUtils.formatCountdown(remainingSeconds);
     }

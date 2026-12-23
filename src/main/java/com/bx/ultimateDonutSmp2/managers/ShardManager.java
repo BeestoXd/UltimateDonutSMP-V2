@@ -309,7 +309,7 @@ public class ShardManager {
         }
         long remainingSeconds = getKillRewardCooldownRemainingSeconds(killer.getUniqueId(), victimId);
         PlayerSettingUtils.sendActionBar(plugin, killer, template
-                .replace("{time}", NumberUtils.formatTime(remainingSeconds))
+                .replace("{time}", NumberUtils.formatTimeLong(remainingSeconds))
                 .replace("{seconds}", String.valueOf(remainingSeconds)));
     }
 

@@ -8,6 +8,7 @@ import com.bx.ultimateDonutSmp2.menus.TeamInfoMenu;
 import com.bx.ultimateDonutSmp2.menus.TeamMenu;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.Team;
+import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -173,6 +174,10 @@ public class TeamCommand implements CommandExecutor {
         ));
         inviteMessage.addExtra(joinPart);
         target.spigot().sendMessage(inviteMessage);
+        if (BedrockPlayers.isBedrock(target)) {
+            // Bedrock has no chat lines to click on.
+            send(target, plugin.getConfigManager().getMessage("TEAM.OR-TYPE-COMMAND", "{command}", joinCommand));
+        }
     }
 
     private void handleJoin(Player player, String[] args) {

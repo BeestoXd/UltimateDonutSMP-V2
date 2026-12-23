@@ -7,7 +7,6 @@ import java.util.Locale;
 public class NumberUtils {
 
     public interface DurationFormatter {
-        String formatTime(long totalSeconds);
         String formatTimeLong(long totalSeconds);
         String formatCountdown(long totalSeconds);
 
@@ -91,22 +90,13 @@ public class NumberUtils {
         durationFormatter = formatter;
     }
 
-    /** Format seconds as readable time: 3665 → "1h 1m 5s" */
-    public static String formatTime(long totalSeconds) {
-        DurationFormatter formatter = durationFormatter;
-        if (formatter != null) {
-            return formatter.formatTime(totalSeconds);
-        }
-        return formatCompact(totalSeconds, false);
-    }
-
     /** Format seconds with days: 574 → "9m 34s", 90061 → "1d 1h 1m 1s" */
     public static String formatTimeLong(long totalSeconds) {
         DurationFormatter formatter = durationFormatter;
         if (formatter != null) {
             return formatter.formatTimeLong(totalSeconds);
         }
-        return formatCompact(totalSeconds, true);
+        return formatCompact(totalSeconds);
     }
 
     /** Format remaining seconds for countdown display */
@@ -163,14 +153,14 @@ public class NumberUtils {
         return parts.toString();
     }
 
-    private static String formatCompact(long totalSeconds, boolean includeDays) {
+    private static String formatCompact(long totalSeconds) {
         long safe = Math.max(0L, totalSeconds);
         long d = safe / 86400;
         long h = (safe % 86400) / 3600;
         long m = (safe % 3600) / 60;
         long s = safe % 60;
         StringBuilder parts = new StringBuilder();
-        if (includeDays && d > 0) {
+        if (d > 0) {
             appendUnit(parts, d, "d");
         }
         if (h > 0) {
