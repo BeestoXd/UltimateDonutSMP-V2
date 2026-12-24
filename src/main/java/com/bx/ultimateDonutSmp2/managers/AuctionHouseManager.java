@@ -36,6 +36,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
@@ -114,10 +115,16 @@ public final class AuctionHouseManager {
             CreateFailureReason reason,
             AuctionListing listing,
             double listingFee,
-            CrashProtectionManager.ValidationResult safetyResult
+            CrashProtectionManager.ValidationResult safetyResult,
+            double orderPayout
     ) {
         public CreateListingResult(boolean success, CreateFailureReason reason, AuctionListing listing, double listingFee) {
-            this(success, reason, listing, listingFee, null);
+            this(success, reason, listing, listingFee, null, 0D);
+        }
+
+        /** Orders paid more than the seller asked for, so there is no listing. */
+        public boolean soldToOrders() {
+            return orderPayout > 0D;
         }
     }
 
@@ -541,6 +548,14 @@ public final class AuctionHouseManager {
             return CompletableFuture.completedFuture(validation);
         }
 
+        double orderPayout = sellToOrders(seller, escrowItem, price);
+        if (orderPayout > 0D) {
+            endAction(seller.getUniqueId());
+            return CompletableFuture.completedFuture(
+                    new CreateListingResult(true, null, null, 0D, null, orderPayout)
+            );
+        }
+
         ItemStack storedItem = sanitizeListedItem(escrowItem);
         double listingFee = getListingFee();
         if (listingFee > 0D) {
@@ -603,6 +618,99 @@ public final class AuctionHouseManager {
             }
         }));
         return result;
+    }
+
+    /** Hands the item over if orders pay more than its price, and tells what they paid. 0 to list it. */
+    private double sellToOrders(Player seller, ItemStack item, double price) {
+        OrdersManager orders = plugin.getOrdersManager();
+        if (orders == null || !orders.matching().listsToOrders()) {
+            return 0D;
+        }
+        OrderMatching.Plan plan = orders.matching().planWholeStack(seller, item, price / item.getAmount());
+        if (plan.isEmpty()) {
+            return 0D;
+        }
+        OrderMatching.Outcome outcome = orders.matching().deliver(seller, plan);
+        if (outcome.paid() <= 0D) {
+            return 0D;
+        }
+        orders.giveOrDrop(seller, outcome.refused());
+        logAuction(seller, "AUCTION_LIST", "Sold " + describeItem(item) + " to orders for "
+                + plugin.getCurrencyManager().formatMoney(outcome.paid()));
+        return outcome.paid();
+    }
+
+    /** Tells a seller that orders took the item instead of a listing. */
+    public void announceSoldToOrders(Player seller, ItemStack item, CreateListingResult result) {
+        String[] placeholders = {
+                "{amount}", String.valueOf(item.getAmount()),
+                "{item}", describeItem(item),
+                "{price}", NumberUtils.format(result.orderPayout()),
+                "{price_formatted}", plugin.getCurrencyManager().formatMoney(result.orderPayout())
+        };
+        seller.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+                "AUCTION_HOUSE.SOLD_TO_ORDER",
+                "&fAn order pays more than you asked: {amount} {item} sold for &a$ &f{price}",
+                placeholders)));
+        PlayerSettingUtils.sendActionBar(plugin, seller, plugin.getConfigManager().getMessageOrDefault(
+                "AUCTION_HOUSE.SOLD_TO_ORDER_ACTION_BAR",
+                "&f{amount} {item} sold for &a$ &f{price}",
+                placeholders));
+        AuctionHouseSounds.play(seller, plugin, AuctionHouseSounds.BOUGHT_YOUR_ITEM);
+    }
+
+    /**
+     * Sells a listing to an order that is already paid for.
+     *
+     * @param store puts the item into the order, false if the order does not take it after all
+     */
+    CompletableFuture<Boolean> sellToOrder(Player owner, AuctionListing listing, Predicate<AuctionListing> store) {
+        CompletableFuture<Boolean> result = new CompletableFuture<>();
+        repository.markSoldToOrder(listing.id(), owner.getUniqueId(), System.currentTimeMillis())
+                .whenComplete((sold, throwable) -> plugin.getSpigotScheduler().runEntity(owner, () -> {
+                    if (throwable != null || sold == null || sold.isEmpty()) {
+                        refreshCache();
+                        result.complete(false);
+                        return;
+                    }
+                    AuctionListing purchased = sold.get().listing();
+                    if (!store.test(purchased)) {
+                        repository.undoSale(purchased.id()).thenCompose(ignored -> refreshCache());
+                        result.complete(false);
+                        return;
+                    }
+                    repository.makeSellerClaimReady(purchased.id())
+                            .thenCompose(ignored -> refreshCache())
+                            .whenComplete((ignored, error) -> plugin.getSpigotScheduler().runEntity(owner, () -> {
+                                payOutSale(purchased, owner);
+                                logAuction(owner, "AUCTION_BUY", "Bought " + describeItem(purchased.item())
+                                        + " from " + purchased.sellerName() + " for an order, "
+                                        + plugin.getCurrencyManager().formatMoney(purchased.price()));
+                                result.complete(true);
+                            }));
+                }));
+        return result;
+    }
+
+    private void logAuction(Player player, String type, String text) {
+        plugin.getPlayerLogsManager().log(player.getUniqueId(), player.getName(), "Auctions", type, text);
+    }
+
+    /** Tells the seller and pays them, here or on the server they are on. */
+    private void payOutSale(AuctionListing purchased, Player buyer) {
+        notifySellerOfSale(purchased, buyer);
+        Player seller = plugin.getServer().getPlayer(purchased.sellerUuid());
+        if (seller != null) {
+            processAutoClaims(seller);
+        } else if (plugin.getCrossServerManager() != null) {
+            // The seller may be on another server; that one pays them out.
+            plugin.getCrossServerManager().announceAuctionSold(
+                    purchased.id(),
+                    buyer.getUniqueId(),
+                    plugin.getHideManager().publicName(buyer)
+            );
+        }
+        announceAuctionsChanged();
     }
 
     public CompletableFuture<PurchaseListingResult> purchaseListing(Player buyer, long listingId) {
@@ -678,19 +786,7 @@ public final class AuctionHouseManager {
                             .whenComplete((deliveryResult, deliveryError) -> {
                                 plugin.getSpigotScheduler().runEntity(buyer, () -> {
                                     endAction(buyer.getUniqueId());
-                                    notifySellerOfSale(purchased, buyer);
-                                    Player seller = plugin.getServer().getPlayer(purchased.sellerUuid());
-                                    if (seller != null) {
-                                        processAutoClaims(seller);
-                                    } else if (plugin.getCrossServerManager() != null) {
-                                        // The seller may be on another server; that one pays them out.
-                                        plugin.getCrossServerManager().announceAuctionSold(
-                                                purchased.id(),
-                                                buyer.getUniqueId(),
-                                                plugin.getHideManager().publicName(buyer)
-                                        );
-                                    }
-                                    announceAuctionsChanged();
+                                    payOutSale(purchased, buyer);
                                     boolean delivered = deliveryError == null
                                             && deliveryResult != null
                                             && deliveryResult.success();
@@ -1172,7 +1268,7 @@ public final class AuctionHouseManager {
                     CrashProtectionManager.Context.AUCTION_HOUSE,
                     safety
             );
-            return new CreateListingResult(false, CreateFailureReason.UNSAFE_ITEM, null, 0D, safety);
+            return new CreateListingResult(false, CreateFailureReason.UNSAFE_ITEM, null, 0D, safety, 0D);
         }
         return null;
     }

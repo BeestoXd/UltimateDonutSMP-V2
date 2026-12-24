@@ -25,6 +25,10 @@ auction-house.yml:
 orders.yml:
   PRICING:
     TAX_PERCENT: 0
+  AUTO_MATCH:
+    SELL: false
+    AUCTION_LISTING: false
+    NEW_ORDER: false
 
 spawners.yml:
   SETTINGS:

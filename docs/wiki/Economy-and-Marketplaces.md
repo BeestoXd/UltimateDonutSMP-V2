@@ -496,6 +496,9 @@ value is a total rather than a bonus, the highest value the player holds wins, a
 the config means unlimited. A wildcard permission does not grant a limit — the node has to be set on
 the player or their group, otherwise `*` would silently hand everybody the largest tier.
 
+A listing can be sold before anybody sees it, to an order that pays more than its price. See
+[Orders that fill themselves](#orders-that-fill-themselves).
+
 The rest of the file covers `SETTINGS.LISTING_DURATION_HOURS` and `EXPIRE_CHECK_SECONDS`; `PRICING`
 with `MIN_PRICE`, `MAX_PRICE`, an upfront `LISTING_FEE` and the tax on each sale;
 `RESTRICTIONS.BLOCKED_MATERIALS` and `RESTRICTIONS.BLOCKED_IF_HAS_LORE_CONTAINS` for keeping items off
@@ -544,6 +547,25 @@ into a deposit window, and `DIRECT`; `MAX_DELIVER_PER_CLICK` and `MAX_DELIVER_PE
 single delivery. The owner of an order gets a message when somebody delivers.
 `MATCHING.BLOCKED_MATERIALS` keeps materials off the board entirely. The Choose Item
 blacklist in `shop.yml` does not; put an order block in `orders.yml` if that is what you want.
+
+### Orders that fill themselves
+
+With `AUTO_MATCH` in `orders.yml`, items find an order without anybody having to look it up.
+
+| Setting | What it does |
+| :--- | :--- |
+| `AUTO_MATCH.SELL` | `/sell`, `/sellall`, `/sellhand` and the Sell Axe give an item to the order that pays most for it, if that is more than the server pays. The amount on the sell button already counts it |
+| `AUTO_MATCH.AUCTION_LISTING` | An item for the auction house is sold at once if orders pay more than the price asked for. The seller gets what the orders pay |
+| `AUTO_MATCH.NEW_ORDER` | A new order, or one whose item, amount or price changes, buys matching auction listings that cost its price or less, the cheapest first. What it saves goes back to the owner |
+
+An item has to be exactly what the order asks for, so a renamed item or one with other enchantments is left
+alone. Nobody sells to their own order. `/sell` only hands over items the server buys as well, so nothing
+leaves for one coin that would have stayed in the inventory before. A listing is always sold as a whole: a
+stack of 64 does not go to an order that wants 10. Items sold to an order count neither for the sell
+multiplier nor for `/sellhistory`, because the money comes from a player. The owner collects them in Your
+Orders like any other delivery.
+
+New servers have all three switched on. A server that is updated gets them switched off.
 
 **Category buttons come from `filter.yml`.** The item catalogue behind the browse and order-creation
 menus is built from the categories in [filter.yml](Config-filter.yml) — `Blocks`, `Tools`, `Food`,

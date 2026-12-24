@@ -1822,6 +1822,8 @@ MESSAGES:
     FULL_INVENTORY: "&cYou need free inventory space to buy that item."
     ITEM_LISTED: "&fDu hast {amount} {item} für &a$ &f{price} angeboten"
     ITEM_LISTED_ACTION_BAR: "&fDu hast {amount} {item} für &a$ &f{price} angeboten"
+    SOLD_TO_ORDER: "&fEine Bestellung zahlt mehr, als du verlangt hast. Verkauft: {amount} {item} für &a$ &f{price}"
+    SOLD_TO_ORDER_ACTION_BAR: "&fVerkauft: {amount} {item} für &a$ &f{price}"
     PURCHASE_SUCCESS: "&aPurchased &f{item} &afor &a${price} &afrom &f{seller}&a."
     ITEM_SOLD: "&#00FC88{buyer} &7hat dein {item} für &#00FC88${price} gekauft"
     ITEM_SOLD_ACTION_BAR: "&#00FC88{buyer} &7hat dein {item} für &#00FC88${price} gekauft"
@@ -2314,6 +2316,8 @@ MESSAGES:
     AUTO_CLAIM_REFUND: "&a[Bestellungen] Automatisch zurückerhalten: &f{amount}&a."
     OWNER_DELIVERY: '&#00FC88{player} &7hat &f{amount} {item} &7für deine Bestellung geliefert. &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7lieferte &f{amount} {item}'
+    SOLD_TO_ORDERS: "&7Bestellungen zahlen mehr für &f{amount} &7deiner Items. Du hast &f{price} &7dafür bekommen."
+    BOUGHT_FROM_AUCTION: "&7Deine Bestellung hat im Auktionshaus &f{amount} {item} &7für &f{price} &7gefunden."
   STATS-WIPE:
     NO-PERMISSION: '&cYou do not have permission to use stats wipe.'
     PLAYER-ONLY-GUI: "&cOpen the stats wipe gui in-game, or use /uds statswipe <target>

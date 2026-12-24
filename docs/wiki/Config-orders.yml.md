@@ -28,6 +28,7 @@ UltimateDonutSMP2 - Player Item Orders Configuration
 | [`SETTINGS`](#section-settings) | section | 8 keys |
 | [`PRICING`](#section-pricing) | section | 5 keys |
 | [`DELIVERY`](#section-delivery) | section | 3 keys |
+| [`AUTO_MATCH`](#section-auto_match) | section | 3 keys |
 | [`MATCHING`](#section-matching) | section | 1 keys |
 | [`CATEGORY_FILTERS`](#section-category_filters) | section | 9 keys |
 | [`GUI`](#section-gui) | section | 9 keys |
@@ -159,6 +160,41 @@ DELIVERY:
   MODE: DEPOSIT_GUI
   # Maximum item quantity delivered per single transaction
   MAX_DELIVER_PER_TRANSACTION: 2304
+```
+
+</details>
+
+---
+
+## Section: `AUTO_MATCH`
+
+Orders that find their items by themselves. An item has to be exactly what the order asks for, so renamed items and extra enchantments are left out
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `AUTO_MATCH.SELL` | `boolean` | `true`, `false` | `true` | /sell, /sellall, /sellhand and the Sell Axe give an item to the order that pays most for it, if that is more than the server pays. Orders of the player who sells are skipped, and what no order takes is sold to the server |
+| `AUTO_MATCH.AUCTION_LISTING` | `boolean` | `true`, `false` | `true` | An item for the auction house goes straight to an order that pays more than the price asked for, and the seller gets what the order pays |
+| `AUTO_MATCH.NEW_ORDER` | `boolean` | `true`, `false` | `true` | A new or changed order buys matching listings from the auction house that cost its price or less, the cheapest first. The owner gets the difference back |
+
+<details>
+<summary>Default <code>AUTO_MATCH</code> block as shipped</summary>
+
+```yaml
+# Orders that find their items by themselves. An item has to be exactly what the order asks for, so
+# renamed items and extra enchantments are left out
+AUTO_MATCH:
+  # /sell, /sellall, /sellhand and the Sell Axe give an item to the order that pays most for it, if that
+  # is more than the server pays. Orders of the player who sells are skipped, and what no order takes is
+  # sold to the server
+  SELL: true
+  # An item for the auction house goes straight to an order that pays more than the price asked for, and
+  # the seller gets what the order pays
+  AUCTION_LISTING: true
+  # A new or changed order buys matching listings from the auction house that cost its price or less,
+  # the cheapest first. The owner gets the difference back
+  NEW_ORDER: true
 ```
 
 </details>

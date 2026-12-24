@@ -190,7 +190,7 @@ public final class AuctionHouseCommand implements CommandExecutor, TabCompleter 
                                 preference.lastDurationHours(),
                                 category
                         ).thenAccept(result -> plugin.getSpigotScheduler().runEntity(player, () ->
-                                handleCreateResult(player, preference, price, result)
+                                handleCreateResult(player, preference, escrow, price, result)
                         ));
                         return;
                     }
@@ -204,6 +204,7 @@ public final class AuctionHouseCommand implements CommandExecutor, TabCompleter 
     private void handleCreateResult(
             Player player,
             PlayerPreference preference,
+            ItemStack item,
             double price,
             AuctionHouseManager.CreateListingResult result
     ) {
@@ -214,6 +215,11 @@ public final class AuctionHouseCommand implements CommandExecutor, TabCompleter 
         }
         preference.lastPrice(price);
         plugin.getAuctionHouseManager().savePreference(preference);
+        if (result.soldToOrders()) {
+            plugin.getAuctionHouseManager().announceSoldToOrders(player, item, result);
+            openPlayerItems(player, false);
+            return;
+        }
         player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                 "AUCTION_HOUSE.ITEM_LISTED",
                 "&fYou listed {amount} {item} for &a$ &f{price}",

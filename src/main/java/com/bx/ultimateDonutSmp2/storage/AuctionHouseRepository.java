@@ -311,6 +311,27 @@ public final class AuctionHouseRepository {
             UUID buyerId,
             long soldAt
     ) {
+        return markSold(listingId, buyerId, soldAt, false);
+    }
+
+    /**
+     * Sells a listing to an order, which stores the item itself. So the buyer has nothing to collect
+     * here, and {@link #undoSale(long)} takes the sale back if the order does not want the item after all.
+     */
+    public CompletableFuture<Optional<PurchaseCommit>> markSoldToOrder(
+            long listingId,
+            UUID orderOwnerId,
+            long soldAt
+    ) {
+        return markSold(listingId, orderOwnerId, soldAt, true);
+    }
+
+    private CompletableFuture<Optional<PurchaseCommit>> markSold(
+            long listingId,
+            UUID buyerId,
+            long soldAt,
+            boolean toOrder
+    ) {
         return submit(() -> inTransaction(() -> {
             AuctionListing listing = findListing(listingId);
             if (listing == null || !listing.active() || listing.expiresAt() <= soldAt) {
@@ -346,31 +367,7 @@ public final class AuctionHouseRepository {
                 claim.executeUpdate();
             }
 
-            long buyerClaimId;
-            try (PreparedStatement claim = connection().prepareStatement(
-                    "INSERT INTO auction_claims " +
-                            "(owner_uuid, claim_type, source_listing_id, money_amount, item_data, created_at, claimed_at, ready_at) " +
-                            "VALUES (?,?,?,?,?,?,?,?)",
-                    Statement.RETURN_GENERATED_KEYS
-            )) {
-                claim.setString(1, buyerId.toString());
-                claim.setString(2, AuctionClaim.ClaimType.ITEM.name());
-                claim.setLong(3, listing.id());
-                claim.setDouble(4, 0D);
-                claim.setString(5, serializeItem(listing.item()));
-                claim.setLong(6, soldAt);
-                claim.setLong(7, 0L);
-                claim.setLong(8, soldAt);
-                if (claim.executeUpdate() != 1) {
-                    throw new SQLException("Failed to create buyer item claim for listing #" + listing.id());
-                }
-                try (ResultSet keys = claim.getGeneratedKeys()) {
-                    if (!keys.next()) {
-                        throw new SQLException("Missing buyer claim ID for listing #" + listing.id());
-                    }
-                    buyerClaimId = keys.getLong(1);
-                }
-            }
+            long buyerClaimId = toOrder ? 0L : insertBuyerClaim(listing, buyerId, soldAt);
 
             AuctionListing soldListing = new AuctionListing(
                     listing.id(),
@@ -389,6 +386,57 @@ public final class AuctionHouseRepository {
                     listing.category()
             );
             return Optional.of(new PurchaseCommit(soldListing, buyerClaimId));
+        }));
+    }
+
+    private long insertBuyerClaim(AuctionListing listing, UUID buyerId, long soldAt) throws SQLException {
+        try (PreparedStatement claim = connection().prepareStatement(
+                "INSERT INTO auction_claims " +
+                        "(owner_uuid, claim_type, source_listing_id, money_amount, item_data, created_at, claimed_at, ready_at) " +
+                        "VALUES (?,?,?,?,?,?,?,?)",
+                Statement.RETURN_GENERATED_KEYS
+        )) {
+            claim.setString(1, buyerId.toString());
+            claim.setString(2, AuctionClaim.ClaimType.ITEM.name());
+            claim.setLong(3, listing.id());
+            claim.setDouble(4, 0D);
+            claim.setString(5, serializeItem(listing.item()));
+            claim.setLong(6, soldAt);
+            claim.setLong(7, 0L);
+            claim.setLong(8, soldAt);
+            if (claim.executeUpdate() != 1) {
+                throw new SQLException("Failed to create buyer item claim for listing #" + listing.id());
+            }
+            try (ResultSet keys = claim.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new SQLException("Missing buyer claim ID for listing #" + listing.id());
+                }
+                return keys.getLong(1);
+            }
+        }
+    }
+
+    /** Puts a listing back that was sold to an order, unless the seller already has the money. */
+    public CompletableFuture<Boolean> undoSale(long listingId) {
+        return submit(() -> inTransaction(() -> {
+            try (PreparedStatement claim = connection().prepareStatement(
+                    "DELETE FROM auction_claims " +
+                            "WHERE source_listing_id = ? AND claim_type = ? AND claimed_at = 0")) {
+                claim.setLong(1, listingId);
+                claim.setString(2, AuctionClaim.ClaimType.MONEY.name());
+                if (claim.executeUpdate() != 1) {
+                    return false;
+                }
+            }
+            try (PreparedStatement update = connection().prepareStatement(
+                    "UPDATE auction_listings SET status = ?, buyer_uuid = ?, sold_at = 0 " +
+                            "WHERE id = ? AND status = ?")) {
+                update.setString(1, AuctionListing.Status.ACTIVE.name());
+                update.setNull(2, Types.VARCHAR);
+                update.setLong(3, listingId);
+                update.setString(4, AuctionListing.Status.SOLD.name());
+                return update.executeUpdate() == 1;
+            }
         }));
     }
 

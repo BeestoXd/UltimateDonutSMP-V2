@@ -201,6 +201,12 @@ public final class SellGui extends BaseMenu {
                 duration,
                 selectedCategory
         ).thenAccept(result -> plugin.getSpigotScheduler().runEntity(player, () -> {
+            if (result.soldToOrders()) {
+                plugin.getAuctionHouseManager().announceSoldToOrders(player, escrowItem, result);
+                plugin.getAuctionHouseManager().startNavigating(player.getUniqueId());
+                new PlayerAuctionGui(plugin, 1).open(player);
+                return;
+            }
             if (result.success()) {
                 player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                         "AUCTION_HOUSE.LISTING_CREATED",

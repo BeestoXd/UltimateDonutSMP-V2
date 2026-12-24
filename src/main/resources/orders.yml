@@ -46,6 +46,20 @@ DELIVERY:
   # Maximum item quantity delivered per single transaction
   MAX_DELIVER_PER_TRANSACTION: 2304
 
+# Orders that find their items by themselves. An item has to be exactly what the order asks for, so
+# renamed items and extra enchantments are left out
+AUTO_MATCH:
+  # /sell, /sellall, /sellhand and the Sell Axe give an item to the order that pays most for it, if that
+  # is more than the server pays. Orders of the player who sells are skipped, and what no order takes is
+  # sold to the server
+  SELL: true
+  # An item for the auction house goes straight to an order that pays more than the price asked for, and
+  # the seller gets what the order pays
+  AUCTION_LISTING: true
+  # A new or changed order buys matching listings from the auction house that cost its price or less,
+  # the cheapest first. The owner gets the difference back
+  NEW_ORDER: true
+
 # Item matching and restriction filters
 MATCHING:
   # Materials blocked from being requested via item orders. The Quick Buy blacklist in shop.yml does not apply here.
