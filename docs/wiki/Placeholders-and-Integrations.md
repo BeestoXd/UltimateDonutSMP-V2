@@ -151,7 +151,7 @@ Leaderboard data is reachable through two equivalent syntaxes:
 leaderboard is that long. Type matching is normalised, so `blocks_placed`, `blocksPlaced` and
 `BLOCKS_PLACED` are all accepted.
 
-*Supported Types*: `money`, `shards`, `kills`, `deaths`, `playtime`, `blocksPlaced`, `blocksBroken`, `mobsKilled`, `killStreak`, `highestKillStreak`, `moneySpent`, `moneyMade`, `bounties`.
+*Supported Types*: `money`, `shards`, `kills`, `deaths`, `playtime`, `blocksPlaced`, `blocksBroken`, `mobsKilled`, `killStreak`, `highestKillStreak`, `moneySpent`, `moneyMade`, `bounties`, `followers`.
 
 **Outputs:**
 

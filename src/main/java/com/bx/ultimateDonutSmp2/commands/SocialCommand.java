@@ -37,6 +37,7 @@ public class SocialCommand implements CommandExecutor {
             case "discord" -> "SOCIAL.DISCORD";
             case "twitter" -> "SOCIAL.TWITTER";
             case "store"   -> "SOCIAL.STORE";
+            case "website" -> "SOCIAL.WEBSITE";
             default        -> null;
         };
 
@@ -45,7 +46,7 @@ public class SocialCommand implements CommandExecutor {
             for (String line : lines) player.sendMessage(ColorUtils.toComponent(line));
         } else {
             // /social - show all
-            for (String section : List.of("SOCIAL.DISCORD", "SOCIAL.TWITTER", "SOCIAL.STORE")) {
+            for (String section : List.of("SOCIAL.DISCORD", "SOCIAL.TWITTER", "SOCIAL.STORE", "SOCIAL.WEBSITE")) {
                 List<String> lines = plugin.getConfigManager().getMessages().getStringList(section);
                 for (String line : lines) player.sendMessage(ColorUtils.toComponent(line));
             }

@@ -38,11 +38,15 @@ commands:
   ignore:
     description: Add or remove a player from your ignore list
     usage: /ignore <player|list>
+    aliases:
+    - block
     permission: ultimatedonutsmp2.command.ignore
     permission-message: "&cYou do not have permission to use /ignore."
   unignore:
     description: Remove a player from your ignore list
     usage: /unignore <player>
+    aliases:
+    - unblock
     permission: ultimatedonutsmp2.command.unignore
     permission-message: "&cYou do not have permission to use /unignore."
   msg:
@@ -542,6 +546,8 @@ commands:
   tpadeny:
     description: Deny a TPA request
     usage: /tpadeny [player]
+    aliases:
+    - tpdeny
     permission: ultimatedonutsmp2.command.tpadeny
     permission-message: "&cYou do not have permission to use /tpadeny."
   tpacancel:
@@ -631,6 +637,11 @@ commands:
     usage: /store
     permission: ultimatedonutsmp2.command.store
     permission-message: "&cYou do not have permission to use /store."
+  website:
+    description: Get website link
+    usage: /website
+    permission: ultimatedonutsmp2.command.website
+    permission-message: "&cYou do not have permission to use /website."
   social:
     description: Get social links
     usage: /social
@@ -763,6 +774,21 @@ commands:
     description: Command friend
     permission: ultimatedonutsmp2.command.friend
     permission-message: "&cYou do not have permission to use /friend."
+  follow:
+    description: Follow a player
+    usage: /follow <player>
+    permission: ultimatedonutsmp2.command.follow
+    permission-message: "&cYou do not have permission to use /follow."
+  unfollow:
+    description: Stop following a player
+    usage: /unfollow <player>
+    permission: ultimatedonutsmp2.command.unfollow
+    permission-message: "&cYou do not have permission to use /unfollow."
+  whereami:
+    description: Show your world and position
+    usage: /whereami
+    permission: ultimatedonutsmp2.command.whereami
+    permission-message: "&cYou do not have permission to use /whereami."
   spawnstash:
     description: Command spawnstash
     aliases:
@@ -1399,6 +1425,8 @@ permissions:
       ultimatedonutsmp2.command.discord: true
       ultimatedonutsmp2.command.twitter: true
       ultimatedonutsmp2.command.store: true
+      ultimatedonutsmp2.command.website: true
+      ultimatedonutsmp2.command.whereami: true
       ultimatedonutsmp2.command.social: true
       ultimatedonutsmp2.command.ranks: true
       ultimatedonutsmp2.command.rules: true
@@ -1425,6 +1453,8 @@ permissions:
       ultimatedonutsmp2.command.voicechatconsent: true
       ultimatedonutsmp2.command.friends: true
       ultimatedonutsmp2.command.friend: true
+      ultimatedonutsmp2.command.follow: true
+      ultimatedonutsmp2.command.unfollow: true
       ultimatedonutsmp2.command.spawnstash: true
       ultimatedonutsmp2.command.fakeplayer: true
       ultimatedonutsmp2.command.hide: true
@@ -1775,6 +1805,12 @@ permissions:
   ultimatedonutsmp2.command.store:
     description: Access to /store command
     default: true
+  ultimatedonutsmp2.command.website:
+    description: Access to /website command
+    default: true
+  ultimatedonutsmp2.command.whereami:
+    description: Access to /whereami command
+    default: true
   ultimatedonutsmp2.command.social:
     description: Access to /social command
     default: true
@@ -1858,6 +1894,12 @@ permissions:
     default: true
   ultimatedonutsmp2.command.friend:
     description: Access to /friend command
+    default: true
+  ultimatedonutsmp2.command.follow:
+    description: Access to /follow command
+    default: true
+  ultimatedonutsmp2.command.unfollow:
+    description: Access to /unfollow command
     default: true
   ultimatedonutsmp2.command.spawnstash:
     description: Access to /spawnstash command

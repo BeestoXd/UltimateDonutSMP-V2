@@ -98,18 +98,19 @@ public final class PaymentUtils {
         SoundUtils.play(plugin, sender, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
         String senderName = plugin.getHideManager().publicName(sender);
         if (target.online() != null) {
-            tellMoneyReceived(plugin, target.online(), senderName, amount);
+            tellMoneyReceived(plugin, target.online(), sender.getUniqueId(), senderName, amount);
         } else {
             plugin.getCrossServerManager().sendNotice(
-                    target.uuid(), CrossServerManager.NOTICE_MONEY_PAID, senderName, Double.toString(amount));
+                    target.uuid(), CrossServerManager.NOTICE_MONEY_PAID, senderName, Double.toString(amount),
+                    sender.getUniqueId().toString());
         }
         return true;
     }
 
     /** Tells a player on this server that somebody paid them, wherever that somebody is. */
-    public static void tellMoneyReceived(UltimateDonutSmp2 plugin, Player target, String senderName, double amount) {
-        PlayerData targetData = plugin.getPlayerDataManager().get(target);
-        if (targetData != null && targetData.isPayAlertsEnabled()) {
+    public static void tellMoneyReceived(UltimateDonutSmp2 plugin, Player target, UUID senderUuid, String senderName,
+                                         double amount) {
+        if (wantsPaymentAlert(plugin, target, senderUuid)) {
             target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                     "BALANCE.PAY.ARRIVED",
                     "{player}", senderName,
@@ -171,18 +172,19 @@ public final class PaymentUtils {
         SoundUtils.play(plugin, sender, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
         String senderName = plugin.getHideManager().publicName(sender);
         if (target.online() != null) {
-            tellShardsReceived(plugin, target.online(), senderName, amount);
+            tellShardsReceived(plugin, target.online(), sender.getUniqueId(), senderName, amount);
         } else {
             plugin.getCrossServerManager().sendNotice(
-                    target.uuid(), CrossServerManager.NOTICE_SHARDS_PAID, senderName, Long.toString(amount));
+                    target.uuid(), CrossServerManager.NOTICE_SHARDS_PAID, senderName, Long.toString(amount),
+                    sender.getUniqueId().toString());
         }
         return true;
     }
 
     /** The shards counterpart of {@link #tellMoneyReceived}. */
-    public static void tellShardsReceived(UltimateDonutSmp2 plugin, Player target, String senderName, long amount) {
-        PlayerData targetData = plugin.getPlayerDataManager().get(target);
-        if (targetData != null && targetData.isPayAlertsEnabled()) {
+    public static void tellShardsReceived(UltimateDonutSmp2 plugin, Player target, UUID senderUuid, String senderName,
+                                          long amount) {
+        if (wantsPaymentAlert(plugin, target, senderUuid)) {
             target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                     "SHARD_PAY.ARRIVED",
                     "{player}", senderName,
@@ -190,6 +192,13 @@ public final class PaymentUtils {
                     "{shards}", plugin.getCurrencyManager().formatShards(amount))));
             SoundUtils.play(plugin, target, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
         }
+    }
+
+    private static boolean wantsPaymentAlert(UltimateDonutSmp2 plugin, Player target, UUID senderUuid) {
+        PlayerData targetData = plugin.getPlayerDataManager().get(target);
+        return targetData != null && targetData.isPayAlertsEnabled()
+                && (senderUuid == null || plugin.getFriendsManager() == null
+                || !plugin.getFriendsManager().isPaymentAlertBlocked(senderUuid, target.getUniqueId()));
     }
 
     /** Somebody who can be paid. {@code online} is null while they are on another server. */

@@ -10,6 +10,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.Locale;
 import java.util.UUID;
 
 public class FriendsCommand implements CommandExecutor {
@@ -46,6 +47,12 @@ public class FriendsCommand implements CommandExecutor {
                 && !PermissionUtils.has(player, FRIEND_COMMAND_PERMISSION)) {
             player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("FRIENDS.NO_PERMISSION"), player));
             return true;
+        }
+
+        // /follow <player> and /unfollow <player> are short for the two subcommands below.
+        String shortcut = command.getName().toLowerCase(Locale.ROOT);
+        if (shortcut.equals("follow") || shortcut.equals("unfollow")) {
+            args = args.length == 0 ? new String[]{shortcut} : new String[]{shortcut, args[0]};
         }
 
         if (args.length == 0) {

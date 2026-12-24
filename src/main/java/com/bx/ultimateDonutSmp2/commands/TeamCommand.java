@@ -342,12 +342,13 @@ public class TeamCommand implements CommandExecutor {
     }
 
     private void handleInfo(Player player, String[] args) {
-        if (args.length < 2) {
+        Team own = args.length < 2 ? plugin.getTeamManager().getTeam(player) : null;
+        if (args.length < 2 && own == null) {
             send(player, "&cUsage: /team info <team>");
             return;
         }
 
-        Team team = plugin.getTeamManager().getTeam(args[1]);
+        Team team = own != null ? own : plugin.getTeamManager().getTeam(args[1]);
         if (team == null) {
             send(player, plugin.getConfigManager().getMessage("TEAM.UNKNOWN-TEAM"));
             return;

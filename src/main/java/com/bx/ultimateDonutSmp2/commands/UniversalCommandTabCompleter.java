@@ -100,7 +100,7 @@ public class UniversalCommandTabCompleter implements TabCompleter {
             case "rename" -> singleArg(args, List.of("reset", "clear", "remove"));
             case "randomteleport", "leave", "draw", "pm", "spawn", "afk", "sell", "sellall", "sellhistory",
                     "stafflist", "vanish", "tpauto", "tpahereauto", "nightvision", "phantom", "settings",
-                    "discord", "twitter", "store", "social", "rules", "ranks", "help", "servers",
+                    "discord", "twitter", "store", "website", "whereami", "social", "rules", "ranks", "help", "servers",
                     "clearlag", "crates", "keys" -> List.of();
             case "teleport" -> completeTeleport(sender, label, args);
             case "invsee" -> completePlayerOrReload(sender, args, "ultimatedonutsmp2.admin.invsee", false);

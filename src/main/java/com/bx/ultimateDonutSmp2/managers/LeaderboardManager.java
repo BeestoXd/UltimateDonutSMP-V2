@@ -31,7 +31,8 @@ public class LeaderboardManager {
         HIGHEST_KILL_STREAK("highestKillStreak"),
         MONEY_SPENT("moneySpent"),
         MONEY_MADE("moneyMade"),
-        BOUNTIES("bounties");
+        BOUNTIES("bounties"),
+        FOLLOWERS("followers");
 
         private final String configKey;
 
@@ -64,6 +65,8 @@ public class LeaderboardManager {
     private final UltimateDonutSmp2 plugin;
     private final Map<LeaderboardType, CachedLeaderboard> leaderboardCache = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Set<LeaderboardType> refreshingTypes = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Read together with the players for the followers list, everybody without followers is missing. */
+    private volatile Map<UUID, Integer> followerCounts = Map.of();
 
     public LeaderboardManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
@@ -115,6 +118,7 @@ public class LeaderboardManager {
             case MONEY_SPENT -> formatCurrencyValue(CurrencyManager.CurrencyType.MONEY, data.getMoneySpent(), compact, includeCurrencySymbol);
             case MONEY_MADE -> formatCurrencyValue(CurrencyManager.CurrencyType.MONEY, data.getMoneyMade(), compact, includeCurrencySymbol);
             case BOUNTIES -> formatCurrencyValue(CurrencyManager.CurrencyType.MONEY, bountyAmount(data), compact, includeCurrencySymbol);
+            case FOLLOWERS -> NumberUtils.format(followerCounts.getOrDefault(data.getUuid(), 0));
         };
     }
 
@@ -220,6 +224,9 @@ public class LeaderboardManager {
                     // Every player carries a zero bounty, so an unfiltered board would pad the
                     // ranking with players nobody placed a bounty on.
                     players.removeIf(data -> bountyAmount(data) <= 0D);
+                } else if (type == LeaderboardType.FOLLOWERS) {
+                    followerCounts = Map.copyOf(plugin.getDatabaseManager().loadFollowerCounts());
+                    players.removeIf(data -> !followerCounts.containsKey(data.getUuid()));
                 }
                 players.sort(comparator(type));
 
@@ -257,6 +264,7 @@ public class LeaderboardManager {
             case MONEY_SPENT -> data.getMoneySpent();
             case MONEY_MADE -> data.getMoneyMade();
             case BOUNTIES -> bountyAmount(data);
+            case FOLLOWERS -> followerCounts.getOrDefault(data.getUuid(), 0);
         };
     }
 

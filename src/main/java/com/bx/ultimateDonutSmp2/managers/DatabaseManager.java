@@ -504,6 +504,7 @@ public class DatabaseManager {
             "  activity_enabled INTEGER NOT NULL DEFAULT 1," +
             "  tpa_auto_accept_enabled INTEGER NOT NULL DEFAULT 0," +
             "  teleport_requests_enabled INTEGER NOT NULL DEFAULT 1," +
+            "  payment_alerts_enabled INTEGER NOT NULL DEFAULT 1," +
             "  created_at INTEGER NOT NULL," +
             "  PRIMARY KEY (follower_uuid, followed_uuid)" +
             ")"
@@ -824,6 +825,7 @@ public class DatabaseManager {
     }
 
     private void ensurePlayerColumns() throws SQLException {
+        ensureColumnExists("player_friends", "payment_alerts_enabled", "INTEGER NOT NULL DEFAULT 1");
         ensureColumnExists("players", "blocks_placed", "INTEGER DEFAULT 0");
         ensureColumnExists("players", "blocks_broken", "INTEGER DEFAULT 0");
         ensureColumnExists("players", "mobs_killed", "INTEGER DEFAULT 0");
@@ -1859,11 +1861,41 @@ public class DatabaseManager {
         return follows;
     }
 
+    /** How many players follow somebody, without loading who they are. */
+    public int countFollowers(UUID followedUuid) {
+        if (followedUuid == null) return 0;
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT COUNT(*) FROM player_friends WHERE followed_uuid = ?")) {
+            ps.setString(1, followedUuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to count followers of " + followedUuid, e);
+        }
+        return 0;
+    }
+
+    /** The follower count of everybody who has at least one. */
+    public Map<UUID, Integer> loadFollowerCounts() {
+        Map<UUID, Integer> counts = new HashMap<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT followed_uuid, COUNT(*) FROM player_friends GROUP BY followed_uuid");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                counts.put(UUID.fromString(rs.getString(1)), rs.getInt(2));
+            }
+        } catch (SQLException | IllegalArgumentException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to count followers", e);
+        }
+        return counts;
+    }
+
     public boolean addFollow(UUID follower, UUID followed, String followedName, long createdAt) {
         if (follower == null || followed == null) return false;
         try (PreparedStatement ps = connection.prepareStatement(
-                "REPLACE INTO player_friends (follower_uuid, followed_uuid, followed_name_snapshot, created_at) " +
-                "VALUES (?, ?, ?, ?)")) {
+                "REPLACE INTO player_friends (follower_uuid, followed_uuid, followed_name_snapshot, " +
+                "transactions_enabled, created_at) VALUES (?, ?, ?, 1, ?)")) {
             ps.setString(1, follower.toString());
             ps.setString(2, followed.toString());
             ps.setString(3, followedName);
@@ -1890,11 +1922,12 @@ public class DatabaseManager {
         return false;
     }
 
-    public boolean updateFollowSettings(UUID follower, UUID followed, boolean transactions, boolean messages, boolean payments, boolean activity, boolean tpaAutoAccept, boolean teleportRequests) {
+    public boolean updateFollowSettings(UUID follower, UUID followed, boolean transactions, boolean messages, boolean payments, boolean activity, boolean tpaAutoAccept, boolean teleportRequests, boolean paymentAlerts) {
         if (follower == null || followed == null) return false;
         try (PreparedStatement ps = connection.prepareStatement(
                 "UPDATE player_friends SET transactions_enabled = ?, messages_enabled = ?, payments_enabled = ?, " +
-                "activity_enabled = ?, tpa_auto_accept_enabled = ?, teleport_requests_enabled = ? " +
+                "activity_enabled = ?, tpa_auto_accept_enabled = ?, teleport_requests_enabled = ?, " +
+                "payment_alerts_enabled = ? " +
                 "WHERE follower_uuid = ? AND followed_uuid = ?")) {
             ps.setInt(1, transactions ? 1 : 0);
             ps.setInt(2, messages ? 1 : 0);
@@ -1902,8 +1935,9 @@ public class DatabaseManager {
             ps.setInt(4, activity ? 1 : 0);
             ps.setInt(5, tpaAutoAccept ? 1 : 0);
             ps.setInt(6, teleportRequests ? 1 : 0);
-            ps.setString(7, follower.toString());
-            ps.setString(8, followed.toString());
+            ps.setInt(7, paymentAlerts ? 1 : 0);
+            ps.setString(8, follower.toString());
+            ps.setString(9, followed.toString());
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
@@ -1923,6 +1957,7 @@ public class DatabaseManager {
                 rs.getInt("activity_enabled") != 0,
                 rs.getInt("tpa_auto_accept_enabled") != 0,
                 rs.getInt("teleport_requests_enabled") != 0,
+                rs.getInt("payment_alerts_enabled") != 0,
                 rs.getLong("created_at")
         );
     }

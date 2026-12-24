@@ -27,7 +27,7 @@ public class IgnoreTabCompleter implements TabCompleter {
         }
 
         List<String> completions = new ArrayList<>();
-        if (alias.equalsIgnoreCase("unignore")) {
+        if (command.getName().equalsIgnoreCase("unignore")) {
             for (IgnoreEntry entry : plugin.getIgnoreManager().getIgnoredPlayers(player.getUniqueId())) {
                 completions.add(entry.ignoredNameSnapshot());
             }

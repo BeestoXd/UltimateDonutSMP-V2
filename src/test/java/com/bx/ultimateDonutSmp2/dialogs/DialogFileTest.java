@@ -114,7 +114,7 @@ class DialogFileTest {
             DialogActions.MAIN_MENU, DialogActions.SETTINGS, DialogActions.CLOSE,
             DialogActions.PAY_MENU, DialogActions.PAY_ADD_PROMPT, DialogActions.PAY_ADD_EXECUTE,
             DialogActions.STATS_MENU, DialogActions.STATS_ADD_PROMPT, DialogActions.STATS_ADD_EXECUTE,
-            DialogActions.LEADERBOARDS_MENU,
+            DialogActions.LEADERBOARDS_MENU, DialogActions.LEADERBOARDS_MORE,
             DialogActions.HOMES, DialogActions.HOMES_MENU,
             DialogActions.HOME_CREATE_PROMPT, DialogActions.HOME_CREATE_EXECUTE, DialogActions.HOME_TEAM,
             DialogActions.FRIENDS, DialogActions.FRIENDS_FILTER,
@@ -448,7 +448,7 @@ class DialogFileTest {
         assertTrue(addLabel.contains("00FC00"), "the add button is green in the reference: " + addLabel);
 
         List<String> lines = dialog.getStringList("STATS-PROFILE-SCREEN.STAT-LINES");
-        assertEquals(4, lines.size(), "the summary sheet only shows money, kills, deaths and playtime");
+        assertEquals(5, lines.size(), "the summary sheet only shows money, kills, deaths, playtime and followers");
         assertEquals(1, dialog.getInt("STATS-PROFILE-SCREEN.COLUMNS"));
         assertEquals(200, dialog.getInt("STATS-PROFILE-SCREEN.CELL-WIDTH"));
         assertEquals("LIME_CONCRETE", dialog.getString("STATS-PROFILE-SCREEN.ONLINE-ITEM"));

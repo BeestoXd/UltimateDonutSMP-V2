@@ -23,9 +23,12 @@ import java.util.UUID;
 public class StatsMenu extends BaseMenu {
 
     private static final String MENU_PATH = "PLAYER-STATS-MENU";
-    /** The eight icons in Design/Dialog API/Stats/View Full Profile. Extra config keys are ignored. */
+    /**
+     * The eight icons in Design/Dialog API/Stats/View Full Profile, and FOLLOWERS for owners who add
+     * it. Other config keys are ignored.
+     */
     private static final Set<String> REFERENCE_BUTTONS = Set.of(
-            "MONEY", "SHARDS", "KILLS", "DEATHS", "PLAYTIME", "PLACED", "MINED", "MOB_KILLS"
+            "MONEY", "SHARDS", "KILLS", "DEATHS", "PLAYTIME", "PLACED", "MINED", "MOB_KILLS", "FOLLOWERS"
     );
 
     private final UUID targetUuid;
@@ -108,8 +111,9 @@ public class StatsMenu extends BaseMenu {
         if (slot == closeSlot()) {
             close(player);
             plugin.getSpigotScheduler().runEntityLater(player, () -> {
-                if (player.isOnline() && plugin.getDialogManager() != null) {
-                    plugin.getDialogManager().openStats(player, targetName);
+                if (player.isOnline() && (plugin.getDialogManager() == null
+                        || !plugin.getDialogManager().openStats(player, targetName))) {
+                    plugin.getChestDialogs().openStats(player, targetName);
                 }
             }, 1L);
         }
@@ -180,6 +184,7 @@ public class StatsMenu extends BaseMenu {
             case "PLACED" -> NumberUtils.format(data.getBlocksPlaced());
             case "MINED" -> NumberUtils.format(data.getBlocksBroken());
             case "MOB_KILLS" -> NumberUtils.format(data.getMobsKilled());
+            case "FOLLOWERS" -> NumberUtils.format(plugin.getFriendsManager().countFollowers(data.getUuid()));
             case "STREAK" -> NumberUtils.format(data.getKillStreak());
             case "BEST_STREAK" -> NumberUtils.format(data.getHighestKillStreak());
             case "SPENT" -> plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, data.getMoneySpent());
