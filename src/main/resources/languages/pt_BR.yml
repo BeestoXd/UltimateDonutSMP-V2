@@ -1665,60 +1665,43 @@ CONFIG:
   HIDE:
     GUI:
       MAIN:
-        TITLE: "&8Hide"
+        TITLE: "&8Disfarce"
       ALIASES:
-        TITLE: '&8Select a name - {page}/{pages}'
+        TITLE: "&8Escolha um nome - {page}/{pages}"
       SKINS:
-        TITLE: "&8Select a skin - {page}/{pages}"
+        TITLE: "&8Escolha uma skin - {page}/{pages}"
       LIST:
-        TITLE: "&8Hidden players - {page}/{pages}"
+        TITLE: "&8Jogadores disfarçados - {page}/{pages}"
     MESSAGES:
-      PLAYER-ONLY: "&cOnly players can use this command."
+      PLAYER-ONLY: "&cApenas jogadores podem usar este comando."
       NO-PERMISSION: '&cVocê não tem permissão para fazer isso.'
-      DEPENDENCY-MISSING: "&cHide requires protocollib to be installed and enabled."
-      DISABLED: "&cThe hide feature is currently disabled."
-      IN-COMBAT: "&cYou cannot change your hide state while in combat."
-      COOLDOWN: "&cWait &f{seconds}s &cbefore changing hide again."
-      ALREADY-HIDDEN: "&cYou are already using that hide identity."
-      NOT-HIDDEN: "&cThat player is not hidden."
+      DEPENDENCY-MISSING: "&cO disfarce precisa do ProtocolLib instalado e ativado."
+      DISABLED: "&cO disfarce está desativado no momento."
+      IN-COMBAT: "&cVocê não pode mudar seu disfarce em combate."
+      COOLDOWN: "&cEspere &f{seconds}s &cantes de mudar o disfarce de novo."
+      ALREADY-HIDDEN: "&cVocê já está usando esse disfarce."
+      NOT-HIDDEN: "&cEsse jogador não está disfarçado."
       PLAYER-NOT-FOUND: "&cNenhum jogador com esse nome foi encontrado."
-      INVALID-ALIAS: "&cThat disguise alias is not configured or is invalid."
-      INVALID-SKIN: "&cUnable to resolve that skin name or url."
-      SKIN-SEARCHING: "&7Searching skin for &f{skin}&7..."
-      ALIAS-IN-USE: "&cThat alias is already in use."
-      SCRAMBLED: "&aYour identity is now scrambled as &f{alias}&a."
-      DISGUISED: "&aYou are now disguised as &f{alias}&a."
-      REMOVED: "&aYour hide state has been removed."
-      ADMIN-REMOVED: "&aSuccessfully removed hide from &f{player}&a."
-      REMOVED-BY-ADMIN: "&cYour hide state has been removed by an administrator."
-      STATUS-NONE: "&7Hide status: &cinactive"
-      STATUS-ACTIVE: "&7Hide status: &a{mode} &8- &f{alias}"
-      CHECK: "&bHide check\n&7Real name: &f{real}\n&7Alias: &f{alias}\n&7Mode: &f{mode}\n\
-        &7Skin: &f{skin}"
-      PERMISSION-REMOVED: "&cYour hide state was removed because its permission is
-        no longer available."
+      INVALID-ALIAS: "&cEsse nome de disfarce não está configurado ou não é válido."
+      INVALID-SKIN: "&cNenhuma skin encontrada com esse nome ou URL."
+      SKIN-SEARCHING: "&7Procurando a skin de &f{skin}&7..."
+      ALIAS-IN-USE: "&cEsse nome já está em uso."
+      SCRAMBLED: "&aAgora você usa o nome aleatório &f{alias}&a."
+      DISGUISED: "&aAgora você está disfarçado de &f{alias}&a."
+      REMOVED: "&aSeu disfarce foi removido."
+      ADMIN-REMOVED: "&aDisfarce de &f{player} &aremovido."
+      REMOVED-BY-ADMIN: "&cUm administrador removeu seu disfarce."
+      STATUS-NONE: "&7Disfarce: &cinativo"
+      STATUS-ACTIVE: "&7Disfarce: &a{mode} &8- &f{alias}"
+      CHECK: "&bVerificar disfarce\n&7Nome real: &f{real}\n&7Nome falso: &f{alias}\n&7Modo: &f{mode}\n&7Skin: &f{skin}"
+      PERMISSION-REMOVED: "&cSeu disfarce foi removido porque você não tem mais permissão para usá-lo."
   ENCHANTMENTS:
     messages:
-      select: '&fClick to select'
-      selected: '&aSelected'
-      cannot: '&fCannot add this enchantment'
+      select: "&fClique para escolher"
+      selected: "&aEscolhido"
+      cannot: "&fNão é possível adicionar este encantamento"
     gui:
-      title: '&#444444Pick enchantments'
-      buttons:
-        cancel:
-          name: '&#39FF14Cancel'
-          lore:
-          - '&fVoltar'
-        confirm:
-          name: '&#39FF14Confirm'
-          lore:
-          - '&fClick to confirm enchants'
-        page_filler:
-          name: '&7 '
-        filler:
-          displayname: '&7 '
-      sounds:
-        click: {}
+      title: "&#444444Escolha encantamentos"
 MESSAGES:
   AUCTION_HOUSE:
     PLAYERS_ONLY: "&cOnly players can use this command."

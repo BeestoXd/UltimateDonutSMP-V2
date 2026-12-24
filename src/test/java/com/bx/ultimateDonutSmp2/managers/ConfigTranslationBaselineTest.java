@@ -49,6 +49,8 @@ class ConfigTranslationBaselineTest {
         LOCALIZED_ROOTS.put("STAFF_MODE", "staff-mode.yml");
         LOCALIZED_ROOTS.put("SERVER_WIPE", "server-wipe.yml");
         LOCALIZED_ROOTS.put("WORTH", "worth.yml");
+        LOCALIZED_ROOTS.put("HIDE", "hide.yml");
+        LOCALIZED_ROOTS.put("ENCHANTMENTS", "enchantments.yml");
     }
 
     private static final List<String> MAINTENANCE_MESSAGES = List.of(

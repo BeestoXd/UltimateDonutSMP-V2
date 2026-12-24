@@ -1739,60 +1739,43 @@ CONFIG:
   HIDE:
     GUI:
       MAIN:
-        TITLE: "&8Hide"
+        TITLE: "&8Tarnung"
       ALIASES:
-        TITLE: '&8Select a name - {page}/{pages}'
+        TITLE: "&8Namen wählen - {page}/{pages}"
       SKINS:
-        TITLE: "&8Select a skin - {page}/{pages}"
+        TITLE: "&8Skin wählen - {page}/{pages}"
       LIST:
-        TITLE: "&8Hidden players - {page}/{pages}"
+        TITLE: "&8Getarnte Spieler - {page}/{pages}"
     MESSAGES:
-      PLAYER-ONLY: "&cOnly players can use this command."
+      PLAYER-ONLY: "&cNur Spieler können diesen Befehl benutzen."
       NO-PERMISSION: '&cDas darfst du nicht.'
-      DEPENDENCY-MISSING: "&cHide requires protocollib to be installed and enabled."
-      DISABLED: "&cThe hide feature is currently disabled."
-      IN-COMBAT: "&cYou cannot change your hide state while in combat."
-      COOLDOWN: "&cWait &f{seconds}s &cbefore changing hide again."
-      ALREADY-HIDDEN: "&cYou are already using that hide identity."
-      NOT-HIDDEN: "&cThat player is not hidden."
+      DEPENDENCY-MISSING: "&cFür die Tarnung muss ProtocolLib installiert und aktiv sein."
+      DISABLED: "&cDie Tarnung ist gerade ausgeschaltet."
+      IN-COMBAT: "&cIm Kampf kannst du deine Tarnung nicht ändern."
+      COOLDOWN: "&cWarte &f{seconds}s&c, bevor du deine Tarnung wieder änderst."
+      ALREADY-HIDDEN: "&cDu benutzt diese Tarnung schon."
+      NOT-HIDDEN: "&cDieser Spieler ist nicht getarnt."
       PLAYER-NOT-FOUND: "&cKein Spieler mit diesem Namen gefunden."
-      INVALID-ALIAS: "&cThat disguise alias is not configured or is invalid."
-      INVALID-SKIN: "&cUnable to resolve that skin name or url."
-      SKIN-SEARCHING: "&7Searching skin for &f{skin}&7..."
-      ALIAS-IN-USE: "&cThat alias is already in use."
-      SCRAMBLED: "&aYour identity is now scrambled as &f{alias}&a."
-      DISGUISED: "&aYou are now disguised as &f{alias}&a."
-      REMOVED: "&aYour hide state has been removed."
-      ADMIN-REMOVED: "&aSuccessfully removed hide from &f{player}&a."
-      REMOVED-BY-ADMIN: "&cYour hide state has been removed by an administrator."
-      STATUS-NONE: "&7Hide status: &cinactive"
-      STATUS-ACTIVE: "&7Hide status: &a{mode} &8- &f{alias}"
-      CHECK: "&bHide check\n&7Real name: &f{real}\n&7Alias: &f{alias}\n&7Mode: &f{mode}\n\
-        &7Skin: &f{skin}"
-      PERMISSION-REMOVED: "&cYour hide state was removed because its permission is
-        no longer available."
+      INVALID-ALIAS: "&cDieser Tarnname ist nicht eingerichtet oder ungültig."
+      INVALID-SKIN: "&cZu diesem Skinnamen oder dieser URL wurde nichts gefunden."
+      SKIN-SEARCHING: "&7Suche Skin für &f{skin}&7..."
+      ALIAS-IN-USE: "&cDieser Tarnname wird schon benutzt."
+      SCRAMBLED: "&aDu trägst jetzt den Zufallsnamen &f{alias}&a."
+      DISGUISED: "&aDu bist jetzt als &f{alias} &agetarnt."
+      REMOVED: "&aDeine Tarnung wurde entfernt."
+      ADMIN-REMOVED: "&aTarnung von &f{player} &aentfernt."
+      REMOVED-BY-ADMIN: "&cEin Administrator hat deine Tarnung entfernt."
+      STATUS-NONE: "&7Tarnung: &cnicht aktiv"
+      STATUS-ACTIVE: "&7Tarnung: &a{mode} &8- &f{alias}"
+      CHECK: "&bTarnung prüfen\n&7Echter Name: &f{real}\n&7Tarnname: &f{alias}\n&7Art: &f{mode}\n&7Skin: &f{skin}"
+      PERMISSION-REMOVED: "&cDeine Tarnung wurde entfernt, weil du das Recht dafür nicht mehr hast."
   ENCHANTMENTS:
     messages:
-      select: '&fClick to select'
-      selected: '&aSelected'
-      cannot: '&fCannot add this enchantment'
+      select: "&fKlicken zum Auswählen"
+      selected: "&aAusgewählt"
+      cannot: "&fDiese Verzauberung passt nicht dazu"
     gui:
-      title: '&#444444Pick enchantments'
-      buttons:
-        cancel:
-          name: '&#39FF14Cancel'
-          lore:
-          - '&fZurück'
-        confirm:
-          name: '&#39FF14Confirm'
-          lore:
-          - '&fClick to confirm enchants'
-        page_filler:
-          name: '&7 '
-        filler:
-          displayname: '&7 '
-      sounds:
-        click: {}
+      title: "&#444444Verzauberungen wählen"
 MESSAGES:
   AUCTION_HOUSE:
     PLAYERS_ONLY: "&cOnly players can use this command."

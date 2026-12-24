@@ -1665,60 +1665,43 @@ CONFIG:
   HIDE:
     GUI:
       MAIN:
-        TITLE: "&8Hide"
+        TITLE: "&8Déguisement"
       ALIASES:
-        TITLE: '&8Select a name - {page}/{pages}'
+        TITLE: "&8Choisis un nom - {page}/{pages}"
       SKINS:
-        TITLE: "&8Select a skin - {page}/{pages}"
+        TITLE: "&8Choisis un skin - {page}/{pages}"
       LIST:
-        TITLE: "&8Hidden players - {page}/{pages}"
+        TITLE: "&8Joueurs déguisés - {page}/{pages}"
     MESSAGES:
-      PLAYER-ONLY: "&cOnly players can use this command."
+      PLAYER-ONLY: "&cSeuls les joueurs peuvent utiliser cette commande."
       NO-PERMISSION: '&cTu n''as pas le droit de faire ça.'
-      DEPENDENCY-MISSING: "&cHide requires protocollib to be installed and enabled."
-      DISABLED: "&cThe hide feature is currently disabled."
-      IN-COMBAT: "&cYou cannot change your hide state while in combat."
-      COOLDOWN: "&cWait &f{seconds}s &cbefore changing hide again."
-      ALREADY-HIDDEN: "&cYou are already using that hide identity."
-      NOT-HIDDEN: "&cThat player is not hidden."
+      DEPENDENCY-MISSING: "&cLe déguisement a besoin de ProtocolLib, installé et activé."
+      DISABLED: "&cLe déguisement est désactivé pour le moment."
+      IN-COMBAT: "&cTu ne peux pas changer de déguisement en combat."
+      COOLDOWN: "&cAttends &f{seconds}s &cavant de changer encore de déguisement."
+      ALREADY-HIDDEN: "&cTu portes déjà ce déguisement."
+      NOT-HIDDEN: "&cCe joueur n'est pas déguisé."
       PLAYER-NOT-FOUND: "&cAucun joueur de ce nom n'a été trouvé."
-      INVALID-ALIAS: "&cThat disguise alias is not configured or is invalid."
-      INVALID-SKIN: "&cUnable to resolve that skin name or url."
-      SKIN-SEARCHING: "&7Searching skin for &f{skin}&7..."
-      ALIAS-IN-USE: "&cThat alias is already in use."
-      SCRAMBLED: "&aYour identity is now scrambled as &f{alias}&a."
-      DISGUISED: "&aYou are now disguised as &f{alias}&a."
-      REMOVED: "&aYour hide state has been removed."
-      ADMIN-REMOVED: "&aSuccessfully removed hide from &f{player}&a."
-      REMOVED-BY-ADMIN: "&cYour hide state has been removed by an administrator."
-      STATUS-NONE: "&7Hide status: &cinactive"
-      STATUS-ACTIVE: "&7Hide status: &a{mode} &8- &f{alias}"
-      CHECK: "&bHide check\n&7Real name: &f{real}\n&7Alias: &f{alias}\n&7Mode: &f{mode}\n\
-        &7Skin: &f{skin}"
-      PERMISSION-REMOVED: "&cYour hide state was removed because its permission is
-        no longer available."
+      INVALID-ALIAS: "&cCe nom de déguisement n'est pas configuré ou n'est pas valide."
+      INVALID-SKIN: "&cAucun skin trouvé pour ce nom ou cette URL."
+      SKIN-SEARCHING: "&7Recherche du skin de &f{skin}&7..."
+      ALIAS-IN-USE: "&cCe nom est déjà utilisé."
+      SCRAMBLED: "&aTu portes maintenant le nom aléatoire &f{alias}&a."
+      DISGUISED: "&aTu es maintenant déguisé en &f{alias}&a."
+      REMOVED: "&aTon déguisement a été retiré."
+      ADMIN-REMOVED: "&aDéguisement de &f{player} &aretiré."
+      REMOVED-BY-ADMIN: "&cUn administrateur a retiré ton déguisement."
+      STATUS-NONE: "&7Déguisement : &cinactif"
+      STATUS-ACTIVE: "&7Déguisement : &a{mode} &8- &f{alias}"
+      CHECK: "&bVérification du déguisement\n&7Vrai nom : &f{real}\n&7Faux nom : &f{alias}\n&7Mode : &f{mode}\n&7Skin : &f{skin}"
+      PERMISSION-REMOVED: "&cTon déguisement a été retiré car tu n'as plus le droit de l'utiliser."
   ENCHANTMENTS:
     messages:
-      select: '&fClick to select'
-      selected: '&aSelected'
-      cannot: '&fCannot add this enchantment'
+      select: "&fClique pour choisir"
+      selected: "&aChoisi"
+      cannot: "&fImpossible d'ajouter cet enchantement"
     gui:
-      title: '&#444444Pick enchantments'
-      buttons:
-        cancel:
-          name: '&#39FF14Cancel'
-          lore:
-          - '&fRevenir en arrière'
-        confirm:
-          name: '&#39FF14Confirm'
-          lore:
-          - '&fClick to confirm enchants'
-        page_filler:
-          name: '&7 '
-        filler:
-          displayname: '&7 '
-      sounds:
-        click: {}
+      title: "&#444444Choisis des enchantements"
 MESSAGES:
   AUCTION_HOUSE:
     PLAYERS_ONLY: "&cOnly players can use this command."

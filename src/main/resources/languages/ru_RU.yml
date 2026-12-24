@@ -1662,60 +1662,43 @@ CONFIG:
   HIDE:
     GUI:
       MAIN:
-        TITLE: "&8Hide"
+        TITLE: "&8Маскировка"
       ALIASES:
-        TITLE: '&8Select a name - {page}/{pages}'
+        TITLE: "&8Выберите имя - {page}/{pages}"
       SKINS:
-        TITLE: "&8Select a skin - {page}/{pages}"
+        TITLE: "&8Выберите скин - {page}/{pages}"
       LIST:
-        TITLE: "&8Hidden players - {page}/{pages}"
+        TITLE: "&8Замаскированные игроки - {page}/{pages}"
     MESSAGES:
-      PLAYER-ONLY: "&cOnly players can use this command."
+      PLAYER-ONLY: "&cЭту команду могут использовать только игроки."
       NO-PERMISSION: '&cВам это не разрешено.'
-      DEPENDENCY-MISSING: "&cHide requires protocollib to be installed and enabled."
-      DISABLED: "&cThe hide feature is currently disabled."
-      IN-COMBAT: "&cYou cannot change your hide state while in combat."
-      COOLDOWN: "&cWait &f{seconds}s &cbefore changing hide again."
-      ALREADY-HIDDEN: "&cYou are already using that hide identity."
-      NOT-HIDDEN: "&cThat player is not hidden."
+      DEPENDENCY-MISSING: "&cДля маскировки нужен установленный и включённый ProtocolLib."
+      DISABLED: "&cМаскировка сейчас отключена."
+      IN-COMBAT: "&cВо время боя нельзя менять маскировку."
+      COOLDOWN: "&cПодождите &f{seconds} с&c, прежде чем снова менять маскировку."
+      ALREADY-HIDDEN: "&cВы уже используете эту маскировку."
+      NOT-HIDDEN: "&cЭтот игрок не замаскирован."
       PLAYER-NOT-FOUND: "&cИгрок с таким именем не найден."
-      INVALID-ALIAS: "&cThat disguise alias is not configured or is invalid."
-      INVALID-SKIN: "&cUnable to resolve that skin name or url."
-      SKIN-SEARCHING: "&7Searching skin for &f{skin}&7..."
-      ALIAS-IN-USE: "&cThat alias is already in use."
-      SCRAMBLED: "&aYour identity is now scrambled as &f{alias}&a."
-      DISGUISED: "&aYou are now disguised as &f{alias}&a."
-      REMOVED: "&aYour hide state has been removed."
-      ADMIN-REMOVED: "&aSuccessfully removed hide from &f{player}&a."
-      REMOVED-BY-ADMIN: "&cYour hide state has been removed by an administrator."
-      STATUS-NONE: "&7Hide status: &cinactive"
-      STATUS-ACTIVE: "&7Hide status: &a{mode} &8- &f{alias}"
-      CHECK: "&bHide check\n&7Real name: &f{real}\n&7Alias: &f{alias}\n&7Mode: &f{mode}\n\
-        &7Skin: &f{skin}"
-      PERMISSION-REMOVED: "&cYour hide state was removed because its permission is
-        no longer available."
+      INVALID-ALIAS: "&cЭто имя для маскировки не настроено или недопустимо."
+      INVALID-SKIN: "&cНе удалось найти скин с таким именем или ссылкой."
+      SKIN-SEARCHING: "&7Поиск скина &f{skin}&7..."
+      ALIAS-IN-USE: "&cЭто имя уже занято."
+      SCRAMBLED: "&aТеперь у вас случайное имя &f{alias}&a."
+      DISGUISED: "&aТеперь вы замаскированы под &f{alias}&a."
+      REMOVED: "&aВаша маскировка снята."
+      ADMIN-REMOVED: "&aМаскировка игрока &f{player} &aснята."
+      REMOVED-BY-ADMIN: "&cАдминистратор снял вашу маскировку."
+      STATUS-NONE: "&7Маскировка: &cне активна"
+      STATUS-ACTIVE: "&7Маскировка: &a{mode} &8- &f{alias}"
+      CHECK: "&bПроверка маскировки\n&7Настоящее имя: &f{real}\n&7Имя маскировки: &f{alias}\n&7Режим: &f{mode}\n&7Скин: &f{skin}"
+      PERMISSION-REMOVED: "&cВаша маскировка снята, потому что у вас больше нет на неё права."
   ENCHANTMENTS:
     messages:
-      select: '&fClick to select'
-      selected: '&aSelected'
-      cannot: '&fCannot add this enchantment'
+      select: "&fНажмите, чтобы выбрать"
+      selected: "&aВыбрано"
+      cannot: "&fЭто зачарование нельзя добавить"
     gui:
-      title: '&#444444Pick enchantments'
-      buttons:
-        cancel:
-          name: '&#39FF14Cancel'
-          lore:
-          - '&fВернуться'
-        confirm:
-          name: '&#39FF14Confirm'
-          lore:
-          - '&fClick to confirm enchants'
-        page_filler:
-          name: '&7 '
-        filler:
-          displayname: '&7 '
-      sounds:
-        click: {}
+      title: "&#444444Выберите зачарования"
 MESSAGES:
   AUCTION_HOUSE:
     PLAYERS_ONLY: "&cOnly players can use this command."

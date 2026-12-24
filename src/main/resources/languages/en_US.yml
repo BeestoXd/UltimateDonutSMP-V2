@@ -2330,21 +2330,6 @@ CONFIG:
       cannot: '&fCannot add this enchantment'
     gui:
       title: '&#444444Pick enchantments'
-      buttons:
-        cancel:
-          name: '&#39FF14Cancel'
-          lore:
-          - '&fGo back'
-        confirm:
-          name: '&#39FF14Confirm'
-          lore:
-          - '&fClick to confirm enchants'
-        page_filler:
-          name: '&7 '
-        filler:
-          displayname: '&7 '
-      sounds:
-        click: {}
 MESSAGES:
   AUCTION_HOUSE:
     PLAYERS_ONLY: '&cOnly players can use this command.'
