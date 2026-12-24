@@ -134,6 +134,19 @@ public final class DialogActions {
     /** Buttons by the start of their id, and the command each group stands for. The first match counts. */
     private static final Map<String, String> COMMANDS = commands();
 
+    /** The buttons that open a screen, and its name below SCREENS in dialog.yml. */
+    private static final Map<String, String> SCREENS = Map.of(
+            MAIN_MENU, "MAIN",
+            SETTINGS, "SETTINGS",
+            PAY_MENU, "PAY",
+            STATS_MENU, "STATS",
+            LEADERBOARDS_MENU, "LEADERBOARDS",
+            HOMES, "HOMES",
+            HOMES_MENU, "HOMES",
+            FRIENDS, "FRIENDS",
+            TPA, "TELEPORT",
+            RTP_QUEUE, "RTP-QUEUE");
+
     private DialogActions() {
     }
 
@@ -190,6 +203,15 @@ public final class DialogActions {
             }
         }
         return COMMANDS.get(MAIN_MENU);
+    }
+
+    /**
+     * The name below SCREENS in dialog.yml of the screen that a button opens.
+     *
+     * @return null for a button inside of a screen
+     */
+    public static String screenOf(String action) {
+        return SCREENS.get(action);
     }
 
     /** Builds a key inside the plugin namespace, sanitising the value first. */
