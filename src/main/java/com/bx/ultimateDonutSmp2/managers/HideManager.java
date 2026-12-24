@@ -106,10 +106,12 @@ public class HideManager {
     }
 
     public void shutdown() {
-        for (UUID playerUuid : Set.copyOf(originalSkinTextures.keySet())) {
-            Player online = Bukkit.getPlayer(playerUuid);
-            if (online != null) {
-                restoreOriginalSkin(online);
+        // Only the skin itself. Showing it to others needs the scheduler, which a plugin that is
+        // being disabled can't use any more (#434).
+        for (Map.Entry<UUID, HeadTexture> original : Map.copyOf(originalSkinTextures).entrySet()) {
+            Player online = Bukkit.getPlayer(original.getKey());
+            if (online != null && original.getValue().isValid()) {
+                applyTexture(online, original.getValue());
             }
         }
         if (packetBridge != null) {
@@ -988,6 +990,12 @@ public class HideManager {
         if (player == null || texture == null || !texture.isValid()) {
             return;
         }
+        applyTexture(player, texture);
+        syncTablistSkinTexture(player, texture.value(), texture.signature());
+        refresh(player);
+    }
+
+    private void applyTexture(Player player, HeadTexture texture) {
         boolean applied = applyWithSkinsRestorer(player, texture.value(), texture.signature());
         if (!applied) {
             try {
@@ -999,8 +1007,6 @@ public class HideManager {
             } catch (RuntimeException | LinkageError ignored) {
             }
         }
-        syncTablistSkinTexture(player, texture.value(), texture.signature());
-        refresh(player);
     }
 
     private void syncTablistSkinTexture(Player player, String value, String signature) {

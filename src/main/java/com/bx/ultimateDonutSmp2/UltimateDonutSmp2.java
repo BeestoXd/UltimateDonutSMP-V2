@@ -16,6 +16,7 @@ import com.bx.ultimateDonutSmp2.managers.*;
 import com.bx.ultimateDonutSmp2.tasks.*;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingDefaults;
+import com.bx.ultimateDonutSmp2.utils.ShutdownStep;
 import com.bx.ultimateDonutSmp2.utils.SpigotScheduler;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.CommandExecutor;
@@ -33,6 +34,7 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 
 public final class UltimateDonutSmp2 extends JavaPlugin {
@@ -413,150 +415,70 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         }
     }
 
+    private <T> void shutDown(T part, Consumer<T> action) {
+        ShutdownStep.run(getLogger(), part, action);
+    }
+
     @Override
     public void onDisable() {
-        if (bedrockScreens != null) {
-            bedrockScreens.shutdown();
-        }
-        if (tpaManager != null) {
-            tpaManager.stopTpautoReminder();
-        }
-        com.bx.ultimateDonutSmp2.managers.SellStatsExporter.stopEmbeddedHttpServer();
+        shutDown(bedrockScreens, part -> part.shutdown());
+        shutDown(tpaManager, part -> part.stopTpautoReminder());
+        shutDown("sell statistics", part -> com.bx.ultimateDonutSmp2.managers.SellStatsExporter.stopEmbeddedHttpServer());
         boolean suppressWipeSaves = serverWipeManager != null
                 && serverWipeManager.shouldSuppressShutdownSaves();
-        if (joinSessionPreloader != null) {
-            joinSessionPreloader.clear();
-        }
-        if (startupJoinWarmup != null) {
-            startupJoinWarmup.shutdown();
-        }
-        if (teleportManager != null) {
-            teleportManager.restoreAllRtpChunkThrottles();
-        }
-        if (rtpQueueManager != null) {
-            rtpQueueManager.shutdown();
-        }
-        if (worthManager != null) {
-            getServer().getOnlinePlayers().forEach(worthManager::clearWorthDisplay);
-        }
-        if (moneyNametagManager != null) {
-            moneyNametagManager.shutdown();
-        }
+        shutDown(joinSessionPreloader, part -> part.clear());
+        shutDown(startupJoinWarmup, part -> part.shutdown());
+        shutDown(teleportManager, part -> part.restoreAllRtpChunkThrottles());
+        shutDown(rtpQueueManager, part -> part.shutdown());
+        shutDown(worthManager, part -> getServer().getOnlinePlayers().forEach(part::clearWorthDisplay));
+        shutDown(moneyNametagManager, part -> part.shutdown());
 
-        if (enderChestManager != null && !suppressWipeSaves) {
-            enderChestManager.shutdown();
+        if (!suppressWipeSaves) {
+            shutDown(enderChestManager, part -> part.shutdown());
         }
-        if (freezeManager != null) {
-            freezeManager.shutdown();
-        }
-        if (staffModeManager != null) {
-            staffModeManager.shutdown();
-        }
-        if (godModeManager != null) {
-            godModeManager.clearAll();
-        }
-        if (invseeManager != null) {
-            invseeManager.shutdown();
-        }
-        if (spawnStashManager != null) {
-            spawnStashManager.shutdown();
-        }
-        if (fakePlayerManager != null) {
-            fakePlayerManager.shutdown();
-        }
-        if (hideManager != null) {
-            hideManager.shutdown();
-        }
-        if (explosionParticleFilter != null) {
-            explosionParticleFilter.shutdown();
-        }
-        if (bossSoundRangeFilter != null) {
-            bossSoundRangeFilter.shutdown();
-        }
-        if (playerVisibilityManager != null) {
-            playerVisibilityManager.clear();
-        }
-        if (networkStatusManager != null) {
-            networkStatusManager.shutdown();
-        }
-        if (networkStaffChatManager != null) {
-            networkStaffChatManager.shutdown();
-        }
-        if (networkStaffAlertManager != null) {
-            networkStaffAlertManager.shutdown();
-        }
-        if (luckPermsTablistRefreshBridge != null) {
-            luckPermsTablistRefreshBridge.shutdown();
-        }
-        if (luckPermsStaffModeContextBridge != null) {
-            luckPermsStaffModeContextBridge.shutdown();
-        }
-        if (skinsRestorerTablistRefreshBridge != null) {
-            skinsRestorerTablistRefreshBridge.shutdown();
-        }
-        if (lunarRichPresenceManager != null) {
-            lunarRichPresenceManager.shutdown();
-        }
-        if (optimizationManager != null) {
-            optimizationManager.shutdown();
-        }
-        if (ordersManager != null) {
-            ordersManager.shutdown();
-        }
+        shutDown(freezeManager, part -> part.shutdown());
+        shutDown(staffModeManager, part -> part.shutdown());
+        shutDown(godModeManager, part -> part.clearAll());
+        shutDown(invseeManager, part -> part.shutdown());
+        shutDown(spawnStashManager, part -> part.shutdown());
+        shutDown(fakePlayerManager, part -> part.shutdown());
+        shutDown(hideManager, part -> part.shutdown());
+        shutDown(explosionParticleFilter, part -> part.shutdown());
+        shutDown(bossSoundRangeFilter, part -> part.shutdown());
+        shutDown(playerVisibilityManager, part -> part.clear());
+        shutDown(networkStatusManager, part -> part.shutdown());
+        shutDown(networkStaffChatManager, part -> part.shutdown());
+        shutDown(networkStaffAlertManager, part -> part.shutdown());
+        shutDown(luckPermsTablistRefreshBridge, part -> part.shutdown());
+        shutDown(luckPermsStaffModeContextBridge, part -> part.shutdown());
+        shutDown(skinsRestorerTablistRefreshBridge, part -> part.shutdown());
+        shutDown(lunarRichPresenceManager, part -> part.shutdown());
+        shutDown(optimizationManager, part -> part.shutdown());
+        shutDown(ordersManager, part -> part.shutdown());
         // Saves and lets go of every player while Redis is still there to hear it.
-        if (crossServerManager != null) {
-            crossServerManager.shutdown(!suppressWipeSaves);
+        shutDown(crossServerManager, part -> part.shutdown(!suppressWipeSaves));
+        shutDown(redisManager, part -> part.shutdown());
+        shutDown(duelManager, part -> part.shutdown());
+        shutDown(ffaManager, part -> part.shutdown());
+        shutDown(pvpMatchManager, part -> part.shutdown());
+        shutDown(pvpManager, part -> part.shutdown());
+        if (!suppressWipeSaves) {
+            shutDown(spawnerManager, part -> part.shutdown());
         }
-        if (redisManager != null) {
-            redisManager.shutdown();
-        }
-        if (duelManager != null) {
-            duelManager.shutdown();
-        }
-        if (ffaManager != null) {
-            ffaManager.shutdown();
-        }
-        if (pvpMatchManager != null) {
-            pvpMatchManager.shutdown();
-        }
-        if (pvpManager != null) {
-            pvpManager.shutdown();
-        }
-        if (spawnerManager != null && !suppressWipeSaves) {
-            spawnerManager.shutdown();
-        }
-        if (crateManager != null) {
-            crateManager.clearAllSessions();
-        }
-        if (crateVisualManager != null) {
-            crateVisualManager.shutdown();
-        }
-        if (privateMessageManager != null) {
-            privateMessageManager.clear();
-        }
-        if (ignoreManager != null) {
-            ignoreManager.clear();
-        }
-        if (portalManager != null) {
-            portalManager.shutdown();
-        }
-        if (auctionHouseManager != null) {
-            auctionHouseManager.shutdown();
-        }
-        if (shopManager != null) {
-            shopManager.shutdown();
-        }
-        if (playerSkinManager != null) {
-            playerSkinManager.saveCache();
-        }
+        shutDown(crateManager, part -> part.clearAllSessions());
+        shutDown(crateVisualManager, part -> part.shutdown());
+        shutDown(privateMessageManager, part -> part.clear());
+        shutDown(ignoreManager, part -> part.clear());
+        shutDown(portalManager, part -> part.shutdown());
+        shutDown(auctionHouseManager, part -> part.shutdown());
+        shutDown(shopManager, part -> part.shutdown());
+        shutDown(playerSkinManager, part -> part.saveCache());
 
         // Save all online players and close DB
-        if (playerDataManager != null && !suppressWipeSaves) {
-            playerDataManager.saveAll();
+        if (!suppressWipeSaves) {
+            shutDown(playerDataManager, part -> part.saveAll());
         }
-        if (databaseManager != null) {
-            databaseManager.close();
-        }
+        shutDown(databaseManager, part -> part.close());
         getServer().getServicesManager().unregisterAll(this);
         getLogger().info("UltimateDonutSmp2 disabled.");
     }
