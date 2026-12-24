@@ -85,6 +85,11 @@ public final class ChestDialogs implements Listener {
         return stats.open(player);
     }
 
+    /** The short profile of one player. */
+    public boolean openStats(Player player, String targetName) {
+        return stats.openFor(player, targetName);
+    }
+
     public boolean openRtpQueue(Player player) {
         return rtpQueue.open(player);
     }

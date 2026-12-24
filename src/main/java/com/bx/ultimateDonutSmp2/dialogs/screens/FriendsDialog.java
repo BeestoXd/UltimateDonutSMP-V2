@@ -473,7 +473,8 @@ public final class FriendsDialog extends PlayerListDialog {
                 values[FriendSetting.PAYMENTS.ordinal()],
                 values[FriendSetting.ACTIVITY.ordinal()],
                 values[FriendSetting.AUTO_TPA.ordinal()],
-                values[FriendSetting.TELEPORT_REQUESTS.ordinal()]
+                values[FriendSetting.TELEPORT_REQUESTS.ordinal()],
+                values[FriendSetting.PAYMENT_ALERTS.ordinal()]
         );
         openSettings(player, target);
     }
@@ -676,10 +677,11 @@ public final class FriendsDialog extends PlayerListDialog {
         PAYMENTS("payments", "SEND-MONEY-LABEL"),
         ACTIVITY("activity", "JOIN-ALERTS-LABEL"),
         AUTO_TPA("autotpa", "INSTANT-TPA-LABEL"),
-        TELEPORT_REQUESTS("tpa", "ASK-TPA-LABEL");
+        TELEPORT_REQUESTS("tpa", "ASK-TPA-LABEL"),
+        PAYMENT_ALERTS("paymentalerts", "PAYMENT-ALERTS-LABEL");
 
         static final FriendSetting[] DISPLAY_ORDER = {
-                ACTIVITY, TRANSACTIONS, MESSAGES, TELEPORT_REQUESTS, AUTO_TPA, PAYMENTS
+                ACTIVITY, TRANSACTIONS, PAYMENT_ALERTS, MESSAGES, TELEPORT_REQUESTS, AUTO_TPA, PAYMENTS
         };
 
         private final String id;
@@ -709,7 +711,8 @@ public final class FriendsDialog extends PlayerListDialog {
                     entry.paymentsEnabled(),
                     entry.activityEnabled(),
                     entry.tpaAutoAcceptEnabled(),
-                    entry.teleportRequestsEnabled()
+                    entry.teleportRequestsEnabled(),
+                    entry.paymentAlertsEnabled()
             };
         }
 

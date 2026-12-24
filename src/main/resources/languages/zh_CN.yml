@@ -610,6 +610,10 @@ MENUS:
         DISPLAY-NAME: "&#6BF18D通缉榜"
         LORE:
         - "&f谁的悬赏金最高"
+      FOLLOWERS:
+        DISPLAY-NAME: "&#6BF18D关注最多"
+        LORE:
+        - "&f谁的粉丝最多"
   SELL-PROGRESS-MENU:
     CURRENT-TIER-BUTTON:
       TITLE: "&e进行中"
@@ -2000,6 +2004,10 @@ MESSAGES:
     NETHER: "&7{player} 在 &b下界&7，生物群系 &b{biome}"
     THE_END: "&7{player} 在 &b末地&7，生物群系 &b{biome}"
     UNKNOWN: "&7{player} 在 &b{world}"
+  WHEREAMI:
+    POSITION: "&7你在 &b{world}&7 的 &b{x} {y} {z}&7。"
+    HIDDEN: "&7你在 &b{world}&7。你的设置隐藏了坐标。"
+    SERVER: " 服务器：&b{server}"
   PUNISHMENTS:
     BEDROCK_SEARCH_PROMPT: "&7Type a player name in chat. Type &ccancel &7to go back."
     PLAYER-ONLY: "&cOnly players can use this command。"
@@ -2087,6 +2095,10 @@ MESSAGES:
     - ''
     - "&f商店：&#6BF18Dstore.yourserver.net"
     - ''
+    WEBSITE:
+    - ""
+    - "&f网站：&#6BF18Dyourserver.net"
+    - ""
   CRASH_PROTECTION:
     ITEM_BLOCKED: "&c该项目不能在这里使用，因为它的数据看起来不安全。 &7上下文：&f{context}&7。原因：&f{reason}"
   ORDERS:
@@ -2292,8 +2304,8 @@ MESSAGES:
     PLAYER_NOT_FOUND: "&c找不到该名称的玩家。"
     RELOAD_SUCCESS: "&a[Donutfriends] config reloaded successfully."
     PLAYER_ONLY: "Player onlinе command."
-    USAGE_FOLLOW: "&cUsagе: /friends follow <player>"
-    USAGE_REMOVE: "&cUsagе: /friends remove <player>"
+    USAGE_FOLLOW: "&cUsage: /follow <player>"
+    USAGE_REMOVE: "&cUsage: /unfollow <player>"
     USAGE_SEARCH: "&cUsagе: /friends sеarch <query>"
     UNKNOWN_SUBCOMMAND: "&cUnknown subcommand. usagе: /friends [list|follow|removе|sеarch|following|followеrs|friеnds]"
     CANNOT_FOLLOW_SELF: "&c请选择其他玩家关注。"

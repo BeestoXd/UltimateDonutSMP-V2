@@ -25,6 +25,7 @@ import java.util.Map;
 public final class LeaderboardDialog extends DialogScreen {
 
     private static final String MENU = "LEADERBOARDS-SCREEN";
+    private static final String MORE = "LEADERBOARDS-MORE-SCREEN";
     private static final String DETAIL = "LEADERBOARD-RANKING-SCREEN";
 
     public LeaderboardDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
@@ -32,14 +33,18 @@ public final class LeaderboardDialog extends DialogScreen {
     }
 
     public boolean open(Player player) {
+        return openGrid(player, MENU);
+    }
+
+    private boolean openGrid(Player player, String path) {
         Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
         return show(player, screen(player)
-                .title(config.string(MENU + ".TITLE", "Leaderboards", tokens))
-                .externalTitle(config.string(MENU + ".EXTERNAL-TITLE", null, tokens))
-                .columns(config.columns(MENU, 2))
-                .item(config.string(MENU + ".ITEM", "GOLD_INGOT"))
-                .text(config.string(MENU + ".TEXT", null, tokens))
-                .buttons(config.buttonsOf(MENU, tokens))
+                .title(config.string(path + ".TITLE", "Leaderboards", tokens))
+                .externalTitle(config.string(path + ".EXTERNAL-TITLE", null, tokens))
+                .columns(config.columns(path, 2))
+                .item(config.string(path + ".ITEM", "GOLD_INGOT"))
+                .text(config.string(path + ".TEXT", null, tokens))
+                .buttons(config.buttonsOf(path, tokens))
                 .build());
     }
 
@@ -119,6 +124,10 @@ public final class LeaderboardDialog extends DialogScreen {
     public boolean handle(Player player, String action, DialogResponseView response) {
         if (DialogActions.LEADERBOARDS_MENU.equals(action)) {
             open(player);
+            return true;
+        }
+        if (DialogActions.LEADERBOARDS_MORE.equals(action)) {
+            openGrid(player, MORE);
             return true;
         }
 

@@ -611,6 +611,10 @@ MENUS:
         DISPLAY-NAME: "&#6BF18DLes plus recherchés"
         LORE:
         - "&fQui a la plus grosse prime sur la tête"
+      FOLLOWERS:
+        DISPLAY-NAME: "&#6BF18DLes plus suivis"
+        LORE:
+        - "&fQui a le plus d'abonnés"
   SELL-PROGRESS-MENU:
     CURRENT-TIER-BUTTON:
       TITLE: "&eEn cours"
@@ -2016,6 +2020,10 @@ MESSAGES:
     NETHER: "&7{player} est dans le &bNether&7, biome &b{biome}"
     THE_END: "&7{player} est dans l'&bEnd&7, biome &b{biome}"
     UNKNOWN: "&7{player} est dans &b{world}"
+  WHEREAMI:
+    POSITION: "&7Tu es en &b{x} {y} {z}&7 dans &b{world}&7."
+    HIDDEN: "&7Tu es dans &b{world}&7. Tes paramètres cachent les coordonnées."
+    SERVER: " Serveur : &b{server}"
   PUNISHMENTS:
     BEDROCK_SEARCH_PROMPT: "&7Type a player name in chat. Type &ccancel &7to go back."
     PLAYER-ONLY: "&cOnly players can use this command."
@@ -2103,6 +2111,10 @@ MESSAGES:
     - ''
     - "&fBoutique : &#6BF18Dstore.yourserver.net"
     - ''
+    WEBSITE:
+    - ""
+    - "&fSite web : &#6BF18Dyourserver.net"
+    - ""
   CRASH_PROTECTION:
     ITEM_BLOCKED: "&cCet élément ne peut pas être utilisé ici car ses données semblent
       dangereuses. &7contexte : &f{context}&7. raison : &f{reason}"
@@ -2310,8 +2322,8 @@ MESSAGES:
     PLAYER_NOT_FOUND: "&cAucun joueur de ce nom n'a été trouvé."
     RELOAD_SUCCESS: "&a[Donutfriends] config reloaded successfully."
     PLAYER_ONLY: "Player online command."
-    USAGE_FOLLOW: "&cUsage: /friends follow <player>"
-    USAGE_REMOVE: "&cUsage: /friends remove <player>"
+    USAGE_FOLLOW: "&cUsage: /follow <player>"
+    USAGE_REMOVE: "&cUsage: /unfollow <player>"
     USAGE_SEARCH: "&cUsage: /friends search <query>"
     UNKNOWN_SUBCOMMAND: "&cUnknown subcommand. usage: /friends [list|follow|remove|search|following|followers|friends]"
     CANNOT_FOLLOW_SELF: "&cChoisis quelqu'un d'autre à suivre."

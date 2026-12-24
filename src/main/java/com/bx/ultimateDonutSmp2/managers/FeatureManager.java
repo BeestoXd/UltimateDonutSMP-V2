@@ -256,7 +256,7 @@ public class FeatureManager {
             case "phantom" -> new Feature[]{Feature.PHANTOM};
             case "findplayer" -> new Feature[]{Feature.FIND_PLAYER};
             case "settings" -> new Feature[]{Feature.SETTINGS};
-            case "discord", "twitter", "store", "social" -> new Feature[]{Feature.SOCIAL};
+            case "discord", "twitter", "store", "website", "social" -> new Feature[]{Feature.SOCIAL};
             case "rules" -> new Feature[]{Feature.RULES};
             case "ranks", "rank" -> new Feature[]{Feature.RANKS};
             case "help" -> new Feature[]{Feature.HELP};
@@ -266,7 +266,7 @@ public class FeatureManager {
             case "hide", "disguise" -> new Feature[]{Feature.HIDE};
             case "cuboid" -> new Feature[]{Feature.CUBOIDS};
             case "amethysttool" -> new Feature[]{Feature.AMETHYST_TOOLS};
-            case "friends", "friend" -> new Feature[]{Feature.FRIENDS};
+            case "friends", "friend", "follow", "unfollow" -> new Feature[]{Feature.FRIENDS};
             case "safety" -> new Feature[]{Feature.SAFETY};
             default -> new Feature[0];
         };

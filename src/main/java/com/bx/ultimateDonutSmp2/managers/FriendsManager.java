@@ -92,12 +92,13 @@ public class FriendsManager {
                 followerUuid,
                 followedUuid,
                 followedName,
-                false, // transactionsEnabled
+                true,  // transactionsEnabled
                 true,  // messagesEnabled
                 true,  // paymentsEnabled
                 true,  // activityEnabled
                 false, // tpaAutoAcceptEnabled
                 true,  // teleportRequestsEnabled
+                true,  // paymentAlertsEnabled
                 now
         );
 
@@ -163,11 +164,11 @@ public class FriendsManager {
         }
     }
 
-    public boolean updateFollowSettings(UUID followerUuid, UUID followedUuid, boolean transactions, boolean messages, boolean payments, boolean activity, boolean tpaAutoAccept, boolean teleportRequests) {
+    public boolean updateFollowSettings(UUID followerUuid, UUID followedUuid, boolean transactions, boolean messages, boolean payments, boolean activity, boolean tpaAutoAccept, boolean teleportRequests, boolean paymentAlerts) {
         if (followerUuid == null || followedUuid == null) return false;
 
         boolean updated = plugin.getDatabaseManager().updateFollowSettings(
-                followerUuid, followedUuid, transactions, messages, payments, activity, tpaAutoAccept, teleportRequests
+                followerUuid, followedUuid, transactions, messages, payments, activity, tpaAutoAccept, teleportRequests, paymentAlerts
         );
         if (!updated) return false;
 
@@ -182,6 +183,7 @@ public class FriendsManager {
                 activity,
                 tpaAutoAccept,
                 teleportRequests,
+                paymentAlerts,
                 oldEntry != null ? oldEntry.createdAt() : System.currentTimeMillis()
         );
 
@@ -220,6 +222,12 @@ public class FriendsManager {
         return getFollowersMap(followedUuid).values();
     }
 
+    /** How many players follow somebody. Asks the database when they aren't loaded here. */
+    public int countFollowers(UUID followedUuid) {
+        Map<UUID, FollowEntry> loaded = followedUuid == null ? null : followersMap.get(followedUuid);
+        return loaded != null ? loaded.size() : plugin.getDatabaseManager().countFollowers(followedUuid);
+    }
+
     // Interceptions
     public boolean isMessageBlocked(UUID senderUuid, UUID recipientUuid) {
         FollowEntry entry = getFollowEntry(recipientUuid, senderUuid); // recipient follows sender?
@@ -229,6 +237,12 @@ public class FriendsManager {
     public boolean isPaymentBlocked(UUID senderUuid, UUID recipientUuid) {
         FollowEntry entry = getFollowEntry(recipientUuid, senderUuid); // recipient follows sender?
         return entry != null && !entry.paymentsEnabled();
+    }
+
+    /** Whether somebody doesn't want to hear about the money that a player they follow sends them. */
+    public boolean isPaymentAlertBlocked(UUID senderUuid, UUID recipientUuid) {
+        FollowEntry entry = getFollowEntry(recipientUuid, senderUuid);
+        return entry != null && !entry.paymentAlertsEnabled();
     }
 
     public boolean isTeleportRequestBlocked(UUID requesterUuid, UUID targetUuid) {

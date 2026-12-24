@@ -256,7 +256,7 @@ RANK-STORE-MENU:
 PLAYER-STATS-MENU:
   TITLE: '&8Stats of {username}'
   SIZE: 36
-  # Eight icons only — Design/Dialog API/Stats/View Full Profile. Extra keys are ignored.
+  # A FOLLOWERS button can be added as well. Other extra keys are ignored.
   BUTTONS:
     MONEY:
       DISPLAY-NAME: '&#00FC88Money'
@@ -730,6 +730,7 @@ TOP-PLAYERS-MENU:
     highestKillStreak: 'Best Streak Ever'
     shards: Shards
     bounties: Bounties
+    followers: Followers
   BUTTONS:
     MONEY:
       TYPE: money
@@ -822,6 +823,13 @@ TOP-PLAYERS-MENU:
       SLOT: 24
       LORE:
       - '&fWho has the highest price on their head'
+    FOLLOWERS:
+      TYPE: followers
+      DISPLAY-NAME: '&#6BF18DMost Followed'
+      MATERIAL: PLAYER_HEAD
+      SLOT: 25
+      LORE:
+      - '&fWho has the most followers'
 SELL-PROGRESS-MENU:
   ENABLED: true
   BAR: "■"

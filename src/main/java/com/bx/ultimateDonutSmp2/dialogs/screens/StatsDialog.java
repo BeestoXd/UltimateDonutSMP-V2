@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 /**
  * Player stats: pick someone from a Donut-style shortlist, then the four-line sheet.
@@ -124,7 +124,7 @@ public final class StatsDialog extends PlayerListDialog {
     }
 
     private void openSheet(Player player, UUID target) {
-        loadData(player, target, data -> {
+        loadData(player, target, (data, followers) -> {
             if (data == null) {
                 message(player, plugin.getConfigManager()
                         .getMessageOrDefault("STATS.PLAYER-NOT-FOUND", "&cThat player has no stats yet."));
@@ -135,6 +135,7 @@ public final class StatsDialog extends PlayerListDialog {
             session(player).rememberStats(target, name);
             session(player).setStatsTarget(target.toString());
             Map<String, String> tokens = statTokens(name, data, target);
+            tokens.put("followers", NumberUtils.format(followers));
 
             DialogFactory.Screen screen = screen(player)
                     .title(config.string(SHEET + ".TITLE", "%player%", tokens))
@@ -303,17 +304,18 @@ public final class StatsDialog extends PlayerListDialog {
     }
 
     /** Reads cached data straight away, and anything else off the main thread. */
-    private void loadData(Player viewer, UUID uuid, Consumer<PlayerData> callback) {
+    private void loadData(Player viewer, UUID uuid, BiConsumer<PlayerData, Integer> callback) {
         PlayerData cached = plugin.getPlayerDataManager().get(uuid);
         if (cached != null) {
-            callback.accept(cached);
+            callback.accept(cached, plugin.getFriendsManager().countFollowers(uuid));
             return;
         }
         plugin.getSpigotScheduler().runAsync(() -> {
             PlayerData loaded = plugin.getDatabaseManager().loadPlayer(uuid);
+            int followers = plugin.getFriendsManager().countFollowers(uuid);
             plugin.getSpigotScheduler().runEntity(viewer, () -> {
                 if (viewer.isOnline()) {
-                    callback.accept(loaded);
+                    callback.accept(loaded, followers);
                 }
             });
         });

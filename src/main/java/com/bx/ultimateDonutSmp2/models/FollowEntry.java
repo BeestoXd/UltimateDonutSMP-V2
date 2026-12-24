@@ -12,5 +12,6 @@ public record FollowEntry(
         boolean activityEnabled,
         boolean tpaAutoAcceptEnabled,
         boolean teleportRequestsEnabled,
+        boolean paymentAlertsEnabled,
         long createdAt
 ) {}

@@ -612,9 +612,11 @@ public class CrossServerManager {
                     case NOTICE_MESSAGE_RESULT ->
                             plugin.getPrivateMessageManager().receiveRemoteResult(player, notice.fields());
                     case NOTICE_MONEY_PAID -> com.bx.ultimateDonutSmp2.utils.PaymentUtils.tellMoneyReceived(
-                            plugin, player, notice.fields().get(0), Double.parseDouble(notice.fields().get(1)));
+                            plugin, player, senderOf(notice), notice.fields().get(0),
+                            Double.parseDouble(notice.fields().get(1)));
                     case NOTICE_SHARDS_PAID -> com.bx.ultimateDonutSmp2.utils.PaymentUtils.tellShardsReceived(
-                            plugin, player, notice.fields().get(0), Long.parseLong(notice.fields().get(1)));
+                            plugin, player, senderOf(notice), notice.fields().get(0),
+                            Long.parseLong(notice.fields().get(1)));
                     case NOTICE_ORDER_DELIVERY -> plugin.getOrdersManager().showDelivery(player,
                             UUID.fromString(notice.fields().get(0)), notice.fields().get(1), notice.fields().get(2),
                             Integer.parseInt(notice.fields().get(3)), Integer.parseInt(notice.fields().get(4)),
@@ -627,6 +629,11 @@ public class CrossServerManager {
                 plugin.getLogger().warning("Ignored an unreadable " + notice.kind() + " notice from another server.");
             }
         });
+    }
+
+    /** Who paid, or null when the message comes from a server with an older version. */
+    private static UUID senderOf(Notice notice) {
+        return notice.fields().size() > 2 ? UUID.fromString(notice.fields().get(2)) : null;
     }
 
     /** Tells the server holding this player that their balance changed in the database. */

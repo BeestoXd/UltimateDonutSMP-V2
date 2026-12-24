@@ -39,6 +39,7 @@ public final class DialogActions {
     public static final String STATS_VIEW = "stats_view_";
     public static final String STATS_VIEW_FULL = "stats_view_full_";
     public static final String LEADERBOARDS_MENU = "leaderboards_menu";
+    public static final String LEADERBOARDS_MORE = "leaderboards_more";
     public static final String LEADERBOARD_CATEGORY = "lb_category_";
     public static final String LEADERBOARD_FULL = "lb_full_";
     /** The main menu button says "homes"; the back buttons say "homes_menu". Both open it. */
@@ -156,6 +157,7 @@ public final class DialogActions {
         commands.put("stats_", "stats");
         commands.put(STATS_ADD_EXECUTE, "stats");
         commands.put(LEADERBOARDS_MENU, "leaderboard");
+        commands.put(LEADERBOARDS_MORE, "leaderboard");
         commands.put("lb_", "leaderboard");
         commands.put(FRIENDS, "friends");
         commands.put(FRIENDS_SEARCH_EXECUTE, "friends");

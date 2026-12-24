@@ -611,6 +611,10 @@ MENUS:
         DISPLAY-NAME: "&#6BF18DСамые разыскиваемые"
         LORE:
         - "&fЗа чью голову дают больше всего"
+      FOLLOWERS:
+        DISPLAY-NAME: "&#6BF18DБольше всего подписчиков"
+        LORE:
+        - "&fНа кого подписано больше игроков"
   SELL-PROGRESS-MENU:
     CURRENT-TIER-BUTTON:
       TITLE: "&eВ процессе"
@@ -2014,6 +2018,10 @@ MESSAGES:
     NETHER: "&7{player} сейчас в &bНезере&7, биом &b{biome}"
     THE_END: "&7{player} сейчас в &bЭнде&7, биом &b{biome}"
     UNKNOWN: "&7{player} сейчас в &b{world}"
+  WHEREAMI:
+    POSITION: "&7Ты на &b{x} {y} {z}&7 в мире &b{world}&7."
+    HIDDEN: "&7Ты в мире &b{world}&7. Координаты скрыты в настройках."
+    SERVER: " Сервер: &b{server}"
   PUNISHMENTS:
     BEDROCK_SEARCH_PROMPT: "&7Type a player name in chat. Type &ccancel &7to go back."
     PLAYER-ONLY: "&cOnly players can use this command."
@@ -2101,6 +2109,10 @@ MESSAGES:
     - ''
     - "&fМагазин: &#6BF18Dstore.yourserver.net"
     - ''
+    WEBSITE:
+    - ""
+    - "&fСайт: &#6BF18Dyourserver.net"
+    - ""
   CRASH_PROTECTION:
     ITEM_BLOCKED: "&cЭтот элемент нельзя использовать здесь, поскольку его данные
       выглядят небезопасно. &7контекст: &f{context}&7. причина: &f{reason}"
@@ -2308,8 +2320,8 @@ MESSAGES:
     PLAYER_NOT_FOUND: "&cИгрок с таким именем не найден."
     RELOAD_SUCCESS: "&a[Donutfriends] config reloaded successfully."
     PLAYER_ONLY: "Player online command."
-    USAGE_FOLLOW: "&cUsage: /friends follow <player>"
-    USAGE_REMOVE: "&cUsage: /friends remove <player>"
+    USAGE_FOLLOW: "&cUsage: /follow <player>"
+    USAGE_REMOVE: "&cUsage: /unfollow <player>"
     USAGE_SEARCH: "&cUsage: /friends search <query>"
     UNKNOWN_SUBCOMMAND: "&cUnknown subcommand. usage: /friends [list|follow|remove|search|following|followers|friends]"
     CANNOT_FOLLOW_SELF: "&cПодписаться на себя нельзя."

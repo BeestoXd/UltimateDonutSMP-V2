@@ -9,7 +9,6 @@ import com.bx.ultimateDonutSmp2.menus.TpaConfirmMenu;
 import com.bx.ultimateDonutSmp2.menus.TpaQueueMenu;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
-import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
@@ -21,6 +20,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.Locale;
 import java.util.UUID;
 
 public class TPACommand implements CommandExecutor {
@@ -38,8 +38,8 @@ public class TPACommand implements CommandExecutor {
             return true;
         }
 
-        String sub = CommandLabelUtils.normalizeLabel(label, command);
-        switch (sub) {
+        // The name and not the label, which is "tpdeny" for the alias of /tpadeny.
+        switch (command.getName().toLowerCase(Locale.ROOT)) {
             case "tpa" -> handleTpa(player, args);
             case "tpahere" -> handleTpaHere(player, args);
             case "tpaccept" -> handleAccept(player, args);

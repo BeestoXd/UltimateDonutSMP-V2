@@ -1,6 +1,5 @@
 package com.bx.ultimateDonutSmp2.commands;
 
-import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
@@ -42,7 +41,7 @@ public class IgnoreCommand implements CommandExecutor {
             return true;
         }
 
-        boolean removeOnly = CommandLabelUtils.normalizeLabel(label, command).equals("unignore");
+        boolean removeOnly = command.getName().equalsIgnoreCase("unignore");
         if (args.length == 0) {
             send(player, removeOnly
                     ? message("UNIGNORE-USAGE", "&cUsage: /unignore <player>")

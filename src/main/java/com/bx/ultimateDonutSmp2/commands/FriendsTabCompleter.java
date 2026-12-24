@@ -11,6 +11,7 @@ import org.bukkit.util.StringUtil;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class FriendsTabCompleter implements TabCompleter {
 
@@ -24,6 +25,15 @@ public class FriendsTabCompleter implements TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!(sender instanceof Player player)) {
             return Collections.emptyList();
+        }
+
+        // /follow <player> completes like /friends follow <player>.
+        String shortcut = command.getName().toLowerCase(Locale.ROOT);
+        if (shortcut.equals("follow") || shortcut.equals("unfollow")) {
+            if (args.length != 1) {
+                return Collections.emptyList();
+            }
+            args = new String[]{shortcut, args[0]};
         }
 
         if (args.length == 1) {

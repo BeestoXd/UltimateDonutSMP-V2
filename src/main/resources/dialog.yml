@@ -323,16 +323,36 @@ LEADERBOARDS-SCREEN:
   BUTTONS:
     - LABEL: "Richest Players"
       ACTION: "ultimatedonutsmp2:lb_category_money"
-    - LABEL: "Most Deaths"
-      ACTION: "ultimatedonutsmp2:lb_category_deaths"
     - LABEL: "Most Active"
       ACTION: "ultimatedonutsmp2:lb_category_playtime"
+    - LABEL: "Most Deaths"
+      ACTION: "ultimatedonutsmp2:lb_category_deaths"
+    - LABEL: "Most Followed"
+      ACTION: "ultimatedonutsmp2:lb_category_followers"
+    - LABEL: "More Lists"
+      ACTION: "ultimatedonutsmp2:leaderboards_more"
+
+# The second page of the leaderboards. lb_category_ works with every name under TYPE-LABELS in the
+# TOP-PLAYERS-MENU of menus.yml, in lower case.
+LEADERBOARDS-MORE-SCREEN:
+  TITLE: "More Leaderboards"
+  EXTERNAL-TITLE: "More Leaderboards"
+  ITEM: ""
+  COLUMNS: 3
+  CELL-WIDTH: 100
+  BUTTONS:
+    - LABEL: "Top Fighters"
+      ACTION: "ultimatedonutsmp2:lb_category_kills"
+    - LABEL: "Shard Collectors"
+      ACTION: "ultimatedonutsmp2:lb_category_shards"
     - LABEL: "Top Builders"
       ACTION: "ultimatedonutsmp2:lb_category_blocksplaced"
     - LABEL: "Top Miners"
       ACTION: "ultimatedonutsmp2:lb_category_blocksbroken"
     - LABEL: "Top Mob Hunters"
       ACTION: "ultimatedonutsmp2:lb_category_mobskilled"
+    - LABEL: "Back"
+      ACTION: "ultimatedonutsmp2:leaderboards_menu"
 
 LEADERBOARD-RANKING-SCREEN:
   TITLE: "Top %category%"
@@ -516,6 +536,7 @@ STATS-PROFILE-SCREEN:
     - "&7Kills: &f%kills%"
     - "&7Deaths: &f%deaths%"
     - "&7Played: &f%playtime%"
+    - "&7Followers: &f%followers%"
   BUTTONS:
     - LABEL: "Open the Whole Profile"
       ACTION: "ultimatedonutsmp2:stats_view_full_%player_uuid%"
@@ -678,6 +699,7 @@ FRIEND-RIGHTS-SCREEN:
   RETURN-WIDTH: 300
   JOIN-ALERTS-LABEL: "Tell me when they join: %state%"
   TRADE-ALERTS-LABEL: "Tell me about their trades: %state%"
+  PAYMENT-ALERTS-LABEL: "Tell me when they pay me: %state%"
   DIRECT-MESSAGE-LABEL: "May message me: %state%"
   ASK-TPA-LABEL: "May ask to teleport: %state%"
   INSTANT-TPA-LABEL: "Teleports without asking: %state%"

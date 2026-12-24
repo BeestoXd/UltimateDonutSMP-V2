@@ -801,6 +801,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         setExecutor("discord", socialCmd, FeatureManager.Feature.SOCIAL);
         setExecutor("twitter", socialCmd, FeatureManager.Feature.SOCIAL);
         setExecutor("store", socialCmd, FeatureManager.Feature.SOCIAL);
+        setExecutor("website", socialCmd, FeatureManager.Feature.SOCIAL);
         setExecutor("social", socialCmd, FeatureManager.Feature.SOCIAL);
 
         setExecutor("rules", new RulesCommand(this), FeatureManager.Feature.RULES);
@@ -812,8 +813,14 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         FriendsCommand friendsCommand = new FriendsCommand(this);
         setExecutor("friends", friendsCommand, FeatureManager.Feature.FRIENDS);
         setExecutor("friend", friendsCommand, FeatureManager.Feature.FRIENDS);
-        setTabCompleter("friends", new FriendsTabCompleter(this));
-        setTabCompleter("friend", new FriendsTabCompleter(this));
+        setExecutor("follow", friendsCommand, FeatureManager.Feature.FRIENDS);
+        setExecutor("unfollow", friendsCommand, FeatureManager.Feature.FRIENDS);
+        FriendsTabCompleter friendsTabCompleter = new FriendsTabCompleter(this);
+        setTabCompleter("friends", friendsTabCompleter);
+        setTabCompleter("friend", friendsTabCompleter);
+        setTabCompleter("follow", friendsTabCompleter);
+        setTabCompleter("unfollow", friendsTabCompleter);
+        setExecutor("whereami", new WhereAmICommand(this));
         setExecutor("help", new HelpCommand(this), FeatureManager.Feature.HELP);
         setExecutor("servers", new ServersCommand(this), FeatureManager.Feature.NETWORK_SERVERS);
 
