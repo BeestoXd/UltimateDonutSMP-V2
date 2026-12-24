@@ -16,6 +16,7 @@ import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import io.papermc.paper.dialog.DialogResponseView;
 import org.bukkit.entity.Player;
+import org.yaml.snakeyaml.error.YAMLException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -236,8 +237,13 @@ public final class AdminConfigDialog extends DialogScreen {
             }
             return renderChildren(player, session, document, node);
         } catch (RuntimeException | IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Could not open /uds2a for " + session.file, exception);
-            session.error = "Could not open that file. Check the console.";
+            boolean notYaml = exception.getCause() instanceof YAMLException;
+            if (!notYaml) {
+                plugin.getLogger().log(Level.WARNING, "Could not open /uds2a for " + session.file, exception);
+            }
+            session.error = notYaml
+                    ? "That file has a mistake. Correct it first: " + exception.getMessage()
+                    : "Could not open that file. Check the console.";
             session.file = null;
             session.path = List.of();
             return renderHome(player, session);
@@ -412,7 +418,7 @@ public final class AdminConfigDialog extends DialogScreen {
         DialogFactory.Screen screen = base(player, titleFor(session), session)
                 .columns(1)
                 .text("&7" + breadcrumb(session))
-                .text("&7One value per line. Leave a box empty to remove it, then press Save changes.")
+                .text("&7One value per line. Empty a box to remove its line. Lines that are already empty stay.")
                 .text("&8Example: &f" + AdminConfigGuide.example(list.key() == null ? "line" : list.key(), list.comments(), kind,
                         values.isEmpty() ? null : values.get(0)))
                 .textInput(SEARCH_INPUT, "&fSearch", session.query, 48, false);
@@ -614,7 +620,10 @@ public final class AdminConfigDialog extends DialogScreen {
                 edits.add(AdminConfigDocument.Edit.scalar(pathOf(entry.getKey()), entry.getValue()));
             }
             for (Map.Entry<String, List<String>> entry : draft.lists.entrySet()) {
-                edits.add(AdminConfigDocument.Edit.list(pathOf(entry.getKey()), entry.getValue()));
+                List<String> path = pathOf(entry.getKey());
+                if (document.resolve(path) instanceof AdminConfigDocument.ListNode list && list.scalarElements()) {
+                    edits.add(AdminConfigDocument.Edit.list(path, listToSave(fileValues(list), entry.getValue())));
+                }
             }
             String updated = document.apply(edits);
             AdminConfigStore.save(plugin, session.file, updated);
@@ -693,7 +702,8 @@ public final class AdminConfigDialog extends DialogScreen {
             }
             working.set(field.listIndex, typed);
         }
-        if (sameList(fileValues(list), working)) {
+        List<String> file = fileValues(list);
+        if (listToSave(file, working).equals(file)) {
             draft.lists.remove(view.listPathKey);
         } else {
             draft.lists.put(view.listPathKey, working);
@@ -787,18 +797,22 @@ public final class AdminConfigDialog extends DialogScreen {
         return current.equals(text);
     }
 
-    private static boolean sameList(List<String> file, List<String> edited) {
-        List<String> cleaned = new ArrayList<>();
-        for (String value : edited) {
-            if (value != null && !value.trim().isEmpty()) {
-                cleaned.add(value.trim());
+    /**
+     * The list as it goes into the file. An emptied box removes its line, but a line that was empty
+     * already is there on purpose, for example as space in the lore of an item.
+     */
+    static List<String> listToSave(List<String> file, List<String> boxes) {
+        List<String> items = new ArrayList<>();
+        for (int index = 0; index < boxes.size(); index++) {
+            String old = index < file.size() ? file.get(index) : null;
+            String typed = boxes.get(index) == null ? "" : boxes.get(index);
+            if (typed.equals(old) || typed.isBlank() && old != null && old.isBlank()) {
+                items.add(old);
+            } else if (!typed.isBlank()) {
+                items.add(old == null || old.equals(old.strip()) ? typed.strip() : typed);
             }
         }
-        List<String> current = new ArrayList<>();
-        for (String value : file) {
-            current.add(value == null ? "" : value.trim());
-        }
-        return cleaned.equals(current);
+        return items;
     }
 
     private static String boolText(DialogResponseView response, String key) {
@@ -887,7 +901,7 @@ public final class AdminConfigDialog extends DialogScreen {
             return clip(scalar.raw(), 24);
         }
         if (element instanceof AdminConfigDocument.MapNode map) {
-            for (String key : List.of("DISPLAY_NAME", "NAME", "TITLE", "MATERIAL", "enchantment")) {
+            for (String key : List.of("DISPLAY_NAME", "NAME", "TITLE", "LABEL", "MATERIAL", "enchantment")) {
                 if (map.child(key) instanceof AdminConfigDocument.ScalarNode scalar && scalar.raw() != null) {
                     return clip(scalar.raw(), 24);
                 }

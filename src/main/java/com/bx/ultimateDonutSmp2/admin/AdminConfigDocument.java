@@ -1,36 +1,41 @@
 package com.bx.ultimateDonutSmp2.admin;
 
+import org.yaml.snakeyaml.DumperOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.error.Mark;
+import org.yaml.snakeyaml.error.MarkedYAMLException;
+import org.yaml.snakeyaml.error.YAMLException;
+import org.yaml.snakeyaml.nodes.MappingNode;
+import org.yaml.snakeyaml.nodes.NodeTuple;
+import org.yaml.snakeyaml.nodes.SequenceNode;
+
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 
 /**
- * A yaml config kept as lines so an in-game edit can change one value and leave comments,
- * key order, and the rest of the file where they were.
+ * A yaml config as text, so an in-game edit can change one value and leave comments, key order, and
+ * the rest of the file where they were.
+ *
+ * <p>SnakeYAML, which Bukkit reads the files with too, tells where every value starts and ends. An
+ * edit replaces exactly that part. The result is read again before anybody gets it, and an edit that
+ * would change something else is refused.</p>
  *
  * <p>Language files are never opened here. The dialog walks {@link MapNode} and {@link ListNode}
- * children as buttons and {@link ScalarNode} leaves as inputs.
+ * children as buttons and {@link ScalarNode} leaves as inputs.</p>
  */
 public final class AdminConfigDocument {
 
     private final String fileName;
-    private final List<String> lines;
-    private final String lineSeparator;
-    private final boolean trailingLineSeparator;
+    private final String text;
     private final MapNode root;
 
-    private AdminConfigDocument(
-            String fileName,
-            List<String> lines,
-            String lineSeparator,
-            boolean trailingLineSeparator,
-            MapNode root
-    ) {
+    private AdminConfigDocument(String fileName, String text, MapNode root) {
         this.fileName = fileName;
-        this.lines = lines;
-        this.lineSeparator = lineSeparator;
-        this.trailingLineSeparator = trailingLineSeparator;
+        this.text = text;
         this.root = root;
     }
 
@@ -39,15 +44,24 @@ public final class AdminConfigDocument {
         if (source.startsWith("\uFEFF")) {
             source = source.substring(1);
         }
-        String separator = detectSeparator(source);
-        boolean trailing = source.endsWith("\n") || source.endsWith("\r");
-        List<String> lines = new ArrayList<>(List.of(source.split("\\r\\n|\\n|\\r", -1)));
-        if (trailing && !lines.isEmpty() && lines.get(lines.size() - 1).isEmpty()) {
-            lines.remove(lines.size() - 1);
+        try {
+            org.yaml.snakeyaml.nodes.Node tree = new Yaml().compose(new StringReader(source));
+            if (tree == null) {
+                return new AdminConfigDocument(fileName, source, new MapNode(null, List.of(), List.of()));
+            }
+            if (!(new TreeReader(source).read(tree, null, 0, 0) instanceof MapNode root)) {
+                throw new IllegalArgumentException(fileName + ": expected settings with names");
+            }
+            return new AdminConfigDocument(fileName, source, root);
+        } catch (MarkedYAMLException exception) {
+            Mark mark = exception.getProblemMark();
+            // Counted here, because the mark counts some lines of a file from Windows twice.
+            String place = mark == null ? "" : " line "
+                    + (source.codePoints().limit(mark.getIndex()).filter(character -> character == '\n').count() + 1);
+            throw new IllegalArgumentException(fileName + place + ": " + exception.getProblem(), exception);
+        } catch (YAMLException exception) {
+            throw new IllegalArgumentException(fileName + ": " + exception.getMessage(), exception);
         }
-        Parser parser = new Parser(fileName, lines);
-        MapNode root = parser.parseRoot();
-        return new AdminConfigDocument(fileName, lines, separator, trailing, root);
     }
 
     public String fileName() {
@@ -60,504 +74,367 @@ public final class AdminConfigDocument {
 
     public Node resolve(List<String> path) {
         Node current = root;
-        if (path == null) {
-            return current;
-        }
-        for (String segment : path) {
+        for (String segment : path == null ? List.<String>of() : path) {
             if (current instanceof MapNode map) {
                 current = map.child(segment);
-            } else if (current instanceof ListNode list) {
-                Integer index = listIndex(segment);
-                current = index == null || index < 0 || index >= list.elements().size()
-                        ? null
-                        : list.elements().get(index);
+            } else if (current instanceof ListNode list && segment != null && segment.matches("\\d{1,6}")) {
+                int index = Integer.parseInt(segment);
+                current = index < list.elements().size() ? list.elements().get(index) : null;
             } else {
-                return null;
-            }
-            if (current == null) {
                 return null;
             }
         }
         return current;
     }
 
-    /** Applies every edit or none of them. Line numbers come from this parse, so call it once. */
+    /** Applies every edit or none of them. */
     public String apply(List<Edit> edits) throws AdminConfigEditException {
         if (edits == null || edits.isEmpty()) {
-            return serialize(lines);
+            return text;
         }
-        List<Span> spans = new ArrayList<>();
+        List<Replacement> replacements = new ArrayList<>();
         for (Edit edit : edits) {
-            spans.add(spanFor(edit));
-        }
-        spans.sort(Comparator.comparingInt(Span::start).reversed());
-        List<String> updated = new ArrayList<>(lines);
-        for (Span span : spans) {
-            if (span.start < 0 || span.end > updated.size() || span.start > span.end) {
-                throw new AdminConfigEditException("Could not find that option in " + fileName + ".");
+            Node node = resolve(edit.path());
+            if (node == null) {
+                throw new AdminConfigEditException("That option is no longer in " + fileName + ".");
             }
-            updated.subList(span.start, span.end).clear();
-            updated.addAll(span.start, span.replacement);
+            if (edit instanceof ScalarEdit scalar) {
+                if (!(node instanceof ScalarNode value)) {
+                    throw new AdminConfigEditException(label(node) + " is a section. Open it instead of typing a value.");
+                }
+                replacements.add(replaceScalar(value, scalar.text()));
+            } else if (edit instanceof ListEdit listEdit) {
+                if (!(node instanceof ListNode list) || !list.scalarElements()) {
+                    throw new AdminConfigEditException(label(node) + " is not a list of values.");
+                }
+                editList(list, listEdit.items(), replacements);
+            }
         }
-        return serialize(updated);
+        replacements.sort(Comparator.comparingInt(Replacement::start).reversed());
+        StringBuilder updated = new StringBuilder(text);
+        for (Replacement replacement : replacements) {
+            updated.replace(replacement.start(), replacement.end(), replacement.text());
+        }
+        String result = updated.toString();
+        check(edits, result);
+        return result;
     }
 
-    private Span spanFor(Edit edit) throws AdminConfigEditException {
-        Node node = resolve(edit.path());
-        if (node == null) {
-            throw new AdminConfigEditException("That option is no longer in " + fileName + ".");
-        }
-        if (edit instanceof ScalarEdit scalar) {
-            if (!(node instanceof ScalarNode value)) {
-                throw new AdminConfigEditException(label(node) + " is a section. Open it instead of typing a value.");
-            }
-            if (value.block()) {
-                return rewriteBlock(value, scalar.text());
-            }
-            String formatted = formatField(value.key(), value.comments(), value.kind(), scalar.text(), value.quoted());
-            return new Span(value.startLine(), value.endLine(), List.of(rewriteScalarLine(value, formatted)));
-        }
-        if (edit instanceof ListEdit listEdit) {
-            if (!(node instanceof ListNode list) || !list.scalarElements()) {
-                throw new AdminConfigEditException(label(node) + " is not a list of values.");
-            }
-            return rewriteScalarList(list, listEdit.items());
-        }
-        throw new AdminConfigEditException("Unsupported edit.");
-    }
-
-    private Span rewriteScalarList(ListNode list, List<String> items) throws AdminConfigEditException {
-        List<String> cleaned = new ArrayList<>();
-        AdminConfigValues.Kind kind = list.elementKind();
-        boolean quoted = list.elementQuoted();
-        int lineNumber = 1;
-        for (String item : items) {
-            if (item == null) {
-                continue;
-            }
-            String text = item.trim();
-            if (text.isEmpty()) {
-                continue;
-            }
-            try {
-                cleaned.add(AdminConfigValues.formatListItem(kind, text, quoted));
-            } catch (AdminConfigEditException exception) {
-                String example = AdminConfigGuide.example("line", List.of(), kind, null);
-                throw new AdminConfigEditException("Line " + lineNumber + ": " + exception.getMessage()
-                        + " Example: " + example);
-            }
-            lineNumber++;
-        }
-        String itemIndent = list.itemIndent().isEmpty() ? indent(list.indent() + 2) : list.itemIndent();
-        List<String> replacement = new ArrayList<>();
-        for (String formatted : cleaned) {
-            replacement.add(itemIndent + "- " + formatted);
-        }
-        if (list.inlineEmpty()) {
-            if (cleaned.isEmpty()) {
-                return new Span(list.startLine(), list.endLine(), List.of(keyHeader(list) + " []"));
-            }
-            replacement.add(0, keyHeader(list));
-            return new Span(list.startLine(), list.endLine(), replacement);
-        }
-        if (cleaned.isEmpty()) {
-            replacement.add(keyHeader(list) + " []");
-            return new Span(list.startLine(), list.endLine(), replacement);
-        }
-        return new Span(list.itemsStart(), list.endLine(), replacement);
-    }
-
-    private Span rewriteBlock(ScalarNode node, String text) {
-        String body = text == null ? "" : text.replace("\r\n", "\n").replace('\r', '\n');
-        if (body.endsWith("\n")) {
-            body = body.substring(0, body.length() - 1);
-        }
-        String original = lines.get(node.startLine());
-        int colon = keyColon(original, node.indent());
-        String header = colon < 0
-                ? indent(node.indent()) + node.keyToken() + ":"
-                : original.substring(0, colon + 1);
-        if (body.isEmpty()) {
-            return new Span(node.startLine(), node.endLine(), List.of(header + " ''"));
-        }
-        String indicator = colon < 0 ? "|-" : original.substring(colon + 1).trim();
-        String token = indicator.startsWith("|") || indicator.startsWith(">")
-                ? indicator.split("\\s+", 2)[0]
-                : "|-";
-        List<String> replacement = new ArrayList<>();
-        replacement.add(header + " " + token);
-        String childIndent = indent(node.indent() + 2);
-        for (String line : body.split("\n", -1)) {
-            replacement.add(childIndent + line);
-        }
-        return new Span(node.startLine(), node.endLine(), replacement);
-    }
-
-    private String rewriteScalarLine(ScalarNode node, String formatted) {
+    private Replacement replaceScalar(ScalarNode node, String typed) throws AdminConfigEditException {
         if (node.block()) {
-            return formatted;
+            return replaceBlock(node, typed);
         }
-        String original = lines.get(node.startLine());
-        String inline = node.inlineComment() == null ? "" : " " + node.inlineComment();
-        if (node.listElement()) {
-            int dash = original.indexOf('-');
-            String prefix = dash < 0 ? indent(node.indent()) + "-" : original.substring(0, dash + 1);
-            return prefix + " " + formatted + inline;
-        }
-        int colon = keyColon(original, node.indent());
-        String prefix = colon < 0 ? indent(node.indent()) + node.keyToken() : original.substring(0, colon + 1);
-        return prefix + " " + formatted + inline;
-    }
-
-    private String keyHeader(ListNode list) {
-        String original = lines.get(list.startLine());
-        int colon = keyColon(original, list.indent());
-        if (colon < 0) {
-            return indent(list.indent()) + list.keyToken() + ":";
-        }
-        return original.substring(0, colon + 1);
-    }
-
-    private String formatField(
-            String key,
-            List<String> comments,
-            AdminConfigValues.Kind kind,
-            String typed,
-            boolean quoted
-    ) throws AdminConfigEditException {
+        String formatted;
         try {
-            if (kind == AdminConfigValues.Kind.BLOCK) {
-                return typed == null ? "" : typed;
-            }
-            return AdminConfigValues.format(kind, typed, quoted);
+            formatted = AdminConfigValues.format(node.key(), node.kind(), typed, node.quoted());
         } catch (AdminConfigEditException exception) {
-            String example = AdminConfigGuide.example(key, comments, kind, null);
-            throw new AdminConfigEditException(AdminConfigGuide.humanize(key) + ": " + exception.getMessage()
+            String example = AdminConfigGuide.example(node.key(), node.comments(), node.kind(), null);
+            throw new AdminConfigEditException(AdminConfigGuide.humanize(node.key()) + ": " + exception.getMessage()
                     + " Example: " + example);
         }
+        // "KEY:" without a value has nothing to replace, and needs a space after the colon.
+        return new Replacement(node.start(), node.end(), node.start() == node.end() ? " " + formatted : formatted);
+    }
+
+    /** Text below a {@code |}. It stays that way, so an owner still finds one line per line. */
+    private Replacement replaceBlock(ScalarNode node, String typed) {
+        String body = withoutLastBreak(typed);
+        if (body.isBlank()) {
+            return new Replacement(node.start(), node.end(), AdminConfigValues.quote(body));
+        }
+        int indent = blockIndent(node);
+        String firstLine = body.lines().filter(line -> !line.isBlank()).findFirst().orElse("");
+        StringBuilder block = new StringBuilder("|");
+        if (firstLine.startsWith(" ")) {
+            block.append(indent - node.column());
+        }
+        block.append(node.endsWithBreak() ? "" : "-");
+        for (String line : body.split("\n", -1)) {
+            block.append(lineBreak()).append(line.isEmpty() ? "" : " ".repeat(indent)).append(line);
+        }
+        return new Replacement(node.start(), node.end(), block.toString());
+    }
+
+    private int blockIndent(ScalarNode node) {
+        for (String line : text.substring(node.start(), node.end()).split("\r?\n", -1)) {
+            if (line.startsWith(" ") && !line.isBlank()) {
+                int indent = indentOf(line);
+                return indent - node.column() > 9 ? node.column() + 2 : indent;
+            }
+        }
+        return node.column() + 2;
+    }
+
+    /** Lines that stay the same are not touched, so comments between them survive. */
+    private void editList(ListNode list, List<String> items, List<Replacement> replacements)
+            throws AdminConfigEditException {
+        List<String> old = list.values();
+        if (old.equals(items)) {
+            return;
+        }
+        if (items.isEmpty()) {
+            replacements.add(new Replacement(list.after(), list.end(), " []"));
+            return;
+        }
+        if (list.flow()) {
+            replacements.add(rewriteFlowList(list, old, items));
+            return;
+        }
+        List<ScalarNode> elements = list.scalars();
+        int shorter = Math.min(old.size(), items.size());
+        int head = 0;
+        while (head < shorter && old.get(head).equals(items.get(head))) {
+            head++;
+        }
+        int tail = 0;
+        while (tail < shorter - head
+                && old.get(old.size() - 1 - tail).equals(items.get(items.size() - 1 - tail))) {
+            tail++;
+        }
+        int edited = shorter - tail;
+        for (int index = head; index < edited; index++) {
+            ScalarNode element = elements.get(index);
+            try {
+                replacements.add(element.kind() == AdminConfigValues.Kind.NULL || element.block()
+                        ? replaceScalar(element, items.get(index))
+                        : new Replacement(element.start(), element.end(), formatItem(list, items.get(index), index)));
+            } catch (AdminConfigEditException exception) {
+                throw atLine(index, exception);
+            }
+        }
+        for (int index = edited; index < old.size() - tail; index++) {
+            int from = lineStart(dash(elements.get(index)));
+            replacements.add(new Replacement(from, nextLine(elements.get(index).end()), ""));
+        }
+        if (edited < items.size() - tail) {
+            ScalarNode neighbour = elements.get(Math.max(0, edited - 1));
+            int dash = dash(neighbour);
+            String indent = text.substring(lineStart(dash), dash);
+            StringBuilder added = new StringBuilder();
+            for (int index = edited; index < items.size() - tail; index++) {
+                String line = indent + "- " + formatItem(list, items.get(index), index);
+                added.append(edited == 0 ? line + lineBreak() : lineBreak() + line);
+            }
+            int at = edited == 0 ? lineStart(dash) : lineEnd(neighbour.end());
+            replacements.add(new Replacement(at, at, added.toString()));
+        }
+    }
+
+    /** {@code [a, b]} stays on one line. An empty one gets a line per value, like the shipped lists. */
+    private Replacement rewriteFlowList(ListNode list, List<String> old, List<String> items)
+            throws AdminConfigEditException {
+        List<String> formatted = new ArrayList<>();
+        for (int index = 0; index < items.size(); index++) {
+            int before = old.indexOf(items.get(index));
+            formatted.add(before < 0
+                    ? formatItem(list, items.get(index), index)
+                    : text.substring(list.scalars().get(before).start(), list.scalars().get(before).end()));
+        }
+        if (!old.isEmpty() || list.key() == null || !text.substring(list.end(), lineEnd(list.end())).isBlank()) {
+            return new Replacement(list.start(), list.end(), "[" + String.join(", ", formatted) + "]");
+        }
+        String start = lineBreak() + " ".repeat(list.column() + 2) + "- ";
+        return new Replacement(list.after(), list.end(), start + String.join(start, formatted));
+    }
+
+    private String formatItem(ListNode list, String item, int index) throws AdminConfigEditException {
+        AdminConfigValues.Kind kind = list.elementKind();
+        try {
+            return AdminConfigValues.formatListItem(kind, item, list.elementQuoted());
+        } catch (AdminConfigEditException exception) {
+            throw atLine(index, new AdminConfigEditException(exception.getMessage() + " Example: "
+                    + AdminConfigGuide.example("line", List.of(), kind, null)));
+        }
+    }
+
+    private static AdminConfigEditException atLine(int index, AdminConfigEditException exception) {
+        return exception.getMessage().startsWith("Line ") ? exception
+                : new AdminConfigEditException("Line " + (index + 1) + ": " + exception.getMessage());
+    }
+
+    /** Where the {@code -} of an entry is. A list that starts on the line of another one has no line of its own. */
+    private int dash(ScalarNode entry) throws AdminConfigEditException {
+        int position = entry.start() - 1;
+        while (position >= 0 && Character.isWhitespace(text.charAt(position))) {
+            position--;
+        }
+        if (position < 0 || text.charAt(position) != '-'
+                || !text.substring(lineStart(position), position).isBlank()) {
+            throw new AdminConfigEditException("This list can only be changed in " + fileName + ".");
+        }
+        return position;
+    }
+
+    /** Reads the new text and compares it with the old one. Only the edited values may differ. */
+    private void check(List<Edit> edits, String updated) throws AdminConfigEditException {
+        Map<List<String>, String> before = new LinkedHashMap<>();
+        Map<List<String>, String> after = new LinkedHashMap<>();
+        collect(root, List.of(), before);
+        AdminConfigDocument result;
+        try {
+            result = parse(fileName, updated);
+        } catch (IllegalArgumentException exception) {
+            throw refused();
+        }
+        collect(result.root, List.of(), after);
+        for (Edit edit : edits) {
+            if (!isWanted(edit, resolve(edit.path()), result.resolve(edit.path()))) {
+                throw refused();
+            }
+            before.keySet().removeIf(path -> startsWith(path, edit.path()));
+            after.keySet().removeIf(path -> startsWith(path, edit.path()));
+        }
+        if (!before.equals(after)) {
+            throw refused();
+        }
+    }
+
+    private static boolean isWanted(Edit edit, Node before, Node after) {
+        if (edit instanceof ListEdit list) {
+            return after instanceof ListNode now && now.scalarElements() && now.values().size() == list.items().size()
+                    && (now.elementKind() != AdminConfigValues.Kind.STRING || now.values().equals(list.items()));
+        }
+        String typed = ((ScalarEdit) edit).text() == null ? "" : ((ScalarEdit) edit).text();
+        if (!(before instanceof ScalarNode was) || !(after instanceof ScalarNode now)) {
+            return false;
+        }
+        return switch (was.kind()) {
+            case STRING -> now.raw().equals(typed.replace("\r\n", "\n").replace('\r', '\n'));
+            case BLOCK -> now.raw().equals(withoutLastBreak(typed));
+            case BOOLEAN, INTEGER, DECIMAL, NULL -> true;
+        };
+    }
+
+    private AdminConfigEditException refused() {
+        return new AdminConfigEditException("This can only be changed in " + fileName + ". Nothing was saved.");
+    }
+
+    private static boolean startsWith(List<String> path, List<String> start) {
+        return path.size() >= start.size() && path.subList(0, start.size()).equals(start);
+    }
+
+    private static void collect(Node node, List<String> path, Map<List<String>, String> values) {
+        if (node instanceof ScalarNode scalar) {
+            values.put(path, scalar.kind() + " " + scalar.raw());
+        } else if (node instanceof MapNode map) {
+            values.put(path, "section");
+            for (Node child : map.children()) {
+                collect(child, append(path, child.key()), values);
+            }
+        } else if (node instanceof ListNode list) {
+            values.put(path, "list");
+            for (int index = 0; index < list.elements().size(); index++) {
+                collect(list.elements().get(index), append(path, Integer.toString(index)), values);
+            }
+        }
+    }
+
+    private static List<String> append(List<String> path, String segment) {
+        List<String> longer = new ArrayList<>(path);
+        longer.add(segment);
+        return longer;
     }
 
     private String label(Node node) {
         return AdminConfigGuide.humanize(node.key() == null ? "Value" : node.key());
     }
 
-    private String serialize(List<String> content) {
-        String joined = String.join(lineSeparator, content);
-        return trailingLineSeparator ? joined + lineSeparator : joined;
+    private String lineBreak() {
+        int first = text.indexOf('\n');
+        return first > 0 && text.charAt(first - 1) == '\r' ? "\r\n" : "\n";
     }
 
-    private static Integer listIndex(String segment) {
-        if (segment == null || !segment.matches("\\d+")) {
-            return null;
-        }
-        try {
-            return Integer.parseInt(segment);
-        } catch (NumberFormatException exception) {
-            return null;
-        }
+    private int lineStart(int position) {
+        return text.lastIndexOf('\n', position - 1) + 1;
     }
 
-    private static String detectSeparator(String content) {
-        int crlf = content.indexOf("\r\n");
-        int lf = content.indexOf('\n');
-        if (crlf >= 0 && (lf < 0 || crlf <= lf)) {
-            return "\r\n";
-        }
-        if (content.indexOf('\r') >= 0 && lf < 0) {
-            return "\r";
-        }
-        return "\n";
+    private int lineEnd(int position) {
+        int end = text.indexOf('\n', position);
+        end = end < 0 ? text.length() : end;
+        return end > position && text.charAt(end - 1) == '\r' ? end - 1 : end;
     }
 
-    private static String indent(int spaces) {
-        return " ".repeat(Math.max(0, spaces));
+    private int nextLine(int position) {
+        int end = text.indexOf('\n', position);
+        return end < 0 ? text.length() : end + 1;
+    }
+
+    private static int indentOf(String line) {
+        int index = 0;
+        while (index < line.length() && line.charAt(index) == ' ') {
+            index++;
+        }
+        return index;
+    }
+
+    private static String withoutLastBreak(String typed) {
+        String body = typed == null ? "" : typed.replace("\r\n", "\n").replace('\r', '\n');
+        return body.endsWith("\n") ? body.substring(0, body.length() - 1) : body;
     }
 
     public sealed interface Node permits MapNode, ListNode, ScalarNode {
+        /** Null for the file itself and for the entries of a list. */
         String key();
 
         List<String> comments();
-
-        int startLine();
-
-        int endLine();
-
-        int indent();
     }
 
-    public static final class MapNode implements Node {
-        private final String key;
-        private final String keyToken;
-        private final List<String> comments;
-        private final int startLine;
-        private final int endLine;
-        private final int indent;
-        private final List<Node> children;
-
-        private MapNode(
-                String key,
-                String keyToken,
-                List<String> comments,
-                int startLine,
-                int endLine,
-                int indent,
-                List<Node> children
-        ) {
-            this.key = key;
-            this.keyToken = keyToken;
-            this.comments = comments;
-            this.startLine = startLine;
-            this.endLine = endLine;
-            this.indent = indent;
-            this.children = children;
-        }
-
-        @Override
-        public String key() {
-            return key;
-        }
-
-        public String keyToken() {
-            return keyToken;
-        }
-
-        @Override
-        public List<String> comments() {
-            return comments;
-        }
-
-        @Override
-        public int startLine() {
-            return startLine;
-        }
-
-        @Override
-        public int endLine() {
-            return endLine;
-        }
-
-        @Override
-        public int indent() {
-            return indent;
-        }
-
-        public List<Node> children() {
-            return children;
-        }
+    public record MapNode(String key, List<String> comments, List<Node> children) implements Node {
 
         public Node child(String key) {
-            Node found = null;
             for (Node child : children) {
-                if (child.key() != null && child.key().equals(key)) {
-                    found = child;
+                if (child.key().equals(key)) {
+                    return child;
                 }
             }
-            return found;
+            return null;
         }
     }
 
-    public static final class ListNode implements Node {
-        private final String key;
-        private final String keyToken;
-        private final List<String> comments;
-        private final int startLine;
-        private final int endLine;
-        private final int indent;
-        private final int itemsStart;
-        private final String itemIndent;
-        private final boolean inlineEmpty;
-        private final List<Node> elements;
-
-        private ListNode(
-                String key,
-                String keyToken,
-                List<String> comments,
-                int startLine,
-                int endLine,
-                int indent,
-                int itemsStart,
-                String itemIndent,
-                boolean inlineEmpty,
-                List<Node> elements
-        ) {
-            this.key = key;
-            this.keyToken = keyToken;
-            this.comments = comments;
-            this.startLine = startLine;
-            this.endLine = endLine;
-            this.indent = indent;
-            this.itemsStart = itemsStart;
-            this.itemIndent = itemIndent;
-            this.inlineEmpty = inlineEmpty;
-            this.elements = elements;
-        }
-
-        @Override
-        public String key() {
-            return key;
-        }
-
-        public String keyToken() {
-            return keyToken;
-        }
-
-        @Override
-        public List<String> comments() {
-            return comments;
-        }
-
-        @Override
-        public int startLine() {
-            return startLine;
-        }
-
-        @Override
-        public int endLine() {
-            return endLine;
-        }
-
-        @Override
-        public int indent() {
-            return indent;
-        }
-
-        public int itemsStart() {
-            return itemsStart;
-        }
-
-        public String itemIndent() {
-            return itemIndent;
-        }
-
-        public boolean inlineEmpty() {
-            return inlineEmpty;
-        }
-
-        public List<Node> elements() {
-            return elements;
-        }
+    /**
+     * @param flow   written as {@code [a, b]}, which includes the empty {@code []}
+     * @param column where the key starts
+     * @param after  the position behind the colon of the key
+     */
+    public record ListNode(String key, List<String> comments, List<Node> elements,
+                           boolean flow, int column, int after, int start, int end) implements Node {
 
         public boolean scalarElements() {
-            for (Node element : elements) {
-                if (!(element instanceof ScalarNode)) {
-                    return false;
-                }
-            }
-            return true;
+            return elements.stream().allMatch(ScalarNode.class::isInstance);
+        }
+
+        /** The entries as text. Only for a list of {@link #scalarElements() values}. */
+        public List<String> values() {
+            return scalars().stream().map(ScalarNode::raw).toList();
+        }
+
+        private List<ScalarNode> scalars() {
+            return elements.stream().map(ScalarNode.class::cast).toList();
         }
 
         public AdminConfigValues.Kind elementKind() {
             for (Node element : elements) {
-                if (element instanceof ScalarNode scalar) {
-                    return scalar.kind();
+                if (element instanceof ScalarNode scalar && scalar.kind() != AdminConfigValues.Kind.NULL) {
+                    return scalar.block() ? AdminConfigValues.Kind.STRING : scalar.kind();
                 }
             }
             return AdminConfigValues.Kind.STRING;
         }
 
         public boolean elementQuoted() {
-            for (Node element : elements) {
-                if (element instanceof ScalarNode scalar) {
-                    return scalar.quoted();
-                }
-            }
-            return true;
+            return !(!elements.isEmpty() && elements.get(0) instanceof ScalarNode scalar && !scalar.quoted());
         }
     }
 
-    public static final class ScalarNode implements Node {
-        private final String key;
-        private final String keyToken;
-        private final List<String> comments;
-        private final int startLine;
-        private final int endLine;
-        private final int indent;
-        private final String raw;
-        private final AdminConfigValues.Kind kind;
-        private final boolean quoted;
-        private final boolean listElement;
-        private final boolean block;
-        private final String inlineComment;
-
-        private ScalarNode(
-                String key,
-                String keyToken,
-                List<String> comments,
-                int startLine,
-                int endLine,
-                int indent,
-                String raw,
-                AdminConfigValues.Kind kind,
-                boolean quoted,
-                boolean listElement,
-                boolean block,
-                String inlineComment
-        ) {
-            this.key = key;
-            this.keyToken = keyToken;
-            this.comments = comments;
-            this.startLine = startLine;
-            this.endLine = endLine;
-            this.indent = indent;
-            this.raw = raw;
-            this.kind = kind;
-            this.quoted = quoted;
-            this.listElement = listElement;
-            this.block = block;
-            this.inlineComment = inlineComment;
-        }
-
-        @Override
-        public String key() {
-            return key;
-        }
-
-        public String keyToken() {
-            return keyToken;
-        }
-
-        @Override
-        public List<String> comments() {
-            return comments;
-        }
-
-        @Override
-        public int startLine() {
-            return startLine;
-        }
-
-        @Override
-        public int endLine() {
-            return endLine;
-        }
-
-        @Override
-        public int indent() {
-            return indent;
-        }
-
-        public String raw() {
-            return raw;
-        }
-
-        public AdminConfigValues.Kind kind() {
-            return kind;
-        }
-
-        public boolean quoted() {
-            return quoted;
-        }
-
-        public boolean listElement() {
-            return listElement;
-        }
+    /**
+     * @param raw    the value as players see it, without quotes and escapes
+     * @param column where the key starts, or the dash of an entry in a list
+     */
+    public record ScalarNode(String key, List<String> comments, String raw, AdminConfigValues.Kind kind,
+                             boolean quoted, boolean endsWithBreak, int column, int start, int end) implements Node {
 
         public boolean block() {
-            return block;
-        }
-
-        public String inlineComment() {
-            return inlineComment;
+            return kind == AdminConfigValues.Kind.BLOCK;
         }
     }
 
@@ -568,6 +445,7 @@ public final class AdminConfigDocument {
             return new ScalarEdit(List.copyOf(path), text);
         }
 
+        /** The complete new list. An empty text stays in it as an empty line. */
         static Edit list(List<String> path, List<String> items) {
             return new ListEdit(List.copyOf(path), List.copyOf(items));
         }
@@ -579,493 +457,112 @@ public final class AdminConfigDocument {
     public record ListEdit(List<String> path, List<String> items) implements Edit {
     }
 
-    private record Span(int start, int end, List<String> replacement) {
+    private record Replacement(int start, int end, String text) {
     }
 
-    private static final class Parser {
-        private final String fileName;
-        private final List<String> lines;
+    /** Turns the tree of SnakeYAML into ours, with the position of every value in the text. */
+    private static final class TreeReader {
 
-        private Parser(String fileName, List<String> lines) {
-            this.fileName = fileName;
-            this.lines = lines;
+        private final String text;
+        /** SnakeYAML counts characters like an emoji once, a string counts them twice. */
+        private final int[] offsets;
+
+        private TreeReader(String text) {
+            this.text = text;
+            int count = text.codePointCount(0, text.length());
+            this.offsets = new int[count + 1];
+            for (int index = 0, offset = 0; index <= count; index++) {
+                offsets[index] = offset;
+                offset += offset < text.length() ? Character.charCount(text.codePointAt(offset)) : 0;
+            }
         }
 
-        private MapNode parseRoot() {
-            List<Node> children = new ArrayList<>();
-            int cursor = 0;
-            while (cursor < lines.size()) {
-                int content = nextContent(cursor);
-                if (content < 0) {
-                    break;
-                }
-                Node child = parseKeyAt(content);
-                if (child.endLine() <= content) {
-                    throw error(content, "parser did not advance");
-                }
-                children.add(child);
-                cursor = child.endLine();
-            }
-            return new MapNode(null, null, List.of(), 0, lines.size(), -1, children);
-        }
-
-        private Node parseKeyAt(int lineIndex) {
-            String line = lines.get(lineIndex);
-            int indent = indentOf(line);
-            int colon = keyColon(line, indent);
-            if (colon < 0) {
-                throw error(lineIndex, "expected a key");
-            }
-            String keyToken = line.substring(indent, colon).trim();
-            String key = decodeKey(keyToken);
-            String rawValue = line.substring(colon + 1);
-            return finishValue(key, keyToken, commentsAbove(lineIndex), lineIndex, indent, rawValue, false);
-        }
-
-        private Node finishValue(
-                String key,
-                String keyToken,
-                List<String> comments,
-                int lineIndex,
-                int indent,
-                String rawValue,
-                boolean keyIsListItem
-        ) {
-            String inline = inlineComment(rawValue);
-            String value = withoutInlineComment(rawValue).trim();
-            if (isBlockIndicator(value)) {
-                return parseBlock(key, keyToken, comments, lineIndex, indent, value, inline);
-            }
-            if (startsQuoted(value) && unclosedQuote(rawValue)) {
-                return parseWrappedQuote(key, keyToken, comments, lineIndex, indent, keyIsListItem);
-            }
-            if (value.equals("{}")) {
-                return new MapNode(key, keyToken, comments, lineIndex, lineIndex + 1, indent, List.of());
-            }
-            if (value.equals("[]")) {
-                return new ListNode(key, keyToken, comments, lineIndex, lineIndex + 1, indent,
-                        lineIndex, "", true, List.of());
-            }
-            if (value.isEmpty() && inline == null) {
-                int next = nextContent(lineIndex + 1);
-                if (next >= 0) {
-                    String nextTrim = lines.get(next).trim();
-                    int nextIndent = indentOf(lines.get(next));
-                    if (nextTrim.startsWith("-") && isListUnderKey(keyIsListItem, indent, nextIndent)) {
-                        return parseList(key, keyToken, comments, lineIndex, indent, false);
-                    }
-                    if (!nextTrim.startsWith("-") && nextIndent > indent) {
-                        return parseMap(key, keyToken, comments, lineIndex, indent);
+        /**
+         * @param at    where the key is, or the dash of an entry in a list
+         * @param after the position behind the colon or the dash
+         */
+        private Node read(org.yaml.snakeyaml.nodes.Node node, String key, int at, int after) {
+            List<String> comments = commentsAbove(at);
+            int column = at - lineStart(at);
+            if (node instanceof MappingNode map) {
+                // Bukkit takes the last one when a name is there twice.
+                Map<String, Node> children = new LinkedHashMap<>();
+                for (NodeTuple entry : map.getValue()) {
+                    if (entry.getKeyNode() instanceof org.yaml.snakeyaml.nodes.ScalarNode name) {
+                        int colon = text.indexOf(':', offset(name.getEndMark()));
+                        children.put(name.getValue(), read(entry.getValueNode(), name.getValue(),
+                                offset(name.getStartMark()), colon + 1));
                     }
                 }
-                return scalar(key, keyToken, comments, lineIndex, lineIndex + 1, indent,
-                        "", AdminConfigValues.Kind.NULL, false, keyIsListItem, false, null);
+                return new MapNode(key, comments, List.copyOf(children.values()));
             }
-            AdminConfigValues.Decoded decoded = AdminConfigValues.decode(value);
-            return scalar(key, keyToken, comments, lineIndex, lineIndex + 1, indent,
-                    decoded.raw(), decoded.kind(), decoded.quoted(), keyIsListItem, false, inline);
+            if (node instanceof SequenceNode list) {
+                int start = offset(list.getStartMark());
+                boolean flow = list.getFlowStyle() == DumperOptions.FlowStyle.FLOW;
+                List<Node> elements = new ArrayList<>();
+                int end = start;
+                for (org.yaml.snakeyaml.nodes.Node entry : list.getValue()) {
+                    int behindDash = behindDash(offset(entry.getStartMark()));
+                    Node element = read(entry, null, flow ? start : behindDash - 1, behindDash);
+                    elements.add(element);
+                    end = element instanceof ScalarNode scalar ? scalar.end() : offset(entry.getEndMark());
+                }
+                return new ListNode(key, comments, List.copyOf(elements), flow, column, after, start,
+                        flow ? offset(list.getEndMark()) : end);
+            }
+            return scalar((org.yaml.snakeyaml.nodes.ScalarNode) node, key, comments, column);
         }
 
-        private MapNode parseMap(String key, String keyToken, List<String> comments, int keyLine, int keyIndent) {
-            List<Node> children = new ArrayList<>();
-            int cursor = keyLine + 1;
-            while (cursor < lines.size()) {
-                int content = nextContent(cursor);
-                if (content < 0) {
-                    cursor = lines.size();
-                    break;
-                }
-                if (indentOf(lines.get(content)) <= keyIndent || lines.get(content).trim().startsWith("-")) {
-                    break;
-                }
-                Node child = parseKeyAt(content);
-                if (child.endLine() <= content) {
-                    throw error(content, "parser did not advance");
-                }
-                children.add(child);
-                cursor = child.endLine();
-            }
-            return new MapNode(key, keyToken, comments, keyLine, cursor, keyIndent, children);
-        }
-
-        private ListNode parseList(
-                String key,
-                String keyToken,
-                List<String> comments,
-                int keyLine,
-                int keyIndent,
-                boolean inlineEmpty
-        ) {
-            List<Node> elements = new ArrayList<>();
-            int cursor = keyLine + 1;
-            int itemsStart = -1;
-            String itemIndent = "";
-            Integer itemColumn = null;
-            while (cursor < lines.size()) {
-                if (cursor < lines.size() && lines.get(cursor).trim().isEmpty()) {
-                    cursor++;
-                    continue;
-                }
-                if (cursor < lines.size() && lines.get(cursor).trim().startsWith("#")) {
-                    int ahead = nextContent(cursor);
-                    if (ahead >= 0 && isItemAt(ahead, itemColumn, keyIndent)) {
-                        cursor = ahead;
-                    } else {
-                        break;
+        private ScalarNode scalar(org.yaml.snakeyaml.nodes.ScalarNode node, String key, List<String> comments, int column) {
+            int start = offset(node.getStartMark());
+            int end = offset(node.getEndMark());
+            String value = node.getValue();
+            return switch (node.getScalarStyle()) {
+                case LITERAL, FOLDED -> {
+                    // The mark is behind the empty lines that follow.
+                    while (end > start && Character.isWhitespace(text.charAt(end - 1))) {
+                        end--;
                     }
+                    yield new ScalarNode(key, comments, withoutLastBreak(value), AdminConfigValues.Kind.BLOCK,
+                            false, value.endsWith("\n"), column, start, end);
                 }
-                if (cursor >= lines.size() || !isItemAt(cursor, itemColumn, keyIndent)) {
-                    break;
+                case PLAIN -> {
+                    AdminConfigValues.Decoded decoded = AdminConfigValues.decode(value);
+                    yield new ScalarNode(key, comments, decoded.raw(), decoded.kind(), false, false, column, start, end);
                 }
-                if (itemsStart < 0) {
-                    itemsStart = cursor;
-                    itemIndent = whitespace(lines.get(cursor));
-                    itemColumn = indentOf(lines.get(cursor));
-                }
-                Node element = parseListItem(cursor);
-                if (element.endLine() <= cursor) {
-                    throw error(cursor, "parser did not advance");
-                }
-                elements.add(element);
-                cursor = element.endLine();
-            }
-            if (itemsStart < 0) {
-                itemsStart = keyLine + 1;
-            }
-            return new ListNode(key, keyToken, comments, keyLine, Math.max(cursor, keyLine + 1), keyIndent,
-                    itemsStart, itemIndent, inlineEmpty, elements);
+                default -> new ScalarNode(key, comments, value, AdminConfigValues.Kind.STRING, true, false, column, start, end);
+            };
         }
 
-        private boolean isItemAt(int lineIndex, Integer itemColumn, int keyIndent) {
-            if (lineIndex < 0 || lineIndex >= lines.size()) {
-                return false;
+        private int behindDash(int start) {
+            int position = start;
+            while (position > 0 && Character.isWhitespace(text.charAt(position - 1))) {
+                position--;
             }
-            String trimmed = lines.get(lineIndex).trim();
-            if (!trimmed.startsWith("-")) {
-                return false;
-            }
-            int indent = indentOf(lines.get(lineIndex));
-            if (itemColumn != null) {
-                return indent == itemColumn;
-            }
-            return indent >= keyIndent;
+            return position > 0 && text.charAt(position - 1) == '-' ? position : start;
         }
 
-        private Node parseListItem(int dashLine) {
-            String rest = afterDash(lines.get(dashLine));
-            int dashIndent = indentOf(lines.get(dashLine));
-            List<String> comments = commentsAbove(dashLine);
-            if (rest.isEmpty()) {
-                MapNode nested = parseMap(null, null, comments, dashLine, dashIndent);
-                return nested;
-            }
-            if (isMapEntry(rest)) {
-                int colon = keyColon(rest, 0);
-                String keyToken = rest.substring(0, colon).trim();
-                String key = decodeKey(keyToken);
-                String rawValue = rest.substring(colon + 1);
-                Node first = finishValue(key, keyToken, List.of(), dashLine, dashIndent, rawValue, true);
-                List<Node> children = new ArrayList<>();
-                children.add(first);
-                int cursor = first.endLine();
-                while (cursor < lines.size()) {
-                    int content = nextContent(cursor);
-                    if (content < 0) {
-                        cursor = lines.size();
-                        break;
-                    }
-                    int indent = indentOf(lines.get(content));
-                    String trimmed = lines.get(content).trim();
-                    if (indent <= dashIndent || trimmed.startsWith("-")) {
-                        break;
-                    }
-                    Node more = parseKeyAt(content);
-                    if (more.endLine() <= content) {
-                        throw error(content, "parser did not advance");
-                    }
-                    children.add(more);
-                    cursor = more.endLine();
-                }
-                return new MapNode(null, null, comments, dashLine, cursor, dashIndent, children);
-            }
-            return parseScalarItem(dashLine, rest, comments, dashIndent);
+        private int offset(Mark mark) {
+            return offsets[Math.min(mark.getIndex(), offsets.length - 1)];
         }
 
-        private ScalarNode parseScalarItem(int dashLine, String rest, List<String> comments, int dashIndent) {
-            if (startsQuoted(rest) && unclosedQuote(rest)) {
-                int end = dashLine;
-                StringBuilder block = new StringBuilder(rest);
-                while (unclosedQuote(block.toString()) && end + 1 < lines.size()) {
-                    end++;
-                    block.append('\n').append(lines.get(end).trim());
-                }
-                if (unclosedQuote(block.toString())) {
-                    throw error(dashLine, "unclosed quote");
-                }
-                String raw = AdminConfigValues.foldQuoted(block.toString());
-                return scalar(null, null, comments, dashLine, end + 1, dashIndent,
-                        raw, AdminConfigValues.Kind.STRING, true, true, false, null);
-            }
-            String inline = inlineComment(rest);
-            String value = withoutInlineComment(rest).trim();
-            AdminConfigValues.Decoded decoded = AdminConfigValues.decode(value);
-            return scalar(null, null, comments, dashLine, dashLine + 1, dashIndent,
-                    decoded.raw(), decoded.kind(), decoded.quoted(), true, false, inline);
+        private int lineStart(int position) {
+            return text.lastIndexOf('\n', position - 1) + 1;
         }
 
-        private ScalarNode parseWrappedQuote(
-                String key,
-                String keyToken,
-                List<String> comments,
-                int lineIndex,
-                int indent,
-                boolean listElement
-        ) {
-            int end = lineIndex;
-            StringBuilder block = new StringBuilder(lines.get(lineIndex).substring(keyColon(lines.get(lineIndex), indent) + 1));
-            while (unclosedQuote(block.toString()) && end + 1 < lines.size()) {
-                end++;
-                block.append('\n').append(lines.get(end));
-            }
-            if (unclosedQuote(block.toString())) {
-                throw error(lineIndex, "unclosed quote");
-            }
-            String raw = AdminConfigValues.foldQuoted(block.toString());
-            return scalar(key, keyToken, comments, lineIndex, end + 1, indent,
-                    raw, AdminConfigValues.Kind.STRING, true, listElement, false, null);
-        }
-
-        private ScalarNode parseBlock(
-                String key,
-                String keyToken,
-                List<String> comments,
-                int lineIndex,
-                int indent,
-                String indicator,
-                String inline
-        ) {
-            boolean strip = indicator.contains("-");
-            int cursor = lineIndex + 1;
-            int contentIndent = -1;
-            List<String> content = new ArrayList<>();
-            while (cursor < lines.size()) {
-                String line = lines.get(cursor);
-                if (line.trim().isEmpty()) {
-                    content.add("");
-                    cursor++;
-                    continue;
-                }
-                int lineIndent = indentOf(line);
-                if (lineIndent <= indent) {
-                    break;
-                }
-                if (contentIndent < 0) {
-                    contentIndent = lineIndent;
-                }
-                if (lineIndent < contentIndent) {
-                    break;
-                }
-                content.add(line.substring(contentIndent));
-                cursor++;
-            }
-            while (!content.isEmpty() && content.get(content.size() - 1).isEmpty() && strip) {
-                content.remove(content.size() - 1);
-            }
-            String raw = String.join("\n", content);
-            return scalar(key, keyToken, comments, lineIndex, cursor, indent,
-                    raw, AdminConfigValues.Kind.BLOCK, false, false, true, inline);
-        }
-
-        private ScalarNode scalar(
-                String key,
-                String keyToken,
-                List<String> comments,
-                int start,
-                int end,
-                int indent,
-                String raw,
-                AdminConfigValues.Kind kind,
-                boolean quoted,
-                boolean listElement,
-                boolean block,
-                String inline
-        ) {
-            return new ScalarNode(key, keyToken, comments, start, end, indent, raw, kind, quoted,
-                    listElement, block, inline);
-        }
-
-        private int nextContent(int from) {
-            for (int index = from; index < lines.size(); index++) {
-                String trimmed = lines.get(index).trim();
-                if (trimmed.isEmpty() || trimmed.startsWith("#")) {
-                    continue;
-                }
-                return index;
-            }
-            return -1;
-        }
-
-        private List<String> commentsAbove(int lineIndex) {
-            int start = lineIndex;
-            while (start > 0 && lines.get(start - 1).trim().startsWith("#")) {
-                start--;
-            }
+        private List<String> commentsAbove(int position) {
             List<String> comments = new ArrayList<>();
-            for (int index = start; index < lineIndex; index++) {
-                String trimmed = lines.get(index).trim();
-                if (trimmed.startsWith("#")) {
-                    comments.add(trimmed.substring(1).trim());
+            int line = lineStart(position);
+            while (line > 0) {
+                int above = lineStart(line - 1);
+                String comment = text.substring(above, line).trim();
+                if (!comment.startsWith("#")) {
+                    break;
                 }
+                comments.add(0, comment.substring(1).trim());
+                line = above;
             }
             return List.copyOf(comments);
         }
-
-        private IllegalArgumentException error(int lineIndex, String message) {
-            String preview = lineIndex >= 0 && lineIndex < lines.size() ? lines.get(lineIndex).trim() : "";
-            return new IllegalArgumentException(fileName + " line " + (lineIndex + 1) + ": " + message
-                    + (preview.isEmpty() ? "" : " (" + preview + ")"));
-        }
-    }
-
-    private static boolean isListUnderKey(boolean keyIsListItem, int keyIndent, int nextIndent) {
-        return keyIsListItem ? nextIndent > keyIndent : nextIndent >= keyIndent;
-    }
-
-    private static boolean isBlockIndicator(String value) {
-        return value.startsWith("|") || value.startsWith(">");
-    }
-
-    private static boolean startsQuoted(String value) {
-        return value.startsWith("'") || value.startsWith("\"");
-    }
-
-    private static boolean isMapEntry(String rest) {
-        if (rest.startsWith("'") || rest.startsWith("\"") || rest.startsWith("[") || rest.startsWith("{")) {
-            return false;
-        }
-        int colon = keyColon(rest, 0);
-        if (colon <= 0) {
-            return false;
-        }
-        String key = rest.substring(0, colon).trim();
-        return !key.isEmpty() && !key.contains(" ");
-    }
-
-    private static String afterDash(String line) {
-        String trimmed = line.trim();
-        if (!trimmed.startsWith("-")) {
-            return trimmed;
-        }
-        return trimmed.substring(1).trim();
-    }
-
-    private static int indentOf(String line) {
-        int index = 0;
-        while (index < line.length() && line.charAt(index) == ' ') {
-            index++;
-        }
-        return index;
-    }
-
-    private static String whitespace(String line) {
-        return line.substring(0, indentOf(line));
-    }
-
-    static int keyColon(String line, int indent) {
-        if (line == null || indent > line.length()) {
-            return -1;
-        }
-        int index = Math.max(0, indent);
-        if (index < line.length() && (line.charAt(index) == '"' || line.charAt(index) == '\'')) {
-            char quote = line.charAt(index);
-            index++;
-            while (index < line.length()) {
-                if (line.charAt(index) == quote) {
-                    if (quote == '\'' && index + 1 < line.length() && line.charAt(index + 1) == '\'') {
-                        index += 2;
-                        continue;
-                    }
-                    index++;
-                    break;
-                }
-                if (quote == '"' && line.charAt(index) == '\\' && index + 1 < line.length()) {
-                    index += 2;
-                    continue;
-                }
-                index++;
-            }
-            while (index < line.length() && line.charAt(index) == ' ') {
-                index++;
-            }
-            return index < line.length() && line.charAt(index) == ':' ? index : -1;
-        }
-        int colon = line.indexOf(':', index);
-        return colon <= index ? -1 : colon;
-    }
-
-    static String decodeKey(String token) {
-        if (token.length() >= 2 && ((token.startsWith("\"") && token.endsWith("\""))
-                || (token.startsWith("'") && token.endsWith("'")))) {
-            return AdminConfigValues.unquote(token);
-        }
-        return token;
-    }
-
-    private static String inlineComment(String rawValue) {
-        String stripped = withoutInlineComment(rawValue);
-        if (stripped.length() == rawValue.length()) {
-            return null;
-        }
-        String comment = rawValue.substring(stripped.length()).trim();
-        return comment.isEmpty() ? null : comment;
-    }
-
-    private static String withoutInlineComment(String rawValue) {
-        boolean single = false;
-        boolean doubled = false;
-        boolean escaped = false;
-        for (int index = 0; index < rawValue.length(); index++) {
-            char current = rawValue.charAt(index);
-            if (current == '"' && !single && !escaped) {
-                doubled = !doubled;
-            } else if (current == '\'' && !doubled) {
-                single = !single;
-            } else if (current == '#' && !single && !doubled
-                    && (index == 0 || Character.isWhitespace(rawValue.charAt(index - 1)))) {
-                return rawValue.substring(0, index);
-            }
-            escaped = current == '\\' && doubled && !escaped;
-            if (current != '\\') {
-                escaped = false;
-            }
-        }
-        return rawValue;
-    }
-
-    private static boolean unclosedQuote(String rawValue) {
-        String trimmed = rawValue.stripLeading();
-        if (!trimmed.startsWith("\"") && !trimmed.startsWith("'")) {
-            return false;
-        }
-        boolean single = false;
-        boolean doubled = false;
-        boolean escaped = false;
-        for (int index = 0; index < rawValue.length(); index++) {
-            char current = rawValue.charAt(index);
-            if (current == '"' && !single && !escaped) {
-                doubled = !doubled;
-            } else if (current == '\'' && !doubled) {
-                if (single && index + 1 < rawValue.length() && rawValue.charAt(index + 1) == '\'') {
-                    index++;
-                } else {
-                    single = !single;
-                }
-            }
-            escaped = current == '\\' && doubled && !escaped;
-            if (current != '\\') {
-                escaped = false;
-            }
-        }
-        return single || doubled;
     }
 }
