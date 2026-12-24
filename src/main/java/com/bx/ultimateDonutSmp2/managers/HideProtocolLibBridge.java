@@ -361,18 +361,14 @@ final class HideProtocolLibBridge implements HidePacketBridge {
             removeNametagTeam(viewer, profileId);
             HideState state = hideManager.getState(profileId);
             TextDisplay display = nametagDisplay(profileId);
-            if (!shouldObfuscateFor(viewer, state)) {
-                if (display != null) {
-                    viewer.hideEntity(plugin, display);
-                }
-                return;
+            boolean obfuscated = shouldObfuscateFor(viewer, state);
+            // On Folia this can be out of reach. The ride task takes over once the two are close.
+            if (display != null && plugin.getSpigotScheduler().isOwnedByCurrentRegion(display)) {
+                showDisplay(viewer, display, obfuscated && !profileId.equals(viewer.getUniqueId()));
             }
-            if (display != null && !profileId.equals(viewer.getUniqueId())) {
-                viewer.showEntity(plugin, display);
-            } else if (display != null) {
-                viewer.hideEntity(plugin, display);
+            if (obfuscated) {
+                send(viewer, createObfuscatedNametagTeam(state));
             }
-            send(viewer, createObfuscatedNametagTeam(state));
         } catch (RuntimeException | LinkageError error) {
             plugin.getLogger().log(Level.FINE, "Unable to refresh an obfuscated world nametag.", error);
         }
@@ -454,15 +450,28 @@ final class HideProtocolLibBridge implements HidePacketBridge {
         liftClearOfPlayer(display);
         nametagDisplayIds.add(display.getEntityId());
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            if (viewer.getUniqueId().equals(target.getUniqueId())
-                    || hideManager.canSeeRealIdentity(viewer)) {
-                viewer.hideEntity(plugin, display);
-            } else {
-                viewer.showEntity(plugin, display);
-                sendNametagRide(viewer, target, display);
+            if (plugin.getSpigotScheduler().isOwnedByCurrentRegion(viewer)) {
+                showNametagTo(viewer, target, display);
             }
         }
         startNametagRideTask();
+    }
+
+    private void showNametagTo(Player viewer, Player target, TextDisplay display) {
+        boolean visible = !viewer.getUniqueId().equals(target.getUniqueId())
+                && !hideManager.canSeeRealIdentity(viewer);
+        showDisplay(viewer, display, visible);
+        if (visible) {
+            sendNametagRide(viewer, target, display);
+        }
+    }
+
+    private void showDisplay(Player viewer, TextDisplay display, boolean visible) {
+        if (visible) {
+            viewer.showEntity(plugin, display);
+        } else {
+            viewer.hideEntity(plugin, display);
+        }
     }
 
     /**
@@ -593,10 +602,15 @@ final class HideProtocolLibBridge implements HidePacketBridge {
             stopNametagRideTask();
             return;
         }
+        boolean folia = plugin.getSpigotScheduler().isFolia();
         for (UUID targetUuid : Set.copyOf(nametagDisplays.keySet())) {
             Player target = Bukkit.getPlayer(targetUuid);
             TextDisplay display = nametagDisplay(targetUuid);
             if (target == null || !target.isOnline() || display == null) {
+                continue;
+            }
+            if (folia) {
+                plugin.getSpigotScheduler().runEntity(target, () -> refreshNametagRideOnFolia(target));
                 continue;
             }
             if (!display.getWorld().equals(target.getWorld())) {
@@ -610,6 +624,32 @@ final class HideProtocolLibBridge implements HidePacketBridge {
                 if (!viewer.getUniqueId().equals(targetUuid) && !hideManager.canSeeRealIdentity(viewer)) {
                     sendNametagRide(viewer, target, display);
                 }
+            }
+        }
+    }
+
+    /**
+     * Runs in the region of the hidden player, which is the only one that may touch them, their
+     * display and the players around them (#436). A display that stayed behind in another region
+     * after a teleport is replaced.
+     */
+    private void refreshNametagRideOnFolia(Player target) {
+        TextDisplay display = nametagDisplay(target.getUniqueId());
+        if (display == null || !target.isOnline()) {
+            return;
+        }
+        if (!display.getWorld().equals(target.getWorld())
+                || !plugin.getSpigotScheduler().isOwnedByCurrentRegion(display)) {
+            removeNametagDisplay(target.getUniqueId());
+            syncNametagDisplay(target);
+            return;
+        }
+        if (display.getLocation().distanceSquared(target.getLocation()) > 0.0001D) {
+            plugin.getSpigotScheduler().teleport(display, target.getLocation());
+        }
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (plugin.getSpigotScheduler().isOwnedByCurrentRegion(viewer)) {
+                showNametagTo(viewer, target, display);
             }
         }
     }
@@ -642,10 +682,11 @@ final class HideProtocolLibBridge implements HidePacketBridge {
         }
         Entity entity = Bukkit.getEntity(displayUuid);
         if (entity != null) {
-            try {
-                nametagDisplayIds.remove(entity.getEntityId());
+            nametagDisplayIds.remove(entity.getEntityId());
+            if (plugin.getSpigotScheduler().isOwnedByCurrentRegion(entity)) {
                 entity.remove();
-            } catch (RuntimeException ignored) {
+            } else {
+                plugin.getSpigotScheduler().runEntity(entity, entity::remove);
             }
         }
         if (nametagDisplays.isEmpty()) {

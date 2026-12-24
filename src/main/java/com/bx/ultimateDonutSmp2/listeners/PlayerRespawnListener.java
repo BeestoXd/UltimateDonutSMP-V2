@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.SpawnManager;
 import com.bx.ultimateDonutSmp2.utils.NightVisionUtils;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -20,8 +21,12 @@ public class PlayerRespawnListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onRespawn(PlayerRespawnEvent event) {
+        World deathWorld = event.getPlayer().getWorld();
+        onRespawn(event, deathWorld == null ? null : deathWorld.getName());
+    }
+
+    void onRespawn(PlayerRespawnEvent event, String deathWorldName) {
         Player player = event.getPlayer();
-        String deathWorldName = player.getWorld() == null ? null : player.getWorld().getName();
         boolean respawnRtpAllowed = false;
 
         boolean duelRespawnHandled = plugin.getDuelManager() != null
@@ -30,7 +35,12 @@ public class PlayerRespawnListener implements Listener {
                 && plugin.getFfaManager() != null
                 && plugin.getFfaManager().consumeRespawn(player, event);
 
-        if (!duelRespawnHandled && !ffaRespawnHandled) {
+        // PvpListener sends these players where they belong. Both would teleport them otherwise, and
+        // whichever came last won.
+        boolean rankedRespawn = plugin.getPvpManager() != null
+                && plugin.getPvpManager().handlesRespawn(player.getUniqueId());
+
+        if (!duelRespawnHandled && !ffaRespawnHandled && !rankedRespawn) {
             Location pearlLocation = plugin.getEnderPearlManager() != null
                     ? plugin.getEnderPearlManager().consumePendingTeleport(player.getUniqueId())
                     : null;

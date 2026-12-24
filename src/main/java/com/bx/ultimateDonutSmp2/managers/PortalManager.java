@@ -646,6 +646,16 @@ public class PortalManager {
 
         removeLoadedPortalHologramOrphans(portal.id(), baseLocation, lines.size());
 
+        // On Folia only the region around the portal may look at the hologram (#436).
+        Runnable check = () -> refreshPortalHologram(portal, lines, baseLocation);
+        if (plugin.getSpigotScheduler().isFolia()) {
+            plugin.getSpigotScheduler().runRegion(baseLocation, check);
+        } else {
+            check.run();
+        }
+    }
+
+    private void refreshPortalHologram(PortalDefinition portal, List<String> lines, Location baseLocation) {
         if (!hasValidPortalHologram(portal.id(), lines.size(), baseLocation)) {
             spawnPortalHologram(portal, lines);
             return;
