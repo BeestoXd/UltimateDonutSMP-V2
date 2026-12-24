@@ -1,6 +1,8 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.WorthManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
@@ -11,6 +13,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import com.bx.ultimateDonutSmp2.models.SellCategory;
 
@@ -18,6 +21,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
 
 public class WorthMenu extends BaseMenu {
 
@@ -72,14 +77,10 @@ public class WorthMenu extends BaseMenu {
             return sorted;
         }
 
-        public SortMode next() {
-            SortMode[] values = values();
-            return values[(ordinal() + 1) % values.length];
-        }
-
-        public SortMode previous() {
-            SortMode[] values = values();
-            return values[(ordinal() - 1 + values.length) % values.length];
+        /** The one after this one, or before it with a negative step. */
+        SortMode step(List<SortMode> offered, int step) {
+            int index = offered.indexOf(this);
+            return index < 0 ? offered.get(0) : offered.get(Math.floorMod(index + step, offered.size()));
         }
 
         public static SortMode fromConfig(String raw) {
@@ -103,12 +104,17 @@ public class WorthMenu extends BaseMenu {
     private final int itemsPerPage;
     private final SortMode sortMode;
     private final SellCategory categoryFilter;
+    /** A category of filter.yml, null for every item. */
+    private final String filter;
     private final BaseMenu parentMenu;
 
     public WorthMenu(UltimateDonutSmp2 plugin, int page) {
-        this(plugin, page, SortMode.fromConfig(
-                plugin.getConfigManager().getWorth().getString("BROWSER.DEFAULT-SORT", "CATEGORY")
-        ));
+        this(plugin, page, defaultSort(plugin));
+    }
+
+    private static SortMode defaultSort(UltimateDonutSmp2 plugin) {
+        return SortMode.fromConfig(
+                plugin.getConfigManager().getWorth().getString("BROWSER.DEFAULT-SORT", "CATEGORY"));
     }
 
     public WorthMenu(UltimateDonutSmp2 plugin, int page, SortMode sortMode) {
@@ -133,16 +139,32 @@ public class WorthMenu extends BaseMenu {
     }
 
     public WorthMenu(UltimateDonutSmp2 plugin, int page, SortMode sortMode, SellCategory categoryFilter, BaseMenu parentMenu) {
+        this(plugin, page, sortMode, categoryFilter, null, parentMenu);
+    }
+
+    private WorthMenu(
+            UltimateDonutSmp2 plugin,
+            int page,
+            SortMode sortMode,
+            SellCategory categoryFilter,
+            String filter,
+            BaseMenu parentMenu
+    ) {
         super(plugin,
                 categoryFilter != null
                         ? ColorUtils.toComponent("&8" + categoryFilter.name().replace('_', ' ') + " ITEMS")
-                        : getMenuTitle(plugin),
+                        : getMenuTitle(plugin).replace("{page}", String.valueOf(Math.max(1, page))),
                 plugin.getWorthManager().getBrowserSize());
         this.page = Math.max(1, page);
         this.itemsPerPage = plugin.getWorthManager().getBrowserItemsPerPage();
         this.sortMode = sortMode == null ? SortMode.CATEGORY : sortMode;
         this.categoryFilter = categoryFilter;
+        this.filter = filter;
         this.parentMenu = parentMenu;
+    }
+
+    private WorthMenu with(int page, SortMode sortMode, String filter) {
+        return new WorthMenu(plugin, page, sortMode, categoryFilter, filter, parentMenu);
     }
 
     @Override
@@ -161,99 +183,171 @@ public class WorthMenu extends BaseMenu {
                 break;
             }
 
-            WorthManager.WorthBrowserEntry entry = entries.get(entryIndex);
-            int stackSize = Math.max(1, entry.material().getMaxStackSize());
-            ItemStack displayItem = ItemUtils.createItem(
-                    entry.material(),
-                    replaceItemPlaceholders(
-                            plugin.getConfigManager().getWorth().getString("BROWSER.ITEM.NAME", "&b{item}"),
-                            entry,
-                            stackSize
-                    ),
-                    plugin.getConfigManager().getWorth().getStringList("BROWSER.ITEM.LORE").stream()
-                            .map(line -> replaceItemPlaceholders(line, entry, stackSize))
-                            .toList()
-            );
-            set(inventorySlot, displayItem);
+            set(inventorySlot, createEntry(entries.get(entryIndex)));
         }
 
-        int lastRowStart = inventory.getSize() - 9;
         if (!ItemUtils.isAir(filler)) {
-            set(lastRowStart, ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE));
+            ItemStack dark = ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE);
+            set(inventory.getSize() - 9, dark);
+            place(Control.PREVIOUS, dark);
+            place(Control.NEXT, dark);
         }
-        set(lastRowStart + 1, page > 1
-                ? ItemUtils.createItem(Material.ARROW, "&aPrevious page", List.of("&7Go to page &f" + (page - 1)))
-                : (ItemUtils.isAir(filler) ? null : ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE)));
-        set(lastRowStart + 3, ItemUtils.createItem(
+        buildControls(entries.size());
+    }
+
+    private ItemStack createEntry(WorthManager.WorthBrowserEntry entry) {
+        FileConfiguration worth = plugin.getConfigManager().getWorth();
+        int stackSize = Math.max(1, entry.material().getMaxStackSize());
+        if (worth.getBoolean("BROWSER.SHORT-ENTRIES", false)) {
+            // Without a name of our own, the game shows its name in the language and color it has for it.
+            ItemStack item = new ItemStack(entry.material());
+            ItemMeta meta = item.getItemMeta();
+            if (meta != null) {
+                meta.setLore(ColorUtils.toComponentList(List.of(replaceItemPlaceholders(
+                        worth.getString("BROWSER.ITEM.SHORT-LORE", "&#00FC00$ &f{unit_price_short}"),
+                        entry, stackSize))));
+                item.setItemMeta(meta);
+            }
+            return item;
+        }
+        return ItemUtils.createItem(
+                entry.material(),
+                replaceItemPlaceholders(worth.getString("BROWSER.ITEM.NAME", "&b{item}"), entry, stackSize),
+                worth.getStringList("BROWSER.ITEM.LORE").stream()
+                        .map(line -> replaceItemPlaceholders(line, entry, stackSize))
+                        .toList()
+        );
+    }
+
+    private void buildControls(int entries) {
+        FileConfiguration menus = getMenus();
+        if (page > 1) {
+            place(Control.PREVIOUS, button(menus, "PREVIOUS-PAGE-BUTTON", Material.ARROW, "&fPrevious page",
+                    List.of("&7Go to page &f{page}"), List.of(), page - 1));
+        }
+        if (page < getTotalPages(entries)) {
+            place(Control.NEXT, button(menus, "NEXT-PAGE-BUTTON", Material.ARROW, "&fNext page",
+                    List.of("&7Go to page &f{page}"), List.of(), page + 1));
+        }
+        place(Control.SORT, button(menus, "ORDER-BUTTON", Material.CAULDRON, "&fSort", List.of("{choices}"),
+                offeredSorts().stream().map(mode -> choice(sortName(mode), mode == sortMode)).toList(), page));
+        place(Control.FILTER, button(menus, "FILTER-BUTTON", Material.HOPPER, "&fFilter", List.of("{choices}"),
+                filters().stream().map(name -> choice(name == null
+                        ? menus.getString("PRICE-LIST-MENU.FILTER-BUTTON.EVERYTHING", "Everything")
+                        : LanguageManager.translateBuiltInText(name), Objects.equals(name, filter))).toList(), page));
+        place(Control.RELOAD, button(menus, "RELOAD-BUTTON", Material.ANVIL, "&fItem Prices",
+                List.of("&7Load the list again"), List.of(), page));
+        place(Control.INFO, ItemUtils.createItem(
                 Material.BOOK,
                 "&bWorth browser",
                 List.of(
-                        "&7Page: &f" + page + "&7/&f" + getTotalPages(entries.size()),
-                        "&7Entries: &f" + entries.size()
+                        "&7Page: &f" + page + "&7/&f" + getTotalPages(entries),
+                        "&7Entries: &f" + entries
                 )
         ));
-        FileConfiguration menus = getMenus();
-        String sortTitle = menus != null
-                ? menus.getString("PRICE-LIST-MENU.ORDER-BUTTON.TITLE", "&aSort")
-                : "&aSort";
-        String sortMatStr = menus != null
-                ? menus.getString("PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL", "CAULDRON")
-                : "CAULDRON";
-        Material sortMaterial = ItemUtils.parseMaterial(sortMatStr);
-        if (sortMaterial == null) {
-            sortMaterial = Material.CAULDRON;
-        }
-        String displaySortTitle = sortTitle.contains("{mode}") || sortTitle.contains("{sort}")
-                ? sortTitle.replace("{mode}", sortMode.displayName()).replace("{sort}", sortMode.displayName())
-                : (sortTitle.contains(":") ? sortTitle : sortTitle + ": &f" + sortMode.displayName());
-        List<String> sortLore = ItemUtils.readLore(menus, "PRICE-LIST-MENU.ORDER-BUTTON.LORE", List.of(
-                "&7Left click: &fnext sort",
-                "&7Right click: &fprevious sort"
-        ));
-        set(lastRowStart + 4, ItemUtils.createItem(
-                sortMaterial,
-                displaySortTitle,
-                sortLore
-        ));
-        set(lastRowStart + 7, hasNextPage(entries.size())
-                ? ItemUtils.createItem(Material.ARROW, "&aNext page", List.of("&7Go to page &f" + (page + 1)))
-                : (ItemUtils.isAir(filler) ? null : ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE)));
-        set(lastRowStart + 8, parentMenu != null
+        place(Control.CLOSE, parentMenu != null
                 ? ItemUtils.createItem(Material.BARRIER, "&cBack", List.of("&7Go back to previous menu"))
                 : ItemUtils.createItem(Material.BARRIER, "&cClose", List.of("&7Close this menu")));
     }
 
+    private void place(Control control, ItemStack item) {
+        int slot = slotOf(control);
+        if (slot >= 0) {
+            set(slot, item);
+        }
+    }
+
+    /** @param choices what {choices} in the lore stands for, one line each */
+    private static ItemStack button(
+            FileConfiguration menus,
+            String key,
+            Material fallback,
+            String title,
+            List<String> lore,
+            List<String> choices,
+            int page
+    ) {
+        String path = "PRICE-LIST-MENU." + key;
+        Material material = ItemUtils.parseMaterial(menus.getString(path + ".MATERIAL", fallback.name()));
+        List<String> lines = new ArrayList<>();
+        for (String line : ItemUtils.readLore(menus, path + ".LORE", lore)) {
+            if (line.contains("{choices}")) {
+                lines.addAll(choices);
+            } else {
+                lines.add(line.replace("{page}", String.valueOf(page)));
+            }
+        }
+        return ItemUtils.createItem(material == null ? fallback : material,
+                menus.getString(path + ".TITLE", title).replace("{page}", String.valueOf(page)), lines);
+    }
+
+    private static String choice(String name, boolean active) {
+        return (active ? "&#00FC88• " : "&f• ") + name;
+    }
+
+    private String sortName(SortMode mode) {
+        return getMenus().getString("PRICE-LIST-MENU.ORDER-BUTTON.NAMES." + mode.name(), mode.displayName());
+    }
+
+    private List<SortMode> offeredSorts() {
+        List<SortMode> offered = new ArrayList<>();
+        for (String name : plugin.getConfigManager().getWorth().getStringList("BROWSER.SORTS")) {
+            SortMode mode = SortMode.fromConfig(name);
+            if (!offered.contains(mode)) {
+                offered.add(mode);
+            }
+        }
+        if (offered.isEmpty()) {
+            return List.of(SortMode.values());
+        }
+        SortMode first = defaultSort(plugin);
+        if (!offered.contains(first)) {
+            offered.add(first);
+        }
+        return offered;
+    }
+
+    /** The categories of filter.yml, after null for every item. */
+    private List<String> filters() {
+        List<String> filters = new ArrayList<>();
+        filters.add(null);
+        filters.addAll(plugin.getFilterManager().categoryNames());
+        return filters;
+    }
+
+    /** The buttons in the bottom row, with their place in it before BROWSER.CONTROLS was there. */
+    enum Control {
+        PREVIOUS(1), INFO(3), SORT(4), FILTER(-1), RELOAD(-1), NEXT(7), CLOSE(8);
+
+        private final int formerPlace;
+
+        Control(int formerPlace) {
+            this.formerPlace = formerPlace;
+        }
+    }
+
+    /** @return the slot of a button, -1 if the menu goes without it */
+    private int slotOf(Control control) {
+        int place = plugin.getConfigManager().getWorth()
+                .getInt("BROWSER.CONTROLS." + control.name(), control.formerPlace);
+        return place < 0 || place > 8 ? -1 : inventory.getSize() - 9 + place;
+    }
+
+    private Control controlAt(int slot) {
+        for (Control control : Control.values()) {
+            if (slotOf(control) == slot) {
+                return control;
+            }
+        }
+        return null;
+    }
+
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        int lastRowStart = inventory.getSize() - 9;
         List<WorthManager.WorthBrowserEntry> entries = getSortedEntries();
-
-        if (slot == lastRowStart + 1 && page > 1) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
-            new WorthMenu(plugin, page - 1, sortMode, categoryFilter, parentMenu).open(player);
-            return;
-        }
-
-        if (slot == lastRowStart + 4) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
-            SortMode targetSort = clickType.isRightClick() ? sortMode.previous() : sortMode.next();
-            new WorthMenu(plugin, 1, targetSort, categoryFilter, parentMenu).open(player);
-            return;
-        }
-
-        if (slot == lastRowStart + 7 && hasNextPage(entries.size())) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
-            new WorthMenu(plugin, page + 1, sortMode, categoryFilter, parentMenu).open(player);
-            return;
-        }
-
-        if (slot == lastRowStart + 8) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
-            if (parentMenu != null) {
-                parentMenu.open(player);
-            } else {
-                player.closeInventory();
-            }
+        Control control = slot < 0 ? null : controlAt(slot);
+        if (control != null) {
+            press(control, player, clickType.isRightClick() ? -1 : 1, entries.size());
             return;
         }
 
@@ -282,12 +376,42 @@ public class WorthMenu extends BaseMenu {
         player.sendMessage(ColorUtils.toComponent(formattedMessage, player));
     }
 
+    private void press(Control control, Player player, int step, int entries) {
+        WorthMenu next = switch (control) {
+            case PREVIOUS -> page > 1 ? with(page - 1, sortMode, filter) : null;
+            case NEXT -> page < getTotalPages(entries) ? with(page + 1, sortMode, filter) : null;
+            case SORT -> with(1, sortMode.step(offeredSorts(), step), filter);
+            case FILTER -> {
+                List<String> filters = filters();
+                yield with(1, sortMode, filters.get(Math.floorMod(filters.indexOf(filter) + step, filters.size())));
+            }
+            case RELOAD -> with(page, sortMode, filter);
+            case INFO, CLOSE -> null;
+        };
+        if (next != null) {
+            SoundUtils.play(player, plugin.getConfigManager().getSound(
+                    control == Control.PREVIOUS || control == Control.NEXT ? "MENUS.PAGE-FLIP" : "MENUS.CLICK"));
+            next.open(player);
+        } else if (control == Control.CLOSE) {
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
+            if (parentMenu != null) {
+                parentMenu.open(player);
+            } else {
+                player.closeInventory();
+            }
+        }
+    }
+
     private List<WorthManager.WorthBrowserEntry> getSortedEntries() {
         List<WorthManager.WorthBrowserEntry> entries = plugin.getWorthManager().getBrowserEntries();
         if (categoryFilter != null) {
             entries = entries.stream()
                     .filter(entry -> isEntryInCategory(entry, categoryFilter))
                     .toList();
+        }
+        if (filter != null) {
+            Set<Material> materials = plugin.getFilterManager().resolve(filter);
+            entries = entries.stream().filter(entry -> materials.contains(entry.material())).toList();
         }
         return sortMode.sort(entries);
     }
@@ -301,10 +425,6 @@ public class WorthMenu extends BaseMenu {
             return true;
         }
         return plugin.getShopManager().getSellCategory(new ItemStack(entry.material())) == category;
-    }
-
-    private boolean hasNextPage(int totalEntries) {
-        return page < getTotalPages(totalEntries);
     }
 
     private int getTotalPages(int totalEntries) {
@@ -342,6 +462,8 @@ public class WorthMenu extends BaseMenu {
                 .replace("{unit_price}", NumberUtils.format(entry.unitWorth()))
                 .replace("{unit_price_formatted}", plugin.getCurrencyManager().formatMoney(entry.unitWorth()))
                 .replace("{unit_price_compact}", plugin.getCurrencyManager().formatMoneyCompact(entry.unitWorth()))
+                .replace("{unit_price_short}", plugin.getCurrencyManager()
+                        .formatCompactAmount(CurrencyManager.CurrencyType.MONEY, entry.unitWorth()))
                 .replace("{stack_size}", String.valueOf(stackSize))
                 .replace("{stack_price}", NumberUtils.format(stackPrice))
                 .replace("{stack_price_formatted}", plugin.getCurrencyManager().formatMoney(stackPrice))

@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.menus;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
 import com.bx.ultimateDonutSmp2.dialogs.screens.OrdersDialog;
+import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.OrdersManager;
 import com.bx.ultimateDonutSmp2.models.ItemKey;
 import com.bx.ultimateDonutSmp2.models.Order;
@@ -21,6 +22,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 final class OrdersMenuSupport {
 
@@ -95,6 +97,38 @@ final class OrdersMenuSupport {
         return plugin != null && plugin.getHideManager() != null
                 ? plugin.getHideManager().publicName(order.ownerUuid(), order.ownerName())
                 : (order.ownerName() != null ? order.ownerName() : "");
+    }
+
+    /** An order in the list of all orders, which is short on a new server: the price and how much is left. */
+    static ItemStack createBrowseDisplay(
+            UltimateDonutSmp2 plugin,
+            OrdersManager manager,
+            Order order,
+            boolean ownedByViewer
+    ) {
+        if (!plugin.getConfigManager().getOrders().getBoolean("GUI.MAIN.SHORT_ENTRIES", false)) {
+            return createOrderDisplay(plugin, manager, order, ownedByViewer);
+        }
+        String hint = ownedByViewer
+                ? text(plugin, "ORDERS.GUI.ORDER_ITEM.MANAGE_HINT", "&fClick to manage it")
+                : text(plugin, "ORDERS.GUI.ORDER_ITEM.DELIVER_HINT", "&fClick to deliver");
+        ItemStack display = AuctionHouseMenuSupport.withLore(order.requestedItem(), list(
+                plugin,
+                "ORDERS.GUI.ORDER_ITEM.SHORT_LORE",
+                List.of("", "&#00FC00$ &f{price} &7each", "&7{delivered}/{requested} delivered", "", "{hint}"),
+                "{price}", plugin.getCurrencyManager()
+                        .formatCompactAmount(CurrencyManager.CurrencyType.MONEY, order.priceEach()),
+                "{delivered}", shortCount(order.deliveredQuantity()),
+                "{requested}", shortCount(order.requestedQuantity()),
+                "{hint}", hint
+        ));
+        display.setAmount(1);
+        return display;
+    }
+
+    /** 2.9k for 2900. */
+    private static String shortCount(int amount) {
+        return NumberUtils.formatNice(amount).toLowerCase(Locale.ROOT);
     }
 
     static ItemStack createOrderDisplay(

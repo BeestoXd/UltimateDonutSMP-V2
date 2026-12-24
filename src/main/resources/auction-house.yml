@@ -66,6 +66,8 @@ GUI:
     TITLE: 'Auction (Page {page})'
     SIZE: 54
     ITEMS_PER_PAGE: 45
+    # true shows an item with its normal name and its price. false adds the seller, the time left and more
+    SHORT_ENTRIES: true
     CONTROLS:
       PREVIOUS:
         SLOT: 45
@@ -93,7 +95,7 @@ GUI:
           - '&o&7Buy and sell items'
       SEARCH:
         SLOT: 50
-        MATERIAL: OAK_SIGN
+        MATERIAL: SPYGLASS
         NAME: '&fSearch'
         LORE:
           - '&o&7Start a search'
@@ -155,8 +157,6 @@ SORTING:
     - PRICE_LOWEST
     - PRICE_HIGHEST
     - NEWEST
-    - EXPIRING_SOON
-    - OLDEST
 
 # Automated Auction House Bot System Configuration
 BOTS:

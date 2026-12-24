@@ -32,10 +32,10 @@ customisations.
 | [`PLAYER-STATS-MENU`](#section-player-stats-menu) | section | 4 keys |
 | [`PREFERENCES-MENU`](#section-preferences-menu) | section | 3 keys |
 | [`TOP-PLAYERS-MENU`](#section-top-players-menu) | section | 5 keys |
-| [`SELL-PROGRESS-MENU`](#section-sell-progress-menu) | section | 6 keys |
-| [`SELL-CHEST-MENU`](#section-sell-chest-menu) | section | 2 keys |
-| [`PRICE-LIST-MENU`](#section-price-list-menu) | section | 3 keys |
-| [`TPA-PROMPT-MENU`](#section-tpa-prompt-menu) | section | 3 keys |
+| [`SELL-PROGRESS-MENU`](#section-sell-progress-menu) | section | 9 keys |
+| [`SELL-CHEST-MENU`](#section-sell-chest-menu) | section | 3 keys |
+| [`PRICE-LIST-MENU`](#section-price-list-menu) | section | 8 keys |
+| [`TPA-PROMPT-MENU`](#section-tpa-prompt-menu) | section | 4 keys |
 | [`BOUNTY-BOARD-MENU`](#section-bounty-board-menu) | section | 9 keys |
 | [`BOUNTY-PROMPT-MENU`](#section-bounty-prompt-menu) | section | 5 keys |
 | [`SALES-LOG-MENU`](#section-sales-log-menu) | section | 4 keys |
@@ -1478,7 +1478,7 @@ Selling is always confirmed. Items sit in the grid until the player clicks the s
 | :--- | :--- | :--- | :--- | :--- |
 | `SELL-CHEST-MENU.SELL-NOW-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
 | `SELL-CHEST-MENU.SELL-NOW-BUTTON.SLOT` | `integer` | Any integer | `53` | Inventory slot, `0` is the top-left cell. |
-| `SELL-CHEST-MENU.SELL-NOW-BUTTON.TITLE` | `string` | Any text | `&#00FC00$ &f{worth}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SELL-CHEST-MENU.SELL-NOW-BUTTON.TITLE` | `string` | Any text | `&7~&#00FC00$ &f{worth}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `SELL-CHEST-MENU.SELL-NOW-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
@@ -1503,7 +1503,7 @@ SELL-CHEST-MENU:
   SELL-NOW-BUTTON:
     MATERIAL: 'LIME_STAINED_GLASS_PANE'
     SLOT: 53
-    TITLE: '&#00FC00$ &f{worth}'
+    TITLE: '&7~&#00FC00$ &f{worth}'
     LORE:
     - '&7Sell everything in here'
 ```
@@ -1518,28 +1518,83 @@ SELL-CHEST-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PRICE-LIST-MENU.TITLE` | `string` | Any text | `&8What Items Are Worth` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `PRICE-LIST-MENU.FILLER-MATERIAL` | `string` | Any text | `AIR` | Filler material. |
+| `PRICE-LIST-MENU.TITLE` | `string` | Any text | `&8What Items Are Worth (Page {page})` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `PRICE-LIST-MENU.FORMAT` | `string` | Any text | `&7Worth: &a${price}` | How the value is printed. Placeholders are listed on the feature page. |
 
-### `PRICE-LIST-MENU.ORDER-BUTTON`
+### Entry schema (5 entries)
 
-#### Options
+Each entry under `PRICE-LIST-MENU` is keyed by a name you choose, and every entry accepts the same options:
 
-| Option path | Type | Accepted values | Default | What it does |
+### Shipped entries
+
+| Entry key | `TITLE` | `MATERIAL` |
+| :--- | :--- | :--- |
+| `PREVIOUS-PAGE-BUTTON` | `&fPrevious page` | `ARROW` |
+| `ORDER-BUTTON` | `&fSort` | `CAULDRON` |
+| `RELOAD-BUTTON` | `&fItem Prices` | `ANVIL` |
+| `FILTER-BUTTON` | `&fFilter` | `HOPPER` |
+| `NEXT-PAGE-BUTTON` | `&fNext page` | `ARROW` |
+
+| Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PRICE-LIST-MENU.ORDER-BUTTON.TITLE` | `string` | Any text | `&aSort` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL` | `string` | Any text | `CAULDRON` | Bukkit `Material` name for the icon. |
+| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
+| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
+| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `EVERYTHING` | `string` | Any text | Optional (1/5) | The choice without a filter, before the categories of filter.yml |
+| `NAMES` | `section` | — | Optional (1/5) | Options for names, listed below. |
+
+#### `PRICE-LIST-MENU.<entry>.NAMES`
+
+| Key | Type | Accepted values | Required? | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CATEGORY` | `string` | Any text | Required | Category. |
+| `NAME_A_TO_Z` | `string` | Any text | Required | Name a to z. |
+| `PRICE_HIGH_TO_LOW` | `string` | Any text | Required | Price high to low. |
+| `PRICE_LOW_TO_HIGH` | `string` | Any text | Required | Price low to high. |
 
 <details>
 <summary>Default <code>PRICE-LIST-MENU</code> block as shipped</summary>
 
 ```yaml
 PRICE-LIST-MENU:
-  TITLE: '&8What Items Are Worth'
+  FILLER-MATERIAL: AIR
+  TITLE: '&8What Items Are Worth (Page {page})'
   FORMAT: '&7Worth: &a${price}'
+  # Where the buttons are is in BROWSER.CONTROLS in worth.yml
+  PREVIOUS-PAGE-BUTTON:
+    TITLE: '&fPrevious page'
+    MATERIAL: ARROW
+    LORE:
+    - '&o&7One page back'
   ORDER-BUTTON:
-    TITLE: '&aSort'
+    TITLE: '&fSort'
     MATERIAL: CAULDRON
+    # {choices} is one line for every way to sort, with the one in use in green
+    LORE:
+    - '{choices}'
+    NAMES:
+      PRICE_HIGH_TO_LOW: Highest price
+      PRICE_LOW_TO_HIGH: Lowest price
+      NAME_A_TO_Z: By name
+      CATEGORY: By category
+  RELOAD-BUTTON:
+    TITLE: '&fItem Prices'
+    MATERIAL: ANVIL
+    LORE:
+    - '&o&7Load the list again'
+  FILTER-BUTTON:
+    TITLE: '&fFilter'
+    MATERIAL: HOPPER
+    LORE:
+    - '{choices}'
+    # The choice without a filter, before the categories of filter.yml
+    EVERYTHING: Everything
+  NEXT-PAGE-BUTTON:
+    TITLE: '&fNext page'
+    MATERIAL: ARROW
+    LORE:
+    - '&o&7One page forward'
 ```
 
 </details>
@@ -1639,7 +1694,7 @@ Each entry under `BOUNTY-BOARD-MENU` is keyed by a name you choose, and every en
 | `PREVIOUS-PAGE-BUTTON` | `&fPrevious page` | `ARROW` | `45` |
 | `ORDER-BUTTON` | `&fSort` | `HOPPER` | `48` |
 | `RELOAD-BUTTON` | `&fBounties` | `SKELETON_SKULL` | `49` |
-| `FIND-BUTTON` | `&fSearch` | `OAK_SIGN` | `50` |
+| `FIND-BUTTON` | `&fSearch` | `SPYGLASS` | `50` |
 | `NEXT-PAGE-BUTTON` | `&fNext page` | `ARROW` | `53` |
 
 | Key | Type | Accepted values | Required? | What it does |
@@ -1689,7 +1744,7 @@ BOUNTY-BOARD-MENU:
     - '&7/bounty add [player] [amount]'
   FIND-BUTTON:
     SLOT: 50
-    MATERIAL: OAK_SIGN
+    MATERIAL: SPYGLASS
     NAME: '&fSearch'
     LORE:
     - '&7Start a search'

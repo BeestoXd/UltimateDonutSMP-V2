@@ -28,6 +28,14 @@ final class AuctionHouseMenuSupport {
             boolean ownedByViewer
     ) {
         LanguageManager language = plugin.getLanguageManager();
+        if (showsShortEntries(plugin)) {
+            return withLore(listing.item(), language.menuList(
+                    "AUCTION_HOUSE.ENTRY.SHORT_LORE",
+                    List.of("&#00FC00$ &f{price}"),
+                    "{price}", plugin.getCurrencyManager()
+                            .formatCompactAmount(CurrencyManager.CurrencyType.MONEY, listing.price())
+            ));
+        }
         List<String> defaultLore = List.of(
                 "",
                 "&7Seller: &f{seller}",
@@ -54,6 +62,25 @@ final class AuctionHouseMenuSupport {
                 ? language.menu("AUCTION_HOUSE.ENTRY.MANAGE", "&eClick to manage listing")
                 : language.menu("AUCTION_HOUSE.ENTRY.BUY", "&eBuy this item"));
         return decorateItem(plugin, listing.item(), manager.describeItem(listing.item()), extraLore);
+    }
+
+    static boolean showsShortEntries(UltimateDonutSmp2 plugin) {
+        return plugin.getConfigManager().getAuctionHouse().getBoolean("GUI.BROWSE.SHORT_ENTRIES", false);
+    }
+
+    /** The item with more lines below it. The game shows its name, in the language and color it has for it. */
+    static ItemStack withLore(ItemStack source, List<String> lines) {
+        ItemStack display = source.clone();
+        ItemMeta meta = display.getItemMeta();
+        if (meta != null) {
+            List<String> lore = meta.hasLore() && meta.getLore() != null
+                    ? new ArrayList<>(meta.getLore())
+                    : new ArrayList<>();
+            lore.addAll(ColorUtils.toComponentList(lines));
+            meta.setLore(lore);
+            display.setItemMeta(meta);
+        }
+        return display;
     }
 
     /**

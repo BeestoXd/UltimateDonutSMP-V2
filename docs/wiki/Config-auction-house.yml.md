@@ -221,6 +221,7 @@ GUI Inventory Titles and Sizes
 | `GUI.BROWSE.TITLE` | `string` | Any text | `Auction (Page {page})` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `GUI.BROWSE.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `GUI.BROWSE.ITEMS_PER_PAGE` | `integer` | Any integer | `45` | Items per page. |
+| `GUI.BROWSE.SHORT_ENTRIES` | `boolean` | `true`, `false` | `true` | true shows an item with its normal name and its price. false adds the seller, the time left and more |
 
 #### `GUI.BROWSE.CONTROLS`
 
@@ -236,7 +237,7 @@ Each entry under `GUI.BROWSE.CONTROLS` is keyed by a name you choose, and every 
 | `FILTER` | `&fFilter` | `HOPPER` | `47` |
 | `QUICK_BUY` | `&fQuick Buy` | `ENDER_CHEST` | `48` |
 | `REFRESH` | `&fAuction` | `ANVIL` | `49` |
-| `SEARCH` | `&fSearch` | `OAK_SIGN` | `50` |
+| `SEARCH` | `&fSearch` | `SPYGLASS` | `50` |
 | `PLAYER_ITEMS` | `&fMy Listings` | `CHEST` | `51` |
 | `NEXT` | `&fNext page` | `ARROW` | `53` |
 
@@ -370,6 +371,8 @@ GUI:
     TITLE: 'Auction (Page {page})'
     SIZE: 54
     ITEMS_PER_PAGE: 45
+    # true shows an item with its normal name and its price. false adds the seller, the time left and more
+    SHORT_ENTRIES: true
     CONTROLS:
       PREVIOUS:
         SLOT: 45
@@ -397,7 +400,7 @@ GUI:
           - '&o&7Buy and sell items'
       SEARCH:
         SLOT: 50
-        MATERIAL: OAK_SIGN
+        MATERIAL: SPYGLASS
         NAME: '&fSearch'
         LORE:
           - '&o&7Start a search'
@@ -410,8 +413,6 @@ GUI:
       NEXT:
         SLOT: 53
         MATERIAL: ARROW
-        NAME: '&fNext page'
-        LORE:
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -428,18 +429,16 @@ Auction sorting configuration
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SORTING.DEFAULT` | `string` | Any text | `PRICE_LOWEST` | Default sorting method: PRICE_LOWEST, PRICE_HIGHEST, NEWEST, EXPIRING_SOON, OLDEST |
-| `SORTING.ALLOWED` | `list` | A list of values | _list of 5 items_ | List of allowed sorting options in the GUI |
+| `SORTING.ALLOWED` | `list` | A list of values | _list of 3 items_ | List of allowed sorting options in the GUI |
 
 <details>
-<summary>Default contents of <code>SORTING.ALLOWED</code> (5 items)</summary>
+<summary>Default contents of <code>SORTING.ALLOWED</code> (3 items)</summary>
 
 ```yaml
 ALLOWED:
   - 'PRICE_LOWEST'
   - 'PRICE_HIGHEST'
   - 'NEWEST'
-  - 'EXPIRING_SOON'
-  - 'OLDEST'
 ```
 
 </details>
@@ -457,8 +456,6 @@ SORTING:
     - PRICE_LOWEST
     - PRICE_HIGHEST
     - NEWEST
-    - EXPIRING_SOON
-    - OLDEST
 ```
 
 </details>

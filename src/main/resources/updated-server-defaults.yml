@@ -16,6 +16,8 @@ auction-house.yml:
   PRICING:
     TAX_PAID_BY: SELLER
   GUI:
+    BROWSE:
+      SHORT_ENTRIES: false
     CONFIRM_PURCHASE:
       ITEM:
         SLOT: 11
@@ -29,6 +31,21 @@ orders.yml:
     SELL: false
     AUCTION_LISTING: false
     NEW_ORDER: false
+  GUI:
+    MAIN:
+      SHORT_ENTRIES: false
+
+worth.yml:
+  BROWSER:
+    CONTROLS:
+      PREVIOUS: 1
+      SORT: 4
+      RELOAD: -1
+      FILTER: -1
+      NEXT: 7
+      INFO: 3
+      CLOSE: 8
+    SHORT-ENTRIES: false
 
 spawners.yml:
   SETTINGS:

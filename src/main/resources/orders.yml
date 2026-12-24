@@ -127,6 +127,9 @@ GUI:
     TITLE: 'Orders (Page {page})'
     SIZE: 54
     ITEMS_PER_PAGE: 45
+    # true shows the item with its normal name, the price each and how much was delivered. false adds
+    # when the order expires and names the enchantments one by one
+    SHORT_ENTRIES: true
     BUTTONS:
       PREV:
         SLOT: 45
@@ -142,7 +145,7 @@ GUI:
         MATERIAL: BOOK
       SEARCH:
         SLOT: 50
-        MATERIAL: OAK_SIGN
+        MATERIAL: SPYGLASS
       MY_ORDERS:
         SLOT: 51
         MATERIAL: CHEST

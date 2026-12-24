@@ -95,6 +95,14 @@ ORDERS:
       - "&a{delivered}/{requested} &fGeliefert"
       - ''
       - "&7{time} Bis die Bestellung abläuft"
+      SHORT_LORE:
+      - ""
+      - "&#00FC00$ &f{price} &7pro Stück"
+      - "&7{delivered}/{requested} geliefert"
+      - ""
+      - "{hint}"
+      DELIVER_HINT: "&fKlicke, um zu liefern"
+      MANAGE_HINT: "&fKlicke, um sie zu verwalten"
     CLAIM:
       REFUND_NAME: "&aTreuhandrückzahlung"
       REFUND_LORE:
@@ -259,6 +267,8 @@ MENUS:
       MISSING_NAME: "&cGegenstand fehlt"
       MISSING_LORE:
       - "&7Dieser eintrag hat keine artikeldaten."
+      SHORT_LORE:
+      - "&#00FC00$ &f{price}"
   TEAM-SCREENS:
     ROSTER:
       TITLE: "&8Team"
@@ -726,10 +736,30 @@ MENUS:
   SELL-CHEST-MENU:
     TITLE: "&8Lege hinein, was du verkaufen willst"
   PRICE-LIST-MENU:
-    TITLE: "&8Was Items wert sind"
+    TITLE: "&8Was Items wert sind (Seite {page})"
     FORMAT: "&7Worth: &a${price}"
     ORDER-BUTTON:
-      TITLE: "&aSort"
+      TITLE: "&fSortieren"
+      NAMES:
+        PRICE_HIGH_TO_LOW: "Höchster Preis"
+        PRICE_LOW_TO_HIGH: "Niedrigster Preis"
+        NAME_A_TO_Z: "Nach Name"
+        CATEGORY: "Nach Kategorie"
+    PREVIOUS-PAGE-BUTTON:
+      TITLE: "&fVorherige Seite"
+      LORE:
+      - "&o&7Eine Seite zurück"
+    NEXT-PAGE-BUTTON:
+      TITLE: "&fNächste Seite"
+      LORE:
+      - "&o&7Eine Seite weiter"
+    RELOAD-BUTTON:
+      TITLE: "&fItempreise"
+      LORE:
+      - "&o&7Liste neu laden"
+    FILTER-BUTTON:
+      TITLE: "&fFilter"
+      EVERYTHING: "Alles"
   TPA-PROMPT-MENU:
     TITLE: "&8Tpa{here} annehmen?"
     BUTTONS:
@@ -2720,7 +2750,7 @@ BUILTIN:
   0b9ee4a0cd17fdd4c3c1: "&cAbbrechen"
   3fb683aa851cce47bb00: "&fAbbrechen"
   045972f975adb96ea214: "&cCancelled."
-  2cc687d349cf19ca6e45: "&fcannot add this enchantment"
+  2cc687d349cf19ca6e45: "&fDiese Verzauberung passt nicht dazu"
   b42f72dc75273a5c4cd5: "&cCannot deliver"
   3b6eb916627c1104ceb9: "&8Category filter"
   a8a3291ff0b831b4eff7: "&7Changes are saved instantly."
@@ -2780,7 +2810,7 @@ BUILTIN:
   9f284e1aefc7edc8321b: "&7Click to return without saving"
   04f17e77880ddc2feb73: "&eClick to s..."
   76c7a1585e6324a1f926: "&7Click to select"
-  9a16845fa569e074c3ec: "&fclick to select"
+  9a16845fa569e074c3ec: "&fKlicken zum Auswählen"
   44cbbac83a3dfaa5b82e: "&7Click to select the item you want to order."
   7be128d47dfd598614e0: "&eClick to select this item"
   2dcd257d0d86cefffd5d: "&7Click to select this kit."
@@ -3034,6 +3064,7 @@ BUILTIN:
   1a72388b7b1979980dd7: "&cInvalid split amount."
   af7103e1056344263970: "&7Inventory and will write changes back"
   c874beb958480fb70e6e: "&7Inventory while they remain online."
+  39f588cef0379205db12: "&fItempreise"
   fb58753462a6b6f2b57b: "&7Its old spawn point was outside the new corners, so it has been cleared."
   c20bd851c887ad5d2354: "&ajoined the casual duel queue."
   5d36159644de26ee44a2: "&7Keep chat respectful and report serious issues in the Discord."
@@ -3046,7 +3077,6 @@ BUILTIN:
   4800012800c3d405ccdb: "&cLeave the arena"
   174bcdc6de6d492ce15d: "&7Left click a block to set corner &f1"
   e37337512fa0c15a300f: "&aLeft click for corner 1, right click for corner 2, then run &f/pvp setboundary&a."
-  05a28e87834b74a757c4: "&7Left click: &fnext sort"
   b8573052752a380b5fd6: "&7Left-click a chest, trapped chest, barrel, ender chest, or shulker box to bind it."
   0c9eed6734307da0d2ab: "&aLeft-click takes you there."
   53e75510e01fc871317a: "&7Left-click to change search."
@@ -3058,6 +3088,7 @@ BUILTIN:
   f8ff83f96924399357de: "&6Listing summary"
   5df39433398a9f6d9fae: "&6live edit"
   67e09f1f0cc560076078: "&alive sync"
+  9af342506c4c165ef8e1: "&7Load the list again"
   cc500f5f48648634bb90: "&fListe neu laden"
   13a2a2c90f6842f52bb0: "&eLoading..."
   bf93e0106fe2776c07ad: "&#6BF18DLocation"
@@ -3315,7 +3346,6 @@ BUILTIN:
   6ef3c8996808ae4c1ee3: "&fOhne lieferung zurückkehren"
   c9b819d4ee3410821e0a: "&freward"
   1b0e0592d0ff652090b4: "&7Right click a block to set corner &f2"
-  504a1baed048886493d4: "&7Right click: &fprevious sort"
   97498e06dc57de546f3d: "&cRight-click deletes this area"
   ecc4026f35142a7c58b9: "&cRight-click takes the disguise off."
   dc451bb5914d5e5ccf2d: "&8Rechtsklick zum Entfernen"
@@ -3345,8 +3375,8 @@ BUILTIN:
   09acb9609b6bf66b112e: "&c."
   e34cb426de18e99cf947: "&cSelect both corners with &f/pvp wand &cfirst."
   5765a09ee731cd32cac5: "&cSelect both positions first using &f/cuboid wand&c."
-  048bebf564ebf0aa33ac: "&aSelected"
-  6a7d02f7d1bc2a4acaa1: "&aselected"
+  048bebf564ebf0aa33ac: "&aAusgewählt"
+  6a7d02f7d1bc2a4acaa1: "&aAusgewählt"
   07bd9c4475f5244facbe: "&aSelection complete. &7Cuboid wand removed from your inventory."
   e5a0b67eca557cdab8ff: "&#00A4FCSell"
   596020ed53d55b5bb97b: "&fSell blocks, ores, and drops with"
@@ -3396,8 +3426,8 @@ BUILTIN:
   d85ad8e08e669187eadf: "&#00A4FCSocial & media"
   d8f83560bb48e144fd02: "&cSocial commands are currently disabled."
   930c5f428754fde004cf: "&aSold to another player."
-  3d9fe95847229ddb206e: "&aSort"
   607c82ba03b271b77372: "&eSort"
+  adc73c9a33990b121857: "&fSortieren"
   424c9a75554322d59bc1: "&#00A4FCSpawn"
   307b5f41d42c1c61d8a9: "&7spawn area."
   78cc1170baf80c3ebfeb: "&cSpawn location is not set."
