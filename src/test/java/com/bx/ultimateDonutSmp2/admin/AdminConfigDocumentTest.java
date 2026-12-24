@@ -137,6 +137,106 @@ class AdminConfigDocumentTest {
     }
 
     @Test
+    void theFirstOptionOfAListEntryKeepsItsName() throws Exception {
+        assertEquals("""
+                BUTTONS:
+                - LABEL: "&fMarket" # shown
+                  COMMAND: ah
+                - LABEL: '&fShop'
+                  COMMAND: shop
+                """, edit("""
+                BUTTONS:
+                - LABEL: "&fAuction" # shown
+                  COMMAND: ah
+                - LABEL: '&fShop'
+                  COMMAND: shop
+                """, AdminConfigDocument.Edit.scalar(List.of("BUTTONS", "0", "LABEL"), "&fMarket")));
+    }
+
+    @Test
+    void aColonInsideAValueOrANameIsPartOfIt() throws Exception {
+        String yaml = """
+                ENCHANTMENTS:
+                - efficiency:5
+                - unbreaking:3
+                PRICES:
+                  ENCHANTED_BOOK: 12.5
+                  ENCHANTED_BOOK:LUNGE:3: 187.0
+                """;
+        AdminConfigDocument document = AdminConfigDocument.parse("test.yml", yaml);
+        assertEquals("12.5", assertInstanceOf(AdminConfigDocument.ScalarNode.class,
+                document.resolve(List.of("PRICES", "ENCHANTED_BOOK"))).raw());
+        assertEquals(yaml.replace("unbreaking:3", "\"unbreaking:4\"").replace("187.0", "200.0"), document.apply(List.of(
+                AdminConfigDocument.Edit.list(List.of("ENCHANTMENTS"), List.of("efficiency:5", "unbreaking:4")),
+                AdminConfigDocument.Edit.scalar(List.of("PRICES", "ENCHANTED_BOOK:LUNGE:3"), "200"))));
+    }
+
+    @Test
+    void aListKeepsItsEmptyLinesAndComments() throws Exception {
+        String yaml = """
+                LORE:
+                  # what it does
+                  - '&7Breaks 9 blocks'
+                  - ''
+                  # how long
+                  - '&7Time left: {time}'
+                NEXT: 1
+                """;
+        assertEquals(yaml.replace("  # how long\n", "  - \"&7Fast\"\n  # how long\n"), edit(yaml,
+                AdminConfigDocument.Edit.list(List.of("LORE"),
+                        List.of("&7Breaks 9 blocks", "", "&7Fast", "&7Time left: {time}"))));
+        assertEquals(yaml.replace("  - '&7Breaks 9 blocks'\n", ""), edit(yaml,
+                AdminConfigDocument.Edit.list(List.of("LORE"), List.of("", "&7Time left: {time}"))));
+        assertEquals("LORE: []\nNEXT: 1\n", edit(yaml, AdminConfigDocument.Edit.list(List.of("LORE"), List.of())));
+    }
+
+    @Test
+    void aListOnOneLineStaysAList() throws Exception {
+        assertEquals("WORLDS: [world, \"lobby\", 'world_nether']\n", edit("WORLDS: [world, 'world_nether']\n",
+                AdminConfigDocument.Edit.list(List.of("WORLDS"), List.of("world", "lobby", "world_nether"))));
+        assertEquals("WORLDS:\n  - \"world\"\n  - \"lobby\"\nNEXT: 1\n", edit("WORLDS: []\nNEXT: 1\n",
+                AdminConfigDocument.Edit.list(List.of("WORLDS"), List.of("world", "lobby"))));
+    }
+
+    @Test
+    void textWithSeveralLinesKeepsThem() throws Exception {
+        assertEquals("TITLE: \"&6Hi\\nyou\"\n", edit("TITLE: \"&6Hi\\nthere\"\n",
+                AdminConfigDocument.Edit.scalar(List.of("TITLE"), "&6Hi\nyou")));
+        assertEquals("CHECK: |-\n  first\n\n  last\nNEXT: 1\n", edit("CHECK: |-\n  first\n  second\nNEXT: 1\n",
+                AdminConfigDocument.Edit.scalar(List.of("CHECK"), "first\n\nlast\n")));
+    }
+
+    @Test
+    void wordsThatYamlReadsAsSomethingElseAreQuoted() throws Exception {
+        for (String word : List.of("on", "no", "null", "12", "1e5", "*all", "-", "2025-01-01", "a: b", "#1")) {
+            String edited = edit("NAME: plain\n", AdminConfigDocument.Edit.scalar(List.of("NAME"), word));
+            assertEquals("NAME: \"" + word + "\"\n", edited);
+        }
+        assertEquals("NAME: DIAMOND_SWORD\n", edit("NAME: plain\n",
+                AdminConfigDocument.Edit.scalar(List.of("NAME"), "DIAMOND_SWORD")));
+    }
+
+    @Test
+    void aPriceOrPercentageCanHaveDecimals() throws Exception {
+        assertEquals("PAYMENT-TAX-PERCENT: 2.5\n", edit("PAYMENT-TAX-PERCENT: 2\n",
+                AdminConfigDocument.Edit.scalar(List.of("PAYMENT-TAX-PERCENT"), "2.5")));
+        assertEquals("SLOT: 10\n", edit("SLOT: 9\n", AdminConfigDocument.Edit.scalar(List.of("SLOT"), "010")));
+        assertThrows(AdminConfigEditException.class,
+                () -> edit("SLOT: 9\n", AdminConfigDocument.Edit.scalar(List.of("SLOT"), "2.5")));
+    }
+
+    @Test
+    void namesTheLineOfAMistake() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> AdminConfigDocument.parse("menus.yml", "A: 1\r\nB: 'x\r\nC: 2\r\n"));
+        assertTrue(error.getMessage().startsWith("menus.yml line "), error.getMessage());
+    }
+
+    private static String edit(String yaml, AdminConfigDocument.Edit edit) throws AdminConfigEditException {
+        return AdminConfigDocument.parse("test.yml", yaml).apply(List.of(edit));
+    }
+
+    @Test
     void parsesEveryBundledConfigExceptLanguages() throws Exception {
         Path resources = Path.of("src/main/resources");
         try (Stream<Path> paths = Files.list(resources)) {

@@ -1,5 +1,10 @@
 package com.bx.ultimateDonutSmp2.admin;
 
+import org.yaml.snakeyaml.nodes.NodeId;
+import org.yaml.snakeyaml.nodes.Tag;
+import org.yaml.snakeyaml.resolver.Resolver;
+
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -16,57 +21,58 @@ public final class AdminConfigValues {
         BLOCK
     }
 
-    public record Decoded(Kind kind, String raw, boolean quoted) {
+    /** A value without quotes, and what it is to Bukkit. */
+    public record Decoded(Kind kind, String raw) {
     }
+
+    /** Settings with one of these in the name can have a decimal, also when the file has a whole number. */
+    private static final List<String> DECIMAL_NAMES = List.of(
+            "PRICE", "PERCENT", "FEE", "TAX", "BUDGET", "BALANCE", "MULTIPLIER", "CHANCE", "RADIUS");
 
     private AdminConfigValues() {
     }
 
-    public static Decoded decode(String yamlValue) {
-        if (yamlValue == null) {
-            return new Decoded(Kind.NULL, "", false);
+    /** @param value a yaml value without quotes around it */
+    public static Decoded decode(String value) {
+        String trimmed = value == null ? "" : value.trim();
+        Tag tag = new Resolver().resolve(NodeId.scalar, trimmed, true);
+        if (tag.equals(Tag.NULL)) {
+            return new Decoded(Kind.NULL, "");
         }
-        String trimmed = yamlValue.trim();
-        if (trimmed.isEmpty() || trimmed.equals("~") || trimmed.equalsIgnoreCase("null")) {
-            return new Decoded(Kind.NULL, "", false);
+        if (tag.equals(Tag.BOOL)) {
+            String lower = trimmed.toLowerCase(Locale.ROOT);
+            return new Decoded(Kind.BOOLEAN, String.valueOf(List.of("true", "yes", "on").contains(lower)));
         }
-        if (trimmed.startsWith("|") || trimmed.startsWith(">")) {
-            return new Decoded(Kind.BLOCK, "", false);
+        if (tag.equals(Tag.INT) && trimmed.matches("-?(0|[1-9]\\d*)")) {
+            return new Decoded(Kind.INTEGER, trimmed);
         }
-        if ((trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length() >= 2)
-                || (trimmed.startsWith("\"") && trimmed.endsWith("\"") && trimmed.length() >= 2)) {
-            return new Decoded(Kind.STRING, unquote(trimmed), true);
+        if (tag.equals(Tag.FLOAT) && trimmed.matches("-?\\d+\\.\\d+")) {
+            return new Decoded(Kind.DECIMAL, trimmed);
         }
-        if (trimmed.equals("true") || trimmed.equals("false")) {
-            return new Decoded(Kind.BOOLEAN, trimmed, false);
-        }
-        if (trimmed.matches("-?\\d+")) {
-            return new Decoded(Kind.INTEGER, trimmed, false);
-        }
-        if (trimmed.matches("-?\\d+\\.\\d+")) {
-            return new Decoded(Kind.DECIMAL, trimmed, false);
-        }
-        return new Decoded(Kind.STRING, trimmed, false);
+        return new Decoded(Kind.STRING, trimmed);
     }
 
     /**
      * Formats a value an operator typed. The kind is the value already in the file, so a title
      * stays text even when it looks like a number.
+     *
+     * @param key the name of the setting, null for an entry of a list
      */
-    public static String format(Kind kind, String typed, boolean originallyQuoted) throws AdminConfigEditException {
+    public static String format(String key, Kind kind, String typed, boolean originallyQuoted)
+            throws AdminConfigEditException {
         String text = typed == null ? "" : typed;
         return switch (kind) {
             case BOOLEAN -> formatBoolean(text);
-            case INTEGER -> formatInteger(text);
+            case INTEGER -> formatInteger(text, key != null && DECIMAL_NAMES.stream().anyMatch(
+                    key.toUpperCase(Locale.ROOT)::contains));
             case DECIMAL -> formatDecimal(text);
             case NULL -> formatNull(text);
-            case BLOCK -> text;
-            case STRING -> formatString(text, originallyQuoted);
+            case STRING, BLOCK -> formatString(text, originallyQuoted);
         };
     }
 
     public static String formatListItem(Kind kind, String typed, boolean originallyQuoted) throws AdminConfigEditException {
-        return format(kind == Kind.NULL ? Kind.STRING : kind, typed, originallyQuoted || kind == Kind.STRING);
+        return format(null, kind == Kind.NULL ? Kind.STRING : kind, typed, originallyQuoted || kind == Kind.STRING);
     }
 
     private static String formatBoolean(String text) throws AdminConfigEditException {
@@ -77,30 +83,25 @@ public final class AdminConfigValues {
         throw new AdminConfigEditException("Enter true or false.");
     }
 
-    private static String formatInteger(String text) throws AdminConfigEditException {
-        String trimmed = text.trim();
+    private static String formatInteger(String text, boolean decimalAllowed) throws AdminConfigEditException {
         try {
-            Long.parseLong(trimmed);
+            // Not the typed text: yaml reads 010 as 8.
+            return Long.toString(Long.parseLong(text.trim()));
         } catch (NumberFormatException exception) {
+            if (decimalAllowed) {
+                return formatDecimal(text);
+            }
             throw new AdminConfigEditException("Enter a whole number.");
         }
-        return trimmed;
     }
 
     private static String formatDecimal(String text) throws AdminConfigEditException {
         String trimmed = text.trim();
-        try {
-            double value = Double.parseDouble(trimmed);
-            if (!Double.isFinite(value)) {
-                throw new NumberFormatException(trimmed);
-            }
-        } catch (NumberFormatException exception) {
+        if (!trimmed.matches("[-+]?(\\d+(\\.\\d*)?|\\.\\d+)")) {
             throw new AdminConfigEditException("Enter a decimal number.");
         }
-        if (!trimmed.contains(".") && !trimmed.toLowerCase(Locale.ROOT).contains("e")) {
-            return trimmed + ".0";
-        }
-        return trimmed;
+        java.math.BigDecimal value = new java.math.BigDecimal(trimmed.endsWith(".") ? trimmed + "0" : trimmed);
+        return (value.scale() < 1 ? value.setScale(1) : value).toPlainString();
     }
 
     private static String formatNull(String text) throws AdminConfigEditException {
@@ -112,95 +113,17 @@ public final class AdminConfigValues {
     }
 
     private static String formatString(String text, boolean originallyQuoted) {
-        if (!originallyQuoted && isPlain(text)) {
-            return text;
-        }
-        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+        return !originallyQuoted && isPlain(text) ? text : quote(text);
     }
 
+    static String quote(String text) {
+        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"")
+                .replace("\r\n", "\\n").replace("\n", "\\n").replace("\r", "\\n").replace("\t", "\\t") + "\"";
+    }
+
+    /** Whether yaml reads the text as text when it stands there without quotes. */
     private static boolean isPlain(String text) {
-        if (text.isEmpty()) {
-            return false;
-        }
-        if (!text.matches("[A-Za-z0-9_./+;*-]+")) {
-            return false;
-        }
-        String lower = text.toLowerCase(Locale.ROOT);
-        if (lower.equals("true") || lower.equals("false") || lower.equals("null")
-                || lower.equals("yes") || lower.equals("no")) {
-            return false;
-        }
-        return !text.matches("-?\\d+(\\.\\d+)?");
-    }
-
-    static String unquote(String quoted) {
-        char quote = quoted.charAt(0);
-        String interior = quoted.substring(1, quoted.length() - 1);
-        if (quote == '\'') {
-            return interior.replace("''", "'");
-        }
-        StringBuilder builder = new StringBuilder(interior.length());
-        for (int index = 0; index < interior.length(); index++) {
-            char current = interior.charAt(index);
-            if (current == '\\' && index + 1 < interior.length()) {
-                char next = interior.charAt(++index);
-                builder.append(switch (next) {
-                    case 'n' -> '\n';
-                    case 't' -> '\t';
-                    case 'r' -> '\r';
-                    default -> next;
-                });
-            } else {
-                builder.append(current);
-            }
-        }
-        return builder.toString();
-    }
-
-    /** Folds a quoted scalar that was wrapped across lines back into the value players see. */
-    public static String foldQuoted(String quotedBlock) {
-        String trimmed = quotedBlock.trim();
-        if (trimmed.length() < 2) {
-            return trimmed;
-        }
-        char quote = trimmed.charAt(0);
-        int close = lastClosingQuote(trimmed, quote);
-        if (close <= 0) {
-            return decode(trimmed).raw();
-        }
-        String interior = trimmed.substring(1, close);
-        String[] parts = interior.split("\n", -1);
-        StringBuilder builder = new StringBuilder(parts[0]);
-        for (int index = 1; index < parts.length; index++) {
-            if (parts[index].isBlank()) {
-                builder.append('\n');
-            } else if (!builder.isEmpty() && builder.charAt(builder.length() - 1) != '\n') {
-                builder.append(' ');
-                builder.append(parts[index].stripLeading());
-            } else {
-                builder.append(parts[index].stripLeading());
-            }
-        }
-        String folded = builder.toString();
-        if (quote == '\'') {
-            return folded.replace("''", "'");
-        }
-        return unquote("\"" + folded + "\"");
-    }
-
-    private static int lastClosingQuote(String text, char quote) {
-        for (int index = text.length() - 1; index > 0; index--) {
-            if (text.charAt(index) != quote) {
-                continue;
-            }
-            if (quote == '\'' && index + 1 < text.length() && text.charAt(index + 1) == '\'') {
-                continue;
-            }
-            if (quote == '"' && text.charAt(index - 1) == '\\') {
-                continue;
-            }
-            return index;
-        }
-        return -1;
+        return text.matches("[A-Za-z0-9_/][A-Za-z0-9_./+;*-]*")
+                && new Resolver().resolve(NodeId.scalar, text, true).equals(Tag.STR);
     }
 }
