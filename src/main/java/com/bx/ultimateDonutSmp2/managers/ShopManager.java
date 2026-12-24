@@ -44,6 +44,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.logging.Level;
 
@@ -188,6 +189,8 @@ public class ShopManager {
         private final List<PendingSellHistory> history = new ArrayList<>();
         private final List<Integer> soldSlots = new ArrayList<>();
         private double totalPayout;
+        /** What orders paid. The money is already with the seller. */
+        private double orderPayout;
         /** Mirrors the seller's "Include Shulker on Sell" setting for the whole sale. */
         private boolean expandContainers = true;
     }
@@ -2029,6 +2032,8 @@ public class ShopManager {
         PendingSale sale = createPendingSale(player);
         int firstSlot = Math.max(0, startInclusive);
         int lastSlot = Math.min(inventory.getSize(), Math.max(firstSlot, endExclusive));
+        sellToOrders(player, sale, stacksOf(inventory, firstSlot, lastSlot),
+                (slot, left) -> inventory.setItem(firstSlot + slot, left));
 
         for (int slot = firstSlot; slot < lastSlot; slot++) {
             ItemStack item = inventory.getItem(slot);
@@ -2060,6 +2065,69 @@ public class ShopManager {
         return sale;
     }
 
+    private static ItemStack[] stacksOf(Inventory inventory, int firstSlot, int lastSlot) {
+        ItemStack[] stacks = new ItemStack[lastSlot - firstSlot];
+        for (int slot = firstSlot; slot < lastSlot; slot++) {
+            stacks[slot - firstSlot] = inventory.getItem(slot);
+        }
+        return stacks;
+    }
+
+    private OrderMatching orderMatching() {
+        OrdersManager orders = plugin.getOrdersManager();
+        return orders != null && orders.matching().sellsToOrders() ? orders.matching() : null;
+    }
+
+    /**
+     * First hands over what an order pays more for than the server. Only items the server buys as well,
+     * so nothing leaves for one coin that would have stayed with the player.
+     *
+     * @param keep puts what is left of a stack back into its slot
+     */
+    private void sellToOrders(
+            Player player,
+            PendingSale sale,
+            ItemStack[] stacks,
+            BiConsumer<Integer, ItemStack> keep
+    ) {
+        OrderMatching matching = orderMatching();
+        if (matching == null) {
+            return;
+        }
+        OrderMatching.Plan plan = matching.planSale(
+                player, stacks, sale.expandContainers, item -> serverPriceEach(item, sale));
+        if (plan.isEmpty()) {
+            return;
+        }
+        for (int slot = 0; slot < stacks.length; slot++) {
+            keep.accept(slot, plan.left()[slot]);
+        }
+        OrderMatching.Outcome outcome = matching.deliver(player, plan);
+        plugin.getOrdersManager().giveOrDrop(player, outcome.refused());
+        sale.orderPayout += outcome.paid();
+        if (outcome.amount() > 0) {
+            plugin.getPlayerLogsManager().log(player.getUniqueId(), player.getName(), "Shop", "SHOP_SELL",
+                    "Sold " + outcome.amount() + " items to orders for "
+                            + plugin.getCurrencyManager().formatMoney(outcome.paid()));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+                    "ORDERS.SOLD_TO_ORDERS",
+                    "&7Orders pay more for &f{amount} &7of your items. You got &f{price} &7for them.",
+                    "{amount}", String.valueOf(outcome.amount()),
+                    "{price}", plugin.getCurrencyManager().formatMoney(outcome.paid()))));
+        }
+    }
+
+    /** What the server pays this player for one of these, 0 if it does not buy them. */
+    private double serverPriceEach(ItemStack item, PendingSale sale) {
+        ItemStack one = item.clone();
+        one.setAmount(1);
+        double price = 0D;
+        for (WorthManager.SellWorthEntry entry : plugin.getWorthManager().resolveSellWorthEntries(one, false)) {
+            price += entry.totalWorth() * getCurrentSellMultiplier(sale.currentProgress, entry.category());
+        }
+        return price;
+    }
+
     /**
      * What the given inventory range is worth to this player right now, without selling
      * anything. The sell menu puts this on its confirm button.
@@ -2072,9 +2140,16 @@ public class ShopManager {
         PendingSale preview = createPendingSale(player);
         int firstSlot = Math.max(0, startInclusive);
         int lastSlot = Math.min(inventory.getSize(), Math.max(firstSlot, endExclusive));
+        ItemStack[] stacks = stacksOf(inventory, firstSlot, lastSlot);
         double total = 0;
-        for (int slot = firstSlot; slot < lastSlot; slot++) {
-            ItemStack item = inventory.getItem(slot);
+        OrderMatching matching = orderMatching();
+        if (matching != null) {
+            OrderMatching.Plan plan = matching.previewSale(
+                    player, stacks, preview.expandContainers, item -> serverPriceEach(item, preview));
+            stacks = plan.left();
+            total = plan.payout();
+        }
+        for (ItemStack item : stacks) {
             if (item == null || item.getType().isAir()) {
                 continue;
             }
@@ -2102,7 +2177,7 @@ public class ShopManager {
             Runnable removeSoldItems
     ) {
         if (sale.totalPayout <= 0) {
-            return emptySale();
+            return sale.orderPayout > 0 ? commitSale(player, sale, sendFeedback) : emptySale();
         }
 
         EconomyReason resolvedReason = reason == null ? EconomyReason.SELL_PAYOUT : reason;
@@ -2121,29 +2196,39 @@ public class ShopManager {
         if (held == null || held.getType().isAir() || amount <= 0) {
             return 0;
         }
+        int kept = held.getAmount() - Math.min(amount, held.getAmount());
         ItemStack sold = held.clone();
-        sold.setAmount(Math.min(amount, held.getAmount()));
+        sold.setAmount(held.getAmount() - kept);
 
         PendingSale sale = createPendingSale(player);
-        double payout = collectSellWorthEntries(sold, sale);
+        ItemStack[] left = {sold};
+        sellToOrders(player, sale, new ItemStack[]{sold}, (slot, rest) -> {
+            left[slot] = rest;
+            setHand(player, held, kept + (rest == null ? 0 : rest.getAmount()));
+        });
+        double payout = left[0] == null ? 0D : collectSellWorthEntries(left[0], sale);
         if (payout > 0) {
             sale.totalPayout += payout;
             sale.soldSlots.add(0);
         }
-        SellResult result = executeSale(player, sale, EconomyReason.SELL_PAYOUT, true, () -> {
-            if (sold.getAmount() >= held.getAmount()) {
-                player.getInventory().setItemInMainHand(null);
-                return;
-            }
-            ItemStack rest = held.clone();
-            rest.setAmount(held.getAmount() - sold.getAmount());
-            player.getInventory().setItemInMainHand(rest);
-        });
+        SellResult result = executeSale(player, sale, EconomyReason.SELL_PAYOUT, true,
+                () -> setHand(player, held, kept));
         return result.hasSales() ? result.totalPayout() : 0;
+    }
+
+    private static void setHand(Player player, ItemStack item, int amount) {
+        if (amount <= 0) {
+            player.getInventory().setItemInMainHand(null);
+            return;
+        }
+        ItemStack rest = item.clone();
+        rest.setAmount(amount);
+        player.getInventory().setItemInMainHand(rest);
     }
 
     public double sellInventory(Player player) {
         PendingSale sale = createPendingSale(player);
+        sellToOrders(player, sale, player.getInventory().getContents(), player.getInventory()::setItem);
         ItemStack[] contents = player.getInventory().getContents();
 
         for (int i = 0; i < contents.length; i++) {
@@ -2247,10 +2332,11 @@ public class ShopManager {
             data.addMoneyMade(sale.totalPayout);
         }
 
+        double earned = sale.totalPayout + sale.orderPayout;
         if (sendFeedback) {
-            sendSellFeedback(player, sale.totalPayout);
+            sendSellFeedback(player, earned);
         }
-        if (sale.totalPayout > 0) {
+        if (earned > 0) {
             SoundUtils.play(player, plugin.getConfigManager().getSound("SELL.SUCCESS"));
         }
         if (!leveledUpCategories.isEmpty()) {
@@ -2259,7 +2345,7 @@ public class ShopManager {
 
         return new SellResult(
                 SellStatus.SUCCESS,
-                sale.totalPayout,
+                earned,
                 leveledUpCategories.isEmpty() ? Set.of() : EnumSet.copyOf(leveledUpCategories)
         );
     }

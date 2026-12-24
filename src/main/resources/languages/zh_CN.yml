@@ -1742,6 +1742,8 @@ MESSAGES:
     FULL_INVENTORY: "&cYou need free inventory space to buy that item。"
     ITEM_LISTED: "&f你上架了 {amount} {item}，价格为 &a$ &f{price}"
     ITEM_LISTED_ACTION_BAR: "&f你上架了 {amount} {item}，价格为 &a$ &f{price}"
+    SOLD_TO_ORDER: "&f有订单的出价高于你的标价，{amount} 个{item}已售出：&a$ &f{price}"
+    SOLD_TO_ORDER_ACTION_BAR: "&f{amount} 个{item}已售出：&a$ &f{price}"
     PURCHASE_SUCCESS: "&aPurchased &f{item} &afor &a${price} &afrom &f{seller}&a。"
     ITEM_SOLD: "&#00FC88{buyer} &7购买了你的 {item}，价格为 &#00FC88${price}"
     ITEM_SOLD_ACTION_BAR: "&#00FC88{buyer} &7购买了你的 {item}，价格为 &#00FC88${price}"
@@ -2225,6 +2227,8 @@ MESSAGES:
     AUTO_CLAIM_REFUND: "&a[订单] 已自动领取退款：&f{amount}&a。"
     OWNER_DELIVERY: '&#00FC88{player} &7为你的订单交付了 &f{amount} {item}&7。 &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7交付了 &f{amount} {item}'
+    SOLD_TO_ORDERS: "&7你的物品中有 &f{amount} &7个被出价更高的订单收购，你获得了 &f{price}&7。"
+    BOUGHT_FROM_AUCTION: "&7你的订单在拍卖行以 &f{price} &7买到了 &f{amount} 个{item}&7。"
   STATS-WIPE:
     NO-PERMISSION: "&cYou do not have permission to use stats wipe。"
     PLAYER-ONLY-GUI: "&cOpen the stats wipe gui in-game、or use /uds 统计滑动<target> confirm。"

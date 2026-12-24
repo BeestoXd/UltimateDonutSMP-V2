@@ -2379,6 +2379,8 @@ MESSAGES:
     FULL_INVENTORY: '&cYou need free inventory space to buy that item.'
     ITEM_LISTED: '&fYou listed {amount} {item} for &a$ &f{price}'
     ITEM_LISTED_ACTION_BAR: '&fYou listed {amount} {item} for &a$ &f{price}'
+    SOLD_TO_ORDER: '&fAn order pays more than you asked: {amount} {item} sold for &a$ &f{price}'
+    SOLD_TO_ORDER_ACTION_BAR: '&f{amount} {item} sold for &a$ &f{price}'
     PURCHASE_SUCCESS: '&aPurchased &f{item} &afor &a${price} &afrom &f{seller}&a.'
     ITEM_SOLD: '&#00FC88{buyer} &7bought your {item} for &#00FC88${price}'
     ITEM_SOLD_ACTION_BAR: '&#00FC88{buyer} &7bought your {item} for &#00FC88${price}'
@@ -2878,6 +2880,8 @@ MESSAGES:
     OWNER_DELIVERY: '&#00FC88{player} &7delivered &f{amount} {item} &7to your order.
       &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7delivered &f{amount} {item}'
+    SOLD_TO_ORDERS: '&7Orders pay more for &f{amount} &7of your items. You got &f{price} &7for them.'
+    BOUGHT_FROM_AUCTION: '&7Your order found &f{amount} {item} &7in the auction house for &f{price}&7.'
   STATS-WIPE:
     NO-PERMISSION: '&cYou do not have permission to use stats wipe.'
     PLAYER-ONLY-GUI: '&cOpen the stats wipe gui in-game, or use /uds statswipe <target>

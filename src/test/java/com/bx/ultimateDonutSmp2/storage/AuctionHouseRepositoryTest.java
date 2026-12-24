@@ -13,6 +13,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -125,6 +126,52 @@ class AuctionHouseRepositoryTest {
         } finally {
             first.shutdown();
             second.shutdown();
+        }
+    }
+
+    /** The order keeps the item itself, so the owner must not get it from the auction house as well. */
+    @Test
+    void aSaleToAnOrderOnlyPaysTheSellerAndCanBeTakenBack() {
+        AuctionHouseRepository repository = repository(tempDir.resolve("orders.db"));
+        try {
+            repository.initialize().join();
+            UUID seller = UUID.randomUUID();
+            UUID owner = UUID.randomUUID();
+            long now = System.currentTimeMillis();
+            long id = repository.createListing(seller, "Seller", 102D, 2D,
+                    new ItemStack(Material.DIAMOND_SWORD), now, now + 60_000L, "ALL", 5).join().listing().id();
+
+            assertTrue(repository.markSoldToOrder(id, owner, now + 1).join().isPresent());
+            repository.makeSellerClaimReady(id).join();
+            assertEquals(List.of(seller), repository.loadSnapshot().join().claims().stream()
+                    .map(AuctionClaim::ownerUuid).toList());
+
+            assertTrue(repository.undoSale(id).join());
+            AuctionHouseRepository.Snapshot restored = repository.loadSnapshot().join();
+            assertTrue(restored.claims().isEmpty());
+            assertTrue(repository.markSold(id, owner, now + 2).join().isPresent());
+        } finally {
+            repository.shutdown();
+        }
+    }
+
+    @Test
+    void aSaleStaysOnceTheSellerHasTheMoney() {
+        AuctionHouseRepository repository = repository(tempDir.resolve("paid.db"));
+        try {
+            repository.initialize().join();
+            UUID seller = UUID.randomUUID();
+            long now = System.currentTimeMillis();
+            long id = repository.createListing(seller, "Seller", 102D, 2D,
+                    new ItemStack(Material.DIAMOND_SWORD), now, now + 60_000L, "ALL", 5).join().listing().id();
+            repository.markSoldToOrder(id, UUID.randomUUID(), now + 1).join();
+            repository.makeSellerClaimReady(id).join();
+            long money = repository.loadSnapshot().join().claims().get(0).id();
+            assertTrue(repository.completeClaim(repository.acquireClaim(money, seller).join().orElseThrow()).join());
+
+            assertFalse(repository.undoSale(id).join());
+        } finally {
+            repository.shutdown();
         }
     }
 

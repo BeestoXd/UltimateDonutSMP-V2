@@ -1818,6 +1818,8 @@ MESSAGES:
     FULL_INVENTORY: "&cYou need dan inventory space to buy that item."
     ITEM_LISTED: "&fKamu memasang {amount} {item} seharga &a$ &f{price}"
     ITEM_LISTED_ACTION_BAR: "&fKamu memasang {amount} {item} seharga &a$ &f{price}"
+    SOLD_TO_ORDER: "&fAda order yang membayar lebih dari hargamu: {amount} {item} terjual seharga &a$ &f{price}"
+    SOLD_TO_ORDER_ACTION_BAR: "&f{amount} {item} terjual seharga &a$ &f{price}"
     PURCHASE_SUCCESS: "&aPurchased &f{item} &afor &a${price} &afrom &f{seller}&a."
     ITEM_SOLD: "&#00FC88{buyer} &7membeli {item} kamu seharga &#00FC88${price}"
     ITEM_SOLD_ACTION_BAR: "&#00FC88{buyer} &7membeli {item} kamu seharga &#00FC88${price}"
@@ -2308,6 +2310,8 @@ MESSAGES:
     AUTO_CLAIM_REFUND: "&a[Orders] Pengembalian uang otomatis diambil: &f{amount}&a."
     OWNER_DELIVERY: '&#00FC88{player} &7mengirim &f{amount} {item} &7untuk pesananmu. &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7mengirim &f{amount} {item}'
+    SOLD_TO_ORDERS: "&7Order membayar lebih untuk &f{amount} &7itemmu. Kamu mendapat &f{price}&7."
+    BOUGHT_FROM_AUCTION: "&7Ordermu menemukan &f{amount} {item} &7di auction house seharga &f{price}&7."
   STATS-WIPE:
     NO-PERMISSION: '&cYou do not have permission to use stats wipe.'
     PLAYER-ONLY-GUI: "&cOpen the stats wipe gui in-game, or use /uds statswipe <target>

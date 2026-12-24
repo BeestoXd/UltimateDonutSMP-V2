@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.models.AuctionListing;
 import com.bx.ultimateDonutSmp2.models.ItemKey;
 import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.SignInputUtil;
@@ -292,9 +293,11 @@ public class OrdersManager {
     private volatile boolean networkSubscribed;
     private volatile String networkChannel = "";
     private volatile boolean schemaReady;
+    private final OrderMatching matching;
 
     public OrdersManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
+        this.matching = new OrderMatching(plugin, this);
         ensureTables();
         reload();
     }
@@ -323,6 +326,21 @@ public class OrdersManager {
         }
         networkSubscribed = false;
         networkChannel = "";
+    }
+
+    /** Finds orders for items that are sold or listed somewhere else. */
+    public OrderMatching matching() {
+        return matching;
+    }
+
+    /** The item without the price line that players see on it. */
+    ItemStack withoutWorthLines(ItemStack item) {
+        return normalizeForOrderMatch(item);
+    }
+
+    boolean maySendToOrder(ItemStack item) {
+        return plugin.getCrashProtectionManager()
+                .validateForStorage(item, CrashProtectionManager.Context.ORDERS).allowed();
     }
 
     public DeliveryMode getDeliveryMode() {
@@ -1252,6 +1270,7 @@ public class OrdersManager {
         if (plugin.getServerNotificationManager() != null) {
             plugin.getServerNotificationManager().announceOrderCreated(player, created);
         }
+        matching.buyListings(player, created);
         return new CreateOrderResult(true, null, created, creationFee);
     }
 
@@ -1408,7 +1427,9 @@ public class OrdersManager {
         }
 
         publishOrderEvent("EDIT", orderId);
-        return new EditOrderResult(true, null, getOrder(orderId), 0D);
+        Order updated = getOrder(orderId);
+        matching.buyListings(player, updated);
+        return new EditOrderResult(true, null, updated, 0D);
     }
 
     public synchronized EditOrderResult updateOrderQuantity(Player player, long orderId, int quantity) {
@@ -2102,7 +2123,9 @@ public class OrdersManager {
         }
 
         publishOrderEvent("EDIT", order.id());
-        return new EditOrderResult(true, null, getOrder(order.id()), balanceDelta);
+        Order changed = getOrder(order.id());
+        matching.buyListings(player, changed);
+        return new EditOrderResult(true, null, changed, balanceDelta);
     }
 
     private boolean updateOrderBudgetRow(
@@ -2609,7 +2632,8 @@ public class OrdersManager {
                 }
 
                 long now = System.currentTimeMillis();
-                if (!applyDelivery(liveOrder, player, accepted, quantity, payout, now)) {
+                if (!applyDelivery(liveOrder, player.getUniqueId(), player.getName(),
+                        accepted, quantity, payout, now)) {
                     return new DeliverOrderResult(false, DeliveryFailureReason.DATABASE_ERROR, liveOrder, 0, 0D);
                 }
 
@@ -2637,6 +2661,53 @@ public class OrdersManager {
                 releaseNetworkOrderLock(networkLock);
             }
         }
+    }
+
+    /**
+     * Puts a listing the order bought into the order. The owner gets back what the order had set aside
+     * beyond its price, and the tax on it too, because the price of a listing already includes one.
+     */
+    boolean storeListing(Player owner, long orderId, AuctionListing listing) {
+        Object localLock = localOrderLocks.computeIfAbsent(orderId, ignored -> new Object());
+        synchronized (localLock) {
+            NetworkOrderLock networkLock = acquireNetworkOrderLock(orderId);
+            if (!networkLock.acquired()) {
+                return false;
+            }
+            try {
+                Order order = getOrder(orderId);
+                int quantity = listing.item().getAmount();
+                if (order == null || !order.active() || order.remainingQuantity() < quantity) {
+                    return false;
+                }
+                long now = System.currentTimeMillis();
+                double setAside = roundCurrency(quantity * order.priceEach());
+                if (listing.price() - setAside > EPSILON || !applyDelivery(order, listing.sellerUuid(),
+                        listing.sellerName(), List.of(listing.item()), quantity, listing.price(), now)) {
+                    return false;
+                }
+                giveBack(owner, orderId, roundCurrency(
+                        setAside + TaxUtils.of(setAside, order.taxPercent()) - listing.price()), now);
+                publishOrderEvent("DELIVER", orderId);
+                return true;
+            } finally {
+                releaseNetworkOrderLock(networkLock);
+            }
+        }
+    }
+
+    private void giveBack(Player owner, long orderId, double amount, long now) {
+        if (amount <= EPSILON) {
+            return;
+        }
+        PlayerData data = getPlayerData(owner);
+        if (data == null
+                || !plugin.getEconomyManager().deposit(owner, amount, EconomyReason.ORDER_REFUND).success()) {
+            insertRefundClaim(owner.getUniqueId(), orderId, amount, now);
+            return;
+        }
+        data.setMoneySpent(Math.max(0D, data.getMoneySpent() - amount));
+        plugin.getDatabaseManager().savePlayer(data);
     }
 
     private void tellOwnerAboutDelivery(Player seller, Order order, int quantity) {
@@ -3420,9 +3491,14 @@ public class OrdersManager {
         return -1L;
     }
 
+    /**
+     * @param payout what the seller gets. The order sets its own price aside for every item, so anything
+     *               less leaves money over that has to go back to the owner
+     */
     private boolean applyDelivery(
             Order order,
-            Player deliverer,
+            UUID delivererUuid,
+            String delivererName,
             List<ItemStack> deliveredStacks,
             int deliveredQuantity,
             double payout,
@@ -3452,15 +3528,16 @@ public class OrdersManager {
                     return false;
                 }
 
-                double actualPayout = roundCurrency(actualQuantity * liveOrder.priceEach());
-                if (actualPayout <= 0D || actualPayout - liveOrder.escrowRemaining() > EPSILON) {
+                double setAside = roundCurrency(actualQuantity * liveOrder.priceEach());
+                if (setAside <= 0D || setAside - liveOrder.escrowRemaining() > EPSILON) {
                     conn.rollback();
                     return false;
                 }
+                double actualPayout = Math.min(setAside, payout);
 
                 int newDeliveredQuantity = liveOrder.deliveredQuantity() + actualQuantity;
                 double newPaidAmount = roundCurrency(liveOrder.paidAmount() + actualPayout);
-                double newEscrow = roundCurrency(Math.max(0D, liveOrder.escrowRemaining() - actualPayout));
+                double newEscrow = roundCurrency(Math.max(0D, liveOrder.escrowRemaining() - setAside));
                 OrderStatus nextStatus = newDeliveredQuantity >= liveOrder.requestedQuantity()
                         ? OrderStatus.FILLED
                         : OrderStatus.ACTIVE;
@@ -3486,8 +3563,8 @@ public class OrdersManager {
                         "insert into order_deliveries (order_id, deliverer_uuid, deliverer_name, quantity, payout, created_at) " +
                                 "values (?,?,?,?,?,?)")) {
                     insertDelivery.setLong(1, liveOrder.id());
-                    insertDelivery.setString(2, deliverer.getUniqueId().toString());
-                    insertDelivery.setString(3, deliverer.getName());
+                    insertDelivery.setString(2, delivererUuid.toString());
+                    insertDelivery.setString(3, delivererName);
                     insertDelivery.setInt(4, actualQuantity);
                     insertDelivery.setDouble(5, actualPayout);
                     insertDelivery.setLong(6, createdAt);

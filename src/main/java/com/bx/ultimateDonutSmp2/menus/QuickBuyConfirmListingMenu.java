@@ -118,7 +118,9 @@ public class QuickBuyConfirmListingMenu extends BaseMenu {
                     duration,
                     AuctionCategory.ALL
             ).thenAccept(result -> plugin.getSpigotScheduler().runEntity(player, () -> {
-                if (result.success()) {
+                if (result.soldToOrders()) {
+                    plugin.getAuctionHouseManager().announceSoldToOrders(player, itemToSell, result);
+                } else if (result.success()) {
                     QuickBuySounds.play(player, plugin, QuickBuySounds.LIST_ITEM);
                     String successMsg = plugin.getConfigManager().getMessageOrDefault(
                             "AUCTION_HOUSE.ITEM_LISTED",
