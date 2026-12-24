@@ -87,7 +87,8 @@ public class QuickBuyTransactionsMenu extends BaseMenu {
             if (meta != null) {
                 List<String> lore = new ArrayList<>();
                 String itemName = plugin.getAuctionHouseManager().describeItem(listing.item());
-                String formattedPrice = NumberUtils.formatNice(listing.price());
+                String formattedPrice = NumberUtils.formatNice(
+                        sold ? plugin.getAuctionHouseManager().priceForSeller(listing) : listing.price());
                 if (sold) {
                     String buyerName = "Unknown";
                     if (listing.buyerUuid() != null) {

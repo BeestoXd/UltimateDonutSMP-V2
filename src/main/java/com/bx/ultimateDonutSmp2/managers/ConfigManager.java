@@ -769,6 +769,12 @@ public class ConfigManager {
             return true;
         }
 
+        // The same for auctions. The section itself stays mergeable for files that predate it.
+        if ("auction-house.yml".equals(resourceName)
+                && path.startsWith("SETTINGS.MAX_ACTIVE_LISTINGS_BY_PERMISSION.")) {
+            return true;
+        }
+
         // Bot settings and item definitions are customized by server admins.
         if (("orders.yml".equals(resourceName) || "auction-house.yml".equals(resourceName))
                 && (path.equals("BOTS") || path.startsWith("BOTS.") || path.equals("ITEMS") || path.startsWith("ITEMS."))) {

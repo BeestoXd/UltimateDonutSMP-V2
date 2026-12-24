@@ -7,6 +7,7 @@ import com.bx.ultimateDonutSmp2.models.EconomyTransactionResult;
 import com.bx.ultimateDonutSmp2.models.EconomyTransferResult;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingDefaults;
+import com.bx.ultimateDonutSmp2.utils.TaxUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -216,12 +217,34 @@ public class EconomyManager {
         );
     }
 
+    /** What {@code /pay} takes from the sender on top of the amount. The other player gets all of the amount. */
+    public double getPaymentTax(double amount) {
+        return TaxUtils.of(amount, getPaymentTaxPercent());
+    }
+
+    public double getPaymentTaxPercent() {
+        return Math.max(0D, plugin.getConfigManager().getConfig().getDouble("SETTINGS.PAYMENT-TAX-PERCENT", 0D));
+    }
+
     public EconomyTransferResult transfer(
             UUID senderUuid,
             String senderName,
             UUID recipientUuid,
             String recipientName,
             double amount,
+            EconomyReason reason
+    ) {
+        return transfer(senderUuid, senderName, recipientUuid, recipientName, amount, 0D, reason);
+    }
+
+    /** Moves an amount and takes the tax from the sender as well, or does nothing at all. */
+    public EconomyTransferResult transfer(
+            UUID senderUuid,
+            String senderName,
+            UUID recipientUuid,
+            String recipientName,
+            double amount,
+            double tax,
             EconomyReason reason
     ) {
         if (!isValidPositiveAmount(amount)) {
@@ -276,7 +299,8 @@ public class EconomyManager {
 
         double normalizedAmount = roundCurrency(amount);
         double senderBefore = roundCurrency(sender.data().getMoney());
-        if (senderBefore + EPSILON < normalizedAmount) {
+        double paid = roundCurrency(normalizedAmount + Math.max(0D, tax));
+        if (senderBefore + EPSILON < paid) {
             return transferFailure(
                     EconomyFailureReason.INSUFFICIENT_FUNDS,
                     reason,
@@ -289,7 +313,7 @@ public class EconomyManager {
         }
 
         double recipientBefore = roundCurrency(recipient.data().getMoney());
-        sender.data().setMoney(roundCurrency(senderBefore - normalizedAmount));
+        sender.data().setMoney(roundCurrency(senderBefore - paid));
         recipient.data().setMoney(roundCurrency(recipientBefore + normalizedAmount));
 
         saveLoadedAccount(sender);
@@ -303,6 +327,9 @@ public class EconomyManager {
                 "Economy",
                 "ECONOMY_TRANSFER",
                 "Paid " + rName + " " + plugin.getCurrencyManager().formatMoney(normalizedAmount)
+                        + (paid > normalizedAmount
+                        ? " and " + plugin.getCurrencyManager().formatMoney(paid - normalizedAmount) + " tax"
+                        : "")
         );
         plugin.getPlayerLogsManager().log(
                 recipientUuid,

@@ -832,6 +832,7 @@ MENUS:
       - "&7Tidak jadi"
     PLAYER-HEAD:
       TITLE: '&#00FC00{player}'
+      TAX-LORE: "&7Pajak ({percent}%): &f{tax}"
   SELLALL-CONFIRM-MENU:
     TITLE: "&8Konfirmasi jual semua"
     ACCEPT-BUTTON:
@@ -2056,10 +2057,12 @@ MESSAGES:
       BAD-AMOUNT: "&cItu bukan jumlah. Tulis angka seperti 250, 100k, 1.5M, atau 2b."
       AMOUNT-TOO-LOW: "&cJumlahnya harus lebih dari nol."
       MONEY-SHORT: "&cUangmu belum cukup."
+      TAX-SHORT: "&cDengan pajak jadi {total}. Uangmu belum cukup."
       PAYMENT-FAILED: "&cPembayaran gagal. Uangmu sudah kembali."
       PLAYER-NOT-ONLINE: "&cPemain itu sedang offline."
       UNKNOWN-TARGET: "&cTidak ada data untuk pemain itu."
       SENT: "&7Kamu mengirim &a${amount}&7 ke &b{player}&7."
+      TAX-NOTE: " &7(Pajak: {tax}&7)"
       ARRIVED: "&b{player}&7 mengirimimu &a${amount}&7."
       TARGET-REFUSES-PAYMENTS: "&cPemain itu tidak menerima pembayaran."
   SHARD_PAY:

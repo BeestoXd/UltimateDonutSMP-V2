@@ -15,6 +15,7 @@ import com.bx.ultimateDonutSmp2.models.OrderSort;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.TaxUtils;
 import io.papermc.paper.dialog.DialogResponseView;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -321,7 +322,9 @@ public final class OrdersDialog extends DialogScreen {
         }
         String itemName = manager.describeItem(item);
         String price = stripNumber(session.getPriceEach());
-        String total = stripNumber(manager.roundCurrency(session.getAmount() * session.getPriceEach()));
+        double budget = manager.roundCurrency(session.getAmount() * session.getPriceEach());
+        double tax = TaxUtils.of(budget, manager.getTaxPercent());
+        String total = stripNumber(manager.roundCurrency(budget + tax));
         var reviewScreen = screen(player)
                 .title(text("ORDERS.GUI.DIALOG.REVIEW.TITLE", "Review Order"))
                 .item(item.clone())
@@ -343,8 +346,15 @@ public final class OrdersDialog extends DialogScreen {
                                 "{symbol}", plugin.getCurrencyManager().symbol(CurrencyManager.CurrencyType.MONEY),
                                 "{symbol_colored}", plugin.getCurrencyManager().coloredSymbol(CurrencyManager.CurrencyType.MONEY)
                         )
-                ))
-                .text(formatPriceLine(
+                ));
+        if (tax > 0D) {
+            reviewScreen.text(text(
+                    "ORDERS.GUI.DIALOG.REVIEW.TAX",
+                    "&7Tax ({percent}%): &a$ &f{tax}",
+                    "{tax}", stripNumber(tax),
+                    "{percent}", TaxUtils.formatPercent(manager.getTaxPercent())));
+        }
+        reviewScreen.text(formatPriceLine(
                         "Total:",
                         total,
                         text(

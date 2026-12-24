@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.PaymentUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
+import com.bx.ultimateDonutSmp2.utils.TaxUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -117,9 +118,17 @@ public class PayConfirmMenu extends BaseMenu {
                 "&7To: &f{player}",
                 "&7Amount: {amount}"
         );
-        List<String> playerLore = menus != null
+        List<String> playerLore = new java.util.ArrayList<>(menus != null
                 ? ItemUtils.readLore(menus, "PAY-PROMPT-MENU.PLAYER-HEAD.LORE", defaultPlayerLore)
-                : defaultPlayerLore;
+                : defaultPlayerLore);
+        double tax = paymentType == PaymentType.MONEY && plugin != null && plugin.getEconomyManager() != null
+                ? plugin.getEconomyManager().getPaymentTax(moneyAmount)
+                : 0D;
+        if (tax > 0D && menus != null) {
+            playerLore.add(menus.getString("PAY-PROMPT-MENU.PLAYER-HEAD.TAX-LORE", "&7Tax: &f{tax}")
+                    .replace("{tax}", plugin.getCurrencyManager().formatMoney(tax))
+                    .replace("{percent}", TaxUtils.formatPercent(plugin.getEconomyManager().getPaymentTaxPercent())));
+        }
 
         set(getCancelSlot(), ItemUtils.createItem(
                 cancelMaterial,

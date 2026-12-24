@@ -307,6 +307,8 @@ PAY-REVIEW-SCREEN:
   COLUMNS: 2
   CELL-WIDTH: 150
   SUM-LABEL: "&#00FC00$ &f%amount%"
+  # Only shown when PAYMENT-TAX-PERCENT in config.yml is above 0
+  TAX-LABEL: "&7Tax (%percent%%): &f%tax%"
   DECLINE-LABEL: "&cNo"
   DECLINE-ACTION: "ultimatedonutsmp2:pay_target_%target_uuid%"
   ACCEPT-LABEL: "&#00FC00Yes"

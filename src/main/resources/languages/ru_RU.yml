@@ -759,6 +759,7 @@ MENUS:
       - "&7Не нужно"
     PLAYER-HEAD:
       TITLE: '&#00FC00{player}'
+      TAX-LORE: "&7Налог ({percent}%): &f{tax}"
   SELLALL-CONFIRM-MENU:
     TITLE: '&8Confirm sell all'
     ACCEPT-BUTTON:
@@ -1987,10 +1988,12 @@ MESSAGES:
       BAD-AMOUNT: "&cЭто не сумма. Введите число, например 250, 100k, 1.5M или 2b."
       AMOUNT-TOO-LOW: "&cСумма должна быть больше нуля."
       MONEY-SHORT: "&cНа это пока не хватает денег."
+      TAX-SHORT: "&cС налогом это {total}. На это пока не хватает денег."
       PAYMENT-FAILED: "&cПлатёж не прошёл. Деньги вернулись к вам."
       PLAYER-NOT-ONLINE: "&cЭтот игрок не в сети."
       UNKNOWN-TARGET: "&cПо этому игроку нет данных."
       SENT: "&7Вы отправили &a${amount}&7 игроку &b{player}&7."
+      TAX-NOTE: " &7(Налог: {tax}&7)"
       ARRIVED: "&b{player}&7 прислал вам &a${amount}&7."
       TARGET-REFUSES-PAYMENTS: "&cЭтот игрок не принимает платежи."
   SHARD_PAY:

@@ -206,7 +206,8 @@ public final class PlayerAuctionGui extends BaseMenu {
                 plugin,
                 "GUI.PLAYER_ITEMS.LISTING.BASE_LORE",
                 List.of("", "&7Price: {price}", "&7Status: &f{status}"),
-                "{price}", plugin.getCurrencyManager().formatMoney(listing.price()),
+                "{price}", plugin.getCurrencyManager().formatMoney(
+                        plugin.getAuctionHouseManager().priceForSeller(listing)),
                 "{status}", status
         ).stream().map(ColorUtils::colorize).toList());
         if (listing.active()) {

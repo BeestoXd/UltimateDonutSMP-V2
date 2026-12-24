@@ -1252,6 +1252,8 @@ CONFIRM-LISTING:
     SLOT: 13
     NOTICE-LINE-1: '&fPlayers can buy this'
     NOTICE-LINE-2: '&ffrom you for &#00FC00$ &#00FC00{price}'
+    # Only shown when TAX_PERCENT in auction-house.yml is above 0
+    PAYOUT-LINE: '&7You get &#00FC00$ &#00FC00{payout}'
 
 # Transactions log (54-slot chest menu) configuration
 TRANSACTIONS:

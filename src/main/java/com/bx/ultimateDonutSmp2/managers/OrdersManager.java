@@ -34,6 +34,7 @@ import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemSerializationUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
+import com.bx.ultimateDonutSmp2.utils.TaxUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -1199,12 +1200,13 @@ public class OrdersManager {
         }
 
         double creationFee = getCreationFee();
-        double requiredBalance = totalBudget + creationFee;
-        if (!plugin.getEconomyManager().has(player, requiredBalance)) {
+        double taxPercent = getTaxPercent();
+        double paid = roundCurrency(totalBudget + TaxUtils.of(totalBudget, taxPercent));
+        if (!plugin.getEconomyManager().has(player, paid + creationFee)) {
             return new CreateOrderResult(false, CreateFailureReason.NO_MONEY, null, creationFee);
         }
 
-        var escrowWithdraw = plugin.getEconomyManager().withdraw(player, totalBudget, EconomyReason.ORDER_CREATE_ESCROW);
+        var escrowWithdraw = plugin.getEconomyManager().withdraw(player, paid, EconomyReason.ORDER_CREATE_ESCROW);
         if (!escrowWithdraw.success()) {
             return new CreateOrderResult(false, CreateFailureReason.NO_MONEY, null, creationFee);
         }
@@ -1213,7 +1215,7 @@ public class OrdersManager {
         if (creationFee > 0D) {
             var feeResult = plugin.getEconomyManager().withdraw(player, creationFee, EconomyReason.ORDER_CREATE_FEE);
             if (!feeResult.success()) {
-                plugin.getEconomyManager().deposit(player, totalBudget, EconomyReason.ORDER_REFUND);
+                plugin.getEconomyManager().deposit(player, paid, EconomyReason.ORDER_REFUND);
                 return new CreateOrderResult(false, CreateFailureReason.NO_MONEY, null, creationFee);
             }
             feeWithdrawn = true;
@@ -1229,19 +1231,20 @@ public class OrdersManager {
                 pending.getAmount(),
                 pending.getPriceEach(),
                 totalBudget,
+                taxPercent,
                 now,
                 expiresAt
         );
 
         if (orderId <= 0L) {
-            plugin.getEconomyManager().deposit(player, totalBudget, EconomyReason.ORDER_REFUND);
+            plugin.getEconomyManager().deposit(player, paid, EconomyReason.ORDER_REFUND);
             if (feeWithdrawn) {
                 plugin.getEconomyManager().deposit(player, creationFee, EconomyReason.ORDER_REFUND);
             }
             return new CreateOrderResult(false, CreateFailureReason.DATABASE_ERROR, null, creationFee);
         }
 
-        ownerData.addMoneySpent(totalBudget + creationFee);
+        ownerData.addMoneySpent(paid + creationFee);
         plugin.getDatabaseManager().savePlayer(ownerData);
         pendingCreations.remove(player.getUniqueId());
         publishOrderEvent("CREATE", orderId);
@@ -2063,7 +2066,9 @@ public class OrdersManager {
             return new EditOrderResult(false, EditFailureReason.TOTAL_TOO_HIGH, order, 0D);
         }
 
-        double balanceDelta = roundCurrency(totalBudget - order.escrowRemaining());
+        double taxPercent = getTaxPercent();
+        double balanceDelta = roundCurrency(
+                totalBudget + TaxUtils.of(totalBudget, taxPercent) - order.refund());
         boolean withdrewDelta = false;
         if (balanceDelta > EPSILON) {
             if (!plugin.getEconomyManager().has(player, balanceDelta)) {
@@ -2077,7 +2082,8 @@ public class OrdersManager {
             withdrewDelta = true;
         }
 
-        boolean updated = updateOrderBudgetRow(player, order.id(), requestedQuantity, normalizedPrice, totalBudget);
+        boolean updated = updateOrderBudgetRow(
+                player, order.id(), requestedQuantity, normalizedPrice, totalBudget, taxPercent);
         if (!updated) {
             if (withdrewDelta) {
                 plugin.getEconomyManager().deposit(player, balanceDelta, EconomyReason.ORDER_REFUND);
@@ -2089,7 +2095,8 @@ public class OrdersManager {
             double refund = roundCurrency(Math.abs(balanceDelta));
             EconomyTransactionResult deposit = plugin.getEconomyManager().deposit(player, refund, EconomyReason.ORDER_REFUND);
             if (!deposit.success()) {
-                updateOrderBudgetRow(player, order.id(), order.requestedQuantity(), order.priceEach(), order.totalBudget());
+                updateOrderBudgetRow(player, order.id(), order.requestedQuantity(), order.priceEach(),
+                        order.totalBudget(), order.taxPercent());
                 return new EditOrderResult(false, economyFailureToEditFailure(deposit), order, balanceDelta);
             }
         }
@@ -2098,17 +2105,26 @@ public class OrdersManager {
         return new EditOrderResult(true, null, getOrder(order.id()), balanceDelta);
     }
 
-    private boolean updateOrderBudgetRow(Player player, long orderId, int requestedQuantity, double priceEach, double totalBudget) {
+    private boolean updateOrderBudgetRow(
+            Player player,
+            long orderId,
+            int requestedQuantity,
+            double priceEach,
+            double totalBudget,
+            double taxPercent
+    ) {
         try (PreparedStatement ps = connection().prepareStatement(
-                "update orders set requested_quantity = ?, price_each = ?, total_budget = ?, escrow_remaining = ? " +
+                "update orders set requested_quantity = ?, price_each = ?, total_budget = ?, escrow_remaining = ?, " +
+                        "tax_percent = ? " +
                         "where id = ? and owner_uuid = ? and status = ? and delivered_quantity = 0")) {
             ps.setInt(1, requestedQuantity);
             ps.setDouble(2, roundCurrency(priceEach));
             ps.setDouble(3, roundCurrency(totalBudget));
             ps.setDouble(4, roundCurrency(totalBudget));
-            ps.setLong(5, orderId);
-            ps.setString(6, player.getUniqueId().toString());
-            ps.setString(7, OrderStatus.ACTIVE.name());
+            ps.setDouble(5, taxPercent);
+            ps.setLong(6, orderId);
+            ps.setString(7, player.getUniqueId().toString());
+            ps.setString(8, OrderStatus.ACTIVE.name());
             return ps.executeUpdate() == 1;
         } catch (SQLException exception) {
             plugin.getLogger().log(Level.WARNING, "Failed to update order budget " + orderId, exception);
@@ -2831,7 +2847,7 @@ public class OrdersManager {
             return new CancelOrderResult(false, CancelFailureReason.NOT_ACTIVE, order);
         }
 
-        double refund = roundCurrency(order.escrowRemaining());
+        double refund = order.refund();
         long closedAt = System.currentTimeMillis();
         if (!closeActiveOrder(order, OrderStatus.CANCELLED, closedAt, false)) {
             return new CancelOrderResult(false, CancelFailureReason.DATABASE_ERROR, order);
@@ -3184,8 +3200,9 @@ public class OrdersManager {
         }
 
         int resolved = defaultValue;
-        for (String permission : limitsSection.getKeys(false)) {
-            if (!PermissionUtils.has(player, permission)) {
+        // A permission has dots, so it is a path of sections here.
+        for (String permission : limitsSection.getKeys(true)) {
+            if (!limitsSection.isInt(permission) || !PermissionUtils.has(player, permission)) {
                 continue;
             }
             resolved = Math.max(resolved, limitsSection.getInt(permission, defaultValue));
@@ -3362,14 +3379,15 @@ public class OrdersManager {
             int requestedQuantity,
             double priceEach,
             double totalBudget,
+            double taxPercent,
             long createdAt,
             long expiresAt
     ) {
         try (PreparedStatement ps = connection().prepareStatement(
                 "insert into orders " +
                         "(owner_uuid, owner_name, requested_item_data, requested_material_key, category_key, status, requested_quantity, delivered_quantity, collected_quantity, " +
-                        "price_each, total_budget, paid_amount, escrow_remaining, created_at, expires_at, closed_at) " +
-                        "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        "price_each, total_budget, paid_amount, escrow_remaining, created_at, expires_at, closed_at, " +
+                        "tax_percent) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 Statement.RETURN_GENERATED_KEYS
         )) {
             ps.setString(1, ownerUuid.toString());
@@ -3388,6 +3406,7 @@ public class OrdersManager {
             ps.setLong(14, createdAt);
             ps.setLong(15, expiresAt);
             ps.setLong(16, 0L);
+            ps.setDouble(17, taxPercent);
             ps.executeUpdate();
 
             try (ResultSet keys = ps.getGeneratedKeys()) {
@@ -3644,7 +3663,7 @@ public class OrdersManager {
                 }
 
                 if (createRefundClaim && order.escrowRemaining() > EPSILON) {
-                    insertRefundClaim(conn, order.ownerUuid(), order.id(), roundCurrency(order.escrowRemaining()), closedAt);
+                    insertRefundClaim(conn, order.ownerUuid(), order.id(), order.refund(), closedAt);
                 }
 
                 conn.commit();
@@ -4004,7 +4023,8 @@ public class OrdersManager {
                 rs.getDouble("escrow_remaining"),
                 rs.getLong("created_at"),
                 rs.getLong("expires_at"),
-                rs.getLong("closed_at")
+                rs.getLong("closed_at"),
+                rs.getDouble("tax_percent")
         );
     }
 
@@ -4049,6 +4069,11 @@ public class OrdersManager {
         }
     }
 
+    /** What the owner pays on top of an order, in percent. The part for items that never arrive comes back. */
+    public double getTaxPercent() {
+        return Math.max(0D, config().getDouble("PRICING.TAX_PERCENT", 0D));
+    }
+
     public double roundCurrency(double amount) {
         return Math.round(amount * 100D) / 100D;
     }
@@ -4074,9 +4099,11 @@ public class OrdersManager {
                       escrow_remaining REAL NOT NULL,
                       created_at INTEGER NOT NULL,
                       expires_at INTEGER NOT NULL,
-                      closed_at INTEGER DEFAULT 0
+                      closed_at INTEGER DEFAULT 0,
+                      tax_percent REAL DEFAULT 0
                     )
                     """);
+            plugin.getDatabaseManager().ensureColumnExists("orders", "tax_percent", "REAL DEFAULT 0");
             plugin.getDatabaseManager().widenToText("orders", "requested_item_data");
             plugin.getDatabaseManager().widenToText("orders", "requested_material_key");
             plugin.getDatabaseManager().executeSchema(statement, """
@@ -4554,6 +4581,7 @@ public class OrdersManager {
                 quantity,
                 priceEach,
                 totalBudget,
+                0D,
                 now,
                 expiresAt
         );

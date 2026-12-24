@@ -1184,7 +1184,7 @@ public class DatabaseManager {
         ensureColumnExists("teams", "home_server_id", "VARCHAR(64) DEFAULT ''");
     }
 
-    private void ensureColumnExists(String table, String column, String definition) throws SQLException {
+    public void ensureColumnExists(String table, String column, String definition) throws SQLException {
         if (hasColumn(table, column)) return;
         try (Statement st = connection.createStatement()) {
             st.execute(adaptSchemaSql("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition));
