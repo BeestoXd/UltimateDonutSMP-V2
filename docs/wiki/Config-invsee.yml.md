@@ -37,7 +37,7 @@ UltimateDonutSMP2 - Invsee (Staff Inventory View) Configuration
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `INVSEE.ENABLED` | `boolean` | `true`, `false` | `true` | Enable or disable the invsee system globally (true / false) |
-| `INVSEE.TITLE` | `string` | Any text | `&8Inventory of {player}` | Title header displayed on the invsee GUI ({player} placeholder supported) |
+| `INVSEE.TITLE` | `string` | Any text | `&8{player}'s inventory` | Title header displayed on the invsee GUI ({player} placeholder supported) |
 | `INVSEE.REQUIRE-ONLINE` | `boolean` | `true`, `false` | `true` | Require target player to be online to open invsee (true / false) |
 | `INVSEE.ALLOW-EDIT` | `boolean` | `true`, `false` | `false` | Allow staff members with modify permission to edit target inventory items (true / false) |
 | `INVSEE.ALLOW-SELF-VIEW` | `boolean` | `true`, `false` | `false` | Allow staff members to view their own inventory via /invsee (true / false) |
@@ -58,7 +58,7 @@ INVSEE:
   ENABLED: true
 
   # Title header displayed on the invsee GUI ({player} placeholder supported)
-  TITLE: '&8Inventory of {player}'
+  TITLE: '&8{player}''s inventory'
 
   # Require target player to be online to open invsee (true / false)
   REQUIRE-ONLINE: true
@@ -168,11 +168,11 @@ System and feedback messages
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cYou do not have permission.` | Permission node. Leave empty to allow everyone. |
+| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cYou are not allowed to do that.` | Permission node. Leave empty to allow everyone. |
 | `MESSAGES.FEATURE-DISABLED` | `string` | Any text | `&cThe Invsee system is disabled.` | Feature disabled. |
 | `MESSAGES.PLAYER-NOT-ONLINE` | `string` | Any text | `&cThat player must be online.` | Player not online. |
-| `MESSAGES.PLAYER-NOT-FOUND` | `string` | Any text | `&cPlayer not found.` | Player not found. |
-| `MESSAGES.SELF-VIEW-DISABLED` | `string` | Any text | `&cYou cannot invsee yourself.` | Self view disabled. |
+| `MESSAGES.PLAYER-NOT-FOUND` | `string` | Any text | `&cNo player with that name was found.` | Player not found. |
+| `MESSAGES.SELF-VIEW-DISABLED` | `string` | Any text | `&cYour own inventory can't be opened this way.` | Self view disabled. |
 | `MESSAGES.EDIT-CONFLICT` | `string` | Any text | `&eAnother staff member is already editing &f{target}&e. O…` | Edit conflict. |
 | `MESSAGES.TARGET-LOGGED-OUT` | `string` | Any text | `&eThis inventory is now a frozen snapshot because &f{targ…` | Target logged out. |
 | `MESSAGES.TARGET-NOTIFY` | `string` | Any text | `&eYour inventory is being viewed by &f{viewer}&e in &f{mo…` | Target notify. |
@@ -184,11 +184,11 @@ System and feedback messages
 ```yaml
 # System and feedback messages
 MESSAGES:
-  NO-PERMISSION: '&cYou do not have permission.'
+  NO-PERMISSION: '&cYou are not allowed to do that.'
   FEATURE-DISABLED: '&cThe Invsee system is disabled.'
   PLAYER-NOT-ONLINE: '&cThat player must be online.'
-  PLAYER-NOT-FOUND: '&cPlayer not found.'
-  SELF-VIEW-DISABLED: '&cYou cannot invsee yourself.'
+  PLAYER-NOT-FOUND: '&cNo player with that name was found.'
+  SELF-VIEW-DISABLED: '&cYour own inventory can''t be opened this way.'
   EDIT-CONFLICT: '&eAnother staff member is already editing &f{target}&e. Opened in read-only mode.'
   TARGET-LOGGED-OUT: '&eThis inventory is now a frozen snapshot because &f{target}&e logged out.'
   TARGET-NOTIFY: '&eYour inventory is being viewed by &f{viewer}&e in &f{mode}&e mode.'

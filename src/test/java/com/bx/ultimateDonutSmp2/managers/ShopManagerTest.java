@@ -196,7 +196,7 @@ class ShopManagerTest {
     void managedSpawnerRewardNeverAlsoDeliversConfiguredVanillaItem() {
         ShopManager.ShopItem managedSpawner = new ShopManager.ShopItem(
                 "PIG-SPAWNER-ITEM",
-                "SHARD-MENU",
+                "SHARD-STORE",
                 Material.SPAWNER,
                 "Pig Spawner",
                 List.of(),

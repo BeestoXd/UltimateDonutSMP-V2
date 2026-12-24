@@ -1,170 +1,116 @@
-# Configuration section for Webhooks.
-WEBHOOKS:
+# Configuration section for Punishment Log.
+PUNISHMENT-LOG:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
   # The text or value for Url. Available options: Any valid string text
-  URL: https://discord.com/api/webhooks/your_webhook_here
-  # The text or value for Avatar Api. Available options: Any valid string text
-  AVATAR_API: https://visage.surgeplay.com/face/128/%uuid_no_dash%
-  # The text or value for Model Api. Available options: Any valid string text
-  MODEL_API: https://visage.surgeplay.com/full/384/%uuid_no_dash%
-  # The text or value for Bust Api. Available options: Any valid string text
-  BUST_API: https://visage.surgeplay.com/bust/384/%uuid_no_dash%
-  MESSAGES:
+  URL: ''
+  # The text or value for Head Image Url. Available options: Any valid string text
+  HEAD-IMAGE-URL: https://visage.surgeplay.com/face/128/%uuid_no_dash%
+  # The text or value for Model Image Url. Available options: Any valid string text
+  MODEL-IMAGE-URL: https://visage.surgeplay.com/full/384/%uuid_no_dash%
+  # The text or value for Bust Image Url. Available options: Any valid string text
+  BUST-IMAGE-URL: https://visage.surgeplay.com/bust/384/%uuid_no_dash%
+  EMBEDS:
     # Configuration section for Ban.
     BAN:
       # Determines whether Enabled is enabled or disabled. Available options: true, false
       ENABLED: true
-      TITLE: Player Banned - %player%
+      TITLE: '%player% was banned'
       # The text or value for Color. Available options: Any valid string text
       COLOR: '#FF0000'
       # The text or value for Description. Available options: Any valid string text
       DESCRIPTION: |-
-        :hammer: **Punishment Type:** Ban
+        **%staff%** banned **%player%**
 
-        **Player:**
-        %player%
-
-        **Staff:**
-        %staff%
-
-        **Reason:**
-        ||%reason%||
-
-        **Duration:**
-        %duration%
-
-        **Date:**
-        %date%
-
-        **ID:** `%id%`
+        Why: ||%reason%||
+        How long: %duration%
+        When: %date%
+        Case: `%id%`
       # The text or value for Thumbnail. Available options: Any valid string text
       THUMBNAIL: '%skin_bust%'
-      # The text or value for Author Name. Available options: Any valid string text
-      AUTHOR_NAME: Ban System
+      # The text or value for Author Line. Available options: Any valid string text
+      AUTHOR-LINE: Staff log
       # The text or value for Footer. Available options: Any valid string text
-      FOOTER: Punishment issued via server
+      FOOTER: 'Sent from the game server'
     # Configuration section for Mute.
     MUTE:
       # Determines whether Enabled is enabled or disabled. Available options: true, false
       ENABLED: true
-      TITLE: Player Muted - %player%
+      TITLE: '%player% was muted'
       # The text or value for Color. Available options: Any valid string text
       COLOR: '#FFFF00'
       # The text or value for Description. Available options: Any valid string text
       DESCRIPTION: |-
-        :mute: **Punishment Type:** Mute
+        **%staff%** muted **%player%**
 
-        **Player:**
-        %player%
-
-        **Staff:**
-        %staff%
-
-        **Reason:**
-        ||%reason%||
-
-        **Duration:**
-        %duration%
-
-        **Date:**
-        %date%
-
-        **ID:** `%id%`
+        Why: ||%reason%||
+        How long: %duration%
+        When: %date%
+        Case: `%id%`
       # The text or value for Thumbnail. Available options: Any valid string text
       THUMBNAIL: '%skin_bust%'
-      # The text or value for Author Name. Available options: Any valid string text
-      AUTHOR_NAME: Moderation System
+      # The text or value for Author Line. Available options: Any valid string text
+      AUTHOR-LINE: Staff log
       # The text or value for Footer. Available options: Any valid string text
-      FOOTER: Chat restriction applied
+      FOOTER: 'This player can''t chat for now'
     # Configuration section for Warn.
     WARN:
       # Determines whether Enabled is enabled or disabled. Available options: true, false
       ENABLED: true
-      TITLE: Player Warned - %player%
+      TITLE: '%player% was warned'
       # The text or value for Color. Available options: Any valid string text
       COLOR: '#FFA500'
       # The text or value for Description. Available options: Any valid string text
       DESCRIPTION: |-
-        :warning: **Punishment Type:** Warning
+        **%staff%** warned **%player%**
 
-        **Player:**
-        %player%
-
-        **Staff:**
-        %staff%
-
-        **Reason:**
-        ||%reason%||
-
-        **Date:**
-        %date%
-
-        **ID:** `%id%`
+        Why: ||%reason%||
+        When: %date%
+        Case: `%id%`
       # The text or value for Thumbnail. Available options: Any valid string text
       THUMBNAIL: '%skin_bust%'
-      # The text or value for Author Name. Available options: Any valid string text
-      AUTHOR_NAME: Moderation System
+      # The text or value for Author Line. Available options: Any valid string text
+      AUTHOR-LINE: Staff log
       # The text or value for Footer. Available options: Any valid string text
-      FOOTER: Warning issued
+      FOOTER: One more note on the record
     # Configuration section for Kick.
     KICK:
       # Determines whether Enabled is enabled or disabled. Available options: true, false
       ENABLED: true
-      TITLE: Player Kicked - %player%
+      TITLE: '%player% was kicked'
       # The text or value for Color. Available options: Any valid string text
       COLOR: '#FF6347'
       # The text or value for Description. Available options: Any valid string text
       DESCRIPTION: |-
-        :boot: **Punishment Type:** Kick
+        **%staff%** kicked **%player%**
 
-        **Player:**
-        %player%
-
-        **Staff:**
-        %staff%
-
-        **Reason:**
-        ||%reason%||
-
-        **Date:**
-        %date%
+        Why: ||%reason%||
+        When: %date%
       # The text or value for Thumbnail. Available options: Any valid string text
       THUMBNAIL: '%skin_bust%'
-      # The text or value for Author Name. Available options: Any valid string text
-      AUTHOR_NAME: Moderation System
+      # The text or value for Author Line. Available options: Any valid string text
+      AUTHOR-LINE: Staff log
       # The text or value for Footer. Available options: Any valid string text
-      FOOTER: Player was removed from server
+      FOOTER: 'Kicked, free to join again'
     # Configuration section for Blacklist.
     BLACKLIST:
       # Determines whether Enabled is enabled or disabled. Available options: true, false
       ENABLED: true
-      TITLE: PLAYER BLACKLISTED - %player%
+      TITLE: '%player% was blacklisted'
       # The text or value for Color. Available options: Any valid string text
       COLOR: '#000000'
       # The text or value for Description. Available options: Any valid string text
       DESCRIPTION: |-
-        :no_entry: **PERMANENT NETWORK BAN**
+        **%staff%** blacklisted **%player%**
 
-        **Player:**
-        %player%
+        Why: ||%reason%||
+        When: %date%
+        Case: `%id%`
 
-        **Staff:**
-        %staff%
-
-        **Reason:**
-        ||%reason%||
-
-        **Date:**
-        %date%
-
-        **ID:** `%id%`
-
-        :exclamation:
-        This is a permanent network-wide ban
+        This stays in place until staff lift it.
       # The text or value for Thumbnail. Available options: Any valid string text
       THUMBNAIL: '%skin_bust%'
-      # The text or value for Author Name. Available options: Any valid string text
-      AUTHOR_NAME: Security System
+      # The text or value for Author Line. Available options: Any valid string text
+      AUTHOR-LINE: Staff log
       # The text or value for Footer. Available options: Any valid string text
-      FOOTER: Blacklist enforced
+      FOOTER: Shut out until staff say otherwise

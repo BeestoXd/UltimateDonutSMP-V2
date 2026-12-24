@@ -42,7 +42,7 @@ public class PlaytimeCommand implements CommandExecutor {
 
         PlayerData data = resolvePlayerData(sender, target, requestedName);
         if (data == null) {
-            sender.sendMessage(ColorUtils.toComponent("&cPlayer not found."));
+            sender.sendMessage(ColorUtils.toComponent("&cNo player with that name was found."));
             return true;
         }
 
@@ -60,7 +60,7 @@ public class PlaytimeCommand implements CommandExecutor {
                 && player.getUniqueId().equals(target.getUniqueId()));
         String path = selfRequest ? "PLAYTIME.MESSAGE" : "PLAYTIME.OTHER";
         String fallback = selfRequest
-                ? "&a%time% &eplaying on &a%server%"
+                ? "&eYou have played &a%time% &eon &a%server%"
                 : "&e%player% &7has played for &a%time% &7on &a%server%";
 
         sender.sendMessage(ColorUtils.toComponent(

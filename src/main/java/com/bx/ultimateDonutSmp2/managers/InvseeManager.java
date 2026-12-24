@@ -836,7 +836,7 @@ public class InvseeManager {
     }
 
     private String buildTitle(String targetName) {
-        String template = getConfig().getString("INVSEE.TITLE", "&8inventory of {player}");
+        String template = getConfig().getString("INVSEE.TITLE", "&8{player}'s inventory");
         return template
                 .replace("{player}", targetName)
                 .replace("{target}", targetName);

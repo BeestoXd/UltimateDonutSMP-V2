@@ -377,7 +377,7 @@ public class SpawnerStorageMenu extends BaseMenu {
             inventory = Bukkit.createInventory(this, menuSize, ColorUtils.toComponent("&8Spawner Missing"));
             clear();
             fill(Material.GRAY_STAINED_GLASS_PANE);
-            set(inventory.getSize() / 2, ItemUtils.createItem(Material.BARRIER, "&cSpawner Not Found"));
+            set(inventory.getSize() / 2, ItemUtils.createItem(Material.BARRIER, "&cNo Spawner Here"));
             return;
         }
 

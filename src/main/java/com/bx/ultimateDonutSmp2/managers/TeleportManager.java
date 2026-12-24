@@ -286,7 +286,7 @@ public class TeleportManager {
     }
 
     /**
-     * Seconds to wait before landing. Read from {@code TELEPORT-COOLDOWN.<TYPE>}.
+     * Seconds to wait before landing. Read from {@code TELEPORT-WARMUP.<TYPE>}.
      * Defaults to 0 for HOME and RTP, 5 for others. Moving cancels the teleport.
      */
     static int warmupSeconds(org.bukkit.configuration.ConfigurationSection config, String type) {
@@ -294,11 +294,11 @@ public class TeleportManager {
         if (config == null) {
             return ("RTP".equals(normalized) || "HOME".equals(normalized)) ? 0 : 5;
         }
-        if ("TPAHERE".equals(normalized) && !config.contains("TELEPORT-COOLDOWN.TPAHERE")) {
-            return Math.max(0, config.getInt("TELEPORT-COOLDOWN.TPA", 5));
+        if ("TPAHERE".equals(normalized) && !config.contains("TELEPORT-WARMUP.TPAHERE")) {
+            return Math.max(0, config.getInt("TELEPORT-WARMUP.TPA", 5));
         }
         int defaultCooldown = ("RTP".equals(normalized) || "HOME".equals(normalized)) ? 0 : 5;
-        return Math.max(0, config.getInt("TELEPORT-COOLDOWN." + normalized, defaultCooldown));
+        return Math.max(0, config.getInt("TELEPORT-WARMUP." + normalized, defaultCooldown));
     }
 
     static boolean movedEnoughToCancel(double fromX, double fromZ, double toX, double toZ) {

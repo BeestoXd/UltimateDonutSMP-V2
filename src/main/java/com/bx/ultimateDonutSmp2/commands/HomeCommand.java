@@ -26,7 +26,7 @@ public class HomeCommand implements CommandExecutor {
 
         if (plugin.getCombatManager().isInCombat(player.getUniqueId())) {
             player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getConfig()
-                    .getString("COMBAT-MANAGER.BLOCK-MESSAGE", "&cYou can't use this in combat.")));
+                    .getString("COMBAT-TAG.DENY-MESSAGE", "&cYou can't use this in combat.")));
             return true;
         }
 
@@ -78,7 +78,7 @@ public class HomeCommand implements CommandExecutor {
             boolean removed = plugin.getHomeManager().deleteHome(player.getUniqueId(), args[0]);
             player.sendMessage(ColorUtils.toComponent(removed
                     ? plugin.getConfigManager().getMessage("HOME.DELETED")
-                    : "&cHome not found."));
+                    : "&cYou have no home with that name."));
             return true;
         }
 
@@ -86,7 +86,7 @@ public class HomeCommand implements CommandExecutor {
             if (args.length < 2) { player.sendMessage(ColorUtils.toComponent("&cUsage: /renamehome <old> <new>")); return true; }
             boolean ok = plugin.getHomeManager().renameHome(player.getUniqueId(), args[0], args[1]);
             player.sendMessage(ColorUtils.toComponent(ok
-                    ? plugin.getConfigManager().getMessage("HOME.RENAME-SUCCESS", "{name}", args[1])
+                    ? plugin.getConfigManager().getMessage("HOME.NAME-CHANGED", "{name}", args[1])
                     : "&cFailed to rename home."));
             return true;
         }

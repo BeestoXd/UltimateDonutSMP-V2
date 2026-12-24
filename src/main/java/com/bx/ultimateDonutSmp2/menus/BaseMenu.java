@@ -148,7 +148,7 @@ public abstract class BaseMenu implements InventoryHolder {
         if (menus == null) {
             return defaultMaterial;
         }
-        String configured = menus.getString(menuPath + ".PLACEHOLDER-MATERIAL");
+        String configured = menus.getString(menuPath + ".FILLER-MATERIAL");
         if (configured == null || configured.isBlank()) {
             return defaultMaterial;
         }
@@ -180,10 +180,10 @@ public abstract class BaseMenu implements InventoryHolder {
     }
 
     protected void playPageTurn(Player player) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
     }
 
     protected void playButtonClick(Player player) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
     }
 }

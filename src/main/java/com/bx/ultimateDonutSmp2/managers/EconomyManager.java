@@ -501,7 +501,7 @@ public class EconomyManager {
         PlayerData created = new PlayerData(uuid, username);
         PlayerSettingDefaults.applyDefaults(plugin, created);
         double startMoney = plugin.getConfigManager().getConfig()
-                .getDouble("SETTINGS.MONEY-PER-DEFAULT", 1000.0D);
+                .getDouble("SETTINGS.STARTING-BALANCE", 1000.0D);
         created.setMoney(roundCurrency(startMoney));
         plugin.getDatabaseManager().savePlayer(created);
 

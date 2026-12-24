@@ -26,7 +26,7 @@ class RtpStartSearchQueueReentryTest {
                 "startSearch begins with clearSearch, and stopSearch always calls processNextInQueue. "
                         + "processNextInQueue is synchronized and reentrant, so it can startSearch the next "
                         + "waiter before this player is in activeSearches. Both searches then run even when "
-                        + "PLAYERS-IN-RTP is 1."
+                        + "CONCURRENT-SEARCHES is 1."
         );
     }
 }

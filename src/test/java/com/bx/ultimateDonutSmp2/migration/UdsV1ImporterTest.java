@@ -65,21 +65,21 @@ class UdsV1ImporterTest {
         source.set("SHARDS.CUBOIDS.REGIONS.nether.ENABLED", true);
         source.set("CRATES.mythic.ENABLED", true);
         source.set("ONLY-IN-V1", "nope");
-        source.set("HOME-DEFAULT", 9);
+        source.set("HOME-BASE-LIMIT", 9);
         source.set("FLY-SYSTEM.PLAYER-FLY-PERMISSION", "ultimatedonutsmp.player.fly");
 
         YamlConfiguration target = new YamlConfiguration();
         target.set("SHARDS.AMOUNT", 1);
         target.set("SHARDS.CUBOIDS.REGIONS.spawn.ENABLED", false);
         target.set("CRATES.common.ENABLED", true);
-        target.set("HOME-DEFAULT", 3);
+        target.set("HOME-BASE-LIMIT", 3);
         target.set("FLY-SYSTEM.PLAYER-FLY-PERMISSION", "ultimatedonutsmp2.player.fly");
         target.set("ONLY-IN-V2", "keep");
 
         int changed = UdsV1Importer.overlayMatchingKeys(source, target);
         assertTrue(changed >= 4);
         assertEquals(4, target.getInt("SHARDS.AMOUNT"));
-        assertEquals(9, target.getInt("HOME-DEFAULT"));
+        assertEquals(9, target.getInt("HOME-BASE-LIMIT"));
         assertTrue(target.getBoolean("SHARDS.CUBOIDS.REGIONS.nether.ENABLED"));
         assertTrue(target.getBoolean("CRATES.mythic.ENABLED"));
         assertTrue(target.getBoolean("CRATES.common.ENABLED"));
@@ -128,11 +128,11 @@ class UdsV1ImporterTest {
         Files.createDirectories(v1);
         Files.createDirectories(v2);
         Files.writeString(v1.resolve("config.yml"), """
-                HOME-DEFAULT: 12
+                HOME-BASE-LIMIT: 12
                 ONLY-V1: true
                 """);
         Files.writeString(v2.resolve("config.yml"), """
-                HOME-DEFAULT: 3
+                HOME-BASE-LIMIT: 3
                 ONLY-V2: true
                 """);
         Files.writeString(v1.resolve("database.yml"), "DATABASE:\n  TYPE: SQLITE\n");
@@ -141,11 +141,11 @@ class UdsV1ImporterTest {
         UdsV1Importer.ImportResult result = UdsV1Importer.importYaml(v1, v2, backup);
         assertEquals(1, result.yamlFiles());
         YamlConfiguration written = YamlConfiguration.loadConfiguration(v2.resolve("config.yml").toFile());
-        assertEquals(12, written.getInt("HOME-DEFAULT"));
+        assertEquals(12, written.getInt("HOME-BASE-LIMIT"));
         assertTrue(written.getBoolean("ONLY-V2"));
         assertFalse(written.isSet("ONLY-V1"));
         YamlConfiguration backed = YamlConfiguration.loadConfiguration(backup.resolve("config.yml").toFile());
-        assertEquals(3, backed.getInt("HOME-DEFAULT"));
+        assertEquals(3, backed.getInt("HOME-BASE-LIMIT"));
         YamlConfiguration database = YamlConfiguration.loadConfiguration(v2.resolve("database.yml").toFile());
         assertEquals("SQLITE", database.getString("DATABASE.TYPE"));
     }
@@ -154,5 +154,45 @@ class UdsV1ImporterTest {
     void remapValueWalksLists() {
         Object remapped = UdsV1Importer.remapValue(List.of("ultimatedonutsmp.homes.5", "plain"));
         assertEquals(List.of("ultimatedonutsmp2.homes.5", "plain"), remapped);
+    }
+
+    /** v1 never got the current names, so a plain comparison would find nothing to copy. */
+    @Test
+    void importsV1SettingsUnderTheirCurrentNames() throws Exception {
+        Path v1 = Files.createDirectories(tempDir.resolve("v1"));
+        Path v2 = Files.createDirectories(tempDir.resolve("v2"));
+        Files.createDirectories(v1.resolve("languages"));
+        Files.createDirectories(v2.resolve("languages"));
+        Files.writeString(v1.resolve("config.yml"), """
+                SETTINGS:
+                  SHARDS-PER-KILL: 25
+                COMBAT-MANAGER:
+                  COOLDOWN: 40
+                """);
+        Files.writeString(v2.resolve("config.yml"), """
+                SETTINGS:
+                  KILL-SHARD-REWARD: 1
+                COMBAT-TAG:
+                  SECONDS: 16
+                """);
+        Files.writeString(v1.resolve("languages").resolve("en_US.yml"), """
+                MESSAGES:
+                  TEAM:
+                    NO-TEAM: Find a team first
+                """);
+        Files.writeString(v2.resolve("languages").resolve("en_US.yml"), """
+                MESSAGES:
+                  TEAM:
+                    NOT-A-MEMBER: You are not in a team
+                """);
+
+        assertEquals(3, UdsV1Importer.importYaml(v1, v2, null).yamlKeys());
+
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(v2.resolve("config.yml").toFile());
+        assertEquals(25, config.getInt("SETTINGS.KILL-SHARD-REWARD"));
+        assertEquals(40, config.getInt("COMBAT-TAG.SECONDS"));
+        assertEquals("Find a team first", YamlConfiguration
+                .loadConfiguration(v2.resolve("languages").resolve("en_US.yml").toFile())
+                .getString("MESSAGES.TEAM.NOT-A-MEMBER"));
     }
 }

@@ -42,12 +42,12 @@ class SettingsDialogLayoutTest {
     @Test
     void dialogConfigSpecifiesCorrectSettingsButtonWidth() throws Exception {
         String yaml = Files.readString(DIALOG_YML);
-        int settingsIndex = yaml.indexOf("SETTINGS_DIALOG:");
-        int payIndex = yaml.indexOf("PAY_DIALOG:");
-        assertTrue(settingsIndex >= 0 && payIndex > settingsIndex, "SETTINGS_DIALOG section must exist");
+        int settingsIndex = yaml.indexOf("SETTINGS-SCREEN:");
+        int payIndex = yaml.indexOf("PAY-SCREEN:");
+        assertTrue(settingsIndex >= 0 && payIndex > settingsIndex, "SETTINGS-SCREEN section must exist");
 
         String settingsSection = yaml.substring(settingsIndex, payIndex);
-        assertTrue(settingsSection.contains("BUTTON-WIDTH: 250"),
-                "SETTINGS_DIALOG must specify BUTTON-WIDTH: 250 to match reference design");
+        assertTrue(settingsSection.contains("CELL-WIDTH: 250"),
+                "SETTINGS-SCREEN must specify CELL-WIDTH: 250 to match reference design");
     }
 }

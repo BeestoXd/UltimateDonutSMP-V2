@@ -40,7 +40,7 @@ class ScoreboardPlayerStylePreferenceTest {
         set(UltimateDonutSmp2.class, plugin, "configManager", configManager);
 
         YamlConfiguration config = new YamlConfiguration();
-        config.set("SCOREBOARD.MODE", "MODERN");
+        config.set("SCOREBOARD.MODE", "LABELED");
         set(ConfigManager.class, configManager, "scoreboard", config);
 
         ScoreboardManager manager = allocate(ScoreboardManager.class);
@@ -48,7 +48,7 @@ class ScoreboardPlayerStylePreferenceTest {
 
         assertEquals(ScoreboardStyle.MODERN, manager.defaultStyle());
 
-        config.set("SCOREBOARD.MODE", "LEGACY");
+        config.set("SCOREBOARD.MODE", "COMPACT");
         assertEquals(ScoreboardStyle.LEGACY, manager.defaultStyle());
 
         config.set("SCOREBOARD.MODE", null);
@@ -65,7 +65,7 @@ class ScoreboardPlayerStylePreferenceTest {
         set(UltimateDonutSmp2.class, plugin, "playerDataManager", playerDataManager);
 
         YamlConfiguration config = new YamlConfiguration();
-        config.set("SCOREBOARD.MODE", "LEGACY");
+        config.set("SCOREBOARD.MODE", "COMPACT");
         set(ConfigManager.class, configManager, "scoreboard", config);
 
         UUID uuid = UUID.randomUUID();
@@ -118,7 +118,7 @@ class ScoreboardPlayerStylePreferenceTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(Path.of("src/main/resources/menus.yml").toFile());
 
-        String path = "SETTINGS-MENU.BUTTONS.SCOREBOARD_STYLE";
+        String path = "PREFERENCES-MENU.BUTTONS.SCOREBOARD_STYLE";
         assertNotNull(menus.getConfigurationSection(path), "SCOREBOARD_STYLE button must exist in menus.yml");
         assertEquals(43, menus.getInt(path + ".SLOT"));
         assertEquals("PAINTING", menus.getString(path + ".MATERIAL"));

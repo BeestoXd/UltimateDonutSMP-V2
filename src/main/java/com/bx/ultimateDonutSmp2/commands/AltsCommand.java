@@ -27,7 +27,7 @@ public class AltsCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (sender instanceof Player player && !PermissionUtils.has(player, PERMISSION)) {
-            player.sendMessage(ColorUtils.toComponent("&cYou do not have permission."));
+            player.sendMessage(ColorUtils.toComponent("&cYou are not allowed to do that."));
             return true;
         }
 
@@ -41,7 +41,7 @@ public class AltsCommand implements CommandExecutor {
         ProfileSnapshot snapshot = plugin.getProfileViewerManager().resolveProfile(args[0]).orElse(null);
         if (snapshot == null) {
             sender.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessageOrDefault("ALTS.NOT_FOUND", "&cPlayer not found.")
+                    plugin.getConfigManager().getMessageOrDefault("ALTS.NOT_FOUND", "&cNo player with that name was found.")
             ));
             return true;
         }

@@ -76,7 +76,7 @@ class NetworkPlaytestFixesTest {
     void keyAllOnlyNamesCratesThatShip() {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(RESOURCES.resolve("config.yml").toFile());
         YamlConfiguration crates = YamlConfiguration.loadConfiguration(RESOURCES.resolve("crates.yml").toFile());
-        for (String key : config.getConfigurationSection("KEY-ALL.RANDOM.KEYS").getKeys(false)) {
+        for (String key : config.getConfigurationSection("KEY-GIVEAWAY.RANDOM.KEYS").getKeys(false)) {
             assertTrue(crates.isConfigurationSection("CRATES." + key), "no such crate: " + key);
         }
     }

@@ -35,18 +35,18 @@ damager or hostile projectile knocked or pushed the player into a hazard.
 | :--- | :--- | :--- | :--- | :--- |
 | `MESSAGES.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `MESSAGES` section on or off. |
 | `MESSAGES.PREFIX` | `string` | Any text | `&c☠ ` | Text prepended to every message from this feature. |
-| `MESSAGES.BLOCK-EXPLOSION` | `string` | Any text | `{player} got blown to pieces` | Block explosion. |
-| `MESSAGES.CONTACT` | `string` | Any text | `{player} was pricked to death` | Contact. |
-| `MESSAGES.ENTITY-ATTACK` | `string` | Any text | `{player} was slain by {killer}` | Entity attack. |
-| `MESSAGES.FALLING-BLOCK` | `string` | Any text | `{player} got freaking squashed by a block` | Falling block. |
-| `MESSAGES.LIGHTNING` | `string` | Any text | `{player} got lit the hell up by a lightning` | Lightning. |
-| `MESSAGES.POISON` | `string` | Any text | `{player} was poisoned` | Poison. |
-| `MESSAGES.STARVATION` | `string` | Any text | `{player} starved to death` | Starvation. |
-| `MESSAGES.SUFFOCATION` | `string` | Any text | `{player} suffocated in a wall` | Suffocation. |
-| `MESSAGES.SUICIDE` | `string` | Any text | `{player} took his own life like a peasant` | Suicide. |
-| `MESSAGES.THORNS` | `string` | Any text | `{player} killed themself by trying to kill someone` | Thorns. |
-| `MESSAGES.WITHER` | `string` | Any text | `{player} withered away` | Wither. |
-| `MESSAGES.DEFAULT` | `string` | Any text | `{player} died` | Default. |
+| `MESSAGES.BLOCK-EXPLOSION` | `string` | Any text | `{player} stood too close to the blast` | Block explosion. |
+| `MESSAGES.CONTACT` | `string` | Any text | `{player} got too close to something sharp` | Contact. |
+| `MESSAGES.ENTITY-ATTACK` | `string` | Any text | `{player} lost a fight against {killer}` | Entity attack. |
+| `MESSAGES.FALLING-BLOCK` | `string` | Any text | `{player} did not look up in time` | Falling block. |
+| `MESSAGES.LIGHTNING` | `string` | Any text | `{player} was picked out by a thunderstorm` | Lightning. |
+| `MESSAGES.POISON` | `string` | Any text | `{player} did not survive the poison` | Poison. |
+| `MESSAGES.STARVATION` | `string` | Any text | `{player} forgot to eat` | Starvation. |
+| `MESSAGES.SUFFOCATION` | `string` | Any text | `{player} had no room left to breathe` | Suffocation. |
+| `MESSAGES.SUICIDE` | `string` | Any text | `{player} chose to start over` | Suicide. |
+| `MESSAGES.THORNS` | `string` | Any text | `{player} found out what thorns do` | Thorns. |
+| `MESSAGES.WITHER` | `string` | Any text | `{player} crumbled to dust` | Wither. |
+| `MESSAGES.DEFAULT` | `string` | Any text | `{player} did not make it` | Default. |
 
 ### Entry schema (8 entries)
 
@@ -80,47 +80,47 @@ MESSAGES:
   # The text or value for Prefix. Available options: Any valid string text
   PREFIX: '&c☠ '
   # The text or value for Block Explosion. Available options: Any valid string text
-  BLOCK-EXPLOSION: '{player} got blown to pieces'
+  BLOCK-EXPLOSION: '{player} stood too close to the blast'
   # The text or value for Contact. Available options: Any valid string text
-  CONTACT: '{player} was pricked to death'
+  CONTACT: '{player} got too close to something sharp'
   # Configuration section for Drowning.
   DROWNING:
-    # The text or value for Normal. Available options: Any valid string text
-    NORMAL: '{player} drowned!'
-    # The text or value for Pvp. Available options: Any valid string text
-    PVP: '{player} drowned whilst trying to escape {killer}'
+    # The text or value for Alone. Available options: Any valid string text
+    ALONE: '{player} ran out of air'
+    # The text or value for By Player. Available options: Any valid string text
+    BY-PLAYER: '{player} ran out of air while {killer} gave chase'
   # The text or value for Entity Attack. Available options: Any valid string text
-  ENTITY-ATTACK: '{player} was slain by {killer}'
+  ENTITY-ATTACK: '{player} lost a fight against {killer}'
   # Configuration section for Fall.
   FALL:
-    # The text or value for Normal. Available options: Any valid string text
-    NORMAL: '{player} hit the ground too hard'
-    # The text or value for Pvp. Available options: Any valid string text
-    PVP: '{player} was doomed to fall by {killer}'
+    # The text or value for Alone. Available options: Any valid string text
+    ALONE: '{player} misjudged the drop'
+    # The text or value for By Player. Available options: Any valid string text
+    BY-PLAYER: '{player} was sent over the edge by {killer}'
   # The text or value for Falling Block. Available options: Any valid string text
-  FALLING-BLOCK: '{player} got freaking squashed by a block'
+  FALLING-BLOCK: '{player} did not look up in time'
   # Configuration section for Fire.
   FIRE:
-    # The text or value for Normal. Available options: Any valid string text
-    NORMAL: '{player} went up in flames'
-    # The text or value for Pvp. Available options: Any valid string text
-    PVP: '{player} walked into a fire whilst fighting {killer}'
+    # The text or value for Alone. Available options: Any valid string text
+    ALONE: '{player} stepped into the flames'
+    # The text or value for By Player. Available options: Any valid string text
+    BY-PLAYER: '{player} backed into the flames in front of {killer}'
   # Configuration section for Fire Tick.
   FIRE-TICK:
-    # The text or value for Normal. Available options: Any valid string text
-    NORMAL: '{player} burned to death'
-    # The text or value for Pvp. Available options: Any valid string text
-    PVP: '{player} was burnt to a crisp whilst fighting {killer}'
+    # The text or value for Alone. Available options: Any valid string text
+    ALONE: '{player} could not put out the fire'
+    # The text or value for By Player. Available options: Any valid string text
+    BY-PLAYER: '{player} was still burning when {killer} won'
   # Configuration section for Lava.
   LAVA:
-    # The text or value for Normal. Available options: Any valid string text
-    NORMAL: '{player} tried to swim in lava'
-    # The text or value for Pvp. Available options: Any valid string text
-    PVP: '{player} tried to swim in lava while trying to escape {killer}'
+    # The text or value for Alone. Available options: Any valid string text
+    ALONE: '{player} went for a dip in lava'
+    # The text or value for By Player. Available options: Any valid string text
+    BY-PLAYER: '{player} chose lava over {killer}'
   # The text or value for Lightning. Available options: Any valid string text
-  LIGHTNING: '{player} got lit the hell up by a lightning'
+  LIGHTNING: '{player} was picked out by a thunderstorm'
   # The text or value for Poison. Available options: Any valid string text
-  POISON: '{player} was poisoned'
+  POISON: '{player} did not survive the poison'
   # Configuration section for Projectile.
 # ... section continues, see the file on disk for the full block
 ```

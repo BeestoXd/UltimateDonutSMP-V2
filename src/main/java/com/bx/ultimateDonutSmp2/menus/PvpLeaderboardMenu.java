@@ -78,7 +78,7 @@ public class PvpLeaderboardMenu extends BaseMenu {
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
         if (slotCategories.containsKey(slot)) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
         }
     }

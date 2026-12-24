@@ -53,13 +53,13 @@ public class HideMenu extends BaseMenu {
         set(15, ItemUtils.createItem(
                 Material.RED_DYE,
                 "&cRemove hide",
-                List.of("&7Restore your real identity.", "", "&eClick to remove.")
+                List.of("&7Restore your real identity.", "", "&eTake the disguise off.")
         ));
         if (PermissionUtils.has(player, HideManager.ADMIN_PERMISSION)) {
             set(22, ItemUtils.createItem(
                     Material.SPYGLASS,
                     "&cHidden players",
-                    List.of("&7Inspect and manage active hide states.", "", "&eClick to open.")
+                    List.of("&7Inspect and manage active hide states.", "", "&eShow the list")
             ));
         }
     }

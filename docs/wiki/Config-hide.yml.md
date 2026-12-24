@@ -348,14 +348,14 @@ GUI:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `MESSAGES.PLAYER-ONLY` | `string` | Any text | `&conly players can use this command.` | Player only. |
-| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cyou do not have permission.` | Permission node. Leave empty to allow everyone. |
+| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cYou are not allowed to do that.` | Permission node. Leave empty to allow everyone. |
 | `MESSAGES.DEPENDENCY-MISSING` | `string` | Any text | `&chide requires protocollib to be installed and enabled.` | Dependency missing. |
 | `MESSAGES.DISABLED` | `string` | Any text | `&cthe hide feature is currently disabled.` | Disabled. |
 | `MESSAGES.IN-COMBAT` | `string` | Any text | `&cyou cannot change your hide state while in combat.` | In combat. |
 | `MESSAGES.COOLDOWN` | `string` | Any text | `&cwait &f{seconds}s &cbefore changing hide again.` | Wait time before the action can run again. |
 | `MESSAGES.ALREADY-HIDDEN` | `string` | Any text | `&cyou are already using that hide identity.` | Already hidden. |
 | `MESSAGES.NOT-HIDDEN` | `string` | Any text | `&cthat player is not hidden.` | Not hidden. |
-| `MESSAGES.PLAYER-NOT-FOUND` | `string` | Any text | `&cplayer not found.` | Player not found. |
+| `MESSAGES.PLAYER-NOT-FOUND` | `string` | Any text | `&cNo player with that name was found.` | Player not found. |
 | `MESSAGES.INVALID-ALIAS` | `string` | Any text | `&cthat disguise alias is not configured or is invalid.` | Invalid alias. |
 | `MESSAGES.INVALID-SKIN` | `string` | Any text | `&cunable to resolve that skin name or url.` | Invalid skin. |
 | `MESSAGES.SKIN-SEARCHING` | `string` | Any text | `&7searching skin for &f{skin}&7...` | Skin searching. |
@@ -378,7 +378,7 @@ MESSAGES:
   # The text or value for Player Only. Available options: Any valid string text
   PLAYER-ONLY: '&conly players can use this command.'
   # The text or value for No Permission. Available options: Any valid string text
-  NO-PERMISSION: '&cyou do not have permission.'
+  NO-PERMISSION: '&cYou are not allowed to do that.'
   # The text or value for Dependency Missing. Available options: Any valid string text
   DEPENDENCY-MISSING: '&chide requires protocollib to be installed and enabled.'
   # The text or value for Disabled. Available options: Any valid string text
@@ -392,7 +392,7 @@ MESSAGES:
   # The text or value for Not Hidden. Available options: Any valid string text
   NOT-HIDDEN: '&cthat player is not hidden.'
   # The text or value for Player Not Found. Available options: Any valid string text
-  PLAYER-NOT-FOUND: '&cplayer not found.'
+  PLAYER-NOT-FOUND: '&cNo player with that name was found.'
   # The text or value for Invalid Alias. Available options: Any valid string text
   INVALID-ALIAS: '&cthat disguise alias is not configured or is invalid.'
   # The text or value for Invalid Skin. Available options: Any valid string text

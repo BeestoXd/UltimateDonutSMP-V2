@@ -129,7 +129,7 @@ public class PvpMatchHistoryMenu extends BaseMenu {
 
     private void buildPageButtons(int total) {
         Material arrow = ItemUtils.parseMaterial(
-                plugin.getConfigManager().getMenus().getString("GLOBAL.PAGE-MENU.MATERIAL", "ARROW"));
+                plugin.getConfigManager().getMenus().getString("GLOBAL.PAGING.MATERIAL", "ARROW"));
 
         if (hasPreviousPage) {
             set(PREVIOUS_PAGE_SLOT, ItemUtils.createItem(arrow, "&ePrevious page", List.of("&7Page " + page)));
@@ -146,14 +146,14 @@ public class PvpMatchHistoryMenu extends BaseMenu {
     public void handleClick(int slot, Player player, ClickType clickType) {
         if (slot == PREVIOUS_PAGE_SLOT && hasPreviousPage) {
             page--;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == NEXT_PAGE_SLOT && hasNextPage) {
             page++;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
         }
     }

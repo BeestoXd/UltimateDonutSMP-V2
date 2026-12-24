@@ -206,7 +206,7 @@ public class PortalManagerCommand implements CommandExecutor {
         }
 
         if (!plugin.getPortalManager().createPortal(portalId, cuboidName, destinationType, destinationValue)) {
-            sendMessage(sender, message("PORTALMANAGER.ALREADY-EXISTS",
+            sendMessage(sender, message("PORTALMANAGER.NAME-TAKEN",
                     "&cPortal '&e{id}&c' already exists.")
                     .replace("{id}", portalId));
             return;

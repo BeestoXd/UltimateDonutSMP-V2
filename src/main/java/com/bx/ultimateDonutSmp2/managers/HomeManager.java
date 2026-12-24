@@ -83,7 +83,7 @@ public class HomeManager {
 
     public int getDefaultHomes() {
         FileConfiguration config = getConfig();
-        return Math.max(1, config == null ? 3 : config.getInt("SETTINGS.HOME-DEFAULT", 3));
+        return Math.max(1, config == null ? 3 : config.getInt("SETTINGS.HOME-BASE-LIMIT", 3));
     }
 
     /**
@@ -269,7 +269,7 @@ public class HomeManager {
                     return null;
                 }
                 return plugin.getConfigManager().getMessageOrDefault(
-                        "HOME.WORLD-DISABLED", "&cYou cannot set a home in this world.");
+                        "HOME.WORLD-DISABLED", "&cHomes are not allowed in this world.");
             }
         }
         return null;

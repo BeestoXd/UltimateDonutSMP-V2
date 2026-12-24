@@ -21,7 +21,7 @@ public class ShardPayCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
-        // Only claim the whole shards feature is off when it is. COMMANDS.SHARDPAY ships false while
+        // Only claim the whole shards feature is off when it is. COMMAND-TOGGLES.SHARDPAY ships false while
         // shards themselves stay on, and the old message said "the shards feature" was disabled (#316).
         if (plugin.getFeatureManager() != null
                 && !plugin.getFeatureManager().isEnabled(com.bx.ultimateDonutSmp2.managers.FeatureManager.Feature.SHARDS)) {
@@ -37,17 +37,17 @@ public class ShardPayCommand implements CommandExecutor {
         if (args.length < 2) { player.sendMessage(ColorUtils.toComponent("&cUsage: /shardpay <player> <amount>")); return true; }
 
         if (args[0].equalsIgnoreCase(player.getName())) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.CANT-PAY-SELF")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.SELF-PAY-BLOCKED")));
             return true;
         }
         long amount;
         try { amount = NumberUtils.parseLong(args[1]); }
         catch (NumberFormatException e) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.INVALID-AMOUNT")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.BAD-AMOUNT")));
             return true;
         }
         if (amount <= 0) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.MUST-BE-POSITIVE")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.AMOUNT-TOO-LOW")));
             return true;
         }
         PlayerData senderData = plugin.getPlayerDataManager().get(player);

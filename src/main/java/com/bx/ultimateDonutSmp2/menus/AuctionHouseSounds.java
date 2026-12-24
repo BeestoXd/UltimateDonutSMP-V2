@@ -14,7 +14,7 @@ public final class AuctionHouseSounds {
 
     public static final String OPEN = "AUCTION_HOUSE.OPEN";
     public static final String CLICK = "AUCTION_HOUSE.CLICK";
-    public static final String PAGE_TURN = "AUCTION_HOUSE.PAGE-TURN";
+    public static final String PAGE_TURN = "AUCTION_HOUSE.PAGE-FLIP";
     public static final String SEARCH = "AUCTION_HOUSE.SEARCH";
     public static final String FILTER = "AUCTION_HOUSE.FILTER";
     public static final String REFRESH = "AUCTION_HOUSE.REFRESH";

@@ -77,7 +77,7 @@ public final class HomeBedrockManager {
         if (team != null) {
             button(form, actions, team.hasHome()
                             ? text("TEAM", "Team home")
-                            : text("TEAM_UNSET", "Team home (not set)"),
+                            : text("TEAM_UNSET", "Team home: none yet"),
                     () -> openTeamHomeOptions(player));
         }
 
@@ -130,7 +130,7 @@ public final class HomeBedrockManager {
 
         List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
-                .title(text("PICK_DELETE_TITLE", "Delete a home"))
+                .title(text("PICK_DELETE_TITLE", "Which home should go?"))
                 .content(text("PICK_DELETE_CONTENT", "Choose the home to delete."));
         button(form, actions, text("BACK", "Back"), () -> openMain(player));
         for (Home home : homes) {
@@ -148,14 +148,14 @@ public final class HomeBedrockManager {
                     String problem = nameProblem(name);
                     if (problem == null && !plugin.getHomeManager()
                             .renameHome(player.getUniqueId(), home.getName(), name)) {
-                        problem = plugin.getConfigManager().getMessage("HOME.ALREADY-EXISTS");
+                        problem = plugin.getConfigManager().getMessage("HOME.NAME-TAKEN");
                     }
                     if (problem != null) {
                         openRenameForm(player, home, name, problem(problem));
                         return;
                     }
                     openMain(player, done(plugin.getConfigManager()
-                            .getMessage("HOME.RENAME-SUCCESS", "{name}", name)));
+                            .getMessage("HOME.NAME-CHANGED", "{name}", name)));
                 },
                 () -> openHomeOptions(player, home));
     }
@@ -169,7 +169,7 @@ public final class HomeBedrockManager {
                     String problem = nameProblem(name);
                     if (problem == null && plugin.getHomeManager().getHome(player.getUniqueId(), name) != null) {
                         // setHome would move that home here without asking (#407).
-                        problem = plugin.getConfigManager().getMessage("HOME.ALREADY-EXISTS");
+                        problem = plugin.getConfigManager().getMessage("HOME.NAME-TAKEN");
                     }
                     if (problem != null) {
                         openCreateForm(player, name, problem(problem));
@@ -323,7 +323,7 @@ public final class HomeBedrockManager {
     }
 
     private String title() {
-        return ColorUtils.strip(plugin.getConfigManager().getDialog().getString("HOMES_DIALOG.TITLE", "Homes"));
+        return ColorUtils.strip(plugin.getConfigManager().getDialog().getString("HOMES-SCREEN.TITLE", "Homes"));
     }
 
     private String text(String key, String fallback, String... placeholders) {

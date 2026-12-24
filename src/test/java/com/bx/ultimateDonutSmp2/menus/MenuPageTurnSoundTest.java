@@ -20,17 +20,17 @@ class MenuPageTurnSoundTest {
                 new InputStreamReader(stream, StandardCharsets.UTF_8)
         );
 
-        String sound = sounds.getString("MENUS.PAGE-TURN");
+        String sound = sounds.getString("MENUS.PAGE-FLIP");
         assertEquals("minecraft:item.book.page_turn|1.0|1.0", sound,
-                "MENUS.PAGE-TURN should be item.book.page_turn at natural 1.0 volume and 1.0 pitch");
+                "MENUS.PAGE-FLIP should be item.book.page_turn at natural 1.0 volume and 1.0 pitch");
     }
 
     @Test
     void configManagerProvidesPageTurnFallback() {
         ConfigManager manager = new ConfigManager(null);
-        // Even without sounds file loaded, fallback handles MENUS.PAGE-TURN and PAGE-TURN
-        assertEquals("minecraft:item.book.page_turn|1.0|1.0", manager.getSound("MENUS.PAGE-TURN"));
-        assertEquals("minecraft:item.book.page_turn|1.0|1.0", manager.getSound("PAGE-TURN"));
-        assertEquals("minecraft:item.book.page_turn|1.0|1.0", manager.getSound("ORDERS.PAGE-TURN"));
+        // Even without sounds file loaded, fallback handles MENUS.PAGE-FLIP and PAGE-FLIP
+        assertEquals("minecraft:item.book.page_turn|1.0|1.0", manager.getSound("MENUS.PAGE-FLIP"));
+        assertEquals("minecraft:item.book.page_turn|1.0|1.0", manager.getSound("PAGE-FLIP"));
+        assertEquals("minecraft:item.book.page_turn|1.0|1.0", manager.getSound("ORDERS.PAGE-FLIP"));
     }
 }

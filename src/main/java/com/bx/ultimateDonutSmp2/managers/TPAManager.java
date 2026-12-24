@@ -784,31 +784,31 @@ public class TPAManager {
         if (targetCombat || requesterCombat) {
             String blockMsg = plugin.getCombatManager() != null
                     ? plugin.getCombatManager().getBlockMessage()
-                    : "&cyou can't use this command in your current status.";
+                    : "&cThat command has to wait until you are out of combat.";
             if (targetCombat) {
                 target.sendMessage(ColorUtils.toComponent(blockMsg));
             } else {
-                target.sendMessage(ColorUtils.toComponent("&cThat player is currently in combat."));
+                target.sendMessage(ColorUtils.toComponent("&cThat player is in a fight right now."));
             }
             if (requesterCombat) {
                 requester.sendMessage(ColorUtils.toComponent(blockMsg));
             } else {
-                requester.sendMessage(ColorUtils.toComponent("&cThat player is currently in combat."));
+                requester.sendMessage(ColorUtils.toComponent("&cThat player is in a fight right now."));
             }
             return false;
         }
 
         if (request.tpaHere()) {
             plugin.getTeleportManager().queue(target, requester.getLocation(), "TPAHERE", null);
-            target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.ACCEPTED-HERE",
+            target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.HERE-ACCEPTED",
                     "{player}", publicName(requester))));
-            requester.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.YOUR-REQUEST-HERE-ACCEPTED",
+            requester.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.TARGET-SAID-YES-HERE",
                     "{player}", publicName(target))));
         } else {
             plugin.getTeleportManager().queue(requester, target.getLocation(), "TPA", null);
             target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.ACCEPTED",
                     "{player}", publicName(requester))));
-            requester.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.YOUR-REQUEST-ACCEPTED",
+            requester.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.TARGET-SAID-YES",
                     "{player}", publicName(target))));
         }
 
@@ -947,7 +947,7 @@ public class TPAManager {
             }
             return;
         }
-        String text = plugin.getConfigManager().getMessage("TPAUTO.ACTION-BAR");
+        String text = plugin.getConfigManager().getMessage("TPAUTO.ACTIONBAR-TEXT");
         if (text == null || text.isBlank() || text.startsWith("&cMissing message:")) {
             text = "&fYou have tpauto on.";
         }
@@ -975,7 +975,7 @@ public class TPAManager {
     }
 
     private long getTpaCooldownTicks() {
-        int seconds = plugin.getConfigManager().getConfig().getInt("TELEPORT-COOLDOWN.TPA", 5);
+        int seconds = plugin.getConfigManager().getConfig().getInt("TELEPORT-WARMUP.TPA", 5);
         return seconds * 20L;
     }
 

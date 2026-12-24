@@ -27,10 +27,10 @@ class StatsMenuLayoutTest {
 
     @Test
     void fullProfileChestMatchesTheReferenceLayout() {
-        assertEquals("&8{username} Stats", menus.getString("STATS-MENU.TITLE"));
-        assertEquals(36, menus.getInt("STATS-MENU.SIZE"));
-        assertEquals("RED_STAINED_GLASS_PANE", menus.getString("STATS-MENU.CLOSE-BUTTON.MATERIAL"));
-        assertEquals(27, menus.getInt("STATS-MENU.CLOSE-BUTTON.SLOT"));
+        assertEquals("&8{username} Stats", menus.getString("PLAYER-STATS-MENU.TITLE"));
+        assertEquals(36, menus.getInt("PLAYER-STATS-MENU.SIZE"));
+        assertEquals("RED_STAINED_GLASS_PANE", menus.getString("PLAYER-STATS-MENU.CLOSE-BUTTON.MATERIAL"));
+        assertEquals(27, menus.getInt("PLAYER-STATS-MENU.CLOSE-BUTTON.SLOT"));
 
         Map<String, ExpectedButton> expected = Map.ofEntries(
                 Map.entry("MONEY", new ExpectedButton("EMERALD", 10)),
@@ -38,9 +38,9 @@ class StatsMenuLayoutTest {
                 Map.entry("KILLS", new ExpectedButton("DIAMOND_SWORD", 12)),
                 Map.entry("DEATHS", new ExpectedButton("SKELETON_SKULL", 13)),
                 Map.entry("PLAYTIME", new ExpectedButton("CLOCK", 14)),
-                Map.entry("BLOCKS_PLACED", new ExpectedButton("STONE", 15)),
-                Map.entry("BLOCKS_BROKEN", new ExpectedButton("COBBLESTONE", 16)),
-                Map.entry("MOBS_KILLED", new ExpectedButton("ZOMBIE_HEAD", 19))
+                Map.entry("PLACED", new ExpectedButton("STONE", 15)),
+                Map.entry("MINED", new ExpectedButton("COBBLESTONE", 16)),
+                Map.entry("MOB_KILLS", new ExpectedButton("ZOMBIE_HEAD", 19))
         );
 
         Map<String, String> expectedDisplayNames = Map.of(
@@ -49,12 +49,12 @@ class StatsMenuLayoutTest {
                 "KILLS", "&#00FC88Kills",
                 "DEATHS", "&#00FC88Deaths",
                 "PLAYTIME", "&#00FC88Playtime",
-                "BLOCKS_PLACED", "&#00FC88Blocks Placed",
-                "BLOCKS_BROKEN", "&#00FC88Blocks Broken",
-                "MOBS_KILLED", "&#00FC88Mobs Killed"
+                "PLACED", "&#00FC88Blocks Placed",
+                "MINED", "&#00FC88Blocks Broken",
+                "MOB_KILLS", "&#00FC88Mobs Killed"
         );
 
-        ConfigurationSection buttons = menus.getConfigurationSection("STATS-MENU.BUTTONS");
+        ConfigurationSection buttons = menus.getConfigurationSection("PLAYER-STATS-MENU.BUTTONS");
         assertNotNull(buttons);
         assertEquals(8, buttons.getKeys(false).size(), "the public stats chest only shows the eight reference icons");
         for (Map.Entry<String, ExpectedButton> entry : expected.entrySet()) {
@@ -65,8 +65,8 @@ class StatsMenuLayoutTest {
             assertEquals(expectedDisplayNames.get(entry.getKey()), button.getString("DISPLAY-NAME"), entry.getKey());
         }
 
-        assertEquals("&cBack", menus.getString("STATS-MENU.CLOSE-BUTTON.DISPLAY-NAME"));
-        assertEquals(java.util.List.of("&fClick to return"), menus.getStringList("STATS-MENU.CLOSE-BUTTON.LORE"));
+        assertEquals("&cBack", menus.getString("PLAYER-STATS-MENU.CLOSE-BUTTON.DISPLAY-NAME"));
+        assertEquals(java.util.List.of("&fClick to return"), menus.getStringList("PLAYER-STATS-MENU.CLOSE-BUTTON.LORE"));
     }
 
     @Test

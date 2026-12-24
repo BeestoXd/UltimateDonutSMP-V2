@@ -58,12 +58,12 @@ STAFF-MODE:
     VANISH: 0
     # The numerical value for Freeze. Available options: Any valid integer
     FREEZE: 1
-    # The numerical value for Staff List. Available options: Any valid integer
-    STAFF_LIST: 4
-    # The numerical value for Better View. Available options: Any valid integer
-    BETTER_VIEW: 7
-    # The numerical value for Random Teleport. Available options: Any valid integer
-    RANDOM_TELEPORT: 8
+    # The numerical value for Online Staff. Available options: Any valid integer
+    ONLINE_STAFF: 4
+    # The numerical value for Clear View. Available options: Any valid integer
+    CLEAR_VIEW: 7
+    # The numerical value for Jump To Player. Available options: Any valid integer
+    JUMP_TO_PLAYER: 8
     # The numerical value for Spectator. Available options: Any valid integer
     SPECTATOR: 6
   # Configuration section for Better View.
@@ -88,46 +88,46 @@ STAFF-MODE:
     EXCLUDE-FFA: true
     # Determines whether Notify Target is enabled or disabled. Available options: true, false
     NOTIFY-TARGET: false
-ITEMS:
+TOOLS:
   # Configuration section for Vanish.
   VANISH:
     # Configuration section for Enabled.
     ENABLED:
       MATERIAL: LIME_DYE
-      NAME: '&aVanished'
+      NAME: '&aYou Are Hidden'
       LORE:
-      - '&7Click to disable vanish'
+      - '&7Let players see you again'
     # Configuration section for Disabled.
     DISABLED:
       MATERIAL: GRAY_DYE
-      NAME: '&7Unvanished'
+      NAME: '&7You Are Visible'
       LORE:
-      - '&7Click to enable vanish'
+      - '&7Hide from other players'
   # Configuration section for Freeze.
   FREEZE:
     MATERIAL: ICE
-    NAME: '&bFreeze Player'
+    NAME: '&bHold a Player'
     LORE:
-    - '&7Right-click a player to freeze them'
-    - '&7Left-click to see frozen players'
-  # Configuration section for Staff List.
-  STAFF_LIST:
+    - '&7Right-click somebody to hold them in place'
+    - '&7Left-click for the list of frozen players'
+  # Configuration section for Online Staff.
+  ONLINE_STAFF:
     MATERIAL: CLOCK
-    NAME: '&eStaff List'
+    NAME: '&eStaff Online'
     LORE:
-    - '&7Click to view online staff members'
-  # Configuration section for Better View.
-  BETTER_VIEW:
+    - '&7See which staff members are on'
+  # Configuration section for Clear View.
+  CLEAR_VIEW:
     MATERIAL: ORANGE_CARPET
-    NAME: '&eBetter View'
+    NAME: '&eClear View'
     LORE:
-    - '&7Click to toggle better view mode'
-  # Configuration section for Random Teleport.
-  RANDOM_TELEPORT:
+    - '&7Night vision and flight, on or off'
+  # Configuration section for Jump To Player.
+  JUMP_TO_PLAYER:
     MATERIAL: PLAYER_HEAD
-    NAME: '&eRandom Teleport'
+    NAME: '&eVisit a Player'
     LORE:
-    - '&7Click to teleport to a random player'
+    - '&7Visit somebody at random'
   SPECTATOR:
     ENABLED:
       MATERIAL: ENDER_EYE
@@ -177,8 +177,8 @@ MENUS:
     SIZE: 54
     # The numerical value for Refresh Slot. Available options: Any valid integer
     REFRESH-SLOT: 49
-    # The text or value for Placeholder Material. Available options: Any valid string text
-    PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
+    # The text or value for Filler Material. Available options: Any valid string text
+    FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
     # Configuration section for Content Slots.
     CONTENT-SLOTS:
     - 10
@@ -215,8 +215,8 @@ MENUS:
     SIZE: 54
     # The numerical value for Refresh Slot. Available options: Any valid integer
     REFRESH-SLOT: 49
-    # The text or value for Placeholder Material. Available options: Any valid string text
-    PLACEHOLDER-MATERIAL: LIGHT_BLUE_STAINED_GLASS_PANE
+    # The text or value for Filler Material. Available options: Any valid string text
+    FILLER-MATERIAL: LIGHT_BLUE_STAINED_GLASS_PANE
     # Configuration section for Content Slots.
     CONTENT-SLOTS:
     - 10
@@ -249,7 +249,7 @@ MENUS:
     - '&7There are no active frozen players.'
 MESSAGES:
   # The text or value for No Permission. Available options: Any valid string text
-  NO-PERMISSION: '&cYou do not have permission.'
+  NO-PERMISSION: '&cYou are not allowed to do that.'
   # The text or value for Feature Disabled. Available options: Any valid string text
   FEATURE-DISABLED: '&cStaff mode is currently disabled.'
   # The text or value for Player Only. Available options: Any valid string text
@@ -277,7 +277,7 @@ MESSAGES:
   # The text or value for Random Teleport No Target. Available options: Any valid string text
   RANDOM-TELEPORT-NO-TARGET: '&cNo eligible player found.'
   # The text or value for Random Teleport Success. Available options: Any valid string text
-  RANDOM-TELEPORT-SUCCESS: '&eTeleported to &f{player}&e.'
+  RANDOM-TELEPORT-SUCCESS: '&eYou are now with &f{player}&e.'
   # The text or value for Restore Failed. Available options: Any valid string text
   RESTORE-FAILED: '&cStaff mode restore failed. Contact an admin.'
   # The text or value for Recovered After Restart. Available options: Any valid string text

@@ -799,7 +799,7 @@ public class CrateVisualManager {
         if (lines.isEmpty()) {
             lines = List.of(
                     "{crate}",
-                    "&7Right-click to open"
+                    "&7Open it with a right-click"
             );
         }
 

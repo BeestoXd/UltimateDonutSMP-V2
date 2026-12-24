@@ -22,8 +22,8 @@ public class FakePlayerCommand implements CommandExecutor {
         FakePlayerManager manager = plugin.getFakePlayerManager();
         if (!PermissionUtils.has(sender, FakePlayerManager.USE_PERMISSION)) {
             send(sender, manager == null
-                    ? "&cYou do not have permission."
-                    : manager.publicMessage("NO-PERMISSION", "&cyou do not have permission."));
+                    ? "&cYou are not allowed to do that."
+                    : manager.publicMessage("NO-PERMISSION", "&cYou are not allowed to do that."));
             return true;
         }
 

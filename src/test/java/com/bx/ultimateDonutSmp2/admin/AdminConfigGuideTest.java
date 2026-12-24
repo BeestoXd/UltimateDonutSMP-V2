@@ -13,13 +13,13 @@ class AdminConfigGuideTest {
     @Test
     void labelIncludesWhatTheKeyDoesAndAnExample() {
         String label = AdminConfigGuide.inputLabel(
-                "HOME-DEFAULT",
+                "HOME-BASE-LIMIT",
                 List.of("Homes every player gets when no HOME-PERMISSIONS entry applies to them",
                         "Available options: Any valid integer"),
                 AdminConfigValues.Kind.INTEGER,
                 "3"
         );
-        assertTrue(label.contains("Home Default"));
+        assertTrue(label.contains("Home Base Limit"));
         assertTrue(label.contains("3"));
         assertFalse(label.contains("\n"));
         assertFalse(label.toLowerCase().contains("homes every player"));
@@ -81,14 +81,14 @@ class AdminConfigGuideTest {
     @Test
     void colorCodesBecomeAPreviewOnTheLabel() {
         String label = AdminConfigGuide.inputLabel(
-                "SHARDS-KILL-MESSAGE",
+                "KILL-SHARD-MESSAGE",
                 List.of(),
                 AdminConfigValues.Kind.STRING,
                 "&#A303F9+(shards) Shard"
         );
-        assertEquals("&fShards Kill Message", label);
-        assertEquals("&7Shards Kill Message&8: &r&#A303F9+(shards) Shard",
-                AdminConfigGuide.colorPreview("Shards Kill Message", "&#A303F9+(shards) Shard"));
+        assertEquals("&fKill Shard Message", label);
+        assertEquals("&7Kill Shard Message&8: &r&#A303F9+(shards) Shard",
+                AdminConfigGuide.colorPreview("Kill Shard Message", "&#A303F9+(shards) Shard"));
         assertFalse(label.contains("\n"));
         assertFalse(AdminConfigGuide.hasColorCodes("false&allowPublicKeyRetrieval"));
         assertTrue(AdminConfigGuide.hasColorCodes("&aHello"));

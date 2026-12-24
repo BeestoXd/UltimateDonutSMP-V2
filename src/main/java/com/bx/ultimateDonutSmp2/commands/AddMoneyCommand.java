@@ -37,12 +37,12 @@ public class AddMoneyCommand implements CommandExecutor {
         try {
             amount = NumberUtils.parse(args[1]);
         } catch (NumberFormatException e) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.ADMIN.INVALID-AMOUNT")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.ADMIN.BAD-AMOUNT")));
             return true;
         }
 
         if (amount <= 0) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.ADMIN.MUST-BE-POSITIVE")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.ADMIN.AMOUNT-TOO-LOW")));
             return true;
         }
 

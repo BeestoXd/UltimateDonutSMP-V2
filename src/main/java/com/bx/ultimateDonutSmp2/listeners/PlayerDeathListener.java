@@ -120,7 +120,7 @@ public class PlayerDeathListener implements Listener {
                     .isExcludedWorld(victim.getWorld().getName())) {
                 double amount = plugin.getBountyManager().claimBounty(killer, victim.getUniqueId());
                 if (amount > 0) {
-                    String msg = plugin.getConfigManager().getMessage("BOUNTY.CLAIM-SUCCESS",
+                    String msg = plugin.getConfigManager().getMessage("BOUNTY.COLLECTED",
                             "{amount}", NumberUtils.format(amount),
                             "{amount_formatted}", plugin.getCurrencyManager().formatMoney(amount),
                             "{player}", plugin.getHideManager().publicName(victim));
@@ -182,42 +182,42 @@ public class PlayerDeathListener implements Listener {
         boolean hasNonPlayerKiller = killerName != null;
 
         String template = switch (cause) {
-            case "BLOCK_EXPLOSION" -> cfg.getString("MESSAGES.BLOCK-EXPLOSION", "{player} was blown up");
+            case "BLOCK_EXPLOSION" -> cfg.getString("MESSAGES.BLOCK-EXPLOSION", "{player} did not outrun the explosion");
             case "CONTACT" -> cfg.getString("MESSAGES.CONTACT", "{player} was pricked");
             case "DROWNING" -> hasNonPlayerKiller
-                    ? cfg.getString("MESSAGES.DROWNING.PVP", "{player} drowned escaping {killer}")
-                    : cfg.getString("MESSAGES.DROWNING.NORMAL", "{player} drowned!");
-            case "ENTITY_ATTACK" -> cfg.getString("MESSAGES.ENTITY-ATTACK", "{player} was slain by {killer}");
+                    ? cfg.getString("MESSAGES.DROWNING.BY-PLAYER", "{player} drowned escaping {killer}")
+                    : cfg.getString("MESSAGES.DROWNING.ALONE", "{player} ran out of air");
+            case "ENTITY_ATTACK" -> cfg.getString("MESSAGES.ENTITY-ATTACK", "{player} lost a fight against {killer}");
             case "FALL" -> hasNonPlayerKiller
-                    ? cfg.getString("MESSAGES.FALL.PVP", "{player} was doomed to fall by {killer}")
-                    : cfg.getString("MESSAGES.FALL.NORMAL", "{player} hit the ground too hard");
+                    ? cfg.getString("MESSAGES.FALL.BY-PLAYER", "{player} was sent over the edge by {killer}")
+                    : cfg.getString("MESSAGES.FALL.ALONE", "{player} misjudged the drop");
             case "FALLING_BLOCK" -> cfg.getString("MESSAGES.FALLING-BLOCK", "{player} was squashed");
             case "FIRE" -> hasNonPlayerKiller
-                    ? cfg.getString("MESSAGES.FIRE.PVP", "{player} walked into fire fighting {killer}")
-                    : cfg.getString("MESSAGES.FIRE.NORMAL", "{player} went up in flames");
+                    ? cfg.getString("MESSAGES.FIRE.BY-PLAYER", "{player} backed into the flames in front of {killer}")
+                    : cfg.getString("MESSAGES.FIRE.ALONE", "{player} stepped into the flames");
             case "FIRE_TICK" -> hasNonPlayerKiller
-                    ? cfg.getString("MESSAGES.FIRE-TICK.PVP", "{player} burned while fighting {killer}")
-                    : cfg.getString("MESSAGES.FIRE-TICK.NORMAL", "{player} burned to death");
+                    ? cfg.getString("MESSAGES.FIRE-TICK.BY-PLAYER", "{player} burned while fighting {killer}")
+                    : cfg.getString("MESSAGES.FIRE-TICK.ALONE", "{player} could not put out the fire");
             case "LAVA" -> hasNonPlayerKiller
-                    ? cfg.getString("MESSAGES.LAVA.PVP", "{player} tried to swim in lava escaping {killer}")
-                    : cfg.getString("MESSAGES.LAVA.NORMAL", "{player} tried to swim in lava");
+                    ? cfg.getString("MESSAGES.LAVA.BY-PLAYER", "{player} tried to swim in lava escaping {killer}")
+                    : cfg.getString("MESSAGES.LAVA.ALONE", "{player} went for a dip in lava");
             case "LIGHTNING" -> cfg.getString("MESSAGES.LIGHTNING", "{player} got struck by lightning");
-            case "POISON" -> cfg.getString("MESSAGES.POISON", "{player} was poisoned");
+            case "POISON" -> cfg.getString("MESSAGES.POISON", "{player} did not survive the poison");
             case "PROJECTILE" -> hasNonPlayerKiller
-                    ? cfg.getString("MESSAGES.PROJECTILE.PVP", "{player} was shot by {killer}")
-                    : cfg.getString("MESSAGES.PROJECTILE.NORMAL", "{player} was shot");
-            case "STARVATION" -> cfg.getString("MESSAGES.STARVATION", "{player} starved to death");
-            case "SUFFOCATION" -> cfg.getString("MESSAGES.SUFFOCATION", "{player} suffocated in a wall");
+                    ? cfg.getString("MESSAGES.PROJECTILE.BY-PLAYER", "{player} was hit from a distance by {killer}")
+                    : cfg.getString("MESSAGES.PROJECTILE.ALONE", "{player} was hit from a distance");
+            case "STARVATION" -> cfg.getString("MESSAGES.STARVATION", "{player} forgot to eat");
+            case "SUFFOCATION" -> cfg.getString("MESSAGES.SUFFOCATION", "{player} had no room left to breathe");
             case "SUICIDE" -> cfg.getString("MESSAGES.SUICIDE", "{player} took their own life");
-            case "THORNS" -> cfg.getString("MESSAGES.THORNS", "{player} killed themselves trying to kill someone");
+            case "THORNS" -> cfg.getString("MESSAGES.THORNS", "{player} found out what thorns do");
             case "VOID" -> hasNonPlayerKiller
-                    ? cfg.getString("MESSAGES.VOID.PVP", "{player} was knocked into the void by {killer}")
-                    : cfg.getString("MESSAGES.VOID.NORMAL", "{player} fell out of the world");
-            case "WITHER" -> cfg.getString("MESSAGES.WITHER", "{player} withered away");
+                    ? cfg.getString("MESSAGES.VOID.BY-PLAYER", "{killer} showed {player} the way into the void")
+                    : cfg.getString("MESSAGES.VOID.ALONE", "{player} left the world through the bottom");
+            case "WITHER" -> cfg.getString("MESSAGES.WITHER", "{player} crumbled to dust");
             case "ENTITY_EXPLOSION" -> hasNonPlayerKiller
-                    ? cfg.getString("MESSAGES.ENTITY-EXPLOSION.PVP", "{player} was blown up by {killer}")
-                    : cfg.getString("MESSAGES.ENTITY-EXPLOSION.NORMAL", "{player} was blown up");
-            default -> cfg.getString("MESSAGES.DEFAULT", "{player} died");
+                    ? cfg.getString("MESSAGES.ENTITY-EXPLOSION.BY-PLAYER", "{player} did not outrun the explosion of {killer}")
+                    : cfg.getString("MESSAGES.ENTITY-EXPLOSION.ALONE", "{player} did not outrun the explosion");
+            default -> cfg.getString("MESSAGES.DEFAULT", "{player} did not make it");
         };
 
         String msg = template
@@ -265,6 +265,6 @@ public class PlayerDeathListener implements Listener {
     private String buildPlayerKillMessage(Player victim, Player killer) {
         String victimName = victim == null ? "unknown" : plugin.getHideManager().publicName(victim);
         String killerName = killer == null ? "unknown" : plugin.getHideManager().publicName(killer);
-        return ColorUtils.colorize("&c\u2620 " + victimName + " was slain by " + killerName);
+        return ColorUtils.colorize("&c\u2620 " + victimName + " lost a fight against " + killerName);
     }
 }

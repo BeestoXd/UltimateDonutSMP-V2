@@ -80,7 +80,7 @@ public class QuickBuyItemSelectMenu extends BaseMenu {
         }
 
         List<String> searchLore = new ArrayList<>();
-        searchLore.add("&7Click to search items");
+        searchLore.add("&7Search for an item");
         searchLore.addAll(ActiveSearch.lore(plugin, player, query));
         set(SEARCH_SLOT, ItemUtils.createItem(Material.OAK_SIGN, "&fSearch", searchLore));
 

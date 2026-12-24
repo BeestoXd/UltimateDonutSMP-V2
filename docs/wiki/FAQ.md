@@ -13,7 +13,9 @@ Jump: [won't start](#the-plugin-disabled-itself-on-startup) ·
 [shard shop spawners](#adding-spawners-to-the-shard-shop) ·
 [crystals](#end-crystals-place-at-vanilla-speed) ·
 [messages.yml](#editing-messagesyml-does-nothing) ·
-[v1 import](#migrating-from-ultimatedonutsmp-v1)
+[v1 import](#migrating-from-ultimatedonutsmp-v1) ·
+[setting names](#setting-names-changed-after-an-update) ·
+[new defaults](#a-new-install-has-other-prices-and-texts)
 
 ---
 
@@ -137,9 +139,9 @@ returning the item.
 
 ## Adding spawners to the Shard Shop
 
-`/shardshop` does not sell spawners until you add them. Each one is an entry under `SHARD-MENU` in
+`/shardshop` does not sell spawners until you add them. Each one is an entry under `SHARD-STORE` in
 [shop.yml](Config-shop.yml), and `COMMAND` has to be `spawner give {player} <type> {amount}` with
-`GIVE-ITEM: false`. `<type>` is the key under `TYPES` in [spawners.yml](Config-spawners.yml). The
+`HAND-OVER-ITEM: false`. `<type>` is the key under `TYPES` in [spawners.yml](Config-spawners.yml). The
 shipped keys, free slots, and a paste-ready block for all nine types are in
 [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
 
@@ -164,13 +166,13 @@ Fast crystals are configured in **[config.yml](Config-config.yml)**, not in `due
 FAST-CRYSTALS:
   ENABLED: true
   DEFAULT-PLAYER-STATE: true
-  EXCLUDED-WORLDS:
+  SKIPPED-WORLDS:
     - duels
   PLACE:
     ENABLED-COOLDOWN-TICKS: 0
 ```
 
-The bundled `EXCLUDED-WORLDS` list includes `duels`. That is why crystals feel vanilla **inside
+The bundled `SKIPPED-WORLDS` list includes `duels`. That is why crystals feel vanilla **inside
 duel worlds** even though the feature is on. Remove `duels` from the list if you want the same
 speed there. Players can also turn the feature off for themselves with the `fastcrystals` toggle
 in `/settings`.
@@ -221,6 +223,34 @@ SQLite rows that v2 does not already have are inserted; existing v2 rows stay. Y
 
 ---
 
+## Setting names changed after an update
+
+Many settings have a new name. `SETTINGS.SHARDS-PER-KILL`, for example, is now
+`SETTINGS.KILL-SHARD-REWARD`. Your files are updated on the first start after the update. Values,
+comments and the order of the file stay the same, and the untouched files are kept in
+`config-backups/<time>-old-names/`. A file you paste from an older install is updated on the next
+start or reload.
+
+If a guide uses a name you cannot find, open the plugin jar as a zip and look in
+`renamed-settings.yml`. It lists every old name next to the current one.
+
+Permissions, commands, placeholders and the database did not change.
+
+---
+
+## A new install has other prices and texts
+
+Most default texts and the default prices in [worth.yml](Config-worth.yml) and
+[shop.yml](Config-shop.yml) were rewritten in the same update as the setting names. A server that
+was already running keeps its own: an update only adds settings that are missing from a file.
+
+To get the new defaults, stop the server, rename the file (for example `worth.yml` to
+`worth-old.yml`) and start again. The file is created with the new defaults, and you can copy your
+own changes back from the old one. Texts also live in `languages/`, so rename the file of your
+language there too.
+
+---
+
 ## "Move to keep earning shards (0/5)"
 
 That is `SHARDS.CUBOIDS.REGIONS.<region>.MIN-MOVEMENT-BLOCKS` in [config.yml](Config-config.yml).
@@ -252,7 +282,7 @@ wording file alone and check the player setting default in [menus.yml](Config-me
 ## `/setspawn` versus beds
 
 `/setspawn` (and `/ultimatedonutsmp2 setup setspawn`) stores the spawn hub. `/spawn`, spawn-bound
-portals, and deaths all use it, unless `SETTINGS.RESPAWN-ON-BED` is `true` — then a bed or charged
+portals, and deaths all use it, unless `SETTINGS.USE-BED-SPAWN` is `true` — then a bed or charged
 respawn anchor wins and everyone else still goes to the hub. The shipped default is `false`.
 
 ---
@@ -263,7 +293,7 @@ Chat format lives in **[config.yml](Config-config.yml)** under `CHAT`, not in `s
 
 ```yaml
 CHAT:
-  FORMAT-ENABLED: false
+  APPLY-FORMAT: false
 ```
 
 The tab list is also in `config.yml` under `TABLIST`, not in `scoreboard.yml`.
@@ -280,7 +310,7 @@ itself into all of them automatically.
 | Where players see text | What controls it | LuckPerms `prefix` meta? |
 | :--- | :--- | :--- |
 | **Tab list** (Tab key) | `TABLIST.NAME-FORMAT` in [config.yml](Config-config.yml) — default includes `%prefix%` | Yes, when LuckPerms (or Vault chat) is installed and PlaceholderAPI resolves `%luckperms_prefix%` |
-| **Chat** | `CHAT.FORMAT` when `CHAT.FORMAT-ENABLED: true` | Yes, via `%luckperms_prefix%` / `%prefix%` in the format string |
+| **Chat** | `CHAT.LINE-FORMAT` when `CHAT.APPLY-FORMAT: true` | Yes, via `%luckperms_prefix%` / `%prefix%` in the format string |
 | **Line under the username** (balance) | [MONEY-NAMETAGS](Config-config.yml#section-money-nametags) and each viewer’s **Money Nametags** setting | No — that line is only `MONEY-NAMETAGS.FORMAT` (`{balance}`), not a rank prefix |
 | **Floating nametag in the world** (text above the player model) | **Not** drawn by this plugin | Setting a LuckPerms prefix does **not** by itself change the in-world nametag. You need a nametag owner such as **TAB**, **NametagEdit**, or another plugin that applies scoreboard **team prefix/suffix** to players |
 
@@ -310,11 +340,11 @@ list**, not when you want `[Admin]` from LuckPerms. Donut+ `+` / `++` / `+++` ba
 ```yaml
 TABLIST:
   ENABLED: true
-  LUCKPERMS-PRIORITY: true
+  SORT-BY-LUCKPERMS-WEIGHT: true
   NAME-FORMAT: '<media_badge>%prefix%<donut_badge>&f<nick>%team_suffix%'
 ```
 
-`%prefix%` is filled from LuckPerms first when `LUCKPERMS-PRIORITY` is `true`. Remove
+`%prefix%` is filled from LuckPerms first when `SORT-BY-LUCKPERMS-WEIGHT` is `true`. Remove
 `<media_badge>` or `%prefix%` from `NAME-FORMAT` if you do not want those parts.
 
 4. Reload (`/ultimatedonutsmp2 reload`) or rejoin. LuckPerms changes usually refresh the tab list

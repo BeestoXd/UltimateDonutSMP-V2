@@ -236,7 +236,7 @@ public class SellStatsExporter {
         if (sender instanceof Player player && player.isOnline()) {
             TextComponent linkMsg = new TextComponent(ColorUtils.toComponent("&a&l[Sell Stats Web] &fOpen live Shop Analytics site: &e&n" + localWebUrl));
             linkMsg.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, localWebUrl));
-            linkMsg.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(ColorUtils.toComponent("&7Click to open &e" + localWebUrl + "\n&7File: plugins/UltimateDonutSmp2/sell-stats.html"))));
+            linkMsg.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(ColorUtils.toComponent("&7Open &e" + localWebUrl + "\n&7File: plugins/UltimateDonutSmp2/sell-stats.html"))));
             player.spigot().sendMessage(linkMsg);
         } else if (sender != null) {
             sender.sendMessage(ColorUtils.toComponent("&a&l[Sell Stats Web] &fLive web site: &e" + localWebUrl + " &7(or open plugins/UltimateDonutSmp2/sell-stats.html)"));

@@ -25,20 +25,20 @@ public class ConfirmKillMenu extends BaseMenu {
         clear();
         fill("CONFIRM-KILL-MENU", Material.GRAY_STAINED_GLASS_PANE);
 
-        String cancelTitle = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.CANCEL-BUTTON.TITLE", "&cCancel");
-        String cancelMaterialStr = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.CANCEL-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE");
+        String cancelTitle = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.DECLINE-BUTTON.TITLE", "&cCancel");
+        String cancelMaterialStr = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.DECLINE-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE");
         Material cancelMaterial = Material.matchMaterial(cancelMaterialStr);
         if (cancelMaterial == null) cancelMaterial = Material.RED_STAINED_GLASS_PANE;
-        List<String> cancelLore = plugin.getConfigManager().getMenus().getStringList("CONFIRM-KILL-MENU.CANCEL-BUTTON.LORE");
+        List<String> cancelLore = plugin.getConfigManager().getMenus().getStringList("CONFIRM-KILL-MENU.DECLINE-BUTTON.LORE");
         if (cancelLore.isEmpty()) {
             cancelLore = List.of("&7Click to cancel and live.");
         }
 
-        String confirmTitle = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.CONFIRM-BUTTON.TITLE", "&aConfirm");
-        String confirmMaterialStr = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.CONFIRM-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE");
+        String confirmTitle = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.ACCEPT-BUTTON.TITLE", "&aConfirm");
+        String confirmMaterialStr = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.ACCEPT-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE");
         Material confirmMaterial = Material.matchMaterial(confirmMaterialStr);
         if (confirmMaterial == null) confirmMaterial = Material.LIME_STAINED_GLASS_PANE;
-        List<String> confirmLore = plugin.getConfigManager().getMenus().getStringList("CONFIRM-KILL-MENU.CONFIRM-BUTTON.LORE");
+        List<String> confirmLore = plugin.getConfigManager().getMenus().getStringList("CONFIRM-KILL-MENU.ACCEPT-BUTTON.LORE");
         if (confirmLore.isEmpty()) {
             confirmLore = List.of("&7Click to confirm suicide.");
         }
@@ -52,8 +52,8 @@ public class ConfirmKillMenu extends BaseMenu {
             skullLore = List.of("&7Are you sure you want", "&7To end your life?");
         }
 
-        int cancelSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.CANCEL-BUTTON.SLOT", 11);
-        int confirmSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.CONFIRM-BUTTON.SLOT", 15);
+        int cancelSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.DECLINE-BUTTON.SLOT", 11);
+        int confirmSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.ACCEPT-BUTTON.SLOT", 15);
         int skullSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.SKULL-BUTTON.SLOT", 13);
 
         set(cancelSlot, ItemUtils.createItem(cancelMaterial, cancelTitle, cancelLore));
@@ -70,14 +70,14 @@ public class ConfirmKillMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player) {
-        int cancelSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.CANCEL-BUTTON.SLOT", 11);
-        int confirmSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.CONFIRM-BUTTON.SLOT", 15);
+        int cancelSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.DECLINE-BUTTON.SLOT", 11);
+        int confirmSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.ACCEPT-BUTTON.SLOT", 15);
 
         if (slot != cancelSlot && slot != confirmSlot) {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
 
         if (slot == confirmSlot) {

@@ -15,7 +15,7 @@ import java.util.*;
 
 public class TeamEditMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "TEAM-MENUS.TEAM-EDIT-MEMBER";
+    private static final String MENU_PATH = "TEAM-SCREENS.MEMBER-RIGHTS";
 
     private final UUID targetUuid;
     private final int returnPage;
@@ -42,13 +42,13 @@ public class TeamEditMenu extends BaseMenu {
     public void build(Player player) {
         clear();
 
-        if (menus().getBoolean(MENU_PATH + ".PLACEHOLDER", false)) {
-            fill(material(MENU_PATH + ".PLACEHOLDER-MATERIAL", Material.BLACK_STAINED_GLASS_PANE));
+        if (menus().getBoolean(MENU_PATH + ".FILL-GAPS", false)) {
+            fill(material(MENU_PATH + ".FILLER-MATERIAL", Material.BLACK_STAINED_GLASS_PANE));
         }
 
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null || !team.isLeader(player.getUniqueId())) {
-            set(inventory.getSize() / 2, ItemUtils.createItem(Material.BARRIER, "&cYou don't have permissions to do this.", null));
+            set(inventory.getSize() / 2, ItemUtils.createItem(Material.BARRIER, "&cYour team role does not allow that.", null));
             return;
         }
 
@@ -61,37 +61,37 @@ public class TeamEditMenu extends BaseMenu {
         String targetName = resolveTargetName();
 
         renderToggleButton(
-                "EDIT-HOME-BUTTON",
+                "SET-HOME-BUTTON",
                 Material.WHITE_BANNER,
                 targetName,
                 member.canEditHome()
         );
         renderToggleButton(
-                "MANAGE-TEAMMATES-BUTTON",
+                "MANAGE-MEMBERS-BUTTON",
                 Material.IRON_HELMET,
                 targetName,
                 member.canManageTeammates()
         );
         renderToggleButton(
-                "PVP-BUTTON",
+                "FRIENDLY-FIRE-BUTTON",
                 Material.IRON_SWORD,
                 targetName,
                 member.canTogglePvp()
         );
         renderToggleButton(
-                "VISIT-HOME-BUTTON",
+                "USE-HOME-BUTTON",
                 Material.ENDER_PEARL,
                 targetName,
                 member.canVisitHome()
         );
         renderToggleButton(
-                "TEAM-CHAT-BUTTON",
+                "CHAT-BUTTON",
                 Material.FEATHER,
                 targetName,
                 member.canUseTeamChat()
         );
 
-        String kickPath = MENU_PATH + ".KICK-BUTTON";
+        String kickPath = MENU_PATH + ".REMOVE-BUTTON";
         set(
                 menus().getInt(kickPath + ".SLOT", 11),
                 ItemUtils.createItem(
@@ -101,7 +101,7 @@ public class TeamEditMenu extends BaseMenu {
                 )
         );
 
-        String backPath = MENU_PATH + ".BACK-BUTTON";
+        String backPath = MENU_PATH + ".RETURN-BUTTON";
         set(
                 menus().getInt(backPath + ".SLOT", 18),
                 ItemUtils.createItem(
@@ -114,11 +114,11 @@ public class TeamEditMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
 
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null || !team.isLeader(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent("&cYou don't have permissions to do this."));
+            player.sendMessage(ColorUtils.toComponent("&cYour team role does not allow that."));
             return;
         }
 
@@ -128,35 +128,35 @@ public class TeamEditMenu extends BaseMenu {
             return;
         }
 
-        if (slot == menus().getInt(MENU_PATH + ".EDIT-HOME-BUTTON.SLOT", 10)) {
+        if (slot == menus().getInt(MENU_PATH + ".SET-HOME-BUTTON.SLOT", 10)) {
             member.setCanEditHome(!member.canEditHome());
             plugin.getTeamManager().save(team);
             build(player);
             return;
         }
-        if (slot == menus().getInt(MENU_PATH + ".KICK-BUTTON.SLOT", 11)) {
+        if (slot == menus().getInt(MENU_PATH + ".REMOVE-BUTTON.SLOT", 11)) {
             new TeamKickConfirmMenu(plugin, targetUuid, returnPage, returnSortMode, returnSearchQuery).open(player);
             return;
         }
-        if (slot == menus().getInt(MENU_PATH + ".MANAGE-TEAMMATES-BUTTON.SLOT", 12)) {
+        if (slot == menus().getInt(MENU_PATH + ".MANAGE-MEMBERS-BUTTON.SLOT", 12)) {
             member.setCanManageTeammates(!member.canManageTeammates());
             plugin.getTeamManager().save(team);
             build(player);
             return;
         }
-        if (slot == menus().getInt(MENU_PATH + ".PVP-BUTTON.SLOT", 13)) {
+        if (slot == menus().getInt(MENU_PATH + ".FRIENDLY-FIRE-BUTTON.SLOT", 13)) {
             member.setCanTogglePvp(!member.canTogglePvp());
             plugin.getTeamManager().save(team);
             build(player);
             return;
         }
-        if (slot == menus().getInt(MENU_PATH + ".VISIT-HOME-BUTTON.SLOT", 14)) {
+        if (slot == menus().getInt(MENU_PATH + ".USE-HOME-BUTTON.SLOT", 14)) {
             member.setCanVisitHome(!member.canVisitHome());
             plugin.getTeamManager().save(team);
             build(player);
             return;
         }
-        if (slot == menus().getInt(MENU_PATH + ".TEAM-CHAT-BUTTON.SLOT", 15)) {
+        if (slot == menus().getInt(MENU_PATH + ".CHAT-BUTTON.SLOT", 15)) {
             member.setCanUseTeamChat(!member.canUseTeamChat());
             if (!member.canUseTeamChat()) {
                 plugin.getTeamManager().setTeamChat(targetUuid, false);
@@ -165,7 +165,7 @@ public class TeamEditMenu extends BaseMenu {
             build(player);
             return;
         }
-        if (slot == menus().getInt(MENU_PATH + ".BACK-BUTTON.SLOT", 18)) {
+        if (slot == menus().getInt(MENU_PATH + ".RETURN-BUTTON.SLOT", 18)) {
             new TeamMenu(plugin).withState(returnPage, returnSortMode, returnSearchQuery).open(player);
         }
     }
@@ -173,8 +173,8 @@ public class TeamEditMenu extends BaseMenu {
     private void renderToggleButton(String key, Material fallbackMaterial, String targetName, boolean enabled) {
         String path = MENU_PATH + "." + key;
         String state = enabled
-                ? menus().getString(path + ".ON-STATE", "&a&lOn")
-                : menus().getString(path + ".OFF-STATE", "&c&lOff");
+                ? menus().getString(path + ".STATE-ON", "&a&lOn")
+                : menus().getString(path + ".STATE-OFF", "&c&lOff");
         Map<String, String> placeholders = new HashMap<>();
         placeholders.put("player", targetName);
         placeholders.put("state", state);

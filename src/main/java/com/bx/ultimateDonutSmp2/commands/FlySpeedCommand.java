@@ -41,7 +41,7 @@ public class FlySpeedCommand implements CommandExecutor {
 
             if (!hasPerm) {
                 player.sendMessage(ColorUtils.toComponent(
-                        plugin.getConfigManager().getMessageOrDefault("STAFF.NO_PERMISSION_OTHERS", "&cYou do not have permission.")
+                        plugin.getConfigManager().getMessageOrDefault("STAFF.OTHERS_DENIED", "&cYou are not allowed to do that.")
                 ));
                 return true;
             }
@@ -78,7 +78,7 @@ public class FlySpeedCommand implements CommandExecutor {
                 return true;
             }
             if (target == null) {
-                sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+                sender.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
                 return true;
             }
             // Check permissions for setting others' flyspeed
@@ -88,7 +88,7 @@ public class FlySpeedCommand implements CommandExecutor {
                         || PermissionUtils.has(player, "ultimatedonutsmp2.command.flyspeed.others");
                 if (!isStaff) {
                     player.sendMessage(ColorUtils.toComponent(
-                            plugin.getConfigManager().getMessageOrDefault("STAFF.NO_PERMISSION_OTHERS", "&cYou do not have permission.")
+                            plugin.getConfigManager().getMessageOrDefault("STAFF.OTHERS_DENIED", "&cYou are not allowed to do that.")
                     ));
                     return true;
                 }
@@ -109,7 +109,7 @@ public class FlySpeedCommand implements CommandExecutor {
                 ? String.valueOf(parsedSpeed.intValue())
                 : String.valueOf(parsedSpeed);
 
-        String setMsg = plugin.getConfigManager().getMessageOrDefault("FLYSPEED.SET", "&aFly speed set to &f{speed}&a.", "{speed}", speedStr, "%speed%", speedStr);
+        String setMsg = plugin.getConfigManager().getMessageOrDefault("FLYSPEED.SET", "&aYou now fly at speed &f{speed}&a.", "{speed}", speedStr, "%speed%", speedStr);
         target.sendMessage(ColorUtils.toComponent(setMsg, target));
 
         if (!(sender instanceof Player player) || !player.getUniqueId().equals(target.getUniqueId())) {
@@ -134,7 +134,7 @@ public class FlySpeedCommand implements CommandExecutor {
     }
 
     private void sendInvalidSpeedMessage(CommandSender sender, int minSpeed, int maxSpeed) {
-        String defaultMsg = "&cInvalid speed. Please enter a number from " + minSpeed + " to " + maxSpeed + ".";
+        String defaultMsg = "&cPick a speed from " + minSpeed + " to " + maxSpeed + ".";
         String invalidMsg = plugin.getConfigManager().getMessageOrDefault("FLYSPEED.INVALID", defaultMsg);
         sender.sendMessage(ColorUtils.toComponent(invalidMsg));
     }

@@ -182,7 +182,7 @@ public class StaffModeListener implements Listener {
             case VANISH -> {
                 if (!plugin.getStaffModeManager().canUseVanish(player)) {
                     player.sendMessage(ColorUtils.toComponent(
-                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
                     ));
                     return;
                 }
@@ -191,7 +191,7 @@ public class StaffModeListener implements Listener {
             case STAFF_LIST -> {
                 if (!plugin.getStaffModeManager().canOpenStaffList(player)) {
                     player.sendMessage(ColorUtils.toComponent(
-                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
                     ));
                     return;
                 }
@@ -200,7 +200,7 @@ public class StaffModeListener implements Listener {
             case BETTER_VIEW -> {
                 if (!plugin.getStaffModeManager().canUseBetterView(player)) {
                     player.sendMessage(ColorUtils.toComponent(
-                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
                     ));
                     return;
                 }
@@ -209,20 +209,20 @@ public class StaffModeListener implements Listener {
             case RANDOM_TELEPORT -> {
                 if (!plugin.getStaffModeManager().canUseRandomTeleport(player)) {
                     player.sendMessage(ColorUtils.toComponent(
-                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
                     ));
                     return;
                 }
                 if (plugin.getStaffModeManager().teleportToRandomPlayer(player) == null) {
                     player.sendMessage(ColorUtils.toComponent(
-                            plugin.getStaffModeManager().getRandomTeleportMessage("NO_PLAYERS", "&cNo other players available for random teleport")
+                            plugin.getStaffModeManager().getRandomTeleportMessage("NOBODY_ONLINE", "&c✖ &7Nobody else is online")
                     ));
                 }
             }
             case SPECTATOR -> {
                 if (!plugin.getStaffModeManager().canUseSpectator(player)) {
                     player.sendMessage(ColorUtils.toComponent(
-                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                            plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
                     ));
                     return;
                 }
@@ -298,7 +298,7 @@ public class StaffModeListener implements Listener {
         }
         if (!freezeManager.canUse(staff)) {
             staff.sendMessage(ColorUtils.toComponent(
-                    freezeManager.getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                    freezeManager.getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return;
         }

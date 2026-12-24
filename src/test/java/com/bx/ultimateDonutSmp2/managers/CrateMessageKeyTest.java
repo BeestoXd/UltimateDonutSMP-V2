@@ -13,7 +13,7 @@ class CrateMessageKeyTest {
     private static final List<String> EXPECTED_KEYS = List.of(
             "REWARD-CLAIM-HINT",
             "REWARD-NO-KEY",
-            "CLAIM-SUCCESS",
+            "COLLECTED",
             "CLAIM-BROADCAST",
             "NO-KEYS",
             "INVENTORY-FULL",

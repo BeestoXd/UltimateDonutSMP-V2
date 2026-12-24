@@ -534,7 +534,7 @@ Six permission families end in a number. The plugin does not read the number fro
 
 Notes on how the tiers combine with configuration:
 
-- Home slots also honour arbitrary permission-to-number mappings under `SETTINGS.HOME-PERMISSIONS.PERMISSIONS`, and the whole mechanism can be disabled with `SETTINGS.HOME-PERMISSIONS.ENABLED: false`. When no tier applies, `SETTINGS.HOME-DEFAULT` is used.
+- Home slots also honour arbitrary permission-to-number mappings under `SETTINGS.HOME-PERMISSIONS.PERMISSIONS`, and the whole mechanism can be disabled with `SETTINGS.HOME-PERMISSIONS.ENABLED: false`. When no tier applies, `SETTINGS.HOME-BASE-LIMIT` is used.
 - Ender Chest rows also honour `ENDER-CHEST.ROW-PERMISSIONS.PERMISSIONS`, and `ENDER-CHEST.ROW-PERMISSIONS.ON-DOWNGRADE` decides whether items are returned (`RETURN-ITEMS`) or the chest keeps its old size (`KEEP-SIZE`) when a player loses a tier.
 - RTP cooldowns also honour `SETTINGS.RANK-COOLDOWNS.PERMISSIONS`, again taking the lowest matching value, and fall back to the per-world cooldown.
 - The Auction House limit resolver additionally scans the bare numeric family `ultimatedonutsmp2.auctionhouse.<N>` and the legacy `donutauction.limit.<N>`, and a configured mapping can return an unlimited value.
@@ -727,7 +727,7 @@ Every node here mirrors the `ultimatedonutsmp2.auctionhouse.*` node of the same 
 | `ultimatedonutsmp2.message.bypass-disabled` | op | Message a player who has private messages disabled. |
 | `ultimatedonutsmp2.report` | true | Report players to staff. |
 | `ultimatedonutsmp2.servers` | false | Access the network servers status menu. |
-| `ultimatedonutsmp2.shards.everywhere` | false | Receive passive Shards Everywhere rewards. Overridable via `SHARDS.EVERYWHERE.REQUIRED-PERMISSION`. |
+| `ultimatedonutsmp2.shards.everywhere` | false | Receive passive Shards Everywhere rewards. Overridable via `SHARDS.SERVER-WIDE.REQUIRED-PERMISSION`. |
 | `ultimatedonutsmp2.spawner.bypass` | false | Break spawners without a Silk Touch pickaxe while `REQUIRE_SILK_TOUCH` is enabled. |
 
 ### Nodes checked in Java but not declared in `plugin.yml`

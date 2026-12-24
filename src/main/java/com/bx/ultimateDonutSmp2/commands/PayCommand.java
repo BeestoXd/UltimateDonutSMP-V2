@@ -30,7 +30,7 @@ public class PayCommand implements CommandExecutor {
         if (args.length < 2) { player.sendMessage(ColorUtils.toComponent("&cUsage: /pay <player> <amount>")); return true; }
 
         if (args[0].equalsIgnoreCase(player.getName())) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.CANT-PAY-SELF")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.SELF-PAY-BLOCKED")));
             return true;
         }
 
@@ -38,11 +38,11 @@ public class PayCommand implements CommandExecutor {
         try {
             amount = NumberUtils.parse(args[1]);
         } catch (NumberFormatException e) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.INVALID-AMOUNT")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.BAD-AMOUNT")));
             return true;
         }
         if (amount <= 0) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.MUST-BE-POSITIVE")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.AMOUNT-TOO-LOW")));
             return true;
         }
 

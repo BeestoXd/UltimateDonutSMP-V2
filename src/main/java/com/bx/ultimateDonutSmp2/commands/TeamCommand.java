@@ -77,26 +77,26 @@ public class TeamCommand implements CommandExecutor {
             return;
         }
         if (plugin.getTeamManager().isInTeam(player)) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.ALREADY-IN-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.ALREADY-A-MEMBER"));
             return;
         }
         if (plugin.getTeamManager().teamExists(name)) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.ALREADY-EXISTS"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NAME-TAKEN"));
             return;
         }
 
         plugin.getTeamManager().createTeam(player, name);
-        send(player, plugin.getConfigManager().getMessage("TEAM.TEAM-CREATED"));
+        send(player, plugin.getConfigManager().getMessage("TEAM.CREATED"));
     }
 
     private void handleDisband(Player player) {
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"));
             return;
         }
         if (!team.isLeader(player.getUniqueId())) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-LEADER"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.LEADER-ONLY"));
             return;
         }
 
@@ -111,7 +111,7 @@ public class TeamCommand implements CommandExecutor {
 
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"));
             return;
         }
         if (!plugin.getTeamManager().canManageTeammates(team, player.getUniqueId())) {
@@ -119,13 +119,13 @@ public class TeamCommand implements CommandExecutor {
             return;
         }
         if (args[1].equalsIgnoreCase(player.getName())) {
-            send(player, "&cYou cannot invite yourself!");
+            send(player, "&cPick somebody other than yourself.");
             return;
         }
 
-        int maxMembers = plugin.getConfigManager().getConfig().getInt("TEAM.LIMIT-MEMBERS", 10);
+        int maxMembers = plugin.getConfigManager().getConfig().getInt("TEAM.MAX-MEMBERS", 10);
         if (team.getMemberCount() >= maxMembers) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.TEAM-FULL"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.ROSTER-FULL"));
             return;
         }
 
@@ -134,7 +134,7 @@ public class TeamCommand implements CommandExecutor {
             CrossServerManager crossServer = plugin.getCrossServerManager();
             NetworkRoster.RemotePlayer remote = crossServer == null ? null : crossServer.findRemotePlayer(player, args[1]);
             if (remote == null) {
-                send(player, "&cPlayer not online.");
+                send(player, "&cThat player is offline.");
             } else {
                 crossServer.sendTeamInvite(player, remote, team.getName());
             }
@@ -142,21 +142,21 @@ public class TeamCommand implements CommandExecutor {
         }
 
         if (target.getUniqueId().equals(player.getUniqueId())) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.CANNOT-INVITE-YOURSELF"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.SELF-INVITE-BLOCKED"));
             return;
         }
         PlayerData targetData = plugin.getPlayerDataManager().get(target);
         if (targetData != null && !targetData.isTeamInvitesEnabled()) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.PLAYER-NO-INVITES"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.TARGET-REFUSES-INVITES"));
             return;
         }
         if (plugin.getTeamManager().isInTeam(target)) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.PLAYER-IN-TEAM", "{player}", publicName(target)));
+            send(player, plugin.getConfigManager().getMessage("TEAM.TARGET-HAS-TEAM", "{player}", publicName(target)));
             return;
         }
 
         plugin.getTeamManager().sendInvite(player, target);
-        send(player, plugin.getConfigManager().getMessage("TEAM.INVITE-SENT", "{player}", publicName(target)));
+        send(player, plugin.getConfigManager().getMessage("TEAM.INVITE-DELIVERED", "{player}", publicName(target)));
         showInvite(target, team.getName());
     }
 
@@ -164,19 +164,19 @@ public class TeamCommand implements CommandExecutor {
     public void showInvite(Player target, String teamName) {
         String joinCommand = "/team join " + teamName;
         TextComponent inviteMessage = ColorUtils.toBaseComponent(
-                plugin.getConfigManager().getMessage("TEAM.INVITED-TO-JOIN", "{team}", teamName));
+                plugin.getConfigManager().getMessage("TEAM.INVITE-LINE", "{team}", teamName));
         inviteMessage.addExtra(" ");
-        TextComponent joinPart = ColorUtils.toBaseComponent(plugin.getConfigManager().getMessage("TEAM.CLICK-TO-JOIN"));
+        TextComponent joinPart = ColorUtils.toBaseComponent(plugin.getConfigManager().getMessage("TEAM.INVITE-CLICK-LINE"));
         joinPart.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, joinCommand));
         joinPart.setHoverEvent(new HoverEvent(
                 HoverEvent.Action.SHOW_TEXT,
-                ColorUtils.toBaseComponents(plugin.getConfigManager().getMessage("TEAM.HOVER-JOIN", "{team}", teamName))
+                ColorUtils.toBaseComponents(plugin.getConfigManager().getMessage("TEAM.INVITE-HOVER", "{team}", teamName))
         ));
         inviteMessage.addExtra(joinPart);
         target.spigot().sendMessage(inviteMessage);
         if (BedrockPlayers.isBedrock(target)) {
             // Bedrock has no chat lines to click on.
-            send(target, plugin.getConfigManager().getMessage("TEAM.OR-TYPE-COMMAND", "{command}", joinCommand));
+            send(target, plugin.getConfigManager().getMessage("TEAM.INVITE-COMMAND-LINE", "{command}", joinCommand));
         }
     }
 
@@ -186,28 +186,28 @@ public class TeamCommand implements CommandExecutor {
             return;
         }
         if (plugin.getTeamManager().isInTeam(player)) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.ALREADY-IN-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.ALREADY-A-MEMBER"));
             return;
         }
 
         String teamName = args[1];
         if (!plugin.getTeamManager().hasInviteFrom(player, teamName)) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-PENDING-INVITES", "{team}", teamName));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NO-OPEN-INVITES", "{team}", teamName));
             return;
         }
 
         boolean joined = plugin.getTeamManager().joinTeam(player, teamName);
         if (!joined) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.TEAM-FULL"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.ROSTER-FULL"));
             return;
         }
 
         Team team = plugin.getTeamManager().getTeam(player);
         String resolvedTeamName = team != null ? team.getName() : teamName;
-        send(player, plugin.getConfigManager().getMessage("TEAM.JOIN-SUCCESS", "{team}", resolvedTeamName));
+        send(player, plugin.getConfigManager().getMessage("TEAM.JOINED", "{team}", resolvedTeamName));
 
         if (team != null) {
-            String broadcast = plugin.getConfigManager().getMessage("TEAM.JOINED-BROADCAST", "{player}", publicName(player));
+            String broadcast = plugin.getConfigManager().getMessage("TEAM.JOIN-BROADCAST", "{player}", publicName(player));
             for (UUID memberUuid : team.getMemberUuids()) {
                 Player member = Bukkit.getPlayer(memberUuid);
                 if (member != null && !member.getUniqueId().equals(player.getUniqueId())) {
@@ -223,7 +223,7 @@ public class TeamCommand implements CommandExecutor {
 
     private void handleLeave(Player player) {
         if (!plugin.getTeamManager().isInTeam(player)) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"));
             return;
         }
 
@@ -234,7 +234,7 @@ public class TeamCommand implements CommandExecutor {
         }
 
         plugin.getTeamManager().leaveTeam(player);
-        send(player, "&7You left the team.");
+        send(player, "&7You are no longer in a team.");
     }
 
     private void handleKick(Player player, String[] args) {
@@ -245,7 +245,7 @@ public class TeamCommand implements CommandExecutor {
 
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"));
             return;
         }
         if (!plugin.getTeamManager().canManageTeammates(team, player.getUniqueId())) {
@@ -253,26 +253,26 @@ public class TeamCommand implements CommandExecutor {
             return;
         }
         if (args[1].equalsIgnoreCase(player.getName())) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.CANT-KICK-SELF"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.SELF-KICK-BLOCKED"));
             return;
         }
 
         UUID targetUuid = resolvePlayerUuid(player, args[1]);
         if (targetUuid == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.TEAM-NOT-EXIST"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.UNKNOWN-TEAM"));
             return;
         }
 
         boolean kicked = plugin.getTeamManager().kickMember(team, targetUuid);
         send(player, kicked
-                ? plugin.getConfigManager().getMessage("TEAM.KICK-SUCCESS", "{player}", args[1])
-                : plugin.getConfigManager().getMessage("TEAM.PLAYER-NOT-IN-TEAM", "{player}", args[1]));
+                ? plugin.getConfigManager().getMessage("TEAM.MEMBER-REMOVED", "{player}", args[1])
+                : plugin.getConfigManager().getMessage("TEAM.TARGET-NOT-A-MEMBER", "{player}", args[1]));
     }
 
     private void handleHome(Player player) {
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"));
             return;
         }
         if (!plugin.getTeamManager().canVisitHome(team, player.getUniqueId())) {
@@ -280,7 +280,7 @@ public class TeamCommand implements CommandExecutor {
             return;
         }
         if (!team.hasHome()) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM-HOME"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.HOME-MISSING"));
             return;
         }
 
@@ -290,7 +290,7 @@ public class TeamCommand implements CommandExecutor {
     private void handleSetHome(Player player) {
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"));
             return;
         }
         if (!plugin.getTeamManager().canEditHome(team, player.getUniqueId())) {
@@ -300,13 +300,13 @@ public class TeamCommand implements CommandExecutor {
 
         team.setHome(player.getLocation());
         plugin.getTeamManager().save(team);
-        send(player, plugin.getConfigManager().getMessage("TEAM.TEAM-HOME-SET"));
+        send(player, plugin.getConfigManager().getMessage("TEAM.HOME-SAVED"));
     }
 
     private void handleDeleteHome(Player player) {
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"));
             return;
         }
         if (!plugin.getTeamManager().canEditHome(team, player.getUniqueId())) {
@@ -314,19 +314,19 @@ public class TeamCommand implements CommandExecutor {
             return;
         }
         if (!team.hasHome()) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM-HOME"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.HOME-MISSING"));
             return;
         }
 
         team.setHome(null);
         plugin.getTeamManager().save(team);
-        send(player, plugin.getConfigManager().getMessage("TEAM.TEAM-HOME-DELETED"));
+        send(player, plugin.getConfigManager().getMessage("TEAM.HOME-REMOVED"));
     }
 
     private void handleChat(Player player) {
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"));
             return;
         }
         if (!plugin.getTeamManager().canUseTeamChat(team, player.getUniqueId())) {
@@ -337,8 +337,8 @@ public class TeamCommand implements CommandExecutor {
         plugin.getTeamManager().toggleTeamChat(player.getUniqueId());
         boolean enabled = plugin.getTeamManager().isTeamChatEnabled(player.getUniqueId());
         send(player, enabled
-                ? plugin.getConfigManager().getMessage("TEAM.TEAM-CHAT-ENABLED")
-                : plugin.getConfigManager().getMessage("TEAM.TEAM-CHAT-DISABLED"));
+                ? plugin.getConfigManager().getMessage("TEAM.CHAT-MODE-ON")
+                : plugin.getConfigManager().getMessage("TEAM.CHAT-MODE-OFF"));
     }
 
     private void handleInfo(Player player, String[] args) {
@@ -349,7 +349,7 @@ public class TeamCommand implements CommandExecutor {
 
         Team team = plugin.getTeamManager().getTeam(args[1]);
         if (team == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.TEAM-NOT-EXIST"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.UNKNOWN-TEAM"));
             return;
         }
 
@@ -359,7 +359,7 @@ public class TeamCommand implements CommandExecutor {
     private void handlePvp(Player player) {
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
-            send(player, plugin.getConfigManager().getMessage("TEAM.NO-TEAM"));
+            send(player, plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"));
             return;
         }
         if (!plugin.getTeamManager().toggleFriendlyFire(team, player.getUniqueId())) {

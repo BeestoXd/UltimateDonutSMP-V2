@@ -153,7 +153,7 @@ class RTPPriorityQueueTest {
         rtpConfig.set("SETTINGS.PRIORITY-QUEUE.PERMISSIONS.ultimatedonutsmp2.rtp.priority.vip++", 30);
         rtpConfig.set("SETTINGS.PRIORITY-QUEUE.PERMISSIONS.ultimatedonutsmp2.rtp.priority.vip+", 20);
         rtpConfig.set("SETTINGS.PRIORITY-QUEUE.PERMISSIONS.ultimatedonutsmp2.rtp.priority.vip", 10);
-        rtpConfig.set("WORLD-SETTINGS.world.MAX-RADIUS", 5000);
+        rtpConfig.set("WORLD-RANGES.world.OUTER-RADIUS", 5000);
 
         UltimateDonutSmp2 plugin = createMockPlugin(rtpConfig);
         RTPManager rtpManager = new RTPManager(plugin);
@@ -177,8 +177,8 @@ class RTPPriorityQueueTest {
         rtpConfig.set("SETTINGS.PRIORITY-QUEUE.PERMISSIONS.ultimatedonutsmp2.rtp.priority.vip++", 30);
         rtpConfig.set("SETTINGS.PRIORITY-QUEUE.PERMISSIONS.ultimatedonutsmp2.rtp.priority.vip+", 20);
         rtpConfig.set("SETTINGS.PRIORITY-QUEUE.PERMISSIONS.ultimatedonutsmp2.rtp.priority.vip", 10);
-        rtpConfig.set("WORLD-SETTINGS.world.MAX-RADIUS", 5000);
-        rtpConfig.set("SETTINGS.PLAYERS-IN-RTP", 1); // 1 active slot
+        rtpConfig.set("WORLD-RANGES.world.OUTER-RADIUS", 5000);
+        rtpConfig.set("SETTINGS.CONCURRENT-SEARCHES", 1); // 1 active slot
 
         UltimateDonutSmp2 plugin = createMockPlugin(rtpConfig);
         RTPManager rtpManager = new RTPManager(plugin);
@@ -217,8 +217,8 @@ class RTPPriorityQueueTest {
     void testPriorityQueueDisabled() throws Exception {
         YamlConfiguration rtpConfig = new YamlConfiguration();
         rtpConfig.set("SETTINGS.PRIORITY-QUEUE.ENABLED", false);
-        rtpConfig.set("WORLD-SETTINGS.world.MAX-RADIUS", 5000);
-        rtpConfig.set("SETTINGS.PLAYERS-IN-RTP", 1);
+        rtpConfig.set("WORLD-RANGES.world.OUTER-RADIUS", 5000);
+        rtpConfig.set("SETTINGS.CONCURRENT-SEARCHES", 1);
 
         UltimateDonutSmp2 plugin = createMockPlugin(rtpConfig);
         RTPManager rtpManager = new RTPManager(plugin);

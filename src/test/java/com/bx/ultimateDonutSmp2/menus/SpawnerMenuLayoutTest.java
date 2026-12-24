@@ -58,19 +58,19 @@ class SpawnerMenuLayoutTest {
         assertEquals(27, menus.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.SIZE"));
 
         // Slot 11: Cancel
-        assertEquals(11, menus.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.CANCEL-BUTTON.SLOT"));
-        assertEquals("RED_STAINED_GLASS_PANE", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.CANCEL-BUTTON.MATERIAL"));
-        assertEquals("&cCancel", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.CANCEL-BUTTON.TITLE"));
-        assertEquals(List.of("&7Click to cancel"), menus.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.CANCEL-BUTTON.LORE"));
+        assertEquals(11, menus.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.SLOT"));
+        assertEquals("RED_STAINED_GLASS_PANE", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.MATERIAL"));
+        assertEquals("&cCancel", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.TITLE"));
+        assertEquals(List.of("&7Click to cancel"), menus.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.LORE"));
 
         // Slot 13: Info icon
         assertEquals(13, menus.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.INFO-ICON.SLOT"));
 
         // Slot 15: Confirm
-        assertEquals(15, menus.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.CONFIRM-BUTTON.SLOT"));
-        assertEquals("LIME_STAINED_GLASS_PANE", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.CONFIRM-BUTTON.MATERIAL"));
-        assertEquals("&a$ &f{price}", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.CONFIRM-BUTTON.TITLE"));
-        assertEquals(List.of("&7Click to sell items"), menus.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.CONFIRM-BUTTON.LORE"));
+        assertEquals(15, menus.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.SLOT"));
+        assertEquals("LIME_STAINED_GLASS_PANE", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.MATERIAL"));
+        assertEquals("&a$ &f{price}", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.TITLE"));
+        assertEquals(List.of("&7Click to sell items"), menus.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.LORE"));
     }
 
     @Test

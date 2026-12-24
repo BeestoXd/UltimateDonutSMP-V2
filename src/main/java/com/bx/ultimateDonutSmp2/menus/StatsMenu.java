@@ -22,10 +22,10 @@ import java.util.UUID;
 
 public class StatsMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "STATS-MENU";
+    private static final String MENU_PATH = "PLAYER-STATS-MENU";
     /** The eight icons in Design/Dialog API/Stats/View Full Profile. Extra config keys are ignored. */
     private static final Set<String> REFERENCE_BUTTONS = Set.of(
-            "MONEY", "SHARDS", "KILLS", "DEATHS", "PLAYTIME", "BLOCKS_PLACED", "BLOCKS_BROKEN", "MOBS_KILLED"
+            "MONEY", "SHARDS", "KILLS", "DEATHS", "PLAYTIME", "PLACED", "MINED", "MOB_KILLS"
     );
 
     private final UUID targetUuid;
@@ -53,7 +53,7 @@ public class StatsMenu extends BaseMenu {
         if (data == null) {
             set(inventory.getSize() / 2, ItemUtils.createItem(
                     Material.BARRIER,
-                    "&cPlayer Not Found",
+                    "&cNo player with that name was found.",
                     List.of("&7This player has no recorded stats.")
             ));
             placeCloseButton();
@@ -104,7 +104,7 @@ public class StatsMenu extends BaseMenu {
         if (slot < 0 || slot >= inventory.getSize()) {
             return;
         }
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         if (slot == closeSlot()) {
             close(player);
             plugin.getSpigotScheduler().runEntityLater(player, () -> {
@@ -177,13 +177,13 @@ public class StatsMenu extends BaseMenu {
             case "KILLS" -> NumberUtils.format(data.getKills());
             case "DEATHS" -> NumberUtils.format(data.getDeaths());
             case "PLAYTIME" -> NumberUtils.formatTimeScoreboard(data.getTotalPlaytimeSeconds());
-            case "BLOCKS_PLACED" -> NumberUtils.format(data.getBlocksPlaced());
-            case "BLOCKS_BROKEN" -> NumberUtils.format(data.getBlocksBroken());
-            case "MOBS_KILLED" -> NumberUtils.format(data.getMobsKilled());
-            case "KILL_STREAK" -> NumberUtils.format(data.getKillStreak());
-            case "HIGHEST_KILL_STREAK" -> NumberUtils.format(data.getHighestKillStreak());
-            case "MONEY_SPENT" -> plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, data.getMoneySpent());
-            case "MONEY_MADE" -> plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, data.getMoneyMade());
+            case "PLACED" -> NumberUtils.format(data.getBlocksPlaced());
+            case "MINED" -> NumberUtils.format(data.getBlocksBroken());
+            case "MOB_KILLS" -> NumberUtils.format(data.getMobsKilled());
+            case "STREAK" -> NumberUtils.format(data.getKillStreak());
+            case "BEST_STREAK" -> NumberUtils.format(data.getHighestKillStreak());
+            case "SPENT" -> plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, data.getMoneySpent());
+            case "EARNED" -> plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, data.getMoneyMade());
             case "TEAM" -> {
                 var team = plugin.getTeamManager().getTeam(data.getUuid());
                 yield team != null ? team.getName().toUpperCase() : "None";

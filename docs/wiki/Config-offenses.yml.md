@@ -85,7 +85,7 @@ Each entry under `offenses` is keyed by a name you choose, and every entry accep
 | `chat-racism` | `Chat Racism` | `BAN` | `30d, perm` |
 | `chat-spam` | `Chat Spam` | `MUTE` | `0s, 3d, 30d` |
 | `chat-toxicity` | `Chat Toxicity` | `MUTE` | `24h, 3d, 30d, perm` |
-| `cheating` | `Cheating / Unfair Advantage` | `BAN` | `14d, 30d, perm` |
+| `cheating` | `Cheats and Unfair Play` | `BAN` | `14d, 30d, perm` |
 | `compromised-account` | `Compromised Account` | `BAN` | `perm` |
 | `macros-skripts` | `Macros / Skripts` | `BAN` | `7d, 40d` |
 | `autopunish` | `Auto Punish Trigger` | `BAN` | `14d, 30d, perm` |

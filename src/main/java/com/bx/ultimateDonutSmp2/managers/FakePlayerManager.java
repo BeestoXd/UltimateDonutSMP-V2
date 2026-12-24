@@ -836,7 +836,7 @@ public class FakePlayerManager {
 
     private void sendClickableAlert(Player recipient, Player target, List<String> lines) {
         String command = "/tp " + target.getName();
-        String hover = message("ALERT-HOVER", "&eClick to teleport to &f{player}", "{player}", target.getName());
+        String hover = message("ALERT-HOVER", "&eJump to &f{player}", "{player}", target.getName());
         for (String line : lines) {
             TextComponent component = ColorUtils.toBaseComponent(line);
             component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command));

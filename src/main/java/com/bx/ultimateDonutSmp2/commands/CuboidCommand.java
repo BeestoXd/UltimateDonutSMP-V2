@@ -229,7 +229,7 @@ public class CuboidCommand implements CommandExecutor {
             case "spawn" -> {
                 updateBindList(config, "CUBOID-BINDS.SPAWN", cuboidName, enabled);
                 List<String> spawnBinds = config.getStringList("CUBOID-BINDS.SPAWN");
-                config.set("AFK-SYSTEM.SPAWN-CUBOID-NAME", spawnBinds.isEmpty() ? "" : spawnBinds.get(0));
+                config.set("IDLE-CHECK.SPAWN-REGION", spawnBinds.isEmpty() ? "" : spawnBinds.get(0));
             }
             case "shard" -> {
                 config.set("SHARDS.CUBOIDS.REGIONS.spawn.ENABLED", enabled);
@@ -250,9 +250,9 @@ public class CuboidCommand implements CommandExecutor {
                         config.set("SHARDS.CUBOIDS.REGIONS.spawn.BOUND", false);
                     }
                 }
-                config.set("AFK-SYSTEM.AFK-CUBOID-NAME", afkBinds.isEmpty() ? "" : afkBinds.get(0));
+                config.set("IDLE-CHECK.AFK-REGION", afkBinds.isEmpty() ? "" : afkBinds.get(0));
             }
-            case "rtp-zone" -> config.set("RTP-ZONE.CUBOID", enabled ? cuboidName : "");
+            case "rtp-zone" -> config.set("GROUP-RTP.CUBOID", enabled ? cuboidName : "");
             // The matchmaking cuboid is a queue setting rather than a world setting, so it lives
             // in rtp.yml next to the rest of QUEUE and is saved from there.
             case "rtp-queue" -> plugin.getConfigManager().getOriginalRtp().set("QUEUE.CUBOID", enabled ? cuboidName : "");
@@ -288,13 +288,13 @@ public class CuboidCommand implements CommandExecutor {
         updateBindList(config, "CUBOID-BINDS.AFK", cuboidName, false);
 
         List<String> spawnBinds = config.getStringList("CUBOID-BINDS.SPAWN");
-        if (cuboidName.equalsIgnoreCase(config.getString("AFK-SYSTEM.SPAWN-CUBOID-NAME", ""))) {
-            config.set("AFK-SYSTEM.SPAWN-CUBOID-NAME", spawnBinds.isEmpty() ? "" : spawnBinds.get(0));
+        if (cuboidName.equalsIgnoreCase(config.getString("IDLE-CHECK.SPAWN-REGION", ""))) {
+            config.set("IDLE-CHECK.SPAWN-REGION", spawnBinds.isEmpty() ? "" : spawnBinds.get(0));
         }
 
         List<String> afkBinds = config.getStringList("CUBOID-BINDS.AFK");
-        if (cuboidName.equalsIgnoreCase(config.getString("AFK-SYSTEM.AFK-CUBOID-NAME", ""))) {
-            config.set("AFK-SYSTEM.AFK-CUBOID-NAME", afkBinds.isEmpty() ? "" : afkBinds.get(0));
+        if (cuboidName.equalsIgnoreCase(config.getString("IDLE-CHECK.AFK-REGION", ""))) {
+            config.set("IDLE-CHECK.AFK-REGION", afkBinds.isEmpty() ? "" : afkBinds.get(0));
         }
 
         if (cuboidName.equalsIgnoreCase(config.getString("SHARDS.CUBOIDS.REGIONS.spawn.CUBOID", ""))) {

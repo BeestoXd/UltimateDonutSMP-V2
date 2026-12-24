@@ -53,7 +53,7 @@ public class PlayerRespawnListener implements Listener {
                 return;
             }
 
-            boolean respawnOnBed = plugin.getConfigManager().getConfig().getBoolean("SETTINGS.RESPAWN-ON-BED", false);
+            boolean respawnOnBed = plugin.getConfigManager().getConfig().getBoolean("SETTINGS.USE-BED-SPAWN", false);
             respawnRtpAllowed = !respawnOnBed || !isRespawningAtBedOrAnchor(event, player);
             if (respawnRtpAllowed) {
                 Location respawnLocation = plugin.getSpawnManager().resolveCommandDestination(SpawnManager.AreaType.SPAWN);

@@ -24,7 +24,7 @@ public class StaffListCommand implements CommandExecutor {
 
         if (!plugin.getStaffModeManager().canOpenStaffList(player)) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                    plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return true;
         }

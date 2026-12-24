@@ -63,7 +63,7 @@ public class OffenseSelectMenu extends BaseMenu {
                 lore.add("&cWipes the player when it bans");
             }
             lore.add("");
-            lore.add("&eClick to punish &f" + targetName);
+            lore.add("&ePunish &f" + targetName);
             set(i, ItemUtils.createItem(icon(rule.type()), "&f" + rule.name(), lore));
         }
 
@@ -100,7 +100,7 @@ public class OffenseSelectMenu extends BaseMenu {
             return;
         }
         OffenseManager.OffenseRule rule = rules.get(index);
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         close(player);
         plugin.getSpigotScheduler().dispatchPlayerCommand(player, "offend " + targetName + " " + rule.key());
     }

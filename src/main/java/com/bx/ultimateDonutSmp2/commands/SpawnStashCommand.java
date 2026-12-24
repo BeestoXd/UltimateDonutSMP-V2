@@ -204,7 +204,7 @@ public class SpawnStashCommand implements CommandExecutor, TabCompleter {
     }
 
     private String noPermission() {
-        return plugin.getSpawnStashManager().publicMessage("NO-PERMISSION", "&cyou do not have permission.");
+        return plugin.getSpawnStashManager().publicMessage("NO-PERMISSION", "&cYou are not allowed to do that.");
     }
 
     private String trim(double value) {

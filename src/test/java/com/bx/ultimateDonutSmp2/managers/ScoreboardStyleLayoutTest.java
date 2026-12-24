@@ -68,10 +68,10 @@ class ScoreboardStyleLayoutTest {
         YamlConfiguration config = new YamlConfiguration();
         config.set("SCOREBOARD.TITLE", List.of("Fallback"));
         config.set("SCOREBOARD.LINES", List.of("one", "two"));
-        config.set("SCOREBOARD.TEAM", "team line");
+        config.set("SCOREBOARD.TEAM-LINE", "team line");
 
         Object flat = readLayout(config, "SCOREBOARD", null);
-        Object legacy = readLayout(config, "SCOREBOARD.LEGACY", flat);
+        Object legacy = readLayout(config, "SCOREBOARD.COMPACT", flat);
 
         assertEquals(List.of("Fallback"), titles(legacy));
         assertEquals(List.of("one", "two"), lines(legacy));
@@ -84,11 +84,11 @@ class ScoreboardStyleLayoutTest {
         YamlConfiguration config = new YamlConfiguration();
         config.set("SCOREBOARD.TITLE", List.of("Fallback"));
         config.set("SCOREBOARD.LINES", List.of("one"));
-        config.set("SCOREBOARD.TEAM", "team line");
-        config.set("SCOREBOARD.LEGACY.TITLE", List.of("%economy_username%"));
+        config.set("SCOREBOARD.TEAM-LINE", "team line");
+        config.set("SCOREBOARD.COMPACT.TITLE", List.of("%economy_username%"));
 
         Object flat = readLayout(config, "SCOREBOARD", null);
-        Object legacy = readLayout(config, "SCOREBOARD.LEGACY", flat);
+        Object legacy = readLayout(config, "SCOREBOARD.COMPACT", flat);
 
         assertEquals(List.of("%economy_username%"), titles(legacy));
         assertEquals(List.of("one"), lines(legacy), "an unset LINES falls through, it does not blank out");
@@ -100,8 +100,8 @@ class ScoreboardStyleLayoutTest {
         YamlConfiguration config = shipped();
 
         Object flat = readLayout(config, "SCOREBOARD", null);
-        Object modern = readLayout(config, "SCOREBOARD.MODERN", flat);
-        Object legacy = readLayout(config, "SCOREBOARD.LEGACY", modern);
+        Object modern = readLayout(config, "SCOREBOARD.LABELED", flat);
+        Object legacy = readLayout(config, "SCOREBOARD.COMPACT", modern);
 
         assertFalse(titles(modern).isEmpty());
         assertFalse(titles(legacy).isEmpty());
@@ -121,6 +121,11 @@ class ScoreboardStyleLayoutTest {
         assertEquals(ScoreboardStyle.LEGACY, ScoreboardStyle.parse("legacy"));
         assertEquals(ScoreboardStyle.LEGACY, ScoreboardStyle.parse(" LeGaCy "));
         assertEquals(ScoreboardStyle.MODERN, ScoreboardStyle.parse("modern"));
+        assertEquals(ScoreboardStyle.LEGACY, ScoreboardStyle.parse("COMPACT"));
+        assertEquals(ScoreboardStyle.MODERN, ScoreboardStyle.parse("LABELED"));
+        for (ScoreboardStyle style : ScoreboardStyle.values()) {
+            assertEquals(style, ScoreboardStyle.parse(style.configKey()));
+        }
         assertEquals(ScoreboardStyle.MODERN, ScoreboardStyle.parse(null), "a missing column reads as modern");
         assertEquals(ScoreboardStyle.MODERN, ScoreboardStyle.parse("nonsense"));
     }

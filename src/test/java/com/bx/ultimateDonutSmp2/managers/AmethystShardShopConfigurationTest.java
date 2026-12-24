@@ -23,7 +23,7 @@ class AmethystShardShopConfigurationTest {
         Set<Integer> slots = new HashSet<>();
 
         for (AmethystToolType type : AmethystToolType.values()) {
-            String path = "AMETHYST-TOOLS." + type.getConfigKey();
+            String path = "AMETHYST-GEAR." + type.getConfigKey();
             ConfigurationSection tool = configuration.getConfigurationSection(path);
             assertNotNull(tool, path);
 
@@ -33,7 +33,7 @@ class AmethystShardShopConfigurationTest {
             assertEquals("SHARD", shardShop.getString("CURRENCY"), path + ".SHARD-SHOP.CURRENCY");
             // A tool with no usable price is skipped when the menu loads, so enabling the
             // section would leave an empty slot behind.
-            assertTrue(shardShop.getDouble("PRICE-PER-UNIT") > 0D, path + ".SHARD-SHOP.PRICE-PER-UNIT");
+            assertTrue(shardShop.getDouble("UNIT-PRICE") > 0D, path + ".SHARD-SHOP.UNIT-PRICE");
             assertTrue(slots.add(shardShop.getInt("SLOT")), "Shard-shop slots must be unique");
             assertEquals(1, shardShop.getInt("MIN-QUANTITY"));
             assertEquals(1, shardShop.getInt("MAX-QUANTITY"));
@@ -45,8 +45,8 @@ class AmethystShardShopConfigurationTest {
     @Test
     void everyShardShopSectionBelongsToAToolTheCodeReads() {
         YamlConfiguration configuration = loadResource();
-        ConfigurationSection tools = configuration.getConfigurationSection("AMETHYST-TOOLS");
-        assertNotNull(tools, "AMETHYST-TOOLS");
+        ConfigurationSection tools = configuration.getConfigurationSection("AMETHYST-GEAR");
+        assertNotNull(tools, "AMETHYST-GEAR");
 
         Set<String> known = new HashSet<>();
         for (AmethystToolType type : AmethystToolType.values()) {
@@ -60,7 +60,7 @@ class AmethystShardShopConfigurationTest {
             }
             // Both the loader and the validator walk AmethystToolType, so a shard shop under
             // any other key is config nobody ever reads.
-            assertTrue(known.contains(key), "AMETHYST-TOOLS." + key + " has a SHARD-SHOP but no tool type reads it");
+            assertTrue(known.contains(key), "AMETHYST-GEAR." + key + " has a SHARD-SHOP but no tool type reads it");
         }
     }
 

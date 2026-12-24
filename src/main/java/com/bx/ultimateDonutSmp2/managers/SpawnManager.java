@@ -92,23 +92,23 @@ public class SpawnManager {
 
     public void load() {
         FileConfiguration config = plugin.getConfigManager().getConfig();
-        spawnLocationRaw = config.getString("LOCATIONS.SPAWN-LOCATION", "");
-        afkLocationRaw = config.getString("LOCATIONS.AFK-LOCATION", "");
+        spawnLocationRaw = config.getString("SAVED-LOCATIONS.SPAWN-POINT", "");
+        afkLocationRaw = config.getString("SAVED-LOCATIONS.AFK-POINT", "");
         spawnLocation = LocationUtils.parse(spawnLocationRaw);
         afkLocation = LocationUtils.parse(afkLocationRaw);
-        configuredSpawnAreas = loadAreas("SPAWN-MENU", AreaType.SPAWN);
-        configuredAfkAreas = loadAreas("AFK-MENU", AreaType.AFK);
+        configuredSpawnAreas = loadAreas("SPAWN-PICKER-MENU", AreaType.SPAWN);
+        configuredAfkAreas = loadAreas("AFK-PICKER-MENU", AreaType.AFK);
         cachedSpawnLocation = null;
         cachedAfkLocation = null;
         cachedAreaDestinations.clear();
     }
 
     public SetupLocationResult setSpawnLocation(Location loc) {
-        return setSetupLocation(AreaType.SPAWN, loc, "LOCATIONS.SPAWN-LOCATION");
+        return setSetupLocation(AreaType.SPAWN, loc, "SAVED-LOCATIONS.SPAWN-POINT");
     }
 
     public SetupLocationResult setAfkLocation(Location loc) {
-        return setSetupLocation(AreaType.AFK, loc, "LOCATIONS.AFK-LOCATION");
+        return setSetupLocation(AreaType.AFK, loc, "SAVED-LOCATIONS.AFK-POINT");
     }
 
     public List<TeleportArea> getSpawnAreas() {
@@ -223,7 +223,7 @@ public class SpawnManager {
     }
 
     public boolean isMenuEnabled(AreaType type) {
-        String path = type == AreaType.SPAWN ? "SETTINGS.SPAWN-MENU" : "SETTINGS.AFK-MENU";
+        String path = type == AreaType.SPAWN ? "SETTINGS.SPAWN-PICKER-MENU" : "SETTINGS.AFK-PICKER-MENU";
         return plugin.getConfigManager().getConfig().getBoolean(path, true);
     }
 
@@ -233,7 +233,7 @@ public class SpawnManager {
 
     public boolean hasMenuDefinition(AreaType type) {
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        String menuPath = type == AreaType.SPAWN ? "SPAWN-MENU" : "AFK-MENU";
+        String menuPath = type == AreaType.SPAWN ? "SPAWN-PICKER-MENU" : "AFK-PICKER-MENU";
         return menus.getConfigurationSection(menuPath) != null;
     }
 
@@ -426,7 +426,7 @@ public class SpawnManager {
         }
 
         int menuSize = normalizeSize(menus.getInt(menuPath + ".SIZE", 54));
-        int randomSlot = menus.getInt(menuPath + ".RANDOM-BUTTON.SLOT", -1);
+        int randomSlot = menus.getInt(menuPath + ".ANY-AREA-BUTTON.SLOT", -1);
         Set<Integer> usedSlots = new HashSet<>();
         List<TeleportArea> loaded = new ArrayList<>();
 
@@ -540,7 +540,7 @@ public class SpawnManager {
     }
 
     private String getMenuTogglePath(AreaType type) {
-        return type == AreaType.SPAWN ? "SETTINGS.SPAWN-MENU" : "SETTINGS.AFK-MENU";
+        return type == AreaType.SPAWN ? "SETTINGS.SPAWN-PICKER-MENU" : "SETTINGS.AFK-PICKER-MENU";
     }
 
     private void configureSetupShardRegion(
@@ -567,7 +567,7 @@ public class SpawnManager {
         }
 
         String regionLocationPath = SETUP_SHARD_REGION_PATH + "."
-                + (type == AreaType.SPAWN ? MENU_LOCATION_KEY : "AFK-LOCATION");
+                + (type == AreaType.SPAWN ? MENU_LOCATION_KEY : "AFK-POINT");
         String regionCuboidPath = SETUP_SHARD_REGION_PATH + "."
                 + (type == AreaType.SPAWN ? "CUBOID" : "AFK-CUBOID");
         if (!setupOwnsShardRegion(config.getString(regionLocationPath), previousSetupLocation)
@@ -587,7 +587,7 @@ public class SpawnManager {
             }
         } else if (type == AreaType.AFK) {
             config.set(SETUP_SHARD_REGION_PATH + ".AFK-CUBOID", cuboidName);
-            config.set(SETUP_SHARD_REGION_PATH + ".AFK-LOCATION", serialized);
+            config.set(SETUP_SHARD_REGION_PATH + ".AFK-POINT", serialized);
         }
     }
 
@@ -626,7 +626,7 @@ public class SpawnManager {
 
     private SetupAreaTarget findNextSetupAreaTarget(AreaType type) {
         FileConfiguration menus = plugin.getConfigManager().getOriginalMenus();
-        String menuPath = type == AreaType.SPAWN ? "SPAWN-MENU" : "AFK-MENU";
+        String menuPath = type == AreaType.SPAWN ? "SPAWN-PICKER-MENU" : "AFK-PICKER-MENU";
         if (menus.getConfigurationSection(menuPath) == null) {
             return null;
         }
@@ -645,7 +645,7 @@ public class SpawnManager {
         String selectedKey = null;
         int selectedSlot = Integer.MAX_VALUE;
         int menuSize = normalizeSize(menus.getInt(menuPath + ".SIZE", 54));
-        int randomSlot = menus.getInt(menuPath + ".RANDOM-BUTTON.SLOT", -1);
+        int randomSlot = menus.getInt(menuPath + ".ANY-AREA-BUTTON.SLOT", -1);
         Set<Integer> usedSlots = new HashSet<>();
         if (randomSlot >= 0) {
             usedSlots.add(randomSlot);
@@ -746,7 +746,7 @@ public class SpawnManager {
 
         FileConfiguration menus = plugin.getConfigManager().getOriginalMenus();
         FileConfiguration config = plugin.getConfigManager().getConfig();
-        String menuPath = area.type() == AreaType.SPAWN ? "SPAWN-MENU" : "AFK-MENU";
+        String menuPath = area.type() == AreaType.SPAWN ? "SPAWN-PICKER-MENU" : "AFK-PICKER-MENU";
         String areaPath = menuPath + ".AREAS." + area.id();
         ConfigurationSection areaSection = menus.getConfigurationSection(areaPath);
         Location deletedLocation = areaSection == null ? null : parseConfiguredAreaLocation(area.type(), areaSection, areaPath);
@@ -809,7 +809,7 @@ public class SpawnManager {
     }
 
     private String setupLocationPath(AreaType type) {
-        return type == AreaType.SPAWN ? "LOCATIONS.SPAWN-LOCATION" : "LOCATIONS.AFK-LOCATION";
+        return type == AreaType.SPAWN ? "SAVED-LOCATIONS.SPAWN-POINT" : "SAVED-LOCATIONS.AFK-POINT";
     }
 
     public boolean isStoredMenuArea(TeleportArea area) {
@@ -818,7 +818,7 @@ public class SpawnManager {
         }
 
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        String menuPath = area.type() == AreaType.SPAWN ? "SPAWN-MENU" : "AFK-MENU";
+        String menuPath = area.type() == AreaType.SPAWN ? "SPAWN-PICKER-MENU" : "AFK-PICKER-MENU";
         return menus.getConfigurationSection(menuPath + ".AREAS." + area.id()) != null;
     }
 
@@ -851,9 +851,9 @@ public class SpawnManager {
         if (type == AreaType.SPAWN) {
             boolean changed = removeFromConfigStringList(config, "CUBOID-BINDS.SPAWN", normalizedCuboid);
             List<String> spawnBinds = config.getStringList("CUBOID-BINDS.SPAWN");
-            String legacySpawn = trimToNull(config.getString("AFK-SYSTEM.SPAWN-CUBOID-NAME"));
+            String legacySpawn = trimToNull(config.getString("IDLE-CHECK.SPAWN-REGION"));
             if (changed || (legacySpawn != null && legacySpawn.equalsIgnoreCase(normalizedCuboid))) {
-                config.set("AFK-SYSTEM.SPAWN-CUBOID-NAME", spawnBinds.isEmpty() ? "" : spawnBinds.get(0));
+                config.set("IDLE-CHECK.SPAWN-REGION", spawnBinds.isEmpty() ? "" : spawnBinds.get(0));
                 changed = true;
             }
             return changed;
@@ -861,9 +861,9 @@ public class SpawnManager {
 
         boolean changed = removeFromConfigStringList(config, "CUBOID-BINDS.AFK", normalizedCuboid);
         List<String> afkBinds = config.getStringList("CUBOID-BINDS.AFK");
-        String legacyAfk = trimToNull(config.getString("AFK-SYSTEM.AFK-CUBOID-NAME"));
+        String legacyAfk = trimToNull(config.getString("IDLE-CHECK.AFK-REGION"));
         if (changed || (legacyAfk != null && legacyAfk.equalsIgnoreCase(normalizedCuboid))) {
-            config.set("AFK-SYSTEM.AFK-CUBOID-NAME", afkBinds.isEmpty() ? "" : afkBinds.get(0));
+            config.set("IDLE-CHECK.AFK-REGION", afkBinds.isEmpty() ? "" : afkBinds.get(0));
             changed = true;
         }
 
@@ -903,7 +903,7 @@ public class SpawnManager {
         }
 
         config.set(SETUP_SHARD_REGION_PATH + "." + MENU_LOCATION_KEY, "");
-        config.set(SETUP_SHARD_REGION_PATH + ".AFK-LOCATION", "");
+        config.set(SETUP_SHARD_REGION_PATH + ".AFK-POINT", "");
 
         String cuboidName = trimToNull(config.getString(SETUP_SHARD_REGION_PATH + ".CUBOID"));
         if (cuboidName == null || !plugin.getCuboidManager().exists(cuboidName)) {
@@ -1181,7 +1181,7 @@ public class SpawnManager {
                 return spawnBinds;
             }
 
-            String legacySpawn = trimToNull(config.getString("AFK-SYSTEM.SPAWN-CUBOID-NAME"));
+            String legacySpawn = trimToNull(config.getString("IDLE-CHECK.SPAWN-REGION"));
             return legacySpawn == null ? Set.of() : Set.of(legacySpawn.toLowerCase());
         }
 
@@ -1190,7 +1190,7 @@ public class SpawnManager {
             return afkBinds;
         }
 
-        String legacyAfk = trimToNull(config.getString("AFK-SYSTEM.AFK-CUBOID-NAME"));
+        String legacyAfk = trimToNull(config.getString("IDLE-CHECK.AFK-REGION"));
         if (legacyAfk != null) {
             return Set.of(legacyAfk.toLowerCase());
         }
@@ -1313,9 +1313,9 @@ public class SpawnManager {
         }
 
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        String menuPath = type == AreaType.SPAWN ? "SPAWN-MENU" : "AFK-MENU";
+        String menuPath = type == AreaType.SPAWN ? "SPAWN-PICKER-MENU" : "AFK-PICKER-MENU";
         int menuSize = normalizeSize(menus.getInt(menuPath + ".SIZE", 54));
-        int randomSlot = menus.getInt(menuPath + ".RANDOM-BUTTON.SLOT", -1);
+        int randomSlot = menus.getInt(menuPath + ".ANY-AREA-BUTTON.SLOT", -1);
 
         Material material = existingAreas.isEmpty()
                 ? ItemUtils.parseMaterial(menus.getString(menuPath + ".AREAS.1.MATERIAL", "ITEM_FRAME"))
@@ -1376,8 +1376,8 @@ public class SpawnManager {
 
     private List<String> defaultLore(AreaType type) {
         return type == AreaType.SPAWN
-                ? List.of("&8{players}/200", "&7Click to got to this", "&7Spawn area.")
-                : List.of("&8{players}/200", "&7Click to got to this", "&7AFK zone area.");
+                ? List.of("&8{players}/200", "&7Takes you to this", "&7spawn area.")
+                : List.of("&8{players}/200", "&7Takes you to this", "&7AFK area.");
     }
 
     private int normalizeSize(int size) {

@@ -24,17 +24,17 @@ public class AFKManager {
     public boolean isEnabled() {
         return plugin.getFeatureManager().isEnabled(FeatureManager.Feature.AFK)
                 && plugin.getConfigManager().getConfig()
-                .getBoolean("AFK-SYSTEM.ENABLED", true);
+                .getBoolean("IDLE-CHECK.ENABLED", true);
     }
 
     public int getTimeoutSeconds() {
         return plugin.getConfigManager().getConfig()
-                .getInt("AFK-SYSTEM.TIME", 180);
+                .getInt("IDLE-CHECK.AFTER-SECONDS", 180);
     }
 
     public String getSpawnCuboidName() {
         return plugin.getConfigManager().getConfig()
-                .getString("AFK-SYSTEM.SPAWN-CUBOID-NAME", "spawn");
+                .getString("IDLE-CHECK.SPAWN-REGION", "spawn");
     }
 
     private Set<String> cachedTrackedCuboidNames;
@@ -114,8 +114,8 @@ public class AFKManager {
 
     public void sendToAfk(Player player) {
         sendToAfk(player, resolveAutomaticAfkLocation(), plugin.getConfigManager().getConfig()
-                .getString("AFK-SYSTEM.MESSAGE",
-                        "&7you have been moved to the afk area for being inactive in the spawn."));
+                .getString("IDLE-CHECK.MESSAGE",
+                        "&7You stood still at spawn for a while, so you were taken to the AFK area."));
     }
 
     public Location resolveAutomaticAfkLocation() {

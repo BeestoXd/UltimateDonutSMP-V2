@@ -6,9 +6,6 @@ particular cue without affecting the rest.
 
 Players can mute the lot for themselves with the `serversounds` toggle in `/settings`.
 
-One caveat: the `BILLFORD` group is left over from a feature that is not implemented in
-this build, and nothing reads it. See [FAQ](FAQ) for the details.
-
 | | |
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/sounds.yml` |
@@ -20,30 +17,24 @@ this build, and nothing reads it. See [FAQ](FAQ) for the details.
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`MENUS`](#section-menus) | section | 2 keys |
-| [`SPAWN`](#section-spawn) | section | 1 keys |
 | [`SELL`](#section-sell) | section | 2 keys |
 | [`PAY`](#section-pay) | section | 1 keys |
 | [`PRIVATE_MESSAGE`](#section-private_message) | section | 1 keys |
-| [`AMETHYST`](#section-amethyst) | section | 2 keys |
-| [`BOOSTER`](#section-booster) | section | 2 keys |
+| [`AMETHYST`](#section-amethyst) | section | 1 keys |
 | [`SHARDS`](#section-shards) | section | 3 keys |
 | [`COMMANDS`](#section-commands) | section | 1 keys |
-| [`BUCKET`](#section-bucket) | section | 1 keys |
-| [`TPAUTO`](#section-tpauto) | section | 2 keys |
-| [`TPA`](#section-tpa) | section | 5 keys |
+| [`TPA`](#section-tpa) | section | 4 keys |
 | [`TELEPORT`](#section-teleport) | section | 3 keys |
-| [`RTP-ZONE`](#section-rtp-zone) | section | 2 keys |
+| [`GROUP-RTP`](#section-group-rtp) | section | 2 keys |
 | [`RTP`](#section-rtp) | section | 4 keys |
 | [`SHOP`](#section-shop) | section | 2 keys |
 | [`QUICK_BUY`](#section-quick_buy) | section | 14 keys |
 | [`BUY`](#section-buy) | section | 1 keys |
 | [`GENERAL`](#section-general) | section | 1 keys |
-| [`DRILL`](#section-drill) | section | 2 keys |
-| [`BILLFORD`](#section-billford) | section | 4 keys |
 | [`AUCTION_HOUSE`](#section-auction_house) | section | 14 keys |
 | [`ORDERS`](#section-orders) | section | 14 keys |
 | [`DUELS`](#section-duels) | section | 10 keys |
-| [`KEY-ALL`](#section-key-all) | section | 1 keys |
+| [`KEY-GIVEAWAY`](#section-key-giveaway) | section | 1 keys |
 | [`CRATES`](#section-crates) | section | 5 keys |
 | [`SPAWNERS`](#section-spawners) | section | 10 keys |
 
@@ -55,8 +46,8 @@ this build, and nothing reads it. See [FAQ](FAQ) for the details.
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `MENUS.BUTTON-CLICK` | `string` | Any text | `minecraft:ui.button.click\|1.0\|1.0` | Button click. |
-| `MENUS.PAGE-TURN` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.0` | Page turn. |
+| `MENUS.CLICK` | `string` | Any text | `minecraft:ui.button.click\|1.0\|1.0` | Click. |
+| `MENUS.PAGE-FLIP` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.0` | Page flip. |
 
 <details>
 <summary>Default <code>MENUS</code> block as shipped</summary>
@@ -64,32 +55,10 @@ this build, and nothing reads it. See [FAQ](FAQ) for the details.
 ```yaml
 # Configuration section for Menus.
 MENUS:
-  # The text or value for Button Click. Available options: Any valid string text
-  BUTTON-CLICK: minecraft:ui.button.click|1.0|1.0
-  # The text or value for Page Turn. Available options: Any valid string text
-  PAGE-TURN: minecraft:item.book.page_turn|1.0|1.0
-```
-
-</details>
-
----
-
-## Section: `SPAWN`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SPAWN.SLIME-JUMP` | `string` | Any text | `minecraft:entity.slime.jump\|1.0\|1.0` | Slime jump. |
-
-<details>
-<summary>Default <code>SPAWN</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Spawn.
-SPAWN:
-  # The text or value for Slime Jump. Available options: Any valid string text
-  SLIME-JUMP: minecraft:entity.slime.jump|1.0|1.0
+  # The text or value for Click. Available options: Any valid string text
+  CLICK: minecraft:ui.button.click|1.0|1.0
+  # The text or value for Page Flip. Available options: Any valid string text
+  PAGE-FLIP: minecraft:item.book.page_turn|1.0|1.0
 ```
 
 </details>
@@ -103,7 +72,7 @@ SPAWN:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SELL.SUCCESS` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Success. |
-| `SELL.LEVEL-UP` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|2.0` | Level up. |
+| `SELL.TIER-UP` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|2.0` | Tier up. |
 
 <details>
 <summary>Default <code>SELL</code> block as shipped</summary>
@@ -113,8 +82,8 @@ SPAWN:
 SELL:
   # The text or value for Success. Available options: Any valid string text
   SUCCESS: minecraft:entity.experience_orb.pickup|1.0|1.0
-  # The text or value for Level Up. Available options: Any valid string text
-  LEVEL-UP: minecraft:entity.player.levelup|1.0|2.0
+  # The text or value for Tier Up. Available options: Any valid string text
+  TIER-UP: minecraft:entity.player.levelup|1.0|2.0
 ```
 
 </details>
@@ -172,7 +141,6 @@ PRIVATE_MESSAGE:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `AMETHYST.EXPIRED` | `string` | Any text | `minecraft:entity.item.break\|1.0\|1.0` | Expired. |
-| `AMETHYST.BREAK` | `string` | Any text | `minecraft:block.amethyst_block.break\|1.0\|1.0` | Break. |
 
 <details>
 <summary>Default <code>AMETHYST</code> block as shipped</summary>
@@ -182,33 +150,6 @@ PRIVATE_MESSAGE:
 AMETHYST:
   # The text or value for Expired. Available options: Any valid string text
   EXPIRED: minecraft:entity.item.break|1.0|1.0
-  # The text or value for Break. Available options: Any valid string text
-  BREAK: minecraft:block.amethyst_block.break|1.0|1.0
-```
-
-</details>
-
----
-
-## Section: `BOOSTER`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `BOOSTER.ERROR` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Error. |
-| `BOOSTER.SUCCESS` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|1.0` | Success. |
-
-<details>
-<summary>Default <code>BOOSTER</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Booster.
-BOOSTER:
-  # The text or value for Error. Available options: Any valid string text
-  ERROR: minecraft:entity.villager.no|1.0|1.0
-  # The text or value for Success. Available options: Any valid string text
-  SUCCESS: minecraft:entity.player.levelup|1.0|1.0
 ```
 
 </details>
@@ -265,63 +206,15 @@ COMMANDS:
 
 ---
 
-## Section: `BUCKET`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `BUCKET.FILL` | `string` | Any text | `minecraft:item.bucket.fill\|1.0\|1.0` | Fill. |
-
-<details>
-<summary>Default <code>BUCKET</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Bucket.
-BUCKET:
-  # The text or value for Fill. Available options: Any valid string text
-  FILL: minecraft:item.bucket.fill|1.0|1.0
-```
-
-</details>
-
----
-
-## Section: `TPAUTO`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `TPAUTO.ACTIVATE` | `string` | Any text | `minecraft:block.beacon.activate\|1.0\|1.0` | Activate. |
-| `TPAUTO.DEACTIVATE` | `string` | Any text | `minecraft:block.beacon.deactivate\|1.0\|1.0` | Deactivate. |
-
-<details>
-<summary>Default <code>TPAUTO</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Tpauto.
-TPAUTO:
-  # The text or value for Activate. Available options: Any valid string text
-  ACTIVATE: minecraft:block.beacon.activate|1.0|1.0
-  # The text or value for Deactivate. Available options: Any valid string text
-  DEACTIVATE: minecraft:block.beacon.deactivate|1.0|1.0
-```
-
-</details>
-
----
-
 ## Section: `TPA`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `TPA.REQUEST-RECEIVED` | `string` | Any text | `minecraft:block.note_block.chime\|1.0\|1.0` | Request received. |
-| `TPA.REQUEST-SENT` | `string` | Any text | `minecraft:block.note_block.bit\|1.0\|1.0` | Request sent. |
-| `TPA.REQUEST-SENT-EXTRA` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Request sent extra. |
-| `TPA.NO-REQUEST` | `string` | Any text | `minecraft:entity.ender_pearl.throw\|1.0\|1.0` | No request. |
+| `TPA.REQUEST-IN` | `string` | Any text | `minecraft:block.note_block.chime\|1.0\|1.0` | Request in. |
+| `TPA.REQUEST-OUT` | `string` | Any text | `minecraft:block.note_block.bit\|1.0\|1.0` | Request out. |
+| `TPA.NOTHING-PENDING` | `string` | Any text | `minecraft:entity.ender_pearl.throw\|1.0\|1.0` | Nothing pending. |
 | `TPA.CONFIRM` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Confirm. |
 
 <details>
@@ -330,14 +223,12 @@ TPAUTO:
 ```yaml
 # Configuration section for Tpa.
 TPA:
-  # The text or value for Request Received. Available options: Any valid string text
-  REQUEST-RECEIVED: minecraft:block.note_block.chime|1.0|1.0
-  # The text or value for Request Sent. Available options: Any valid string text
-  REQUEST-SENT: minecraft:block.note_block.bit|1.0|1.0
-  # The text or value for Request Sent Extra. Available options: Any valid string text
-  REQUEST-SENT-EXTRA: minecraft:entity.experience_orb.pickup|1.0|1.0
-  # The text or value for No Request. Available options: Any valid string text
-  NO-REQUEST: minecraft:entity.ender_pearl.throw|1.0|1.0
+  # The text or value for Request In. Available options: Any valid string text
+  REQUEST-IN: minecraft:block.note_block.chime|1.0|1.0
+  # The text or value for Request Out. Available options: Any valid string text
+  REQUEST-OUT: minecraft:block.note_block.bit|1.0|1.0
+  # The text or value for Nothing Pending. Available options: Any valid string text
+  NOTHING-PENDING: minecraft:entity.ender_pearl.throw|1.0|1.0
   # The text or value for Confirm. Available options: Any valid string text
   CONFIRM: minecraft:entity.experience_orb.pickup|1.0|1.0
 ```
@@ -374,21 +265,21 @@ TELEPORT:
 
 ---
 
-## Section: `RTP-ZONE`
+## Section: `GROUP-RTP`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RTP-ZONE.COUNTDOWN` | `string` | Any text | `minecraft:block.note_block.hat\|0.9\|1.5` | Countdown. |
-| `RTP-ZONE.CANCELLED` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Cancelled. |
+| `GROUP-RTP.COUNTDOWN` | `string` | Any text | `minecraft:block.note_block.hat\|0.9\|1.5` | Countdown. |
+| `GROUP-RTP.CANCELLED` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Cancelled. |
 
 <details>
-<summary>Default <code>RTP-ZONE</code> block as shipped</summary>
+<summary>Default <code>GROUP-RTP</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Rtp Zone.
-RTP-ZONE:
+# Configuration section for Group Rtp.
+GROUP-RTP:
   # The text or value for Countdown. Available options: Any valid string text
   COUNTDOWN: minecraft:block.note_block.hat|0.9|1.5
   # The text or value for Cancelled. Available options: Any valid string text
@@ -436,8 +327,8 @@ RTP:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHOP.NO-MONEY` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | No money. |
-| `SHOP.BUY-SUCCESS` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Buy success. |
+| `SHOP.TOO-EXPENSIVE` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Too expensive. |
+| `SHOP.PURCHASED` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Purchased. |
 
 <details>
 <summary>Default <code>SHOP</code> block as shipped</summary>
@@ -445,10 +336,10 @@ RTP:
 ```yaml
 # Configuration section for Shop.
 SHOP:
-  # The text or value for No Money. Available options: Any valid string text
-  NO-MONEY: minecraft:entity.villager.no|1.0|1.0
-  # The text or value for Buy Success. Available options: Any valid string text
-  BUY-SUCCESS: minecraft:entity.experience_orb.pickup|1.0|1.0
+  # The text or value for Too Expensive. Available options: Any valid string text
+  TOO-EXPENSIVE: minecraft:entity.villager.no|1.0|1.0
+  # The text or value for Purchased. Available options: Any valid string text
+  PURCHASED: minecraft:entity.experience_orb.pickup|1.0|1.0
 ```
 
 </details>
@@ -463,11 +354,11 @@ SHOP:
 | :--- | :--- | :--- | :--- | :--- |
 | `QUICK_BUY.OPEN` | `string` | Any text | `minecraft:block.chest.open\|0.8\|1.15` | Played when the Quick Buy menu is opened |
 | `QUICK_BUY.CLICK` | `string` | Any text | `minecraft:ui.button.click\|1.0\|1.0` | Generic button click in Quick Buy GUIs |
-| `QUICK_BUY.PAGE-TURN` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.0` | Page turn in item picker and transactions |
+| `QUICK_BUY.PAGE-FLIP` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.0` | Page turn in item picker and transactions |
 | `QUICK_BUY.SEARCH` | `string` | Any text | `minecraft:entity.villager.work_cartographer\|1.0\|1.2` | Search submitted or cleared |
 | `QUICK_BUY.FILTER` | `string` | Any text | `minecraft:block.note_block.hat\|1.0\|1.2` | Filter cycled |
 | `QUICK_BUY.REFRESH` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.15` | Prices or transactions refreshed |
-| `QUICK_BUY.BUY-SUCCESS` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.2` | Successful Quick Buy purchase |
+| `QUICK_BUY.PURCHASED` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.2` | Successful Quick Buy purchase |
 | `QUICK_BUY.FAIL` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Failed purchase, listing, or invalid action |
 | `QUICK_BUY.EDIT` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|1.1` | Entered layout edit mode |
 | `QUICK_BUY.SAVE` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.35` | Saved layout after editing |
@@ -487,7 +378,7 @@ QUICK_BUY:
   # Generic button click in Quick Buy GUIs
   CLICK: minecraft:ui.button.click|1.0|1.0
   # Page turn in item picker and transactions
-  PAGE-TURN: minecraft:item.book.page_turn|1.0|1.0
+  PAGE-FLIP: minecraft:item.book.page_turn|1.0|1.0
   # Search submitted or cleared
   SEARCH: minecraft:entity.villager.work_cartographer|1.0|1.2
   # Filter cycled
@@ -495,7 +386,7 @@ QUICK_BUY:
   # Prices or transactions refreshed
   REFRESH: minecraft:item.book.page_turn|1.0|1.15
   # Successful Quick Buy purchase
-  BUY-SUCCESS: minecraft:entity.experience_orb.pickup|1.0|1.2
+  PURCHASED: minecraft:entity.experience_orb.pickup|1.0|1.2
   # Failed purchase, listing, or invalid action
   FAIL: minecraft:entity.villager.no|1.0|1.0
   # Entered layout edit mode
@@ -518,7 +409,7 @@ QUICK_BUY:
 
 ## Section: `BUY`
 
-Legacy alias for purchase success (Quick Buy also uses QUICK_BUY.BUY-SUCCESS).
+Legacy alias for purchase success (Quick Buy also uses QUICK_BUY.PURCHASED).
 
 ### Options
 
@@ -530,7 +421,7 @@ Legacy alias for purchase success (Quick Buy also uses QUICK_BUY.BUY-SUCCESS).
 <summary>Default <code>BUY</code> block as shipped</summary>
 
 ```yaml
-# Legacy alias for purchase success (Quick Buy also uses QUICK_BUY.BUY-SUCCESS).
+# Legacy alias for purchase success (Quick Buy also uses QUICK_BUY.PURCHASED).
 BUY:
   # The text or value for Success. Available options: Any valid string text
   SUCCESS: minecraft:entity.experience_orb.pickup|1.0|1.0
@@ -562,62 +453,6 @@ GENERAL:
 
 ---
 
-## Section: `DRILL`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `DRILL.ITEM-BREAK` | `string` | Any text | `minecraft:entity.item.break\|1.0\|1.0` | Item break. |
-| `DRILL.AMETHYST-BREAK` | `string` | Any text | `minecraft:block.amethyst_block.break\|1.0\|1.0` | Amethyst break. |
-
-<details>
-<summary>Default <code>DRILL</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Drill.
-DRILL:
-  # The text or value for Item Break. Available options: Any valid string text
-  ITEM-BREAK: minecraft:entity.item.break|1.0|1.0
-  # The text or value for Amethyst Break. Available options: Any valid string text
-  AMETHYST-BREAK: minecraft:block.amethyst_block.break|1.0|1.0
-```
-
-</details>
-
----
-
-## Section: `BILLFORD`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `BILLFORD.OPEN` | `string` | Any text | `minecraft:entity.villager.trade\|1.0\|1.1` | Open. |
-| `BILLFORD.ROTATE` | `string` | Any text | `minecraft:block.beacon.activate\|0.8\|1.2` | Rotate. |
-| `BILLFORD.SUCCESS` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|1.5` | Success. |
-| `BILLFORD.FAIL` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Fail. |
-
-<details>
-<summary>Default <code>BILLFORD</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Billford.
-BILLFORD:
-  # The text or value for Open. Available options: Any valid string text
-  OPEN: minecraft:entity.villager.trade|1.0|1.1
-  # The text or value for Rotate. Available options: Any valid string text
-  ROTATE: minecraft:block.beacon.activate|0.8|1.2
-  # The text or value for Success. Available options: Any valid string text
-  SUCCESS: minecraft:entity.player.levelup|1.0|1.5
-  # The text or value for Fail. Available options: Any valid string text
-  FAIL: minecraft:entity.villager.no|1.0|1.0
-```
-
-</details>
-
----
-
 ## Section: `AUCTION_HOUSE`
 
 ### Options
@@ -626,7 +461,7 @@ BILLFORD:
 | :--- | :--- | :--- | :--- | :--- |
 | `AUCTION_HOUSE.OPEN` | `string` | Any text | `minecraft:block.chest.open\|0.8\|1.15` | Played when the auction house is opened |
 | `AUCTION_HOUSE.CLICK` | `string` | Any text | `minecraft:ui.button.click\|1.0\|1.0` | Generic button click in auction GUIs |
-| `AUCTION_HOUSE.PAGE-TURN` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.0` | Page turn. |
+| `AUCTION_HOUSE.PAGE-FLIP` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.0` | Page flip. |
 | `AUCTION_HOUSE.SEARCH` | `string` | Any text | `minecraft:entity.villager.work_cartographer\|1.0\|1.2` | Search submitted or cleared |
 | `AUCTION_HOUSE.FILTER` | `string` | Any text | `minecraft:block.note_block.hat\|1.0\|1.2` | Filter or sort cycled |
 | `AUCTION_HOUSE.REFRESH` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.15` | Listings refreshed |
@@ -649,8 +484,8 @@ AUCTION_HOUSE:
   OPEN: minecraft:block.chest.open|0.8|1.15
   # Generic button click in auction GUIs
   CLICK: minecraft:ui.button.click|1.0|1.0
-  # The text or value for Page Turn. Available options: Any valid string text
-  PAGE-TURN: minecraft:item.book.page_turn|1.0|1.0
+  # The text or value for Page Flip. Available options: Any valid string text
+  PAGE-FLIP: minecraft:item.book.page_turn|1.0|1.0
   # Search submitted or cleared
   SEARCH: minecraft:entity.villager.work_cartographer|1.0|1.2
   # Filter or sort cycled
@@ -686,7 +521,7 @@ AUCTION_HOUSE:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `ORDERS.CLICK` | `string` | Any text | `minecraft:ui.button.click\|1.0\|1.0` | Click. |
-| `ORDERS.PAGE-TURN` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.0` | Page turn. |
+| `ORDERS.PAGE-FLIP` | `string` | Any text | `minecraft:item.book.page_turn\|1.0\|1.0` | Page flip. |
 | `ORDERS.OPEN` | `string` | Any text | `minecraft:block.chest.open\|0.8\|1.15` | Open. |
 | `ORDERS.SEARCH` | `string` | Any text | `minecraft:entity.villager.work_cartographer\|1.0\|1.2` | Search. |
 | `ORDERS.SUCCESS` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.2` | Success. |
@@ -708,8 +543,8 @@ AUCTION_HOUSE:
 ORDERS:
   # The text or value for Click. Available options: Any valid string text
   CLICK: minecraft:ui.button.click|1.0|1.0
-  # The text or value for Page Turn. Available options: Any valid string text
-  PAGE-TURN: minecraft:item.book.page_turn|1.0|1.0
+  # The text or value for Page Flip. Available options: Any valid string text
+  PAGE-FLIP: minecraft:item.book.page_turn|1.0|1.0
   # The text or value for Open. Available options: Any valid string text
   OPEN: minecraft:block.chest.open|0.8|1.15
   # The text or value for Search. Available options: Any valid string text
@@ -747,8 +582,8 @@ ORDERS:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `DUELS.CLICK` | `string` | Any text | `minecraft:ui.button.click\|1.0\|1.0` | Click. |
-| `DUELS.REQUEST-SENT` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.2` | Request sent. |
-| `DUELS.REQUEST-RECEIVED` | `string` | Any text | `minecraft:block.note_block.pling\|1.0\|1.0` | Request received. |
+| `DUELS.REQUEST-OUT` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.2` | Request out. |
+| `DUELS.REQUEST-IN` | `string` | Any text | `minecraft:block.note_block.pling\|1.0\|1.0` | Request in. |
 | `DUELS.QUEUE-JOIN` | `string` | Any text | `minecraft:block.note_block.hat\|1.0\|1.0` | Queue join. |
 | `DUELS.MATCH-FOUND` | `string` | Any text | `minecraft:block.beacon.activate\|1.0\|1.1` | Match found. |
 | `DUELS.MATCH-START` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|1.0` | Match start. |
@@ -784,10 +619,10 @@ ORDERS:
 DUELS:
   # The text or value for Click. Available options: Any valid string text
   CLICK: minecraft:ui.button.click|1.0|1.0
-  # The text or value for Request Sent. Available options: Any valid string text
-  REQUEST-SENT: minecraft:entity.experience_orb.pickup|1.0|1.2
-  # The text or value for Request Received. Available options: Any valid string text
-  REQUEST-RECEIVED: minecraft:block.note_block.pling|1.0|1.0
+  # The text or value for Request Out. Available options: Any valid string text
+  REQUEST-OUT: minecraft:entity.experience_orb.pickup|1.0|1.2
+  # The text or value for Request In. Available options: Any valid string text
+  REQUEST-IN: minecraft:block.note_block.pling|1.0|1.0
   # The text or value for Queue Join. Available options: Any valid string text
   QUEUE-JOIN: minecraft:block.note_block.hat|1.0|1.0
   # Configuration section for Start Countdown.
@@ -822,20 +657,20 @@ DUELS:
 
 ---
 
-## Section: `KEY-ALL`
+## Section: `KEY-GIVEAWAY`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `KEY-ALL.REWARD` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|1.1` | Reward. |
+| `KEY-GIVEAWAY.REWARD` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|1.1` | Reward. |
 
 <details>
-<summary>Default <code>KEY-ALL</code> block as shipped</summary>
+<summary>Default <code>KEY-GIVEAWAY</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Key All.
-KEY-ALL:
+# Configuration section for Key Giveaway.
+KEY-GIVEAWAY:
   # The text or value for Reward. Available options: Any valid string text
   REWARD: minecraft:entity.player.levelup|1.0|1.1
 ```

@@ -54,7 +54,7 @@ public class DuelCreateMenu extends BaseMenu {
                     Material.BARRIER,
                     plugin.getDuelManager().getGuiText("CREATE.ITEMS.TARGET_OFFLINE.NAME", "&ctarget offline"),
                     plugin.getDuelManager().getGuiTextList("CREATE.ITEMS.TARGET_OFFLINE.LORE",
-                            List.of("&7this player is no longer online."))
+                            List.of("&7they left the server in the meantime."))
             ));
             set(inventory.getSize() - 1, ItemUtils.createItem(
                     Material.BARRIER,
@@ -76,7 +76,7 @@ public class DuelCreateMenu extends BaseMenu {
                     plugin.getDuelManager().getGuiTextList("CREATE.ITEMS.MAP_OPTION.LORE",
                             List.of(
                                     "&7privacy: &f{privacy}",
-                                    "&7target: &f{target}",
+                                    "&7opponent: &f{target}",
                                     "&7{description}",
                                     "&eclick to send challenge."
                             ),
@@ -99,7 +99,7 @@ public class DuelCreateMenu extends BaseMenu {
         set(lastRow + 3, ItemUtils.createPlayerHead(
                 target,
                 plugin.getDuelManager().getGuiText("CREATE.ITEMS.TARGET_HEAD.NAME",
-                        "&etarget: &f{target}", "{target}", targetName),
+                        "&eopponent: &f{target}", "{target}", targetName),
                 plugin.getDuelManager().getGuiTextList("CREATE.ITEMS.TARGET_HEAD.LORE",
                         List.of("&7choose a map to send a duel request."))
         ));

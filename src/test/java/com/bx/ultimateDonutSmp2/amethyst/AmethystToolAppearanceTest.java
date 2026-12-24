@@ -17,11 +17,11 @@ class AmethystToolAppearanceTest {
         YamlConfiguration shop = new YamlConfiguration();
         shop.load(Path.of("src/main/resources/shop.yml").toFile());
 
-        List<String> shopLore = shop.getStringList("SHARD-MENU.SHARD-PICKAXE-SILK-ITEM.LORE");
+        List<String> shopLore = shop.getStringList("SHARD-STORE.PICKAXE-SILK.LORE");
         AmethystToolAppearance appearance = AmethystToolAppearance.fromShop(
-                shop.getString("SHARD-MENU.SHARD-PICKAXE-SILK-ITEM.DISPLAY-NAME"),
+                shop.getString("SHARD-STORE.PICKAXE-SILK.DISPLAY-NAME"),
                 shopLore,
-                shop.getStringList("SHARD-MENU.SHARD-PICKAXE-SILK-ITEM.ENCHANTMENTS")
+                shop.getStringList("SHARD-STORE.PICKAXE-SILK.ENCHANTMENTS")
         );
 
         assertEquals("&#A303F9Shard Pickaxe", appearance.name());
@@ -56,7 +56,7 @@ class AmethystToolAppearanceTest {
                         "&7Mending",
                         "&cSelf Destruct: {time}"
                 ),
-                AmethystToolAppearance.ownedLoreTemplate(shop.getStringList("SHARD-MENU.SHARD-AXE-ITEM.LORE"))
+                AmethystToolAppearance.ownedLoreTemplate(shop.getStringList("SHARD-STORE.AXE-TREECHOP.LORE"))
         );
         assertEquals(
                 List.of(
@@ -66,7 +66,7 @@ class AmethystToolAppearanceTest {
                         "&7Mending",
                         "&cSelf Destruct: {time}"
                 ),
-                AmethystToolAppearance.ownedLoreTemplate(shop.getStringList("SHARD-MENU.SHARD-SELL-AXE-ITEM.LORE"))
+                AmethystToolAppearance.ownedLoreTemplate(shop.getStringList("SHARD-STORE.AXE-SELL.LORE"))
         );
         assertEquals(
                 List.of(
@@ -78,7 +78,7 @@ class AmethystToolAppearanceTest {
                         "&cSelf Destruct: {time}"
                 ),
                 AmethystToolAppearance.ownedLoreTemplate(
-                        shop.getStringList("SHARD-MENU.SHARD-PICKAXE-FORTUNE-ITEM.LORE")
+                        shop.getStringList("SHARD-STORE.PICKAXE-FORTUNE.LORE")
                 )
         );
     }
@@ -106,11 +106,11 @@ class AmethystToolAppearanceTest {
         YamlConfiguration shop = new YamlConfiguration();
         shop.load(Path.of("src/main/resources/shop.yml").toFile());
         List<String> owned = AmethystToolAppearance.stripPriceLines(
-                shop.getStringList("SHARD-MENU.SHARD-HASTE-POTION-ITEM.LORE")
+                shop.getStringList("SHARD-STORE.POTION-HASTE.LORE")
         );
         assertEquals(List.of("&cSelf Destructs in 24h"), owned);
         assertEquals(List.of("&cSelf Destructs in {time}"), AmethystToolAppearance.ownedLoreTemplate(
-                shop.getStringList("SHARD-MENU.SHARD-HASTE-POTION-ITEM.LORE")
+                shop.getStringList("SHARD-STORE.POTION-HASTE.LORE")
         ));
         assertFalse(owned.stream().anyMatch(line -> line.contains("Shards")));
         assertFalse(owned.stream().anyMatch(line -> line.contains("250")));

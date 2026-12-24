@@ -31,38 +31,38 @@ class BountyMenuLayoutTest {
 
     @Test
     void titleAndSizeMatchDesign() {
-        assertEquals("&8Bounties (Page {page})", menus.getString("BOUNTIES-MENU.TITLE"));
-        assertEquals(54, menus.getInt("BOUNTIES-MENU.SIZE"));
-        assertEquals(45, menus.getInt("BOUNTIES-MENU.MAX-ITEMS-PER-PAGE"));
+        assertEquals("&8Bounties (Page {page})", menus.getString("BOUNTY-BOARD-MENU.TITLE"));
+        assertEquals(54, menus.getInt("BOUNTY-BOARD-MENU.SIZE"));
+        assertEquals(45, menus.getInt("BOUNTY-BOARD-MENU.ENTRIES-PER-PAGE"));
         assertEquals(45, BountyMenu.MAX_ITEMS_PER_PAGE);
     }
 
     @Test
     void bountyHeadButtonMatchesDesign() {
-        assertEquals("PLAYER_HEAD", menus.getString("BOUNTIES-MENU.BOUNTY-BUTTON.MATERIAL"));
-        assertEquals("&#00fc88{player}", menus.getString("BOUNTIES-MENU.BOUNTY-BUTTON.NAME"));
-        assertEquals(List.of("&fBounty: &7${price}"), menus.getStringList("BOUNTIES-MENU.BOUNTY-BUTTON.LORE"));
+        assertEquals("PLAYER_HEAD", menus.getString("BOUNTY-BOARD-MENU.TARGET-BUTTON.MATERIAL"));
+        assertEquals("&#00fc88{player}", menus.getString("BOUNTY-BOARD-MENU.TARGET-BUTTON.NAME"));
+        assertEquals(List.of("&fBounty: &7${price}"), menus.getStringList("BOUNTY-BOARD-MENU.TARGET-BUTTON.LORE"));
     }
 
     @Test
     void controlRowMatchesScreenshots1To5() {
         // Slot 45: Previous page
-        assertEquals(45, menus.getInt("BOUNTIES-MENU.PREVIOUS-PAGE-BUTTON.SLOT"));
-        assertEquals("ARROW", menus.getString("BOUNTIES-MENU.PREVIOUS-PAGE-BUTTON.MATERIAL"));
-        assertEquals("&fPrevious page", menus.getString("BOUNTIES-MENU.PREVIOUS-PAGE-BUTTON.NAME"));
-        assertEquals(List.of("&o&7Click to view previous page"), menus.getStringList("BOUNTIES-MENU.PREVIOUS-PAGE-BUTTON.LORE"));
+        assertEquals(45, menus.getInt("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.SLOT"));
+        assertEquals("ARROW", menus.getString("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.MATERIAL"));
+        assertEquals("&fPrevious page", menus.getString("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.NAME"));
+        assertEquals(List.of("&o&7Click to view previous page"), menus.getStringList("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.LORE"));
 
         // Slot 48: Sort (Hopper) matching 1.png & 2.png
-        assertEquals(48, menus.getInt("BOUNTIES-MENU.SORT-BUTTON.SLOT"));
-        assertEquals("HOPPER", menus.getString("BOUNTIES-MENU.SORT-BUTTON.MATERIAL"));
-        assertEquals("&fSort", menus.getString("BOUNTIES-MENU.SORT-BUTTON.NAME"));
-        assertEquals(List.of("&fClick to sort (Amount)"), menus.getStringList("BOUNTIES-MENU.SORT-BUTTON.LORE-AMOUNT"));
-        assertEquals(List.of("&fClick to sort (Recently Set)"), menus.getStringList("BOUNTIES-MENU.SORT-BUTTON.LORE-RECENT"));
+        assertEquals(48, menus.getInt("BOUNTY-BOARD-MENU.ORDER-BUTTON.SLOT"));
+        assertEquals("HOPPER", menus.getString("BOUNTY-BOARD-MENU.ORDER-BUTTON.MATERIAL"));
+        assertEquals("&fSort", menus.getString("BOUNTY-BOARD-MENU.ORDER-BUTTON.NAME"));
+        assertEquals(List.of("&fClick to sort (Amount)"), menus.getStringList("BOUNTY-BOARD-MENU.ORDER-BUTTON.LORE-AMOUNT"));
+        assertEquals(List.of("&fClick to sort (Recently Set)"), menus.getStringList("BOUNTY-BOARD-MENU.ORDER-BUTTON.LORE-RECENT"));
 
         // Slot 49: Refresh / Bounties (Skeleton Skull) matching 3.png
-        assertEquals(49, menus.getInt("BOUNTIES-MENU.REFRESH-BUTTON.SLOT"));
-        assertEquals("SKELETON_SKULL", menus.getString("BOUNTIES-MENU.REFRESH-BUTTON.MATERIAL"));
-        assertEquals("&fBounties", menus.getString("BOUNTIES-MENU.REFRESH-BUTTON.NAME"));
+        assertEquals(49, menus.getInt("BOUNTY-BOARD-MENU.RELOAD-BUTTON.SLOT"));
+        assertEquals("SKELETON_SKULL", menus.getString("BOUNTY-BOARD-MENU.RELOAD-BUTTON.MATERIAL"));
+        assertEquals("&fBounties", menus.getString("BOUNTY-BOARD-MENU.RELOAD-BUTTON.NAME"));
         assertEquals(
                 List.of(
                         "&fClick to refresh",
@@ -70,29 +70,29 @@ class BountyMenuLayoutTest {
                         "&7Set a bounty using this:",
                         "&7/bounty add (player) (amount)"
                 ),
-                menus.getStringList("BOUNTIES-MENU.REFRESH-BUTTON.LORE")
+                menus.getStringList("BOUNTY-BOARD-MENU.RELOAD-BUTTON.LORE")
         );
 
         // Slot 50: Search (Oak Sign) matching 4.png
-        assertEquals(50, menus.getInt("BOUNTIES-MENU.SEARCH-BUTTON.SLOT"));
-        assertEquals("OAK_SIGN", menus.getString("BOUNTIES-MENU.SEARCH-BUTTON.MATERIAL"));
-        assertEquals("&fSearch", menus.getString("BOUNTIES-MENU.SEARCH-BUTTON.NAME"));
-        assertEquals(List.of("&7Click to search"), menus.getStringList("BOUNTIES-MENU.SEARCH-BUTTON.LORE"));
+        assertEquals(50, menus.getInt("BOUNTY-BOARD-MENU.FIND-BUTTON.SLOT"));
+        assertEquals("OAK_SIGN", menus.getString("BOUNTY-BOARD-MENU.FIND-BUTTON.MATERIAL"));
+        assertEquals("&fSearch", menus.getString("BOUNTY-BOARD-MENU.FIND-BUTTON.NAME"));
+        assertEquals(List.of("&7Click to search"), menus.getStringList("BOUNTY-BOARD-MENU.FIND-BUTTON.LORE"));
 
         // Slot 53: Next page (Arrow) matching 5.png
-        assertEquals(53, menus.getInt("BOUNTIES-MENU.NEXT-PAGE-BUTTON.SLOT"));
-        assertEquals("ARROW", menus.getString("BOUNTIES-MENU.NEXT-PAGE-BUTTON.MATERIAL"));
-        assertEquals("&fNext page", menus.getString("BOUNTIES-MENU.NEXT-PAGE-BUTTON.NAME"));
-        assertEquals(List.of("&o&7Click to view next page"), menus.getStringList("BOUNTIES-MENU.NEXT-PAGE-BUTTON.LORE"));
+        assertEquals(53, menus.getInt("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.SLOT"));
+        assertEquals("ARROW", menus.getString("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.MATERIAL"));
+        assertEquals("&fNext page", menus.getString("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.NAME"));
+        assertEquals(List.of("&o&7Click to view next page"), menus.getStringList("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.LORE"));
     }
 
     @Test
     void controlRowLeavesGutterSlotsEmpty() {
-        int prev = menus.getInt("BOUNTIES-MENU.PREVIOUS-PAGE-BUTTON.SLOT");
-        int sort = menus.getInt("BOUNTIES-MENU.SORT-BUTTON.SLOT");
-        int refresh = menus.getInt("BOUNTIES-MENU.REFRESH-BUTTON.SLOT");
-        int search = menus.getInt("BOUNTIES-MENU.SEARCH-BUTTON.SLOT");
-        int next = menus.getInt("BOUNTIES-MENU.NEXT-PAGE-BUTTON.SLOT");
+        int prev = menus.getInt("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.SLOT");
+        int sort = menus.getInt("BOUNTY-BOARD-MENU.ORDER-BUTTON.SLOT");
+        int refresh = menus.getInt("BOUNTY-BOARD-MENU.RELOAD-BUTTON.SLOT");
+        int search = menus.getInt("BOUNTY-BOARD-MENU.FIND-BUTTON.SLOT");
+        int next = menus.getInt("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.SLOT");
 
         List<Integer> used = List.of(prev, sort, refresh, search, next);
         assertEquals(5, used.stream().distinct().count(), "5 distinct bottom controls");
@@ -106,11 +106,11 @@ class BountyMenuLayoutTest {
 
     @Test
     void javaDefaultsMatchYamlControlSlots() {
-        assertEquals(menus.getInt("BOUNTIES-MENU.PREVIOUS-PAGE-BUTTON.SLOT"), BountyMenu.PREVIOUS_PAGE_SLOT);
-        assertEquals(menus.getInt("BOUNTIES-MENU.SORT-BUTTON.SLOT"), BountyMenu.SORT_SLOT);
-        assertEquals(menus.getInt("BOUNTIES-MENU.REFRESH-BUTTON.SLOT"), BountyMenu.REFRESH_SLOT);
-        assertEquals(menus.getInt("BOUNTIES-MENU.SEARCH-BUTTON.SLOT"), BountyMenu.SEARCH_SLOT);
-        assertEquals(menus.getInt("BOUNTIES-MENU.NEXT-PAGE-BUTTON.SLOT"), BountyMenu.NEXT_PAGE_SLOT);
+        assertEquals(menus.getInt("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.SLOT"), BountyMenu.PREVIOUS_PAGE_SLOT);
+        assertEquals(menus.getInt("BOUNTY-BOARD-MENU.ORDER-BUTTON.SLOT"), BountyMenu.SORT_SLOT);
+        assertEquals(menus.getInt("BOUNTY-BOARD-MENU.RELOAD-BUTTON.SLOT"), BountyMenu.REFRESH_SLOT);
+        assertEquals(menus.getInt("BOUNTY-BOARD-MENU.FIND-BUTTON.SLOT"), BountyMenu.SEARCH_SLOT);
+        assertEquals(menus.getInt("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.SLOT"), BountyMenu.NEXT_PAGE_SLOT);
     }
 
     @Test
@@ -140,24 +140,24 @@ class BountyMenuLayoutTest {
             YamlConfiguration langYaml = new YamlConfiguration();
             langYaml.load(file);
 
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.TITLE"), lang + " missing MENUS.BOUNTIES-MENU.TITLE");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.BOUNTY-BUTTON.NAME"), lang + " missing BOUNTY-BUTTON.NAME");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.BOUNTY-BUTTON.LORE"), lang + " missing BOUNTY-BUTTON.LORE");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.PREVIOUS-PAGE-BUTTON.NAME"), lang + " missing PREVIOUS-PAGE-BUTTON.NAME");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.PREVIOUS-PAGE-BUTTON.LORE"), lang + " missing PREVIOUS-PAGE-BUTTON.LORE");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.SORT-BUTTON.NAME"), lang + " missing SORT-BUTTON.NAME");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.SORT-BUTTON.LORE-AMOUNT"), lang + " missing SORT-BUTTON.LORE-AMOUNT");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.SORT-BUTTON.LORE-RECENT"), lang + " missing SORT-BUTTON.LORE-RECENT");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.REFRESH-BUTTON.NAME"), lang + " missing REFRESH-BUTTON.NAME");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.REFRESH-BUTTON.LORE"), lang + " missing REFRESH-BUTTON.LORE");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.SEARCH-BUTTON.NAME"), lang + " missing SEARCH-BUTTON.NAME");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.SEARCH-BUTTON.LORE"), lang + " missing SEARCH-BUTTON.LORE");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.NEXT-PAGE-BUTTON.NAME"), lang + " missing NEXT-PAGE-BUTTON.NAME");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.NEXT-PAGE-BUTTON.LORE"), lang + " missing NEXT-PAGE-BUTTON.LORE");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.DIALOG.SEARCH.TITLE"), lang + " missing DIALOG.SEARCH.TITLE");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.DIALOG.SEARCH.INPUT"), lang + " missing DIALOG.SEARCH.INPUT");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.DIALOG.SEARCH.CANCEL"), lang + " missing DIALOG.SEARCH.CANCEL");
-            assertTrue(langYaml.contains("MENUS.BOUNTIES-MENU.DIALOG.SEARCH.SUBMIT"), lang + " missing DIALOG.SEARCH.SUBMIT");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.TITLE"), lang + " missing MENUS.BOUNTY-BOARD-MENU.TITLE");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.TARGET-BUTTON.NAME"), lang + " missing TARGET-BUTTON.NAME");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.TARGET-BUTTON.LORE"), lang + " missing TARGET-BUTTON.LORE");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.NAME"), lang + " missing PREVIOUS-PAGE-BUTTON.NAME");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.LORE"), lang + " missing PREVIOUS-PAGE-BUTTON.LORE");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.ORDER-BUTTON.NAME"), lang + " missing ORDER-BUTTON.NAME");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.ORDER-BUTTON.LORE-AMOUNT"), lang + " missing ORDER-BUTTON.LORE-AMOUNT");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.ORDER-BUTTON.LORE-RECENT"), lang + " missing ORDER-BUTTON.LORE-RECENT");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.RELOAD-BUTTON.NAME"), lang + " missing RELOAD-BUTTON.NAME");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.RELOAD-BUTTON.LORE"), lang + " missing RELOAD-BUTTON.LORE");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.FIND-BUTTON.NAME"), lang + " missing FIND-BUTTON.NAME");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.FIND-BUTTON.LORE"), lang + " missing FIND-BUTTON.LORE");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.NAME"), lang + " missing NEXT-PAGE-BUTTON.NAME");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.LORE"), lang + " missing NEXT-PAGE-BUTTON.LORE");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.DIALOG.SEARCH.TITLE"), lang + " missing DIALOG.SEARCH.TITLE");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.DIALOG.SEARCH.INPUT"), lang + " missing DIALOG.SEARCH.INPUT");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.DIALOG.SEARCH.CANCEL"), lang + " missing DIALOG.SEARCH.CANCEL");
+            assertTrue(langYaml.contains("MENUS.BOUNTY-BOARD-MENU.DIALOG.SEARCH.SUBMIT"), lang + " missing DIALOG.SEARCH.SUBMIT");
         }
     }
 

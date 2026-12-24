@@ -28,12 +28,12 @@ public class MessageCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!plugin.getConfigManager().isCommandEnabled("MESSAGE")) {
-            send(sender, message("DISABLED", "&cPrivate messages are currently disabled."));
+            send(sender, message("DISABLED", "&cPrivate messages are switched off on this server."));
             return true;
         }
 
         if (sender instanceof Player player && !PermissionUtils.has(player, PERMISSION)) {
-            send(player, message("NO-PERMISSION", "&cYou do not have permission."));
+            send(player, message("NO-PERMISSION", "&cYou are not allowed to do that."));
             return true;
         }
 
@@ -54,7 +54,7 @@ public class MessageCommand implements CommandExecutor {
                     ? null
                     : plugin.getCrossServerManager().findRemotePlayer(sender, args[0]);
             if (remote == null) {
-                send(sender, message("PLAYER-NOT-ONLINE", "&cPlayer not online."));
+                send(sender, message("PLAYER-NOT-ONLINE", "&cThat player is offline."));
             } else if (!plugin.getPrivateMessageManager().refuseMuted(sender)) {
                 plugin.getPrivateMessageManager().sendRemotePrivateMessage(sender, remote, privateMessage);
             }

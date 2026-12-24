@@ -59,7 +59,7 @@ class MaintenanceServerListTest {
                 List.of("&cCurrently under maintenance", "&7come back later"),
                 network.getStringList("MAINTENANCE.SERVER_LIST.LINES_NO_TIMER")
         );
-        assertEquals("&cMaintenance", network.getString("MAINTENANCE.SERVER_LIST.VERSION_LABEL"));
+        assertEquals("&cUnder Maintenance", network.getString("MAINTENANCE.SERVER_LIST.VERSION_LABEL"));
         assertEquals(List.of("&cCurrently under maintenance"), network.getStringList("MAINTENANCE.SERVER_LIST.HOVER"));
     }
 

@@ -35,12 +35,12 @@ import java.util.UUID;
  */
 public final class FriendsDialog extends PlayerListDialog {
 
-    private static final String MENU = "FRIENDS_MENU_DIALOG";
-    private static final String SEARCH = "FRIENDS_SEARCH_DIALOG";
-    private static final String FOLLOW_PROMPT = "FOLLOW_PROMPT_DIALOG";
-    private static final String FOLLOW_RESULTS = "FOLLOW_SEARCH_RESULTS_DIALOG";
-    private static final String DETAILS = "FRIEND_DETAILS_DIALOG";
-    private static final String SETTINGS = "FRIEND_SETTINGS_DIALOG";
+    private static final String MENU = "FRIENDS-SCREEN";
+    private static final String SEARCH = "FRIENDS-LOOKUP-SCREEN";
+    private static final String FOLLOW_PROMPT = "FOLLOW-FIND-SCREEN";
+    private static final String FOLLOW_RESULTS = "FOLLOW-RESULTS-SCREEN";
+    private static final String DETAILS = "FRIEND-PROFILE-SCREEN";
+    private static final String SETTINGS = "FRIEND-RIGHTS-SCREEN";
 
     private record FriendRow(UUID uuid, String name, boolean following, boolean follower) {
         boolean isFriend() {
@@ -77,7 +77,7 @@ public final class FriendsDialog extends PlayerListDialog {
         );
         String title = applyBraces(config.string(MENU + ".TITLE",
                 "Friends {friends} friends / {following} following"), tokens);
-        int cellWidth = config.integer(MENU + ".FRIEND-WIDTH", config.buttonWidth(MENU, 100));
+        int cellWidth = config.integer(MENU + ".ENTRY-WIDTH", config.buttonWidth(MENU, 100));
 
         DialogFactory.Screen screen = screen(player)
                 .title(title)
@@ -86,15 +86,15 @@ public final class FriendsDialog extends PlayerListDialog {
                 .columns(config.columns(MENU, 3));
 
         screen.button(
-                config.string(MENU + ".FILTER-LABEL", "Filter"),
+                config.string(MENU + ".VIEW-LABEL", "Filter"),
                 filterTooltip(session),
-                config.integer(MENU + ".FILTER-WIDTH", cellWidth),
+                config.integer(MENU + ".VIEW-WIDTH", cellWidth),
                 DialogActions.FRIENDS_FILTER
         );
         screen.button(
-                config.string(MENU + ".SEARCH-LABEL", "Search"),
+                config.string(MENU + ".LOOKUP-LABEL", "Search"),
                 searchTooltip(session),
-                config.integer(MENU + ".SEARCH-WIDTH", cellWidth),
+                config.integer(MENU + ".LOOKUP-WIDTH", cellWidth),
                 DialogActions.FRIENDS_SEARCH_PROMPT
         );
 
@@ -112,18 +112,18 @@ public final class FriendsDialog extends PlayerListDialog {
         }
 
         screen.button(
-                config.string(MENU + ".FOLLOW-LABEL", "&#00FC00+ Follow"),
-                config.string(MENU + ".FOLLOW-TOOLTIP", "&7Search for a player to follow"),
-                config.integer(MENU + ".FOLLOW-WIDTH", 200),
+                config.string(MENU + ".ADD-FOLLOW-LABEL", "&#00FC00+ Follow"),
+                config.string(MENU + ".ADD-FOLLOW-TOOLTIP", "&7Search for a player to follow"),
+                config.integer(MENU + ".ADD-FOLLOW-WIDTH", 200),
                 DialogActions.FRIENDS_FOLLOW_PROMPT
         );
 
-        String backLabel = config.string(MENU + ".BACK-LABEL", "");
+        String backLabel = config.string(MENU + ".RETURN-LABEL", "");
         if (backLabel != null && !backLabel.isBlank()) {
             screen.exit(
                     backLabel,
-                    config.string(MENU + ".BACK-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU),
-                    config.integer(MENU + ".FOLLOW-WIDTH", 200)
+                    config.string(MENU + ".RETURN-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU),
+                    config.integer(MENU + ".ADD-FOLLOW-WIDTH", 200)
             );
         }
         return show(player, screen.build());
@@ -175,51 +175,51 @@ public final class FriendsDialog extends PlayerListDialog {
                 .text(playerLine(player, target, name));
 
         screen.button(
-                config.string(DETAILS + ".VIEW-STATS-LABEL", "View Stats"),
-                config.string(DETAILS + ".VIEW-STATS-TOOLTIP", "See %name%'s profile", tokens),
+                config.string(DETAILS + ".PROFILE-LABEL", "View Stats"),
+                config.string(DETAILS + ".PROFILE-TOOLTIP", "See %name%'s profile", tokens),
                 width,
                 DialogActions.STATS_VIEW + target
         );
         screen.button(
-                config.string(DETAILS + ".PAY-LABEL", "Pay"),
-                config.string(DETAILS + ".PAY-TOOLTIP", "Send money to %name%", tokens),
+                config.string(DETAILS + ".SEND-MONEY-LABEL", "Pay"),
+                config.string(DETAILS + ".SEND-MONEY-TOOLTIP", "Send money to %name%", tokens),
                 width,
                 DialogActions.PAY_TARGET + target
         );
         screen.button(
-                config.string(DETAILS + ".TELEPORT-LABEL", "Teleport"),
-                config.string(DETAILS + ".TELEPORT-TOOLTIP", "Teleport to or bring %name%", tokens),
+                config.string(DETAILS + ".TRAVEL-LABEL", "Teleport"),
+                config.string(DETAILS + ".TRAVEL-TOOLTIP", "Teleport to or bring %name%", tokens),
                 width,
                 DialogActions.TPA_TARGET + target
         );
 
         if (following) {
             screen.button(
-                    config.string(DETAILS + ".SETTINGS-LABEL", "Settings"),
-                    config.string(DETAILS + ".SETTINGS-TOOLTIP", "Change settings for %name%", tokens),
+                    config.string(DETAILS + ".RIGHTS-LABEL", "Settings"),
+                    config.string(DETAILS + ".RIGHTS-TOOLTIP", "Change settings for %name%", tokens),
                     width,
                     DialogActions.FRIENDS_SETTINGS + target
             );
             screen.button(
-                    config.string(DETAILS + ".UNFOLLOW-LABEL", "&cUnfollow"),
+                    config.string(DETAILS + ".DROP-FOLLOW-LABEL", "&cUnfollow"),
                     null,
                     width,
                     DialogActions.FRIENDS_UNFOLLOW + target
             );
         } else {
             screen.button(
-                    config.string(DETAILS + ".FOLLOW-LABEL", "&#00FC00Follow"),
+                    config.string(DETAILS + ".ADD-FOLLOW-LABEL", "&#00FC00Follow"),
                     null,
                     width,
                     DialogActions.FRIENDS_FOLLOW_ADD + target
             );
         }
-        String backLabel = config.string(DETAILS + ".BACK-LABEL", "Back");
+        String backLabel = config.string(DETAILS + ".RETURN-LABEL", "Back");
         if (backLabel != null && !backLabel.isBlank()) {
             screen.button(
                     backLabel,
                     null,
-                    config.integer(DETAILS + ".BACK-WIDTH", 150),
+                    config.integer(DETAILS + ".RETURN-WIDTH", 150),
                     DialogActions.NAMESPACE + ':' + DialogActions.FRIENDS
             );
         }
@@ -233,8 +233,8 @@ public final class FriendsDialog extends PlayerListDialog {
         }
         String name = publicName(player, target, target.toString());
         int width = config.buttonWidth(SETTINGS, 300);
-        String on = config.string(SETTINGS + ".STATE-TRUE", "&aON");
-        String off = config.string(SETTINGS + ".STATE-FALSE", "&cOFF");
+        String on = config.string(SETTINGS + ".STATE-ON", "&aON");
+        String off = config.string(SETTINGS + ".STATE-OFF", "&cOFF");
 
         DialogFactory.Screen screen = screen(player)
                 .title(config.string(SETTINGS + ".TITLE", "%name% — Settings",
@@ -251,12 +251,12 @@ public final class FriendsDialog extends PlayerListDialog {
             screen.button(label, null, width,
                     DialogActions.FRIENDS_SETTING_TOGGLE + setting.id() + "_" + target);
         }
-        String backLabel = config.string(SETTINGS + ".BACK-LABEL", "Back");
+        String backLabel = config.string(SETTINGS + ".RETURN-LABEL", "Back");
         if (backLabel != null && !backLabel.isBlank()) {
             screen.button(
                     backLabel,
                     null,
-                    config.integer(SETTINGS + ".BACK-WIDTH", width),
+                    config.integer(SETTINGS + ".RETURN-WIDTH", width),
                     DialogActions.NAMESPACE + ':' + DialogActions.FRIENDS_VIEW + target
             );
         }
@@ -366,10 +366,10 @@ public final class FriendsDialog extends PlayerListDialog {
             );
         }
         screen.exit(
-                config.string(FOLLOW_RESULTS + ".BACK-LABEL", "Back"),
-                config.string(FOLLOW_RESULTS + ".BACK-ACTION",
+                config.string(FOLLOW_RESULTS + ".RETURN-LABEL", "Back"),
+                config.string(FOLLOW_RESULTS + ".RETURN-ACTION",
                         DialogActions.NAMESPACE + ':' + DialogActions.FRIENDS_FOLLOW_PROMPT),
-                config.integer(FOLLOW_RESULTS + ".BACK-WIDTH", width)
+                config.integer(FOLLOW_RESULTS + ".RETURN-WIDTH", width)
         );
         return show(player, screen.build());
     }
@@ -586,24 +586,24 @@ public final class FriendsDialog extends PlayerListDialog {
     private String searchTooltip(DialogSession session) {
         String query = session.getFriendSearch();
         if (query == null) {
-            return config.string(MENU + ".SEARCH-TOOLTIP", "&7Click to search");
+            return config.string(MENU + ".LOOKUP-TOOLTIP", "&7Click to search");
         }
         return DialogConfig.apply(
-                config.string(MENU + ".SEARCH-ACTIVE-TOOLTIP", "&7Currently: &f%query%\n&7Click to search"),
+                config.string(MENU + ".LOOKUP-ACTIVE-TOOLTIP", "&7Currently: &f%query%\n&7Click to search"),
                 DialogConfig.tokens("query", query)
         );
     }
 
     private String filterTooltip(DialogSession session) {
-        String template = config.string(MENU + ".FILTER-TOOLTIP-TEMPLATE", null);
+        String template = config.string(MENU + ".VIEW-TOOLTIP", null);
         if (template == null) {
             return null;
         }
-        String active = config.string(MENU + ".ACTIVE-FORMAT", "&f- %label%");
-        String inactive = config.string(MENU + ".INACTIVE-FORMAT", "&7%label%");
+        String active = config.string(MENU + ".CURRENT-VIEW-FORMAT", "&f- %label%");
+        String inactive = config.string(MENU + ".OTHER-VIEW-FORMAT", "&7%label%");
         Map<String, String> tokens = new LinkedHashMap<>();
         for (DialogSession.FriendFilter filter : DialogSession.FriendFilter.values()) {
-            String label = config.string(MENU + ".FILTER-LABELS." + filter.name(), filter.name());
+            String label = config.string(MENU + ".VIEW-NAMES." + filter.name(), filter.name());
             String format = filter == session.getFriendFilter() ? active : inactive;
             tokens.put(filter.name().toLowerCase(Locale.ROOT),
                     format.replace("%label%", label));
@@ -612,7 +612,7 @@ public final class FriendsDialog extends PlayerListDialog {
     }
 
     private String relationshipTooltip(FriendRow row) {
-        String path = MENU + ".RELATIONSHIP-TOOLTIP.";
+        String path = MENU + ".RELATION-HINTS.";
         String relation;
         if (row.isFriend()) {
             relation = config.string(path + "FRIENDS", "&fFriends");
@@ -628,8 +628,8 @@ public final class FriendsDialog extends PlayerListDialog {
                 ? config.string(path + "ONLINE", "&#00FC00Online")
                 : config.string(path + "OFFLINE", "&7Offline");
         String hint = row.following()
-                ? config.string(path + "CLICK-TO-EDIT", "&7Click to edit")
-                : config.string(path + "CLICK-TO-FOLLOW", "&7Click to follow");
+                ? config.string(path + "EDIT-HINT", "&7Click to edit")
+                : config.string(path + "FOLLOW-HINT", "&7Click to follow");
         return (relation.isEmpty() ? "" : relation + "\n") + status + "\n" + hint;
     }
 
@@ -668,12 +668,12 @@ public final class FriendsDialog extends PlayerListDialog {
      * {@link #DISPLAY_ORDER} is the on-screen stack from the reference.
      */
     private enum FriendSetting {
-        TRANSACTIONS("transactions", "TRANSACTIONS-LABEL"),
-        MESSAGES("messages", "MESSAGE-LABEL"),
-        PAYMENTS("payments", "PAY-LABEL"),
-        ACTIVITY("activity", "ACTIVITY-LABEL"),
-        AUTO_TPA("autotpa", "AUTO-TPA-LABEL"),
-        TELEPORT_REQUESTS("tpa", "TPA-LABEL");
+        TRANSACTIONS("transactions", "TRADE-ALERTS-LABEL"),
+        MESSAGES("messages", "DIRECT-MESSAGE-LABEL"),
+        PAYMENTS("payments", "SEND-MONEY-LABEL"),
+        ACTIVITY("activity", "JOIN-ALERTS-LABEL"),
+        AUTO_TPA("autotpa", "INSTANT-TPA-LABEL"),
+        TELEPORT_REQUESTS("tpa", "ASK-TPA-LABEL");
 
         static final FriendSetting[] DISPLAY_ORDER = {
                 ACTIVITY, TRANSACTIONS, MESSAGES, TELEPORT_REQUESTS, AUTO_TPA, PAYMENTS

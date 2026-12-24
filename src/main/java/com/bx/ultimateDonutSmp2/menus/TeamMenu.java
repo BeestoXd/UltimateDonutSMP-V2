@@ -16,7 +16,7 @@ import java.util.*;
 
 public class TeamMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "TEAM-MENUS.TEAM";
+    private static final String MENU_PATH = "TEAM-SCREENS.ROSTER";
 
     private final Map<Integer, UUID> slotMembers = new HashMap<>();
     private int page = 0;
@@ -48,7 +48,7 @@ public class TeamMenu extends BaseMenu {
         if (team == null) {
             set(inventory.getSize() / 2, ItemUtils.createItem(
                     Material.BARRIER,
-                    message("MESSAGES.NOT-IN-TEAM", "&cYou are not part of the team."),
+                    message("MESSAGES.NOT-A-MEMBER", "&cYou don't belong to this team."),
                     null
             ));
             return;
@@ -62,7 +62,7 @@ public class TeamMenu extends BaseMenu {
         members.removeIf(memberUuid -> !matchesSearch(memberUuid));
         members.sort(sortMode.comparator(team));
 
-        int maxItemsPerPage = Math.max(1, menus().getInt(MENU_PATH + ".MAX-ITEMS-PER-PAGE", 45));
+        int maxItemsPerPage = Math.max(1, menus().getInt(MENU_PATH + ".ENTRIES-PER-PAGE", 45));
         int totalPages = Math.max(1, (int) Math.ceil(members.size() / (double) maxItemsPerPage));
         page = Math.max(0, Math.min(page, totalPages - 1));
 
@@ -96,18 +96,18 @@ public class TeamMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
 
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
             return;
         }
 
-        int searchSlot = menus().getInt(MENU_PATH + ".SEARCH-BUTTON.SLOT", 45);
-        int sortSlot = menus().getInt(MENU_PATH + ".SORT-BUTTON.SLOT", 46);
-        int refreshSlot = menus().getInt(MENU_PATH + ".REFRESH-BUTTON.SLOT", 49);
-        int homeSlot = menus().getInt(MENU_PATH + ".HOME-BUTTON.SLOT", 52);
-        int pvpSlot = menus().getInt(MENU_PATH + ".PVP-BUTTON.SLOT", 53);
+        int searchSlot = menus().getInt(MENU_PATH + ".FIND-BUTTON.SLOT", 45);
+        int sortSlot = menus().getInt(MENU_PATH + ".ORDER-BUTTON.SLOT", 46);
+        int refreshSlot = menus().getInt(MENU_PATH + ".RELOAD-BUTTON.SLOT", 49);
+        int homeSlot = menus().getInt(MENU_PATH + ".TEAM-HOME-BUTTON.SLOT", 52);
+        int pvpSlot = menus().getInt(MENU_PATH + ".FRIENDLY-FIRE-BUTTON.SLOT", 53);
 
         if (slot == searchSlot) {
             if (clickType.isRightClick()) {
@@ -150,7 +150,7 @@ public class TeamMenu extends BaseMenu {
             }
             if (!team.hasHome()) {
                 player.sendMessage(com.bx.ultimateDonutSmp2.utils.ColorUtils.toComponent(
-                        plugin.getConfigManager().getMessage("TEAM.NO-TEAM-HOME")));
+                        plugin.getConfigManager().getMessage("TEAM.HOME-MISSING")));
                 return;
             }
             player.closeInventory();
@@ -160,7 +160,7 @@ public class TeamMenu extends BaseMenu {
         if (slot == pvpSlot) {
             if (!plugin.getTeamManager().toggleFriendlyFire(team, player.getUniqueId())) {
                 player.sendMessage(com.bx.ultimateDonutSmp2.utils.ColorUtils.toComponent(
-                        message("MESSAGES.NO-PERMISSION", "&cYou don't have permissions to do this.")));
+                        message("MESSAGES.NO-PERMISSION", "&cYour team role does not allow that.")));
                 return;
             }
             player.sendMessage(com.bx.ultimateDonutSmp2.utils.ColorUtils.toComponent(
@@ -177,12 +177,12 @@ public class TeamMenu extends BaseMenu {
         }
         if (targetUuid.equals(player.getUniqueId())) {
             player.sendMessage(com.bx.ultimateDonutSmp2.utils.ColorUtils.toComponent(
-                    message("MESSAGES.CANT-EDIT-SELF", "&cYou can't do this yourself!")));
+                    message("MESSAGES.SELF-EDIT-BLOCKED", "&cYour own rights can't be changed here.")));
             return;
         }
         if (!team.isLeader(player.getUniqueId())) {
             player.sendMessage(com.bx.ultimateDonutSmp2.utils.ColorUtils.toComponent(
-                    message("MESSAGES.NO-PERMISSION", "&cYou don't have permissions to do this.")));
+                    message("MESSAGES.NO-PERMISSION", "&cYour team role does not allow that.")));
             return;
         }
 
@@ -198,14 +198,14 @@ public class TeamMenu extends BaseMenu {
 
         List<String> lore = new ArrayList<>();
         lore.add((online
-                ? menus().getString(MENU_PATH + ".PLAYER-BUTTON.ONLINE-SYMBOL", "&a■")
-                : menus().getString(MENU_PATH + ".PLAYER-BUTTON.OFFLINE-SYMBOL", "&4■"))
+                ? menus().getString(MENU_PATH + ".PLAYER-HEAD.ONLINE-DOT", "&a■")
+                : menus().getString(MENU_PATH + ".PLAYER-HEAD.OFFLINE-DOT", "&4■"))
                 + "&7 " + (online ? "online" : "offline"));
         if (team.isLeader(memberUuid)) {
             lore.add("&6Leader");
         }
 
-        String configuredLore = menus().getString(MENU_PATH + ".PLAYER-BUTTON.LORE", "&fClick to edit");
+        String configuredLore = menus().getString(MENU_PATH + ".PLAYER-HEAD.LORE", "&fSet what this member may do");
         if (configuredLore != null && !configuredLore.isBlank()) {
             lore.add(configuredLore);
         }
@@ -216,7 +216,7 @@ public class TeamMenu extends BaseMenu {
     }
 
     private void renderSearchButton() {
-        String path = MENU_PATH + ".SEARCH-BUTTON";
+        String path = MENU_PATH + ".FIND-BUTTON";
         List<String> lore = new ArrayList<>(menus().getStringList(path + ".LORE"));
         if (searchQuery == null || searchQuery.isBlank()) {
             lore.removeIf(line -> line.toLowerCase().contains("in development"));
@@ -239,10 +239,10 @@ public class TeamMenu extends BaseMenu {
     }
 
     private void renderSortButton() {
-        String path = MENU_PATH + ".SORT-BUTTON";
-        String selectedPrefix = menus().getString(path + ".SELECTED-PREFIX", "&a");
-        String unselectedPrefix = menus().getString(path + ".UNSELECTED-PREFIX", "&f");
-        String symbol = menus().getString(path + ".SYMBOL", "▪");
+        String path = MENU_PATH + ".ORDER-BUTTON";
+        String selectedPrefix = menus().getString(path + ".ACTIVE-MARK", "&a");
+        String unselectedPrefix = menus().getString(path + ".INACTIVE-MARK", "&f");
+        String symbol = menus().getString(path + ".BULLET", "▪");
 
         List<String> lore = new ArrayList<>();
         for (SortMode mode : SortMode.values()) {
@@ -262,10 +262,10 @@ public class TeamMenu extends BaseMenu {
     }
 
     private void renderRefreshButton(Team team) {
-        String path = MENU_PATH + ".REFRESH-BUTTON";
+        String path = MENU_PATH + ".RELOAD-BUTTON";
         Map<String, String> placeholders = new HashMap<>();
         placeholders.put("team_name", team.getName());
-        placeholders.put("max_members", String.valueOf(plugin.getConfigManager().getConfig().getInt("TEAM.LIMIT-MEMBERS", 10)));
+        placeholders.put("max_members", String.valueOf(plugin.getConfigManager().getConfig().getInt("TEAM.MAX-MEMBERS", 10)));
 
         set(
                 menus().getInt(path + ".SLOT", 49),
@@ -283,14 +283,14 @@ public class TeamMenu extends BaseMenu {
         }
 
         FileConfiguration menus = menus();
-        String globalPath = "GLOBAL.PAGE-MENU";
+        String globalPath = "GLOBAL.PAGING";
         Material material = material(globalPath + ".MATERIAL", Material.ARROW);
 
         if (page > 0) {
             set(47, ItemUtils.createItem(
                     material,
-                    menus.getString(globalPath + ".BACK-BUTTON", "&aBack"),
-                    menus.getStringList(globalPath + ".BACK-LORE")
+                    menus.getString(globalPath + ".RETURN-BUTTON", "&aBack"),
+                    menus.getStringList(globalPath + ".RETURN-LORE")
             ));
         }
 
@@ -304,8 +304,8 @@ public class TeamMenu extends BaseMenu {
         if (page < totalPages - 1) {
             set(51, ItemUtils.createItem(
                     material,
-                    menus.getString(globalPath + ".NEXT-BUTTON", "&aNext"),
-                    menus.getStringList(globalPath + ".NEXT-LORE")
+                    menus.getString(globalPath + ".FORWARD-BUTTON", "&aNext"),
+                    menus.getStringList(globalPath + ".FORWARD-LORE")
             ));
         }
     }
@@ -316,9 +316,9 @@ public class TeamMenu extends BaseMenu {
         if (!plugin.getTeamManager().canVisitHome(team, player.getUniqueId())) {
             loreLine = plugin.getConfigManager().getMessage("TEAM.NO-VISIT-HOME-PERMISSION");
         } else if (team.hasHome()) {
-            loreLine = menus().getString(path + ".HOME-LORE", "&fClick to teleport to your team's home");
+            loreLine = menus().getString(path + ".LORE-WITH-HOME", "&fTravel to the team home");
         } else {
-            loreLine = menus().getString(path + ".NO-HOME-LORE", "&fSet the team home with /home");
+            loreLine = menus().getString(path + ".LORE-WITHOUT-HOME", "&fNo team home yet, set one with /home");
         }
 
         set(
@@ -332,17 +332,17 @@ public class TeamMenu extends BaseMenu {
     }
 
     private void renderPvpButton(Team team) {
-        String path = MENU_PATH + ".PVP-BUTTON";
+        String path = MENU_PATH + ".FRIENDLY-FIRE-BUTTON";
         String state = team.isFriendlyFireEnabled()
-                ? menus().getString(path + ".ON-STATE", "&a&lOn")
-                : menus().getString(path + ".OFF-STATE", "&c&lOff");
+                ? menus().getString(path + ".STATE-ON", "&a&lOn")
+                : menus().getString(path + ".STATE-OFF", "&c&lOff");
 
         set(
                 menus().getInt(path + ".SLOT", 53),
                 ItemUtils.createItem(
                         material(path + ".MATERIAL", Material.IRON_SWORD),
                         menus().getString(path + ".TITLE", "&#6BF18DPvP"),
-                        List.of(replace(menus().getString(path + ".LORE", "&fCurrently: {state}"), Map.of("state", state)))
+                        List.of(replace(menus().getString(path + ".LORE", "&fNow: {state}"), Map.of("state", state)))
                 )
         );
     }
@@ -353,7 +353,7 @@ public class TeamMenu extends BaseMenu {
 
     private boolean hasNextPage(Team team) {
         if (team == null) return false;
-        int maxItemsPerPage = Math.max(1, menus().getInt(MENU_PATH + ".MAX-ITEMS-PER-PAGE", 45));
+        int maxItemsPerPage = Math.max(1, menus().getInt(MENU_PATH + ".ENTRIES-PER-PAGE", 45));
         long visibleMembers = team.getMemberUuids().stream().filter(this::matchesSearch).count();
         return (page + 1) * maxItemsPerPage < visibleMembers;
     }

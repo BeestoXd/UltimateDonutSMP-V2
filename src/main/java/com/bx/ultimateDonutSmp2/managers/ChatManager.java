@@ -45,21 +45,21 @@ public class ChatManager {
 
     public boolean isFormatEnabled() {
         FileConfiguration config = config();
-        if (config.contains(CHAT_ROOT + ".FORMAT-ENABLED")) {
-            return config.getBoolean(CHAT_ROOT + ".FORMAT-ENABLED", true);
+        if (config.contains(CHAT_ROOT + ".APPLY-FORMAT")) {
+            return config.getBoolean(CHAT_ROOT + ".APPLY-FORMAT", true);
         }
         return config.getBoolean(LEGACY_FORMAT_ENABLED_PATH, true);
     }
 
     public String getChatFormat() {
-        return config().getString(CHAT_ROOT + ".FORMAT",
+        return config().getString(CHAT_ROOT + ".LINE-FORMAT",
                 config().getString(LEGACY_FORMAT_PATH, DEFAULT_CHAT_FORMAT));
     }
 
     public boolean isClickableNameEnabled() {
         FileConfiguration config = config();
-        if (config.contains(CHAT_ROOT + ".CLICKABLE-NAME.ENABLED")) {
-            return config.getBoolean(CHAT_ROOT + ".CLICKABLE-NAME.ENABLED", true);
+        if (config.contains(CHAT_ROOT + ".HOVER-STATS.ENABLED")) {
+            return config.getBoolean(CHAT_ROOT + ".HOVER-STATS.ENABLED", true);
         }
         if (config.contains(LEGACY_HOVER_ENABLED_PATH)) {
             return config.getBoolean(LEGACY_HOVER_ENABLED_PATH);
@@ -69,7 +69,7 @@ public class ChatManager {
 
     public List<String> getClickableHoverText() {
         FileConfiguration config = config();
-        List<String> lines = config.getStringList(CHAT_ROOT + ".CLICKABLE-NAME.HOVER-TEXT");
+        List<String> lines = config.getStringList(CHAT_ROOT + ".HOVER-STATS.HOVER-LINES");
         if (!lines.isEmpty()) {
             return lines;
         }
@@ -85,7 +85,7 @@ public class ChatManager {
     public ClickAction getClickableNameAction(Player player) {
         FileConfiguration config = config();
 
-        String suggestCommand = config.getString(CHAT_ROOT + ".CLICKABLE-NAME.SUGGEST-COMMAND", "").trim();
+        String suggestCommand = config.getString(CHAT_ROOT + ".HOVER-STATS.TYPED-COMMAND", "").trim();
         if (!suggestCommand.isEmpty()) {
             return new ClickAction(ClickActionType.SUGGEST_COMMAND, resolveCommandTemplate(suggestCommand, player));
         }
@@ -101,7 +101,7 @@ public class ChatManager {
     }
 
     public String resolveMessageColor(Player player) {
-        ConfigurationSection section = config().getConfigurationSection(CHAT_ROOT + ".MESSAGE-COLORS");
+        ConfigurationSection section = config().getConfigurationSection(CHAT_ROOT + ".COLOR-BY-GROUP");
         if (section == null) {
             return "&f";
         }
@@ -126,23 +126,23 @@ public class ChatManager {
     }
 
     public boolean isGlobalChatMuted() {
-        return config().getBoolean(CHAT_ROOT + ".GLOBAL-CHAT-MUTED", false);
+        return config().getBoolean(CHAT_ROOT + ".CHAT-LOCKED", false);
     }
 
     public void setGlobalChatMuted(boolean muted, boolean persist) {
-        config().set(CHAT_ROOT + ".GLOBAL-CHAT-MUTED", muted);
+        config().set(CHAT_ROOT + ".CHAT-LOCKED", muted);
         if (persist) {
             plugin.getConfigManager().saveConfig();
         }
     }
 
     public boolean isGlobalDelayEnabled() {
-        return config().getBoolean(CHAT_ROOT + ".GLOBAL-CHAT-DELAY-ENABLED", false)
+        return config().getBoolean(CHAT_ROOT + ".SLOW-MODE", false)
                 && getGlobalDelaySeconds() > 0;
     }
 
     public int getGlobalDelaySeconds() {
-        return Math.max(0, config().getInt(CHAT_ROOT + ".GLOBAL-CHAT-DELAY", 0));
+        return Math.max(0, config().getInt(CHAT_ROOT + ".SLOW-MODE-SECONDS", 0));
     }
 
     public int getMaxDelaySeconds() {
@@ -153,8 +153,8 @@ public class ChatManager {
         int safeSeconds = Math.max(0, seconds);
         boolean safeEnabled = enabled && safeSeconds > 0;
 
-        config().set(CHAT_ROOT + ".GLOBAL-CHAT-DELAY", safeSeconds);
-        config().set(CHAT_ROOT + ".GLOBAL-CHAT-DELAY-ENABLED", safeEnabled);
+        config().set(CHAT_ROOT + ".SLOW-MODE-SECONDS", safeSeconds);
+        config().set(CHAT_ROOT + ".SLOW-MODE", safeEnabled);
 
         if (!safeEnabled) {
             nextAllowedGlobalChatAtByPlayer.clear();
@@ -188,8 +188,8 @@ public class ChatManager {
         if (isMinLengthEnabled()) {
             int min = getMinLength();
             if (trimmed.length() < min) {
-                return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.LENGTH.MIN.BLOCK-MESSAGE",
-                        "&cYour message is too short! (Min: %min%)")
+                return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.MESSAGE-LENGTH.SHORTEST.DENY-MESSAGE",
+                        "&cWrite at least %min% characters.")
                         .replace("%min%", String.valueOf(min)));
             }
         }
@@ -197,37 +197,37 @@ public class ChatManager {
         if (isMaxLengthEnabled()) {
             int max = getMaxLength();
             if (trimmed.length() > max) {
-                return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.LENGTH.MAX.BLOCK-MESSAGE",
-                        "&cYour message is too long! (Max: %max%)")
+                return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.MESSAGE-LENGTH.LONGEST.DENY-MESSAGE",
+                        "&cNo more than %max% characters, please.")
                         .replace("%max%", String.valueOf(max)));
             }
         }
 
         if (isLanguageFilterEnabled() && !containsOnlyAllowedCharacters(trimmed)) {
-            return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.LANGUAGE.BLOCK-MESSAGE",
-                    "&cYour message contains characters that are not allowed on this server."));
+            return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.SCRIPT-CHECK.DENY-MESSAGE",
+                    "&cOnly the writing systems this server accepts can be used in chat."));
         }
 
         if (containsBlockedWord(trimmed)) {
-            return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.BLOCK-MESSAGE",
-                    "&7Please avoid using inappropriate words."));
+            return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.DENY-MESSAGE",
+                    "&7That message holds a blocked word, so it was not sent."));
         }
 
         if (isCapsFilterTriggered(trimmed)) {
-            return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.CAPS.BLOCK-MESSAGE",
-                    "&cPlease avoid using too many capital letters."));
+            return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.SHOUTING.DENY-MESSAGE",
+                    "&cToo many capitals. Write it in lower case and send it again."));
         }
 
         if (containsDisallowedLink(trimmed)) {
-            return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.ANTI-LINK.BLOCK-MESSAGE",
-                    "&cLinks are not allowed in the chat!"));
+            return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.LINKS.DENY-MESSAGE",
+                    "&cThat link is not on the list of allowed sites."));
         }
 
         if (isAntiRepeatEnabled() && player != null) {
             String previous = lastAcceptedGlobalMessageByPlayer.get(player.getUniqueId());
             if (previous != null && previous.equals(normalized)) {
-                return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.ANTI-REPEAT.BLOCK-MESSAGE",
-                        "&cYou cannot repeat the same message!"));
+                return FilterResult.blocked(message(CHAT_ROOT + ".FILTER.DUPLICATES.DENY-MESSAGE",
+                        "&cYou just said that. Write something new."));
             }
         }
 
@@ -326,23 +326,23 @@ public class ChatManager {
     }
 
     private boolean isMinLengthEnabled() {
-        return config().getBoolean(CHAT_ROOT + ".FILTER.LENGTH.MIN.ENABLED", false);
+        return config().getBoolean(CHAT_ROOT + ".FILTER.MESSAGE-LENGTH.SHORTEST.ENABLED", false);
     }
 
     private int getMinLength() {
-        return Math.max(0, config().getInt(CHAT_ROOT + ".FILTER.LENGTH.MIN.VALUE", 1));
+        return Math.max(0, config().getInt(CHAT_ROOT + ".FILTER.MESSAGE-LENGTH.SHORTEST.CHARACTERS", 1));
     }
 
     private boolean isMaxLengthEnabled() {
-        return config().getBoolean(CHAT_ROOT + ".FILTER.LENGTH.MAX.ENABLED", false);
+        return config().getBoolean(CHAT_ROOT + ".FILTER.MESSAGE-LENGTH.LONGEST.ENABLED", false);
     }
 
     private int getMaxLength() {
-        return Math.max(0, config().getInt(CHAT_ROOT + ".FILTER.LENGTH.MAX.VALUE", 100));
+        return Math.max(0, config().getInt(CHAT_ROOT + ".FILTER.MESSAGE-LENGTH.LONGEST.CHARACTERS", 100));
     }
 
     private boolean isLanguageFilterEnabled() {
-        return config().getBoolean(CHAT_ROOT + ".FILTER.LANGUAGE.ENABLED", false);
+        return config().getBoolean(CHAT_ROOT + ".FILTER.SCRIPT-CHECK.ENABLED", false);
     }
 
     private boolean containsBlockedWord(String message) {
@@ -351,7 +351,7 @@ public class ChatManager {
         }
 
         String normalized = message.toLowerCase(Locale.ROOT);
-        for (String blockedWord : config().getStringList(CHAT_ROOT + ".FILTER.WORDS")) {
+        for (String blockedWord : config().getStringList(CHAT_ROOT + ".FILTER.BANNED-WORDS")) {
             if (blockedWord != null && !blockedWord.isBlank()
                     && normalized.contains(blockedWord.toLowerCase(Locale.ROOT))) {
                 return true;
@@ -361,12 +361,12 @@ public class ChatManager {
     }
 
     private boolean isCapsFilterTriggered(String message) {
-        if (!config().getBoolean(CHAT_ROOT + ".FILTER.CAPS.ENABLED", false)) {
+        if (!config().getBoolean(CHAT_ROOT + ".FILTER.SHOUTING.ENABLED", false)) {
             return false;
         }
 
         String trimmed = message == null ? "" : message.trim();
-        int minLength = Math.max(0, config().getInt(CHAT_ROOT + ".FILTER.CAPS.MIN-LENGTH", 5));
+        int minLength = Math.max(0, config().getInt(CHAT_ROOT + ".FILTER.SHOUTING.CHECK-FROM-LENGTH", 5));
         if (trimmed.length() < minLength) {
             return false;
         }
@@ -390,15 +390,15 @@ public class ChatManager {
         }
 
         double uppercasePercentage = (uppercaseLetters * 100.0D) / letters;
-        return uppercasePercentage >= config().getDouble(CHAT_ROOT + ".FILTER.CAPS.PERCENTAGE", 70.0D);
+        return uppercasePercentage >= config().getDouble(CHAT_ROOT + ".FILTER.SHOUTING.MAX-PERCENT", 70.0D);
     }
 
     private boolean isAntiRepeatEnabled() {
-        return config().getBoolean(CHAT_ROOT + ".FILTER.ANTI-REPEAT.ENABLED", false);
+        return config().getBoolean(CHAT_ROOT + ".FILTER.DUPLICATES.ENABLED", false);
     }
 
     private boolean containsDisallowedLink(String message) {
-        if (!config().getBoolean(CHAT_ROOT + ".FILTER.ANTI-LINK.ENABLED", false)) {
+        if (!config().getBoolean(CHAT_ROOT + ".FILTER.LINKS.ENABLED", false)) {
             return false;
         }
 
@@ -413,7 +413,7 @@ public class ChatManager {
     }
 
     private boolean isAllowedLinkHost(String host) {
-        List<String> allowedHosts = config().getStringList(CHAT_ROOT + ".FILTER.ANTI-LINK.ALLOWED");
+        List<String> allowedHosts = config().getStringList(CHAT_ROOT + ".FILTER.LINKS.SAFE-DOMAINS");
         if (allowedHosts.isEmpty()) {
             return false;
         }
@@ -447,7 +447,7 @@ public class ChatManager {
     }
 
     private Set<AllowedAlphabet> getAllowedAlphabets() {
-        List<String> configured = config().getStringList(CHAT_ROOT + ".FILTER.LANGUAGE.ALLOWED-ALPHABETS");
+        List<String> configured = config().getStringList(CHAT_ROOT + ".FILTER.SCRIPT-CHECK.ACCEPTED-SCRIPTS");
         if (configured.isEmpty()) {
             return Collections.emptySet();
         }

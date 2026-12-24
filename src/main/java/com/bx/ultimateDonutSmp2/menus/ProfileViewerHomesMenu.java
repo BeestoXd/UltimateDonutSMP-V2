@@ -67,7 +67,7 @@ public class ProfileViewerHomesMenu extends BaseMenu {
         List<Home> homes = new ArrayList<>(snapshot.getHomes());
         homes.sort(Comparator.comparing(Home::getName, String.CASE_INSENSITIVE_ORDER));
 
-        int maxItems = Math.max(1, Math.min(45, menus().getInt(MENU_PATH + ".MAX-ITEMS-PER-PAGE", 45)));
+        int maxItems = Math.max(1, Math.min(45, menus().getInt(MENU_PATH + ".ENTRIES-PER-PAGE", 45)));
         totalPages = Math.max(1, (int) Math.ceil(homes.size() / (double) maxItems));
         if (page >= totalPages) {
             page = totalPages - 1;
@@ -99,7 +99,7 @@ public class ProfileViewerHomesMenu extends BaseMenu {
     @Override
     public void handleClick(int slot, Player player) {
         if (slot == BACK_SLOT) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             if (returnToProfileViewer && plugin.getProfileViewerManager().canView(player)) {
                 new ProfileViewerMenu(plugin, targetUuid).open(player);
             } else {
@@ -109,35 +109,35 @@ public class ProfileViewerHomesMenu extends BaseMenu {
         }
 
         if (slot == REFRESH_SLOT) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
 
         if (slot == FIRST_PAGE_SLOT && hasPreviousPage) {
             page = 0;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == PREVIOUS_PAGE_SLOT && hasPreviousPage) {
             page--;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == NEXT_PAGE_SLOT && hasNextPage) {
             page++;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == LAST_PAGE_SLOT && hasNextPage) {
             page = totalPages - 1;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
@@ -147,7 +147,7 @@ public class ProfileViewerHomesMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
         plugin.getTeleportManager().queue(player, home.getLocation(), "PROFILE", null);
     }
@@ -177,7 +177,7 @@ public class ProfileViewerHomesMenu extends BaseMenu {
         List<String> lore = menus().getStringList(lorePath);
         if (lore.isEmpty()) {
             lore = valid
-                    ? List.of("&7World: &f{world}", "&7X: &f{x} &7y: &f{y} &7z: &f{z}", "&aClick to teleport")
+                    ? List.of("&7World: &f{world}", "&7X: &f{x} &7y: &f{y} &7z: &f{z}", "&aTravel there")
                     : List.of("&7This home points to an unavailable world.");
         }
 
@@ -189,7 +189,7 @@ public class ProfileViewerHomesMenu extends BaseMenu {
     }
 
     private void buildBackButton() {
-        String path = returnToProfileViewer ? MENU_PATH + ".BACK-BUTTON" : MENU_PATH + ".CLOSE-BUTTON";
+        String path = returnToProfileViewer ? MENU_PATH + ".RETURN-BUTTON" : MENU_PATH + ".CLOSE-BUTTON";
         String fallbackName = returnToProfileViewer ? "&cBack" : "&cClose";
         List<String> fallbackLore = returnToProfileViewer
                 ? List.of("&7Return to the main profile viewer.")
@@ -204,28 +204,28 @@ public class ProfileViewerHomesMenu extends BaseMenu {
 
     private void buildRefreshButton() {
         set(REFRESH_SLOT, ItemUtils.createItem(
-                ItemUtils.parseMaterial(menus().getString(MENU_PATH + ".REFRESH-BUTTON.MATERIAL", "CLOCK")),
-                replaceSnapshotPlaceholders(menus().getString(MENU_PATH + ".REFRESH-BUTTON.DISPLAY-NAME", "&bRefresh")),
+                ItemUtils.parseMaterial(menus().getString(MENU_PATH + ".RELOAD-BUTTON.MATERIAL", "CLOCK")),
+                replaceSnapshotPlaceholders(menus().getString(MENU_PATH + ".RELOAD-BUTTON.DISPLAY-NAME", "&bRefresh")),
                 replaceSnapshotPlaceholders(defaultIfEmpty(
-                        menus().getStringList(MENU_PATH + ".REFRESH-BUTTON.LORE"),
+                        menus().getStringList(MENU_PATH + ".RELOAD-BUTTON.LORE"),
                         List.of("&7Reload this player's homes.")
                 ))
         ));
     }
 
     private void buildPageButtons(int totalHomes) {
-        Material material = ItemUtils.parseMaterial(menus().getString("GLOBAL.PAGE-MENU.MATERIAL", "ARROW"));
+        Material material = ItemUtils.parseMaterial(menus().getString("GLOBAL.PAGING.MATERIAL", "ARROW"));
 
         if (hasPreviousPage) {
             set(FIRST_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus().getString("GLOBAL.PAGE-MENU.FIRST-PAGE-BUTTON", "&aFirst page"),
-                    menus().getStringList("GLOBAL.PAGE-MENU.FIRST-PAGE-LORE")
+                    menus().getString("GLOBAL.PAGING.START-BUTTON", "&aFirst page"),
+                    menus().getStringList("GLOBAL.PAGING.START-LORE")
             ));
             set(PREVIOUS_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus().getString("GLOBAL.PAGE-MENU.BACK-BUTTON", "&aBack"),
-                    menus().getStringList("GLOBAL.PAGE-MENU.BACK-LORE")
+                    menus().getString("GLOBAL.PAGING.RETURN-BUTTON", "&aBack"),
+                    menus().getStringList("GLOBAL.PAGING.RETURN-LORE")
             ));
         }
 
@@ -238,13 +238,13 @@ public class ProfileViewerHomesMenu extends BaseMenu {
         if (hasNextPage) {
             set(NEXT_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus().getString("GLOBAL.PAGE-MENU.NEXT-BUTTON", "&aNext"),
-                    menus().getStringList("GLOBAL.PAGE-MENU.NEXT-LORE")
+                    menus().getString("GLOBAL.PAGING.FORWARD-BUTTON", "&aNext"),
+                    menus().getStringList("GLOBAL.PAGING.FORWARD-LORE")
             ));
             set(LAST_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus().getString("GLOBAL.PAGE-MENU.LAST-PAGE-BUTTON", "&aLast page"),
-                    menus().getStringList("GLOBAL.PAGE-MENU.LAST-PAGE-LORE")
+                    menus().getString("GLOBAL.PAGING.END-BUTTON", "&aLast page"),
+                    menus().getStringList("GLOBAL.PAGING.END-LORE")
             ));
         }
     }

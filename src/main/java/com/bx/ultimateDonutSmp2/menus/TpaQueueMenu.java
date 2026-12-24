@@ -50,8 +50,8 @@ public class TpaQueueMenu extends BaseMenu {
         queuedRequestSlots.clear();
 
         FileConfiguration menus = menus();
-        if (menus.getBoolean(MENU_PATH + ".PLACEHOLDER", true)) {
-            fill(ItemUtils.parseMaterial(menus.getString(MENU_PATH + ".PLACEHOLDER-MATERIAL", "GRAY_STAINED_GLASS_PANE")));
+        if (menus.getBoolean(MENU_PATH + ".FILL-GAPS", true)) {
+            fill(ItemUtils.parseMaterial(menus.getString(MENU_PATH + ".FILLER-MATERIAL", "GRAY_STAINED_GLASS_PANE")));
         }
 
         List<Integer> contentSlots = contentSlots();
@@ -83,7 +83,7 @@ public class TpaQueueMenu extends BaseMenu {
     public void handleClick(int slot, Player player) {
         UUID requesterUuid = queuedRequestSlots.get(slot);
         if (requesterUuid != null) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId())) {
                 player.sendMessage(com.bx.ultimateDonutSmp2.utils.ColorUtils.toComponent(
                         plugin.getCombatManager().getBlockMessage()
@@ -105,20 +105,20 @@ public class TpaQueueMenu extends BaseMenu {
 
         if (slot == previousSlot && hasPreviousPage) {
             page--;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == nextSlot && hasNextPage) {
             page++;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == randomSlot) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId())) {
                 player.sendMessage(com.bx.ultimateDonutSmp2.utils.ColorUtils.toComponent(
                         plugin.getCombatManager().getBlockMessage()

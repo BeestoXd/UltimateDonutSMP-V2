@@ -43,20 +43,20 @@ public class QuickBuyInsertItemMenu extends BaseMenu {
     }
 
     public int getCancelSlot() {
-        return plugin.getConfigManager().getShop().getInt("INSERT-ITEM.CANCEL-BUTTON.SLOT", CANCEL_SLOT);
+        return plugin.getConfigManager().getShop().getInt("INSERT-ITEM.DECLINE-BUTTON.SLOT", CANCEL_SLOT);
     }
 
     public int getConfirmSlot() {
-        return plugin.getConfigManager().getShop().getInt("INSERT-ITEM.CONFIRM-BUTTON.SLOT", CONFIRM_SLOT);
+        return plugin.getConfigManager().getShop().getInt("INSERT-ITEM.ACCEPT-BUTTON.SLOT", CONFIRM_SLOT);
     }
 
     @Override
     public void build(Player player) {
         var shopCfg = plugin.getConfigManager().getShop();
         int cancelSlot = getCancelSlot();
-        Material cancelMat = ItemUtils.parseMaterial(shopCfg.getString("INSERT-ITEM.CANCEL-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE"));
-        String cancelName = shopCfg.getString("INSERT-ITEM.CANCEL-BUTTON.NAME", "&cCancel");
-        List<String> cancelLore = shopCfg.getStringList("INSERT-ITEM.CANCEL-BUTTON.LORE");
+        Material cancelMat = ItemUtils.parseMaterial(shopCfg.getString("INSERT-ITEM.DECLINE-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE"));
+        String cancelName = shopCfg.getString("INSERT-ITEM.DECLINE-BUTTON.NAME", "&cCancel");
+        List<String> cancelLore = shopCfg.getStringList("INSERT-ITEM.DECLINE-BUTTON.LORE");
         if (cancelLore == null || cancelLore.isEmpty()) {
             cancelLore = List.of("&7Click to cancel and return");
         }
@@ -65,9 +65,9 @@ public class QuickBuyInsertItemMenu extends BaseMenu {
         }
 
         int confirmSlot = getConfirmSlot();
-        Material confirmMat = ItemUtils.parseMaterial(shopCfg.getString("INSERT-ITEM.CONFIRM-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE"));
-        String confirmName = shopCfg.getString("INSERT-ITEM.CONFIRM-BUTTON.NAME", "&aConfirm");
-        List<String> confirmLore = shopCfg.getStringList("INSERT-ITEM.CONFIRM-BUTTON.LORE");
+        Material confirmMat = ItemUtils.parseMaterial(shopCfg.getString("INSERT-ITEM.ACCEPT-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE"));
+        String confirmName = shopCfg.getString("INSERT-ITEM.ACCEPT-BUTTON.NAME", "&aConfirm");
+        List<String> confirmLore = shopCfg.getStringList("INSERT-ITEM.ACCEPT-BUTTON.LORE");
         if (confirmLore == null || confirmLore.isEmpty()) {
             confirmLore = List.of("&7Click to proceed to price input");
         }

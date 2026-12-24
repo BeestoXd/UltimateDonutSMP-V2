@@ -97,8 +97,8 @@ class PauseScreenDatapackTest {
     @Test
     void externalTitleUsesConfiguredExternalTitle() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("DONUT_SMP_DIALOG.TITLE", "Main Menu");
-        config.set("DONUT_SMP_DIALOG.EXTERNAL-TITLE", "Server Menu");
+        config.set("MAIN-SCREEN.TITLE", "Main Menu");
+        config.set("MAIN-SCREEN.EXTERNAL-TITLE", "Server Menu");
 
         JsonObject dialog = PauseScreenDatapack.dialog(config);
         assertNotNull(dialog.get("external_title"));
@@ -108,7 +108,7 @@ class PauseScreenDatapackTest {
     @Test
     void externalTitleFallsBackToTitleWhenNotSpecified() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("DONUT_SMP_DIALOG.TITLE", "Main Menu");
+        config.set("MAIN-SCREEN.TITLE", "Main Menu");
 
         JsonObject dialog = PauseScreenDatapack.dialog(config);
         assertNotNull(dialog.get("external_title"));
@@ -139,7 +139,7 @@ class PauseScreenDatapackTest {
 
     @Test
     void aCommandButtonCarriesItsPositionSoTheLiveConfigStaysInCharge() {
-        List<?> buttons = dialogConfig.getMapList("DONUT_SMP_DIALOG.BUTTONS");
+        List<?> buttons = dialogConfig.getMapList("MAIN-SCREEN.BUTTONS");
         JsonArray actions = PauseScreenDatapack.dialog(dialogConfig).getAsJsonArray("actions");
 
         boolean sawCommandButton = false;

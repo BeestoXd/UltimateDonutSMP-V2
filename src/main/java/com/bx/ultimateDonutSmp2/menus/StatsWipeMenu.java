@@ -33,9 +33,9 @@ public class StatsWipeMenu extends BaseMenu {
         targetSlots.clear();
 
         Material placeholderMaterial = ItemUtils.parseMaterial(
-                menus().getString(MENU_PATH + ".PLACEHOLDER-MATERIAL", "BLACK_STAINED_GLASS_PANE")
+                menus().getString(MENU_PATH + ".FILLER-MATERIAL", "BLACK_STAINED_GLASS_PANE")
         );
-        if (menus().getBoolean(MENU_PATH + ".PLACEHOLDER", true)) {
+        if (menus().getBoolean(MENU_PATH + ".FILL-GAPS", true)) {
             fill(placeholderMaterial);
         }
 
@@ -77,7 +77,7 @@ public class StatsWipeMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
 
         int refreshSlot = menus().getInt(MENU_PATH + ".BUTTONS.REFRESH.SLOT", 22);
         int closeSlot = menus().getInt(MENU_PATH + ".BUTTONS.CLOSE.SLOT", 26);

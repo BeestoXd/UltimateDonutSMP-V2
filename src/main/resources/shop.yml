@@ -11,7 +11,7 @@ SETTINGS:
   DROP-ITEMS-IF-FULL: true
 
 # Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
-SHARD-MENU:
+SHARD-STORE:
   TITLE: "&8Shard Shop"
   SIZE: 54
   CURRENCY: SHARD
@@ -34,7 +34,7 @@ SHARD-MENU:
       LORE:
         - "&fClick to view"
 
-  SHARD-PICKAXE-SILK-ITEM:
+  PICKAXE-SILK:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_PICKAXE"
     HIDE-ENCHANTS: true
@@ -45,7 +45,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&#A303F9Shard Pickaxe"
     SLOT: 0
-    PRICE-PER-UNIT: 1500
+    UNIT-PRICE: 1500
     LORE:
       - "&fBreaks 9 Blocks at Once"
       - "&7Silk Touch"
@@ -57,14 +57,14 @@ SHARD-MENU:
     COMMAND: ""
     AMETHYST-TOOL: DRILL
     AMETHYST-DURATION: 86400
-    GIVE-ITEM: true
+    HAND-OVER-ITEM: true
     KEEP-DISPLAY: true
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  SHARD-PICKAXE-FORTUNE-ITEM:
+  PICKAXE-FORTUNE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_PICKAXE"
     HIDE-ENCHANTS: true
@@ -75,7 +75,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&#A303F9Shard Pickaxe"
     SLOT: 1
-    PRICE-PER-UNIT: 1500
+    UNIT-PRICE: 1500
     LORE:
       - "&fBreaks 9 Blocks at Once"
       - "&7Fortune III"
@@ -87,14 +87,14 @@ SHARD-MENU:
     COMMAND: ""
     AMETHYST-TOOL: DRILL
     AMETHYST-DURATION: 86400
-    GIVE-ITEM: true
+    HAND-OVER-ITEM: true
     KEEP-DISPLAY: true
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  SHARD-AXE-ITEM:
+  AXE-TREECHOP:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_AXE"
     HIDE-ENCHANTS: true
@@ -104,7 +104,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&#A303F9Shard Axe"
     SLOT: 2
-    PRICE-PER-UNIT: 1500
+    UNIT-PRICE: 1500
     LORE:
       - "&fBreaks Full Tree"
       - "&7Efficiency V"
@@ -115,14 +115,14 @@ SHARD-MENU:
     COMMAND: ""
     AMETHYST-TOOL: CHOPPER
     AMETHYST-DURATION: 86400
-    GIVE-ITEM: true
+    HAND-OVER-ITEM: true
     KEEP-DISPLAY: true
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  SHARD-SELL-AXE-ITEM:
+  AXE-SELL:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_AXE"
     HIDE-ENCHANTS: true
@@ -132,7 +132,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&#A303F9Shard Sell Axe"
     SLOT: 3
-    PRICE-PER-UNIT: 1500
+    UNIT-PRICE: 1500
     LORE:
       - "&fSell Full Chests"
       - "&7Efficiency V"
@@ -143,14 +143,14 @@ SHARD-MENU:
     COMMAND: ""
     AMETHYST-TOOL: SELL_AXE
     AMETHYST-DURATION: 86400
-    GIVE-ITEM: true
+    HAND-OVER-ITEM: true
     KEEP-DISPLAY: true
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  SHARD-SHOVEL-SILK-ITEM:
+  SHOVEL-SILK:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_SHOVEL"
     HIDE-ENCHANTS: true
@@ -161,7 +161,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&#A303F9Shard Shovel"
     SLOT: 4
-    PRICE-PER-UNIT: 1500
+    UNIT-PRICE: 1500
     LORE:
       - "&fBreaks 9 Blocks at Once"
       - "&7Silk Touch"
@@ -173,14 +173,14 @@ SHARD-MENU:
     COMMAND: ""
     AMETHYST-TOOL: SHOVEL
     AMETHYST-DURATION: 86400
-    GIVE-ITEM: true
+    HAND-OVER-ITEM: true
     KEEP-DISPLAY: true
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  SHARD-SHOVEL-FORTUNE-ITEM:
+  SHOVEL-FORTUNE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_SHOVEL"
     HIDE-ENCHANTS: true
@@ -191,7 +191,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&#A303F9Shard Shovel"
     SLOT: 5
-    PRICE-PER-UNIT: 1500
+    UNIT-PRICE: 1500
     LORE:
       - "&fBreaks 9 Blocks at Once"
       - "&7Fortune III"
@@ -203,20 +203,20 @@ SHARD-MENU:
     COMMAND: ""
     AMETHYST-TOOL: SHOVEL
     AMETHYST-DURATION: 86400
-    GIVE-ITEM: true
+    HAND-OVER-ITEM: true
     KEEP-DISPLAY: true
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  SHARD-HASTE-POTION-ITEM:
+  POTION-HASTE:
     CURRENCY: SHARD
     MATERIAL: "POTION"
     HIDE-ENCHANTS: true
     DISPLAY-NAME: "&#A303F9Shard Potion of Haste"
     SLOT: 6
-    PRICE-PER-UNIT: 250
+    UNIT-PRICE: 250
     LORE:
       - "&cSelf Destructs in 24h"
       - "&#A303F9250 Shards"
@@ -226,13 +226,13 @@ SHARD-MENU:
     AMETHYST-TOOL: HASTE_POTION
     AMETHYST-DURATION: 86400
     KEEP-DISPLAY: true
-    GIVE-ITEM: true
+    HAND-OVER-ITEM: true
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-HELMET-ITEM:
+  ARMOR-HELMET:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_HELMET"
     VANILLA-NAME: true
@@ -244,7 +244,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Helmet"
     SLOT: 7
-    PRICE-PER-UNIT: 750
+    UNIT-PRICE: 750
     LORE:
       - "&#A303F9750 Shards"
     MIN-QUANTITY: 1
@@ -252,7 +252,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-CHESTPLATE-ITEM:
+  ARMOR-CHESTPLATE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_CHESTPLATE"
     VANILLA-NAME: true
@@ -262,7 +262,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Chestplate"
     SLOT: 8
-    PRICE-PER-UNIT: 750
+    UNIT-PRICE: 750
     LORE:
       - "&#A303F9750 Shards"
     MIN-QUANTITY: 1
@@ -270,7 +270,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-LEGGINGS-ITEM:
+  ARMOR-LEGGINGS:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_LEGGINGS"
     VANILLA-NAME: true
@@ -281,7 +281,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Leggings"
     SLOT: 9
-    PRICE-PER-UNIT: 750
+    UNIT-PRICE: 750
     LORE:
       - "&#A303F9750 Shards"
     MIN-QUANTITY: 1
@@ -289,7 +289,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-BOOTS-ITEM:
+  ARMOR-BOOTS:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_BOOTS"
     VANILLA-NAME: true
@@ -302,7 +302,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Boots"
     SLOT: 10
-    PRICE-PER-UNIT: 750
+    UNIT-PRICE: 750
     LORE:
       - "&#A303F9750 Shards"
     MIN-QUANTITY: 1
@@ -310,7 +310,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-SWORD-ITEM:
+  WEAPON-SWORD:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_SWORD"
     VANILLA-NAME: true
@@ -324,7 +324,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Sword"
     SLOT: 11
-    PRICE-PER-UNIT: 750
+    UNIT-PRICE: 750
     LORE:
       - "&#A303F9750 Shards"
     MIN-QUANTITY: 1
@@ -332,7 +332,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-PICKAXE-SILK-ITEM:
+  TOOL-PICKAXE-SILK:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_PICKAXE"
     VANILLA-NAME: true
@@ -343,7 +343,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Pickaxe"
     SLOT: 12
-    PRICE-PER-UNIT: 500
+    UNIT-PRICE: 500
     LORE:
       - "&#A303F9500 Shards"
     MIN-QUANTITY: 1
@@ -351,7 +351,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-PICKAXE-FORTUNE-ITEM:
+  TOOL-PICKAXE-FORTUNE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_PICKAXE"
     VANILLA-NAME: true
@@ -362,7 +362,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Pickaxe"
     SLOT: 13
-    PRICE-PER-UNIT: 500
+    UNIT-PRICE: 500
     LORE:
       - "&#A303F9500 Shards"
     MIN-QUANTITY: 1
@@ -370,7 +370,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-SHOVEL-ITEM:
+  TOOL-SHOVEL:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_SHOVEL"
     VANILLA-NAME: true
@@ -380,7 +380,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Shovel"
     SLOT: 14
-    PRICE-PER-UNIT: 400
+    UNIT-PRICE: 400
     LORE:
       - "&#A303F9400 Shards"
     MIN-QUANTITY: 1
@@ -388,7 +388,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-AXE-ITEM:
+  TOOL-AXE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_AXE"
     VANILLA-NAME: true
@@ -398,7 +398,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Axe"
     SLOT: 15
-    PRICE-PER-UNIT: 300
+    UNIT-PRICE: 300
     LORE:
       - "&#A303F9300 Shards"
     MIN-QUANTITY: 1
@@ -406,7 +406,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  MACE-DENSITY-ITEM:
+  WEAPON-MACE:
     CURRENCY: SHARD
     MATERIAL: "MACE"
     VANILLA-NAME: true
@@ -418,7 +418,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fMace"
     SLOT: 16
-    PRICE-PER-UNIT: 1000
+    UNIT-PRICE: 1000
     LORE:
       - "&#A303F91K Shards"
     MIN-QUANTITY: 1
@@ -426,7 +426,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-SPEAR-ITEM:
+  WEAPON-SPEAR:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_SPEAR"
     VANILLA-NAME: true
@@ -440,7 +440,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Spear"
     SLOT: 17
-    PRICE-PER-UNIT: 750
+    UNIT-PRICE: 750
     LORE:
       - "&#A303F9750 Shards"
     MIN-QUANTITY: 1
@@ -448,7 +448,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  NETHERITE-HOE-ITEM:
+  TOOL-HOE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_HOE"
     VANILLA-NAME: true
@@ -459,7 +459,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Hoe"
     SLOT: 18
-    PRICE-PER-UNIT: 250
+    UNIT-PRICE: 250
     LORE:
       - "&#A303F9250 Shards"
     MIN-QUANTITY: 1
@@ -467,7 +467,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  CROSSBOW-PIERCING-ITEM:
+  WEAPON-CROSSBOW:
     CURRENCY: SHARD
     MATERIAL: "CROSSBOW"
     VANILLA-NAME: true
@@ -478,7 +478,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fCrossbow"
     SLOT: 19
-    PRICE-PER-UNIT: 250
+    UNIT-PRICE: 250
     LORE:
       - "&#A303F9250 Shards"
     MIN-QUANTITY: 1
@@ -486,7 +486,7 @@ SHARD-MENU:
     DEFAULT-QUANTITY: 1
     HIDE-QUANTITY-BUTTONS: true
 
-  BOW-ITEM:
+  WEAPON-BOW:
     CURRENCY: SHARD
     MATERIAL: "BOW"
     VANILLA-NAME: true
@@ -498,7 +498,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&fBow"
     SLOT: 20
-    PRICE-PER-UNIT: 250
+    UNIT-PRICE: 250
     LORE:
       - "&#A303F9250 Shards"
     MIN-QUANTITY: 1
@@ -510,85 +510,85 @@ SHARD-MENU:
 # /shop CATEGORIES (End / Nether / Gear / Food / Shard Shop)
 # ==============================================================================
 CATEGORIES:
-  MENU-TITLE: "&8Shop"
-  MENU-SIZE: 27
+  HUB-TITLE: "&8Shop"
+  HUB-SIZE: 27
   ORDER: [END, NETHER, GEAR, FOOD, SHARD]
   END:
     ENABLED: true
-    OPEN-MENU: END-MENU
+    OPENS-PAGE: END-PAGE
     MATERIAL: END_STONE
     DISPLAY-NAME: "&#BE29F1&lᴇɴᴅ"
     SLOT: 11
     LORE:
       - ""
-      - "&7Click to open"
+      - "&7Have a look inside"
   NETHER:
     ENABLED: true
-    OPEN-MENU: NETHER-MENU
+    OPENS-PAGE: NETHER-PAGE
     MATERIAL: NETHERRACK
     DISPLAY-NAME: "&#F12941&lɴᴇᴛʜᴇʀ"
     SLOT: 12
     LORE:
       - ""
-      - "&7Click to open"
+      - "&7Have a look inside"
   GEAR:
     ENABLED: true
-    OPEN-MENU: GEAR-MENU
+    OPENS-PAGE: GEAR-PAGE
     MATERIAL: TOTEM_OF_UNDYING
     DISPLAY-NAME: "&#29F1B8&lɢᴇᴀʀ"
     SLOT: 13
     LORE:
       - ""
-      - "&7Click to open"
+      - "&7Have a look inside"
   FOOD:
     ENABLED: true
-    OPEN-MENU: FOOD-MENU
+    OPENS-PAGE: FOOD-PAGE
     MATERIAL: COOKED_BEEF
     DISPLAY-NAME: "&#F1DB29&lꜰᴏᴏᴅ"
     SLOT: 14
     LORE:
       - ""
-      - "&7Click to open"
+      - "&7Have a look inside"
   SHARD:
     ENABLED: true
-    OPEN-MENU: SHARD-SHOP-MENU
+    OPENS-PAGE: SHARD-SHOP-PAGE
     MATERIAL: AMETHYST_SHARD
     DISPLAY-NAME: "&#EE29F1&lѕ&#E226F0&lʜ&#D623EE&lᴀ&#CA1FED&lʀ&#BE1CEB&lᴅ&#B219EA&lѕ &#9A13E7&lѕ&#8E0FE6&lʜ&#820CE4&lᴏ&#7609E3&lᴘ"
     SLOT: 15
     LORE:
       - ""
-      - "&7Click to open"
+      - "&7Have a look inside"
 
-# Back button used in every category menu (slot is set per menu with BACK-BUTTON-SLOT)
-BACK-BUTTON:
+# Back button used in every category menu (slot is set per menu with RETURN-BUTTON-SLOT)
+RETURN-BUTTON:
   MATERIAL: RED_STAINED_GLASS_PANE
   DISPLAY-NAME: "&cBack"
   LORE:
     - "&7Return to the shop"
 
-END-MENU:
-  TITLE: "&8End Shop"
+END-PAGE:
+  TITLE: "&8Shop: The End"
   SIZE: 27
   CURRENCY: MONEY
-  BACK-BUTTON-SLOT: 18
+  RETURN-BUTTON-SLOT: 18
   ITEMS:
     ENDER_CHEST:
       MATERIAL: ENDER_CHEST
       DISPLAY-NAME: "&fEnder Chest"
       SLOT: 9
-      PRICE-PER-UNIT: 2500
+      UNIT-PRICE: 950.0
 
     ENDER_PEARL:
       MATERIAL: ENDER_PEARL
       DISPLAY-NAME: "&fEnder Pearl"
       SLOT: 10
-      PRICE-PER-UNIT: 75
+      UNIT-PRICE: 85.0
 
     END_STONE:
       MATERIAL: END_STONE
       DISPLAY-NAME: "&fEnd Stone"
       SLOT: 11
-      PRICE-PER-UNIT: 8
+      UNIT-PRICE: 5.0
       LORE:
         - "&716x = &a$128"
       MIN-QUANTITY: 1
@@ -599,337 +599,337 @@ END-MENU:
       MATERIAL: DRAGON_BREATH
       DISPLAY-NAME: "&fDragon Breath"
       SLOT: 12
-      PRICE-PER-UNIT: 1000
+      UNIT-PRICE: 420.0
 
     END_ROD:
       MATERIAL: END_ROD
       DISPLAY-NAME: "&fEnd Rod"
       SLOT: 13
-      PRICE-PER-UNIT: 100
+      UNIT-PRICE: 60.0
 
     CHORUS_FRUIT:
       MATERIAL: CHORUS_FRUIT
       DISPLAY-NAME: "&fChorus Fruit"
       SLOT: 14
-      PRICE-PER-UNIT: 108
+      UNIT-PRICE: 32.0
 
     POPPED_CHORUS_FRUIT:
       MATERIAL: POPPED_CHORUS_FRUIT
       DISPLAY-NAME: "&fPopped Chorus Fruit"
       SLOT: 15
-      PRICE-PER-UNIT: 24
+      UNIT-PRICE: 34.0
 
     SHULKER_SHELL:
       MATERIAL: SHULKER_SHELL
       DISPLAY-NAME: "&fShulker Shell"
       SLOT: 16
-      PRICE-PER-UNIT: 350
+      UNIT-PRICE: 640.0
 
     SHULKER_BOX:
       MATERIAL: SHULKER_BOX
       DISPLAY-NAME: "&fShulker Box"
       SLOT: 17
-      PRICE-PER-UNIT: 800
+      UNIT-PRICE: 1400.0
 
-NETHER-MENU:
-  TITLE: "&8Nether Shop"
+NETHER-PAGE:
+  TITLE: "&8Shop: Nether"
   SIZE: 27
   CURRENCY: MONEY
-  BACK-BUTTON-SLOT: 18
+  RETURN-BUTTON-SLOT: 18
   ITEMS:
     BLAZE_ROD:
       MATERIAL: BLAZE_ROD
       DISPLAY-NAME: "&fBlaze Rod"
       SLOT: 9
-      PRICE-PER-UNIT: 150
+      UNIT-PRICE: 130.0
 
     NETHER_WART:
       MATERIAL: NETHER_WART
       DISPLAY-NAME: "&fNether Wart"
       SLOT: 10
-      PRICE-PER-UNIT: 96
+      UNIT-PRICE: 24.0
 
     GLOWSTONE_DUST:
       MATERIAL: GLOWSTONE_DUST
       DISPLAY-NAME: "&fGlowstone Dust"
       SLOT: 11
-      PRICE-PER-UNIT: 15
+      UNIT-PRICE: 20.0
 
     MAGMA_CREAM:
       MATERIAL: MAGMA_CREAM
       DISPLAY-NAME: "&fMagma Cream"
       SLOT: 12
-      PRICE-PER-UNIT: 96
+      UNIT-PRICE: 85.0
 
     GHAST_TEAR:
       MATERIAL: GHAST_TEAR
       DISPLAY-NAME: "&fGhast Tear"
       SLOT: 13
-      PRICE-PER-UNIT: 350
+      UNIT-PRICE: 320.0
 
     NETHER_QUARTZ:
       MATERIAL: QUARTZ
       DISPLAY-NAME: "&fNether Quartz"
       SLOT: 14
-      PRICE-PER-UNIT: 30
+      UNIT-PRICE: 38.0
 
     SOUL_SAND:
       MATERIAL: SOUL_SAND
       DISPLAY-NAME: "&fSoul Sand"
       SLOT: 15
-      PRICE-PER-UNIT: 50
+      UNIT-PRICE: 14.0
 
     MAGMA_BLOCK:
       MATERIAL: MAGMA_BLOCK
       DISPLAY-NAME: "&fMagma Block"
       SLOT: 16
-      PRICE-PER-UNIT: 35
+      UNIT-PRICE: 22.0
 
     CRYING_OBSIDIAN:
       MATERIAL: CRYING_OBSIDIAN
       DISPLAY-NAME: "&fCrying Obsidian"
       SLOT: 17
-      PRICE-PER-UNIT: 150
+      UNIT-PRICE: 140.0
 
-GEAR-MENU:
-  TITLE: "&8Gear Shop"
+GEAR-PAGE:
+  TITLE: "&8Shop: Gear"
   SIZE: 27
   CURRENCY: MONEY
-  BACK-BUTTON-SLOT: 18
+  RETURN-BUTTON-SLOT: 18
   ITEMS:
     OBSIDIAN:
       MATERIAL: OBSIDIAN
       DISPLAY-NAME: "&fObsidian"
       SLOT: 9
-      PRICE-PER-UNIT: 100
+      UNIT-PRICE: 90.0
 
     END_CRYSTAL:
       MATERIAL: END_CRYSTAL
       DISPLAY-NAME: "&fEnd Crystal"
       SLOT: 10
-      PRICE-PER-UNIT: 350
+      UNIT-PRICE: 420.0
 
     RESPAWN_ANCHOR:
       MATERIAL: RESPAWN_ANCHOR
       DISPLAY-NAME: "&fRespawn Anchor"
       SLOT: 11
-      PRICE-PER-UNIT: 1000
+      UNIT-PRICE: 1150.0
 
     GLOWSTONE:
       MATERIAL: GLOWSTONE
       DISPLAY-NAME: "&fGlowstone"
       SLOT: 12
-      PRICE-PER-UNIT: 100
+      UNIT-PRICE: 80.0
 
     TOTEM_OF_UNDYING:
       MATERIAL: TOTEM_OF_UNDYING
       DISPLAY-NAME: "&fTotem of Undying"
       SLOT: 13
-      PRICE-PER-UNIT: 1500
+      UNIT-PRICE: 1900.0
 
     ENDER_PEARL:
       MATERIAL: ENDER_PEARL
       DISPLAY-NAME: "&fEnder Pearl"
       SLOT: 14
-      PRICE-PER-UNIT: 75
+      UNIT-PRICE: 85.0
 
     GOLDEN_APPLE:
       MATERIAL: GOLDEN_APPLE
       DISPLAY-NAME: "&fGolden Apple"
       SLOT: 15
-      PRICE-PER-UNIT: 250
+      UNIT-PRICE: 290.0
 
     EXPERIENCE_BOTTLE:
       MATERIAL: EXPERIENCE_BOTTLE
       DISPLAY-NAME: "&fExperience Bottle"
       SLOT: 16
-      PRICE-PER-UNIT: 100
+      UNIT-PRICE: 110.0
 
     ARROW_SLOW_FALLING:
       MATERIAL: TIPPED_ARROW
       DISPLAY-NAME: "&fArrow of Slow Falling (0:30)"
       SLOT: 17
-      PRICE-PER-UNIT: 500
+      UNIT-PRICE: 45.0
       POTION-EFFECTS:
         - "slow_falling:0:600"
 
-FOOD-MENU:
-  TITLE: "&8Food Shop"
+FOOD-PAGE:
+  TITLE: "&8Shop: Food"
   SIZE: 27
   CURRENCY: MONEY
-  BACK-BUTTON-SLOT: 18
+  RETURN-BUTTON-SLOT: 18
   ITEMS:
     POTATO:
       MATERIAL: POTATO
       DISPLAY-NAME: "&fPotato"
       SLOT: 9
-      PRICE-PER-UNIT: 96
+      UNIT-PRICE: 15.0
 
     SWEET_BERRIES:
       MATERIAL: SWEET_BERRIES
       DISPLAY-NAME: "&fSweet Berries"
       SLOT: 10
-      PRICE-PER-UNIT: 50
+      UNIT-PRICE: 11.0
 
     MELON_SLICE:
       MATERIAL: MELON_SLICE
       DISPLAY-NAME: "&fMelon Slice"
       SLOT: 11
-      PRICE-PER-UNIT: 36
+      UNIT-PRICE: 6.0
 
     CARROT:
       MATERIAL: CARROT
       DISPLAY-NAME: "&fCarrot"
       SLOT: 12
-      PRICE-PER-UNIT: 96
+      UNIT-PRICE: 16.0
 
     APPLE:
       MATERIAL: APPLE
       DISPLAY-NAME: "&fApple"
       SLOT: 13
-      PRICE-PER-UNIT: 25
+      UNIT-PRICE: 36.0
 
     COOKED_CHICKEN:
       MATERIAL: COOKED_CHICKEN
       DISPLAY-NAME: "&fCooked Chicken"
       SLOT: 14
-      PRICE-PER-UNIT: 30
+      UNIT-PRICE: 18.0
 
     COOKED_BEEF:
       MATERIAL: COOKED_BEEF
       DISPLAY-NAME: "&fSteak"
       SLOT: 15
-      PRICE-PER-UNIT: 30
+      UNIT-PRICE: 26.0
 
     GOLDEN_CARROT:
       MATERIAL: GOLDEN_CARROT
       DISPLAY-NAME: "&fGolden Carrot"
       SLOT: 16
-      PRICE-PER-UNIT: 120
+      UNIT-PRICE: 60.0
 
     GOLDEN_APPLE:
       MATERIAL: GOLDEN_APPLE
       DISPLAY-NAME: "&fGolden Apple"
       SLOT: 17
-      PRICE-PER-UNIT: 250
+      UNIT-PRICE: 290.0
 
-SHARD-SHOP-MENU:
+SHARD-SHOP-PAGE:
   TITLE: "&8Shard Shop"
   SIZE: 27
   CURRENCY: SHARD
-  BACK-BUTTON-SLOT: 18
+  RETURN-BUTTON-SLOT: 18
   ITEMS:
     COMMON_CRATE_KEY:
       MATERIAL: WHITE_CANDLE
       DISPLAY-NAME: "&fCommon Crate Key"
       SLOT: 2
-      PRICE-PER-UNIT: 200
+      UNIT-PRICE: 200
       COMMAND: "crate key {player} common {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     PRIME_CRATE_KEY:
       MATERIAL: BLUE_CANDLE
       DISPLAY-NAME: "&bPrime Crate Key"
       SLOT: 3
-      PRICE-PER-UNIT: 1500
+      UNIT-PRICE: 1500
       COMMAND: "crate key {player} prime {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     GOLD_CRATE_KEY:
       MATERIAL: YELLOW_CANDLE
       DISPLAY-NAME: "&6Gold Crate Key"
       SLOT: 4
-      PRICE-PER-UNIT: 1500
+      UNIT-PRICE: 1500
       COMMAND: "crate key {player} gold {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     AMETHYST_CRATE_KEY:
       MATERIAL: PURPLE_CANDLE
       DISPLAY-NAME: "&dAmethyst Crate Key"
       SLOT: 5
-      PRICE-PER-UNIT: 4000
+      UNIT-PRICE: 4000
       COMMAND: "crate key {player} amethyst {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     CRIMSON_CRATE_KEY:
       MATERIAL: RED_CANDLE
       DISPLAY-NAME: "&cCrimson Crate Key"
       SLOT: 6
-      PRICE-PER-UNIT: 2000
+      UNIT-PRICE: 2000
       COMMAND: "crate key {player} crimson {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     PIG_SPAWNER:
       MATERIAL: SPAWNER
       DISPLAY-NAME: "&ePig Spawner"
       SLOT: 9
-      PRICE-PER-UNIT: 250
+      UNIT-PRICE: 300.0
       COMMAND: "spawner give {player} PIG {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     COW_SPAWNER:
       MATERIAL: SPAWNER
       DISPLAY-NAME: "&eCow Spawner"
       SLOT: 10
-      PRICE-PER-UNIT: 350
+      UNIT-PRICE: 380.0
       COMMAND: "spawner give {player} COW {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     ZOMBIE_SPAWNER:
       MATERIAL: SPAWNER
       DISPLAY-NAME: "&eZombie Spawner"
       SLOT: 11
-      PRICE-PER-UNIT: 400
+      UNIT-PRICE: 440.0
       COMMAND: "spawner give {player} ZOMBIE {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     SPIDER_SPAWNER:
       MATERIAL: SPAWNER
       DISPLAY-NAME: "&eSpider Spawner"
       SLOT: 12
-      PRICE-PER-UNIT: 750
+      UNIT-PRICE: 520.0
       COMMAND: "spawner give {player} SPIDER {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     SKELETON_SPAWNER:
       MATERIAL: SPAWNER
       DISPLAY-NAME: "&eSkeleton Spawner"
       SLOT: 13
-      PRICE-PER-UNIT: 500
+      UNIT-PRICE: 560.0
       COMMAND: "spawner give {player} SKELETON {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     CREEPER_SPAWNER:
       MATERIAL: SPAWNER
       DISPLAY-NAME: "&eCreeper Spawner"
       SLOT: 14
-      PRICE-PER-UNIT: 625
+      UNIT-PRICE: 900.0
       COMMAND: "spawner give {player} CREEPER {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     PIGLIN_SPAWNER:
       MATERIAL: SPAWNER
       DISPLAY-NAME: "&ePiglin Spawner"
       SLOT: 15
-      PRICE-PER-UNIT: 750
+      UNIT-PRICE: 820.0
       COMMAND: "spawner give {player} PIGLIN {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     BLAZE_SPAWNER:
       MATERIAL: SPAWNER
       DISPLAY-NAME: "&eBlaze Spawner"
       SLOT: 16
-      PRICE-PER-UNIT: 1000
+      UNIT-PRICE: 1250.0
       COMMAND: "spawner give {player} BLAZE {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
     IRON_GOLEM_SPAWNER:
       MATERIAL: SPAWNER
       DISPLAY-NAME: "&eIron Golem Spawner"
       SLOT: 17
-      PRICE-PER-UNIT: 1500
+      UNIT-PRICE: 2200.0
       COMMAND: "spawner give {player} IRON_GOLEM {amount}"
-      GIVE-ITEM: false
+      HAND-OVER-ITEM: false
 
 
 # Configuration section for Shop Web Analytics Server
@@ -943,7 +943,7 @@ SHOP-GUI:
     LORE:
     - '&7Price: {shop_price}'
     - ''
-    - '&eClick to buy'
+    - '&eBuy this item'
   FAVORITES:
     ENABLED: false
   WEB-SERVER:
@@ -962,9 +962,9 @@ QUICK-BUY:
 
   # Action bar message displayed above the hotbar when purchasing an item
   # Placeholders: {amount}, {item}, {price}, {price_formatted}
-  ACTION-BAR: "&fYou bought {amount} {item} for &a$ &f{price}"
+  ACTIONBAR-TEXT: "&fYou bought {amount} {item} for &a$ &f{price}"
 
-  # Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.BUY-SUCCESS.
+  # Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED.
   PURCHASE-SOUND: "minecraft:entity.experience_orb.pickup|1.0|1.0"
 
   # Dynamic pricing settings for Quick Buy and market price estimation
@@ -1143,7 +1143,7 @@ YOUR-ITEMS:
   UNLOCKED-SLOTS: 18
   DONUT-PLUS-SLOTS: 45
   PLUS-PAGE-SLOTS: 45
-  SELL-BUTTON:
+  SELL-NOW-BUTTON:
     SLOT: 0
     MATERIAL: GRAY_STAINED_GLASS_PANE
     NAME: '&fList'
@@ -1218,13 +1218,13 @@ YOUR-ITEMS:
 # Click to sell an item (5-slot hopper menu) configuration
 INSERT-ITEM:
   TITLE: 'Click to sell an item'
-  CANCEL-BUTTON:
+  DECLINE-BUTTON:
     SLOT: 0
     MATERIAL: RED_STAINED_GLASS_PANE
     NAME: '&cCancel'
     LORE:
     - '&7Click to cancel and return'
-  CONFIRM-BUTTON:
+  ACCEPT-BUTTON:
     SLOT: 4
     MATERIAL: LIME_STAINED_GLASS_PANE
     NAME: '&fConfirm'
@@ -1236,13 +1236,13 @@ INSERT-ITEM:
 CONFIRM-LISTING:
   TITLE: 'Confirm Listing'
   SIZE: 27
-  CANCEL-BUTTON:
+  DECLINE-BUTTON:
     SLOT: 11
     MATERIAL: RED_STAINED_GLASS_PANE
     NAME: '&cCancel'
     LORE:
     - '&o&7Click to cancel the sale'
-  CONFIRM-BUTTON:
+  ACCEPT-BUTTON:
     SLOT: 15
     MATERIAL: LIME_STAINED_GLASS_PANE
     NAME: '&fConfirm'

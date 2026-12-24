@@ -85,7 +85,7 @@ Stand where you want the spawn hub and run:
 ```
 
 That location is used by `/spawn`, by portals that target spawn, and — unless
-`SETTINGS.RESPAWN-ON-BED` is `true` in [config.yml](Config-config.yml) — by every death. Until you
+`SETTINGS.USE-BED-SPAWN` is `true` in [config.yml](Config-config.yml) — by every death. Until you
 set it, deaths fall back to vanilla respawn.
 
 Then:
@@ -177,7 +177,7 @@ and the same Redis, give each its own `LOCAL_SERVER_ID`, and turn on cross-serve
 `database.yml`:
 
 ```yaml
-CROSS-SERVER:
+NETWORK-SYNC:
   ENABLED: true
 ```
 
@@ -196,8 +196,8 @@ Public chat stays on its own server unless you turn on `CHAT.NETWORK-CHAT` in
 [config.yml](Config-config.yml) on each of them.
 
 If the database already holds data from before, set `LEGACY-DATA-OWNER: true` under
-`CROSS-SERVER` on the one server that data came from, restart it once, then set it back to
-`false`. Details are on [database.yml](Config-database.yml#section-cross-server).
+`NETWORK-SYNC` on the one server that data came from, restart it once, then set it back to
+`false`. Details are on [database.yml](Config-database.yml#section-network-sync).
 
 ---
 

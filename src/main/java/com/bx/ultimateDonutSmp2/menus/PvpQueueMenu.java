@@ -93,13 +93,13 @@ public class PvpQueueMenu extends BaseMenu {
         String kitId = slotKits.get(slot);
         if (kitId != null) {
             selectedKit = kitId;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
 
         if (slot == CANCEL_SLOT) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             if (plugin.getPvpMatchManager().leaveQueue(player.getUniqueId())) {
                 player.sendMessage(ColorUtils.toComponent(plugin.getPvpManager()
                         .message("QUEUE_LEFT", "&aYou left the ranked queue.")));
@@ -113,7 +113,7 @@ public class PvpQueueMenu extends BaseMenu {
             if (kit == null) {
                 return;
             }
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             player.closeInventory();
             plugin.getPvpMatchManager().joinQueue(player, kit);
         }

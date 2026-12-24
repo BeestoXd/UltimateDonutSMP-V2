@@ -985,25 +985,25 @@ public class DatabaseManager {
             return;
         }
         FileConfiguration config = getDatabaseConfig();
-        if (!config.getBoolean("CROSS-SERVER.ENABLED", false)) {
+        if (!config.getBoolean("NETWORK-SYNC.ENABLED", false)) {
             return;
         }
         FileConfiguration network = plugin.getConfigManager().getNetwork();
         String serverId = network == null ? null : network.getString("NETWORK.LOCAL_SERVER_ID");
         if (serverId == null || serverId.isBlank()) {
-            plugin.getLogger().severe("CROSS-SERVER.ENABLED is on but NETWORK.LOCAL_SERVER_ID in network.yml is empty."
+            plugin.getLogger().severe("NETWORK-SYNC.ENABLED is on but NETWORK.LOCAL_SERVER_ID in network.yml is empty."
                     + " Spawners, crates, cuboids and portals are not split per server until it is set.");
             return;
         }
         serverScope = serverId.trim();
         splitStaffModePerServer();
 
-        if (config.getBoolean("CROSS-SERVER.LEGACY-DATA-OWNER", false)) {
+        if (config.getBoolean("NETWORK-SYNC.LEGACY-DATA-OWNER", false)) {
             Map<String, Integer> adopted = adoptUnownedRows(serverScope);
             int total = adopted.values().stream().mapToInt(Integer::intValue).sum();
             if (total > 0) {
                 plugin.getLogger().info("Claimed " + total + " row(s) saved before cross-server mode for server '"
-                        + serverScope + "': " + adopted + ". Turn CROSS-SERVER.LEGACY-DATA-OWNER back off.");
+                        + serverScope + "': " + adopted + ". Turn NETWORK-SYNC.LEGACY-DATA-OWNER back off.");
             }
             return;
         }
@@ -1012,7 +1012,7 @@ public class DatabaseManager {
         if (total > 0) {
             plugin.getLogger().warning(total + " spawner, crate, cuboid or portal row(s) " + unowned
                     + " were saved before cross-server mode and belong to no server yet, so this server does not"
-                    + " load them. On the one server they came from, set CROSS-SERVER.LEGACY-DATA-OWNER: true"
+                    + " load them. On the one server they came from, set NETWORK-SYNC.LEGACY-DATA-OWNER: true"
                     + " and restart it once.");
         }
     }
@@ -1070,7 +1070,7 @@ public class DatabaseManager {
         if (serverScope == null) {
             return;
         }
-        if (getDatabaseConfig().getBoolean("CROSS-SERVER.LEGACY-DATA-OWNER", false)) {
+        if (getDatabaseConfig().getBoolean("NETWORK-SYNC.LEGACY-DATA-OWNER", false)) {
             int adopted = adoptUnownedRows(table, serverScope);
             if (adopted > 0) {
                 plugin.getLogger().info("Claimed " + adopted + " " + contents
@@ -1081,7 +1081,7 @@ public class DatabaseManager {
         int unowned = countUnownedRows(table);
         if (unowned > 0) {
             plugin.getLogger().warning(unowned + " " + contents + " belong to no server yet, so this server does"
-                    + " not load them. On the one server they came from, set CROSS-SERVER.LEGACY-DATA-OWNER: true"
+                    + " not load them. On the one server they came from, set NETWORK-SYNC.LEGACY-DATA-OWNER: true"
                     + " and restart it once.");
         }
     }

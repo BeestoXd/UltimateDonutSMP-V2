@@ -200,7 +200,7 @@ public class PlayerWipeManager {
     }
 
     private double defaultMoney() {
-        return plugin.getConfigManager().getConfig().getDouble("SETTINGS.MONEY-PER-DEFAULT", 1000.0);
+        return plugin.getConfigManager().getConfig().getDouble("SETTINGS.STARTING-BALANCE", 1000.0);
     }
 
     /**

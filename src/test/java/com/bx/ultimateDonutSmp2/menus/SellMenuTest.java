@@ -37,9 +37,9 @@ class SellMenuTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(Path.of("src/main/resources/menus.yml").toFile());
 
-        assertNull(menus.get("SELL-MENU.MODE"), "sell modes were removed; confirming is the only behaviour");
-        assertNull(menus.get("SELL-MENU.AUTO-SELL"), "AUTO-SELL only ever applied to the removed instant mode");
-        assertTrue(menus.contains("SELL-MENU.SELL-BUTTON"), "the confirm button is what actually sells now");
+        assertNull(menus.get("SELL-CHEST-MENU.MODE"), "sell modes were removed; confirming is the only behaviour");
+        assertNull(menus.get("SELL-CHEST-MENU.AUTO-SELL"), "AUTO-SELL only ever applied to the removed instant mode");
+        assertTrue(menus.contains("SELL-CHEST-MENU.SELL-NOW-BUTTON"), "the confirm button is what actually sells now");
     }
 
     @Test
@@ -47,8 +47,8 @@ class SellMenuTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(Path.of("src/main/resources/menus.yml").toFile());
 
-        assertTrue(menus.contains("SELL-MENU.SELL-ON-CLOSE"), "owners need the switch to be visible in menus.yml");
-        org.junit.jupiter.api.Assertions.assertFalse(menus.getBoolean("SELL-MENU.SELL-ON-CLOSE"));
+        assertTrue(menus.contains("SELL-CHEST-MENU.SELL-ON-CLOSE"), "owners need the switch to be visible in menus.yml");
+        org.junit.jupiter.api.Assertions.assertFalse(menus.getBoolean("SELL-CHEST-MENU.SELL-ON-CLOSE"));
     }
 
     @Test
@@ -56,11 +56,11 @@ class SellMenuTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(Path.of("src/main/resources/menus.yml").toFile());
 
-        String title = menus.getString("SELL-MENU.SELL-BUTTON.TITLE", "");
+        String title = menus.getString("SELL-CHEST-MENU.SELL-NOW-BUTTON.TITLE", "");
         assertTrue(
                 title.contains("{worth}"),
                 "the player has to see the price before agreeing to it, so the label carries the total"
         );
-        assertEquals(53, menus.getInt("SELL-MENU.SELL-BUTTON.SLOT"));
+        assertEquals(53, menus.getInt("SELL-CHEST-MENU.SELL-NOW-BUTTON.SLOT"));
     }
 }

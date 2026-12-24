@@ -117,7 +117,7 @@ public class WorthMenu extends BaseMenu {
 
     public static String getMenuTitle(UltimateDonutSmp2 plugin) {
         if (plugin != null && plugin.getConfigManager() != null && plugin.getConfigManager().getMenus() != null) {
-            String menuTitle = plugin.getConfigManager().getMenus().getString("WORTH-MENU.TITLE");
+            String menuTitle = plugin.getConfigManager().getMenus().getString("PRICE-LIST-MENU.TITLE");
             if (menuTitle != null && !menuTitle.isBlank()) {
                 return menuTitle;
             }
@@ -125,7 +125,7 @@ public class WorthMenu extends BaseMenu {
         if (plugin != null && plugin.getWorthManager() != null) {
             return plugin.getWorthManager().getBrowserTitle();
         }
-        return "&8Item Prices";
+        return "&8What Items Are Worth";
     }
 
     private FileConfiguration getMenus() {
@@ -148,7 +148,7 @@ public class WorthMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        Material filler = getPlaceholderMaterial("WORTH-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        Material filler = getPlaceholderMaterial("PRICE-LIST-MENU", Material.GRAY_STAINED_GLASS_PANE);
         fill(filler);
 
         List<WorthManager.WorthBrowserEntry> entries = getSortedEntries();
@@ -194,10 +194,10 @@ public class WorthMenu extends BaseMenu {
         ));
         FileConfiguration menus = getMenus();
         String sortTitle = menus != null
-                ? menus.getString("WORTH-MENU.SORT-BUTTON.TITLE", "&aSort")
+                ? menus.getString("PRICE-LIST-MENU.ORDER-BUTTON.TITLE", "&aSort")
                 : "&aSort";
         String sortMatStr = menus != null
-                ? menus.getString("WORTH-MENU.SORT-BUTTON.MATERIAL", "CAULDRON")
+                ? menus.getString("PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL", "CAULDRON")
                 : "CAULDRON";
         Material sortMaterial = ItemUtils.parseMaterial(sortMatStr);
         if (sortMaterial == null) {
@@ -206,7 +206,7 @@ public class WorthMenu extends BaseMenu {
         String displaySortTitle = sortTitle.contains("{mode}") || sortTitle.contains("{sort}")
                 ? sortTitle.replace("{mode}", sortMode.displayName()).replace("{sort}", sortMode.displayName())
                 : (sortTitle.contains(":") ? sortTitle : sortTitle + ": &f" + sortMode.displayName());
-        List<String> sortLore = ItemUtils.readLore(menus, "WORTH-MENU.SORT-BUTTON.LORE", List.of(
+        List<String> sortLore = ItemUtils.readLore(menus, "PRICE-LIST-MENU.ORDER-BUTTON.LORE", List.of(
                 "&7Left click: &fnext sort",
                 "&7Right click: &fprevious sort"
         ));
@@ -229,26 +229,26 @@ public class WorthMenu extends BaseMenu {
         List<WorthManager.WorthBrowserEntry> entries = getSortedEntries();
 
         if (slot == lastRowStart + 1 && page > 1) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             new WorthMenu(plugin, page - 1, sortMode, categoryFilter, parentMenu).open(player);
             return;
         }
 
         if (slot == lastRowStart + 4) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             SortMode targetSort = clickType.isRightClick() ? sortMode.previous() : sortMode.next();
             new WorthMenu(plugin, 1, targetSort, categoryFilter, parentMenu).open(player);
             return;
         }
 
         if (slot == lastRowStart + 7 && hasNextPage(entries.size())) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             new WorthMenu(plugin, page + 1, sortMode, categoryFilter, parentMenu).open(player);
             return;
         }
 
         if (slot == lastRowStart + 8) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             if (parentMenu != null) {
                 parentMenu.open(player);
             } else {
@@ -266,10 +266,10 @@ public class WorthMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         WorthManager.WorthBrowserEntry entry = entries.get(entryIndex);
         FileConfiguration menus = getMenus();
-        String format = menus != null ? menus.getString("WORTH-MENU.FORMAT", "&7Worth: &a${price}") : "&7Worth: &a${price}";
+        String format = menus != null ? menus.getString("PRICE-LIST-MENU.FORMAT", "&7Worth: &a${price}") : "&7Worth: &a${price}";
         String formattedPrice = NumberUtils.format(entry.unitWorth());
         String formattedMessage = format
                 .replace("${price}", "$" + formattedPrice)

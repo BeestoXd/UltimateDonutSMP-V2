@@ -30,38 +30,38 @@ class ShardShopConfigurationTest {
     private static final Map<String, ExpectedItem> ITEMS = new LinkedHashMap<>();
 
     static {
-        ITEMS.put("SHARD-PICKAXE-SILK-ITEM", item("NETHERITE_PICKAXE", 0, 1500, "DRILL"));
-        ITEMS.put("SHARD-PICKAXE-FORTUNE-ITEM", item("NETHERITE_PICKAXE", 1, 1500, "DRILL"));
-        ITEMS.put("SHARD-AXE-ITEM", item("NETHERITE_AXE", 2, 1500, "CHOPPER"));
-        ITEMS.put("SHARD-SELL-AXE-ITEM", item("NETHERITE_AXE", 3, 1500, "SELL_AXE"));
-        ITEMS.put("SHARD-SHOVEL-SILK-ITEM", item("NETHERITE_SHOVEL", 4, 1500, "SHOVEL"));
-        ITEMS.put("SHARD-SHOVEL-FORTUNE-ITEM", item("NETHERITE_SHOVEL", 5, 1500, "SHOVEL"));
-        ITEMS.put("SHARD-HASTE-POTION-ITEM", item("POTION", 6, 250, "HASTE_POTION"));
-        ITEMS.put("NETHERITE-HELMET-ITEM", item("NETHERITE_HELMET", 7, 750, null));
-        ITEMS.put("NETHERITE-CHESTPLATE-ITEM", item("NETHERITE_CHESTPLATE", 8, 750, null));
-        ITEMS.put("NETHERITE-LEGGINGS-ITEM", item("NETHERITE_LEGGINGS", 9, 750, null));
-        ITEMS.put("NETHERITE-BOOTS-ITEM", item("NETHERITE_BOOTS", 10, 750, null));
-        ITEMS.put("NETHERITE-SWORD-ITEM", item("NETHERITE_SWORD", 11, 750, null));
-        ITEMS.put("NETHERITE-PICKAXE-SILK-ITEM", item("NETHERITE_PICKAXE", 12, 500, null));
-        ITEMS.put("NETHERITE-PICKAXE-FORTUNE-ITEM", item("NETHERITE_PICKAXE", 13, 500, null));
-        ITEMS.put("NETHERITE-SHOVEL-ITEM", item("NETHERITE_SHOVEL", 14, 400, null));
-        ITEMS.put("NETHERITE-AXE-ITEM", item("NETHERITE_AXE", 15, 300, null));
-        ITEMS.put("MACE-DENSITY-ITEM", item("MACE", 16, 1000, null));
-        ITEMS.put("NETHERITE-SPEAR-ITEM", item("NETHERITE_SPEAR", 17, 750, null));
-        ITEMS.put("NETHERITE-HOE-ITEM", item("NETHERITE_HOE", 18, 250, null));
-        ITEMS.put("CROSSBOW-PIERCING-ITEM", item("CROSSBOW", 19, 250, null));
-        ITEMS.put("BOW-ITEM", item("BOW", 20, 250, null));
+        ITEMS.put("PICKAXE-SILK", item("NETHERITE_PICKAXE", 0, 1500, "DRILL"));
+        ITEMS.put("PICKAXE-FORTUNE", item("NETHERITE_PICKAXE", 1, 1500, "DRILL"));
+        ITEMS.put("AXE-TREECHOP", item("NETHERITE_AXE", 2, 1500, "CHOPPER"));
+        ITEMS.put("AXE-SELL", item("NETHERITE_AXE", 3, 1500, "SELL_AXE"));
+        ITEMS.put("SHOVEL-SILK", item("NETHERITE_SHOVEL", 4, 1500, "SHOVEL"));
+        ITEMS.put("SHOVEL-FORTUNE", item("NETHERITE_SHOVEL", 5, 1500, "SHOVEL"));
+        ITEMS.put("POTION-HASTE", item("POTION", 6, 250, "HASTE_POTION"));
+        ITEMS.put("ARMOR-HELMET", item("NETHERITE_HELMET", 7, 750, null));
+        ITEMS.put("ARMOR-CHESTPLATE", item("NETHERITE_CHESTPLATE", 8, 750, null));
+        ITEMS.put("ARMOR-LEGGINGS", item("NETHERITE_LEGGINGS", 9, 750, null));
+        ITEMS.put("ARMOR-BOOTS", item("NETHERITE_BOOTS", 10, 750, null));
+        ITEMS.put("WEAPON-SWORD", item("NETHERITE_SWORD", 11, 750, null));
+        ITEMS.put("TOOL-PICKAXE-SILK", item("NETHERITE_PICKAXE", 12, 500, null));
+        ITEMS.put("TOOL-PICKAXE-FORTUNE", item("NETHERITE_PICKAXE", 13, 500, null));
+        ITEMS.put("TOOL-SHOVEL", item("NETHERITE_SHOVEL", 14, 400, null));
+        ITEMS.put("TOOL-AXE", item("NETHERITE_AXE", 15, 300, null));
+        ITEMS.put("WEAPON-MACE", item("MACE", 16, 1000, null));
+        ITEMS.put("WEAPON-SPEAR", item("NETHERITE_SPEAR", 17, 750, null));
+        ITEMS.put("TOOL-HOE", item("NETHERITE_HOE", 18, 250, null));
+        ITEMS.put("WEAPON-CROSSBOW", item("CROSSBOW", 19, 250, null));
+        ITEMS.put("WEAPON-BOW", item("BOW", 20, 250, null));
     }
 
     @BeforeAll
     static void load() {
         config = loadShopConfig();
-        shardMenu = config.getConfigurationSection("SHARD-MENU");
+        shardMenu = config.getConfigurationSection("SHARD-STORE");
     }
 
     @Test
     void chestMatchesTheReferenceLayout() {
-        assertNotNull(shardMenu, "SHARD-MENU section must exist in shop.yml");
+        assertNotNull(shardMenu, "SHARD-STORE section must exist in shop.yml");
         assertEquals("&8Shard Shop", shardMenu.getString("TITLE"));
         assertEquals(54, shardMenu.getInt("SIZE"));
         assertEquals("SHARD", shardMenu.getString("CURRENCY"));
@@ -92,11 +92,11 @@ class ShardShopConfigurationTest {
 
         for (Map.Entry<String, ExpectedItem> entry : ITEMS.entrySet()) {
             ConfigurationSection item = shardMenu.getConfigurationSection(entry.getKey());
-            assertNotNull(item, "Item " + entry.getKey() + " must be defined in SHARD-MENU");
+            assertNotNull(item, "Item " + entry.getKey() + " must be defined in SHARD-STORE");
             assertEquals("SHARD", item.getString("CURRENCY"), entry.getKey() + " currency");
             assertEquals(entry.getValue().material(), item.getString("MATERIAL"), entry.getKey() + " material");
             assertEquals(entry.getValue().slot(), item.getInt("SLOT"), entry.getKey() + " slot");
-            assertEquals(entry.getValue().price(), item.getDouble("PRICE-PER-UNIT"), 0.001, entry.getKey() + " price");
+            assertEquals(entry.getValue().price(), item.getDouble("UNIT-PRICE"), 0.001, entry.getKey() + " price");
             assertTrue(item.getStringList("LORE").stream().anyMatch(line -> line.contains("Shards")),
                     entry.getKey() + " must show a shard price in lore");
             assertTrue(usedSlots.add(item.getInt("SLOT")), entry.getKey() + " slot must be unique");
@@ -124,7 +124,7 @@ class ShardShopConfigurationTest {
             assertEquals(entry.getValue().commandType(), item.getString("AMETHYST-TOOL"),
                     entry.getKey() + " must give " + entry.getValue().commandType());
             assertEquals(86400L, item.getLong("AMETHYST-DURATION"), entry.getKey() + " duration must be 24h");
-            assertTrue(item.getBoolean("GIVE-ITEM", true), entry.getKey() + " delivers the amethyst tool");
+            assertTrue(item.getBoolean("HAND-OVER-ITEM", true), entry.getKey() + " delivers the amethyst tool");
             assertTrue(item.getBoolean("KEEP-DISPLAY"), entry.getKey() + " must keep the shop tooltip after purchase");
             String command = item.getString("COMMAND", "");
             assertTrue(command == null || command.isBlank(), entry.getKey() + " must not also run a give command");
@@ -134,7 +134,7 @@ class ShardShopConfigurationTest {
 
     @Test
     void hastePotionMatchesTheReferenceTooltip() {
-        ConfigurationSection potion = shardMenu.getConfigurationSection("SHARD-HASTE-POTION-ITEM");
+        ConfigurationSection potion = shardMenu.getConfigurationSection("POTION-HASTE");
         assertNotNull(potion);
         assertEquals("&#A303F9Shard Potion of Haste", potion.getString("DISPLAY-NAME"));
         assertEquals(List.of("haste:1:9600"), potion.getStringList("POTION-EFFECTS"));
@@ -144,7 +144,7 @@ class ShardShopConfigurationTest {
                 List.of("&cSelf Destructs in 24h"),
                 AmethystToolAppearance.stripPriceLines(potion.getStringList("LORE"))
         );
-        assertTrue(potion.getBoolean("GIVE-ITEM", true));
+        assertTrue(potion.getBoolean("HAND-OVER-ITEM", true));
         assertTrue(potion.getBoolean("KEEP-DISPLAY"));
         assertEquals("HASTE_POTION", potion.getString("AMETHYST-TOOL"));
         assertEquals(86400L, potion.getLong("AMETHYST-DURATION"));
@@ -173,7 +173,7 @@ class ShardShopConfigurationTest {
             assertNotNull(typeName, key + " has Self Destruct lore but no AMETHYST-TOOL expiry");
             assertNotNull(AmethystToolType.fromString(typeName), key + " AMETHYST-TOOL must be a real type");
             assertEquals(86400L, item.getLong("AMETHYST-DURATION"), key + " must last 24h");
-            assertTrue(item.getBoolean("GIVE-ITEM", true), key + " must deliver the timed item");
+            assertTrue(item.getBoolean("HAND-OVER-ITEM", true), key + " must deliver the timed item");
         }
         assertEquals(7, timed, "six timed tools plus the haste potion");
     }
@@ -188,7 +188,7 @@ class ShardShopConfigurationTest {
                 "&7Mending",
                 "&cSelf Destruct: 24h",
                 "&#A303F91.5K Shards"
-        ), shardMenu.getStringList("SHARD-PICKAXE-SILK-ITEM.LORE"));
+        ), shardMenu.getStringList("PICKAXE-SILK.LORE"));
         assertEquals(List.of(
                 "&fBreaks Full Tree",
                 "&7Efficiency V",
@@ -196,7 +196,7 @@ class ShardShopConfigurationTest {
                 "&7Mending",
                 "&cSelf Destruct: 24h",
                 "&#A303F91.5K Shards"
-        ), shardMenu.getStringList("SHARD-AXE-ITEM.LORE"));
+        ), shardMenu.getStringList("AXE-TREECHOP.LORE"));
         assertEquals(List.of(
                 "&fSell Full Chests",
                 "&7Efficiency V",
@@ -204,28 +204,28 @@ class ShardShopConfigurationTest {
                 "&7Mending",
                 "&cSelf Destruct: 24h",
                 "&#A303F91.5K Shards"
-        ), shardMenu.getStringList("SHARD-SELL-AXE-ITEM.LORE"));
-        assertEquals("&#A303F9Shard Pickaxe", shardMenu.getString("SHARD-PICKAXE-SILK-ITEM.DISPLAY-NAME"));
-        assertEquals("&#A303F9Shard Sell Axe", shardMenu.getString("SHARD-SELL-AXE-ITEM.DISPLAY-NAME"));
+        ), shardMenu.getStringList("AXE-SELL.LORE"));
+        assertEquals("&#A303F9Shard Pickaxe", shardMenu.getString("PICKAXE-SILK.DISPLAY-NAME"));
+        assertEquals("&#A303F9Shard Sell Axe", shardMenu.getString("AXE-SELL.DISPLAY-NAME"));
     }
 
     @Test
     void netheriteGearUsesVanillaNamesAndOnlyAPriceLine() {
         List<String> gear = List.of(
-                "NETHERITE-HELMET-ITEM",
-                "NETHERITE-CHESTPLATE-ITEM",
-                "NETHERITE-LEGGINGS-ITEM",
-                "NETHERITE-BOOTS-ITEM",
-                "NETHERITE-SWORD-ITEM",
-                "NETHERITE-PICKAXE-SILK-ITEM",
-                "NETHERITE-PICKAXE-FORTUNE-ITEM",
-                "NETHERITE-SHOVEL-ITEM",
-                "NETHERITE-AXE-ITEM",
-                "MACE-DENSITY-ITEM",
-                "NETHERITE-SPEAR-ITEM",
-                "NETHERITE-HOE-ITEM",
-                "CROSSBOW-PIERCING-ITEM",
-                "BOW-ITEM"
+                "ARMOR-HELMET",
+                "ARMOR-CHESTPLATE",
+                "ARMOR-LEGGINGS",
+                "ARMOR-BOOTS",
+                "WEAPON-SWORD",
+                "TOOL-PICKAXE-SILK",
+                "TOOL-PICKAXE-FORTUNE",
+                "TOOL-SHOVEL",
+                "TOOL-AXE",
+                "WEAPON-MACE",
+                "WEAPON-SPEAR",
+                "TOOL-HOE",
+                "WEAPON-CROSSBOW",
+                "WEAPON-BOW"
         );
         for (String key : gear) {
             ConfigurationSection item = shardMenu.getConfigurationSection(key);
@@ -236,26 +236,26 @@ class ShardShopConfigurationTest {
         }
 
         assertEquals(List.of("PROTECTION:4", "RESPIRATION:3", "AQUA_AFFINITY:1", "UNBREAKING:3", "MENDING:1"),
-                shardMenu.getStringList("NETHERITE-HELMET-ITEM.ENCHANTMENTS"));
+                shardMenu.getStringList("ARMOR-HELMET.ENCHANTMENTS"));
         assertEquals(List.of("PROTECTION:4", "UNBREAKING:3", "MENDING:1"),
-                shardMenu.getStringList("NETHERITE-CHESTPLATE-ITEM.ENCHANTMENTS"));
+                shardMenu.getStringList("ARMOR-CHESTPLATE.ENCHANTMENTS"));
         assertEquals(List.of("PROTECTION:4", "SWIFT_SNEAK:3", "UNBREAKING:3", "MENDING:1"),
-                shardMenu.getStringList("NETHERITE-LEGGINGS-ITEM.ENCHANTMENTS"));
+                shardMenu.getStringList("ARMOR-LEGGINGS.ENCHANTMENTS"));
         assertEquals(List.of(
                 "PROTECTION:4", "FEATHER_FALLING:4", "SOUL_SPEED:3", "DEPTH_STRIDER:3", "UNBREAKING:3", "MENDING:1"
-        ), shardMenu.getStringList("NETHERITE-BOOTS-ITEM.ENCHANTMENTS"));
+        ), shardMenu.getStringList("ARMOR-BOOTS.ENCHANTMENTS"));
         assertEquals(List.of(
                 "SHARPNESS:5", "SWEEPING_EDGE:3", "FIRE_ASPECT:2", "KNOCKBACK:2", "LOOTING:3", "UNBREAKING:3", "MENDING:1"
-        ), shardMenu.getStringList("NETHERITE-SWORD-ITEM.ENCHANTMENTS"));
+        ), shardMenu.getStringList("WEAPON-SWORD.ENCHANTMENTS"));
         assertEquals(List.of("WIND_BURST:3", "DENSITY:5", "FIRE_ASPECT:2", "UNBREAKING:3", "MENDING:1"),
-                shardMenu.getStringList("MACE-DENSITY-ITEM.ENCHANTMENTS"));
+                shardMenu.getStringList("WEAPON-MACE.ENCHANTMENTS"));
         assertEquals(List.of(
                 "LUNGE:3", "SHARPNESS:5", "FIRE_ASPECT:2", "KNOCKBACK:2", "LOOTING:3", "UNBREAKING:3", "MENDING:1"
-        ), shardMenu.getStringList("NETHERITE-SPEAR-ITEM.ENCHANTMENTS"));
+        ), shardMenu.getStringList("WEAPON-SPEAR.ENCHANTMENTS"));
         assertEquals(List.of("PIERCING:4", "QUICK_CHARGE:3", "UNBREAKING:3", "MENDING:1"),
-                shardMenu.getStringList("CROSSBOW-PIERCING-ITEM.ENCHANTMENTS"));
+                shardMenu.getStringList("WEAPON-CROSSBOW.ENCHANTMENTS"));
         assertEquals(List.of("POWER:5", "FLAME:1", "PUNCH:2", "UNBREAKING:3", "MENDING:1"),
-                shardMenu.getStringList("BOW-ITEM.ENCHANTMENTS"));
+                shardMenu.getStringList("WEAPON-BOW.ENCHANTMENTS"));
     }
 
     private static ExpectedItem item(String material, int slot, double price, String commandType) {

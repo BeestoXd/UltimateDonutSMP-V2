@@ -90,7 +90,7 @@ public class ItemDropListener implements Listener {
             return true;
         }
         // Check legacy AFK cuboid name from config
-        String legacyAfk = plugin.getConfigManager().getConfig().getString("AFK-SYSTEM.AFK-CUBOID-NAME");
+        String legacyAfk = plugin.getConfigManager().getConfig().getString("IDLE-CHECK.AFK-REGION");
         if (legacyAfk != null && !legacyAfk.isBlank() && plugin.getCuboidManager().isInCuboid(player, legacyAfk.toLowerCase())) {
             return true;
         }

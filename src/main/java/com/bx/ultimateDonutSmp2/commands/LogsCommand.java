@@ -42,7 +42,7 @@ public class LogsCommand implements CommandExecutor {
                 ? plugin.getDatabaseManager().findPlayerUuidByUsername(input)
                 : onlineTarget.getUniqueId();
         if (targetUuid == null) {
-            viewer.sendMessage(ColorUtils.toComponent("&cPlayer not found."));
+            viewer.sendMessage(ColorUtils.toComponent("&cNo player with that name was found."));
             return true;
         }
 

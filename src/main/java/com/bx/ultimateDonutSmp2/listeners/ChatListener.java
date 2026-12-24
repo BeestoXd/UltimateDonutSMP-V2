@@ -80,7 +80,7 @@ public class ChatListener implements Listener {
             if (team == null) {
                 plugin.getTeamManager().setTeamChat(player.getUniqueId(), false);
                 plugin.getSpigotScheduler().runEntity(player, () ->
-                        player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TEAM.NO-TEAM"))));
+                        player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER"))));
                 return;
             }
             if (!plugin.getTeamManager().canUseTeamChat(team, player.getUniqueId())) {
@@ -112,7 +112,7 @@ public class ChatListener implements Listener {
             event.setCancelled(true);
             plugin.getSpigotScheduler().runEntity(player, () -> player.sendMessage(ColorUtils.toComponent(
                     plugin.getConfigManager().getMessageOrDefault(
-                            "CHAT-MANAGER.GLOBAL-MUTED-BLOCK",
+                            "CHAT-CONTROL.GLOBAL-MUTED-BLOCK",
                             "&cGlobal chat is currently muted."
                     )
             )));
@@ -130,7 +130,7 @@ public class ChatListener implements Listener {
         if (!delayResult.allowed()) {
             event.setCancelled(true);
             String delayMessage = plugin.getConfigManager().getMessageOrDefault(
-                    "CHAT-MANAGER.GLOBAL-DELAY-BLOCK",
+                    "CHAT-CONTROL.GLOBAL-DELAY-BLOCK",
                     "&cYou must wait &f{seconds}s &cbefore chatting again."
             ).replace("{seconds}", String.valueOf(delayResult.remainingSeconds()))
                     .replace("%seconds%", String.valueOf(delayResult.remainingSeconds()));
@@ -200,7 +200,7 @@ public class ChatListener implements Listener {
     private String mutedChatMessage(PunishmentRecord record) {
         return plugin.getConfigManager().getMessageOrDefault(
                 "PUNISHMENTS.MUTE",
-                "&c&lYou have been muted!\n&8&m----------------------------\n&7Reason: &f%reason%\n&7Expires: &f%nicest_expiration%\n&7Muted by: &f%issuer%\n&8&m----------------------------\n&7You cannot speak in chat",
+                "&c&lYour chat is muted\n\n&7Why: &f%reason%\n&7Ends: &f%nicest_expiration%\n&7Decided by: &f%issuer%\n\n&7Other players don't see what you write.",
                 punishmentPlaceholders(record)
         );
     }

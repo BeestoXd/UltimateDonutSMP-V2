@@ -43,10 +43,10 @@ public class QuickBuyConfirmListingMenu extends BaseMenu {
         var shopCfg = plugin.getConfigManager().getShop();
 
         // Cancel
-        int cancelSlot = shopCfg.getInt("CONFIRM-LISTING.CANCEL-BUTTON.SLOT", CANCEL_SLOT);
-        Material cancelMat = ItemUtils.parseMaterial(shopCfg.getString("CONFIRM-LISTING.CANCEL-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE"));
-        String cancelName = shopCfg.getString("CONFIRM-LISTING.CANCEL-BUTTON.NAME", "&fCancel");
-        List<String> cancelLore = shopCfg.getStringList("CONFIRM-LISTING.CANCEL-BUTTON.LORE");
+        int cancelSlot = shopCfg.getInt("CONFIRM-LISTING.DECLINE-BUTTON.SLOT", CANCEL_SLOT);
+        Material cancelMat = ItemUtils.parseMaterial(shopCfg.getString("CONFIRM-LISTING.DECLINE-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE"));
+        String cancelName = shopCfg.getString("CONFIRM-LISTING.DECLINE-BUTTON.NAME", "&fCancel");
+        List<String> cancelLore = shopCfg.getStringList("CONFIRM-LISTING.DECLINE-BUTTON.LORE");
         if (cancelLore == null || cancelLore.isEmpty()) {
             cancelLore = List.of("&o&7Click to cancel the sale");
         }
@@ -69,10 +69,10 @@ public class QuickBuyConfirmListingMenu extends BaseMenu {
         set(itemSlot, preview);
 
         // Confirm
-        int confirmSlot = shopCfg.getInt("CONFIRM-LISTING.CONFIRM-BUTTON.SLOT", CONFIRM_SLOT);
-        Material confirmMat = ItemUtils.parseMaterial(shopCfg.getString("CONFIRM-LISTING.CONFIRM-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE"));
-        String confirmName = shopCfg.getString("CONFIRM-LISTING.CONFIRM-BUTTON.NAME", "&fConfirm");
-        List<String> confirmLore = shopCfg.getStringList("CONFIRM-LISTING.CONFIRM-BUTTON.LORE");
+        int confirmSlot = shopCfg.getInt("CONFIRM-LISTING.ACCEPT-BUTTON.SLOT", CONFIRM_SLOT);
+        Material confirmMat = ItemUtils.parseMaterial(shopCfg.getString("CONFIRM-LISTING.ACCEPT-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE"));
+        String confirmName = shopCfg.getString("CONFIRM-LISTING.ACCEPT-BUTTON.NAME", "&fConfirm");
+        List<String> confirmLore = shopCfg.getStringList("CONFIRM-LISTING.ACCEPT-BUTTON.LORE");
         if (confirmLore == null || confirmLore.isEmpty()) {
             confirmLore = List.of("&o&7Click to sell");
         }
@@ -90,8 +90,8 @@ public class QuickBuyConfirmListingMenu extends BaseMenu {
             return;
         }
         var shopCfg = plugin.getConfigManager().getShop();
-        int cancelSlot = shopCfg.getInt("CONFIRM-LISTING.CANCEL-BUTTON.SLOT", CANCEL_SLOT);
-        int confirmSlot = shopCfg.getInt("CONFIRM-LISTING.CONFIRM-BUTTON.SLOT", CONFIRM_SLOT);
+        int cancelSlot = shopCfg.getInt("CONFIRM-LISTING.DECLINE-BUTTON.SLOT", CANCEL_SLOT);
+        int confirmSlot = shopCfg.getInt("CONFIRM-LISTING.ACCEPT-BUTTON.SLOT", CONFIRM_SLOT);
 
         if (slot == cancelSlot) {
             confirmed = true;

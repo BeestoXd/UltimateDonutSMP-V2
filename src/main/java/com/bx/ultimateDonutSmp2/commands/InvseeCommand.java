@@ -20,7 +20,7 @@ public class InvseeCommand implements CommandExecutor {
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!plugin.getInvseeManager().canAdmin(sender)) {
                 sender.sendMessage(ColorUtils.toComponent(
-                        plugin.getInvseeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                        plugin.getInvseeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
                 ));
                 return true;
             }
@@ -47,7 +47,7 @@ public class InvseeCommand implements CommandExecutor {
 
         if (!plugin.getInvseeManager().canView(viewer)) {
             viewer.sendMessage(ColorUtils.toComponent(
-                    plugin.getInvseeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                    plugin.getInvseeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return true;
         }
@@ -65,7 +65,7 @@ public class InvseeCommand implements CommandExecutor {
                     : "PLAYER-NOT-FOUND";
             String fallback = plugin.getInvseeManager().requiresOnlineTarget() || knownPlayer
                     ? "&cthat player must be online."
-                    : "&cplayer not found.";
+                    : "&cNo player with that name was found.";
             viewer.sendMessage(ColorUtils.toComponent(
                     plugin.getInvseeManager().formatMessage(path, fallback, "{player}", args[0], "{target}", args[0])
             ));
@@ -75,7 +75,7 @@ public class InvseeCommand implements CommandExecutor {
         if (!plugin.getInvseeManager().allowSelfView()
                 && viewer.getUniqueId().equals(target.getUniqueId())) {
             viewer.sendMessage(ColorUtils.toComponent(
-                    plugin.getInvseeManager().getMessage("SELF-VIEW-DISABLED", "&cYou cannot invsee yourself.")
+                    plugin.getInvseeManager().getMessage("SELF-VIEW-DISABLED", "&cYour own inventory can't be opened this way.")
             ));
             return true;
         }

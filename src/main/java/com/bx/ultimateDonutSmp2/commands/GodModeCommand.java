@@ -63,7 +63,7 @@ public class GodModeCommand extends Command implements CommandExecutor {
         }
 
         if (sender instanceof Player player && !PermissionUtils.has(player, PERMISSION)) {
-            send(player, "GOD.NO_PERMISSION", "&cYou do not have permission.");
+            send(player, "GOD.NO_PERMISSION", "&cYou are not allowed to do that.");
             return true;
         }
 
@@ -77,7 +77,7 @@ public class GodModeCommand extends Command implements CommandExecutor {
         } else {
             target = findOnlinePlayer(args[0]);
             if (target == null) {
-                send(sender, "GOD.PLAYER_NOT_ONLINE", "&cPlayer not online.");
+                send(sender, "GOD.PLAYER_NOT_ONLINE", "&cThat player is offline.");
                 return true;
             }
         }
@@ -89,7 +89,7 @@ public class GodModeCommand extends Command implements CommandExecutor {
 
     private void notifyTarget(CommandSender sender, Player target, boolean enabled) {
         String status = plugin.getConfigManager().getMessageOrDefault(
-                enabled ? "GOD.STATUS_ENABLED" : "GOD.STATUS_DISABLED",
+                enabled ? "GOD.STATUS_LINE_ON" : "GOD.STATUS_LINE_OFF",
                 enabled ? "&aEnabled" : "&cDisabled"
         );
 

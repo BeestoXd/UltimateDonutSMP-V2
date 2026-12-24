@@ -22,8 +22,8 @@ class TablistConfigurationTest {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
 
         assertTrue(config.getBoolean("TABLIST.ENABLED"));
-        assertTrue(config.getBoolean("TABLIST.LUCKPERMS-PRIORITY"));
-        assertFalse(config.getBoolean("TABLIST.SHOW-TEAM-NAME"));
+        assertTrue(config.getBoolean("TABLIST.SORT-BY-LUCKPERMS-WEIGHT"));
+        assertFalse(config.getBoolean("TABLIST.APPEND-TEAM-NAME"));
         assertEquals("<head:%player_name%>", config.getString("TABLIST.ICON-HEAD-SKIN"));
         assertEquals("📹", config.getString("TABLIST.ICON-MEDIA"));
         assertEquals("<#FF00A6><icon_media>", config.getString("TABLIST.MEDIA-BADGE-FORMAT"));

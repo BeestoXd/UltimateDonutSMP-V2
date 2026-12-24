@@ -221,12 +221,12 @@ SCOREBOARD:
   # Sidebar lines from top to bottom
   LINES:
   - ''
-  - '&fPLAYER: &c%player_name%'
-  - '&fRANK: %pvp_rank%'
-  - '&fLEVEL: &c%pvp_level%'
-  - '&fK/D: &c%pvp_kills%&7/&c%pvp_deaths%'
+  - '&7Fighter &c%player_name%'
+  - '&7Rank &f%pvp_rank%'
+  - '&7Level &c%pvp_level%'
+  - '&7Kills &c%pvp_kills% &7Deaths &c%pvp_deaths%'
   - ''
-  - '&fARENA RESET'
+  - '&7Next arena reset'
   - '&c%pvp_arena_reset%'
   - ''
   - '&7play.example.net'
@@ -329,4 +329,4 @@ MESSAGES:
   MATCH_COUNTDOWN: '&fStarting in &c{seconds}&f...'
   MATCH_WIN: '&aYou beat &f{opponent} &8(&a{elo} elo&8, &a{hits} hits&8)'
   MATCH_LOSS: '&cYou lost to &f{opponent} &8(&c{elo} elo&8, &c{hits} hits&8)'
-  MATCH_DRAW: '&7The match against &f{opponent} &7ended in a draw.'
+  MATCH_DRAW: '&7Nobody won: you and &f{opponent} &7are even.'

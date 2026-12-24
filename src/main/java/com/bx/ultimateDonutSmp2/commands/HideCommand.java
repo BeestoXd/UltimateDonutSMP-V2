@@ -85,7 +85,7 @@ public class HideCommand implements CommandExecutor, TabCompleter {
     private boolean handleStatus(CommandSender sender, String[] args, HideManager manager) {
         if (args.length > 1) {
             if (!PermissionUtils.has(sender, HideManager.ADMIN_PERMISSION)) {
-                send(sender, manager.message("NO-PERMISSION", "&cYou do not have permission."));
+                send(sender, manager.message("NO-PERMISSION", "&cYou are not allowed to do that."));
                 return true;
             }
             HideState state = manager.findState(args[1]);
@@ -134,7 +134,7 @@ public class HideCommand implements CommandExecutor, TabCompleter {
     private boolean handleRemove(CommandSender sender, String[] args, HideManager manager) {
         if (args.length > 1) {
             if (!PermissionUtils.has(sender, HideManager.ADMIN_PERMISSION)) {
-                send(sender, manager.message("NO-PERMISSION", "&cYou do not have permission."));
+                send(sender, manager.message("NO-PERMISSION", "&cYou are not allowed to do that."));
                 return true;
             }
             HideState state = manager.findState(args[1]);
@@ -170,7 +170,7 @@ public class HideCommand implements CommandExecutor, TabCompleter {
 
     private boolean handleList(CommandSender sender, HideManager manager) {
         if (!PermissionUtils.has(sender, HideManager.ADMIN_PERMISSION)) {
-            send(sender, manager.message("NO-PERMISSION", "&cYou do not have permission."));
+            send(sender, manager.message("NO-PERMISSION", "&cYou are not allowed to do that."));
             return true;
         }
         if (!(sender instanceof Player player)) {
@@ -208,7 +208,7 @@ public class HideCommand implements CommandExecutor, TabCompleter {
             case DISABLED -> send(sender, manager.message("DISABLED", "&cThe hide feature is disabled."));
             case DEPENDENCY_MISSING -> send(sender, manager.message(
                     "DEPENDENCY-MISSING", "&cHide requires ProtocolLib."));
-            case NO_PERMISSION -> send(sender, manager.message("NO-PERMISSION", "&cYou do not have permission."));
+            case NO_PERMISSION -> send(sender, manager.message("NO-PERMISSION", "&cYou are not allowed to do that."));
             case IN_COMBAT -> send(sender, manager.message("IN-COMBAT", "&cYou cannot change hide in combat."));
             case COOLDOWN -> send(sender, manager.message(
                     "COOLDOWN", "&cWait &f{seconds}s &cbefore changing hide again.",

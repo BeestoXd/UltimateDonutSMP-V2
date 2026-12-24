@@ -1,7 +1,7 @@
 # `staff-mode.yml`
 
 Staff mode and vanish. Entering staff mode stores the player's survival inventory, swaps in
-the tool bar defined by `ITEMS` and `CUSTOM-ITEMS`, and restores everything on exit — so a
+the tool bar defined by `TOOLS` and `CUSTOM-ITEMS`, and restores everything on exit — so a
 crash mid-session should not cost anyone their gear.
 
 `FAKE-PLAYER` belongs to a related trick: `/fakeplayer` spawns a convincing decoy to draw
@@ -21,7 +21,7 @@ fake player feature checks the legacy permission prefix `ultimatedonutsmp.staff.
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`STAFF-MODE`](#section-staff-mode) | section | 20 keys |
-| [`ITEMS`](#section-items) | section | 5 keys |
+| [`TOOLS`](#section-tools) | section | 5 keys |
 | [`CUSTOM-ITEMS`](#section-custom-items) | section | 1 keys |
 | [`MENUS`](#section-menus) | section | 2 keys |
 | [`MESSAGES`](#section-messages) | section | 18 keys |
@@ -88,9 +88,9 @@ fake player feature checks the legacy permission prefix `ultimatedonutsmp.staff.
 | :--- | :--- | :--- | :--- | :--- |
 | `STAFF-MODE.HOTBAR-SLOTS.VANISH` | `integer` | Any integer | `0` | Vanish. |
 | `STAFF-MODE.HOTBAR-SLOTS.FREEZE` | `integer` | Any integer | `1` | Freeze. |
-| `STAFF-MODE.HOTBAR-SLOTS.STAFF_LIST` | `integer` | Any integer | `4` | Staff list. |
-| `STAFF-MODE.HOTBAR-SLOTS.BETTER_VIEW` | `integer` | Any integer | `7` | Better view. |
-| `STAFF-MODE.HOTBAR-SLOTS.RANDOM_TELEPORT` | `integer` | Any integer | `8` | Random teleport. |
+| `STAFF-MODE.HOTBAR-SLOTS.ONLINE_STAFF` | `integer` | Any integer | `4` | Online staff. |
+| `STAFF-MODE.HOTBAR-SLOTS.CLEAR_VIEW` | `integer` | Any integer | `7` | Clear view. |
+| `STAFF-MODE.HOTBAR-SLOTS.JUMP_TO_PLAYER` | `integer` | Any integer | `8` | Jump to player. |
 | `STAFF-MODE.HOTBAR-SLOTS.SPECTATOR` | `integer` | Any integer | `6` | Spectator. |
 
 ### `STAFF-MODE.BETTER-VIEW`
@@ -175,175 +175,175 @@ STAFF-MODE:
 
 ---
 
-## Section: `ITEMS`
+## Section: `TOOLS`
 
-### `ITEMS.VANISH`
+### `TOOLS.VANISH`
 
-#### `ITEMS.VANISH.ENABLED`
-
-##### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `ITEMS.VANISH.ENABLED.MATERIAL` | `string` | Any text | `LIME_DYE` | Bukkit `Material` name for the icon. |
-| `ITEMS.VANISH.ENABLED.NAME` | `string` | Any text | `&aVanished` | Display name shown to players. |
-| `ITEMS.VANISH.ENABLED.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
-
-<details>
-<summary>Default contents of <code>ITEMS.VANISH.ENABLED.LORE</code> (1 item)</summary>
-
-```yaml
-LORE:
-  - '&7Click to disable vanish'
-```
-
-</details>
-
-#### `ITEMS.VANISH.DISABLED`
+#### `TOOLS.VANISH.ENABLED`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ITEMS.VANISH.DISABLED.MATERIAL` | `string` | Any text | `GRAY_DYE` | Bukkit `Material` name for the icon. |
-| `ITEMS.VANISH.DISABLED.NAME` | `string` | Any text | `&7Unvanished` | Display name shown to players. |
-| `ITEMS.VANISH.DISABLED.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `TOOLS.VANISH.ENABLED.MATERIAL` | `string` | Any text | `LIME_DYE` | Bukkit `Material` name for the icon. |
+| `TOOLS.VANISH.ENABLED.NAME` | `string` | Any text | `&aYou Are Hidden` | Display name shown to players. |
+| `TOOLS.VANISH.ENABLED.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>ITEMS.VANISH.DISABLED.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>TOOLS.VANISH.ENABLED.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
-  - '&7Click to enable vanish'
+  - '&7Let players see you again'
 ```
 
 </details>
 
-### `ITEMS.FREEZE`
+#### `TOOLS.VANISH.DISABLED`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `TOOLS.VANISH.DISABLED.MATERIAL` | `string` | Any text | `GRAY_DYE` | Bukkit `Material` name for the icon. |
+| `TOOLS.VANISH.DISABLED.NAME` | `string` | Any text | `&7You Are Visible` | Display name shown to players. |
+| `TOOLS.VANISH.DISABLED.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>TOOLS.VANISH.DISABLED.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Hide from other players'
+```
+
+</details>
+
+### `TOOLS.FREEZE`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ITEMS.FREEZE.MATERIAL` | `string` | Any text | `ICE` | Bukkit `Material` name for the icon. |
-| `ITEMS.FREEZE.NAME` | `string` | Any text | `&bFreeze Player` | Display name shown to players. |
-| `ITEMS.FREEZE.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
+| `TOOLS.FREEZE.MATERIAL` | `string` | Any text | `ICE` | Bukkit `Material` name for the icon. |
+| `TOOLS.FREEZE.NAME` | `string` | Any text | `&bHold a Player` | Display name shown to players. |
+| `TOOLS.FREEZE.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>ITEMS.FREEZE.LORE</code> (2 items)</summary>
+<summary>Default contents of <code>TOOLS.FREEZE.LORE</code> (2 items)</summary>
 
 ```yaml
 LORE:
-  - '&7Right-click a player to freeze them'
-  - '&7Left-click to see frozen players'
+  - '&7Right-click somebody to hold them in place'
+  - '&7Left-click for the list of frozen players'
 ```
 
 </details>
 
-### `ITEMS.STAFF_LIST`
+### `TOOLS.ONLINE_STAFF`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ITEMS.STAFF_LIST.MATERIAL` | `string` | Any text | `CLOCK` | Bukkit `Material` name for the icon. |
-| `ITEMS.STAFF_LIST.NAME` | `string` | Any text | `&eStaff List` | Display name shown to players. |
-| `ITEMS.STAFF_LIST.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `TOOLS.ONLINE_STAFF.MATERIAL` | `string` | Any text | `CLOCK` | Bukkit `Material` name for the icon. |
+| `TOOLS.ONLINE_STAFF.NAME` | `string` | Any text | `&eStaff Online` | Display name shown to players. |
+| `TOOLS.ONLINE_STAFF.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>ITEMS.STAFF_LIST.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>TOOLS.ONLINE_STAFF.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
-  - '&7Click to view online staff members'
+  - '&7See which staff members are on'
 ```
 
 </details>
 
-### `ITEMS.BETTER_VIEW`
+### `TOOLS.CLEAR_VIEW`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ITEMS.BETTER_VIEW.MATERIAL` | `string` | Any text | `ORANGE_CARPET` | Bukkit `Material` name for the icon. |
-| `ITEMS.BETTER_VIEW.NAME` | `string` | Any text | `&eBetter View` | Display name shown to players. |
-| `ITEMS.BETTER_VIEW.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `TOOLS.CLEAR_VIEW.MATERIAL` | `string` | Any text | `ORANGE_CARPET` | Bukkit `Material` name for the icon. |
+| `TOOLS.CLEAR_VIEW.NAME` | `string` | Any text | `&eClear View` | Display name shown to players. |
+| `TOOLS.CLEAR_VIEW.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>ITEMS.BETTER_VIEW.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>TOOLS.CLEAR_VIEW.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
-  - '&7Click to toggle better view mode'
+  - '&7Night vision and flight, on or off'
 ```
 
 </details>
 
-### `ITEMS.RANDOM_TELEPORT`
+### `TOOLS.JUMP_TO_PLAYER`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ITEMS.RANDOM_TELEPORT.MATERIAL` | `string` | Any text | `PLAYER_HEAD` | Bukkit `Material` name for the icon. |
-| `ITEMS.RANDOM_TELEPORT.NAME` | `string` | Any text | `&eRandom Teleport` | Display name shown to players. |
-| `ITEMS.RANDOM_TELEPORT.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `TOOLS.JUMP_TO_PLAYER.MATERIAL` | `string` | Any text | `PLAYER_HEAD` | Bukkit `Material` name for the icon. |
+| `TOOLS.JUMP_TO_PLAYER.NAME` | `string` | Any text | `&eVisit a Player` | Display name shown to players. |
+| `TOOLS.JUMP_TO_PLAYER.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>ITEMS.RANDOM_TELEPORT.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>TOOLS.JUMP_TO_PLAYER.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
-  - '&7Click to teleport to a random player'
+  - '&7Visit somebody at random'
 ```
 
 </details>
 
 <details>
-<summary>Default <code>ITEMS</code> block as shipped</summary>
+<summary>Default <code>TOOLS</code> block as shipped</summary>
 
 ```yaml
-ITEMS:
+TOOLS:
   # Configuration section for Vanish.
   VANISH:
     # Configuration section for Enabled.
     ENABLED:
       MATERIAL: LIME_DYE
-      NAME: '&aVanished'
+      NAME: '&aYou Are Hidden'
       LORE:
-      - '&7Click to disable vanish'
+      - '&7Let players see you again'
     # Configuration section for Disabled.
     DISABLED:
       MATERIAL: GRAY_DYE
-      NAME: '&7Unvanished'
+      NAME: '&7You Are Visible'
       LORE:
-      - '&7Click to enable vanish'
+      - '&7Hide from other players'
   # Configuration section for Freeze.
   FREEZE:
     MATERIAL: ICE
-    NAME: '&bFreeze Player'
+    NAME: '&bHold a Player'
     LORE:
-    - '&7Right-click a player to freeze them'
-    - '&7Left-click to see frozen players'
-  # Configuration section for Staff List.
-  STAFF_LIST:
+    - '&7Right-click somebody to hold them in place'
+    - '&7Left-click for the list of frozen players'
+  # Configuration section for Online Staff.
+  ONLINE_STAFF:
     MATERIAL: CLOCK
-    NAME: '&eStaff List'
+    NAME: '&eStaff Online'
     LORE:
-    - '&7Click to view online staff members'
-  # Configuration section for Better View.
-  BETTER_VIEW:
+    - '&7See which staff members are on'
+  # Configuration section for Clear View.
+  CLEAR_VIEW:
     MATERIAL: ORANGE_CARPET
-    NAME: '&eBetter View'
+    NAME: '&eClear View'
     LORE:
-    - '&7Click to toggle better view mode'
-  # Configuration section for Random Teleport.
-  RANDOM_TELEPORT:
+    - '&7Night vision and flight, on or off'
+  # Configuration section for Jump To Player.
+  JUMP_TO_PLAYER:
     MATERIAL: PLAYER_HEAD
-    NAME: '&eRandom Teleport'
+    NAME: '&eVisit a Player'
     LORE:
-    - '&7Click to teleport to a random player'
+    - '&7Visit somebody at random'
 ```
 
 </details>
@@ -441,7 +441,7 @@ CUSTOM-ITEMS:
 | `MENUS.STAFF-LIST.TITLE` | `string` | Any text | `&8Online Staff` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `MENUS.STAFF-LIST.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `MENUS.STAFF-LIST.REFRESH-SLOT` | `integer` | Any integer | `49` | Inventory slot, `0` is the top-left cell. |
-| `MENUS.STAFF-LIST.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Placeholder material. |
+| `MENUS.STAFF-LIST.FILLER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Filler material. |
 | `MENUS.STAFF-LIST.CONTENT-SLOTS` | `list` | A list of values | _list of 21 items_ | The content slots list. |
 | `MENUS.STAFF-LIST.EMPTY-MATERIAL` | `string` | Any text | `BARRIER` | Empty material. |
 | `MENUS.STAFF-LIST.EMPTY-NAME` | `string` | Any text | `&cNo staff online` | Empty name. |
@@ -496,7 +496,7 @@ EMPTY-LORE:
 | `MENUS.FROZEN-PLAYERS.TITLE` | `string` | Any text | `&8Frozen Players` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `MENUS.FROZEN-PLAYERS.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `MENUS.FROZEN-PLAYERS.REFRESH-SLOT` | `integer` | Any integer | `49` | Inventory slot, `0` is the top-left cell. |
-| `MENUS.FROZEN-PLAYERS.PLACEHOLDER-MATERIAL` | `string` | Any text | `LIGHT_BLUE_STAINED_GLASS_PANE` | Placeholder material. |
+| `MENUS.FROZEN-PLAYERS.FILLER-MATERIAL` | `string` | Any text | `LIGHT_BLUE_STAINED_GLASS_PANE` | Filler material. |
 | `MENUS.FROZEN-PLAYERS.CONTENT-SLOTS` | `list` | A list of values | _list of 21 items_ | The content slots list. |
 | `MENUS.FROZEN-PLAYERS.EMPTY-MATERIAL` | `string` | Any text | `BARRIER` | Empty material. |
 | `MENUS.FROZEN-PLAYERS.EMPTY-NAME` | `string` | Any text | `&aNo frozen players` | Empty name. |
@@ -554,8 +554,8 @@ MENUS:
     SIZE: 54
     # The numerical value for Refresh Slot. Available options: Any valid integer
     REFRESH-SLOT: 49
-    # The text or value for Placeholder Material. Available options: Any valid string text
-    PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
+    # The text or value for Filler Material. Available options: Any valid string text
+    FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
     # Configuration section for Content Slots.
     CONTENT-SLOTS:
     - 10
@@ -592,8 +592,8 @@ MENUS:
     SIZE: 54
     # The numerical value for Refresh Slot. Available options: Any valid integer
     REFRESH-SLOT: 49
-    # The text or value for Placeholder Material. Available options: Any valid string text
-    PLACEHOLDER-MATERIAL: LIGHT_BLUE_STAINED_GLASS_PANE
+    # The text or value for Filler Material. Available options: Any valid string text
+    FILLER-MATERIAL: LIGHT_BLUE_STAINED_GLASS_PANE
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -607,7 +607,7 @@ MENUS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cYou do not have permission.` | Permission node. Leave empty to allow everyone. |
+| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cYou are not allowed to do that.` | Permission node. Leave empty to allow everyone. |
 | `MESSAGES.FEATURE-DISABLED` | `string` | Any text | `&cStaff mode is currently disabled.` | Feature disabled. |
 | `MESSAGES.PLAYER-ONLY` | `string` | Any text | `&cOnly players can use this command.` | Player only. |
 | `MESSAGES.ENABLED` | `string` | Any text | `&aStaff mode enabled.` | Enabled. |
@@ -619,7 +619,7 @@ MENUS:
 | `MESSAGES.BETTER-VIEW-ON` | `string` | Any text | `&aBetter View enabled.` | Better view on. |
 | `MESSAGES.BETTER-VIEW-OFF` | `string` | Any text | `&cBetter View disabled.` | Better view off. |
 | `MESSAGES.RANDOM-TELEPORT-NO-TARGET` | `string` | Any text | `&cNo eligible player found.` | Random teleport no target. |
-| `MESSAGES.RANDOM-TELEPORT-SUCCESS` | `string` | Any text | `&eTeleported to &f{player}&e.` | Random teleport success. |
+| `MESSAGES.RANDOM-TELEPORT-SUCCESS` | `string` | Any text | `&eYou are now with &f{player}&e.` | Random teleport success. |
 | `MESSAGES.RESTORE-FAILED` | `string` | Any text | `&cStaff mode restore failed. Contact an admin.` | Restore failed. |
 | `MESSAGES.RECOVERED-AFTER-RESTART` | `string` | Any text | `&eStaff mode was disabled because the server restarted. Y…` | Recovered after restart. |
 | `MESSAGES.TOOL-LOCKED` | `string` | Any text | `&cYour staff tools are locked while Staff Mode is active.` | Tool locked. |
@@ -632,7 +632,7 @@ MENUS:
 ```yaml
 MESSAGES:
   # The text or value for No Permission. Available options: Any valid string text
-  NO-PERMISSION: '&cYou do not have permission.'
+  NO-PERMISSION: '&cYou are not allowed to do that.'
   # The text or value for Feature Disabled. Available options: Any valid string text
   FEATURE-DISABLED: '&cStaff mode is currently disabled.'
   # The text or value for Player Only. Available options: Any valid string text
@@ -656,7 +656,7 @@ MESSAGES:
   # The text or value for Random Teleport No Target. Available options: Any valid string text
   RANDOM-TELEPORT-NO-TARGET: '&cNo eligible player found.'
   # The text or value for Random Teleport Success. Available options: Any valid string text
-  RANDOM-TELEPORT-SUCCESS: '&eTeleported to &f{player}&e.'
+  RANDOM-TELEPORT-SUCCESS: '&eYou are now with &f{player}&e.'
   # The text or value for Restore Failed. Available options: Any valid string text
   RESTORE-FAILED: '&cStaff mode restore failed. Contact an admin.'
   # The text or value for Recovered After Restart. Available options: Any valid string text

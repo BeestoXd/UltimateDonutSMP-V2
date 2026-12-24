@@ -69,7 +69,7 @@ public class DiscordWebhookManager {
     }
 
     private void sendMessage(String key, Map<String, String> placeholders, UUID avatarUuid) {
-        ConfigurationSection root = plugin.getConfigManager().getDiscord().getConfigurationSection("WEBHOOKS");
+        ConfigurationSection root = plugin.getConfigManager().getDiscord().getConfigurationSection("PUNISHMENT-LOG");
         if (root == null || !root.getBoolean("ENABLED", true)) {
             return;
         }
@@ -79,7 +79,7 @@ public class DiscordWebhookManager {
             return;
         }
 
-        ConfigurationSection message = root.getConfigurationSection("MESSAGES." + key.toUpperCase(Locale.ROOT));
+        ConfigurationSection message = root.getConfigurationSection("EMBEDS." + key.toUpperCase(Locale.ROOT));
         if (message == null || !message.getBoolean("ENABLED", true)) {
             return;
         }
@@ -93,7 +93,7 @@ public class DiscordWebhookManager {
                 applyPlaceholders(message.getString("TITLE", key), placeholders),
                 parseColor(message.getString("COLOR", "#00A4FC")),
                 applyPlaceholders(description, placeholders),
-                applyPlaceholders(message.getString("AUTHOR_NAME", ""), placeholders),
+                applyPlaceholders(message.getString("AUTHOR-LINE", ""), placeholders),
                 applyPlaceholders(message.getString("AUTHOR_ICON", ""), placeholders),
                 applyPlaceholders(message.getString("FOOTER", ""), placeholders),
                 applyPlaceholders(message.getString("THUMBNAIL", ""), placeholders),
@@ -218,9 +218,9 @@ public class DiscordWebhookManager {
             return;
         }
 
-        placeholders.put("%skin_avatar%", applyUuid(root.getString("AVATAR_API", "https://visage.surgeplay.com/face/128/%uuid_no_dash%"), uuid));
-        placeholders.put("%skin_model%", applyUuid(root.getString("MODEL_API", "https://visage.surgeplay.com/full/384/%uuid_no_dash%"), uuid));
-        placeholders.put("%skin_bust%", applyUuid(root.getString("BUST_API", "https://visage.surgeplay.com/bust/384/%uuid_no_dash%"), uuid));
+        placeholders.put("%skin_avatar%", applyUuid(root.getString("HEAD-IMAGE-URL", "https://visage.surgeplay.com/face/128/%uuid_no_dash%"), uuid));
+        placeholders.put("%skin_model%", applyUuid(root.getString("MODEL-IMAGE-URL", "https://visage.surgeplay.com/full/384/%uuid_no_dash%"), uuid));
+        placeholders.put("%skin_bust%", applyUuid(root.getString("BUST-IMAGE-URL", "https://visage.surgeplay.com/bust/384/%uuid_no_dash%"), uuid));
     }
 
     private String applyUuid(String input, UUID uuid) {

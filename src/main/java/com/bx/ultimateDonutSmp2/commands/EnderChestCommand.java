@@ -24,7 +24,7 @@ public class EnderChestCommand implements CommandExecutor {
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!PermissionUtils.has(sender, ADMIN_PERMISSION)) {
                 sender.sendMessage(ColorUtils.toComponent(
-                        plugin.getEnderChestManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                        plugin.getEnderChestManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
                 ));
                 return true;
             }
@@ -65,7 +65,7 @@ public class EnderChestCommand implements CommandExecutor {
         if (plugin.getEnderChestManager().commandRequiresPermission()
                 && !PermissionUtils.has(player, plugin.getEnderChestManager().getCommandPermission())) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getEnderChestManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                    plugin.getEnderChestManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return true;
         }

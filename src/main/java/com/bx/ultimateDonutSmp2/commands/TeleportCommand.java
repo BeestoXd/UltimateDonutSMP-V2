@@ -52,7 +52,7 @@ public class TeleportCommand implements CommandExecutor {
         }
 
         if (!PermissionUtils.has(player, PERMISSION)) {
-            player.sendMessage(ColorUtils.toComponent("&cYou do not have permission."));
+            player.sendMessage(ColorUtils.toComponent("&cYou are not allowed to do that."));
             return true;
         }
 
@@ -117,7 +117,7 @@ public class TeleportCommand implements CommandExecutor {
     private void teleportToPlayer(Player player, String input) {
         Player target = findOnlinePlayer(input);
         if (target == null) {
-            player.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+            player.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
             return;
         }
 
@@ -126,7 +126,7 @@ public class TeleportCommand implements CommandExecutor {
                 plugin.getSpigotScheduler().runEntity(player, () -> {
                     if (Boolean.TRUE.equals(success) && player.isOnline()) {
                         player.sendMessage(ColorUtils.toComponent(
-                                message("TELEPORT.TO_PLAYER", "&eTeleported &7to %player%")
+                                message("TELEPORT.MOVED_TO_TARGET", "&eYou are now with &7%player%")
                                         .replace("%player%", targetName),
                                 player
                         ));
@@ -137,12 +137,12 @@ public class TeleportCommand implements CommandExecutor {
     private void teleportHere(Player player, String input) {
         Player target = findOnlinePlayer(input);
         if (target == null) {
-            player.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+            player.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
             return;
         }
 
         if (player.getUniqueId().equals(target.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent("&cYou cannot teleport yourself to yourself."));
+            player.sendMessage(ColorUtils.toComponent("&cPick somebody other than yourself."));
             return;
         }
 
@@ -156,7 +156,7 @@ public class TeleportCommand implements CommandExecutor {
             plugin.getSpigotScheduler().runEntity(player, () -> {
                 if (player.isOnline()) {
                     player.sendMessage(ColorUtils.toComponent(
-                            message("TELEPORT.HERE", "&eTeleported &7%player% to your location")
+                            message("TELEPORT.HERE", "&7%player% &eis now with you")
                                     .replace("%player%", targetName),
                             player
                     ));
@@ -165,7 +165,7 @@ public class TeleportCommand implements CommandExecutor {
             plugin.getSpigotScheduler().runEntity(target, () -> {
                 if (target.isOnline()) {
                     target.sendMessage(ColorUtils.toComponent(
-                            message("TELEPORT.HERE_TARGET", "&eYou were teleported to &7%sender%")
+                            message("TELEPORT.PULLED_NOTICE", "&7%sender% &ebrought you over")
                                     .replace("%sender%", senderName),
                             target
                     ));
@@ -186,7 +186,7 @@ public class TeleportCommand implements CommandExecutor {
                     plugin.getSpigotScheduler().runEntity(target, () -> {
                         if (Boolean.TRUE.equals(success) && target.isOnline()) {
                             target.sendMessage(ColorUtils.toComponent(
-                                    message("TELEPORT.ALL_TARGET", "&eYou were teleported to &7%sender%")
+                                    message("TELEPORT.EVERYONE_NOTICE", "&7%sender% &ebrought you over")
                                             .replace("%sender%", senderName),
                                     target
                             ));
@@ -201,7 +201,7 @@ public class TeleportCommand implements CommandExecutor {
         }
 
         player.sendMessage(ColorUtils.toComponent(
-                message("TELEPORT.ALL", "&eTeleported &7all players to your location"),
+                message("TELEPORT.ALL", "&7Everybody &eis now with you"),
                 player
         ));
     }
@@ -214,7 +214,7 @@ public class TeleportCommand implements CommandExecutor {
                 plugin.getSpigotScheduler().runEntity(player, () -> {
                     if (Boolean.TRUE.equals(success) && player.isOnline()) {
                         player.sendMessage(ColorUtils.toComponent(
-                                message("TELEPORT.TOP", "&eTeleported &7to the highest position"),
+                                message("TELEPORT.TOP", "&eYou are now on &7the highest block here"),
                                 player
                         ));
                     }
@@ -245,7 +245,7 @@ public class TeleportCommand implements CommandExecutor {
                 plugin.getSpigotScheduler().runEntity(player, () -> {
                     if (Boolean.TRUE.equals(success) && player.isOnline()) {
                         player.sendMessage(ColorUtils.toComponent(
-                                message("TELEPORT.POSITION", "&7Teleported to: &e%x%,%y%,%z% &7(%world%)")
+                                message("TELEPORT.POSITION", "&7You are now at &e%x%, %y%, %z% &7in %world%")
                                         .replace("%x%", formatCoordinate(x))
                                         .replace("%y%", formatCoordinate(y))
                                         .replace("%z%", formatCoordinate(z))

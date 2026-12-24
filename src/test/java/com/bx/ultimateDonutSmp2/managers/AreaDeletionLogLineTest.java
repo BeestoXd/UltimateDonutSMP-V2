@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AreaDeletionLogLineTest {
 
-    private static final String SPAWN_PATH = "LOCATIONS.SPAWN-LOCATION";
-    private static final String AFK_PATH = "LOCATIONS.AFK-LOCATION";
+    private static final String SPAWN_PATH = "SAVED-LOCATIONS.SPAWN-POINT";
+    private static final String AFK_PATH = "SAVED-LOCATIONS.AFK-POINT";
 
     @Test
     void aDeletionThatTookTheSavedSpawnWithItSaysSo() {

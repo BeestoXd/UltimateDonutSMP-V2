@@ -38,7 +38,7 @@ PlaceholderAPI expansions described in [Placeholders & Integrations](Placeholder
 | `/logs` | Browse a player's logged shop, auction and admin activity (`ultimatedonutsmp2.admin.logs`) |
 | `/leaderboard [type]` (`/baltop`, `/top`) | Open the leaderboard menus, including balance |
 
-New accounts start on `SETTINGS.MONEY-PER-DEFAULT` in `config.yml`.
+New accounts start on `SETTINGS.STARTING-BALANCE` in `config.yml`.
 
 ### Shards
 
@@ -48,18 +48,18 @@ Shards are configured under `SHARDS` in `config.yml` and have four sources:
   around a point) that pays `AMOUNT` shards every `INTERVAL` seconds while a player stands in it. The
   bundled `spawn` region ships with `ENABLED: false`, so nothing pays out until you configure one. Each
   region has its own AFK handling (`AFK-TIME`, `TELEPORT-ON-AFK`), a movement requirement
-  (`MIN-MOVEMENT-BLOCKS` within `RECENT-MOVEMENT-WINDOW`) and an `EXCLUDED-WORLDS` list. The
-  `SHARDS.EVERY`/`AMOUNT`/`COUNTDOWN` keys above the regions are only a fallback for installs with no
+  (`MIN-MOVEMENT-BLOCKS` within `RECENT-MOVEMENT-WINDOW`) and a `SKIPPED-WORLDS` list. The
+  `SHARDS.INTERVAL-MINUTES`/`AMOUNT`/`COUNTDOWN-MESSAGE` keys above the regions are only a fallback for installs with no
   region defined at all.
-- **Shards Everywhere.** `SHARDS.EVERYWHERE` pays shards anywhere on the server to players holding
+- **Shards Everywhere.** `SHARDS.SERVER-WIDE` pays shards anywhere on the server to players holding
   `ultimatedonutsmp2.shards.everywhere`, which is `false` by default so it behaves as a rank perk.
-- **Player kills.** `SETTINGS.SHARDS-PER-KILL` pays on a kill, with
-  `SETTINGS.SHARDS-KILL-COOLDOWN-SECONDS` blocking repeat rewards against the same victim so two
+- **Player kills.** `SETTINGS.KILL-SHARD-REWARD` pays on a kill, with
+  `SETTINGS.KILL-SHARD-COOLDOWN-SECONDS` blocking repeat rewards against the same victim so two
   players cannot trade kills for shards.
 - **Crates.** A crate reward with a `SHARDS` grant type pays directly into the balance. See
   [Crates & Spawners](Crates-and-Spawners).
 
-`SHARDS.BOOSTER-MULTIPLIER` multiplies zone and Everywhere payouts while a booster is running, and
+`SHARDS.BOOSTER-INCOME-MULTIPLIER` multiplies zone and Everywhere payouts while a booster is running, and
 `BOOSTER-APPLIES-TO-KILLS` decides whether kill rewards are boosted too.
 
 | Command | Purpose |
@@ -71,7 +71,7 @@ Shards are configured under `SHARDS` in `config.yml` and have four sources:
 
 Admin messages for `/addshards`, `/removeshards`, and `/setshards` are configured under `MESSAGES.BALANCE.ADMIN` in the language files (`ADD-SHARDS-SUCCESS`, `ADD-SHARDS-RECEIVED`, `REMOVE-SHARDS-SUCCESS`, `REMOVE-SHARDS-RECEIVED`, `SET-SHARDS-SUCCESS`, `SET-SHARDS-RECEIVED`, and `TARGET-NOT-ENOUGH-SHARDS`).
 
-`/shardpay` is disabled by default through `COMMANDS.SHARDPAY: false` in `config.yml`; enable it if
+`/shardpay` is disabled by default through `COMMAND-TOGGLES.SHARDPAY: false` in `config.yml`; enable it if
 you want players trading shards between themselves.
 
 ---
@@ -145,7 +145,7 @@ Quick Buy then prices that pin like this:
 | Piece | Where it is set | What it does |
 | :--- | :--- | :--- |
 | Base unit price | `FIXED-ITEMS.<MATERIAL>` in [shop.yml](Config-shop.yml) | Always charged for that material when the key exists and the value is greater than zero. |
-| Per-enchant surcharge | [worth.yml](Config-worth.yml) under `TYPE.BOOK` | Each enchant on a sword or tool adds the worth of `ENCHANTED_BOOK:<ENCHANT>:<LEVEL>` (for example `ENCHANTED_BOOK:SHARPNESS:5`). Plain items add nothing here. An enchanted book with its own `FIXED-ITEMS` key does not get this surcharge. |
+| Per-enchant surcharge | [worth.yml](Config-worth.yml) under `PRICES.BOOK` | Each enchant on a sword or tool adds the worth of `ENCHANTED_BOOK:<ENCHANT>:<LEVEL>` (for example `ENCHANTED_BOOK:SHARPNESS:5`). Plain items add nothing here. An enchanted book with its own `FIXED-ITEMS` key does not get this surcharge. |
 | Auction House cap | `QUICK-BUY.PRICING.USE-AUCTION-HOUSE` | With `true`, a listing of the **same material with at least the pinned enchant levels** that is cheaper than `base + surcharges` sets the unit price instead. A more expensive listing is ignored. Quick Buy still does not buy the listing. |
 
 **Unit price** for a sword or tool = base (from `FIXED-ITEMS`) + sum of enchant surcharges (from `worth.yml`).
@@ -153,8 +153,8 @@ A plain `ENCHANTED_BOOK` price is the whole unit price for every enchanted book.
 `ENCHANTED_BOOK:<ENCHANT>:<LEVEL>` key overrides just that book. The slot lore and purchase total
 multiply that unit price by the pinned amount.
 
-Example: `DIAMOND_SWORD: 100.0` under `FIXED-ITEMS`, and `ENCHANTED_BOOK:SHARPNESS:5` is `1500.0` in
-`worth.yml`. A pin of one sword with Sharpness V costs **1600** per purchase click. A plain sword with
+Example: `DIAMOND_SWORD: 100.0` under `FIXED-ITEMS`, and `ENCHANTED_BOOK:SHARPNESS:5` is `443.0` in
+`worth.yml`. A pin of one sword with Sharpness V costs **543** per purchase click. A plain sword with
 no enchants stays at **100**.
 
 To change how much enchants cost on a fixed sword or tool, edit the matching `ENCHANTED_BOOK:…` lines in
@@ -204,11 +204,11 @@ analytics HTTP server. `/shop reload` reloads `shop.yml`, `menus.yml` and `sound
 
 ### `/shardshop` — the premium shop
 
-`/shardshop` is a separate menu with its own layout under `SHARD-MENU` in `shop.yml`, and everything
-in it is paid for in shards (`CURRENCY: SHARD`). Each entry sets its own `SLOT`, `PRICE-PER-UNIT`,
+`/shardshop` is a separate menu with its own layout under `SHARD-STORE` in `shop.yml`, and everything
+in it is paid for in shards (`CURRENCY: SHARD`). Each entry sets its own `SLOT`, `UNIT-PRICE`,
 `MATERIAL`, `ENCHANTMENTS`, `DISPLAY-NAME` and `LORE`, and quantity limits through `MIN-QUANTITY`,
 `MAX-QUANTITY`, `DEFAULT-QUANTITY` and `HIDE-QUANTITY-BUTTONS`. An entry can hand out an ordinary item
-(`GIVE-ITEM`), run a console command (`COMMAND`), or grant a timed amethyst tool through
+(`HAND-OVER-ITEM`), run a console command (`COMMAND`), or grant a timed amethyst tool through
 `AMETHYST-TOOL` and `AMETHYST-DURATION` — the bundled shard pickaxes and axes use the last of those,
 which is why their lore mentions a self-destruct timer.
 
@@ -233,10 +233,10 @@ These have to be true at the same time, or the purchase refunds the shards and t
 | :--- | :--- | :--- |
 | Spawner system on | [spawners.yml](Config-spawners.yml) `SETTINGS.ENABLED` | `true` (the default). `FEATURES.SPAWNERS` in `config.yml` is on when that key is absent. |
 | A real type | `TYPES` in `spawners.yml` | The section key, not `ENTITY_TYPE`. `PIGLIN` is the key; its entity is `ZOMBIFIED_PIGLIN`. |
-| A shop entry | Directly under `SHARD-MENU` in [shop.yml](Config-shop.yml) | Its own key, for example `PIG-SPAWNER-ITEM`. An entry with no `MATERIAL` is ignored. `ENABLED: false` hides one. |
+| A shop entry | Directly under `SHARD-STORE` in [shop.yml](Config-shop.yml) | Its own key, for example `PIG-SPAWNER-ITEM`. An entry with no `MATERIAL` is ignored. `ENABLED: false` hides one. |
 | The command | `COMMAND` | The five-word line above. Anything else is dispatched as a normal console command. |
-| No vanilla item | `GIVE-ITEM: false` | A matching command already gives the managed spawner and skips the icon. `GIVE-ITEM: true` with any other command also gives a plain spawner block. |
-| A shard price | `PRICE-PER-UNIT` | Cost of one spawner. The menu `CURRENCY: SHARD` already applies, so the entry can omit `CURRENCY`. |
+| No vanilla item | `HAND-OVER-ITEM: false` | A matching command already gives the managed spawner and skips the icon. `HAND-OVER-ITEM: true` with any other command also gives a plain spawner block. |
+| A shard price | `UNIT-PRICE` | Cost of one spawner. The menu `CURRENCY: SHARD` already applies, so the entry can omit `CURRENCY`. |
 | A free slot | `SLOT` | Shipped items occupy `0`–`20`. Balance is `49`, Ranks is `50`, and those two are drawn on top of an item you put there. Open slots in the 54-slot chest are `21`–`48` and `51`–`53`. |
 | How many per click | `MIN-QUANTITY`, `MAX-QUANTITY`, `DEFAULT-QUANTITY` | `{amount}` follows this. `HIDE-QUANTITY-BUTTONS: false` shows the amount buttons. |
 | Button text | `DISPLAY-NAME`, `LORE` | Menu text only. The item in the inventory uses `DISPLAY_NAME` from `spawners.yml`. Write the shard price into the lore; the menu does not add it. |
@@ -261,19 +261,19 @@ Shipped types, in menu order:
 | `BLAZE` | `&eBlaze Spawner` |
 | `IRON_GOLEM` | `&eIron Golem Spawner` |
 
-Paste the block below inside `SHARD-MENU`, at the same indent as `BOW-ITEM`. The prices are
-examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
+Paste the block below inside `SHARD-STORE`, at the same indent as `WEAPON-BOW`. The prices are
+examples; change `UNIT-PRICE` and the matching lore line, then save.
 
 ```yaml
   PIG-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&ePig Spawner"
     SLOT: 21
-    PRICE-PER-UNIT: 500
+    UNIT-PRICE: 300
     LORE:
-      - "&#A303F9500 Shards"
+      - "&#A303F9300 Shards"
     COMMAND: "spawner give {player} pig {amount}"
-    GIVE-ITEM: false
+    HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
     MAX-QUANTITY: 64
     DEFAULT-QUANTITY: 1
@@ -283,11 +283,11 @@ examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eCow Spawner"
     SLOT: 22
-    PRICE-PER-UNIT: 500
+    UNIT-PRICE: 380
     LORE:
-      - "&#A303F9500 Shards"
+      - "&#A303F9380 Shards"
     COMMAND: "spawner give {player} cow {amount}"
-    GIVE-ITEM: false
+    HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
     MAX-QUANTITY: 64
     DEFAULT-QUANTITY: 1
@@ -297,11 +297,11 @@ examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eZombie Spawner"
     SLOT: 23
-    PRICE-PER-UNIT: 400
+    UNIT-PRICE: 440
     LORE:
-      - "&#A303F9400 Shards"
+      - "&#A303F9440 Shards"
     COMMAND: "spawner give {player} zombie {amount}"
-    GIVE-ITEM: false
+    HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
     MAX-QUANTITY: 64
     DEFAULT-QUANTITY: 1
@@ -311,11 +311,11 @@ examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eSpider Spawner"
     SLOT: 24
-    PRICE-PER-UNIT: 400
+    UNIT-PRICE: 520
     LORE:
-      - "&#A303F9400 Shards"
+      - "&#A303F9520 Shards"
     COMMAND: "spawner give {player} spider {amount}"
-    GIVE-ITEM: false
+    HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
     MAX-QUANTITY: 64
     DEFAULT-QUANTITY: 1
@@ -325,11 +325,11 @@ examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eSkeleton Spawner"
     SLOT: 25
-    PRICE-PER-UNIT: 450
+    UNIT-PRICE: 560
     LORE:
-      - "&#A303F9450 Shards"
+      - "&#A303F9560 Shards"
     COMMAND: "spawner give {player} skeleton {amount}"
-    GIVE-ITEM: false
+    HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
     MAX-QUANTITY: 64
     DEFAULT-QUANTITY: 1
@@ -339,11 +339,11 @@ examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eCreeper Spawner"
     SLOT: 26
-    PRICE-PER-UNIT: 600
+    UNIT-PRICE: 900
     LORE:
-      - "&#A303F9600 Shards"
+      - "&#A303F9900 Shards"
     COMMAND: "spawner give {player} creeper {amount}"
-    GIVE-ITEM: false
+    HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
     MAX-QUANTITY: 64
     DEFAULT-QUANTITY: 1
@@ -353,11 +353,11 @@ examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&ePiglin Spawner"
     SLOT: 27
-    PRICE-PER-UNIT: 750
+    UNIT-PRICE: 820
     LORE:
-      - "&#A303F9750 Shards"
+      - "&#A303F9820 Shards"
     COMMAND: "spawner give {player} piglin {amount}"
-    GIVE-ITEM: false
+    HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
     MAX-QUANTITY: 64
     DEFAULT-QUANTITY: 1
@@ -367,11 +367,11 @@ examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eBlaze Spawner"
     SLOT: 28
-    PRICE-PER-UNIT: 800
+    UNIT-PRICE: 1250
     LORE:
-      - "&#A303F9800 Shards"
+      - "&#A303F91250 Shards"
     COMMAND: "spawner give {player} blaze {amount}"
-    GIVE-ITEM: false
+    HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
     MAX-QUANTITY: 64
     DEFAULT-QUANTITY: 1
@@ -381,11 +381,11 @@ examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eIron Golem Spawner"
     SLOT: 29
-    PRICE-PER-UNIT: 1200
+    UNIT-PRICE: 2200
     LORE:
-      - "&#A303F91.2K Shards"
+      - "&#A303F92200 Shards"
     COMMAND: "spawner give {player} iron_golem {amount}"
-    GIVE-ITEM: false
+    HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
     MAX-QUANTITY: 64
     DEFAULT-QUANTITY: 1
@@ -397,7 +397,7 @@ A type you added yourself uses the same entry. Create the `TYPES` section in `sp
 `spawner give {player} my_type {amount}`.
 
 `/shop reload` (`ultimatedonutsmp2.admin.shop`) reloads `shop.yml`. `/spawner reload`
-(`ultimatedonutsmp2.admin.spawner`) reloads `spawners.yml`. Entries you add under `SHARD-MENU` stay
+(`ultimatedonutsmp2.admin.spawner`) reloads `spawners.yml`. Entries you add under `SHARD-STORE` stay
 on disk across plugin updates: config merging leaves that section alone.
 
 ---
@@ -424,7 +424,7 @@ Selling is not a flat rate. Each sale accumulates progress in that item's sell c
 category's current multiplier is applied to the payout, which is what `/sellprogress` and
 `/sellmulti` display. The same multiplier path is used when a spawner's stored loot is sold, so a
 player cannot dodge progression by farming through a spawner. To disable multipliers server-wide
-and pin every payout to base worth (`1.0x`), set `PROGRESS-MENU.ENABLED: false` in `menus.yml`. While
+and pin every payout to base worth (`1.0x`), set `SELL-PROGRESS-MENU.ENABLED: false` in `menus.yml`. While
 disabled, payouts never scale, sales pause progress recording, and `/sellmulti` informs players the
 system is off.
 
@@ -432,7 +432,7 @@ system is off.
 `INCLUDE-CONTAINER-BASE-PRICE` adds the container itself on top of its contents, and
 `ALLOW-NESTED-CONTAINERS` with `MAX-CONTAINER-DEPTH` limits how far the plugin looks inside. The
 `BROWSER` section controls the `/worth` menu — its title, size, page length, default sort and the
-`CATEGORY-SORT` order. `DISPLAY.FORMAT` and `WORTH-LORE` in `config.yml` control the worth line the
+`CATEGORY-SORT` order. `DISPLAY.FORMAT` and `PRICE-TAG` in `config.yml` control the worth line the
 plugin draws on items.
 
 ### Farming meta rotation
@@ -559,8 +559,8 @@ each per-material section maps an enchantment and level to a slot and page.
 
 | File | What it drives |
 | :--- | :--- |
-| [config.yml](Config-config.yml) | `SETTINGS` economy defaults, `SHARDS`, `WORTH-LORE`, `MONEY-NAMETAGS`, feature toggles |
-| [shop.yml](Config-shop.yml) | `QUICK-BUY`, `SHARD-MENU`, `SHOP-GUI`, the listing and transaction menus |
+| [config.yml](Config-config.yml) | `SETTINGS` economy defaults, `SHARDS`, `PRICE-TAG`, `MONEY-NAMETAGS`, feature toggles |
+| [shop.yml](Config-shop.yml) | `QUICK-BUY`, `SHARD-STORE`, `SHOP-GUI`, the listing and transaction menus |
 | [worth.yml](Config-worth.yml) | Sell prices, the `/worth` browser, container pricing, farming meta |
 | [auction-house.yml](Config-auction-house.yml) | Listing limits, pricing and tax, restrictions, sorting, bots |
 | [orders.yml](Config-orders.yml) | Order limits, pricing, delivery mode, Bedrock forms, Redis sync, bots |

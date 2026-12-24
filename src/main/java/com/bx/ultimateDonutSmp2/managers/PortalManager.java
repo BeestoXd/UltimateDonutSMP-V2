@@ -338,7 +338,7 @@ public class PortalManager {
 
         if (!isDestinationUsable(portal)) {
             player.sendMessage(ColorUtils.toComponent(message("PORTAL.INVALID-DESTINATION",
-                    "&cThis portal destination is currently unavailable.")));
+                    "&cThis portal leads nowhere right now.")));
             return false;
         }
 

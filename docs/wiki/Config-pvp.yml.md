@@ -604,12 +604,12 @@ TITLE:
 ```yaml
 LINES:
   - ''
-  - '&fPLAYER: &c%player_name%'
-  - '&fRANK: %pvp_rank%'
-  - '&fLEVEL: &c%pvp_level%'
-  - '&fK/D: &c%pvp_kills%&7/&c%pvp_deaths%'
+  - '&7Fighter &c%player_name%'
+  - '&7Rank &f%pvp_rank%'
+  - '&7Level &c%pvp_level%'
+  - '&7Kills &c%pvp_kills% &7Deaths &c%pvp_deaths%'
   - ''
-  - '&fARENA RESET'
+  - '&7Next arena reset'
   - '&c%pvp_arena_reset%'
   - ''
   - '&7play.example.net'
@@ -633,12 +633,12 @@ SCOREBOARD:
   # Sidebar lines from top to bottom
   LINES:
   - ''
-  - '&fPLAYER: &c%player_name%'
-  - '&fRANK: %pvp_rank%'
-  - '&fLEVEL: &c%pvp_level%'
-  - '&fK/D: &c%pvp_kills%&7/&c%pvp_deaths%'
+  - '&7Fighter &c%player_name%'
+  - '&7Rank &f%pvp_rank%'
+  - '&7Level &c%pvp_level%'
+  - '&7Kills &c%pvp_kills% &7Deaths &c%pvp_deaths%'
   - ''
-  - '&fARENA RESET'
+  - '&7Next arena reset'
   - '&c%pvp_arena_reset%'
   - ''
   - '&7play.example.net'
@@ -845,7 +845,7 @@ Messages this feature sends. Every one of them goes through the plugin's colour 
 | `MATCH_BUSY` | `&c{player} is already in the arena.` | `SYNC_DISABLED` | `&cAccount syncing is switched off.` | `SYNC_FAILED` | `&cCould not create a sync code right no…` |
 | `SYNC_HEADER` | `&e&lTier Sync` | `SYNC_CODE` | `&fYour sync code: &e{code}` | `SYNC_HINT` | `&7Use &f/sync {code} &7on our Discord t…` |
 | `MATCH_STARTED` | `&8[&cPVP&8] &f{first} &7vs &f{second}` | `MATCH_COUNTDOWN` | `&fStarting in &c{seconds}&f...` | `MATCH_WIN` | `&aYou beat &f{opponent} &8(&a{elo} elo&…` |
-| `MATCH_LOSS` | `&cYou lost to &f{opponent} &8(&c{elo} e…` | `MATCH_DRAW` | `&7The match against &f{opponent} &7ende…` |  |  |
+| `MATCH_LOSS` | `&cYou lost to &f{opponent} &8(&c{elo} e…` | `MATCH_DRAW` | `&7Nobody won: you and &f{opponent} &7ar…` |  |  |
 
 <details>
 <summary>Default <code>MESSAGES</code> block as shipped</summary>
@@ -897,7 +897,7 @@ MESSAGES:
   MATCH_COUNTDOWN: '&fStarting in &c{seconds}&f...'
   MATCH_WIN: '&aYou beat &f{opponent} &8(&a{elo} elo&8, &a{hits} hits&8)'
   MATCH_LOSS: '&cYou lost to &f{opponent} &8(&c{elo} elo&8, &c{hits} hits&8)'
-  MATCH_DRAW: '&7The match against &f{opponent} &7ended in a draw.'
+  MATCH_DRAW: '&7Nobody won: you and &f{opponent} &7are even.'
 ```
 
 </details>

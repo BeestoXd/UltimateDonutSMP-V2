@@ -16,14 +16,14 @@ class SellMenuMultiplierTitleProofTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(new File("src/main/resources/menus.yml"));
         assertFalse(
-                menus.contains("SELL-MENU.MULTIPLIER-TITLE"),
-                "menus.yml must not contain unread SELL-MENU.MULTIPLIER-TITLE"
+                menus.contains("SELL-CHEST-MENU.MULTIPLIER-TITLE"),
+                "menus.yml must not contain unread SELL-CHEST-MENU.MULTIPLIER-TITLE"
         );
 
         String wiki = Files.readString(Path.of("docs/wiki/Config-menus.yml.md"));
         assertFalse(
-                wiki.contains("SELL-MENU.MULTIPLIER-TITLE"),
-                "Config-menus.yml.md must not table unread SELL-MENU.MULTIPLIER-TITLE"
+                wiki.contains("SELL-CHEST-MENU.MULTIPLIER-TITLE"),
+                "Config-menus.yml.md must not table unread SELL-CHEST-MENU.MULTIPLIER-TITLE"
         );
     }
 }

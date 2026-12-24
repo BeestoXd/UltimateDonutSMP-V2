@@ -2,14 +2,14 @@
 
 The server shop, in two halves. `SHOP-GUI` and `QUICK-BUY` are the DonutSMP-style quick buy
 flow, which fills orders straight from the Auction House rather than from an infinite admin
-stock. `SHARD-MENU` is the separate premium shop bought with Shards.
+stock. `SHARD-STORE` is the separate premium shop bought with Shards.
 
 Shard shop entries can do more than give an item: `COMMAND` runs a console command,
 `AMETHYST-TOOL` together with `AMETHYST-DURATION` grants one of the timed tools from
 `amethyst-tools.yml`, and the quantity keys control how many a player may buy in one go.
 Sell prices are not set here — they come from `worth.yml`.
 
-A managed spawner is a `SHARD-MENU` entry whose `COMMAND` is
+A managed spawner is a `SHARD-STORE` entry whose `COMMAND` is
 `spawner give {player} <type> {amount}`. The full list of shipped types and a paste-ready
 block are in [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
 
@@ -31,7 +31,7 @@ UltimateDonutSMP2 Shop Configuration
 
 | Section | Type | Contents |
 | :--- | :--- | :--- |
-| [`SHARD-MENU`](#section-shard-menu) | section | 25 keys |
+| [`SHARD-STORE`](#section-shard-store) | section | 25 keys |
 | [`SHOP-GUI`](#section-shop-gui) | section | 4 keys |
 | [`QUICK-BUY`](#section-quick-buy) | section | 10 keys |
 | [`YOUR-ITEMS`](#section-your-items) | section | 11 keys |
@@ -41,7 +41,7 @@ UltimateDonutSMP2 Shop Configuration
 
 ---
 
-## Section: `SHARD-MENU`
+## Section: `SHARD-STORE`
 
 Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
 
@@ -49,25 +49,25 @@ Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARD-MENU.TITLE` | `string` | Any text | `&8Shard Shop` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `SHARD-MENU.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `SHARD-MENU.CURRENCY` | `string` | Any text | `SHARD` | `MONEY` or `SHARD`. |
+| `SHARD-STORE.TITLE` | `string` | Any text | `&8Shard Shop` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SHARD-STORE.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `SHARD-STORE.CURRENCY` | `string` | Any text | `SHARD` | `MONEY` or `SHARD`. |
 
-### `SHARD-MENU.BUTTONS`
+### `SHARD-STORE.BUTTONS`
 
-#### `SHARD-MENU.BUTTONS.BALANCE`
+#### `SHARD-STORE.BUTTONS.BALANCE`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARD-MENU.BUTTONS.BALANCE.SLOT` | `integer` | Any integer | `49` | Inventory slot, `0` is the top-left cell. |
-| `SHARD-MENU.BUTTONS.BALANCE.MATERIAL` | `string` | Any text | `AMETHYST_SHARD` | Bukkit `Material` name for the icon. |
-| `SHARD-MENU.BUTTONS.BALANCE.NAME` | `string` | Any text | `&fShard Shop` | Display name shown to players. |
-| `SHARD-MENU.BUTTONS.BALANCE.LORE` | `list` | A list of values | _list of 3 items_ | Tooltip lines under the item name. |
+| `SHARD-STORE.BUTTONS.BALANCE.SLOT` | `integer` | Any integer | `49` | Inventory slot, `0` is the top-left cell. |
+| `SHARD-STORE.BUTTONS.BALANCE.MATERIAL` | `string` | Any text | `AMETHYST_SHARD` | Bukkit `Material` name for the icon. |
+| `SHARD-STORE.BUTTONS.BALANCE.NAME` | `string` | Any text | `&fShard Shop` | Display name shown to players. |
+| `SHARD-STORE.BUTTONS.BALANCE.LORE` | `list` | A list of values | _list of 3 items_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>SHARD-MENU.BUTTONS.BALANCE.LORE</code> (3 items)</summary>
+<summary>Default contents of <code>SHARD-STORE.BUTTONS.BALANCE.LORE</code> (3 items)</summary>
 
 ```yaml
 LORE:
@@ -78,20 +78,20 @@ LORE:
 
 </details>
 
-#### `SHARD-MENU.BUTTONS.RANKS`
+#### `SHARD-STORE.BUTTONS.RANKS`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARD-MENU.BUTTONS.RANKS.SLOT` | `integer` | Any integer | `50` | Inventory slot, `0` is the top-left cell. |
-| `SHARD-MENU.BUTTONS.RANKS.MATERIAL` | `string` | Any text | `PLAYER_HEAD` | Bukkit `Material` name for the icon. |
-| `SHARD-MENU.BUTTONS.RANKS.HEAD-TEXTURE` | `string` | Any text | `''` | Leave HEAD-TEXTURE empty so the icon stays the default Steve head. |
-| `SHARD-MENU.BUTTONS.RANKS.NAME` | `string` | Any text | `&fRanks` | Display name shown to players. |
-| `SHARD-MENU.BUTTONS.RANKS.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `SHARD-STORE.BUTTONS.RANKS.SLOT` | `integer` | Any integer | `50` | Inventory slot, `0` is the top-left cell. |
+| `SHARD-STORE.BUTTONS.RANKS.MATERIAL` | `string` | Any text | `PLAYER_HEAD` | Bukkit `Material` name for the icon. |
+| `SHARD-STORE.BUTTONS.RANKS.HEAD-TEXTURE` | `string` | Any text | `''` | Leave HEAD-TEXTURE empty so the icon stays the default Steve head. |
+| `SHARD-STORE.BUTTONS.RANKS.NAME` | `string` | Any text | `&fRanks` | Display name shown to players. |
+| `SHARD-STORE.BUTTONS.RANKS.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>SHARD-MENU.BUTTONS.RANKS.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>SHARD-STORE.BUTTONS.RANKS.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -102,33 +102,33 @@ LORE:
 
 ### Entry schema (21 entries)
 
-Each entry under `SHARD-MENU` is keyed by a name you choose, and every entry accepts the same options:
+Each entry under `SHARD-STORE` is keyed by a name you choose, and every entry accepts the same options:
 
 ### Shipped entries
 
 | Entry key | `DISPLAY-NAME` | `MATERIAL` | `SLOT` |
 | :--- | :--- | :--- | :--- |
-| `SHARD-PICKAXE-SILK-ITEM` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `0` |
-| `SHARD-PICKAXE-FORTUNE-ITEM` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `1` |
-| `SHARD-AXE-ITEM` | `&#A303F9Shard Axe` | `NETHERITE_AXE` | `2` |
-| `SHARD-SELL-AXE-ITEM` | `&#A303F9Shard Sell Axe` | `NETHERITE_AXE` | `3` |
-| `SHARD-SHOVEL-SILK-ITEM` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `4` |
-| `SHARD-SHOVEL-FORTUNE-ITEM` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `5` |
-| `SHARD-HASTE-POTION-ITEM` | `&#A303F9Shard Potion of Haste` | `POTION` | `6` |
-| `NETHERITE-HELMET-ITEM` | `&fNetherite Helmet` | `NETHERITE_HELMET` | `7` |
-| `NETHERITE-CHESTPLATE-ITEM` | `&fNetherite Chestplate` | `NETHERITE_CHESTPLATE` | `8` |
-| `NETHERITE-LEGGINGS-ITEM` | `&fNetherite Leggings` | `NETHERITE_LEGGINGS` | `9` |
-| `NETHERITE-BOOTS-ITEM` | `&fNetherite Boots` | `NETHERITE_BOOTS` | `10` |
-| `NETHERITE-SWORD-ITEM` | `&fNetherite Sword` | `NETHERITE_SWORD` | `11` |
-| `NETHERITE-PICKAXE-SILK-ITEM` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `12` |
-| `NETHERITE-PICKAXE-FORTUNE-ITEM` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `13` |
-| `NETHERITE-SHOVEL-ITEM` | `&fNetherite Shovel` | `NETHERITE_SHOVEL` | `14` |
-| `NETHERITE-AXE-ITEM` | `&fNetherite Axe` | `NETHERITE_AXE` | `15` |
-| `MACE-DENSITY-ITEM` | `&fMace` | `MACE` | `16` |
-| `NETHERITE-SPEAR-ITEM` | `&fNetherite Spear` | `NETHERITE_SPEAR` | `17` |
-| `NETHERITE-HOE-ITEM` | `&fNetherite Hoe` | `NETHERITE_HOE` | `18` |
-| `CROSSBOW-PIERCING-ITEM` | `&fCrossbow` | `CROSSBOW` | `19` |
-| `BOW-ITEM` | `&fBow` | `BOW` | `20` |
+| `PICKAXE-SILK` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `0` |
+| `PICKAXE-FORTUNE` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `1` |
+| `AXE-TREECHOP` | `&#A303F9Shard Axe` | `NETHERITE_AXE` | `2` |
+| `AXE-SELL` | `&#A303F9Shard Sell Axe` | `NETHERITE_AXE` | `3` |
+| `SHOVEL-SILK` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `4` |
+| `SHOVEL-FORTUNE` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `5` |
+| `POTION-HASTE` | `&#A303F9Shard Potion of Haste` | `POTION` | `6` |
+| `ARMOR-HELMET` | `&fNetherite Helmet` | `NETHERITE_HELMET` | `7` |
+| `ARMOR-CHESTPLATE` | `&fNetherite Chestplate` | `NETHERITE_CHESTPLATE` | `8` |
+| `ARMOR-LEGGINGS` | `&fNetherite Leggings` | `NETHERITE_LEGGINGS` | `9` |
+| `ARMOR-BOOTS` | `&fNetherite Boots` | `NETHERITE_BOOTS` | `10` |
+| `WEAPON-SWORD` | `&fNetherite Sword` | `NETHERITE_SWORD` | `11` |
+| `TOOL-PICKAXE-SILK` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `12` |
+| `TOOL-PICKAXE-FORTUNE` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `13` |
+| `TOOL-SHOVEL` | `&fNetherite Shovel` | `NETHERITE_SHOVEL` | `14` |
+| `TOOL-AXE` | `&fNetherite Axe` | `NETHERITE_AXE` | `15` |
+| `WEAPON-MACE` | `&fMace` | `MACE` | `16` |
+| `WEAPON-SPEAR` | `&fNetherite Spear` | `NETHERITE_SPEAR` | `17` |
+| `TOOL-HOE` | `&fNetherite Hoe` | `NETHERITE_HOE` | `18` |
+| `WEAPON-CROSSBOW` | `&fCrossbow` | `CROSSBOW` | `19` |
+| `WEAPON-BOW` | `&fBow` | `BOW` | `20` |
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
@@ -140,13 +140,13 @@ Each entry under `SHARD-MENU` is keyed by a name you choose, and every entry acc
 | `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
 | `MAX-QUANTITY` | `integer` | Any integer | Required | Max quantity. |
 | `MIN-QUANTITY` | `integer` | Any integer | Required | Min quantity. |
-| `PRICE-PER-UNIT` | `integer` | Any integer | Required | Price for one item. |
+| `UNIT-PRICE` | `integer` | Any integer | Required | Price for one item. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
 | `ENCHANTMENTS` | `list` | A list of values | Optional (20/21) | The enchantments list. |
 | `VANILLA-NAME` | `boolean` | `true`, `false` | Optional (14/21) | On/off for vanilla name. |
 | `AMETHYST-DURATION` | `integer` | Any integer | Optional (7/21) | Amethyst duration. |
 | `AMETHYST-TOOL` | `string` | Any text | Optional (7/21) | Amethyst tool. |
-| `GIVE-ITEM` | `boolean` | `true`, `false` | Optional (7/21) | On/off for give item. |
+| `HAND-OVER-ITEM` | `boolean` | `true`, `false` | Optional (7/21) | On/off for hand over item. |
 | `HIDE-ENCHANTS` | `boolean` | `true`, `false` | Optional (7/21) | On/off for hide enchants. |
 | `KEEP-DISPLAY` | `boolean` | `true`, `false` | Optional (7/21) | On/off for keep display. |
 | `COMMAND` | `string` | Any text | Optional (6/21) | Console command, without a leading slash. Empty means none. |
@@ -154,11 +154,11 @@ Each entry under `SHARD-MENU` is keyed by a name you choose, and every entry acc
 | `POTION-EFFECTS` | `list` | A list of values | Optional (1/21) | The potion effects list. |
 
 <details>
-<summary>Default <code>SHARD-MENU</code> block as shipped</summary>
+<summary>Default <code>SHARD-STORE</code> block as shipped</summary>
 
 ```yaml
 # Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
-SHARD-MENU:
+SHARD-STORE:
   TITLE: "&8Shard Shop"
   SIZE: 54
   CURRENCY: SHARD
@@ -181,7 +181,7 @@ SHARD-MENU:
       LORE:
         - "&fClick to view"
 
-  SHARD-PICKAXE-SILK-ITEM:
+  PICKAXE-SILK:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_PICKAXE"
     HIDE-ENCHANTS: true
@@ -192,7 +192,7 @@ SHARD-MENU:
       - "MENDING:1"
     DISPLAY-NAME: "&#A303F9Shard Pickaxe"
     SLOT: 0
-    PRICE-PER-UNIT: 1500
+    UNIT-PRICE: 1500
     LORE:
       - "&fBreaks 9 Blocks at Once"
       - "&7Silk Touch"
@@ -204,7 +204,7 @@ SHARD-MENU:
     COMMAND: ""
     AMETHYST-TOOL: DRILL
     AMETHYST-DURATION: 86400
-    GIVE-ITEM: true
+    HAND-OVER-ITEM: true
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -307,8 +307,8 @@ Quick Buy configuration (/shop overhaul)
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `true` | Master toggle for Quick Buy system |
-| `QUICK-BUY.ACTION-BAR` | `string` | Any text | `&fYou bought {amount} {item} for &a$ &f{price}` | Action bar message displayed above the hotbar when purchasing an item Placeholders: {amount}, {item}, {price}, {price_formatted} |
-| `QUICK-BUY.PURCHASE-SOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.BUY-SUCCESS. |
+| `QUICK-BUY.ACTIONBAR-TEXT` | `string` | Any text | `&fYou bought {amount} {item} for &a$ &f{price}` | Action bar message displayed above the hotbar when purchasing an item Placeholders: {amount}, {item}, {price}, {price_formatted} |
+| `QUICK-BUY.PURCHASE-SOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED. |
 | `QUICK-BUY.TITLE` | `string` | Any text | `&8Quick Buy` | Main GUI title and inventory size |
 | `QUICK-BUY.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
@@ -458,9 +458,9 @@ QUICK-BUY:
 
   # Action bar message displayed above the hotbar when purchasing an item
   # Placeholders: {amount}, {item}, {price}, {price_formatted}
-  ACTION-BAR: "&fYou bought {amount} {item} for &a$ &f{price}"
+  ACTIONBAR-TEXT: "&fYou bought {amount} {item} for &a$ &f{price}"
 
-  # Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.BUY-SUCCESS.
+  # Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED.
   PURCHASE-SOUND: "minecraft:entity.experience_orb.pickup|1.0|1.0"
 
   # Dynamic pricing settings for Quick Buy and market price estimation
@@ -536,19 +536,19 @@ Auction -> Your Items menu configuration Page 1 (free rank): 18 List slots + 27 
 | `YOUR-ITEMS.DONUT-PLUS-SLOTS` | `integer` | Any integer | `45` | Donut plus slots. |
 | `YOUR-ITEMS.PLUS-PAGE-SLOTS` | `integer` | Any integer | `45` | Plus page slots. |
 
-### `YOUR-ITEMS.SELL-BUTTON`
+### `YOUR-ITEMS.SELL-NOW-BUTTON`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `YOUR-ITEMS.SELL-BUTTON.SLOT` | `integer` | Any integer | `0` | Inventory slot, `0` is the top-left cell. |
-| `YOUR-ITEMS.SELL-BUTTON.MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
-| `YOUR-ITEMS.SELL-BUTTON.NAME` | `string` | Any text | `&fList` | Display name shown to players. |
-| `YOUR-ITEMS.SELL-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `YOUR-ITEMS.SELL-NOW-BUTTON.SLOT` | `integer` | Any integer | `0` | Inventory slot, `0` is the top-left cell. |
+| `YOUR-ITEMS.SELL-NOW-BUTTON.MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `YOUR-ITEMS.SELL-NOW-BUTTON.NAME` | `string` | Any text | `&fList` | Display name shown to players. |
+| `YOUR-ITEMS.SELL-NOW-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>YOUR-ITEMS.SELL-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>YOUR-ITEMS.SELL-NOW-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -666,7 +666,7 @@ YOUR-ITEMS:
   UNLOCKED-SLOTS: 18
   DONUT-PLUS-SLOTS: 45
   PLUS-PAGE-SLOTS: 45
-  SELL-BUTTON:
+  SELL-NOW-BUTTON:
     SLOT: 0
     MATERIAL: GRAY_STAINED_GLASS_PANE
     NAME: '&fList'
@@ -723,19 +723,19 @@ Click to sell an item (5-slot hopper menu) configuration
 | `INSERT-ITEM.TITLE` | `string` | Any text | `Click to sell an item` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `INSERT-ITEM.ESTIMATED-PRICE-FORMAT` | `string` | Any text | `&a$ &f{price}` | Estimated price format. |
 
-### `INSERT-ITEM.CANCEL-BUTTON`
+### `INSERT-ITEM.DECLINE-BUTTON`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `INSERT-ITEM.CANCEL-BUTTON.SLOT` | `integer` | Any integer | `0` | Inventory slot, `0` is the top-left cell. |
-| `INSERT-ITEM.CANCEL-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
-| `INSERT-ITEM.CANCEL-BUTTON.NAME` | `string` | Any text | `&cCancel` | Display name shown to players. |
-| `INSERT-ITEM.CANCEL-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `INSERT-ITEM.DECLINE-BUTTON.SLOT` | `integer` | Any integer | `0` | Inventory slot, `0` is the top-left cell. |
+| `INSERT-ITEM.DECLINE-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `INSERT-ITEM.DECLINE-BUTTON.NAME` | `string` | Any text | `&cCancel` | Display name shown to players. |
+| `INSERT-ITEM.DECLINE-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>INSERT-ITEM.CANCEL-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>INSERT-ITEM.DECLINE-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -744,19 +744,19 @@ LORE:
 
 </details>
 
-### `INSERT-ITEM.CONFIRM-BUTTON`
+### `INSERT-ITEM.ACCEPT-BUTTON`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `INSERT-ITEM.CONFIRM-BUTTON.SLOT` | `integer` | Any integer | `4` | Inventory slot, `0` is the top-left cell. |
-| `INSERT-ITEM.CONFIRM-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
-| `INSERT-ITEM.CONFIRM-BUTTON.NAME` | `string` | Any text | `&fConfirm` | Display name shown to players. |
-| `INSERT-ITEM.CONFIRM-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `INSERT-ITEM.ACCEPT-BUTTON.SLOT` | `integer` | Any integer | `4` | Inventory slot, `0` is the top-left cell. |
+| `INSERT-ITEM.ACCEPT-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `INSERT-ITEM.ACCEPT-BUTTON.NAME` | `string` | Any text | `&fConfirm` | Display name shown to players. |
+| `INSERT-ITEM.ACCEPT-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>INSERT-ITEM.CONFIRM-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>INSERT-ITEM.ACCEPT-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -772,13 +772,13 @@ LORE:
 # Click to sell an item (5-slot hopper menu) configuration
 INSERT-ITEM:
   TITLE: 'Click to sell an item'
-  CANCEL-BUTTON:
+  DECLINE-BUTTON:
     SLOT: 0
     MATERIAL: RED_STAINED_GLASS_PANE
     NAME: '&cCancel'
     LORE:
     - '&7Click to cancel and return'
-  CONFIRM-BUTTON:
+  ACCEPT-BUTTON:
     SLOT: 4
     MATERIAL: LIME_STAINED_GLASS_PANE
     NAME: '&fConfirm'
@@ -802,19 +802,19 @@ Confirm Listing (27-slot chest menu) configuration
 | `CONFIRM-LISTING.TITLE` | `string` | Any text | `Confirm Listing` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `CONFIRM-LISTING.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
-### `CONFIRM-LISTING.CANCEL-BUTTON`
+### `CONFIRM-LISTING.DECLINE-BUTTON`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CONFIRM-LISTING.CANCEL-BUTTON.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
-| `CONFIRM-LISTING.CANCEL-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
-| `CONFIRM-LISTING.CANCEL-BUTTON.NAME` | `string` | Any text | `&cCancel` | Display name shown to players. |
-| `CONFIRM-LISTING.CANCEL-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `CONFIRM-LISTING.DECLINE-BUTTON.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
+| `CONFIRM-LISTING.DECLINE-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `CONFIRM-LISTING.DECLINE-BUTTON.NAME` | `string` | Any text | `&cCancel` | Display name shown to players. |
+| `CONFIRM-LISTING.DECLINE-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>CONFIRM-LISTING.CANCEL-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>CONFIRM-LISTING.DECLINE-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -823,19 +823,19 @@ LORE:
 
 </details>
 
-### `CONFIRM-LISTING.CONFIRM-BUTTON`
+### `CONFIRM-LISTING.ACCEPT-BUTTON`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CONFIRM-LISTING.CONFIRM-BUTTON.SLOT` | `integer` | Any integer | `15` | Inventory slot, `0` is the top-left cell. |
-| `CONFIRM-LISTING.CONFIRM-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
-| `CONFIRM-LISTING.CONFIRM-BUTTON.NAME` | `string` | Any text | `&fConfirm` | Display name shown to players. |
-| `CONFIRM-LISTING.CONFIRM-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `CONFIRM-LISTING.ACCEPT-BUTTON.SLOT` | `integer` | Any integer | `15` | Inventory slot, `0` is the top-left cell. |
+| `CONFIRM-LISTING.ACCEPT-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `CONFIRM-LISTING.ACCEPT-BUTTON.NAME` | `string` | Any text | `&fConfirm` | Display name shown to players. |
+| `CONFIRM-LISTING.ACCEPT-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>CONFIRM-LISTING.CONFIRM-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>CONFIRM-LISTING.ACCEPT-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -862,13 +862,13 @@ LORE:
 CONFIRM-LISTING:
   TITLE: 'Confirm Listing'
   SIZE: 27
-  CANCEL-BUTTON:
+  DECLINE-BUTTON:
     SLOT: 11
     MATERIAL: RED_STAINED_GLASS_PANE
     NAME: '&cCancel'
     LORE:
     - '&o&7Click to cancel the sale'
-  CONFIRM-BUTTON:
+  ACCEPT-BUTTON:
     SLOT: 15
     MATERIAL: LIME_STAINED_GLASS_PANE
     NAME: '&fConfirm'

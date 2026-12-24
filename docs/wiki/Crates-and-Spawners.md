@@ -13,7 +13,7 @@ The enchantment picker has **no command** — it opens from Orders.
 
 Players open `/crates` to preview and open crates they have keys for, and `/keys` to see their
 balances. Administrators use `/crate`. All three share `CrateCommand`. The feature toggle is
-`FEATURES.CRATES` (legacy `COMMANDS.CRATE`).
+`FEATURES.CRATES` (legacy `COMMAND-TOGGLES.CRATE`).
 
 | Command | Permission | What it does |
 | :--- | :--- | :--- |
@@ -46,7 +46,7 @@ balances. Administrators use `/crate`. All three share `CrateCommand`. The featu
 Rewards are **weighted**, not percentages. A reward's chance is its weight divided by the total
 weight of that crate's pool, so adding a reward dilutes everything else unless you rebalance.
 
-The scheduled Key-All broadcast is a separate task (`KeyAllManager`) configured under `KEY-ALL` in
+The scheduled Key-All broadcast is a separate task (`KeyAllManager`) configured under `KEY-GIVEAWAY` in
 [config.yml](Config-config.yml). `/crate keyall` is the manual version of the same idea. The timed one runs on each server for itself. The
 manual one does too, unless you add `network`: then every server in cross-server mode takes part, as long
 as it has a crate with the same id.
@@ -84,8 +84,8 @@ actions re-check `ultimatedonutsmp2.admin.spawner`.
 | `/spawner remove` / `forcebreak` | Admin | Remove the targeted block |
 | `/spawner reload` | Admin | Reload [spawners.yml](Config-spawners.yml) |
 
-Selling one from `/shardshop` is a `SHARD-MENU` entry in [shop.yml](Config-shop.yml), with
-`COMMAND` set to `spawner give {player} <type> {amount}` and `GIVE-ITEM: false`. `<type>` is the
+Selling one from `/shardshop` is a `SHARD-STORE` entry in [shop.yml](Config-shop.yml), with
+`COMMAND` set to `spawner give {player} <type> {amount}` and `HAND-OVER-ITEM: false`. `<type>` is the
 `TYPES` key (`pig`, `iron_golem`, and the rest). The shipped types, free slots, and a paste-ready
 block are in [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
 

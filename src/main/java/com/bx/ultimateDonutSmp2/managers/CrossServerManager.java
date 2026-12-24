@@ -161,13 +161,13 @@ public class CrossServerManager {
         stopRedisRetryTask();
 
         FileConfiguration config = plugin.getConfigManager().getDatabase();
-        boolean enabled = config.getBoolean("CROSS-SERVER.ENABLED", false);
+        boolean enabled = config.getBoolean("NETWORK-SYNC.ENABLED", false);
         String previousChannel = channel;
         String previousKeyPrefix = keyPrefix;
-        channel = nonBlank(config.getString("CROSS-SERVER.CHANNEL"), DEFAULT_CHANNEL);
-        keyPrefix = nonBlank(config.getString("CROSS-SERVER.KEY-PREFIX"), DEFAULT_KEY_PREFIX);
+        channel = nonBlank(config.getString("NETWORK-SYNC.CHANNEL"), DEFAULT_CHANNEL);
+        keyPrefix = nonBlank(config.getString("NETWORK-SYNC.KEY-PREFIX"), DEFAULT_KEY_PREFIX);
         handoffWaitMillis = Math.max(0L, Math.min(MAX_HANDOFF_WAIT_MILLIS,
-                config.getLong("CROSS-SERVER.HANDOFF-WAIT-MS", DEFAULT_HANDOFF_WAIT_MILLIS)));
+                config.getLong("NETWORK-SYNC.HANDOFF-WAIT-MS", DEFAULT_HANDOFF_WAIT_MILLIS)));
 
         RedisManager redis = plugin.getRedisManager();
         DatabaseManager database = plugin.getDatabaseManager();
@@ -602,7 +602,7 @@ public class CrossServerManager {
                     case NOTICE_TEAM_INVITE -> receiveTeamInvite(player, notice.fields());
                     case NOTICE_TEAM_INVITE_ANSWER -> receiveTeamInviteAnswer(player, notice.fields());
                     case NOTICE_TEAM_KICKED -> player.sendMessage(ColorUtils.toComponent(
-                            plugin.getConfigManager().getMessage("TEAM.KICKED-FROM-TEAM")));
+                            plugin.getConfigManager().getMessage("TEAM.REMOVED-NOTICE")));
                     case NOTICE_TPA_REQUEST -> teleportRequests.receive(player, notice.fields(),
                             new com.bx.ultimateDonutSmp2.commands.TPACommand(plugin)::showRemoteRequest);
                     case NOTICE_TPA_ANSWER -> teleportRequests.receiveAnswer(player, notice.fields());
@@ -678,9 +678,9 @@ public class CrossServerManager {
 
     private void receiveTeamInviteAnswer(Player inviter, List<String> fields) {
         String message = switch (TeamManager.InviteAnswer.valueOf(fields.get(0))) {
-            case SENT -> "TEAM.INVITE-SENT";
-            case ALREADY_IN_TEAM -> "TEAM.PLAYER-IN-TEAM";
-            case TURNED_OFF -> "TEAM.PLAYER-NO-INVITES";
+            case SENT -> "TEAM.INVITE-DELIVERED";
+            case ALREADY_IN_TEAM -> "TEAM.TARGET-HAS-TEAM";
+            case TURNED_OFF -> "TEAM.TARGET-REFUSES-INVITES";
         };
         inviter.sendMessage(ColorUtils.toComponent(
                 plugin.getConfigManager().getMessage(message, "{player}", fields.get(1))));

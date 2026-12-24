@@ -17,7 +17,7 @@ class TeleportAreaRandomButtonTest {
         assertFalse(
                 TeleportAreaMenu.shouldDrawRandomButton(1),
                 "one area makes the random button a duplicate of that area's own icon, so it stays"
-                        + " hidden however SPAWN-MENU.RANDOM-BUTTON or AFK-MENU.RANDOM-BUTTON is set"
+                        + " hidden however SPAWN-PICKER-MENU.ANY-AREA-BUTTON or AFK-PICKER-MENU.ANY-AREA-BUTTON is set"
         );
     }
 

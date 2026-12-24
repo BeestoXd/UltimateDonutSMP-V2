@@ -84,7 +84,7 @@ public final class AdminConfigCatalog {
         Map<String, FileInfo> files = new LinkedHashMap<>();
         put(files, "config.yml",
                 "Language, homes, combat, tablist, optimization, and the rest of the main settings.",
-                "SETTINGS.HOME-DEFAULT is 3");
+                "SETTINGS.HOME-BASE-LIMIT is 3");
         put(files, "death-messages.yml",
                 "Chat lines shown when a player dies.",
                 "a death message such as &7{player} fell");
@@ -99,7 +99,7 @@ public final class AdminConfigCatalog {
                 "SCOREBOARD title text");
         put(files, "shop.yml",
                 "Shard shop and quick buy prices, icons, and layout.",
-                "SHARD-MENU.TITLE is &8Shard Shop");
+                "SHARD-STORE.TITLE is &8Shard Shop");
         put(files, "sounds.yml",
                 "Sounds played for menus, shop, teleport, and crates.",
                 "ENTITY_EXPERIENCE_ORB_PICKUP");
@@ -111,7 +111,7 @@ public final class AdminConfigCatalog {
                 "DISPLAY.FORMAT is &#00FC00$ &f{price}");
         put(files, "amethyst-tools.yml",
                 "Amethyst tool types, durations, and messages.",
-                "AMETHYST-TOOLS");
+                "AMETHYST-GEAR");
         put(files, "ender-chest.yml",
                 "Ender chest rows and messages.",
                 "ENDER-CHEST");
@@ -168,7 +168,7 @@ public final class AdminConfigCatalog {
                 "ENABLED is true");
         put(files, "discord.yml",
                 "Discord webhook messages for punishments.",
-                "WEBHOOKS.ENABLED is true");
+                "PUNISHMENT-LOG.ENABLED is true");
         put(files, "anvil-moderation.yml",
                 "Words blocked in anvils, and the punishments for using them.",
                 "banned-words includes example");

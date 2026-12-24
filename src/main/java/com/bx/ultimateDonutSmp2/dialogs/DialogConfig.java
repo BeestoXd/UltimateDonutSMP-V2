@@ -113,7 +113,7 @@ public final class DialogConfig {
     }
 
     public int buttonWidth(String path, int fallback) {
-        return clampWidth(config().getInt(path + ".BUTTON-WIDTH", fallback));
+        return clampWidth(config().getInt(path + ".CELL-WIDTH", fallback));
     }
 
     /** Reads {@code <path>.BUTTONS}, dropping malformed entries rather than failing the screen. */

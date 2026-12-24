@@ -107,18 +107,18 @@ LORE:
 | `SETTINGS.CONFIRM-MENU.PREVIEW-SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
 | `SETTINGS.CONFIRM-MENU.CONFIRM-SLOT` | `integer` | Any integer | `15` | Inventory slot, `0` is the top-left cell. |
 
-#### `SETTINGS.CONFIRM-MENU.CONFIRM-BUTTON`
+#### `SETTINGS.CONFIRM-MENU.ACCEPT-BUTTON`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SETTINGS.CONFIRM-MENU.CONFIRM-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
-| `SETTINGS.CONFIRM-MENU.CONFIRM-BUTTON.DISPLAY-NAME` | `string` | Any text | `&aConfirm` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `SETTINGS.CONFIRM-MENU.CONFIRM-BUTTON.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
+| `SETTINGS.CONFIRM-MENU.ACCEPT-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `SETTINGS.CONFIRM-MENU.ACCEPT-BUTTON.DISPLAY-NAME` | `string` | Any text | `&aConfirm` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `SETTINGS.CONFIRM-MENU.ACCEPT-BUTTON.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>SETTINGS.CONFIRM-MENU.CONFIRM-BUTTON.LORE</code> (2 items)</summary>
+<summary>Default contents of <code>SETTINGS.CONFIRM-MENU.ACCEPT-BUTTON.LORE</code> (2 items)</summary>
 
 ```yaml
 LORE:
@@ -128,19 +128,19 @@ LORE:
 
 </details>
 
-#### `SETTINGS.CONFIRM-MENU.CANCEL-BUTTON`
+#### `SETTINGS.CONFIRM-MENU.DECLINE-BUTTON`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
-| `SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
-| `SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cCancel` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
+| `SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cCancel` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -166,7 +166,7 @@ LORE:
 ```yaml
 LINES:
   - '{crate}'
-  - '&7Right-click to open'
+  - '&7Open it with a right-click'
 ```
 
 </details>
@@ -245,13 +245,13 @@ SETTINGS:
     FILLER: GRAY_STAINED_GLASS_PANE
     PREVIEW-SLOT: 13
     CONFIRM-SLOT: 15
-    CONFIRM-BUTTON:
+    ACCEPT-BUTTON:
       MATERIAL: LIME_STAINED_GLASS_PANE
       DISPLAY-NAME: '&aConfirm'
       LORE:
       - '&7Claim &f{reward}&7 from'
       - '&b{crate}&7.'
-    CANCEL-BUTTON:
+    DECLINE-BUTTON:
       SLOT: 11
       MATERIAL: RED_STAINED_GLASS_PANE
       DISPLAY-NAME: '&cCancel'
@@ -335,18 +335,18 @@ LORE:
 | `CRATES.common.MENU.FILLER` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Material used to fill empty menu slots. |
 | `CRATES.common.MENU.BACK-SLOT` | `integer` | Any integer | `26` | Inventory slot, `0` is the top-left cell. |
 
-##### `CRATES.common.MENU.BACK-BUTTON`
+##### `CRATES.common.MENU.RETURN-BUTTON`
 
 ###### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CRATES.common.MENU.BACK-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
-| `CRATES.common.MENU.BACK-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `CRATES.common.MENU.BACK-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `CRATES.common.MENU.RETURN-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
+| `CRATES.common.MENU.RETURN-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `CRATES.common.MENU.RETURN-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>CRATES.common.MENU.BACK-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>CRATES.common.MENU.RETURN-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -461,18 +461,18 @@ LORE:
 | `CRATES.prime.MENU.FILLER` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Material used to fill empty menu slots. |
 | `CRATES.prime.MENU.BACK-SLOT` | `integer` | Any integer | `26` | Inventory slot, `0` is the top-left cell. |
 
-##### `CRATES.prime.MENU.BACK-BUTTON`
+##### `CRATES.prime.MENU.RETURN-BUTTON`
 
 ###### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CRATES.prime.MENU.BACK-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
-| `CRATES.prime.MENU.BACK-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `CRATES.prime.MENU.BACK-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `CRATES.prime.MENU.RETURN-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
+| `CRATES.prime.MENU.RETURN-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `CRATES.prime.MENU.RETURN-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>CRATES.prime.MENU.BACK-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>CRATES.prime.MENU.RETURN-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -587,18 +587,18 @@ LORE:
 | `CRATES.crimson.MENU.FILLER` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Material used to fill empty menu slots. |
 | `CRATES.crimson.MENU.BACK-SLOT` | `integer` | Any integer | `26` | Inventory slot, `0` is the top-left cell. |
 
-##### `CRATES.crimson.MENU.BACK-BUTTON`
+##### `CRATES.crimson.MENU.RETURN-BUTTON`
 
 ###### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CRATES.crimson.MENU.BACK-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
-| `CRATES.crimson.MENU.BACK-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `CRATES.crimson.MENU.BACK-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `CRATES.crimson.MENU.RETURN-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
+| `CRATES.crimson.MENU.RETURN-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `CRATES.crimson.MENU.RETURN-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>CRATES.crimson.MENU.BACK-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>CRATES.crimson.MENU.RETURN-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -713,18 +713,18 @@ LORE:
 | `CRATES.gold.MENU.FILLER` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Material used to fill empty menu slots. |
 | `CRATES.gold.MENU.BACK-SLOT` | `integer` | Any integer | `26` | Inventory slot, `0` is the top-left cell. |
 
-##### `CRATES.gold.MENU.BACK-BUTTON`
+##### `CRATES.gold.MENU.RETURN-BUTTON`
 
 ###### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CRATES.gold.MENU.BACK-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
-| `CRATES.gold.MENU.BACK-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `CRATES.gold.MENU.BACK-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `CRATES.gold.MENU.RETURN-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
+| `CRATES.gold.MENU.RETURN-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `CRATES.gold.MENU.RETURN-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>CRATES.gold.MENU.BACK-BUTTON.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>CRATES.gold.MENU.RETURN-BUTTON.LORE</code> (1 item)</summary>
 
 ```yaml
 LORE:
@@ -813,7 +813,7 @@ CRATES:
       SIZE: 27
       FILLER: BLACK_STAINED_GLASS_PANE
       BACK-SLOT: 26
-      BACK-BUTTON:
+      RETURN-BUTTON:
         MATERIAL: BARRIER
         DISPLAY-NAME: '&cBack'
         LORE:

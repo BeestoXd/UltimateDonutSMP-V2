@@ -18,41 +18,41 @@ that notification silently.
 
 | Section | Type | Contents |
 | :--- | :--- | :--- |
-| [`WEBHOOKS`](#section-webhooks) | section | 6 keys |
+| [`PUNISHMENT-LOG`](#section-punishment-log) | section | 6 keys |
 
 ---
 
-## Section: `WEBHOOKS`
+## Section: `PUNISHMENT-LOG`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `WEBHOOKS.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `WEBHOOKS` section on or off. |
-| `WEBHOOKS.URL` | `string` | Any text | `https://discord.com/api/webhooks/your_webhook_here` | Url. |
-| `WEBHOOKS.AVATAR_API` | `string` | Any text | `https://visage.surgeplay.com/face/128/%uuid_no_dash%` | Avatar api. |
-| `WEBHOOKS.MODEL_API` | `string` | Any text | `https://visage.surgeplay.com/full/384/%uuid_no_dash%` | Model api. |
-| `WEBHOOKS.BUST_API` | `string` | Any text | `https://visage.surgeplay.com/bust/384/%uuid_no_dash%` | Bust api. |
+| `PUNISHMENT-LOG.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `PUNISHMENT-LOG` section on or off. |
+| `PUNISHMENT-LOG.URL` | `string` | Any text | `''` | Url. |
+| `PUNISHMENT-LOG.HEAD-IMAGE-URL` | `string` | Any text | `https://visage.surgeplay.com/face/128/%uuid_no_dash%` | Head image url. |
+| `PUNISHMENT-LOG.MODEL-IMAGE-URL` | `string` | Any text | `https://visage.surgeplay.com/full/384/%uuid_no_dash%` | Model image url. |
+| `PUNISHMENT-LOG.BUST-IMAGE-URL` | `string` | Any text | `https://visage.surgeplay.com/bust/384/%uuid_no_dash%` | Bust image url. |
 
-### `WEBHOOKS.MESSAGES`
+### `PUNISHMENT-LOG.EMBEDS`
 
 #### Entry schema (5 entries)
 
-Each entry under `WEBHOOKS.MESSAGES` is keyed by a name you choose, and every entry accepts the same options:
+Each entry under `PUNISHMENT-LOG.EMBEDS` is keyed by a name you choose, and every entry accepts the same options:
 
 #### Shipped entries
 
 | Entry key | `TITLE` |
 | :--- | :--- |
-| `BAN` | `Player Banned - %player%` |
-| `MUTE` | `Player Muted - %player%` |
-| `WARN` | `Player Warned - %player%` |
-| `KICK` | `Player Kicked - %player%` |
-| `BLACKLIST` | `PLAYER BLACKLISTED - %player%` |
+| `BAN` | `%player% was banned` |
+| `MUTE` | `%player% was muted` |
+| `WARN` | `%player% was warned` |
+| `KICK` | `%player% was kicked` |
+| `BLACKLIST` | `%player% was blacklisted` |
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `AUTHOR_NAME` | `string` | Any text | Required | Author name. |
+| `AUTHOR-LINE` | `string` | Any text | Required | Author line. |
 | `COLOR` | `string` | Any text | Required | Color. |
 | `DESCRIPTION` | `string` | Any text | Required | Description. |
 | `ENABLED` | `boolean` | `true`, `false` | Required | Turns the `BAN` section on or off. |
@@ -61,57 +61,57 @@ Each entry under `WEBHOOKS.MESSAGES` is keyed by a name you choose, and every en
 | `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 
 <details>
-<summary>Default <code>WEBHOOKS</code> block as shipped</summary>
+<summary>Default <code>PUNISHMENT-LOG</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Webhooks.
-WEBHOOKS:
+# Configuration section for Punishment Log.
+PUNISHMENT-LOG:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
   # The text or value for Url. Available options: Any valid string text
-  URL: https://discord.com/api/webhooks/your_webhook_here
-  # The text or value for Avatar Api. Available options: Any valid string text
-  AVATAR_API: https://visage.surgeplay.com/face/128/%uuid_no_dash%
-  # The text or value for Model Api. Available options: Any valid string text
-  MODEL_API: https://visage.surgeplay.com/full/384/%uuid_no_dash%
-  # The text or value for Bust Api. Available options: Any valid string text
-  BUST_API: https://visage.surgeplay.com/bust/384/%uuid_no_dash%
-  MESSAGES:
+  URL: ''
+  # The text or value for Head Image Url. Available options: Any valid string text
+  HEAD-IMAGE-URL: https://visage.surgeplay.com/face/128/%uuid_no_dash%
+  # The text or value for Model Image Url. Available options: Any valid string text
+  MODEL-IMAGE-URL: https://visage.surgeplay.com/full/384/%uuid_no_dash%
+  # The text or value for Bust Image Url. Available options: Any valid string text
+  BUST-IMAGE-URL: https://visage.surgeplay.com/bust/384/%uuid_no_dash%
+  EMBEDS:
     # Configuration section for Ban.
     BAN:
       # Determines whether Enabled is enabled or disabled. Available options: true, false
       ENABLED: true
-      TITLE: Player Banned - %player%
+      TITLE: '%player% was banned'
       # The text or value for Color. Available options: Any valid string text
       COLOR: '#FF0000'
       # The text or value for Description. Available options: Any valid string text
       DESCRIPTION: |-
-        :hammer: **Punishment Type:** Ban
+        **%staff%** banned **%player%**
 
-        **Player:**
-        %player%
-
-        **Staff:**
-        %staff%
-
-        **Reason:**
-        ||%reason%||
-
-        **Duration:**
-        %duration%
-
-        **Date:**
-        %date%
-
-        **ID:** `%id%`
+        Why: ||%reason%||
+        How long: %duration%
+        When: %date%
+        Case: `%id%`
       # The text or value for Thumbnail. Available options: Any valid string text
       THUMBNAIL: '%skin_bust%'
-      # The text or value for Author Name. Available options: Any valid string text
-      AUTHOR_NAME: Ban System
+      # The text or value for Author Line. Available options: Any valid string text
+      AUTHOR-LINE: Staff log
       # The text or value for Footer. Available options: Any valid string text
-      FOOTER: Punishment issued via server
+      FOOTER: 'Sent from the game server'
     # Configuration section for Mute.
     MUTE:
+      # Determines whether Enabled is enabled or disabled. Available options: true, false
+      ENABLED: true
+      TITLE: '%player% was muted'
+      # The text or value for Color. Available options: Any valid string text
+      COLOR: '#FFFF00'
+      # The text or value for Description. Available options: Any valid string text
+      DESCRIPTION: |-
+        **%staff%** muted **%player%**
+
+        Why: ||%reason%||
+        How long: %duration%
+        When: %date%
 # ... section continues, see the file on disk for the full block
 ```
 

@@ -25,7 +25,11 @@ public enum ScoreboardStyle {
 
     /** Config section this style reads its title and lines from. */
     public String configKey() {
-        return name();
+        return switch (this) {
+            case MODERN -> "LABELED";
+            case LEGACY -> "COMPACT";
+            case SPRITE -> "SPRITE";
+        };
     }
 
     public String display() {
@@ -40,10 +44,11 @@ public enum ScoreboardStyle {
         if (raw == null || raw.isBlank()) {
             return MODERN;
         }
-        try {
-            return valueOf(raw.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException ignored) {
-            return MODERN;
-        }
+        // The constant names are what the player table stores, and what SCOREBOARD.MODE used to hold.
+        return switch (raw.trim().toUpperCase(Locale.ROOT)) {
+            case "LEGACY", "COMPACT" -> LEGACY;
+            case "SPRITE" -> SPRITE;
+            default -> MODERN;
+        };
     }
 }

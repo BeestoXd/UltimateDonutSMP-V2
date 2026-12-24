@@ -288,9 +288,9 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
             FileConfiguration network = plugin.getConfigManager().getOriginalNetwork();
             FileConfiguration discord = plugin.getConfigManager().getDiscord();
 
-            config.set("SETTINGS.SPAWN-MENU", true);
-            config.set("SETTINGS.AFK-MENU", true);
-            config.set("LUNAR-CLIENT.RICH-PRESENCE.ENABLED", false);
+            config.set("SETTINGS.SPAWN-PICKER-MENU", true);
+            config.set("SETTINGS.AFK-PICKER-MENU", true);
+            config.set("LUNAR.RICH-PRESENCE.ENABLED", false);
 
             database.set("DATABASE.TYPE", "SQLITE");
             database.set("DATABASE.SQLITE.FILE", "data/data.db");
@@ -304,7 +304,7 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
             network.set("NETWORK-STATUS.SERVERS.LOCAL.DISPLAY", "local");
             network.set("NETWORK-STATUS.SERVERS.LOCAL.SOURCE.TYPE", "LOCAL");
 
-            discord.set("WEBHOOKS.ENABLED", false);
+            discord.set("PUNISHMENT-LOG.ENABLED", false);
 
             boolean saved = plugin.getConfigManager().saveConfig()
                     & plugin.getConfigManager().saveDatabase()
@@ -561,7 +561,7 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
     }
 
     private boolean isDiscordWebhookReady(FileConfiguration discord) {
-        ConfigurationSection root = discord.getConfigurationSection("WEBHOOKS");
+        ConfigurationSection root = discord.getConfigurationSection("PUNISHMENT-LOG");
         if (root == null || !root.getBoolean("ENABLED", true)) {
             return true;
         }
@@ -571,7 +571,7 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
     }
 
     private String discordWebhookDetail(FileConfiguration discord) {
-        ConfigurationSection root = discord.getConfigurationSection("WEBHOOKS");
+        ConfigurationSection root = discord.getConfigurationSection("PUNISHMENT-LOG");
         if (root == null || !root.getBoolean("ENABLED", true)) {
             return "disabled";
         }
@@ -584,7 +584,7 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
     }
 
     private List<String> availableRtpWorlds() {
-        ConfigurationSection worlds = plugin.getConfigManager().getRtp().getConfigurationSection("WORLD-SETTINGS");
+        ConfigurationSection worlds = plugin.getConfigManager().getRtp().getConfigurationSection("WORLD-RANGES");
         if (worlds == null) {
             return List.of();
         }

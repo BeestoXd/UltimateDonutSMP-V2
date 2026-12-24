@@ -37,7 +37,7 @@ public class ShardsCommand implements CommandExecutor {
         if (args.length == 0) {
             PlayerData data = plugin.getPlayerDataManager().get(player);
             if (data == null) return true;
-            String msg = plugin.getConfigManager().getMessage("BALANCE.YOUR-SHARDS",
+            String msg = plugin.getConfigManager().getMessage("BALANCE.OWN-SHARDS",
                     "{amount}", String.valueOf(data.getShards()),
                     "{shards}", plugin.getCurrencyManager().formatShards(data.getShards()));
             player.sendMessage(ColorUtils.toComponent(msg));
@@ -45,8 +45,8 @@ public class ShardsCommand implements CommandExecutor {
             OfflinePlayer target = Bukkit.getOfflinePlayer(args[0]);
             PlayerData data = plugin.getPlayerDataManager().get(target.getUniqueId());
             if (data == null) data = plugin.getDatabaseManager().loadPlayer(target.getUniqueId());
-            if (data == null) { player.sendMessage(ColorUtils.toComponent("&cPlayer not found.")); return true; }
-            String msg = plugin.getConfigManager().getMessage("BALANCE.OTHER-SHARDS",
+            if (data == null) { player.sendMessage(ColorUtils.toComponent("&cNo player with that name was found.")); return true; }
+            String msg = plugin.getConfigManager().getMessage("BALANCE.TARGET-SHARDS",
                     "{player}", target.getName() != null ? target.getName() : args[0],
                     "{amount}", String.valueOf(data.getShards()),
                     "{shards}", plugin.getCurrencyManager().formatShards(data.getShards()));

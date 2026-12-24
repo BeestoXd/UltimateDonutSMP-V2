@@ -22,56 +22,56 @@ class PayConfirmAdvertisedButtonsProofTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(MENUS_YAML.toFile());
 
-        assertEquals("&#00FC00Confirm", menus.getString("PAY-CONFIRM-MENU.CONFIRM-BUTTON.TITLE"));
-        assertEquals("LIME_STAINED_GLASS_PANE", menus.getString("PAY-CONFIRM-MENU.CONFIRM-BUTTON.MATERIAL"));
-        assertEquals("&#FC0000Cancel", menus.getString("PAY-CONFIRM-MENU.CANCEL-BUTTON.TITLE"));
-        assertEquals("RED_STAINED_GLASS_PANE", menus.getString("PAY-CONFIRM-MENU.CANCEL-BUTTON.MATERIAL"));
-        assertEquals("&#00FC00{player}", menus.getString("PAY-CONFIRM-MENU.PLAYER-BUTTON.TITLE"));
-        assertEquals("PLAYER_HEAD", menus.getString("PAY-CONFIRM-MENU.PLAYER-BUTTON.MATERIAL"));
+        assertEquals("&#00FC00Confirm", menus.getString("PAY-PROMPT-MENU.ACCEPT-BUTTON.TITLE"));
+        assertEquals("LIME_STAINED_GLASS_PANE", menus.getString("PAY-PROMPT-MENU.ACCEPT-BUTTON.MATERIAL"));
+        assertEquals("&#FC0000Cancel", menus.getString("PAY-PROMPT-MENU.DECLINE-BUTTON.TITLE"));
+        assertEquals("RED_STAINED_GLASS_PANE", menus.getString("PAY-PROMPT-MENU.DECLINE-BUTTON.MATERIAL"));
+        assertEquals("&#00FC00{player}", menus.getString("PAY-PROMPT-MENU.PLAYER-HEAD.TITLE"));
+        assertEquals("PLAYER_HEAD", menus.getString("PAY-PROMPT-MENU.PLAYER-HEAD.MATERIAL"));
     }
 
     @Test
     void confirmCancelAndPlayerButtonsMustHaveJavaReaders() throws Exception {
         String wiki = Files.readString(WIKI, StandardCharsets.UTF_8);
         assertTrue(
-                wiki.contains("`PAY-CONFIRM-MENU.CONFIRM-BUTTON.TITLE`")
-                        && wiki.contains("`PAY-CONFIRM-MENU.CANCEL-BUTTON.TITLE`")
-                        && wiki.contains("`PAY-CONFIRM-MENU.PLAYER-BUTTON.TITLE`"),
-                "Config-menus.yml.md tables PAY-CONFIRM-MENU confirm/cancel/player buttons as live layout"
+                wiki.contains("`PAY-PROMPT-MENU.ACCEPT-BUTTON.TITLE`")
+                        && wiki.contains("`PAY-PROMPT-MENU.DECLINE-BUTTON.TITLE`")
+                        && wiki.contains("`PAY-PROMPT-MENU.PLAYER-HEAD.TITLE`"),
+                "Config-menus.yml.md tables PAY-PROMPT-MENU confirm/cancel/player buttons as live layout"
         );
 
         String source = Files.readString(MENU_SOURCE, StandardCharsets.UTF_8);
         assertTrue(
-                source.contains("PAY-CONFIRM-MENU.CONFIRM-BUTTON.TITLE"),
-                "PayConfirmMenu must read PAY-CONFIRM-MENU.CONFIRM-BUTTON.TITLE"
+                source.contains("PAY-PROMPT-MENU.ACCEPT-BUTTON.TITLE"),
+                "PayConfirmMenu must read PAY-PROMPT-MENU.ACCEPT-BUTTON.TITLE"
         );
         assertTrue(
-                source.contains("PAY-CONFIRM-MENU.CONFIRM-BUTTON.MATERIAL"),
-                "PayConfirmMenu must read PAY-CONFIRM-MENU.CONFIRM-BUTTON.MATERIAL"
+                source.contains("PAY-PROMPT-MENU.ACCEPT-BUTTON.MATERIAL"),
+                "PayConfirmMenu must read PAY-PROMPT-MENU.ACCEPT-BUTTON.MATERIAL"
         );
         assertTrue(
-                source.contains("PAY-CONFIRM-MENU.CONFIRM-BUTTON.LORE"),
-                "PayConfirmMenu must read PAY-CONFIRM-MENU.CONFIRM-BUTTON.LORE"
+                source.contains("PAY-PROMPT-MENU.ACCEPT-BUTTON.LORE"),
+                "PayConfirmMenu must read PAY-PROMPT-MENU.ACCEPT-BUTTON.LORE"
         );
         assertTrue(
-                source.contains("PAY-CONFIRM-MENU.CANCEL-BUTTON.TITLE"),
-                "PayConfirmMenu must read PAY-CONFIRM-MENU.CANCEL-BUTTON.TITLE"
+                source.contains("PAY-PROMPT-MENU.DECLINE-BUTTON.TITLE"),
+                "PayConfirmMenu must read PAY-PROMPT-MENU.DECLINE-BUTTON.TITLE"
         );
         assertTrue(
-                source.contains("PAY-CONFIRM-MENU.CANCEL-BUTTON.MATERIAL"),
-                "PayConfirmMenu must read PAY-CONFIRM-MENU.CANCEL-BUTTON.MATERIAL"
+                source.contains("PAY-PROMPT-MENU.DECLINE-BUTTON.MATERIAL"),
+                "PayConfirmMenu must read PAY-PROMPT-MENU.DECLINE-BUTTON.MATERIAL"
         );
         assertTrue(
-                source.contains("PAY-CONFIRM-MENU.CANCEL-BUTTON.LORE"),
-                "PayConfirmMenu must read PAY-CONFIRM-MENU.CANCEL-BUTTON.LORE"
+                source.contains("PAY-PROMPT-MENU.DECLINE-BUTTON.LORE"),
+                "PayConfirmMenu must read PAY-PROMPT-MENU.DECLINE-BUTTON.LORE"
         );
         assertTrue(
-                source.contains("PAY-CONFIRM-MENU.PLAYER-BUTTON.TITLE"),
-                "PayConfirmMenu must read PAY-CONFIRM-MENU.PLAYER-BUTTON.TITLE"
+                source.contains("PAY-PROMPT-MENU.PLAYER-HEAD.TITLE"),
+                "PayConfirmMenu must read PAY-PROMPT-MENU.PLAYER-HEAD.TITLE"
         );
         assertTrue(
-                source.contains("PAY-CONFIRM-MENU.PLAYER-BUTTON.MATERIAL"),
-                "PayConfirmMenu must read PAY-CONFIRM-MENU.PLAYER-BUTTON.MATERIAL"
+                source.contains("PAY-PROMPT-MENU.PLAYER-HEAD.MATERIAL"),
+                "PayConfirmMenu must read PAY-PROMPT-MENU.PLAYER-HEAD.MATERIAL"
         );
 
         assertFalse(

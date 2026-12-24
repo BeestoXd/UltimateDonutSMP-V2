@@ -86,8 +86,8 @@ public class TeamManager {
     }
 
     public boolean isValidName(String name) {
-        int min = plugin.getConfigManager().getConfig().getInt("TEAM.NAME-MIN-LENGTH", 3);
-        int max = plugin.getConfigManager().getConfig().getInt("TEAM.NAME-MAX-LENGTH", 5);
+        int min = plugin.getConfigManager().getConfig().getInt("TEAM.SHORTEST-NAME", 3);
+        int max = plugin.getConfigManager().getConfig().getInt("TEAM.LONGEST-NAME", 5);
         return name != null
                 && name.length() >= min
                 && name.length() <= max
@@ -122,7 +122,7 @@ public class TeamManager {
             Player member = Bukkit.getPlayer(uuid);
             if (member != null) {
                 member.sendMessage(ColorUtils.toComponent(
-                        plugin.getConfigManager().getMessage("TEAM.TEAM-DISBANDED")));
+                        plugin.getConfigManager().getMessage("TEAM.DISBANDED")));
             }
         }
 
@@ -224,7 +224,7 @@ public class TeamManager {
             return false;
         }
 
-        int maxMembers = plugin.getConfigManager().getConfig().getInt("TEAM.LIMIT-MEMBERS", 10);
+        int maxMembers = plugin.getConfigManager().getConfig().getInt("TEAM.MAX-MEMBERS", 10);
         if (team.getMemberCount() >= maxMembers) {
             return false;
         }
@@ -270,7 +270,7 @@ public class TeamManager {
         Player target = Bukkit.getPlayer(targetUuid);
         if (target != null) {
             target.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessage("TEAM.KICKED-FROM-TEAM")));
+                    plugin.getConfigManager().getMessage("TEAM.REMOVED-NOTICE")));
         } else if (plugin.getCrossServerManager() != null) {
             plugin.getCrossServerManager().sendNotice(targetUuid, CrossServerManager.NOTICE_TEAM_KICKED);
         }
@@ -357,7 +357,7 @@ public class TeamManager {
                 Player member = Bukkit.getPlayer(uuid);
                 if (member != null) {
                     member.sendMessage(ColorUtils.toComponent(
-                            plugin.getConfigManager().getMessage("TEAM.TEAM-DISBANDED")));
+                            plugin.getConfigManager().getMessage("TEAM.DISBANDED")));
                 }
             }
         }

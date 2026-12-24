@@ -556,7 +556,7 @@ public class SpawnerManager {
             return fail("&ctarget player must be online.");
         }
         if (amount <= 0L) {
-            return fail("&cspawner amount must be positive.");
+            return fail("&cThe number of spawners has to be above zero.");
         }
 
         SpawnerTypeDefinition definition = getTypeDefinition(typeKey);
@@ -1032,7 +1032,7 @@ public class SpawnerManager {
                 return fail("&cfailed to create the spawner item.");
             }
             if (item.getAmount() > spawnerRoom(player, item) && !dropOnBreakIfInventoryFull) {
-                return fail("&cyour inventory is full.");
+                return fail("&cMake some room in your inventory first.");
             }
             int unstored = giveSpawnerItem(player, item);
             if (unstored > 0 && dropOnBreakIfInventoryFull) {
@@ -1076,7 +1076,7 @@ public class SpawnerManager {
 
     public ActionResult collectLootEntry(Player player, SpawnerInstance instance, String lootKey, boolean collectAll) {
         if (player == null || instance == null) {
-            return fail("&cspawner not found.");
+            return fail("&cThere is no spawner here.");
         }
         if (!canOpen(player, instance)) {
             return fail("&cyou do not have access to that spawner.");
@@ -1090,7 +1090,7 @@ public class SpawnerManager {
         long requested = collectAll ? entry.getAmount() : Math.min(entry.getAmount(), entry.getMaterial().getMaxStackSize());
         long moved = moveMaterialToInventory(player.getInventory(), entry.getMaterial(), requested);
         if (moved <= 0L) {
-            return fail("&cyour inventory is full.");
+            return fail("&cMake some room in your inventory first.");
         }
 
         instance.removeStoredLoot(entry.getKey(), moved);
@@ -1103,7 +1103,7 @@ public class SpawnerManager {
 
     public ActionResult collectAllLoot(Player player, SpawnerInstance instance) {
         if (player == null || instance == null) {
-            return fail("&cspawner not found.");
+            return fail("&cThere is no spawner here.");
         }
         if (!canOpen(player, instance)) {
             return fail("&cyou do not have access to that spawner.");
@@ -1132,7 +1132,7 @@ public class SpawnerManager {
 
     public ActionResult dropPageLoot(Player player, SpawnerInstance instance, int page) {
         if (player == null || instance == null) {
-            return fail("&cspawner not found.");
+            return fail("&cThere is no spawner here.");
         }
         if (!canOpen(player, instance)) {
             return fail("&cyou do not have access to that spawner.");
@@ -1210,7 +1210,7 @@ public class SpawnerManager {
 
     public SellLootResult sellAllLoot(Player player, SpawnerInstance instance) {
         if (player == null || instance == null) {
-            return failSell("&cspawner not found.");
+            return failSell("&cThere is no spawner here.");
         }
         if (!canOpen(player, instance)) {
             return failSell("&cyou do not have access to that spawner.");
@@ -1297,7 +1297,7 @@ public class SpawnerManager {
             return fail("&cXP collection is disabled on this server.");
         }
         if (player == null || instance == null) {
-            return fail("&cspawner not found.");
+            return fail("&cThere is no spawner here.");
         }
         if (!canOpen(player, instance)) {
             return fail("&cyou do not have access to that spawner.");
@@ -1323,7 +1323,7 @@ public class SpawnerManager {
 
     public ActionResult sellAndCollectXp(Player player, SpawnerInstance instance) {
         if (player == null || instance == null) {
-            return fail("&cspawner not found.");
+            return fail("&cThere is no spawner here.");
         }
         if (!canOpen(player, instance)) {
             return fail("&cyou do not have access to that spawner.");
@@ -1352,7 +1352,7 @@ public class SpawnerManager {
 
     public ActionResult removeSpawner(SpawnerInstance instance, boolean dropItem, Player actor) {
         if (instance == null) {
-            return fail("&cspawner not found.");
+            return fail("&cThere is no spawner here.");
         }
         if (isTemporarySpawner(instance)) {
             temporarySpawnerIds.remove(instance.getId());

@@ -63,7 +63,7 @@ public class DuelCommand implements CommandExecutor {
 
         Player target = plugin.getHideManager().findOnlinePlayer(player, args[0]);
         if (target == null) {
-            plugin.getDuelManager().sendMessage(player, "PLAYER_NOT_ONLINE", "&cthat player is not online.");
+            plugin.getDuelManager().sendMessage(player, "PLAYER_NOT_ONLINE", "&cthat player is offline right now.");
             return true;
         }
 

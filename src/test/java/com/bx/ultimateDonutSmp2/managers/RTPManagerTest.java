@@ -236,7 +236,7 @@ class RTPManagerTest {
         createMockWorld("survival", World.Environment.NORMAL);
 
         YamlConfiguration rtpConfig = new YamlConfiguration();
-        rtpConfig.set("DENIED-WORLDS", List.of("lobby", "afk"));
+        rtpConfig.set("BLOCKED-WORLDS", List.of("lobby", "afk"));
         UltimateDonutSmp2 plugin = createMockPlugin(rtpConfig);
 
         RTPManager rtpManager = new RTPManager(plugin);
@@ -283,8 +283,8 @@ class RTPManagerTest {
     }
     private YamlConfiguration overworldRtpConfig() {
         YamlConfiguration rtpConfig = new YamlConfiguration();
-        rtpConfig.set("WORLD-SETTINGS.world.MIN-RADIUS", 500);
-        rtpConfig.set("WORLD-SETTINGS.world.MAX-RADIUS", 5000);
+        rtpConfig.set("WORLD-RANGES.world.INNER-RADIUS", 500);
+        rtpConfig.set("WORLD-RANGES.world.OUTER-RADIUS", 5000);
         return rtpConfig;
     }
 
@@ -546,14 +546,14 @@ class RTPManagerTest {
         rtpConfig.set("SETTINGS.LOCATION-CACHE.ENABLED", true);
         rtpConfig.set("SETTINGS.LOCATION-CACHE.BACKGROUND-WARM-UP", true);
         rtpConfig.set("SETTINGS.LOCATION-CACHE.SIZE", 5);
-        rtpConfig.set("WORLD-SETTINGS.world_nether.MIN-RADIUS", 500);
-        rtpConfig.set("WORLD-SETTINGS.world_nether.MAX-RADIUS", 5000);
-        rtpConfig.set("RTP-MENU.BUTTONS.OVERWORLD.SLOT", 11);
-        rtpConfig.set("RTP-MENU.BUTTONS.OVERWORLD.WORLD", "world");
-        rtpConfig.set("RTP-MENU.BUTTONS.OVERWORLD.ENABLED", true);
-        rtpConfig.set("RTP-MENU.BUTTONS.NETHER.SLOT", 13);
-        rtpConfig.set("RTP-MENU.BUTTONS.NETHER.WORLD", "world_nether");
-        rtpConfig.set("RTP-MENU.BUTTONS.NETHER.ENABLED", true);
+        rtpConfig.set("WORLD-RANGES.world_nether.INNER-RADIUS", 500);
+        rtpConfig.set("WORLD-RANGES.world_nether.OUTER-RADIUS", 5000);
+        rtpConfig.set("RTP-PICKER-MENU.BUTTONS.OVERWORLD.SLOT", 11);
+        rtpConfig.set("RTP-PICKER-MENU.BUTTONS.OVERWORLD.WORLD", "world");
+        rtpConfig.set("RTP-PICKER-MENU.BUTTONS.OVERWORLD.ENABLED", true);
+        rtpConfig.set("RTP-PICKER-MENU.BUTTONS.NETHER.SLOT", 13);
+        rtpConfig.set("RTP-PICKER-MENU.BUTTONS.NETHER.WORLD", "world_nether");
+        rtpConfig.set("RTP-PICKER-MENU.BUTTONS.NETHER.ENABLED", true);
         return rtpConfig;
     }
 
@@ -668,10 +668,10 @@ class RTPManagerTest {
     void minPlayerDistanceUsesWorldOverrideAndIsCappedByMaxRadius() throws Exception {
         YamlConfiguration rtpConfig = overworldRtpConfig();
         rtpConfig.set("SETTINGS.MIN-PLAYER-DISTANCE", 2000);
-        rtpConfig.set("WORLD-SETTINGS.world.MIN-PLAYER-DISTANCE", 1500);
-        rtpConfig.set("WORLD-SETTINGS.world_nether.MIN-RADIUS", 50);
-        rtpConfig.set("WORLD-SETTINGS.world_nether.MAX-RADIUS", 500);
-        rtpConfig.set("WORLD-SETTINGS.world_nether.MIN-PLAYER-DISTANCE", 2000);
+        rtpConfig.set("WORLD-RANGES.world.MIN-PLAYER-DISTANCE", 1500);
+        rtpConfig.set("WORLD-RANGES.world_nether.INNER-RADIUS", 50);
+        rtpConfig.set("WORLD-RANGES.world_nether.OUTER-RADIUS", 500);
+        rtpConfig.set("WORLD-RANGES.world_nether.MIN-PLAYER-DISTANCE", 2000);
         RTPManager rtpManager = new RTPManager(createMockPlugin(rtpConfig));
 
         assertEquals(1500, rtpManager.getMinPlayerDistance(rtpManager.getWorldSearchSettings("world")));
@@ -791,9 +791,9 @@ class RTPManagerTest {
         rtpConfig.set("SETTINGS.LOCATION-CACHE.ENABLED", true);
         rtpConfig.set("SETTINGS.LOCATION-CACHE.BACKGROUND-WARM-UP", true);
         rtpConfig.set("SETTINGS.LOCATION-CACHE.SIZE", 5);
-        rtpConfig.set("RTP-MENU.BUTTONS.OVERWORLD.SLOT", 11);
-        rtpConfig.set("RTP-MENU.BUTTONS.OVERWORLD.WORLD", "world");
-        rtpConfig.set("RTP-MENU.BUTTONS.OVERWORLD.ENABLED", true);
+        rtpConfig.set("RTP-PICKER-MENU.BUTTONS.OVERWORLD.SLOT", 11);
+        rtpConfig.set("RTP-PICKER-MENU.BUTTONS.OVERWORLD.WORLD", "world");
+        rtpConfig.set("RTP-PICKER-MENU.BUTTONS.OVERWORLD.ENABLED", true);
 
         UltimateDonutSmp2 plugin = createMockPlugin(rtpConfig);
         attachSchedulerAndFeatures(plugin);
@@ -839,7 +839,7 @@ class RTPManagerTest {
                 "background warm-up must stay off so a join does not scan nether/end/overworld"
         );
         assertEquals(2000, shipped.getInt("SETTINGS.MIN-PLAYER-DISTANCE"));
-        assertEquals(2000, shipped.getInt("WORLD-SETTINGS.world.MIN-PLAYER-DISTANCE"));
+        assertEquals(2000, shipped.getInt("WORLD-RANGES.world.MIN-PLAYER-DISTANCE"));
         assertEquals(32, shipped.getInt("SETTINGS.GENERATE-FALLBACK-AFTER-SAMPLES"),
                 "generating too early is the wait after clicking RTP on a pregenerated world");
     }
@@ -873,7 +873,7 @@ class RTPManagerTest {
         createMockWorld("smp", World.Environment.NORMAL); // normal world
 
         YamlConfiguration rtpConfig = new YamlConfiguration();
-        rtpConfig.set("DENIED-WORLDS", List.of("world"));
+        rtpConfig.set("BLOCKED-WORLDS", List.of("world"));
         UltimateDonutSmp2 plugin = createMockPlugin(rtpConfig);
 
         RTPManager rtpManager = new RTPManager(plugin);
@@ -929,16 +929,16 @@ class RTPManagerTest {
         createMockWorld("custom_survival", World.Environment.NORMAL);
 
         YamlConfiguration rtpConfig = new YamlConfiguration();
-        rtpConfig.set("DENIED-WORLDS", List.of("afk"));
+        rtpConfig.set("BLOCKED-WORLDS", List.of("afk"));
         rtpConfig.set("LOBBY-WORLDS", List.of("lobby", "hub", "spawn", "waiting_lobby"));
-        rtpConfig.set("WORLD-SETTINGS.world.MIN-RADIUS", 500);
-        rtpConfig.set("WORLD-SETTINGS.world.MAX-RADIUS", 5000);
-        rtpConfig.set("WORLD-SETTINGS.world_nether.MIN-RADIUS", 50);
-        rtpConfig.set("WORLD-SETTINGS.world_nether.MAX-RADIUS", 500);
-        rtpConfig.set("WORLD-SETTINGS.world_the_end.MIN-RADIUS", 150);
-        rtpConfig.set("WORLD-SETTINGS.world_the_end.MAX-RADIUS", 2000);
-        rtpConfig.set("WORLD-SETTINGS.mining.MIN-RADIUS", 100);
-        rtpConfig.set("WORLD-SETTINGS.mining.MAX-RADIUS", 1000);
+        rtpConfig.set("WORLD-RANGES.world.INNER-RADIUS", 500);
+        rtpConfig.set("WORLD-RANGES.world.OUTER-RADIUS", 5000);
+        rtpConfig.set("WORLD-RANGES.world_nether.INNER-RADIUS", 50);
+        rtpConfig.set("WORLD-RANGES.world_nether.OUTER-RADIUS", 500);
+        rtpConfig.set("WORLD-RANGES.world_the_end.INNER-RADIUS", 150);
+        rtpConfig.set("WORLD-RANGES.world_the_end.OUTER-RADIUS", 2000);
+        rtpConfig.set("WORLD-RANGES.mining.INNER-RADIUS", 100);
+        rtpConfig.set("WORLD-RANGES.mining.OUTER-RADIUS", 1000);
 
         UltimateDonutSmp2 plugin = createMockPlugin(rtpConfig);
         RTPManager rtpManager = new RTPManager(plugin);
@@ -956,13 +956,13 @@ class RTPManagerTest {
         assertEquals("world_the_end", rtpManager.resolveWorldSelector("end"));
         assertEquals("world_the_end", rtpManager.resolveWorldSelector("the_end"));
 
-        // Lobby redirection tests (without explicit WORLD-SETTINGS) -> redirects to normal world
+        // Lobby redirection tests (without explicit WORLD-RANGES) -> redirects to normal world
         assertEquals("world", rtpManager.resolveWorldSelector("lobby"));
         assertEquals("world", rtpManager.resolveWorldSelector("hub"));
         assertEquals("world", rtpManager.resolveWorldSelector("spawn"));
         assertEquals("world", rtpManager.resolveWorldSelector("waiting_lobby"));
 
-        // Custom survival world WITH explicit WORLD-SETTINGS stays in custom world
+        // Custom survival world WITH explicit WORLD-RANGES stays in custom world
         assertEquals("mining", rtpManager.resolveWorldSelector("mining"));
 
         // Custom survival world WITHOUT explicit settings (not a lobby) stays in custom world
@@ -975,7 +975,7 @@ class RTPManagerTest {
         createMockWorld("world", World.Environment.NORMAL);
 
         YamlConfiguration rtpConfig = overworldRtpConfig();
-        rtpConfig.set("DENIED-WORLDS", List.of("afk"));
+        rtpConfig.set("BLOCKED-WORLDS", List.of("afk"));
         UltimateDonutSmp2 plugin = createMockPlugin(rtpConfig);
         attachSchedulerAndFeatures(plugin);
 

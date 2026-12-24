@@ -109,7 +109,7 @@ public class GamemodeCommand implements CommandExecutor, TabCompleter {
 
         Player target = findOnlinePlayer(input);
         if (target == null) {
-            send(sender, "GAMEMODE.PLAYER_NOT_ONLINE", "&cPlayer not online.");
+            send(sender, "GAMEMODE.PLAYER_NOT_ONLINE", "&cThat player is offline.");
             return null;
         }
         return target;
@@ -121,12 +121,12 @@ public class GamemodeCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!PermissionUtils.has(player, PERMISSION)) {
-            send(player, "GAMEMODE.NO_PERMISSION", "&cYou do not have permission.");
+            send(player, "GAMEMODE.NO_PERMISSION", "&cYou are not allowed to do that.");
             return false;
         }
 
         if (!player.getUniqueId().equals(target.getUniqueId()) && !PermissionUtils.has(player, OTHERS_PERMISSION)) {
-            send(player, "GAMEMODE.NO_PERMISSION_OTHERS", "&cYou do not have permission to change other players' gamemode.");
+            send(player, "GAMEMODE.OTHERS_DENIED", "&cYou do not have permission to change other players' gamemode.");
             return false;
         }
 
@@ -137,7 +137,7 @@ public class GamemodeCommand implements CommandExecutor, TabCompleter {
         target.setGameMode(mode);
 
         String modeName = displayName(mode);
-        send(sender, "GAMEMODE.MESSAGE", "&e%player% &7is now in &e%mode% mode",
+        send(sender, "GAMEMODE.MESSAGE", "&e%player%&7: &e%mode% mode",
                 "%player%", target.getName(),
                 "%mode%", modeName,
                 "%sender%", senderName(sender));
@@ -146,7 +146,7 @@ public class GamemodeCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        send(target, "GAMEMODE.TARGET_MESSAGE", "&7Your gamemode has been changed to &e%mode% &7by &e%sender%",
+        send(target, "GAMEMODE.TARGET_NOTICE", "&e%sender% &7put you in &e%mode% &7mode",
                 "%player%", target.getName(),
                 "%mode%", modeName,
                 "%sender%", senderName(sender));
@@ -235,7 +235,7 @@ public class GamemodeCommand implements CommandExecutor, TabCompleter {
 
     private boolean hasBasePermission(CommandSender sender) {
         if (sender instanceof Player player && !PermissionUtils.has(player, PERMISSION)) {
-            send(player, "GAMEMODE.NO_PERMISSION", "&cYou do not have permission.");
+            send(player, "GAMEMODE.NO_PERMISSION", "&cYou are not allowed to do that.");
             return false;
         }
         return true;

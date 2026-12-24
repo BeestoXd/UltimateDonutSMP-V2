@@ -36,7 +36,7 @@ public class ChatCommand implements CommandExecutor {
         }
 
         if (!hasAccess(sender, BASE_PERMISSION, MUTE_PERMISSION, UNMUTE_PERMISSION, DELAY_PERMISSION, CLEAR_PERMISSION)) {
-            send(sender, message("NO-PERMISSION", "&cYou do not have permission."));
+            send(sender, message("NO-PERMISSION", "&cYou are not allowed to do that."));
             return true;
         }
 
@@ -59,29 +59,29 @@ public class ChatCommand implements CommandExecutor {
 
     private boolean handleMute(CommandSender sender) {
         if (!hasAccess(sender, MUTE_PERMISSION)) {
-            send(sender, message("NO-PERMISSION", "&cYou do not have permission."));
+            send(sender, message("NO-PERMISSION", "&cYou are not allowed to do that."));
             return true;
         }
 
         plugin.getChatManager().setGlobalChatMuted(true, true);
-        broadcast(message("MUTED", "&aGlobal chat is now muted."), sender);
+        broadcast(message("MUTED", "&aGlobal chat is closed."), sender);
         return true;
     }
 
     private boolean handleUnmute(CommandSender sender) {
         if (!hasAccess(sender, UNMUTE_PERMISSION)) {
-            send(sender, message("NO-PERMISSION", "&cYou do not have permission."));
+            send(sender, message("NO-PERMISSION", "&cYou are not allowed to do that."));
             return true;
         }
 
         plugin.getChatManager().setGlobalChatMuted(false, true);
-        broadcast(message("UNMUTED", "&aGlobal chat is now unmuted."), sender);
+        broadcast(message("UNMUTED", "&aGlobal chat is open again."), sender);
         return true;
     }
 
     private boolean handleDelay(CommandSender sender, String[] args, String label) {
         if (!hasAccess(sender, DELAY_PERMISSION)) {
-            send(sender, message("NO-PERMISSION", "&cYou do not have permission."));
+            send(sender, message("NO-PERMISSION", "&cYou are not allowed to do that."));
             return true;
         }
 
@@ -116,7 +116,7 @@ public class ChatCommand implements CommandExecutor {
         String status = enabled
                 ? message("STATUS-ENABLED", "Enabled")
                 : message("STATUS-DISABLED", "Disabled");
-        String response = message("DELAY", "&7Chat is now delayed &a%delay% &7seconds and delay is &a%status%")
+        String response = message("DELAY", "&7Slow mode is &a%status%&7: one message every &a%delay% &7seconds.")
                 .replace("%delay%", String.valueOf(delaySeconds))
                 .replace("%status%", status)
                 .replace("{delay}", String.valueOf(delaySeconds))
@@ -127,26 +127,26 @@ public class ChatCommand implements CommandExecutor {
 
     private boolean handleClear(CommandSender sender) {
         if (!hasAccess(sender, CLEAR_PERMISSION)) {
-            send(sender, message("NO-PERMISSION", "&cYou do not have permission."));
+            send(sender, message("NO-PERMISSION", "&cYou are not allowed to do that."));
             return true;
         }
 
         plugin.getChatManager().clearChatForAllPlayers();
-        broadcast(message("CLEARED", "&aGlobal chat is cleared."), sender);
+        broadcast(message("CLEARED", "&aThe chat is empty again."), sender);
         return true;
     }
 
     private void sendHelp(CommandSender sender) {
-        List<String> lines = plugin.getConfigManager().getMessages().getStringList("CHAT-MANAGER.HELP");
+        List<String> lines = plugin.getConfigManager().getMessages().getStringList("CHAT-CONTROL.HELP");
         if (lines.isEmpty()) {
             lines = List.of(
                     "",
-                    "&b&lChat manager &7(commands)",
+                    "&b&lChat control",
                     "",
-                    "&f/Chat mute &7- to mute global chat.",
-                    "&f/Chat unmute &7- to unmute global chat.",
-                    "&f/Chat delay (time) &7- to add delay to global chat.",
-                    "&f/Chat clear &7- to clear global chat.",
+                    "&f/chat mute &7- nobody can write",
+                    "&f/chat unmute &7- everybody can write again",
+                    "&f/chat delay (time) &7- pause between two messages",
+                    "&f/chat clear &7- empties the chat window",
                     ""
             );
         }
@@ -197,6 +197,6 @@ public class ChatCommand implements CommandExecutor {
     }
 
     private String message(String key, String fallback) {
-        return plugin.getConfigManager().getMessages().getString("CHAT-MANAGER." + key, fallback);
+        return plugin.getConfigManager().getMessages().getString("CHAT-CONTROL." + key, fallback);
     }
 }

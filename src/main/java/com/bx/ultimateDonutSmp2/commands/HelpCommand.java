@@ -39,7 +39,7 @@ public class HelpCommand implements CommandExecutor {
         sendHelpLine(player, "team", "&b/team &7- manage your team");
         sendHelpLine(player, "home", "&b/home &7- teleport to your home");
         sendHelpLine(player, "spawn", "&b/spawn &7- teleport to spawn");
-        sendHelpLine(player, "rtp", "&b/rtp &7- random teleport");
+        sendHelpLine(player, "rtp", "&b/rtp &7- land somewhere random");
         sendHelpLine(player, "tpa", "&b/tpa &7- request teleport to a player");
         sendHelpLine(player, "shop", "&b/shop &7- open the shop");
         sendHelpLine(player, "sell", "&b/sell &7- sell your items");

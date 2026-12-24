@@ -25,11 +25,11 @@ class FriendsEditDialogLayoutTest {
         String method = source.substring(start, end);
         assertFalse(method.contains("screen.exit("), "openDetails must not use bottom pinned exit button");
         assertTrue(method.contains("config.buttonWidth(DETAILS, 300)"), "openDetails button width must default to 300");
-        assertTrue(method.contains("VIEW-STATS-TOOLTIP"), "View Stats button must carry tooltip");
-        assertTrue(method.contains("PAY-TOOLTIP"), "Pay button must carry tooltip");
-        assertTrue(method.contains("TELEPORT-TOOLTIP"), "Teleport button must carry tooltip");
-        assertTrue(method.contains("SETTINGS-TOOLTIP"), "Settings button must carry tooltip");
-        assertTrue(method.contains("config.integer(DETAILS + \".BACK-WIDTH\", 150)"), "Back button width must be 150");
+        assertTrue(method.contains("PROFILE-TOOLTIP"), "View Stats button must carry tooltip");
+        assertTrue(method.contains("SEND-MONEY-TOOLTIP"), "Pay button must carry tooltip");
+        assertTrue(method.contains("TRAVEL-TOOLTIP"), "Teleport button must carry tooltip");
+        assertTrue(method.contains("RIGHTS-TOOLTIP"), "Settings button must carry tooltip");
+        assertTrue(method.contains("config.integer(DETAILS + \".RETURN-WIDTH\", 150)"), "Back button width must be 150");
     }
 
     @Test
@@ -42,16 +42,16 @@ class FriendsEditDialogLayoutTest {
         String method = source.substring(start, end);
         assertFalse(method.contains("screen.exit("), "openSettings must not use bottom pinned exit button");
         assertTrue(method.contains("config.buttonWidth(SETTINGS, 300)"), "openSettings button width must default to 300");
-        assertTrue(method.contains("config.integer(SETTINGS + \".BACK-WIDTH\", width)"), "Back button width must default to width");
+        assertTrue(method.contains("config.integer(SETTINGS + \".RETURN-WIDTH\", width)"), "Back button width must default to width");
     }
 
     @Test
     void dialogConfigMatchesReferenceDesign() throws Exception {
         String yaml = Files.readString(DIALOG_YML);
-        assertTrue(yaml.contains("BUTTON-WIDTH: 300"), "dialog.yml must specify BUTTON-WIDTH: 300");
-        assertTrue(yaml.contains("VIEW-STATS-TOOLTIP: \"See %name%'s profile\""));
-        assertTrue(yaml.contains("PAY-TOOLTIP: \"Send money to %name%\""));
-        assertTrue(yaml.contains("TELEPORT-TOOLTIP: \"Teleport to or bring %name%\""));
-        assertTrue(yaml.contains("SETTINGS-TOOLTIP: \"Change settings for %name%\""));
+        assertTrue(yaml.contains("CELL-WIDTH: 300"), "dialog.yml must specify CELL-WIDTH: 300");
+        assertTrue(yaml.contains("PROFILE-TOOLTIP: \"See %name%'s profile\""));
+        assertTrue(yaml.contains("SEND-MONEY-TOOLTIP: \"Send money to %name%\""));
+        assertTrue(yaml.contains("TRAVEL-TOOLTIP: \"Teleport to or bring %name%\""));
+        assertTrue(yaml.contains("RIGHTS-TOOLTIP: \"Change settings for %name%\""));
     }
 }

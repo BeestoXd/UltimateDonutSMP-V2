@@ -25,7 +25,7 @@ class TeleportManagerWarmupTest {
     @Test
     void tpahereFallsBackToTheTpaWarmupWhenItsOwnKeyIsMissing() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("TELEPORT-COOLDOWN.TPA", 5);
+        config.set("TELEPORT-WARMUP.TPA", 5);
 
         assertEquals(5, TeleportManager.warmupSeconds(config, "TPAHERE"));
     }
@@ -33,7 +33,7 @@ class TeleportManagerWarmupTest {
     @Test
     void rtpHonoursConfiguredWarmup() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("TELEPORT-COOLDOWN.RTP", 5);
+        config.set("TELEPORT-WARMUP.RTP", 5);
 
         assertEquals(5, TeleportManager.warmupSeconds(config, "RTP"));
         assertEquals(0, TeleportManager.warmupSeconds(null, "RTP"));
@@ -42,7 +42,7 @@ class TeleportManagerWarmupTest {
     @Test
     void homeHonoursConfiguredWarmup() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("TELEPORT-COOLDOWN.HOME", 5);
+        config.set("TELEPORT-WARMUP.HOME", 5);
 
         assertEquals(5, TeleportManager.warmupSeconds(config, "HOME"));
         assertEquals(5, TeleportManager.warmupSeconds(config, "home"));

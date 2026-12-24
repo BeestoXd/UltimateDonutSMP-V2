@@ -38,8 +38,8 @@ public class FeatureToggleMenu extends BaseMenu {
         featureSlots.clear();
 
         FileConfiguration menus = menus();
-        if (menus.getBoolean(MENU_PATH + ".PLACEHOLDER", true)) {
-            fill(ItemUtils.parseMaterial(menus.getString(MENU_PATH + ".PLACEHOLDER-MATERIAL", "BLACK_STAINED_GLASS_PANE")));
+        if (menus.getBoolean(MENU_PATH + ".FILL-GAPS", true)) {
+            fill(ItemUtils.parseMaterial(menus.getString(MENU_PATH + ".FILLER-MATERIAL", "BLACK_STAINED_GLASS_PANE")));
         }
 
         List<Integer> contentSlots = contentSlots();
@@ -64,7 +64,7 @@ public class FeatureToggleMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
 
         int previousSlot = menus().getInt(MENU_PATH + ".BUTTONS.PREVIOUS.SLOT", inventory.getSize() - 9);
         int nextSlot = menus().getInt(MENU_PATH + ".BUTTONS.NEXT.SLOT", inventory.getSize() - 1);
@@ -130,7 +130,7 @@ public class FeatureToggleMenu extends BaseMenu {
             lore = menus.getStringList(MENU_PATH + ".DEFAULTS.LORE");
         }
         if (lore.isEmpty()) {
-            lore = List.of("&7{description}", "", "&7Status: {state}", "&eClick to toggle.");
+            lore = List.of("&7{description}", "", "&7Status: {state}", "&eSwitch it on or off.");
         }
 
         Map<String, String> placeholders = placeholders(feature);

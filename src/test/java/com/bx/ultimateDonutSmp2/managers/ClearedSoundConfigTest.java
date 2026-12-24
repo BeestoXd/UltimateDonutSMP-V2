@@ -25,7 +25,7 @@ class ClearedSoundConfigTest {
                 "AUCTION_HOUSE.SUCCESS",
                 "PAY.SUCCESS",
                 "SELL.SUCCESS",
-                "SELL.LEVEL-UP",
+                "SELL.TIER-UP",
                 "BUY.SUCCESS"
         };
         for (String path : cleared) {
@@ -53,7 +53,7 @@ class ClearedSoundConfigTest {
         sounds.set("AUCTION_HOUSE.OPEN", null);
         sounds.set("PAY.SUCCESS", null);
         sounds.set("SELL.SUCCESS", null);
-        sounds.set("SELL.LEVEL-UP", null);
+        sounds.set("SELL.TIER-UP", null);
 
         ConfigManager manager = managerWith(sounds);
         assertEquals("minecraft:entity.experience_orb.pickup|1.0|1.2", manager.getSound("ORDERS.SUCCESS"));
@@ -61,7 +61,7 @@ class ClearedSoundConfigTest {
         assertEquals("minecraft:block.chest.open|0.8|1.15", manager.getSound("AUCTION_HOUSE.OPEN"));
         assertEquals("minecraft:entity.player.levelup|1.0|1.2", manager.getSound("PAY.SUCCESS"));
         assertEquals("minecraft:entity.experience_orb.pickup|1.0|1.0", manager.getSound("SELL.SUCCESS"));
-        assertEquals("minecraft:entity.player.levelup|1.0|2.0", manager.getSound("SELL.LEVEL-UP"));
+        assertEquals("minecraft:entity.player.levelup|1.0|2.0", manager.getSound("SELL.TIER-UP"));
     }
 
     private static YamlConfiguration bundledSounds() {

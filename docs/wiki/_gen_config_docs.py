@@ -220,19 +220,19 @@ KEY_HINTS = {
     'MATERIAL': 'Bukkit `Material` name for the icon.',
     'ICON': 'Bukkit `Material` name for the icon.',
     'TITLE': 'Title text. Supports `&` colours and `&#RRGGBB` hex.',
-    'MENU-TITLE': 'Menu title. Supports `&` colours and `&#RRGGBB` hex.',
+    'HUB-TITLE': 'Menu title. Supports `&` colours and `&#RRGGBB` hex.',
     'DISPLAY-NAME': 'Item name. Supports `&` colours and `&#RRGGBB` hex.',
     'NAME': 'Display name shown to players.',
     'LORE': 'Tooltip lines under the item name.',
     'SLOT': 'Inventory slot, `0` is the top-left cell.',
     'SIZE': 'Chest size. Must be a multiple of 9 between 9 and 54.',
     'ROWS': 'Menu rows. Each row is 9 slots.',
-    'MENU-SIZE': 'Chest size. Must be a multiple of 9 between 9 and 54.',
+    'HUB-SIZE': 'Chest size. Must be a multiple of 9 between 9 and 54.',
     'SOUND': 'Bukkit `Sound` name, or empty to play nothing.',
     'PERMISSION': 'Permission node. Leave empty to allow everyone.',
     'COMMAND': 'Console command, without a leading slash. Empty means none.',
     'PRICE': 'Price in the section\'s currency.',
-    'PRICE-PER-UNIT': 'Price for one item.',
+    'UNIT-PRICE': 'Price for one item.',
     'AMOUNT': 'How many to give or take.',
     'CHANCE': 'Relative weight in the pool, not a percentage.',
     'WEIGHT': 'Relative weight in the pool, not a percentage.',
@@ -868,7 +868,8 @@ def write_index(meta, stats):
 
 def main():
     meta = load_meta()
-    files = sorted(f for f in os.listdir(RES) if f.endswith('.yml') and f != 'plugin.yml')
+    files = sorted(f for f in os.listdir(RES)
+                   if f.endswith('.yml') and f not in ('plugin.yml', 'renamed-settings.yml'))
     total_leaves = total_missing = 0
     gaps = []
     stats = []

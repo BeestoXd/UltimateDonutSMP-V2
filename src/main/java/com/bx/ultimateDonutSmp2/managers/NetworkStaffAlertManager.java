@@ -70,7 +70,7 @@ public class NetworkStaffAlertManager {
 
     public void sendHelpop(Player sender, String rawMessage) {
         if (!isHelpopEnabled()) {
-            sender.sendMessage(ColorUtils.toComponent(message("HELPOP.DISABLED", "&cHelpop is currently disabled.")));
+            sender.sendMessage(ColorUtils.toComponent(message("HELPOP.DISABLED", "&cHelpop is switched off right now.")));
             return;
         }
 
@@ -115,7 +115,7 @@ public class NetworkStaffAlertManager {
 
         sender.sendMessage(ColorUtils.toComponent(message(
                 "HELPOP.CONFIRMATION",
-                "&aYour request has been sent to all staff members."
+                "&aStaff have received your request."
         )));
     }
 
@@ -126,7 +126,7 @@ public class NetworkStaffAlertManager {
         }
 
         if (reported == null || !reported.isOnline()) {
-            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.PLAYER_NOT_FOUND", "&cPlayer not found.")));
+            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.PLAYER_NOT_FOUND", "&cNo player with that name was found.")));
             return;
         }
         sendReport(reporter, reported.getUniqueId(), reported.getName(), rawReason);
@@ -140,7 +140,7 @@ public class NetworkStaffAlertManager {
         }
 
         if (reporter.getUniqueId().equals(reportedUuid)) {
-            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.CANNOT_REPORT_SELF", "&cYou can't report yourself!")));
+            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.SELF_REPORT_BLOCKED", "&cPick somebody else to report.")));
             return;
         }
 
@@ -187,7 +187,7 @@ public class NetworkStaffAlertManager {
 
         reporter.sendMessage(ColorUtils.toComponent(message(
                 "REPORT.CONFIRMATION",
-                "&aYour report has been sent to all staff members."
+                "&aStaff have received your report."
         )));
     }
 
@@ -490,8 +490,8 @@ public class NetworkStaffAlertManager {
     private List<String> defaultHelpopFormat() {
         return List.of(
                 "",
-                "&9[Request] &7[%server%] &a%player% &bhas requested assistance",
-                "     &9reason: &b%message%",
+                "&9[Help] &7[%server%] &a%player% &bneeds a hand",
+                "     &9Message: &b%message%",
                 ""
         );
     }
@@ -499,8 +499,8 @@ public class NetworkStaffAlertManager {
     private List<String> defaultReportFormat() {
         return List.of(
                 "",
-                "&9[Report] &7[%server%] &c%reported% &bhas been reported by &a%reporter%",
-                "     &9reason: &b%reason%",
+                "&9[Report] &7[%server%] &a%reporter% &breported &c%reported%",
+                "     &9Why: &b%reason%",
                 ""
         );
     }

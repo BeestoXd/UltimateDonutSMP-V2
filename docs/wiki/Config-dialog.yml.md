@@ -63,35 +63,34 @@ COLUMNS controls how many buttons sit side by side.
 | [`PAUSE-SCREEN`](#section-pause-screen) | section | 3 keys |
 | [`SCREENS`](#section-screens) | section | 10 keys |
 | [`OTHER-SERVER`](#section-other-server) | string | ` &7(%server%)` |
-| [`DONUT_SMP_DIALOG`](#section-donut_smp_dialog) | section | 8 keys |
-| [`SETTINGS_DIALOG`](#section-settings_dialog) | section | 15 keys |
-| [`PAY_DIALOG`](#section-pay_dialog) | section | 11 keys |
-| [`ADD_PAY_PLAYER_DIALOG`](#section-add_pay_player_dialog) | section | 7 keys |
-| [`PAY_AMOUNTS_DIALOG`](#section-pay_amounts_dialog) | section | 8 keys |
-| [`PAY_CUSTOM_DIALOG`](#section-pay_custom_dialog) | section | 7 keys |
-| [`PAY_CONFIRM_DIALOG`](#section-pay_confirm_dialog) | section | 9 keys |
-| [`LEADERBOARD_MENU_DIALOG`](#section-leaderboard_menu_dialog) | section | 6 keys |
-| [`LEADERBOARD_DETAIL_DIALOG`](#section-leaderboard_detail_dialog) | section | 10 keys |
-| [`HOMES_DIALOG`](#section-homes_dialog) | section | 20 keys |
-| [`CREATE_HOME_DIALOG`](#section-create_home_dialog) | section | 5 keys |
-| [`HOME_MANAGE_DIALOG`](#section-home_manage_dialog) | section | 5 keys |
-| [`CHANGE_HOME_ICON_DIALOG`](#section-change_home_icon_dialog) | section | 10 keys |
-| [`RENAME_HOME_DIALOG`](#section-rename_home_dialog) | section | 5 keys |
-| [`DELETE_HOME_CONFIRM_DIALOG`](#section-delete_home_confirm_dialog) | section | 6 keys |
-| [`STATS_SEARCH_DIALOG`](#section-stats_search_dialog) | section | 15 keys |
-| [`ADD_STATS_PLAYER_DIALOG`](#section-add_stats_player_dialog) | section | 7 keys |
-| [`PLAYER_STATS_DIALOG`](#section-player_stats_dialog) | section | 9 keys |
-| [`TELEPORT_DIALOG`](#section-teleport_dialog) | section | 11 keys |
-| [`ADD_TELEPORT_PLAYER_DIALOG`](#section-add_teleport_player_dialog) | section | 5 keys |
-| [`TELEPORT_CONFIRM_DIALOG`](#section-teleport_confirm_dialog) | section | 7 keys |
-| [`TELEPORT_REQUEST_DIALOG`](#section-teleport_request_dialog) | section | 5 keys |
-| [`FRIENDS_MENU_DIALOG`](#section-friends_menu_dialog) | section | 26 keys |
-| [`FRIENDS_SEARCH_DIALOG`](#section-friends_search_dialog) | section | 7 keys |
-| [`FOLLOW_PROMPT_DIALOG`](#section-follow_prompt_dialog) | section | 7 keys |
-| [`FOLLOW_SEARCH_RESULTS_DIALOG`](#section-follow_search_results_dialog) | section | 9 keys |
-| [`FRIEND_DETAILS_DIALOG`](#section-friend_details_dialog) | section | 20 keys |
-| [`FRIEND_SETTINGS_DIALOG`](#section-friend_settings_dialog) | section | 15 keys |
-| [`RTP_QUEUE_DIALOG`](#section-rtp_queue_dialog) | section | 14 keys |
+| [`MAIN-SCREEN`](#section-main-screen) | section | 8 keys |
+| [`SETTINGS-SCREEN`](#section-settings-screen) | section | 15 keys |
+| [`PAY-SCREEN`](#section-pay-screen) | section | 11 keys |
+| [`PAY-FIND-SCREEN`](#section-pay-find-screen) | section | 7 keys |
+| [`PAY-PRESETS-SCREEN`](#section-pay-presets-screen) | section | 8 keys |
+| [`PAY-TYPED-SCREEN`](#section-pay-typed-screen) | section | 7 keys |
+| [`PAY-REVIEW-SCREEN`](#section-pay-review-screen) | section | 9 keys |
+| [`LEADERBOARDS-SCREEN`](#section-leaderboards-screen) | section | 6 keys |
+| [`LEADERBOARD-RANKING-SCREEN`](#section-leaderboard-ranking-screen) | section | 10 keys |
+| [`HOMES-SCREEN`](#section-homes-screen) | section | 20 keys |
+| [`HOME-NEW-SCREEN`](#section-home-new-screen) | section | 5 keys |
+| [`HOME-OPTIONS-SCREEN`](#section-home-options-screen) | section | 5 keys |
+| [`HOME-ICON-SCREEN`](#section-home-icon-screen) | section | 10 keys |
+| [`HOME-RENAME-SCREEN`](#section-home-rename-screen) | section | 5 keys |
+| [`HOME-DELETE-SCREEN`](#section-home-delete-screen) | section | 6 keys |
+| [`STATS-PLAYERS-SCREEN`](#section-stats-players-screen) | section | 15 keys |
+| [`STATS-FIND-SCREEN`](#section-stats-find-screen) | section | 7 keys |
+| [`STATS-PROFILE-SCREEN`](#section-stats-profile-screen) | section | 9 keys |
+| [`TELEPORT-SCREEN`](#section-teleport-screen) | section | 11 keys |
+| [`TELEPORT-FIND-SCREEN`](#section-teleport-find-screen) | section | 5 keys |
+| [`TELEPORT-CHOICE-SCREEN`](#section-teleport-choice-screen) | section | 7 keys |
+| [`FRIENDS-SCREEN`](#section-friends-screen) | section | 26 keys |
+| [`FRIENDS-LOOKUP-SCREEN`](#section-friends-lookup-screen) | section | 7 keys |
+| [`FOLLOW-FIND-SCREEN`](#section-follow-find-screen) | section | 7 keys |
+| [`FOLLOW-RESULTS-SCREEN`](#section-follow-results-screen) | section | 9 keys |
+| [`FRIEND-PROFILE-SCREEN`](#section-friend-profile-screen) | section | 20 keys |
+| [`FRIEND-RIGHTS-SCREEN`](#section-friend-rights-screen) | section | 15 keys |
+| [`RTP-QUEUE-SCREEN`](#section-rtp-queue-screen) | section | 14 keys |
 
 ---
 
@@ -131,7 +130,7 @@ ENABLED: true
 ```yaml
 # The ESC screen. The vanilla #minecraft:pause_screen_additions tag lives in a
 # frozen registry, so only a datapack can add to it. With this on, the plugin
-# writes a small datapack into the main world folder mirroring DONUT_SMP_DIALOG,
+# writes a small datapack into the main world folder mirroring MAIN-SCREEN,
 # and the button appears after the next restart (or /datapack reload). Turning it
 # off deletes the generated pack again.
 #
@@ -212,23 +211,23 @@ OTHER-SERVER: " &7(%server%)"
 
 ---
 
-## Section: `DONUT_SMP_DIALOG`
+## Section: `MAIN-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `DONUT_SMP_DIALOG.TITLE` | `string` | Any text | `UltimateDonutSmp V2` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `DONUT_SMP_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `UltimateDonutSmp V2` | External title. |
-| `DONUT_SMP_DIALOG.CAN-CLOSE-WITH-ESCAPE` | `boolean` | `true`, `false` | `true` | On/off for can close with escape. |
-| `DONUT_SMP_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | Keep this on NONE. With CLOSE the client drops back to the world the moment a button is pressed and only then receives the next screen, and Minecraft warps the mouse to the middle of the window every time a GUI opens from the world -- so every click threw the cursor to the centre. A button that opens nothing is closed by the plugin itself, so nothing needs CLOSE. |
-| `DONUT_SMP_DIALOG.PAUSE` | `boolean` | `true`, `false` | `false` | On/off for pause. |
-| `DONUT_SMP_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `DONUT_SMP_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
-| `DONUT_SMP_DIALOG.BUTTONS` | `list` | A list of values | _list of 14 items_ | The buttons list. |
+| `MAIN-SCREEN.TITLE` | `string` | Any text | `UltimateDonutSmp V2` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `MAIN-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `UltimateDonutSmp V2` | External title. |
+| `MAIN-SCREEN.CAN-CLOSE-WITH-ESCAPE` | `boolean` | `true`, `false` | `true` | On/off for can close with escape. |
+| `MAIN-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | Keep this on NONE. With CLOSE the client drops back to the world the moment a button is pressed and only then receives the next screen, and Minecraft warps the mouse to the middle of the window every time a GUI opens from the world -- so every click threw the cursor to the centre. A button that opens nothing is closed by the plugin itself, so nothing needs CLOSE. |
+| `MAIN-SCREEN.PAUSE` | `boolean` | `true`, `false` | `false` | On/off for pause. |
+| `MAIN-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `MAIN-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+| `MAIN-SCREEN.BUTTONS` | `list` | A list of values | _list of 14 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>DONUT_SMP_DIALOG.BUTTONS</code> (14 items)</summary>
+<summary>Default contents of <code>MAIN-SCREEN.BUTTONS</code> (14 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -251,10 +250,10 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>DONUT_SMP_DIALOG</code> block as shipped</summary>
+<summary>Default <code>MAIN-SCREEN</code> block as shipped</summary>
 
 ```yaml
-DONUT_SMP_DIALOG:
+MAIN-SCREEN:
   TITLE: "UltimateDonutSmp V2"
   EXTERNAL-TITLE: "UltimateDonutSmp V2"
   CAN-CLOSE-WITH-ESCAPE: true
@@ -265,7 +264,7 @@ DONUT_SMP_DIALOG:
   AFTER-ACTION: NONE
   PAUSE: false
   COLUMNS: 2
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   BUTTONS:
     - LABEL: "Homes"
       ACTION: "ultimatedonutsmp2:homes"
@@ -301,30 +300,30 @@ DONUT_SMP_DIALOG:
 
 ---
 
-## Section: `SETTINGS_DIALOG`
+## Section: `SETTINGS-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SETTINGS_DIALOG.TITLE` | `string` | Any text | `Settings` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `SETTINGS_DIALOG.TEXT` | `string` | Any text | `Choose a category to change your UltimateDonutSMP V2 sett…` | Text. |
-| `SETTINGS_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Settings` | External title. |
-| `SETTINGS_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `SETTINGS_DIALOG.ITEM` | `string` | Any text | `''` | Item. |
-| `SETTINGS_DIALOG.COLUMNS` | `integer` | Any integer | `1` | Columns. |
-| `SETTINGS_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `250` | Button width. |
-| `SETTINGS_DIALOG.CATEGORIES-COLUMNS` | `integer` | Any integer | `2` | Categories columns. |
-| `SETTINGS_DIALOG.CATEGORIES-BUTTON-WIDTH` | `integer` | Any integer | `150` | Categories button width. |
-| `SETTINGS_DIALOG.CATEGORY-TITLE` | `string` | Any text | `Settings - %category%` | Category title. |
-| `SETTINGS_DIALOG.BACK-LABEL` | `string` | Any text | `''` | Back label. |
-| `SETTINGS_DIALOG.BACK-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Back action. |
-| `SETTINGS_DIALOG.CATEGORY-BACK-LABEL` | `string` | Any text | `Back` | Category back label. |
-| `SETTINGS_DIALOG.CATEGORY-BACK-ACTION` | `string` | Any text | `ultimatedonutsmp2:settings` | Category back action. |
-| `SETTINGS_DIALOG.CATEGORIES` | `list` | A list of values | _list of 7 items_ | The categories list. |
+| `SETTINGS-SCREEN.TITLE` | `string` | Any text | `Settings` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SETTINGS-SCREEN.TEXT` | `string` | Any text | `Choose a category to change your UltimateDonutSMP V2 sett…` | Text. |
+| `SETTINGS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Settings` | External title. |
+| `SETTINGS-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `SETTINGS-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
+| `SETTINGS-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `SETTINGS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `250` | Cell width. |
+| `SETTINGS-SCREEN.OVERVIEW-COLUMNS` | `integer` | Any integer | `2` | Overview columns. |
+| `SETTINGS-SCREEN.OVERVIEW-CELL-WIDTH` | `integer` | Any integer | `150` | Overview cell width. |
+| `SETTINGS-SCREEN.CATEGORY-TITLE` | `string` | Any text | `Settings - %category%` | Category title. |
+| `SETTINGS-SCREEN.RETURN-LABEL` | `string` | Any text | `''` | Return label. |
+| `SETTINGS-SCREEN.RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Return action. |
+| `SETTINGS-SCREEN.CATEGORY-RETURN-LABEL` | `string` | Any text | `Back` | Category return label. |
+| `SETTINGS-SCREEN.CATEGORY-RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:settings` | Category return action. |
+| `SETTINGS-SCREEN.CATEGORIES` | `list` | A list of values | _list of 7 items_ | The categories list. |
 
 <details>
-<summary>Default contents of <code>SETTINGS_DIALOG.CATEGORIES</code> (7 items)</summary>
+<summary>Default contents of <code>SETTINGS-SCREEN.CATEGORIES</code> (7 items)</summary>
 
 ```yaml
 CATEGORIES:
@@ -390,24 +389,24 @@ CATEGORIES:
 </details>
 
 <details>
-<summary>Default <code>SETTINGS_DIALOG</code> block as shipped</summary>
+<summary>Default <code>SETTINGS-SCREEN</code> block as shipped</summary>
 
 ```yaml
-SETTINGS_DIALOG:
+SETTINGS-SCREEN:
   TITLE: "Settings"
   TEXT: "Choose a category to change your UltimateDonutSMP V2 settings"
   EXTERNAL-TITLE: "Settings"
   AFTER-ACTION: NONE
   ITEM: ""
   COLUMNS: 1
-  BUTTON-WIDTH: 250
-  CATEGORIES-COLUMNS: 2
-  CATEGORIES-BUTTON-WIDTH: 150
+  CELL-WIDTH: 250
+  OVERVIEW-COLUMNS: 2
+  OVERVIEW-CELL-WIDTH: 150
   CATEGORY-TITLE: "Settings - %category%"
-  BACK-LABEL: ""
-  BACK-ACTION: "ultimatedonutsmp2:main_menu"
-  CATEGORY-BACK-LABEL: "Back"
-  CATEGORY-BACK-ACTION: "ultimatedonutsmp2:settings"
+  RETURN-LABEL: ""
+  RETURN-ACTION: "ultimatedonutsmp2:main_menu"
+  CATEGORY-RETURN-LABEL: "Back"
+  CATEGORY-RETURN-ACTION: "ultimatedonutsmp2:settings"
   CATEGORIES:
     - ID: "chat"
       NAME: "Chat"
@@ -448,29 +447,29 @@ SETTINGS_DIALOG:
 
 ---
 
-## Section: `PAY_DIALOG`
+## Section: `PAY-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PAY_DIALOG.TITLE` | `string` | Any text | `Pay` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `PAY_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Pay` | External title. |
-| `PAY_DIALOG.DESCRIPTION` | `string` | Any text | `&7Click a player to pay` | Description. |
-| `PAY_DIALOG.LIST-SIZE` | `integer` | Any integer | `24` | How many players the list offers: those picked before, then followed ones, then everybody online, on this server first and then on the others of the network. |
-| `PAY_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `PAY_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
-| `PAY_DIALOG.ADD-BUTTON-LABEL` | `string` | Any text | `&7+ Add Player to List` | Add button label. |
-| `PAY_DIALOG.ADD-BUTTON-WIDTH` | `integer` | Any integer | `150` | Add button width. |
-| `PAY_DIALOG.BACK-LABEL` | `string` | Any text | `''` | Back label. |
-| `PAY_DIALOG.BACK-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Back action. |
-| `PAY_DIALOG.EMPTY-TEXT` | `string` | Any text | `&7Nobody on your list yet.` | Empty text. |
+| `PAY-SCREEN.TITLE` | `string` | Any text | `Pay` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `PAY-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Pay` | External title. |
+| `PAY-SCREEN.DESCRIPTION` | `string` | Any text | `&7Click a player to pay` | Description. |
+| `PAY-SCREEN.LIST-SIZE` | `integer` | Any integer | `24` | How many players the list offers: those picked before, then followed ones, then everybody online, on this server first and then on the others of the network. |
+| `PAY-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `PAY-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+| `PAY-SCREEN.FIND-LABEL` | `string` | Any text | `&7+ Add Player to List` | Find label. |
+| `PAY-SCREEN.FIND-WIDTH` | `integer` | Any integer | `150` | Find width. |
+| `PAY-SCREEN.RETURN-LABEL` | `string` | Any text | `''` | Return label. |
+| `PAY-SCREEN.RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Return action. |
+| `PAY-SCREEN.EMPTY-TEXT` | `string` | Any text | `&7Nobody on your list yet.` | Empty text. |
 
 <details>
-<summary>Default <code>PAY_DIALOG</code> block as shipped</summary>
+<summary>Default <code>PAY-SCREEN</code> block as shipped</summary>
 
 ```yaml
-PAY_DIALOG:
+PAY-SCREEN:
   TITLE: "Pay"
   EXTERNAL-TITLE: "Pay"
   DESCRIPTION: "&7Click a player to pay"
@@ -478,11 +477,11 @@ PAY_DIALOG:
   # on this server first and then on the others of the network.
   LIST-SIZE: 24
   COLUMNS: 2
-  BUTTON-WIDTH: 150
-  ADD-BUTTON-LABEL: "&7+ Add Player to List"
-  ADD-BUTTON-WIDTH: 150
-  BACK-LABEL: ""
-  BACK-ACTION: "ultimatedonutsmp2:main_menu"
+  CELL-WIDTH: 150
+  FIND-LABEL: "&7+ Add Player to List"
+  FIND-WIDTH: 150
+  RETURN-LABEL: ""
+  RETURN-ACTION: "ultimatedonutsmp2:main_menu"
   EMPTY-TEXT: "&7Nobody on your list yet."
 ```
 
@@ -490,22 +489,22 @@ PAY_DIALOG:
 
 ---
 
-## Section: `ADD_PAY_PLAYER_DIALOG`
+## Section: `PAY-FIND-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ADD_PAY_PLAYER_DIALOG.TITLE` | `string` | Any text | `Add a Player` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `ADD_PAY_PLAYER_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Add a Player` | External title. |
-| `ADD_PAY_PLAYER_DIALOG.DESCRIPTION` | `string` | Any text | `&7Type a name to add to your pay list` | Description. |
-| `ADD_PAY_PLAYER_DIALOG.COLUMNS` | `integer` | Any integer | `1` | Columns. |
-| `ADD_PAY_PLAYER_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `250` | Button width. |
-| `ADD_PAY_PLAYER_DIALOG.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
-| `ADD_PAY_PLAYER_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `PAY-FIND-SCREEN.TITLE` | `string` | Any text | `Add a Player` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `PAY-FIND-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Add a Player` | External title. |
+| `PAY-FIND-SCREEN.DESCRIPTION` | `string` | Any text | `&7Type a name to add to your pay list` | Description. |
+| `PAY-FIND-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `PAY-FIND-SCREEN.CELL-WIDTH` | `integer` | Any integer | `250` | Cell width. |
+| `PAY-FIND-SCREEN.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
+| `PAY-FIND-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>ADD_PAY_PLAYER_DIALOG.INPUTS</code> (1 item)</summary>
+<summary>Default contents of <code>PAY-FIND-SCREEN.INPUTS</code> (1 item)</summary>
 
 ```yaml
 INPUTS:
@@ -515,7 +514,7 @@ INPUTS:
 </details>
 
 <details>
-<summary>Default contents of <code>ADD_PAY_PLAYER_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>PAY-FIND-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -526,15 +525,15 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>ADD_PAY_PLAYER_DIALOG</code> block as shipped</summary>
+<summary>Default <code>PAY-FIND-SCREEN</code> block as shipped</summary>
 
 ```yaml
-ADD_PAY_PLAYER_DIALOG:
+PAY-FIND-SCREEN:
   TITLE: "Add a Player"
   EXTERNAL-TITLE: "Add a Player"
   DESCRIPTION: "&7Type a name to add to your pay list"
   COLUMNS: 1
-  BUTTON-WIDTH: 250
+  CELL-WIDTH: 250
   INPUTS:
     - ID: "player_name"
       LABEL: "Player Name"
@@ -551,23 +550,23 @@ ADD_PAY_PLAYER_DIALOG:
 
 ---
 
-## Section: `PAY_AMOUNTS_DIALOG`
+## Section: `PAY-PRESETS-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PAY_AMOUNTS_DIALOG.TITLE` | `string` | Any text | `Pay %target%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `PAY_AMOUNTS_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Pay %target%` | External title. |
-| `PAY_AMOUNTS_DIALOG.DESCRIPTION` | `string` | Any text | `&7Choose an amount to pay` | Description. |
-| `PAY_AMOUNTS_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `PAY_AMOUNTS_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
-| `PAY_AMOUNTS_DIALOG.BACK-LABEL` | `string` | Any text | `&7Back` | Back label. |
-| `PAY_AMOUNTS_DIALOG.BACK-ACTION` | `string` | Any text | `ultimatedonutsmp2:pay_menu` | Back action. |
-| `PAY_AMOUNTS_DIALOG.AMOUNTS` | `list` | A list of values | _list of 7 items_ | The amounts list. |
+| `PAY-PRESETS-SCREEN.TITLE` | `string` | Any text | `Pay %target%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `PAY-PRESETS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Pay %target%` | External title. |
+| `PAY-PRESETS-SCREEN.DESCRIPTION` | `string` | Any text | `&7Choose an amount to pay` | Description. |
+| `PAY-PRESETS-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `PAY-PRESETS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+| `PAY-PRESETS-SCREEN.RETURN-LABEL` | `string` | Any text | `&7Back` | Return label. |
+| `PAY-PRESETS-SCREEN.RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:pay_menu` | Return action. |
+| `PAY-PRESETS-SCREEN.PRESETS` | `list` | A list of values | _list of 7 items_ | The presets list. |
 
 <details>
-<summary>Default contents of <code>PAY_AMOUNTS_DIALOG.AMOUNTS</code> (7 items)</summary>
+<summary>Default contents of <code>PAY-PRESETS-SCREEN.PRESETS</code> (7 items)</summary>
 
 ```yaml
 AMOUNTS:
@@ -583,18 +582,18 @@ AMOUNTS:
 </details>
 
 <details>
-<summary>Default <code>PAY_AMOUNTS_DIALOG</code> block as shipped</summary>
+<summary>Default <code>PAY-PRESETS-SCREEN</code> block as shipped</summary>
 
 ```yaml
-PAY_AMOUNTS_DIALOG:
+PAY-PRESETS-SCREEN:
   TITLE: "Pay %target%"
   EXTERNAL-TITLE: "Pay %target%"
   DESCRIPTION: "&7Choose an amount to pay"
   COLUMNS: 2
-  BUTTON-WIDTH: 150
-  BACK-LABEL: "&7Back"
-  BACK-ACTION: "ultimatedonutsmp2:pay_menu"
-  AMOUNTS:
+  CELL-WIDTH: 150
+  RETURN-LABEL: "&7Back"
+  RETURN-ACTION: "ultimatedonutsmp2:pay_menu"
+  PRESETS:
     - LABEL: "&#00FC00$ &f100"
       AMOUNT: 100
     - LABEL: "&#00FC00$ &f250"
@@ -615,22 +614,22 @@ PAY_AMOUNTS_DIALOG:
 
 ---
 
-## Section: `PAY_CUSTOM_DIALOG`
+## Section: `PAY-TYPED-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PAY_CUSTOM_DIALOG.TITLE` | `string` | Any text | `Pay %target%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `PAY_CUSTOM_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Pay %target%` | External title. |
-| `PAY_CUSTOM_DIALOG.DESCRIPTION` | `string` | Any text | `&7Type the amount to pay %target%` | Description. |
-| `PAY_CUSTOM_DIALOG.COLUMNS` | `integer` | Any integer | `1` | Columns. |
-| `PAY_CUSTOM_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `250` | Button width. |
-| `PAY_CUSTOM_DIALOG.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
-| `PAY_CUSTOM_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `PAY-TYPED-SCREEN.TITLE` | `string` | Any text | `Pay %target%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `PAY-TYPED-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Pay %target%` | External title. |
+| `PAY-TYPED-SCREEN.DESCRIPTION` | `string` | Any text | `&7Type the amount to pay %target%` | Description. |
+| `PAY-TYPED-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `PAY-TYPED-SCREEN.CELL-WIDTH` | `integer` | Any integer | `250` | Cell width. |
+| `PAY-TYPED-SCREEN.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
+| `PAY-TYPED-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>PAY_CUSTOM_DIALOG.INPUTS</code> (1 item)</summary>
+<summary>Default contents of <code>PAY-TYPED-SCREEN.INPUTS</code> (1 item)</summary>
 
 ```yaml
 INPUTS:
@@ -640,7 +639,7 @@ INPUTS:
 </details>
 
 <details>
-<summary>Default contents of <code>PAY_CUSTOM_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>PAY-TYPED-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -651,15 +650,15 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>PAY_CUSTOM_DIALOG</code> block as shipped</summary>
+<summary>Default <code>PAY-TYPED-SCREEN</code> block as shipped</summary>
 
 ```yaml
-PAY_CUSTOM_DIALOG:
+PAY-TYPED-SCREEN:
   TITLE: "Pay %target%"
   EXTERNAL-TITLE: "Pay %target%"
   DESCRIPTION: "&7Type the amount to pay %target%"
   COLUMNS: 1
-  BUTTON-WIDTH: 250
+  CELL-WIDTH: 250
   INPUTS:
     - ID: "amount"
       LABEL: "Amount"
@@ -676,57 +675,57 @@ PAY_CUSTOM_DIALOG:
 
 ---
 
-## Section: `PAY_CONFIRM_DIALOG`
+## Section: `PAY-REVIEW-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PAY_CONFIRM_DIALOG.TITLE` | `string` | Any text | `Are you sure you want to pay %target%?` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `PAY_CONFIRM_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Are you sure you want to pay %target%?` | External title. |
-| `PAY_CONFIRM_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `PAY_CONFIRM_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
-| `PAY_CONFIRM_DIALOG.AMOUNT-LABEL` | `string` | Any text | `&#00FC00$ &f%amount%` | Amount label. |
-| `PAY_CONFIRM_DIALOG.NO-LABEL` | `string` | Any text | `&cNo` | No label. |
-| `PAY_CONFIRM_DIALOG.NO-ACTION` | `string` | Any text | `ultimatedonutsmp2:pay_target_%target_uuid%` | No action. |
-| `PAY_CONFIRM_DIALOG.YES-LABEL` | `string` | Any text | `&#00FC00Yes` | Yes label. |
-| `PAY_CONFIRM_DIALOG.YES-ACTION` | `string` | Any text | `ultimatedonutsmp2:pay_execute_%target_uuid%_%raw_amount%` | Yes action. |
+| `PAY-REVIEW-SCREEN.TITLE` | `string` | Any text | `Are you sure you want to pay %target%?` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `PAY-REVIEW-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Are you sure you want to pay %target%?` | External title. |
+| `PAY-REVIEW-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `PAY-REVIEW-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+| `PAY-REVIEW-SCREEN.SUM-LABEL` | `string` | Any text | `&#00FC00$ &f%amount%` | Sum label. |
+| `PAY-REVIEW-SCREEN.DECLINE-LABEL` | `string` | Any text | `&cNo` | Decline label. |
+| `PAY-REVIEW-SCREEN.DECLINE-ACTION` | `string` | Any text | `ultimatedonutsmp2:pay_target_%target_uuid%` | Decline action. |
+| `PAY-REVIEW-SCREEN.ACCEPT-LABEL` | `string` | Any text | `&#00FC00Yes` | Accept label. |
+| `PAY-REVIEW-SCREEN.ACCEPT-ACTION` | `string` | Any text | `ultimatedonutsmp2:pay_execute_%target_uuid%_%raw_amount%` | Accept action. |
 
 <details>
-<summary>Default <code>PAY_CONFIRM_DIALOG</code> block as shipped</summary>
+<summary>Default <code>PAY-REVIEW-SCREEN</code> block as shipped</summary>
 
 ```yaml
-PAY_CONFIRM_DIALOG:
+PAY-REVIEW-SCREEN:
   TITLE: "Are you sure you want to pay %target%?"
   EXTERNAL-TITLE: "Are you sure you want to pay %target%?"
   COLUMNS: 2
-  BUTTON-WIDTH: 150
-  AMOUNT-LABEL: "&#00FC00$ &f%amount%"
-  NO-LABEL: "&cNo"
-  NO-ACTION: "ultimatedonutsmp2:pay_target_%target_uuid%"
-  YES-LABEL: "&#00FC00Yes"
-  YES-ACTION: "ultimatedonutsmp2:pay_execute_%target_uuid%_%raw_amount%"
+  CELL-WIDTH: 150
+  SUM-LABEL: "&#00FC00$ &f%amount%"
+  DECLINE-LABEL: "&cNo"
+  DECLINE-ACTION: "ultimatedonutsmp2:pay_target_%target_uuid%"
+  ACCEPT-LABEL: "&#00FC00Yes"
+  ACCEPT-ACTION: "ultimatedonutsmp2:pay_execute_%target_uuid%_%raw_amount%"
 ```
 
 </details>
 
 ---
 
-## Section: `LEADERBOARD_MENU_DIALOG`
+## Section: `LEADERBOARDS-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `LEADERBOARD_MENU_DIALOG.TITLE` | `string` | Any text | `Leaderboards` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `LEADERBOARD_MENU_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Leaderboards` | External title. |
-| `LEADERBOARD_MENU_DIALOG.ITEM` | `string` | Any text | `''` | Item. |
-| `LEADERBOARD_MENU_DIALOG.COLUMNS` | `integer` | Any integer | `3` | Columns. |
-| `LEADERBOARD_MENU_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `100` | Button width. |
-| `LEADERBOARD_MENU_DIALOG.BUTTONS` | `list` | A list of values | _list of 6 items_ | The buttons list. |
+| `LEADERBOARDS-SCREEN.TITLE` | `string` | Any text | `Leaderboards` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `LEADERBOARDS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Leaderboards` | External title. |
+| `LEADERBOARDS-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
+| `LEADERBOARDS-SCREEN.COLUMNS` | `integer` | Any integer | `3` | Columns. |
+| `LEADERBOARDS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `LEADERBOARDS-SCREEN.BUTTONS` | `list` | A list of values | _list of 6 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>LEADERBOARD_MENU_DIALOG.BUTTONS</code> (6 items)</summary>
+<summary>Default contents of <code>LEADERBOARDS-SCREEN.BUTTONS</code> (6 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -741,15 +740,15 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>LEADERBOARD_MENU_DIALOG</code> block as shipped</summary>
+<summary>Default <code>LEADERBOARDS-SCREEN</code> block as shipped</summary>
 
 ```yaml
-LEADERBOARD_MENU_DIALOG:
+LEADERBOARDS-SCREEN:
   TITLE: "Leaderboards"
   EXTERNAL-TITLE: "Leaderboards"
   ITEM: ""
   COLUMNS: 3
-  BUTTON-WIDTH: 100
+  CELL-WIDTH: 100
   BUTTONS:
     - LABEL: "Money"
       ACTION: "ultimatedonutsmp2:lb_category_money"
@@ -769,28 +768,28 @@ LEADERBOARD_MENU_DIALOG:
 
 ---
 
-## Section: `LEADERBOARD_DETAIL_DIALOG`
+## Section: `LEADERBOARD-RANKING-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `LEADERBOARD_DETAIL_DIALOG.TITLE` | `string` | Any text | `Top %category%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `LEADERBOARD_DETAIL_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Top %category%` | External title. |
-| `LEADERBOARD_DETAIL_DIALOG.ENTRY-FORMAT` | `string` | Any text | `%rank_color%#%rank% %skin% &f%player% &7- &#00FC00%value%` | Entry format. |
-| `LEADERBOARD_DETAIL_DIALOG.NO-DATA` | `string` | Any text | `&cNo data available.` | No data. |
-| `LEADERBOARD_DETAIL_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `LEADERBOARD_DETAIL_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
-| `LEADERBOARD_DETAIL_DIALOG.BUTTONS-10` | `list` | A list of values | _list of 2 items_ | Shown on the top 10 view. |
-| `LEADERBOARD_DETAIL_DIALOG.BUTTONS-100` | `list` | A list of values | _list of 1 item_ | Shown on the expanded view. |
-| `LEADERBOARD_DETAIL_DIALOG.SHORT-LIMIT` | `integer` | Any integer | `10` | How many rows each view shows. |
-| `LEADERBOARD_DETAIL_DIALOG.FULL-LIMIT` | `integer` | Any integer | `200` | Full limit. |
+| `LEADERBOARD-RANKING-SCREEN.TITLE` | `string` | Any text | `Top %category%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `LEADERBOARD-RANKING-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Top %category%` | External title. |
+| `LEADERBOARD-RANKING-SCREEN.ROW-FORMAT` | `string` | Any text | `%rank_color%#%rank% %skin% &f%player% &7- &#00FC00%value%` | Row format. |
+| `LEADERBOARD-RANKING-SCREEN.EMPTY-TEXT` | `string` | Any text | `&cNo data available.` | Empty text. |
+| `LEADERBOARD-RANKING-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `LEADERBOARD-RANKING-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+| `LEADERBOARD-RANKING-SCREEN.SHORT-BUTTONS` | `list` | A list of values | _list of 2 items_ | Shown on the top 10 view. |
+| `LEADERBOARD-RANKING-SCREEN.FULL-BUTTONS` | `list` | A list of values | _list of 1 item_ | Shown on the expanded view. |
+| `LEADERBOARD-RANKING-SCREEN.SHORT-LIMIT` | `integer` | Any integer | `10` | How many rows each view shows. |
+| `LEADERBOARD-RANKING-SCREEN.FULL-LIMIT` | `integer` | Any integer | `200` | Full limit. |
 
 <details>
-<summary>Default contents of <code>LEADERBOARD_DETAIL_DIALOG.BUTTONS-10</code> (2 items)</summary>
+<summary>Default contents of <code>LEADERBOARD-RANKING-SCREEN.SHORT-BUTTONS</code> (2 items)</summary>
 
 ```yaml
-BUTTONS-10:
+SHORT-BUTTONS:
   - {ACTION: 'ultimatedonutsmp2:leaderboards_menu', LABEL: Back}
   - {ACTION: 'ultimatedonutsmp2:lb_full_%category_lower%', LABEL: View Full Leaderboard}
 ```
@@ -798,34 +797,34 @@ BUTTONS-10:
 </details>
 
 <details>
-<summary>Default contents of <code>LEADERBOARD_DETAIL_DIALOG.BUTTONS-100</code> (1 item)</summary>
+<summary>Default contents of <code>LEADERBOARD-RANKING-SCREEN.FULL-BUTTONS</code> (1 item)</summary>
 
 ```yaml
-BUTTONS-100:
+FULL-BUTTONS:
   - {ACTION: 'ultimatedonutsmp2:lb_category_%category_lower%', LABEL: Back}
 ```
 
 </details>
 
 <details>
-<summary>Default <code>LEADERBOARD_DETAIL_DIALOG</code> block as shipped</summary>
+<summary>Default <code>LEADERBOARD-RANKING-SCREEN</code> block as shipped</summary>
 
 ```yaml
-LEADERBOARD_DETAIL_DIALOG:
+LEADERBOARD-RANKING-SCREEN:
   TITLE: "Top %category%"
   EXTERNAL-TITLE: "Top %category%"
-  ENTRY-FORMAT: "%rank_color%#%rank% %skin% &f%player% &7- &#00FC00%value%"
-  NO-DATA: "&cNo data available."
+  ROW-FORMAT: "%rank_color%#%rank% %skin% &f%player% &7- &#00FC00%value%"
+  EMPTY-TEXT: "&cNo data available."
   COLUMNS: 2
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   # Shown on the top 10 view.
-  BUTTONS-10:
+  SHORT-BUTTONS:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:leaderboards_menu"
     - LABEL: "View Full Leaderboard"
       ACTION: "ultimatedonutsmp2:lb_full_%category_lower%"
   # Shown on the expanded view.
-  BUTTONS-100:
+  FULL-BUTTONS:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:lb_category_%category_lower%"
   # How many rows each view shows.
@@ -837,35 +836,35 @@ LEADERBOARD_DETAIL_DIALOG:
 
 ---
 
-## Section: `HOMES_DIALOG`
+## Section: `HOMES-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `HOMES_DIALOG.TITLE` | `string` | Any text | `Homes` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `HOMES_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Homes` | External title. |
-| `HOMES_DIALOG.ITEM` | `string` | Any text | `WHITE_BED` | Item. |
-| `HOMES_DIALOG.COLUMNS` | `integer` | Any integer | `4` | Columns. |
-| `HOMES_DIALOG.EXPANDED-COLUMNS` | `integer` | Any integer | `6` | Expanded columns. |
-| `HOMES_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `65` | Button width. |
-| `HOMES_DIALOG.ENTRY-FORMAT` | `string` | Any text | `%icon% %name%` | %icon% is the whole icon tag for the home's icon: &lt;item:block/white_wool&gt; for a bed, &lt;head:entity/creeper/creeper&gt; for a creeper head. A material this server no longer knows leaves it blank, and the entry falls back to ENTRY-FORMAT-NO-ICON. |
-| `HOMES_DIALOG.ENTRY-FORMAT-NO-ICON` | `string` | Any text | `%name%` | Entry format no icon. |
-| `HOMES_DIALOG.HOME-TOOLTIP` | `string` | Any text | `%name% Click to manage` | Home tooltip. |
-| `HOMES_DIALOG.NEW-HOME-LABEL` | `string` | Any text | `New Home` | New home label. |
-| `HOMES_DIALOG.NEW-HOME-TOOLTIP` | `string` | Any text | `Click to set new home` | New home tooltip. |
-| `HOMES_DIALOG.TEAM-HOME-LABEL` | `string` | Any text | `Team Home` | Team home label. |
-| `HOMES_DIALOG.LOCKED-LABEL` | `string` | Any text | `&cLocked` | Locked label. |
-| `HOMES_DIALOG.LOCKED-TOOLTIP` | `string` | Any text | `Buy Donut&#00A4FC+ &7for more home slots` | Locked tooltip. |
-| `HOMES_DIALOG.LOCKED-TOOLTIP-PLUS` | `string` | Any text | `Buy Donut&#00A4FC+ &7for more home slots` | Locked tooltip plus. |
-| `HOMES_DIALOG.LOCKED-TOOLTIP-PLUS-PLUS` | `string` | Any text | `Buy Donut&#00A4FC++ &7for more home slots` | Locked tooltip plus plus. |
-| `HOMES_DIALOG.LOCKED-TOOLTIP-PLUS-PLUS-PLUS` | `string` | Any text | `Buy Donut&#00A4FC+++ &7for more home slots` | Locked tooltip plus plus plus. |
-| `HOMES_DIALOG.SHOW-MORE-LABEL` | `string` | Any text | `Show More` | Show more label. |
-| `HOMES_DIALOG.TOTAL-SLOTS` | `integer` | Any integer | `90` | Total slots. |
-| `HOMES_DIALOG.TIERS` | `list` | A list of values | _list of 4 items_ | The tiers list. |
+| `HOMES-SCREEN.TITLE` | `string` | Any text | `Homes` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `HOMES-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Homes` | External title. |
+| `HOMES-SCREEN.ITEM` | `string` | Any text | `WHITE_BED` | Item. |
+| `HOMES-SCREEN.COLUMNS` | `integer` | Any integer | `4` | Columns. |
+| `HOMES-SCREEN.EXPANDED-COLUMNS` | `integer` | Any integer | `6` | Expanded columns. |
+| `HOMES-SCREEN.CELL-WIDTH` | `integer` | Any integer | `65` | Cell width. |
+| `HOMES-SCREEN.ROW-FORMAT` | `string` | Any text | `%icon% %name%` | %icon% is the whole icon tag for the home's icon: &lt;item:block/white_wool&gt; for a bed, &lt;head:entity/creeper/creeper&gt; for a creeper head. A material this server no longer knows leaves it blank, and the entry falls back to ROW-FORMAT-NO-ICON. |
+| `HOMES-SCREEN.ROW-FORMAT-NO-ICON` | `string` | Any text | `%name%` | Row format no icon. |
+| `HOMES-SCREEN.HOME-TOOLTIP` | `string` | Any text | `%name% Click to manage` | Home tooltip. |
+| `HOMES-SCREEN.FREE-SLOT-LABEL` | `string` | Any text | `New Home` | Free slot label. |
+| `HOMES-SCREEN.FREE-SLOT-TOOLTIP` | `string` | Any text | `Click to set new home` | Free slot tooltip. |
+| `HOMES-SCREEN.TEAM-LABEL` | `string` | Any text | `Team Home` | Team label. |
+| `HOMES-SCREEN.LOCKED-SLOT-LABEL` | `string` | Any text | `&cLocked` | Locked slot label. |
+| `HOMES-SCREEN.LOCKED-SLOT-TOOLTIP` | `string` | Any text | `Buy Donut&#00A4FC+ &7for more home slots` | Locked slot tooltip. |
+| `HOMES-SCREEN.LOCKED-SLOT-TOOLTIP-PLUS` | `string` | Any text | `Buy Donut&#00A4FC+ &7for more home slots` | Locked slot tooltip plus. |
+| `HOMES-SCREEN.LOCKED-SLOT-TOOLTIP-PLUS-PLUS` | `string` | Any text | `Buy Donut&#00A4FC++ &7for more home slots` | Locked slot tooltip plus plus. |
+| `HOMES-SCREEN.LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS` | `string` | Any text | `Buy Donut&#00A4FC+++ &7for more home slots` | Locked slot tooltip plus plus plus. |
+| `HOMES-SCREEN.EXPAND-LABEL` | `string` | Any text | `Show More` | Expand label. |
+| `HOMES-SCREEN.TOTAL-SLOTS` | `integer` | Any integer | `90` | Total slots. |
+| `HOMES-SCREEN.TIERS` | `list` | A list of values | _list of 4 items_ | The tiers list. |
 
 <details>
-<summary>Default contents of <code>HOMES_DIALOG.TIERS</code> (4 items)</summary>
+<summary>Default contents of <code>HOMES-SCREEN.TIERS</code> (4 items)</summary>
 
 ```yaml
 TIERS:
@@ -878,31 +877,31 @@ TIERS:
 </details>
 
 <details>
-<summary>Default <code>HOMES_DIALOG</code> block as shipped</summary>
+<summary>Default <code>HOMES-SCREEN</code> block as shipped</summary>
 
 ```yaml
-HOMES_DIALOG:
+HOMES-SCREEN:
   TITLE: "Homes"
   EXTERNAL-TITLE: "Homes"
   ITEM: "WHITE_BED"
   COLUMNS: 4
   EXPANDED-COLUMNS: 6
-  BUTTON-WIDTH: 65
+  CELL-WIDTH: 65
   # %icon% is the whole icon tag for the home's icon: <item:block/white_wool> for a bed,
   # <head:entity/creeper/creeper> for a creeper head. A material this server no longer knows
-  # leaves it blank, and the entry falls back to ENTRY-FORMAT-NO-ICON.
-  ENTRY-FORMAT: "%icon% %name%"
-  ENTRY-FORMAT-NO-ICON: "%name%"
+  # leaves it blank, and the entry falls back to ROW-FORMAT-NO-ICON.
+  ROW-FORMAT: "%icon% %name%"
+  ROW-FORMAT-NO-ICON: "%name%"
   HOME-TOOLTIP: "%name%\nClick to manage"
-  NEW-HOME-LABEL: "New Home"
-  NEW-HOME-TOOLTIP: "Click to set new home"
-  TEAM-HOME-LABEL: "Team Home"
-  LOCKED-LABEL: "&cLocked"
-  LOCKED-TOOLTIP: "Buy Donut&#00A4FC+ &7for more home slots"
-  LOCKED-TOOLTIP-PLUS: "Buy Donut&#00A4FC+ &7for more home slots"
-  LOCKED-TOOLTIP-PLUS-PLUS: "Buy Donut&#00A4FC++ &7for more home slots"
-  LOCKED-TOOLTIP-PLUS-PLUS-PLUS: "Buy Donut&#00A4FC+++ &7for more home slots"
-  SHOW-MORE-LABEL: "Show More"
+  FREE-SLOT-LABEL: "New Home"
+  FREE-SLOT-TOOLTIP: "Click to set new home"
+  TEAM-LABEL: "Team Home"
+  LOCKED-SLOT-LABEL: "&cLocked"
+  LOCKED-SLOT-TOOLTIP: "Buy Donut&#00A4FC+ &7for more home slots"
+  LOCKED-SLOT-TOOLTIP-PLUS: "Buy Donut&#00A4FC+ &7for more home slots"
+  LOCKED-SLOT-TOOLTIP-PLUS-PLUS: "Buy Donut&#00A4FC++ &7for more home slots"
+  LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS: "Buy Donut&#00A4FC+++ &7for more home slots"
+  EXPAND-LABEL: "Show More"
   TOTAL-SLOTS: 90
   TIERS:
     - 3
@@ -915,20 +914,20 @@ HOMES_DIALOG:
 
 ---
 
-## Section: `CREATE_HOME_DIALOG`
+## Section: `HOME-NEW-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CREATE_HOME_DIALOG.TITLE` | `string` | Any text | `Create Home` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `CREATE_HOME_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Create Home` | External title. |
-| `CREATE_HOME_DIALOG.ITEM` | `string` | Any text | `WHITE_BED` | Item. |
-| `CREATE_HOME_DIALOG.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
-| `CREATE_HOME_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `HOME-NEW-SCREEN.TITLE` | `string` | Any text | `Create Home` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `HOME-NEW-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Create Home` | External title. |
+| `HOME-NEW-SCREEN.ITEM` | `string` | Any text | `WHITE_BED` | Item. |
+| `HOME-NEW-SCREEN.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
+| `HOME-NEW-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>CREATE_HOME_DIALOG.INPUTS</code> (1 item)</summary>
+<summary>Default contents of <code>HOME-NEW-SCREEN.INPUTS</code> (1 item)</summary>
 
 ```yaml
 INPUTS:
@@ -938,7 +937,7 @@ INPUTS:
 </details>
 
 <details>
-<summary>Default contents of <code>CREATE_HOME_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>HOME-NEW-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -949,10 +948,10 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>CREATE_HOME_DIALOG</code> block as shipped</summary>
+<summary>Default <code>HOME-NEW-SCREEN</code> block as shipped</summary>
 
 ```yaml
-CREATE_HOME_DIALOG:
+HOME-NEW-SCREEN:
   TITLE: "Create Home"
   EXTERNAL-TITLE: "Create Home"
   ITEM: "WHITE_BED"
@@ -972,20 +971,20 @@ CREATE_HOME_DIALOG:
 
 ---
 
-## Section: `HOME_MANAGE_DIALOG`
+## Section: `HOME-OPTIONS-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `HOME_MANAGE_DIALOG.TITLE` | `string` | Any text | `%name%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `HOME_MANAGE_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `%name%` | External title. |
-| `HOME_MANAGE_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `HOME_MANAGE_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
-| `HOME_MANAGE_DIALOG.BUTTONS` | `list` | A list of values | _list of 5 items_ | The buttons list. |
+| `HOME-OPTIONS-SCREEN.TITLE` | `string` | Any text | `%name%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `HOME-OPTIONS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `%name%` | External title. |
+| `HOME-OPTIONS-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `HOME-OPTIONS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+| `HOME-OPTIONS-SCREEN.BUTTONS` | `list` | A list of values | _list of 5 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>HOME_MANAGE_DIALOG.BUTTONS</code> (5 items)</summary>
+<summary>Default contents of <code>HOME-OPTIONS-SCREEN.BUTTONS</code> (5 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -999,14 +998,14 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>HOME_MANAGE_DIALOG</code> block as shipped</summary>
+<summary>Default <code>HOME-OPTIONS-SCREEN</code> block as shipped</summary>
 
 ```yaml
-HOME_MANAGE_DIALOG:
+HOME-OPTIONS-SCREEN:
   TITLE: "%name%"
   EXTERNAL-TITLE: "%name%"
   COLUMNS: 2
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   BUTTONS:
     - LABEL: "Teleport"
       ACTION: "ultimatedonutsmp2:teleport_home_%slot%"
@@ -1024,37 +1023,37 @@ HOME_MANAGE_DIALOG:
 
 ---
 
-## Section: `CHANGE_HOME_ICON_DIALOG`
+## Section: `HOME-ICON-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CHANGE_HOME_ICON_DIALOG.TITLE` | `string` | Any text | `Choose Icon` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `CHANGE_HOME_ICON_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Choose Icon` | External title. |
-| `CHANGE_HOME_ICON_DIALOG.INPUT-LABEL` | `string` | Any text | `Search` | Input label. |
-| `CHANGE_HOME_ICON_DIALOG.SEARCH-LABEL` | `string` | Any text | `Search` | Search label. |
-| `CHANGE_HOME_ICON_DIALOG.DEFAULT-LABEL` | `string` | Any text | `Default` | Default label. |
-| `CHANGE_HOME_ICON_DIALOG.BACK-LABEL` | `string` | Any text | `Back` | Back label. |
-| `CHANGE_HOME_ICON_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `96` | BUTTON-WIDTH sizes the three controls above the results; the results themselves are wider so the longest item names still fit on one line. |
-| `CHANGE_HOME_ICON_DIALOG.RESULT-WIDTH` | `integer` | Any integer | `128` | Result width. |
-| `CHANGE_HOME_ICON_DIALOG.COLUMNS` | `integer` | Any integer | `4` | Columns. |
-| `CHANGE_HOME_ICON_DIALOG.MAX-RESULTS` | `integer` | Any integer | `2000` | Icon results shown per search. The default lists every item and lets the client scroll. Bedrock players get 50 at most, because a longer list freezes their client. |
+| `HOME-ICON-SCREEN.TITLE` | `string` | Any text | `Choose Icon` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `HOME-ICON-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Choose Icon` | External title. |
+| `HOME-ICON-SCREEN.QUERY-LABEL` | `string` | Any text | `Search` | Query label. |
+| `HOME-ICON-SCREEN.LOOKUP-LABEL` | `string` | Any text | `Search` | Lookup label. |
+| `HOME-ICON-SCREEN.RESET-LABEL` | `string` | Any text | `Default` | Reset label. |
+| `HOME-ICON-SCREEN.RETURN-LABEL` | `string` | Any text | `Back` | Return label. |
+| `HOME-ICON-SCREEN.CELL-WIDTH` | `integer` | Any integer | `96` | CELL-WIDTH sizes the three controls above the results; the results themselves are wider so the longest item names still fit on one line. |
+| `HOME-ICON-SCREEN.RESULT-WIDTH` | `integer` | Any integer | `128` | Result width. |
+| `HOME-ICON-SCREEN.COLUMNS` | `integer` | Any integer | `4` | Columns. |
+| `HOME-ICON-SCREEN.MAX-RESULTS` | `integer` | Any integer | `2000` | Icon results shown per search. The default lists every item and lets the client scroll. Bedrock players get 50 at most, because a longer list freezes their client. |
 
 <details>
-<summary>Default <code>CHANGE_HOME_ICON_DIALOG</code> block as shipped</summary>
+<summary>Default <code>HOME-ICON-SCREEN</code> block as shipped</summary>
 
 ```yaml
-CHANGE_HOME_ICON_DIALOG:
+HOME-ICON-SCREEN:
   TITLE: "Choose Icon"
   EXTERNAL-TITLE: "Choose Icon"
-  INPUT-LABEL: "Search"
-  SEARCH-LABEL: "Search"
-  DEFAULT-LABEL: "Default"
-  BACK-LABEL: "Back"
-  # BUTTON-WIDTH sizes the three controls above the results; the results themselves are wider so
+  QUERY-LABEL: "Search"
+  LOOKUP-LABEL: "Search"
+  RESET-LABEL: "Default"
+  RETURN-LABEL: "Back"
+  # CELL-WIDTH sizes the three controls above the results; the results themselves are wider so
   # the longest item names still fit on one line.
-  BUTTON-WIDTH: 96
+  CELL-WIDTH: 96
   RESULT-WIDTH: 128
   COLUMNS: 4
   # Icon results shown per search. The default lists every item and lets the client scroll.
@@ -1066,20 +1065,20 @@ CHANGE_HOME_ICON_DIALOG:
 
 ---
 
-## Section: `RENAME_HOME_DIALOG`
+## Section: `HOME-RENAME-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RENAME_HOME_DIALOG.TITLE` | `string` | Any text | `Rename` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `RENAME_HOME_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Rename` | External title. |
-| `RENAME_HOME_DIALOG.ITEM` | `string` | Any text | `''` | Item. |
-| `RENAME_HOME_DIALOG.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
-| `RENAME_HOME_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `HOME-RENAME-SCREEN.TITLE` | `string` | Any text | `Rename` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `HOME-RENAME-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Rename` | External title. |
+| `HOME-RENAME-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
+| `HOME-RENAME-SCREEN.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
+| `HOME-RENAME-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>RENAME_HOME_DIALOG.INPUTS</code> (1 item)</summary>
+<summary>Default contents of <code>HOME-RENAME-SCREEN.INPUTS</code> (1 item)</summary>
 
 ```yaml
 INPUTS:
@@ -1089,7 +1088,7 @@ INPUTS:
 </details>
 
 <details>
-<summary>Default contents of <code>RENAME_HOME_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>HOME-RENAME-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -1100,10 +1099,10 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>RENAME_HOME_DIALOG</code> block as shipped</summary>
+<summary>Default <code>HOME-RENAME-SCREEN</code> block as shipped</summary>
 
 ```yaml
-RENAME_HOME_DIALOG:
+HOME-RENAME-SCREEN:
   TITLE: "Rename"
   EXTERNAL-TITLE: "Rename"
   ITEM: ""
@@ -1123,21 +1122,21 @@ RENAME_HOME_DIALOG:
 
 ---
 
-## Section: `DELETE_HOME_CONFIRM_DIALOG`
+## Section: `HOME-DELETE-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `DELETE_HOME_CONFIRM_DIALOG.TITLE` | `string` | Any text | `&cDelete %name%?` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `DELETE_HOME_CONFIRM_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `&cDelete %name%?` | External title. |
-| `DELETE_HOME_CONFIRM_DIALOG.ITEM` | `string` | Any text | `''` | Item. |
-| `DELETE_HOME_CONFIRM_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `DELETE_HOME_CONFIRM_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `100` | Button width. |
-| `DELETE_HOME_CONFIRM_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `HOME-DELETE-SCREEN.TITLE` | `string` | Any text | `&cDelete %name%?` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `HOME-DELETE-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `&cDelete %name%?` | External title. |
+| `HOME-DELETE-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
+| `HOME-DELETE-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `HOME-DELETE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `HOME-DELETE-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>DELETE_HOME_CONFIRM_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>HOME-DELETE-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -1148,15 +1147,15 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>DELETE_HOME_CONFIRM_DIALOG</code> block as shipped</summary>
+<summary>Default <code>HOME-DELETE-SCREEN</code> block as shipped</summary>
 
 ```yaml
-DELETE_HOME_CONFIRM_DIALOG:
+HOME-DELETE-SCREEN:
   TITLE: "&cDelete %name%?"
   EXTERNAL-TITLE: "&cDelete %name%?"
   ITEM: ""
   COLUMNS: 2
-  BUTTON-WIDTH: 100
+  CELL-WIDTH: 100
   BUTTONS:
     - LABEL: "Cancel"
       ACTION: "ultimatedonutsmp2:manage_home_%slot%"
@@ -1168,52 +1167,52 @@ DELETE_HOME_CONFIRM_DIALOG:
 
 ---
 
-## Section: `STATS_SEARCH_DIALOG`
+## Section: `STATS-PLAYERS-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `STATS_SEARCH_DIALOG.TITLE` | `string` | Any text | `Player Stats` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `STATS_SEARCH_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Player Stats` | External title. |
-| `STATS_SEARCH_DIALOG.DESCRIPTION` | `string` | Any text | `Click a player to view their stats` | Description. |
-| `STATS_SEARCH_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `STATS_SEARCH_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `STATS_SEARCH_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `100` | Button width. |
-| `STATS_SEARCH_DIALOG.ADD-BUTTON-WIDTH` | `integer` | Any integer | `200` | Wider than the name cells so "+ Add Player to List" is not clipped. 200 matches two 100-wide columns, so the add row sits full-width under the grid. |
-| `STATS_SEARCH_DIALOG.LIST-SIZE` | `integer` | Any integer | `5` | How many player buttons sit in the grid before the Add button. Self, pinned names, incoming follow requests, people the player follows, then other online players fill it. |
-| `STATS_SEARCH_DIALOG.ADD-BUTTON-LABEL` | `string` | Any text | `+ Add Player to List` | Add button label. |
-| `STATS_SEARCH_DIALOG.YOU-TOOLTIP` | `string` | Any text | `You` | You tooltip. |
-| `STATS_SEARCH_DIALOG.RECOMMENDED-TOOLTIP` | `string` | Any text | `Recommended` | Recommended tooltip. |
-| `STATS_SEARCH_DIALOG.REQUEST-TOOLTIP` | `string` | Any text | `Sent you a request %time% ago` | Request tooltip. |
-| `STATS_SEARCH_DIALOG.BACK-LABEL` | `string` | Any text | `''` | Leave blank: the reference has no Back on this screen. Escape still closes it. |
-| `STATS_SEARCH_DIALOG.BACK-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Back action. |
-| `STATS_SEARCH_DIALOG.EMPTY-TEXT` | `string` | Any text | `&7Nobody on your list yet.` | Empty text. |
+| `STATS-PLAYERS-SCREEN.TITLE` | `string` | Any text | `Player Stats` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `STATS-PLAYERS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Player Stats` | External title. |
+| `STATS-PLAYERS-SCREEN.DESCRIPTION` | `string` | Any text | `Click a player to view their stats` | Description. |
+| `STATS-PLAYERS-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `STATS-PLAYERS-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `STATS-PLAYERS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `STATS-PLAYERS-SCREEN.FIND-WIDTH` | `integer` | Any integer | `200` | Wider than the name cells so "+ Add Player to List" is not clipped. 200 matches two 100-wide columns, so the add row sits full-width under the grid. |
+| `STATS-PLAYERS-SCREEN.LIST-SIZE` | `integer` | Any integer | `5` | How many player buttons sit in the grid before the Add button. Self, pinned names, incoming follow requests, people the player follows, then other online players fill it. |
+| `STATS-PLAYERS-SCREEN.FIND-LABEL` | `string` | Any text | `+ Add Player to List` | Find label. |
+| `STATS-PLAYERS-SCREEN.YOU-TOOLTIP` | `string` | Any text | `You` | You tooltip. |
+| `STATS-PLAYERS-SCREEN.RECOMMENDED-TOOLTIP` | `string` | Any text | `Recommended` | Recommended tooltip. |
+| `STATS-PLAYERS-SCREEN.REQUEST-TOOLTIP` | `string` | Any text | `Sent you a request %time% ago` | Request tooltip. |
+| `STATS-PLAYERS-SCREEN.RETURN-LABEL` | `string` | Any text | `''` | Leave blank: the reference has no Back on this screen. Escape still closes it. |
+| `STATS-PLAYERS-SCREEN.RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Return action. |
+| `STATS-PLAYERS-SCREEN.EMPTY-TEXT` | `string` | Any text | `&7Nobody on your list yet.` | Empty text. |
 
 <details>
-<summary>Default <code>STATS_SEARCH_DIALOG</code> block as shipped</summary>
+<summary>Default <code>STATS-PLAYERS-SCREEN</code> block as shipped</summary>
 
 ```yaml
-STATS_SEARCH_DIALOG:
+STATS-PLAYERS-SCREEN:
   TITLE: "Player Stats"
   EXTERNAL-TITLE: "Player Stats"
   DESCRIPTION: "Click a player to view their stats"
   AFTER-ACTION: NONE
   COLUMNS: 2
-  BUTTON-WIDTH: 100
+  CELL-WIDTH: 100
   # Wider than the name cells so "+ Add Player to List" is not clipped. 200 matches
   # two 100-wide columns, so the add row sits full-width under the grid.
-  ADD-BUTTON-WIDTH: 200
+  FIND-WIDTH: 200
   # How many player buttons sit in the grid before the Add button. Self, pinned names,
   # incoming follow requests, people the player follows, then other online players fill it.
   LIST-SIZE: 5
-  ADD-BUTTON-LABEL: "+ Add Player to List"
+  FIND-LABEL: "+ Add Player to List"
   YOU-TOOLTIP: "You"
   RECOMMENDED-TOOLTIP: "Recommended"
   REQUEST-TOOLTIP: "Sent you a request %time% ago"
   # Leave blank: the reference has no Back on this screen. Escape still closes it.
-  BACK-LABEL: ""
-  BACK-ACTION: "ultimatedonutsmp2:main_menu"
+  RETURN-LABEL: ""
+  RETURN-ACTION: "ultimatedonutsmp2:main_menu"
   EMPTY-TEXT: "&7Nobody on your list yet."
 ```
 
@@ -1221,22 +1220,22 @@ STATS_SEARCH_DIALOG:
 
 ---
 
-## Section: `ADD_STATS_PLAYER_DIALOG`
+## Section: `STATS-FIND-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ADD_STATS_PLAYER_DIALOG.TITLE` | `string` | Any text | `Add a Player` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `ADD_STATS_PLAYER_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Add a Player` | External title. |
-| `ADD_STATS_PLAYER_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `ADD_STATS_PLAYER_DIALOG.DESCRIPTION` | `string` | Any text | `Type a name to add to your pay list` | Description. |
-| `ADD_STATS_PLAYER_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `250` | Button width. |
-| `ADD_STATS_PLAYER_DIALOG.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
-| `ADD_STATS_PLAYER_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `STATS-FIND-SCREEN.TITLE` | `string` | Any text | `Add a Player` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `STATS-FIND-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Add a Player` | External title. |
+| `STATS-FIND-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `STATS-FIND-SCREEN.DESCRIPTION` | `string` | Any text | `Type a name to add to your pay list` | Description. |
+| `STATS-FIND-SCREEN.CELL-WIDTH` | `integer` | Any integer | `250` | Cell width. |
+| `STATS-FIND-SCREEN.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
+| `STATS-FIND-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>ADD_STATS_PLAYER_DIALOG.INPUTS</code> (1 item)</summary>
+<summary>Default contents of <code>STATS-FIND-SCREEN.INPUTS</code> (1 item)</summary>
 
 ```yaml
 INPUTS:
@@ -1246,7 +1245,7 @@ INPUTS:
 </details>
 
 <details>
-<summary>Default contents of <code>ADD_STATS_PLAYER_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>STATS-FIND-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -1257,15 +1256,15 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>ADD_STATS_PLAYER_DIALOG</code> block as shipped</summary>
+<summary>Default <code>STATS-FIND-SCREEN</code> block as shipped</summary>
 
 ```yaml
-ADD_STATS_PLAYER_DIALOG:
+STATS-FIND-SCREEN:
   TITLE: "Add a Player"
   EXTERNAL-TITLE: "Add a Player"
   AFTER-ACTION: NONE
   DESCRIPTION: "Type a name to add to your pay list"
-  BUTTON-WIDTH: 250
+  CELL-WIDTH: 250
   INPUTS:
     - ID: "player_name"
       LABEL: "Player Name"
@@ -1282,27 +1281,27 @@ ADD_STATS_PLAYER_DIALOG:
 
 ---
 
-## Section: `PLAYER_STATS_DIALOG`
+## Section: `STATS-PROFILE-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PLAYER_STATS_DIALOG.TITLE` | `string` | Any text | `%player%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `PLAYER_STATS_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `%player%` | External title. |
-| `PLAYER_STATS_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `PLAYER_STATS_DIALOG.COLUMNS` | `integer` | Any integer | `1` | Columns. |
-| `PLAYER_STATS_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `200` | Button width. |
-| `PLAYER_STATS_DIALOG.ONLINE-ITEM` | `string` | Any text | `LIME_CONCRETE` | The banner is the player's current head (SkinsRestorer included). These materials are only used when that head cannot be built. |
-| `PLAYER_STATS_DIALOG.OFFLINE-ITEM` | `string` | Any text | `GRAY_CONCRETE` | Offline item. |
-| `PLAYER_STATS_DIALOG.STATS-FORMAT` | `list` | A list of values | _list of 4 items_ | The stats format list. |
-| `PLAYER_STATS_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `STATS-PROFILE-SCREEN.TITLE` | `string` | Any text | `%player%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `STATS-PROFILE-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `%player%` | External title. |
+| `STATS-PROFILE-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `STATS-PROFILE-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `STATS-PROFILE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `200` | Cell width. |
+| `STATS-PROFILE-SCREEN.ONLINE-ITEM` | `string` | Any text | `LIME_CONCRETE` | The banner is the player's current head (SkinsRestorer included). These materials are only used when that head cannot be built. |
+| `STATS-PROFILE-SCREEN.OFFLINE-ITEM` | `string` | Any text | `GRAY_CONCRETE` | Offline item. |
+| `STATS-PROFILE-SCREEN.STAT-LINES` | `list` | A list of values | _list of 4 items_ | The stat lines list. |
+| `STATS-PROFILE-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>PLAYER_STATS_DIALOG.STATS-FORMAT</code> (4 items)</summary>
+<summary>Default contents of <code>STATS-PROFILE-SCREEN.STAT-LINES</code> (4 items)</summary>
 
 ```yaml
-STATS-FORMAT:
+STAT-LINES:
   - '&7Money: &#00FC00$&f %money%'
   - '&7Kills: &f%kills%'
   - '&7Deaths: &f%deaths%'
@@ -1312,7 +1311,7 @@ STATS-FORMAT:
 </details>
 
 <details>
-<summary>Default contents of <code>PLAYER_STATS_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>STATS-PROFILE-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -1323,20 +1322,20 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>PLAYER_STATS_DIALOG</code> block as shipped</summary>
+<summary>Default <code>STATS-PROFILE-SCREEN</code> block as shipped</summary>
 
 ```yaml
-PLAYER_STATS_DIALOG:
+STATS-PROFILE-SCREEN:
   TITLE: "%player%"
   EXTERNAL-TITLE: "%player%"
   AFTER-ACTION: NONE
   COLUMNS: 1
-  BUTTON-WIDTH: 200
+  CELL-WIDTH: 200
   # The banner is the player's current head (SkinsRestorer included). These materials are
   # only used when that head cannot be built.
   ONLINE-ITEM: "LIME_CONCRETE"
   OFFLINE-ITEM: "GRAY_CONCRETE"
-  STATS-FORMAT:
+  STAT-LINES:
     - "&7Money: &#00FC00$&f %money%"
     - "&7Kills: &f%kills%"
     - "&7Deaths: &f%deaths%"
@@ -1352,29 +1351,29 @@ PLAYER_STATS_DIALOG:
 
 ---
 
-## Section: `TELEPORT_DIALOG`
+## Section: `TELEPORT-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `TELEPORT_DIALOG.TITLE` | `string` | Any text | `Teleport` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `TELEPORT_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Teleport` | External title. |
-| `TELEPORT_DIALOG.DESCRIPTION` | `string` | Any text | `Click a player to teleport` | Description. |
-| `TELEPORT_DIALOG.LIST-SIZE` | `integer` | Any integer | `24` | How many players the list offers: those picked before, then followed ones, then everybody online, on this server first and then on the others of the network. |
-| `TELEPORT_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `TELEPORT_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `100` | Button width. |
-| `TELEPORT_DIALOG.ADD-BUTTON-LABEL` | `string` | Any text | `&7+ Add Player to List` | Add button label. |
-| `TELEPORT_DIALOG.ADD-BUTTON-TOOLTIP` | `string` | Any text | `Type a player name to add` | Add button tooltip. |
-| `TELEPORT_DIALOG.ADD-BUTTON-WIDTH` | `integer` | Any integer | `200` | Add button width. |
-| `TELEPORT_DIALOG.BACK-LABEL` | `string` | Any text | `''` | Back label. |
-| `TELEPORT_DIALOG.EMPTY-TEXT` | `string` | Any text | `&7Nobody on your list yet.` | Empty text. |
+| `TELEPORT-SCREEN.TITLE` | `string` | Any text | `Teleport` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `TELEPORT-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Teleport` | External title. |
+| `TELEPORT-SCREEN.DESCRIPTION` | `string` | Any text | `Click a player to teleport` | Description. |
+| `TELEPORT-SCREEN.LIST-SIZE` | `integer` | Any integer | `24` | How many players the list offers: those picked before, then followed ones, then everybody online, on this server first and then on the others of the network. |
+| `TELEPORT-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `TELEPORT-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `TELEPORT-SCREEN.FIND-LABEL` | `string` | Any text | `&7+ Add Player to List` | Find label. |
+| `TELEPORT-SCREEN.FIND-TOOLTIP` | `string` | Any text | `Type a player name to add` | Find tooltip. |
+| `TELEPORT-SCREEN.FIND-WIDTH` | `integer` | Any integer | `200` | Find width. |
+| `TELEPORT-SCREEN.RETURN-LABEL` | `string` | Any text | `''` | Return label. |
+| `TELEPORT-SCREEN.EMPTY-TEXT` | `string` | Any text | `&7Nobody on your list yet.` | Empty text. |
 
 <details>
-<summary>Default <code>TELEPORT_DIALOG</code> block as shipped</summary>
+<summary>Default <code>TELEPORT-SCREEN</code> block as shipped</summary>
 
 ```yaml
-TELEPORT_DIALOG:
+TELEPORT-SCREEN:
   TITLE: "Teleport"
   EXTERNAL-TITLE: "Teleport"
   DESCRIPTION: "Click a player to teleport"
@@ -1382,11 +1381,11 @@ TELEPORT_DIALOG:
   # on this server first and then on the others of the network.
   LIST-SIZE: 24
   COLUMNS: 2
-  BUTTON-WIDTH: 100
-  ADD-BUTTON-LABEL: "&7+ Add Player to List"
-  ADD-BUTTON-TOOLTIP: "Type a player name to add"
-  ADD-BUTTON-WIDTH: 200
-  BACK-LABEL: ""
+  CELL-WIDTH: 100
+  FIND-LABEL: "&7+ Add Player to List"
+  FIND-TOOLTIP: "Type a player name to add"
+  FIND-WIDTH: 200
+  RETURN-LABEL: ""
   EMPTY-TEXT: "&7Nobody on your list yet."
 ```
 
@@ -1394,20 +1393,20 @@ TELEPORT_DIALOG:
 
 ---
 
-## Section: `ADD_TELEPORT_PLAYER_DIALOG`
+## Section: `TELEPORT-FIND-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ADD_TELEPORT_PLAYER_DIALOG.TITLE` | `string` | Any text | `Add a Player` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `ADD_TELEPORT_PLAYER_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Add a Player` | External title. |
-| `ADD_TELEPORT_PLAYER_DIALOG.DESCRIPTION` | `string` | Any text | `Type a name to add to your teleport list` | Description. |
-| `ADD_TELEPORT_PLAYER_DIALOG.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
-| `ADD_TELEPORT_PLAYER_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `TELEPORT-FIND-SCREEN.TITLE` | `string` | Any text | `Add a Player` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `TELEPORT-FIND-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Add a Player` | External title. |
+| `TELEPORT-FIND-SCREEN.DESCRIPTION` | `string` | Any text | `Type a name to add to your teleport list` | Description. |
+| `TELEPORT-FIND-SCREEN.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
+| `TELEPORT-FIND-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>ADD_TELEPORT_PLAYER_DIALOG.INPUTS</code> (1 item)</summary>
+<summary>Default contents of <code>TELEPORT-FIND-SCREEN.INPUTS</code> (1 item)</summary>
 
 ```yaml
 INPUTS:
@@ -1417,7 +1416,7 @@ INPUTS:
 </details>
 
 <details>
-<summary>Default contents of <code>ADD_TELEPORT_PLAYER_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>TELEPORT-FIND-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -1428,10 +1427,10 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>ADD_TELEPORT_PLAYER_DIALOG</code> block as shipped</summary>
+<summary>Default <code>TELEPORT-FIND-SCREEN</code> block as shipped</summary>
 
 ```yaml
-ADD_TELEPORT_PLAYER_DIALOG:
+TELEPORT-FIND-SCREEN:
   TITLE: "Add a Player"
   EXTERNAL-TITLE: "Add a Player"
   DESCRIPTION: "Type a name to add to your teleport list"
@@ -1451,227 +1450,160 @@ ADD_TELEPORT_PLAYER_DIALOG:
 
 ---
 
-## Section: `TELEPORT_CONFIRM_DIALOG`
+## Section: `TELEPORT-CHOICE-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `TELEPORT_CONFIRM_DIALOG.TITLE` | `string` | Any text | `Teleport with %target%?` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `TELEPORT_CONFIRM_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Teleport with %target%?` | External title. |
-| `TELEPORT_CONFIRM_DIALOG.COLUMNS` | `integer` | Any integer | `1` | Columns. |
-| `TELEPORT_CONFIRM_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
-| `TELEPORT_CONFIRM_DIALOG.TELEPORT-TO-LABEL` | `string` | Any text | `Teleport to` | Teleport to label. |
-| `TELEPORT_CONFIRM_DIALOG.TELEPORT-HERE-LABEL` | `string` | Any text | `Teleport here` | Teleport here label. |
-| `TELEPORT_CONFIRM_DIALOG.BACK-LABEL` | `string` | Any text | `Back` | Back label. |
+| `TELEPORT-CHOICE-SCREEN.TITLE` | `string` | Any text | `Teleport with %target%?` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `TELEPORT-CHOICE-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Teleport with %target%?` | External title. |
+| `TELEPORT-CHOICE-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `TELEPORT-CHOICE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+| `TELEPORT-CHOICE-SCREEN.TELEPORT-TO-LABEL` | `string` | Any text | `Teleport to` | Teleport to label. |
+| `TELEPORT-CHOICE-SCREEN.TELEPORT-HERE-LABEL` | `string` | Any text | `Teleport here` | Teleport here label. |
+| `TELEPORT-CHOICE-SCREEN.RETURN-LABEL` | `string` | Any text | `Back` | Return label. |
 
 <details>
-<summary>Default <code>TELEPORT_CONFIRM_DIALOG</code> block as shipped</summary>
+<summary>Default <code>TELEPORT-CHOICE-SCREEN</code> block as shipped</summary>
 
 ```yaml
-TELEPORT_CONFIRM_DIALOG:
+TELEPORT-CHOICE-SCREEN:
   TITLE: "Teleport with %target%?"
   EXTERNAL-TITLE: "Teleport with %target%?"
   COLUMNS: 1
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   TELEPORT-TO-LABEL: "Teleport to"
   TELEPORT-HERE-LABEL: "Teleport here"
-  BACK-LABEL: "Back"
+  RETURN-LABEL: "Back"
 ```
 
 </details>
 
 ---
 
-## Section: `TELEPORT_REQUEST_DIALOG`
+## Section: `FRIENDS-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `TELEPORT_REQUEST_DIALOG.TITLE` | `string` | Any text | `Teleport Request` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `TELEPORT_REQUEST_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Teleport Request` | External title. |
-| `TELEPORT_REQUEST_DIALOG.ITEM` | `string` | Any text | `ENDER_PEARL` | Item. |
-| `TELEPORT_REQUEST_DIALOG.INPUTS` | `list` | A list of values | _list of 2 items_ | The inputs list. |
-| `TELEPORT_REQUEST_DIALOG.BUTTONS` | `list` | A list of values | _list of 1 item_ | The buttons list. |
+| `FRIENDS-SCREEN.TITLE` | `string` | Any text | `Friends {friends} friends / {following} following` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `FRIENDS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Friends {friends} friends / {following} following` | External title. |
+| `FRIENDS-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `FRIENDS-SCREEN.COLUMNS` | `integer` | Any integer | `3` | Columns. |
+| `FRIENDS-SCREEN.VIEW-WIDTH` | `integer` | Any integer | `100` | View width. |
+| `FRIENDS-SCREEN.LOOKUP-WIDTH` | `integer` | Any integer | `100` | Lookup width. |
+| `FRIENDS-SCREEN.ENTRY-WIDTH` | `integer` | Any integer | `100` | Entry width. |
+| `FRIENDS-SCREEN.ADD-FOLLOW-WIDTH` | `integer` | Any integer | `200` | Wider than a name cell so "+ Follow" sits under Filter + Search on the empty / 1-friend rows. |
+| `FRIENDS-SCREEN.VIEW-LABEL` | `string` | Any text | `Filter` | View label. |
+| `FRIENDS-SCREEN.LOOKUP-LABEL` | `string` | Any text | `Search` | Lookup label. |
+| `FRIENDS-SCREEN.ADD-FOLLOW-LABEL` | `string` | Any text | `&#00FC00+ Follow` | Add follow label. |
+| `FRIENDS-SCREEN.ADD-FOLLOW-TOOLTIP` | `string` | Any text | `&7Search for a player to follow` | Add follow tooltip. |
+| `FRIENDS-SCREEN.RETURN-LABEL` | `string` | Any text | `''` | The reference has no Back on this screen. Escape still closes it. |
+| `FRIENDS-SCREEN.RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Return action. |
+| `FRIENDS-SCREEN.EMPTY-ALL` | `string` | Any text | `&7No friends or following` | Empty all. |
+| `FRIENDS-SCREEN.EMPTY-FRIENDS` | `string` | Any text | `&7No friends` | Empty friends. |
+| `FRIENDS-SCREEN.EMPTY-FOLLOWING` | `string` | Any text | `&7No following` | Empty following. |
+| `FRIENDS-SCREEN.EMPTY-FOLLOWERS` | `string` | Any text | `&7No followers` | Empty followers. |
+| `FRIENDS-SCREEN.EMPTY-SEARCH` | `string` | Any text | `&7No players matched that name.` | Empty search. |
+| `FRIENDS-SCREEN.LOOKUP-TOOLTIP` | `string` | Any text | `&7Click to search` | Lookup tooltip. |
+| `FRIENDS-SCREEN.LOOKUP-ACTIVE-TOOLTIP` | `string` | Any text | `&7Currently: &f%query% &7Click to search` | Lookup active tooltip. |
+| `FRIENDS-SCREEN.VIEW-TOOLTIP` | `string` | Any text | `&7Click to change %all% %friends% %following% %followers%` | View tooltip. |
+| `FRIENDS-SCREEN.CURRENT-VIEW-FORMAT` | `string` | Any text | `&f- %label%` | Current view format. |
+| `FRIENDS-SCREEN.OTHER-VIEW-FORMAT` | `string` | Any text | `&7%label%` | Other view format. |
 
-<details>
-<summary>Default contents of <code>TELEPORT_REQUEST_DIALOG.INPUTS</code> (2 items)</summary>
-
-```yaml
-INPUTS:
-  - {ID: player_name, LABEL: Player Name, MAX-LENGTH: 16, WIDTH: 200}
-  - {ID: direction, LABEL: Direction, OPTIONS: [{DEFAULT: true, ID: tpa, LABEL: 'Direction:
-        Teleport to player'}, {DEFAULT: false, ID: tpahere, LABEL: 'Direction: Teleport
-        player to me'}], WIDTH: 200}
-```
-
-</details>
-
-<details>
-<summary>Default contents of <code>TELEPORT_REQUEST_DIALOG.BUTTONS</code> (1 item)</summary>
-
-```yaml
-BUTTONS:
-  - {ACTION: 'ultimatedonutsmp2:execute_tpa_request', LABEL: '&aSend Request'}
-```
-
-</details>
-
-<details>
-<summary>Default <code>TELEPORT_REQUEST_DIALOG</code> block as shipped</summary>
-
-```yaml
-TELEPORT_REQUEST_DIALOG:
-  TITLE: "Teleport Request"
-  EXTERNAL-TITLE: "Teleport Request"
-  ITEM: "ENDER_PEARL"
-  INPUTS:
-    - ID: "player_name"
-      LABEL: "Player Name"
-      WIDTH: 200
-      MAX-LENGTH: 16
-    - ID: "direction"
-      LABEL: "Direction"
-      WIDTH: 200
-      OPTIONS:
-        - ID: "tpa"
-          LABEL: "Direction: Teleport to player"
-          DEFAULT: true
-        - ID: "tpahere"
-          LABEL: "Direction: Teleport player to me"
-          DEFAULT: false
-  BUTTONS:
-    - LABEL: "&aSend Request"
-      ACTION: "ultimatedonutsmp2:execute_tpa_request"
-```
-
-</details>
-
----
-
-## Section: `FRIENDS_MENU_DIALOG`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `FRIENDS_MENU_DIALOG.TITLE` | `string` | Any text | `Friends {friends} friends / {following} following` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `FRIENDS_MENU_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Friends {friends} friends / {following} following` | External title. |
-| `FRIENDS_MENU_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `FRIENDS_MENU_DIALOG.COLUMNS` | `integer` | Any integer | `3` | Columns. |
-| `FRIENDS_MENU_DIALOG.FILTER-WIDTH` | `integer` | Any integer | `100` | Filter width. |
-| `FRIENDS_MENU_DIALOG.SEARCH-WIDTH` | `integer` | Any integer | `100` | Search width. |
-| `FRIENDS_MENU_DIALOG.FRIEND-WIDTH` | `integer` | Any integer | `100` | Friend width. |
-| `FRIENDS_MENU_DIALOG.FOLLOW-WIDTH` | `integer` | Any integer | `200` | Wider than a name cell so "+ Follow" sits under Filter + Search on the empty / 1-friend rows. |
-| `FRIENDS_MENU_DIALOG.FILTER-LABEL` | `string` | Any text | `Filter` | Filter label. |
-| `FRIENDS_MENU_DIALOG.SEARCH-LABEL` | `string` | Any text | `Search` | Search label. |
-| `FRIENDS_MENU_DIALOG.FOLLOW-LABEL` | `string` | Any text | `&#00FC00+ Follow` | Follow label. |
-| `FRIENDS_MENU_DIALOG.FOLLOW-TOOLTIP` | `string` | Any text | `&7Search for a player to follow` | Follow tooltip. |
-| `FRIENDS_MENU_DIALOG.BACK-LABEL` | `string` | Any text | `''` | The reference has no Back on this screen. Escape still closes it. |
-| `FRIENDS_MENU_DIALOG.BACK-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Back action. |
-| `FRIENDS_MENU_DIALOG.EMPTY-ALL` | `string` | Any text | `&7No friends or following` | Empty all. |
-| `FRIENDS_MENU_DIALOG.EMPTY-FRIENDS` | `string` | Any text | `&7No friends` | Empty friends. |
-| `FRIENDS_MENU_DIALOG.EMPTY-FOLLOWING` | `string` | Any text | `&7No following` | Empty following. |
-| `FRIENDS_MENU_DIALOG.EMPTY-FOLLOWERS` | `string` | Any text | `&7No followers` | Empty followers. |
-| `FRIENDS_MENU_DIALOG.EMPTY-SEARCH` | `string` | Any text | `&7No players matched that name.` | Empty search. |
-| `FRIENDS_MENU_DIALOG.SEARCH-TOOLTIP` | `string` | Any text | `&7Click to search` | Search tooltip. |
-| `FRIENDS_MENU_DIALOG.SEARCH-ACTIVE-TOOLTIP` | `string` | Any text | `&7Currently: &f%query% &7Click to search` | Search active tooltip. |
-| `FRIENDS_MENU_DIALOG.FILTER-TOOLTIP-TEMPLATE` | `string` | Any text | `&7Click to change %all% %friends% %following% %followers%` | Filter tooltip template. |
-| `FRIENDS_MENU_DIALOG.ACTIVE-FORMAT` | `string` | Any text | `&f- %label%` | Active format. |
-| `FRIENDS_MENU_DIALOG.INACTIVE-FORMAT` | `string` | Any text | `&7%label%` | Inactive format. |
-
-### `FRIENDS_MENU_DIALOG.FILTER-LABELS`
+### `FRIENDS-SCREEN.VIEW-NAMES`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `FRIENDS_MENU_DIALOG.FILTER-LABELS.ALL` | `string` | Any text | `All` | All. |
-| `FRIENDS_MENU_DIALOG.FILTER-LABELS.FRIENDS` | `string` | Any text | `Friends` | Friends. |
-| `FRIENDS_MENU_DIALOG.FILTER-LABELS.FOLLOWING` | `string` | Any text | `Following` | Following. |
-| `FRIENDS_MENU_DIALOG.FILTER-LABELS.FOLLOWERS` | `string` | Any text | `Followers` | Followers. |
+| `FRIENDS-SCREEN.VIEW-NAMES.ALL` | `string` | Any text | `All` | All. |
+| `FRIENDS-SCREEN.VIEW-NAMES.FRIENDS` | `string` | Any text | `Friends` | Friends. |
+| `FRIENDS-SCREEN.VIEW-NAMES.FOLLOWING` | `string` | Any text | `Following` | Following. |
+| `FRIENDS-SCREEN.VIEW-NAMES.FOLLOWERS` | `string` | Any text | `Followers` | Followers. |
 
-### `FRIENDS_MENU_DIALOG.RELATIONSHIP-TOOLTIP`
+### `FRIENDS-SCREEN.RELATION-HINTS`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `FRIENDS_MENU_DIALOG.RELATIONSHIP-TOOLTIP.FRIENDS` | `string` | Any text | `&fFriends` | Friends. |
-| `FRIENDS_MENU_DIALOG.RELATIONSHIP-TOOLTIP.FOLLOWING` | `string` | Any text | `&fFollowing` | Following. |
-| `FRIENDS_MENU_DIALOG.RELATIONSHIP-TOOLTIP.FOLLOWERS` | `string` | Any text | `&fFollows you` | Followers. |
-| `FRIENDS_MENU_DIALOG.RELATIONSHIP-TOOLTIP.ONLINE` | `string` | Any text | `&#00FC00Online` | Online. |
-| `FRIENDS_MENU_DIALOG.RELATIONSHIP-TOOLTIP.OFFLINE` | `string` | Any text | `&7Offline` | Offline. |
-| `FRIENDS_MENU_DIALOG.RELATIONSHIP-TOOLTIP.CLICK-TO-EDIT` | `string` | Any text | `&7Click to edit` | Click to edit. |
-| `FRIENDS_MENU_DIALOG.RELATIONSHIP-TOOLTIP.CLICK-TO-FOLLOW` | `string` | Any text | `&7Click to follow` | Click to follow. |
+| `FRIENDS-SCREEN.RELATION-HINTS.FRIENDS` | `string` | Any text | `&fFriends` | Friends. |
+| `FRIENDS-SCREEN.RELATION-HINTS.FOLLOWING` | `string` | Any text | `&fFollowing` | Following. |
+| `FRIENDS-SCREEN.RELATION-HINTS.FOLLOWERS` | `string` | Any text | `&fFollows you` | Followers. |
+| `FRIENDS-SCREEN.RELATION-HINTS.ONLINE` | `string` | Any text | `&#00FC00Online` | Online. |
+| `FRIENDS-SCREEN.RELATION-HINTS.OFFLINE` | `string` | Any text | `&7Offline` | Offline. |
+| `FRIENDS-SCREEN.RELATION-HINTS.EDIT-HINT` | `string` | Any text | `&7Click to edit` | Edit hint. |
+| `FRIENDS-SCREEN.RELATION-HINTS.FOLLOW-HINT` | `string` | Any text | `&7Click to follow` | Follow hint. |
 
 <details>
-<summary>Default <code>FRIENDS_MENU_DIALOG</code> block as shipped</summary>
+<summary>Default <code>FRIENDS-SCREEN</code> block as shipped</summary>
 
 ```yaml
-FRIENDS_MENU_DIALOG:
+FRIENDS-SCREEN:
   TITLE: "Friends {friends} friends / {following} following"
   EXTERNAL-TITLE: "Friends {friends} friends / {following} following"
   AFTER-ACTION: NONE
   COLUMNS: 3
-  FILTER-WIDTH: 100
-  SEARCH-WIDTH: 100
-  FRIEND-WIDTH: 100
+  VIEW-WIDTH: 100
+  LOOKUP-WIDTH: 100
+  ENTRY-WIDTH: 100
   # Wider than a name cell so "+ Follow" sits under Filter + Search on the empty / 1-friend rows.
-  FOLLOW-WIDTH: 200
-  FILTER-LABEL: "Filter"
-  SEARCH-LABEL: "Search"
-  FOLLOW-LABEL: "&#00FC00+ Follow"
-  FOLLOW-TOOLTIP: "&7Search for a player to follow"
+  ADD-FOLLOW-WIDTH: 200
+  VIEW-LABEL: "Filter"
+  LOOKUP-LABEL: "Search"
+  ADD-FOLLOW-LABEL: "&#00FC00+ Follow"
+  ADD-FOLLOW-TOOLTIP: "&7Search for a player to follow"
   # The reference has no Back on this screen. Escape still closes it.
-  BACK-LABEL: ""
-  BACK-ACTION: "ultimatedonutsmp2:main_menu"
+  RETURN-LABEL: ""
+  RETURN-ACTION: "ultimatedonutsmp2:main_menu"
   EMPTY-ALL: "&7No friends or following"
   EMPTY-FRIENDS: "&7No friends"
   EMPTY-FOLLOWING: "&7No following"
   EMPTY-FOLLOWERS: "&7No followers"
   EMPTY-SEARCH: "&7No players matched that name."
-  SEARCH-TOOLTIP: "&7Click to search"
-  SEARCH-ACTIVE-TOOLTIP: "&7Currently: &f%query%\n&7Click to search"
-  FILTER-TOOLTIP-TEMPLATE: "&7Click to change\n%all%\n%friends%\n%following%\n%followers%"
-  ACTIVE-FORMAT: "&f- %label%"
-  INACTIVE-FORMAT: "&7%label%"
-  FILTER-LABELS:
+  LOOKUP-TOOLTIP: "&7Click to search"
+  LOOKUP-ACTIVE-TOOLTIP: "&7Currently: &f%query%\n&7Click to search"
+  VIEW-TOOLTIP: "&7Click to change\n%all%\n%friends%\n%following%\n%followers%"
+  CURRENT-VIEW-FORMAT: "&f- %label%"
+  OTHER-VIEW-FORMAT: "&7%label%"
+  VIEW-NAMES:
     ALL: "All"
     FRIENDS: "Friends"
     FOLLOWING: "Following"
     FOLLOWERS: "Followers"
-  RELATIONSHIP-TOOLTIP:
+  RELATION-HINTS:
     FRIENDS: "&fFriends"
     FOLLOWING: "&fFollowing"
     FOLLOWERS: "&fFollows you"
     ONLINE: "&#00FC00Online"
     OFFLINE: "&7Offline"
-    CLICK-TO-EDIT: "&7Click to edit"
-    CLICK-TO-FOLLOW: "&7Click to follow"
+    EDIT-HINT: "&7Click to edit"
+    FOLLOW-HINT: "&7Click to follow"
 ```
 
 </details>
 
 ---
 
-## Section: `FRIENDS_SEARCH_DIALOG`
+## Section: `FRIENDS-LOOKUP-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `FRIENDS_SEARCH_DIALOG.TITLE` | `string` | Any text | `Search Friends` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `FRIENDS_SEARCH_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Search Friends` | External title. |
-| `FRIENDS_SEARCH_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `FRIENDS_SEARCH_DIALOG.COLUMNS` | `integer` | Any integer | `1` | Columns. |
-| `FRIENDS_SEARCH_DIALOG.DESCRIPTION` | `string` | Any text | `Type a name to search your friends` | Description. |
-| `FRIENDS_SEARCH_DIALOG.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
-| `FRIENDS_SEARCH_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `FRIENDS-LOOKUP-SCREEN.TITLE` | `string` | Any text | `Search Friends` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `FRIENDS-LOOKUP-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Search Friends` | External title. |
+| `FRIENDS-LOOKUP-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `FRIENDS-LOOKUP-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `FRIENDS-LOOKUP-SCREEN.DESCRIPTION` | `string` | Any text | `Type a name to search your friends` | Description. |
+| `FRIENDS-LOOKUP-SCREEN.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
+| `FRIENDS-LOOKUP-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>FRIENDS_SEARCH_DIALOG.INPUTS</code> (1 item)</summary>
+<summary>Default contents of <code>FRIENDS-LOOKUP-SCREEN.INPUTS</code> (1 item)</summary>
 
 ```yaml
 INPUTS:
@@ -1681,7 +1613,7 @@ INPUTS:
 </details>
 
 <details>
-<summary>Default contents of <code>FRIENDS_SEARCH_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>FRIENDS-LOOKUP-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -1692,10 +1624,10 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>FRIENDS_SEARCH_DIALOG</code> block as shipped</summary>
+<summary>Default <code>FRIENDS-LOOKUP-SCREEN</code> block as shipped</summary>
 
 ```yaml
-FRIENDS_SEARCH_DIALOG:
+FRIENDS-LOOKUP-SCREEN:
   TITLE: "Search Friends"
   EXTERNAL-TITLE: "Search Friends"
   AFTER-ACTION: NONE
@@ -1717,22 +1649,22 @@ FRIENDS_SEARCH_DIALOG:
 
 ---
 
-## Section: `FOLLOW_PROMPT_DIALOG`
+## Section: `FOLLOW-FIND-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `FOLLOW_PROMPT_DIALOG.TITLE` | `string` | Any text | `Follow Player` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `FOLLOW_PROMPT_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Follow Player` | External title. |
-| `FOLLOW_PROMPT_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `FOLLOW_PROMPT_DIALOG.COLUMNS` | `integer` | Any integer | `1` | Columns. |
-| `FOLLOW_PROMPT_DIALOG.DESCRIPTION` | `string` | Any text | `Type a name to search` | Description. |
-| `FOLLOW_PROMPT_DIALOG.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
-| `FOLLOW_PROMPT_DIALOG.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
+| `FOLLOW-FIND-SCREEN.TITLE` | `string` | Any text | `Follow Player` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `FOLLOW-FIND-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Follow Player` | External title. |
+| `FOLLOW-FIND-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `FOLLOW-FIND-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `FOLLOW-FIND-SCREEN.DESCRIPTION` | `string` | Any text | `Type a name to search` | Description. |
+| `FOLLOW-FIND-SCREEN.INPUTS` | `list` | A list of values | _list of 1 item_ | The inputs list. |
+| `FOLLOW-FIND-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>FOLLOW_PROMPT_DIALOG.INPUTS</code> (1 item)</summary>
+<summary>Default contents of <code>FOLLOW-FIND-SCREEN.INPUTS</code> (1 item)</summary>
 
 ```yaml
 INPUTS:
@@ -1742,7 +1674,7 @@ INPUTS:
 </details>
 
 <details>
-<summary>Default contents of <code>FOLLOW_PROMPT_DIALOG.BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>FOLLOW-FIND-SCREEN.BUTTONS</code> (2 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -1753,10 +1685,10 @@ BUTTONS:
 </details>
 
 <details>
-<summary>Default <code>FOLLOW_PROMPT_DIALOG</code> block as shipped</summary>
+<summary>Default <code>FOLLOW-FIND-SCREEN</code> block as shipped</summary>
 
 ```yaml
-FOLLOW_PROMPT_DIALOG:
+FOLLOW-FIND-SCREEN:
   TITLE: "Follow Player"
   EXTERNAL-TITLE: "Follow Player"
   AFTER-ACTION: NONE
@@ -1778,35 +1710,35 @@ FOLLOW_PROMPT_DIALOG:
 
 ---
 
-## Section: `FOLLOW_SEARCH_RESULTS_DIALOG`
+## Section: `FOLLOW-RESULTS-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `FOLLOW_SEARCH_RESULTS_DIALOG.TITLE` | `string` | Any text | `Follow Results` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `FOLLOW_SEARCH_RESULTS_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Follow Results` | External title. |
-| `FOLLOW_SEARCH_RESULTS_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `FOLLOW_SEARCH_RESULTS_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `FOLLOW_SEARCH_RESULTS_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `100` | Button width. |
-| `FOLLOW_SEARCH_RESULTS_DIALOG.BACK-WIDTH` | `integer` | Any integer | `100` | Back width. |
-| `FOLLOW_SEARCH_RESULTS_DIALOG.BACK-LABEL` | `string` | Any text | `Back` | Back label. |
-| `FOLLOW_SEARCH_RESULTS_DIALOG.BACK-ACTION` | `string` | Any text | `ultimatedonutsmp2:friends_follow_prompt` | Back action. |
-| `FOLLOW_SEARCH_RESULTS_DIALOG.NO-RESULTS` | `string` | Any text | `&7No players matched that name.` | No results. |
+| `FOLLOW-RESULTS-SCREEN.TITLE` | `string` | Any text | `Follow Results` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `FOLLOW-RESULTS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Follow Results` | External title. |
+| `FOLLOW-RESULTS-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `FOLLOW-RESULTS-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `FOLLOW-RESULTS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `FOLLOW-RESULTS-SCREEN.RETURN-WIDTH` | `integer` | Any integer | `100` | Return width. |
+| `FOLLOW-RESULTS-SCREEN.RETURN-LABEL` | `string` | Any text | `Back` | Return label. |
+| `FOLLOW-RESULTS-SCREEN.RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:friends_follow_prompt` | Return action. |
+| `FOLLOW-RESULTS-SCREEN.NO-RESULTS` | `string` | Any text | `&7No players matched that name.` | No results. |
 
 <details>
-<summary>Default <code>FOLLOW_SEARCH_RESULTS_DIALOG</code> block as shipped</summary>
+<summary>Default <code>FOLLOW-RESULTS-SCREEN</code> block as shipped</summary>
 
 ```yaml
-FOLLOW_SEARCH_RESULTS_DIALOG:
+FOLLOW-RESULTS-SCREEN:
   TITLE: "Follow Results"
   EXTERNAL-TITLE: "Follow Results"
   AFTER-ACTION: NONE
   COLUMNS: 2
-  BUTTON-WIDTH: 100
-  BACK-WIDTH: 100
-  BACK-LABEL: "Back"
-  BACK-ACTION: "ultimatedonutsmp2:friends_follow_prompt"
+  CELL-WIDTH: 100
+  RETURN-WIDTH: 100
+  RETURN-LABEL: "Back"
+  RETURN-ACTION: "ultimatedonutsmp2:friends_follow_prompt"
   NO-RESULTS: "&7No players matched that name."
 ```
 
@@ -1814,38 +1746,38 @@ FOLLOW_SEARCH_RESULTS_DIALOG:
 
 ---
 
-## Section: `FRIEND_DETAILS_DIALOG`
+## Section: `FRIEND-PROFILE-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `FRIEND_DETAILS_DIALOG.TITLE` | `string` | Any text | `%name% Following` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `FRIEND_DETAILS_DIALOG.TITLE-FOLLOWING` | `string` | Any text | `%name% Following` | Title following. |
-| `FRIEND_DETAILS_DIALOG.TITLE-FRIENDS` | `string` | Any text | `%name% Friends` | Title friends. |
-| `FRIEND_DETAILS_DIALOG.TITLE-FOLLOWERS` | `string` | Any text | `%name% Followers` | Title followers. |
-| `FRIEND_DETAILS_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `%name% Following` | External title. |
-| `FRIEND_DETAILS_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `FRIEND_DETAILS_DIALOG.COLUMNS` | `integer` | Any integer | `1` | Columns. |
-| `FRIEND_DETAILS_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `300` | Button width. |
-| `FRIEND_DETAILS_DIALOG.BACK-WIDTH` | `integer` | Any integer | `150` | Back width. |
-| `FRIEND_DETAILS_DIALOG.VIEW-STATS-LABEL` | `string` | Any text | `View Stats` | View stats label. |
-| `FRIEND_DETAILS_DIALOG.VIEW-STATS-TOOLTIP` | `string` | Any text | `See %name%'s profile` | View stats tooltip. |
-| `FRIEND_DETAILS_DIALOG.PAY-LABEL` | `string` | Any text | `Pay` | Pay label. |
-| `FRIEND_DETAILS_DIALOG.PAY-TOOLTIP` | `string` | Any text | `Send money to %name%` | Pay tooltip. |
-| `FRIEND_DETAILS_DIALOG.TELEPORT-LABEL` | `string` | Any text | `Teleport` | Teleport label. |
-| `FRIEND_DETAILS_DIALOG.TELEPORT-TOOLTIP` | `string` | Any text | `Teleport to or bring %name%` | Teleport tooltip. |
-| `FRIEND_DETAILS_DIALOG.SETTINGS-LABEL` | `string` | Any text | `Settings` | Settings label. |
-| `FRIEND_DETAILS_DIALOG.SETTINGS-TOOLTIP` | `string` | Any text | `Change settings for %name%` | Settings tooltip. |
-| `FRIEND_DETAILS_DIALOG.FOLLOW-LABEL` | `string` | Any text | `&#00FC00Follow` | Follow label. |
-| `FRIEND_DETAILS_DIALOG.UNFOLLOW-LABEL` | `string` | Any text | `&cUnfollow` | Unfollow label. |
-| `FRIEND_DETAILS_DIALOG.BACK-LABEL` | `string` | Any text | `Back` | Back label. |
+| `FRIEND-PROFILE-SCREEN.TITLE` | `string` | Any text | `%name% Following` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `FRIEND-PROFILE-SCREEN.TITLE-FOLLOWING` | `string` | Any text | `%name% Following` | Title following. |
+| `FRIEND-PROFILE-SCREEN.TITLE-FRIENDS` | `string` | Any text | `%name% Friends` | Title friends. |
+| `FRIEND-PROFILE-SCREEN.TITLE-FOLLOWERS` | `string` | Any text | `%name% Followers` | Title followers. |
+| `FRIEND-PROFILE-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `%name% Following` | External title. |
+| `FRIEND-PROFILE-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `FRIEND-PROFILE-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `FRIEND-PROFILE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `300` | Cell width. |
+| `FRIEND-PROFILE-SCREEN.RETURN-WIDTH` | `integer` | Any integer | `150` | Return width. |
+| `FRIEND-PROFILE-SCREEN.PROFILE-LABEL` | `string` | Any text | `View Stats` | Profile label. |
+| `FRIEND-PROFILE-SCREEN.PROFILE-TOOLTIP` | `string` | Any text | `See %name%'s profile` | Profile tooltip. |
+| `FRIEND-PROFILE-SCREEN.SEND-MONEY-LABEL` | `string` | Any text | `Pay` | Send money label. |
+| `FRIEND-PROFILE-SCREEN.SEND-MONEY-TOOLTIP` | `string` | Any text | `Send money to %name%` | Send money tooltip. |
+| `FRIEND-PROFILE-SCREEN.TRAVEL-LABEL` | `string` | Any text | `Teleport` | Travel label. |
+| `FRIEND-PROFILE-SCREEN.TRAVEL-TOOLTIP` | `string` | Any text | `Teleport to or bring %name%` | Travel tooltip. |
+| `FRIEND-PROFILE-SCREEN.RIGHTS-LABEL` | `string` | Any text | `Settings` | Rights label. |
+| `FRIEND-PROFILE-SCREEN.RIGHTS-TOOLTIP` | `string` | Any text | `Change settings for %name%` | Rights tooltip. |
+| `FRIEND-PROFILE-SCREEN.ADD-FOLLOW-LABEL` | `string` | Any text | `&#00FC00Follow` | Add follow label. |
+| `FRIEND-PROFILE-SCREEN.DROP-FOLLOW-LABEL` | `string` | Any text | `&cUnfollow` | Drop follow label. |
+| `FRIEND-PROFILE-SCREEN.RETURN-LABEL` | `string` | Any text | `Back` | Return label. |
 
 <details>
-<summary>Default <code>FRIEND_DETAILS_DIALOG</code> block as shipped</summary>
+<summary>Default <code>FRIEND-PROFILE-SCREEN</code> block as shipped</summary>
 
 ```yaml
-FRIEND_DETAILS_DIALOG:
+FRIEND-PROFILE-SCREEN:
   TITLE: "%name% Following"
   TITLE-FOLLOWING: "%name% Following"
   TITLE-FRIENDS: "%name% Friends"
@@ -1853,99 +1785,99 @@ FRIEND_DETAILS_DIALOG:
   EXTERNAL-TITLE: "%name% Following"
   AFTER-ACTION: NONE
   COLUMNS: 1
-  BUTTON-WIDTH: 300
-  BACK-WIDTH: 150
-  VIEW-STATS-LABEL: "View Stats"
-  VIEW-STATS-TOOLTIP: "See %name%'s profile"
-  PAY-LABEL: "Pay"
-  PAY-TOOLTIP: "Send money to %name%"
-  TELEPORT-LABEL: "Teleport"
-  TELEPORT-TOOLTIP: "Teleport to or bring %name%"
-  SETTINGS-LABEL: "Settings"
-  SETTINGS-TOOLTIP: "Change settings for %name%"
-  FOLLOW-LABEL: "&#00FC00Follow"
-  UNFOLLOW-LABEL: "&cUnfollow"
-  BACK-LABEL: "Back"
+  CELL-WIDTH: 300
+  RETURN-WIDTH: 150
+  PROFILE-LABEL: "View Stats"
+  PROFILE-TOOLTIP: "See %name%'s profile"
+  SEND-MONEY-LABEL: "Pay"
+  SEND-MONEY-TOOLTIP: "Send money to %name%"
+  TRAVEL-LABEL: "Teleport"
+  TRAVEL-TOOLTIP: "Teleport to or bring %name%"
+  RIGHTS-LABEL: "Settings"
+  RIGHTS-TOOLTIP: "Change settings for %name%"
+  ADD-FOLLOW-LABEL: "&#00FC00Follow"
+  DROP-FOLLOW-LABEL: "&cUnfollow"
+  RETURN-LABEL: "Back"
 ```
 
 </details>
 
 ---
 
-## Section: `FRIEND_SETTINGS_DIALOG`
+## Section: `FRIEND-RIGHTS-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `FRIEND_SETTINGS_DIALOG.TITLE` | `string` | Any text | `%name% — Settings` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `FRIEND_SETTINGS_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `%name% — Settings` | External title. |
-| `FRIEND_SETTINGS_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `FRIEND_SETTINGS_DIALOG.COLUMNS` | `integer` | Any integer | `1` | Columns. |
-| `FRIEND_SETTINGS_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `300` | Button width. |
-| `FRIEND_SETTINGS_DIALOG.BACK-WIDTH` | `integer` | Any integer | `300` | Back width. |
-| `FRIEND_SETTINGS_DIALOG.ACTIVITY-LABEL` | `string` | Any text | `See Activity: %state%` | Activity label. |
-| `FRIEND_SETTINGS_DIALOG.TRANSACTIONS-LABEL` | `string` | Any text | `See Transactions: %state%` | Transactions label. |
-| `FRIEND_SETTINGS_DIALOG.MESSAGE-LABEL` | `string` | Any text | `Can Message: %state%` | Message label. |
-| `FRIEND_SETTINGS_DIALOG.TPA-LABEL` | `string` | Any text | `Can Teleport Request: %state%` | Tpa label. |
-| `FRIEND_SETTINGS_DIALOG.AUTO-TPA-LABEL` | `string` | Any text | `Auto Accept TPAs: %state%` | Auto tpa label. |
-| `FRIEND_SETTINGS_DIALOG.PAY-LABEL` | `string` | Any text | `Can Pay You: %state%` | Pay label. |
-| `FRIEND_SETTINGS_DIALOG.BACK-LABEL` | `string` | Any text | `Back` | Back label. |
-| `FRIEND_SETTINGS_DIALOG.STATE-TRUE` | `string` | Any text | `&aON` | State true. |
-| `FRIEND_SETTINGS_DIALOG.STATE-FALSE` | `string` | Any text | `&cOFF` | State false. |
+| `FRIEND-RIGHTS-SCREEN.TITLE` | `string` | Any text | `%name% — Settings` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `FRIEND-RIGHTS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `%name% — Settings` | External title. |
+| `FRIEND-RIGHTS-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `FRIEND-RIGHTS-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `FRIEND-RIGHTS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `300` | Cell width. |
+| `FRIEND-RIGHTS-SCREEN.RETURN-WIDTH` | `integer` | Any integer | `300` | Return width. |
+| `FRIEND-RIGHTS-SCREEN.JOIN-ALERTS-LABEL` | `string` | Any text | `See Activity: %state%` | Join alerts label. |
+| `FRIEND-RIGHTS-SCREEN.TRADE-ALERTS-LABEL` | `string` | Any text | `See Transactions: %state%` | Trade alerts label. |
+| `FRIEND-RIGHTS-SCREEN.DIRECT-MESSAGE-LABEL` | `string` | Any text | `Can Message: %state%` | Direct message label. |
+| `FRIEND-RIGHTS-SCREEN.ASK-TPA-LABEL` | `string` | Any text | `Can Teleport Request: %state%` | Ask tpa label. |
+| `FRIEND-RIGHTS-SCREEN.INSTANT-TPA-LABEL` | `string` | Any text | `Auto Accept TPAs: %state%` | Instant tpa label. |
+| `FRIEND-RIGHTS-SCREEN.SEND-MONEY-LABEL` | `string` | Any text | `Can Pay You: %state%` | Send money label. |
+| `FRIEND-RIGHTS-SCREEN.RETURN-LABEL` | `string` | Any text | `Back` | Return label. |
+| `FRIEND-RIGHTS-SCREEN.STATE-ON` | `string` | Any text | `&aON` | State on. |
+| `FRIEND-RIGHTS-SCREEN.STATE-OFF` | `string` | Any text | `&cOFF` | State off. |
 
 <details>
-<summary>Default <code>FRIEND_SETTINGS_DIALOG</code> block as shipped</summary>
+<summary>Default <code>FRIEND-RIGHTS-SCREEN</code> block as shipped</summary>
 
 ```yaml
-FRIEND_SETTINGS_DIALOG:
+FRIEND-RIGHTS-SCREEN:
   TITLE: "%name% — Settings"
   EXTERNAL-TITLE: "%name% — Settings"
   AFTER-ACTION: NONE
   COLUMNS: 1
-  BUTTON-WIDTH: 300
-  BACK-WIDTH: 300
-  ACTIVITY-LABEL: "See Activity: %state%"
-  TRANSACTIONS-LABEL: "See Transactions: %state%"
-  MESSAGE-LABEL: "Can Message: %state%"
-  TPA-LABEL: "Can Teleport Request: %state%"
-  AUTO-TPA-LABEL: "Auto Accept TPAs: %state%"
-  PAY-LABEL: "Can Pay You: %state%"
-  BACK-LABEL: "Back"
-  STATE-TRUE: "&aON"
-  STATE-FALSE: "&cOFF"
+  CELL-WIDTH: 300
+  RETURN-WIDTH: 300
+  JOIN-ALERTS-LABEL: "See Activity: %state%"
+  TRADE-ALERTS-LABEL: "See Transactions: %state%"
+  DIRECT-MESSAGE-LABEL: "Can Message: %state%"
+  ASK-TPA-LABEL: "Can Teleport Request: %state%"
+  INSTANT-TPA-LABEL: "Auto Accept TPAs: %state%"
+  SEND-MONEY-LABEL: "Can Pay You: %state%"
+  RETURN-LABEL: "Back"
+  STATE-ON: "&aON"
+  STATE-OFF: "&cOFF"
 ```
 
 </details>
 
 ---
 
-## Section: `RTP_QUEUE_DIALOG`
+## Section: `RTP-QUEUE-SCREEN`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RTP_QUEUE_DIALOG.TITLE` | `string` | Any text | `RTP Queue` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `RTP_QUEUE_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `RTP Queue` | External title. |
-| `RTP_QUEUE_DIALOG.CAN-CLOSE-WITH-ESCAPE` | `boolean` | `true`, `false` | `true` | On/off for can close with escape. |
-| `RTP_QUEUE_DIALOG.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
-| `RTP_QUEUE_DIALOG.PAUSE` | `boolean` | `true`, `false` | `false` | On/off for pause. |
-| `RTP_QUEUE_DIALOG.ITEM` | `string` | Any text | `''` | Item. |
-| `RTP_QUEUE_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `RTP_QUEUE_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `100` | Button width. |
-| `RTP_QUEUE_DIALOG.TEXT-WIDTH` | `integer` | Any integer | `200` | Text width. |
-| `RTP_QUEUE_DIALOG.QUESTION` | `string` | Any text | `Are you sure you want to randomly teleport with another p…` | Question. |
-| `RTP_QUEUE_DIALOG.NO-LABEL` | `string` | Any text | `&cNo` | No label. |
-| `RTP_QUEUE_DIALOG.NO-ACTION` | `string` | Any text | `ultimatedonutsmp2:rtp_queue_deny` | No action. |
-| `RTP_QUEUE_DIALOG.YES-LABEL` | `string` | Any text | `&#00FC00Yes` | Yes label. |
-| `RTP_QUEUE_DIALOG.YES-ACTION` | `string` | Any text | `ultimatedonutsmp2:rtp_queue_accept` | Yes action. |
+| `RTP-QUEUE-SCREEN.TITLE` | `string` | Any text | `RTP Queue` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `RTP-QUEUE-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `RTP Queue` | External title. |
+| `RTP-QUEUE-SCREEN.CAN-CLOSE-WITH-ESCAPE` | `boolean` | `true`, `false` | `true` | On/off for can close with escape. |
+| `RTP-QUEUE-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `RTP-QUEUE-SCREEN.PAUSE` | `boolean` | `true`, `false` | `false` | On/off for pause. |
+| `RTP-QUEUE-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
+| `RTP-QUEUE-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `RTP-QUEUE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `RTP-QUEUE-SCREEN.TEXT-WIDTH` | `integer` | Any integer | `200` | Text width. |
+| `RTP-QUEUE-SCREEN.PROMPT-TEXT` | `string` | Any text | `Are you sure you want to randomly teleport with another p…` | Prompt text. |
+| `RTP-QUEUE-SCREEN.DECLINE-LABEL` | `string` | Any text | `&cNo` | Decline label. |
+| `RTP-QUEUE-SCREEN.DECLINE-ACTION` | `string` | Any text | `ultimatedonutsmp2:rtp_queue_deny` | Decline action. |
+| `RTP-QUEUE-SCREEN.ACCEPT-LABEL` | `string` | Any text | `&#00FC00Yes` | Accept label. |
+| `RTP-QUEUE-SCREEN.ACCEPT-ACTION` | `string` | Any text | `ultimatedonutsmp2:rtp_queue_accept` | Accept action. |
 
 <details>
-<summary>Default <code>RTP_QUEUE_DIALOG</code> block as shipped</summary>
+<summary>Default <code>RTP-QUEUE-SCREEN</code> block as shipped</summary>
 
 ```yaml
-RTP_QUEUE_DIALOG:
+RTP-QUEUE-SCREEN:
   TITLE: "RTP Queue"
   EXTERNAL-TITLE: "RTP Queue"
   CAN-CLOSE-WITH-ESCAPE: true
@@ -1953,13 +1885,13 @@ RTP_QUEUE_DIALOG:
   PAUSE: false
   ITEM: ""
   COLUMNS: 2
-  BUTTON-WIDTH: 100
+  CELL-WIDTH: 100
   TEXT-WIDTH: 200
-  QUESTION: "Are you sure you want to randomly teleport with another player?"
-  NO-LABEL: "&cNo"
-  NO-ACTION: "ultimatedonutsmp2:rtp_queue_deny"
-  YES-LABEL: "&#00FC00Yes"
-  YES-ACTION: "ultimatedonutsmp2:rtp_queue_accept"
+  PROMPT-TEXT: "Are you sure you want to randomly teleport with another player?"
+  DECLINE-LABEL: "&cNo"
+  DECLINE-ACTION: "ultimatedonutsmp2:rtp_queue_deny"
+  ACCEPT-LABEL: "&#00FC00Yes"
+  ACCEPT-ACTION: "ultimatedonutsmp2:rtp_queue_accept"
 ```
 
 </details>
@@ -1974,16 +1906,16 @@ RTP_QUEUE_DIALOG:
 
 | Screen | What it is |
 | :--- | :--- |
-| `AMETHYST_TYPE_DIALOG` | One button per tool. Label is `%icon% %name%`; tooltip is that tool's lore. |
-| `AMETHYST_PLAYER_DIALOG` | Every known player, online first. Button label is the 2D skin head plus nick. Lore is `PLAYER-ONLINE` or `PLAYER-OFFLINE` with `{time}` as `d`/`h`/`m`. |
-| `AMETHYST_PLAYER_SEARCH_DIALOG` | Name filter for the player list. |
-| `AMETHYST_DURATION_DIALOG` | Preset buttons labelled `1h`, `5h`, `10h`, `1d`, `5d` (not `3600`) plus Custom. |
-| `AMETHYST_DURATION_CUSTOM_DIALOG` | Text input. Accepts `1h`, `5d`, `1d 5h`, or seconds. |
+| `AMETHYST-TYPE-SCREEN` | One button per tool. Label is `%icon% %name%`; tooltip is that tool's lore. |
+| `AMETHYST-PLAYER-SCREEN` | Every known player, online first. Button label is the 2D skin head plus nick. Lore is `PLAYER-ONLINE` or `PLAYER-OFFLINE` with `{time}` as `d`/`h`/`m`. |
+| `AMETHYST-PLAYER-LOOKUP-SCREEN` | Name filter for the player list. |
+| `AMETHYST-DURATION-SCREEN` | Preset buttons labelled `1h`, `5h`, `10h`, `1d`, `5d` (not `3600`) plus Custom. |
+| `AMETHYST-DURATION-TYPED-SCREEN` | Text input. Accepts `1h`, `5d`, `1d 5h`, or seconds. |
 
 Offline grants are written to `plugins/UltimateDonutSmp2/amethyst-pending.yml` and given on join, with the same `RECEIVED` chat as an online grant.
 
 ```yaml
-AMETHYST_DURATION_DIALOG:
+AMETHYST-DURATION-SCREEN:
   TITLE: "Duration for %target%"
   COLUMNS: 2
   DURATIONS:

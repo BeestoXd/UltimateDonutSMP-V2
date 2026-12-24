@@ -29,6 +29,6 @@ class SellSoundsTest {
         ConfigManager manager = new ConfigManager(null);
         assertEquals("minecraft:entity.experience_orb.pickup|1.0|1.0", manager.getSound("SELL.SUCCESS"));
         assertEquals("minecraft:entity.experience_orb.pickup|1.0|1.0", manager.getSound("SHOP.SELL-SUCCESS"));
-        assertEquals("minecraft:entity.player.levelup|1.0|2.0", manager.getSound("SELL.LEVEL-UP"));
+        assertEquals("minecraft:entity.player.levelup|1.0|2.0", manager.getSound("SELL.TIER-UP"));
     }
 }

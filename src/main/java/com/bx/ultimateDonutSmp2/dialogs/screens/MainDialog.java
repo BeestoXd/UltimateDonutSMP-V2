@@ -18,7 +18,7 @@ import java.util.Map;
 /** The root grid every other dialog hangs off. */
 public final class MainDialog extends DialogScreen {
 
-    private static final String PATH = "DONUT_SMP_DIALOG";
+    private static final String PATH = "MAIN-SCREEN";
 
     public MainDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
         super(plugin, config, sessions);

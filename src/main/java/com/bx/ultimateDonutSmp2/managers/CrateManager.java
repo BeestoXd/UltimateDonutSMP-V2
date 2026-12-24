@@ -115,9 +115,9 @@ public class CrateManager {
         cratesConfig.set(path + ".MENU.SIZE", 27);
         cratesConfig.set(path + ".MENU.FILLER", Material.BLACK_STAINED_GLASS_PANE.name());
         cratesConfig.set(path + ".MENU.BACK-SLOT", 26);
-        cratesConfig.set(path + ".MENU.BACK-BUTTON.MATERIAL", Material.BARRIER.name());
-        cratesConfig.set(path + ".MENU.BACK-BUTTON.DISPLAY-NAME", "&cBack");
-        cratesConfig.set(path + ".MENU.BACK-BUTTON.LORE", List.of("&7Return to the crate list."));
+        cratesConfig.set(path + ".MENU.RETURN-BUTTON.MATERIAL", Material.BARRIER.name());
+        cratesConfig.set(path + ".MENU.RETURN-BUTTON.DISPLAY-NAME", "&cBack");
+        cratesConfig.set(path + ".MENU.RETURN-BUTTON.LORE", List.of("&7Return to the crate list."));
         cratesConfig.createSection(path + ".REWARDS");
 
         if (!plugin.getConfigManager().saveCrates()) {
@@ -608,7 +608,7 @@ public class CrateManager {
         }
         if (!hasAccess(player, crate)) {
             return new OpenResult(false, FailureReason.NO_PERMISSION,
-                    "&cyou do not have permission to open this crate.", crate);
+                    "&cYou are not allowed to open this crate.", crate);
         }
         CrateOpenSession existing = activeSessions.get(player.getUniqueId());
         // reopening the same crate before picking a reward is not an error — block clicks
@@ -784,7 +784,7 @@ public class CrateManager {
 
         String claimMessage = applyPlaceholders(
                 plugin.getConfigManager().getMessageOrDefault(
-                        "CRATES.CLAIM-SUCCESS",
+                        "CRATES.COLLECTED",
                         "&7you claimed &f{reward}&7 from &b{crate}&7."
                 ),
                 player,
@@ -1641,9 +1641,9 @@ public class CrateManager {
                 parseMaterial(section.getString("FILLER"), Material.GRAY_STAINED_GLASS_PANE, "crate confirm filler"),
                 section.getInt("PREVIEW-SLOT", 13),
                 section.getInt("CONFIRM-SLOT", 15),
-                parseDisplayItem(section.getConfigurationSection("CONFIRM-BUTTON"), "crate confirm button", Material.LIME_STAINED_GLASS_PANE),
-                section.getInt("CANCEL-BUTTON.SLOT", section.getInt("CANCEL-SLOT", 11)),
-                parseDisplayItem(section.getConfigurationSection("CANCEL-BUTTON"), "crate cancel button", Material.RED_STAINED_GLASS_PANE)
+                parseDisplayItem(section.getConfigurationSection("ACCEPT-BUTTON"), "crate confirm button", Material.LIME_STAINED_GLASS_PANE),
+                section.getInt("DECLINE-BUTTON.SLOT", section.getInt("CANCEL-SLOT", 11)),
+                parseDisplayItem(section.getConfigurationSection("DECLINE-BUTTON"), "crate cancel button", Material.RED_STAINED_GLASS_PANE)
         );
     }
 
@@ -1681,7 +1681,7 @@ public class CrateManager {
                 size,
                 parseMaterial(section.getString("FILLER"), Material.BLACK_STAINED_GLASS_PANE, "crate menu filler"),
                 section.getInt("BACK-SLOT", size - 1),
-                parseDisplayItem(section.getConfigurationSection("BACK-BUTTON"), "crate back button", Material.BARRIER)
+                parseDisplayItem(section.getConfigurationSection("RETURN-BUTTON"), "crate back button", Material.BARRIER)
         );
     }
 

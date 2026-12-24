@@ -19,7 +19,7 @@ import java.util.Map;
 
 public class LeaderboardTypeMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "LEADERBOARDS-MENU.TYPE-MENU";
+    private static final String MENU_PATH = "TOP-PLAYERS-MENU.TYPE-RANKING";
     private static final int[] ENTRY_SLOTS = {
             10, 11, 12, 13, 14, 15, 16,
             19, 20, 21, 22, 23, 24, 25,
@@ -49,7 +49,7 @@ public class LeaderboardTypeMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill("LEADERBOARDS-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        fill("TOP-PLAYERS-MENU", Material.GRAY_STAINED_GLASS_PANE);
 
         int offset = page * ENTRY_SLOTS.length;
         List<LeaderboardManager.LeaderboardEntry> entries =
@@ -104,7 +104,7 @@ public class LeaderboardTypeMenu extends BaseMenu {
     @Override
     public void handleClick(int slot, Player player) {
         if (slot == 45) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             new LeaderboardMenu(plugin).open(player);
             return;
         }
@@ -193,7 +193,7 @@ public class LeaderboardTypeMenu extends BaseMenu {
     }
 
     private Material currentTypeMaterial() {
-        ConfigurationSection buttons = plugin.getConfigManager().getMenus().getConfigurationSection("LEADERBOARDS-MENU.BUTTONS");
+        ConfigurationSection buttons = plugin.getConfigManager().getMenus().getConfigurationSection("TOP-PLAYERS-MENU.BUTTONS");
         if (buttons == null) {
             return Material.NETHER_STAR;
         }
@@ -216,20 +216,20 @@ public class LeaderboardTypeMenu extends BaseMenu {
 
     private String previousPageTitle() {
         return plugin.getConfigManager().getMenus()
-                .getString("GLOBAL.PAGE-MENU.BACK-BUTTON", "&aBack");
+                .getString("GLOBAL.PAGING.RETURN-BUTTON", "&aBack");
     }
 
     private List<String> previousPageLore() {
-        return getLore(plugin.getConfigManager().getMenus().getConfigurationSection("GLOBAL.PAGE-MENU"), "BACK-LORE");
+        return getLore(plugin.getConfigManager().getMenus().getConfigurationSection("GLOBAL.PAGING"), "RETURN-LORE");
     }
 
     private String nextPageTitle() {
         return plugin.getConfigManager().getMenus()
-                .getString("GLOBAL.PAGE-MENU.NEXT-BUTTON", "&aNext");
+                .getString("GLOBAL.PAGING.FORWARD-BUTTON", "&aNext");
     }
 
     private List<String> nextPageLore() {
-        return getLore(plugin.getConfigManager().getMenus().getConfigurationSection("GLOBAL.PAGE-MENU"), "NEXT-LORE");
+        return getLore(plugin.getConfigManager().getMenus().getConfigurationSection("GLOBAL.PAGING"), "FORWARD-LORE");
     }
 
     private String valueOrDefault(ConfigurationSection section, String key, String fallback) {

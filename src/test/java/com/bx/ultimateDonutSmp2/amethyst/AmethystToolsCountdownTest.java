@@ -60,8 +60,8 @@ class AmethystToolsCountdownTest {
     @Test
     void countdownConfigurationSectionExistsInAmethystToolsYml() {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/amethyst-tools.yml"));
-        ConfigurationSection countdown = config.getConfigurationSection("AMETHYST-TOOLS.COUNTDOWN");
-        assertNotNull(countdown, "AMETHYST-TOOLS.COUNTDOWN section must be configured");
+        ConfigurationSection countdown = config.getConfigurationSection("AMETHYST-GEAR.COUNTDOWN");
+        assertNotNull(countdown, "AMETHYST-GEAR.COUNTDOWN section must be configured");
 
         assertTrue(countdown.getBoolean("ENABLED"), "COUNTDOWN.ENABLED defaults to true");
         assertTrue(countdown.getBoolean("PREVENT-HELD-TOOL-ANIMATION"),

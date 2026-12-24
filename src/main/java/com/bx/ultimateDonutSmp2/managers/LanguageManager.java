@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.migration.FormerDefaultTexts;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import org.bukkit.configuration.ConfigurationSection;
@@ -54,8 +55,8 @@ public class LanguageManager {
             "CUBOID"
     );
     private static final List<String> MENU_EXCLUDED_PATHS = List.of(
-            "MEDIA-MENU", "RULES-MENU", "SERVER-INFO-MENU", "SERVERS-MENU",
-            "SPAWN-MENU.AREAS", "AFK-MENU.AREAS"
+            "MEDIA-RANK-MENU", "RULE-PAGES-MENU", "GUIDE-MENU", "SERVERS-MENU",
+            "SPAWN-PICKER-MENU.AREAS", "AFK-PICKER-MENU.AREAS"
     );
 
     private final UltimateDonutSmp2 plugin;
@@ -368,13 +369,21 @@ public class LanguageManager {
         if (baselineSection == null) {
             return Set.of();
         }
+        // Configs written by an earlier version still hold the defaults of that version. They are
+        // English, so they only say something about a server whose fallback is English as well.
+        FormerDefaultTexts formerDefaults = DEFAULT_LOCALE.equalsIgnoreCase(fallbackLocale)
+                ? FormerDefaultTexts.bundled()
+                : null;
         Set<String> customized = new HashSet<>();
         for (String key : baselineSection.getKeys(true)) {
             if (baselineSection.isConfigurationSection(key)) {
                 continue;
             }
             Object legacyValue = legacyConfiguration.get(key);
-            if (legacyValue != null && !legacyValue.equals(baselineSection.get(key))) {
+            if (legacyValue == null || legacyValue.equals(baselineSection.get(key))) {
+                continue;
+            }
+            if (formerDefaults == null || !formerDefaults.contains(rootPath + "." + key, legacyValue)) {
                 customized.add(key);
             }
         }
@@ -501,7 +510,7 @@ public class LanguageManager {
             return defaults;
         }
 
-        if ((current.contains("MENUS.SETTINGS-MENU-LEGACY") && !current.contains("MENUS.SETTINGS-MENU")) || current.contains("MENUS.SETTINGS-MENU.BUTTONS.TP_AUTO")) {
+        if ((current.contains("MENUS.SETTINGS-MENU-LEGACY") && !current.contains("MENUS.PREFERENCES-MENU")) || current.contains("MENUS.PREFERENCES-MENU.BUTTONS.TP_AUTO")) {
             plugin.getLogger().warning("Detected legacy language file format for " + locale + ". Resetting it to default...");
             backupInvalidLanguage(target);
             target.delete();
@@ -528,9 +537,9 @@ public class LanguageManager {
         mergeSection(target, "MESSAGES", config.getLegacyMessages(), force);
         mergeSection(target, "DEATH_MESSAGES", config.getLegacyDeathMessages(), force);
         mergeTranslatableSection(target, "MENUS", config.getLegacyMenus(), true, MENU_EXCLUDED_PATHS, force);
-        mergeFeature(target, "RTP", config.getRtp(), List.of("DENIED-WORLDS", "WORLD-SETTINGS", "LOBBY-WORLDS"), force);
+        mergeFeature(target, "RTP", config.getRtp(), List.of("BLOCKED-WORLDS", "WORLD-RANGES", "LOBBY-WORLDS"), force);
         mergeFeature(target, "AMETHYST_TOOLS", config.getAmethystTools(),
-                List.of("AMETHYST-TOOLS.DRILL.DISABLED-BLOCKS"), force);
+                List.of("AMETHYST-GEAR.DRILL.DISABLED-BLOCKS"), force);
         mergeFeature(target, "ENDER_CHEST", config.getEnderChest(), List.of(), force);
         mergeFeature(target, "INVSEE", config.getInvsee(), List.of(), force);
         mergeFeature(target, "FREEZE", config.getFreeze(), List.of("FREEZE.SERVER-NAME", "FREEZE.ALLOWED-COMMANDS"), force);
@@ -546,7 +555,7 @@ public class LanguageManager {
                 "NETWORK-STATUS.SERVERS", "NETWORK.LOCAL_DISPLAY_NAME", "NETWORK-STATUS.LOCAL-DISPLAY-NAME"), force);
         mergeFeature(target, "STAFF_MODE", config.getStaffMode(), List.of(), force);
         mergeFeature(target, "SERVER_WIPE", config.getServerWipe(), List.of(), force);
-        mergeFeature(target, "WORTH", config.getWorth(), List.of("BLOCK-ITEMS"), force);
+        mergeFeature(target, "WORTH", config.getWorth(), List.of("UNSELLABLE-ITEMS"), force);
         mergeShopText(target, config.getLegacyShop(), force);
         mergeFeature(target, "HIDE", config.getHide(), List.of("ALIASES", "SKINS", "STAFF-MARKER"), force);
         mergeFeature(target, "ENCHANTMENTS", config.getEnchantments(), List.of(
@@ -625,7 +634,7 @@ public class LanguageManager {
             for (String part : parts) if (part.equals("MESSAGES") || part.endsWith("-MESSAGES")) return true;
         }
         for (String marker : TEXT_KEY_MARKERS) if (leaf.contains(marker)) return true;
-        return menu && Set.of("NEXT-BUTTON", "BACK-BUTTON", "FIRST-PAGE-BUTTON", "LAST-PAGE-BUTTON").contains(leaf);
+        return menu && Set.of("FORWARD-BUTTON", "RETURN-BUTTON", "START-BUTTON", "END-BUTTON").contains(leaf);
     }
 
     private static boolean isExcludedPath(String path, List<String> excludedPaths) {

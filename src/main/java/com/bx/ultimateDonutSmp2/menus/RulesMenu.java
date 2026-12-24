@@ -18,9 +18,9 @@ import java.util.Map;
 
 public class RulesMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "RULES-MENU";
+    private static final String MENU_PATH = "RULE-PAGES-MENU";
     private static final String BUTTONS_PATH = MENU_PATH + ".BUTTONS";
-    private static final String CLICK_SOUND_PATH = "MENUS.BUTTON-CLICK";
+    private static final String CLICK_SOUND_PATH = "MENUS.CLICK";
 
     private final List<RulesButton> buttons;
     private final Map<Integer, RulesButton> slotButtons = new HashMap<>();
@@ -37,7 +37,7 @@ public class RulesMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill("RULES-MENU", Material.BLACK_STAINED_GLASS_PANE);
+        fill("RULE-PAGES-MENU", Material.BLACK_STAINED_GLASS_PANE);
         slotButtons.clear();
 
         int renderedButtons = 0;
@@ -54,7 +54,7 @@ public class RulesMenu extends BaseMenu {
         }
 
         if (renderedButtons == 0) {
-            setFallbackItem("&cNo usable rules buttons", "&7Fix rules-menu.buttons to use the GUI.");
+            setFallbackItem("&cNo usable rules buttons", "&7Fix rule-pages-menu.buttons to use the GUI.");
         }
     }
 

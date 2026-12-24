@@ -291,7 +291,7 @@ public class SellStatsAdminMenu extends BaseMenu {
         if (slot == TAB_REVENUE_SLOT) {
             mode = Mode.TOP_REVENUE;
             page = 0;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
@@ -299,7 +299,7 @@ public class SellStatsAdminMenu extends BaseMenu {
         if (slot == TAB_VOLUME_SLOT) {
             mode = Mode.TOP_VOLUME;
             page = 0;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
@@ -307,7 +307,7 @@ public class SellStatsAdminMenu extends BaseMenu {
         if (slot == TAB_SELLERS_SLOT) {
             mode = Mode.TOP_SELLERS;
             page = 0;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
@@ -315,27 +315,27 @@ public class SellStatsAdminMenu extends BaseMenu {
         if (slot == TAB_LOGS_SLOT) {
             mode = Mode.RECENT_LOGS;
             page = 0;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
 
         if (slot == EXPORT_SLOT) {
             exportReport(player);
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             return;
         }
 
         if (slot == PREVIOUS_PAGE_SLOT && page > 0) {
             page--;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == NEXT_PAGE_SLOT && page + 1 < totalPages) {
             page++;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
         }
     }

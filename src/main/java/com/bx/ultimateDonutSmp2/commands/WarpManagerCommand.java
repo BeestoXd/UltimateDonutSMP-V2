@@ -99,7 +99,7 @@ public class WarpManagerCommand implements CommandExecutor {
 
         String normalizedName = plugin.getWarpManager().normalizeName(requestedName);
         if (plugin.getWarpManager().warpExists(normalizedName)) {
-            sendMessage(sender, message("WARP.ALREADY-EXISTS",
+            sendMessage(sender, message("WARP.NAME-TAKEN",
                     "&cWarp '&e{name}&c' already exists.",
                     "{name}", normalizedName));
             return;

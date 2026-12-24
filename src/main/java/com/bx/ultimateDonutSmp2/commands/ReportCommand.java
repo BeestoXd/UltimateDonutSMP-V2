@@ -61,7 +61,7 @@ public class ReportCommand implements TabExecutor {
         if (reported == null) {
             reporter.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                     "REPORT.PLAYER_NOT_FOUND",
-                    "&cPlayer not found."
+                    "&cNo player with that name was found."
             )));
             return true;
         }

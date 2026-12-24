@@ -24,32 +24,32 @@ public class TpaConfirmMenu extends BaseMenu {
         super(
                 plugin,
                 plugin.getConfigManager().getMenus()
-                        .getString("TPA-CONFIRM-MENU.TITLE", "&8Confirm TPA {here}")
+                        .getString("TPA-PROMPT-MENU.TITLE", "&8Accept this Tpa{here}?")
                         .replace("{here}", tpaHere ? "Here" : ""),
-                plugin.getConfigManager().getMenus().getInt("TPA-CONFIRM-MENU.SIZE", 27)
+                plugin.getConfigManager().getMenus().getInt("TPA-PROMPT-MENU.SIZE", 27)
         );
         this.requesterName = requesterName;
         this.tpaHere = tpaHere;
     }
 
     public int getCancelSlot() {
-        return getMenus() != null ? getMenus().getInt("TPA-CONFIRM-MENU.BUTTONS.CANCEL.SLOT", 11) : 11;
+        return getMenus() != null ? getMenus().getInt("TPA-PROMPT-MENU.BUTTONS.CANCEL.SLOT", 11) : 11;
     }
 
     public int getLocationSlot() {
-        return getMenus() != null ? getMenus().getInt("TPA-CONFIRM-MENU.BUTTONS.LOCATION.SLOT", 12) : 12;
+        return getMenus() != null ? getMenus().getInt("TPA-PROMPT-MENU.BUTTONS.LOCATION.SLOT", 12) : 12;
     }
 
     public int getPlayerSlot() {
-        return getMenus() != null ? getMenus().getInt("TPA-CONFIRM-MENU.BUTTONS.PLAYER.SLOT", 13) : 13;
+        return getMenus() != null ? getMenus().getInt("TPA-PROMPT-MENU.BUTTONS.PLAYER.SLOT", 13) : 13;
     }
 
     public int getRegionSlot() {
-        return getMenus() != null ? getMenus().getInt("TPA-CONFIRM-MENU.BUTTONS.REGION.SLOT", 14) : 14;
+        return getMenus() != null ? getMenus().getInt("TPA-PROMPT-MENU.BUTTONS.REGION.SLOT", 14) : 14;
     }
 
     public int getConfirmSlot() {
-        return getMenus() != null ? getMenus().getInt("TPA-CONFIRM-MENU.BUTTONS.CONFIRM.SLOT", 15) : 15;
+        return getMenus() != null ? getMenus().getInt("TPA-PROMPT-MENU.BUTTONS.CONFIRM.SLOT", 15) : 15;
     }
 
     private FileConfiguration getMenus() {
@@ -59,7 +59,7 @@ public class TpaConfirmMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill("TPA-CONFIRM-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        fill("TPA-PROMPT-MENU", Material.GRAY_STAINED_GLASS_PANE);
 
         FileConfiguration menus = getMenus();
 
@@ -71,16 +71,16 @@ public class TpaConfirmMenu extends BaseMenu {
 
         // Cancel button
         String cancelMatStr = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.CANCEL.MATERIAL", "RED_STAINED_GLASS_PANE")
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.CANCEL.MATERIAL", "RED_STAINED_GLASS_PANE")
                 : "RED_STAINED_GLASS_PANE";
         Material cancelMaterial = ItemUtils.parseMaterial(cancelMatStr);
         if (cancelMaterial == null) cancelMaterial = Material.RED_STAINED_GLASS_PANE;
         String cancelName = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.CANCEL.NAME", menus.getString("TPA-CONFIRM-MENU.BUTTONS.CANCEL.DISPLAY-NAME", "&cCancel"))
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.CANCEL.NAME", menus.getString("TPA-PROMPT-MENU.BUTTONS.CANCEL.DISPLAY-NAME", "&cCancel"))
                 : "&cCancel";
         List<String> cancelLore = menus != null
-                ? ItemUtils.readLore(menus, "TPA-CONFIRM-MENU.BUTTONS.CANCEL.LORE", List.of("&fCLICK TO CANCEL"))
-                : List.of("&fCLICK TO CANCEL");
+                ? ItemUtils.readLore(menus, "TPA-PROMPT-MENU.BUTTONS.CANCEL.LORE", List.of("&fLeave everything as it is"))
+                : List.of("&fLeave everything as it is");
         set(getCancelSlot(), ItemUtils.createItem(
                 cancelMaterial,
                 applyPlaceholders(cancelName, worldName, ping),
@@ -89,15 +89,15 @@ public class TpaConfirmMenu extends BaseMenu {
 
         // Location button
         String locationMatStr = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.LOCATION.MATERIAL", "GRASS_BLOCK")
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.LOCATION.MATERIAL", "GRASS_BLOCK")
                 : "GRASS_BLOCK";
         Material locationMaterial = ItemUtils.parseMaterial(locationMatStr);
         if (locationMaterial == null) locationMaterial = Material.GRASS_BLOCK;
         String locationName = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.LOCATION.NAME", menus.getString("TPA-CONFIRM-MENU.BUTTONS.LOCATION.DISPLAY-NAME", "&#6BF18DLocation"))
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.LOCATION.NAME", menus.getString("TPA-PROMPT-MENU.BUTTONS.LOCATION.DISPLAY-NAME", "&#6BF18DLocation"))
                 : "&#6BF18DLocation";
         List<String> locationLore = menus != null
-                ? ItemUtils.readLore(menus, "TPA-CONFIRM-MENU.BUTTONS.LOCATION.LORE", List.of("&7{world}"))
+                ? ItemUtils.readLore(menus, "TPA-PROMPT-MENU.BUTTONS.LOCATION.LORE", List.of("&7{world}"))
                 : List.of("&7{world}");
         set(getLocationSlot(), ItemUtils.createItem(
                 locationMaterial,
@@ -107,15 +107,15 @@ public class TpaConfirmMenu extends BaseMenu {
 
         // Player button
         String playerMatStr = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.PLAYER.MATERIAL", "PLAYER_HEAD")
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.PLAYER.MATERIAL", "PLAYER_HEAD")
                 : "PLAYER_HEAD";
         Material playerMaterial = ItemUtils.parseMaterial(playerMatStr);
         if (playerMaterial == null) playerMaterial = Material.PLAYER_HEAD;
         String playerName = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.PLAYER.NAME", menus.getString("TPA-CONFIRM-MENU.BUTTONS.PLAYER.DISPLAY-NAME", "&#00FC00Player"))
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.PLAYER.NAME", menus.getString("TPA-PROMPT-MENU.BUTTONS.PLAYER.DISPLAY-NAME", "&#00FC00Player"))
                 : "&#00FC00Player";
         List<String> playerLore = menus != null
-                ? ItemUtils.readLore(menus, "TPA-CONFIRM-MENU.BUTTONS.PLAYER.LORE", List.of("&7{player}"))
+                ? ItemUtils.readLore(menus, "TPA-PROMPT-MENU.BUTTONS.PLAYER.LORE", List.of("&7{player}"))
                 : List.of("&7{player}");
         set(getPlayerSlot(), createRequesterItem(
                 playerMaterial,
@@ -125,16 +125,16 @@ public class TpaConfirmMenu extends BaseMenu {
 
         // Region button
         String regionMatStr = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.REGION.MATERIAL", "FEATHER")
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.REGION.MATERIAL", "FEATHER")
                 : "FEATHER";
         Material regionMaterial = ItemUtils.parseMaterial(regionMatStr);
         if (regionMaterial == null) regionMaterial = Material.FEATHER;
         String regionName = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.REGION.NAME", menus.getString("TPA-CONFIRM-MENU.BUTTONS.REGION.DISPLAY-NAME", "&#6BF18DRegion"))
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.REGION.NAME", menus.getString("TPA-PROMPT-MENU.BUTTONS.REGION.DISPLAY-NAME", "&#6BF18DRegion"))
                 : "&#6BF18DRegion";
         List<String> regionLore = menus != null
-                ? ItemUtils.readLore(menus, "TPA-CONFIRM-MENU.BUTTONS.REGION.LORE", List.of("&7NA East (&#0069D6${ping}ms&7)"))
-                : List.of("&7NA East (&#0069D6${ping}ms&7)");
+                ? ItemUtils.readLore(menus, "TPA-PROMPT-MENU.BUTTONS.REGION.LORE", List.of("&7Connection: &#0069D6${ping}ms"))
+                : List.of("&7Connection: &#0069D6${ping}ms");
         set(getRegionSlot(), ItemUtils.createItem(
                 regionMaterial,
                 applyPlaceholders(regionName, worldName, ping),
@@ -143,16 +143,16 @@ public class TpaConfirmMenu extends BaseMenu {
 
         // Confirm button
         String confirmMatStr = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.CONFIRM.MATERIAL", "LIME_STAINED_GLASS_PANE")
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.CONFIRM.MATERIAL", "LIME_STAINED_GLASS_PANE")
                 : "LIME_STAINED_GLASS_PANE";
         Material confirmMaterial = ItemUtils.parseMaterial(confirmMatStr);
         if (confirmMaterial == null) confirmMaterial = Material.LIME_STAINED_GLASS_PANE;
         String confirmName = menus != null
-                ? menus.getString("TPA-CONFIRM-MENU.BUTTONS.CONFIRM.NAME", menus.getString("TPA-CONFIRM-MENU.BUTTONS.CONFIRM.DISPLAY-NAME", "&aConfirm"))
+                ? menus.getString("TPA-PROMPT-MENU.BUTTONS.CONFIRM.NAME", menus.getString("TPA-PROMPT-MENU.BUTTONS.CONFIRM.DISPLAY-NAME", "&aConfirm"))
                 : "&aConfirm";
         List<String> confirmLore = menus != null
-                ? ItemUtils.readLore(menus, "TPA-CONFIRM-MENU.BUTTONS.CONFIRM.LORE", List.of("&fCLICK TO CONFIRM"))
-                : List.of("&fCLICK TO CONFIRM");
+                ? ItemUtils.readLore(menus, "TPA-PROMPT-MENU.BUTTONS.CONFIRM.LORE", List.of("&fYes, go ahead"))
+                : List.of("&fYes, go ahead");
         set(getConfirmSlot(), ItemUtils.createItem(
                 confirmMaterial,
                 applyPlaceholders(confirmName, worldName, ping),
@@ -166,7 +166,7 @@ public class TpaConfirmMenu extends BaseMenu {
         int confirmSlot = getConfirmSlot();
         if (slot != cancelSlot && slot != confirmSlot) return;
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
 
         if (slot == cancelSlot) {

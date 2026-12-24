@@ -2,7 +2,7 @@
 
 Amethyst Tools are the timed premium tools sold in the Shard Shop: a drill that breaks a
 3x3 face at once, a chopper that fells a whole tree, and the other variants defined here.
-Looking down stays one flat square unless `AMETHYST-TOOLS.DRILL.DOWN` is `COLUMN`, which
+Looking down stays one flat square unless `AMETHYST-GEAR.DRILL.DOWN` is `COLUMN`, which
 breaks a single row of `RADIUS * 2 + 1` blocks (3×1 at the default radius) for that many
 layers straight down, aligned to the player's facing. Sideways strikes stay one square, and
 the shovel ignores `DOWN`.
@@ -10,7 +10,7 @@ Each tool is handed out with a lifetime attached, and `AmethystToolsTask` remove
 the player's inventory when that timer runs out — which is why every tool has a `DURATION`
 as well as the usual enchantment and behaviour settings.
 
-`AMETHYST-TOOLS` defines the tools themselves; `AMETHYST-MESSAGES` holds the chat and
+`AMETHYST-GEAR` defines the tools themselves; `AMETHYST-MESSAGES` holds the chat and
 action-bar strings the feature sends. Tools are granted by `/amethysttool` (Dialog API: pick type, player, duration) or by a Shard
 Shop entry in `shop.yml` that sets `AMETHYST-TOOL` and `AMETHYST-DURATION`. `{type}` and `{time}`
 are replaced in the received-chat line; `{time}` is `1h` / `5d`, never `3600`.
@@ -26,83 +26,83 @@ are replaced in the received-chat line; `{time}` is `1h` / `5d`, never `3600`.
 
 | Section | Type | Contents |
 | :--- | :--- | :--- |
-| [`AMETHYST-TOOLS`](#section-amethyst-tools) | section | 12 keys |
+| [`AMETHYST-GEAR`](#section-amethyst-gear) | section | 12 keys |
 | [`AMETHYST-MESSAGES`](#section-amethyst-messages) | section | 27 keys |
 
 ---
 
-## Section: `AMETHYST-TOOLS`
+## Section: `AMETHYST-GEAR`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `AMETHYST-TOOLS.EXCLUDED-WORLDS` | `list` | A list of values | _list of 1 item_ | The excluded worlds list. |
+| `AMETHYST-GEAR.SKIPPED-WORLDS` | `list` | A list of values | _list of 1 item_ | The skipped worlds list. |
 
 <details>
-<summary>Default contents of <code>AMETHYST-TOOLS.EXCLUDED-WORLDS</code> (1 item)</summary>
+<summary>Default contents of <code>AMETHYST-GEAR.SKIPPED-WORLDS</code> (1 item)</summary>
 
 ```yaml
-EXCLUDED-WORLDS:
+SKIPPED-WORLDS:
   - 'duels'
 ```
 
 </details>
 
-### `AMETHYST-TOOLS.PARTICLES`
+### `AMETHYST-GEAR.PARTICLES`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `AMETHYST-TOOLS.PARTICLES.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `PARTICLES` section on or off. |
-| `AMETHYST-TOOLS.PARTICLES.TYPE` | `string` | Any text | `BLOCK` | Which option this section uses. |
-| `AMETHYST-TOOLS.PARTICLES.BLOCK-MATERIAL` | `string` | Any text | `PURPLE_CONCRETE_POWDER` | Block material. |
-| `AMETHYST-TOOLS.PARTICLES.COUNT` | `integer` | Any integer | `12` | Count. |
-| `AMETHYST-TOOLS.PARTICLES.SPREAD` | `decimal` | Any decimal number | `0.4` | Spread. |
+| `AMETHYST-GEAR.PARTICLES.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `PARTICLES` section on or off. |
+| `AMETHYST-GEAR.PARTICLES.TYPE` | `string` | Any text | `BLOCK` | Which option this section uses. |
+| `AMETHYST-GEAR.PARTICLES.BLOCK-MATERIAL` | `string` | Any text | `PURPLE_CONCRETE_POWDER` | Block material. |
+| `AMETHYST-GEAR.PARTICLES.COUNT` | `integer` | Any integer | `12` | Count. |
+| `AMETHYST-GEAR.PARTICLES.SPREAD` | `decimal` | Any decimal number | `0.4` | Spread. |
 
-### `AMETHYST-TOOLS.SOUNDS`
-
-#### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `AMETHYST-TOOLS.SOUNDS.USE` | `string` | Any text | `minecraft:block.amethyst_block.hit\|1.0\|1.2` | Use. |
-| `AMETHYST-TOOLS.SOUNDS.EXPIRE` | `string` | Any text | `minecraft:entity.lightning_bolt.impact\|0.5\|2.0` | Expire. |
-| `AMETHYST-TOOLS.SOUNDS.BREAK` | `string` | Any text | `minecraft:block.amethyst_block.break\|1.0\|0.8` | Break. |
-| `AMETHYST-TOOLS.SOUNDS.ACTIVATE` | `string` | Any text | `minecraft:block.amethyst_block.resonate\|1.0\|1.0` | Activate. |
-
-### `AMETHYST-TOOLS.SECURITY`
+### `AMETHYST-GEAR.SOUNDS`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `AMETHYST-TOOLS.SECURITY.REQUIRE-ITEM-ID` | `boolean` | `true`, `false` | `true` | On/off for require item id. |
-| `AMETHYST-TOOLS.SECURITY.BIND-TO-OWNER` | `boolean` | `true`, `false` | `false` | On/off for bind to owner. |
-| `AMETHYST-TOOLS.SECURITY.CLICK-COOLDOWN-MS` | `integer` | Any integer | `250` | Click cooldown ms. Milliseconds. |
-| `AMETHYST-TOOLS.SECURITY.BLOCK-HOPPER-PICKUP` | `boolean` | `true`, `false` | `true` | On/off for block hopper pickup. |
+| `AMETHYST-GEAR.SOUNDS.USE` | `string` | Any text | `minecraft:block.amethyst_block.hit\|1.0\|1.2` | Use. |
+| `AMETHYST-GEAR.SOUNDS.EXPIRE` | `string` | Any text | `minecraft:entity.lightning_bolt.impact\|0.5\|2.0` | Expire. |
+| `AMETHYST-GEAR.SOUNDS.BREAK` | `string` | Any text | `minecraft:block.amethyst_block.break\|1.0\|0.8` | Break. |
+| `AMETHYST-GEAR.SOUNDS.ACTIVATE` | `string` | Any text | `minecraft:block.amethyst_block.resonate\|1.0\|1.0` | Activate. |
 
-### `AMETHYST-TOOLS.COUNTDOWN`
+### `AMETHYST-GEAR.SECURITY`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `AMETHYST-TOOLS.COUNTDOWN.ENABLED` | `boolean` | `true`, `false` | `true` | Turns live lore countdown updates on or off. |
-| `AMETHYST-TOOLS.COUNTDOWN.PREVENT-HELD-TOOL-ANIMATION` | `boolean` | `true`, `false` | `true` | Prevents held tools from constantly re-equipping and moving in hand by suppressing lore countdown ticks while held. Lore updates when switching items, clicking inventories, or opening containers. |
+| `AMETHYST-GEAR.SECURITY.REQUIRE-ITEM-ID` | `boolean` | `true`, `false` | `true` | On/off for require item id. |
+| `AMETHYST-GEAR.SECURITY.BIND-TO-OWNER` | `boolean` | `true`, `false` | `false` | On/off for bind to owner. |
+| `AMETHYST-GEAR.SECURITY.CLICK-COOLDOWN-MS` | `integer` | Any integer | `250` | Click cooldown ms. Milliseconds. |
+| `AMETHYST-GEAR.SECURITY.BLOCK-HOPPER-PICKUP` | `boolean` | `true`, `false` | `true` | On/off for block hopper pickup. |
+
+### `AMETHYST-GEAR.COUNTDOWN`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `AMETHYST-GEAR.COUNTDOWN.ENABLED` | `boolean` | `true`, `false` | `true` | Turns live lore countdown updates on or off. |
+| `AMETHYST-GEAR.COUNTDOWN.PREVENT-HELD-TOOL-ANIMATION` | `boolean` | `true`, `false` | `true` | Prevents held tools from constantly re-equipping and moving in hand by suppressing lore countdown ticks while held. Lore updates when switching items, clicking inventories, or opening containers. |
 
 ### Entry schema (7 entries)
 
-Each entry under `AMETHYST-TOOLS` is keyed by a name you choose, and every entry accepts the same options:
+Each entry under `AMETHYST-GEAR` is keyed by a name you choose, and every entry accepts the same options:
 
 ### Shipped entries
 
 | Entry key | `NAME` | `MATERIAL` |
 | :--- | :--- | :--- |
 | `DRILL` | `&#9B59B6&lAmethyst Drill` | `NETHERITE_PICKAXE` |
-| `CHOPPER` | `&#9B59B6&lAmethyst Tree Chopper` | `NETHERITE_AXE` |
-| `SELL-AXE` | `&#9B59B6&lAmethyst Sell Axe` | `NETHERITE_AXE` |
+| `CHOPPER` | `&#9B59B6&lAmethyst Felling Axe` | `NETHERITE_AXE` |
+| `SELL-AXE` | `&#9B59B6&lAmethyst Selling Axe` | `NETHERITE_AXE` |
 | `SHOVEL` | `&#9B59B6&lAmethyst Shovel` | `NETHERITE_SHOVEL` |
 | `BUCKET` | `&#9B59B6&lAmethyst Bucket` | `BUCKET` |
 | `SHARD-BOOSTER` | `&#9B59B6&lShard Booster` | `POTION` |
@@ -118,7 +118,7 @@ Each entry under `AMETHYST-TOOLS` is keyed by a name you choose, and every entry
 | `ENCHANTMENTS` | `list` | A list of values | Optional (4/7) | The enchantments list. |
 | `RADIUS` | `integer` | Any integer | Optional (2/7) | Radius. Blocks. |
 | `DOWN` | `string` | `FACE`, `COLUMN` | Optional (1/7) | Drill only. FACE keeps one flat square when you look down. COLUMN is one row for RADIUS * 2 + 1 layers down. |
-| `ALLOWED-BLOCKS` | `list` | A list of values | Optional (1/7) | The allowed blocks list. |
+| `DIGGABLE-BLOCKS` | `list` | A list of values | Optional (1/7) | The diggable blocks list. |
 | `BOOSTER-DURATION` | `integer` | Any integer | Optional (1/7) | Booster duration. |
 | `DISABLED-BLOCKS` | `list` | A list of values | Optional (1/7) | The disabled blocks list. |
 | `DRAIN-RADIUS` | `integer` | Any integer | Optional (1/7) | Drain radius. Blocks. |
@@ -126,7 +126,7 @@ Each entry under `AMETHYST-TOOLS` is keyed by a name you choose, and every entry
 | `MAX-DRAIN` | `integer` | Any integer | Optional (1/7) | Max drain. |
 | `MAX-LOGS` | `integer` | Any integer | Optional (1/7) | Max logs. |
 
-#### `AMETHYST-TOOLS.<entry>.SHARD-SHOP`
+#### `AMETHYST-GEAR.<entry>.SHARD-SHOP`
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
@@ -136,17 +136,17 @@ Each entry under `AMETHYST-TOOLS` is keyed by a name you choose, and every entry
 | `HIDE-QUANTITY-BUTTONS` | `boolean` | `true`, `false` | Required | On/off for hide quantity buttons. |
 | `MAX-QUANTITY` | `integer` | Any integer | Required | Max quantity. |
 | `MIN-QUANTITY` | `integer` | Any integer | Required | Min quantity. |
-| `PRICE-PER-UNIT` | `decimal` | Any decimal number | Required | Price for one item. |
+| `UNIT-PRICE` | `decimal` | Any decimal number | Required | Price for one item. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
 
 <details>
-<summary>Default <code>AMETHYST-TOOLS</code> block as shipped</summary>
+<summary>Default <code>AMETHYST-GEAR</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Amethyst Tools.
-AMETHYST-TOOLS:
-  # Configuration section for Excluded Worlds.
-  EXCLUDED-WORLDS:
+# Configuration section for Amethyst Gear.
+AMETHYST-GEAR:
+  # Configuration section for Skipped Worlds.
+  SKIPPED-WORLDS:
   - duels
   # Configuration section for Particles.
   PARTICLES:
@@ -208,7 +208,7 @@ AMETHYST-TOOLS:
 | `AMETHYST-MESSAGES.EXPIRED` | `string` | Any text | `{prefix}&#BDC3C7Your &e{tool} &7has &cexpired &7and self-…` | Expired. |
 | `AMETHYST-MESSAGES.EXCLUDED-WORLD` | `string` | Any text | `{prefix}&#BDC3C7Amethyst Tools cannot be used in this wor…` | Excluded world. |
 | `AMETHYST-MESSAGES.DRILL-BREAK` | `string` | Any text | `{prefix}&#BDC3C7&eAmethyst Drill &7broke &e{count} &7bloc…` | Drill break. |
-| `AMETHYST-MESSAGES.CHOP-BREAK` | `string` | Any text | `{prefix}&#BDC3C7&eAmethyst Tree Chopper &7chopped &e{coun…` | Chop break. |
+| `AMETHYST-MESSAGES.CHOP-BREAK` | `string` | Any text | `{prefix}&#BDC3C7&eAmethyst Felling Axe &7chopped &e{count…` | Chop break. |
 | `AMETHYST-MESSAGES.SELL-SUCCESS` | `string` | Any text | `{prefix}&#BDC3C7Sold all chest contents for &a${amount}&7.` | Sell success. |
 | `AMETHYST-MESSAGES.SELL-EMPTY` | `string` | Any text | `{prefix}&#BDC3C7That chest is empty or has no sellable it…` | Sell empty. |
 | `AMETHYST-MESSAGES.SELL-FAILED` | `string` | Any text | `{prefix}&#BDC3C7The sale failed. no items were removed.` | Sell failed. |
@@ -216,14 +216,14 @@ AMETHYST-TOOLS:
 | `AMETHYST-MESSAGES.BUCKET-DRAIN` | `string` | Any text | `{prefix}&#BDC3C7Drained &e{count} &7water blocks.` | Bucket drain. |
 | `AMETHYST-MESSAGES.BUCKET-NO-WATER` | `string` | Any text | `{prefix}&#BDC3C7No water blocks found nearby.` | Bucket no water. |
 | `AMETHYST-MESSAGES.BOOSTER-ACTIVATED` | `string` | Any text | `{prefix}&#BDC3C7&eShard Booster &7activated! &e4x &7shard…` | Booster activated. |
-| `AMETHYST-MESSAGES.BOOSTER-ALREADY` | `string` | Any text | `{prefix}&#BDC3C7You already have an active shard booster!` | Booster already. |
+| `AMETHYST-MESSAGES.BOOSTER-ALREADY` | `string` | Any text | `{prefix}&#BDC3C7One shard booster is already running.` | Booster already. |
 | `AMETHYST-MESSAGES.NO-PERMISSION` | `string` | Any text | `{prefix}&#BDC3C7You do not have permission to use this it…` | Permission node. Leave empty to allow everyone. |
 | `AMETHYST-MESSAGES.WRONG-OWNER` | `string` | Any text | `{prefix}&#BDC3C7This Amethyst Tool is bound to another pl…` | Wrong owner. |
 | `AMETHYST-MESSAGES.GIVE-SUCCESS` | `string` | Any text | `{prefix}&#BDC3C7Gave &e{type} &7to &e{player}&7. &8({time})` | Admin confirmation after an online grant. `{type}` `{player}` `{time}` |
 | `AMETHYST-MESSAGES.GIVE-QUEUED` | `string` | Any text | `{prefix}&#BDC3C7Queued &e{type} &7for &e{player}&7. They w…` | Admin confirmation when the target is offline. `{type}` `{player}` `{time}` |
 | `AMETHYST-MESSAGES.GIVE-FAILED` | `string` | Any text | `{prefix}&#BDC3C7Failed to create &e{type}&7. Check the am…` | Item creation failed. `{type}` |
-| `AMETHYST-MESSAGES.GIVE-PLAYER-NOT-FOUND` | `string` | Any text | `{prefix}&#BDC3C7Player not found: &e{player}` | Unknown player. `{player}` |
-| `AMETHYST-MESSAGES.RECEIVED` | `string` | Any text | `{prefix}&#BDC3C7You received &e{type} &7for &e{time}&7.` | Chat to the player who got the tool, including on join. `{type}` `{time}` |
+| `AMETHYST-MESSAGES.GIVE-PLAYER-NOT-FOUND` | `string` | Any text | `{prefix}&#BDC3C7No player named &e{player} &7was found.` | Unknown player. `{player}` |
+| `AMETHYST-MESSAGES.RECEIVED` | `string` | Any text | `{prefix}&#BDC3C7Enjoy your &e{type}&7, it lasts &e{time}&7.` | Chat to the player who got the tool, including on join. `{type}` `{time}` |
 | `AMETHYST-MESSAGES.PLAYER-ONLINE` | `string` | Any text | `&aOnline` | Player-picker lore while the target is online. |
 | `AMETHYST-MESSAGES.PLAYER-OFFLINE` | `string` | Any text | `&7Offline ({time} last online)` | Player-picker lore while offline. `{time}` is `d`/`h`/`m`. |
 | `AMETHYST-MESSAGES.DURATION-INVALID` | `string` | Any text | `{prefix}&#BDC3C7Invalid duration. Use &e1h&7, &e5h&7, &e1…` | Custom duration could not be parsed. |
@@ -247,7 +247,7 @@ AMETHYST-MESSAGES:
   # The text or value for Drill Break. Available options: Any valid string text
   DRILL-BREAK: '{prefix}&#BDC3C7&eAmethyst Drill &7broke &e{count} &7blocks.'
   # The text or value for Chop Break. Available options: Any valid string text
-  CHOP-BREAK: '{prefix}&#BDC3C7&eAmethyst Tree Chopper &7chopped &e{count} &7logs.'
+  CHOP-BREAK: '{prefix}&#BDC3C7&eAmethyst Felling Axe &7chopped &e{count} &7logs.'
   # The text or value for Sell Success. Available options: Any valid string text
   SELL-SUCCESS: '{prefix}&#BDC3C7Sold all chest contents for &a${amount}&7.'
   # The text or value for Sell Empty. Available options: Any valid string text
@@ -264,7 +264,7 @@ AMETHYST-MESSAGES:
   BOOSTER-ACTIVATED: '{prefix}&#BDC3C7&eShard Booster &7activated! &e4x &7shards for
     &e60 minutes&7.'
   # The text or value for Booster Already. Available options: Any valid string text
-  BOOSTER-ALREADY: '{prefix}&#BDC3C7You already have an active shard booster!'
+  BOOSTER-ALREADY: '{prefix}&#BDC3C7One shard booster is already running.'
   # The text or value for No Permission. Available options: Any valid string text
   NO-PERMISSION: '{prefix}&#BDC3C7You do not have permission to use this item.'
   # The text or value for Wrong Owner. Available options: Any valid string text
@@ -273,8 +273,8 @@ AMETHYST-MESSAGES:
   GIVE-SUCCESS: '{prefix}&#BDC3C7Gave &e{type} &7to &e{player}&7. &8({time})'
   GIVE-QUEUED: '{prefix}&#BDC3C7Queued &e{type} &7for &e{player}&7. They will receive it for &e{time} &7when they join.'
   GIVE-FAILED: '{prefix}&#BDC3C7Failed to create &e{type}&7. Check the amethyst-tools config.'
-  GIVE-PLAYER-NOT-FOUND: '{prefix}&#BDC3C7Player not found: &e{player}'
-  RECEIVED: '{prefix}&#BDC3C7You received &e{type} &7for &e{time}&7.'
+  GIVE-PLAYER-NOT-FOUND: '{prefix}&#BDC3C7No player named &e{player} &7was found.'
+  RECEIVED: '{prefix}&#BDC3C7Enjoy your &e{type}&7, it lasts &e{time}&7.'
   PLAYER-ONLINE: '&aOnline'
   PLAYER-OFFLINE: '&7Offline ({time} last online)'
   DURATION-INVALID: '{prefix}&#BDC3C7Invalid duration. Use &e1h&7, &e5h&7, &e1d&7, or a number of seconds.'

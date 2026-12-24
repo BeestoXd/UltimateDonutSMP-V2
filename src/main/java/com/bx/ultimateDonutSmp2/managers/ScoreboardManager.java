@@ -114,9 +114,9 @@ public class ScoreboardManager {
     public long getUpdateIntervalTicks() {
         FileConfiguration scoreboard = plugin.getConfigManager().getScoreboard();
         long legacy = scoreboard.getLong("SCOREBOARD.UPDATE-INTERVAL-TICKS", 0L);
-        long ticks = scoreboard.getLong("SCOREBOARD.TITLE-UPDATE-TICKS", legacy > 0L ? legacy : 20L);
+        long ticks = scoreboard.getLong("SCOREBOARD.TITLE-FRAME-TICKS", legacy > 0L ? legacy : 20L);
         // Faster than this used to refresh every player's sidebar ten times a second. Ping, playtime
-        // and countdowns do not need that, and a leftover TITLE-UPDATE-TICKS: 2 in an old config
+        // and countdowns do not need that, and a leftover TITLE-FRAME-TICKS: 2 in an old config
         // should not be allowed to pin the main thread.
         return Math.max(10L, ticks);
     }
@@ -612,8 +612,8 @@ public class ScoreboardManager {
         // The flat SCOREBOARD.TITLE / LINES keys are what configs from before the style split
         // carry, so they stay the fallback for both styles rather than being dropped.
         StyleLayout flat = readLayout(scoreboard, "SCOREBOARD", null);
-        StyleLayout modern = readLayout(scoreboard, "SCOREBOARD.MODERN", flat);
-        StyleLayout legacy = readLayout(scoreboard, "SCOREBOARD.LEGACY", modern);
+        StyleLayout modern = readLayout(scoreboard, "SCOREBOARD.LABELED", flat);
+        StyleLayout legacy = readLayout(scoreboard, "SCOREBOARD.COMPACT", modern);
         StyleLayout sprite = readLayout(scoreboard, "SCOREBOARD.SPRITE", modern);
 
         return new SidebarSettings(
@@ -638,10 +638,10 @@ public class ScoreboardManager {
         return new StyleLayout(
                 titles.isEmpty() && fallback != null ? fallback.titles() : titles,
                 lines.isEmpty() && fallback != null ? fallback.lines() : lines,
-                orFallback(scoreboard.getString(path + ".TEAM"), fallback == null ? null : fallback.teamLine()),
-                orFallback(scoreboard.getString(path + ".SHARD-BOOSTER"),
+                orFallback(scoreboard.getString(path + ".TEAM-LINE"), fallback == null ? null : fallback.teamLine()),
+                orFallback(scoreboard.getString(path + ".BOOSTER-LINE"),
                         fallback == null ? null : fallback.boosterLine()),
-                orFallback(scoreboard.getString(path + ".SHARD-CUBOID"),
+                orFallback(scoreboard.getString(path + ".CUBOID-LINE"),
                         fallback == null ? null : fallback.shardCuboidLine())
         );
     }
@@ -1068,7 +1068,7 @@ public class ScoreboardManager {
                 ? plugin.getPvpManager().getScoreboardTitles()
                 : settings.layout(styleOf(player)).titles();
         if (titles.isEmpty()) {
-            return ColorUtils.colorize("EconomySMP", player);
+            return ColorUtils.colorize("&#00A4FC&lYour Server", player);
         }
         SidebarValues values = snapshotSidebar(player, settings);
         return ColorUtils.colorize(applySidebarPlaceholders(titles.get(titleIndex % titles.size()), values), player);

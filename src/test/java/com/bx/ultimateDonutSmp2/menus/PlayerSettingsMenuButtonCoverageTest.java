@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 /**
  * A setting reaches a player through three lists that have to agree: a {@code case} label in
  * PlayerSettingsMenu to act on the click, an entry in VALID_SETTINGS because shouldRenderButton
- * drops anything else, and a block under SETTINGS-MENU.BUTTONS to draw. Drop any one of them and
+ * drops anything else, and a block under PREFERENCES-MENU.BUTTONS to draw. Drop any one of them and
  * the setting silently stops being reachable while its stored flag carries on driving behaviour.
  *
  * <p>That is not hypothetical. A settings layout rebuild left nine keys holding a handler and a
@@ -44,7 +44,7 @@ class PlayerSettingsMenuButtonCoverageTest {
         Set<String> renderable = validSettings();
 
         assertEquals(renderable, buttons,
-                "SETTINGS-MENU.BUTTONS and VALID_SETTINGS must list the same keys");
+                "PREFERENCES-MENU.BUTTONS and VALID_SETTINGS must list the same keys");
     }
 
     @Test
@@ -81,7 +81,7 @@ class PlayerSettingsMenuButtonCoverageTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(Path.of("src/main/resources", "menus.yml").toFile());
 
-        ConfigurationSection buttons = menus.getConfigurationSection("SETTINGS-MENU.BUTTONS");
+        ConfigurationSection buttons = menus.getConfigurationSection("PREFERENCES-MENU.BUTTONS");
         assertNotNull(buttons);
 
         Set<String> keys = new TreeSet<>();

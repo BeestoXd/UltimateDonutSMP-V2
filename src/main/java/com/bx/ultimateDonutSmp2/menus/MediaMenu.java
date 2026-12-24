@@ -12,8 +12,8 @@ import java.util.List;
 
 public class MediaMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "MEDIA-MENU";
-    private static final String BUTTON_PATH = MENU_PATH + ".MEDIA-BUTTON";
+    private static final String MENU_PATH = "MEDIA-RANK-MENU";
+    private static final String BUTTON_PATH = MENU_PATH + ".REQUIREMENTS-BUTTON";
 
     private int mediaButtonSlot = 13;
 
@@ -24,27 +24,27 @@ public class MediaMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill("MEDIA-MENU", Material.BLACK_STAINED_GLASS_PANE);
+        fill("MEDIA-RANK-MENU", Material.BLACK_STAINED_GLASS_PANE);
 
         FileConfiguration menus = plugin.getConfigManager().getMenus();
         mediaButtonSlot = configuredSlot(plugin, inventory.getSize());
 
-        String displayName = menus.getString(BUTTON_PATH + ".DISPLAY-NAME", "&eMedia rank");
+        String displayName = menus.getString(BUTTON_PATH + ".DISPLAY-NAME", "&eApply for the Media Rank");
         List<String> lore = menus.getStringList(BUTTON_PATH + ".LORE");
 
         if (lore.isEmpty()) {
             lore = List.of(
-                    "&eRequirements: (only one needed)",
-                    "&e- &f25 Average viewers on stream",
-                    "&e- &f5K views on a YouTube video",
-                    "&e- &f25K views on a TikTok",
-                    "&e- &f50K views on YouTube short",
+                    "&eYou qualify with one of these:",
+                    "&e• &f20 viewers on average while you are live",
+                    "&e• &fA YouTube video that 3,000 people watched",
+                    "&e• &fA TikTok that reached 20,000 people",
+                    "&e• &fA Short with 30,000 plays",
                     "",
-                    "&eReminders:",
-                    "&8- &7Must have the IP on screen",
-                    "&8- &7Must be from the new season",
-                    "&8- &7Create ticket in Discord for the rank",
-                    "&8- &7It lasts 90 days and has all top ranks perks"
+                    "&eGood to know:",
+                    "&8• &7The server address has to be visible",
+                    "&8• &7Only videos from this season count",
+                    "&8• &7Open a ticket on our Discord to apply",
+                    "&8• &7You keep the rank for 60 days"
             );
         }
 
@@ -61,7 +61,7 @@ public class MediaMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.sendMessage(ColorUtils.toComponent("&eCreate a ticket in Discord to apply for media rank."));
         player.sendMessage(ColorUtils.toComponent("&7You only need to meet &fone&7 of the listed requirements."));
     }

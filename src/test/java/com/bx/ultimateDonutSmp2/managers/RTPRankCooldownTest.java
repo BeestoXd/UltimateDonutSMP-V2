@@ -147,8 +147,8 @@ class RTPRankCooldownTest {
 
     private YamlConfiguration baseConfig() {
         YamlConfiguration rtpConfig = new YamlConfiguration();
-        rtpConfig.set("WORLD-SETTINGS.world.MAX-RADIUS", 5000);
-        rtpConfig.set("WORLD-SETTINGS.world.COOLDOWN", 30);
+        rtpConfig.set("WORLD-RANGES.world.OUTER-RADIUS", 5000);
+        rtpConfig.set("WORLD-RANGES.world.COOLDOWN", 30);
         rtpConfig.set("SETTINGS.RANK-COOLDOWNS.ENABLED", true);
         rtpConfig.set("SETTINGS.RANK-COOLDOWNS.PERMISSIONS.ultimatedonutsmp2.rtp.cooldown.vip++", 3);
         rtpConfig.set("SETTINGS.RANK-COOLDOWNS.PERMISSIONS.ultimatedonutsmp2.rtp.cooldown.vip+", 10);

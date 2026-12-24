@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.migration.SettingRenames;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -74,6 +75,7 @@ public class ConfigManager {
 
     private final UltimateDonutSmp2 plugin;
     private final Set<String> invalidConfigurations = new HashSet<>();
+    private File oldNamesBackup;
 
     private FileConfiguration config;
     private FileConfiguration messages;
@@ -207,6 +209,8 @@ public class ConfigManager {
             return result;
         }
 
+        result.updated = updateSettingNames(name, targetFile);
+
         YamlConfiguration current;
         try {
             current = loadYamlFile(targetFile);
@@ -259,6 +263,54 @@ public class ConfigManager {
             plugin.getLogger().log(Level.WARNING, "Failed to save synced configuration " + targetFile.getPath(), e);
         }
         return result;
+    }
+
+    /**
+     * Moves a file from an older install onto the current setting names. Runs before the defaults
+     * are merged, otherwise the merge would add every renamed setting again with its default value.
+     */
+    private boolean updateSettingNames(String name, File file) {
+        if (!file.isFile()) {
+            return false;
+        }
+        try {
+            TextFileContent text = readTextFile(file);
+            int renamed = SettingRenames.bundled().apply(name, text.lines());
+            if (renamed == 0) {
+                return false;
+            }
+            validateYamlLines(text.lines());
+            File backupDirectory = oldNamesBackupDirectory(file);
+            if (!backupExistingFile(file, backupDirectory)) {
+                plugin.getLogger().warning("Kept the old setting names in " + name
+                        + " because the file could not be backed up.");
+                return false;
+            }
+            writeTextFileAtomically(file, text);
+            plugin.getLogger().info("Updated " + renamed + " setting name(s) in " + name
+                    + ". The previous file is in " + backupDirectory.getPath() + ".");
+            return true;
+        } catch (InvalidConfigurationException e) {
+            // Broken yaml is reported, and left as it is, by the code that loads the file next.
+            return false;
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.WARNING, "Could not update the setting names in " + file.getPath(), e);
+            return false;
+        }
+    }
+
+    /**
+     * One folder for all files of an update. It is not the folder of the merge that follows, which
+     * would replace the backup of the untouched file with the renamed one.
+     */
+    private File oldNamesBackupDirectory(File file) {
+        if (oldNamesBackup == null || new File(oldNamesBackup, file.getName()).exists()) {
+            oldNamesBackup = new File(
+                    new File(plugin.getDataFolder(), "config-backups"),
+                    LocalDateTime.now().format(BACKUP_TIMESTAMP_FORMAT) + "-old-names"
+            );
+        }
+        return oldNamesBackup;
     }
 
     private List<String> readBundledResourceLines(String name) throws IOException {
@@ -418,7 +470,7 @@ public class ConfigManager {
                 continue;
             }
 
-            if (!current.contains(path, true)) {
+            if (!current.contains(path, true) && !isPricedInAnotherCategory(resourceName, current, path)) {
                 if (!hasScalarParent(current, path)) {
                     if (insertBundledPathBlock(currentLines, bundledLines, bundledLineIndex, path)) {
                         changes++;
@@ -428,6 +480,30 @@ public class ConfigManager {
         }
 
         return changes;
+    }
+
+    /**
+     * The first category that lists an item sets its price. When the file already prices the item in
+     * another category than the bundled one, adding it again could replace the owner's price.
+     */
+    static boolean isPricedInAnotherCategory(String resourceName, ConfigurationSection current, String path) {
+        String root = "PRICES.";
+        int itemStart = path.startsWith(root) ? path.indexOf('.', root.length()) + 1 : 0;
+        if (itemStart == 0 || !"worth.yml".equals(resourceName)) {
+            return false;
+        }
+        ConfigurationSection prices = current.getConfigurationSection("PRICES");
+        if (prices == null) {
+            return false;
+        }
+        String item = path.substring(itemStart);
+        for (String category : prices.getKeys(false)) {
+            ConfigurationSection items = prices.getConfigurationSection(category);
+            if (items != null && items.contains(item, true)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean insertBundledPathBlock(
@@ -782,7 +858,7 @@ public class ConfigManager {
         // examples must not be merged back after admins delete or replace them. The KEYS section
         // itself stays mergeable so configs that predate the feature still receive it once.
         if ("config.yml".equals(resourceName)
-                && path.startsWith("KEY-ALL.RANDOM.KEYS.")) {
+                && path.startsWith("KEY-GIVEAWAY.RANDOM.KEYS.")) {
             return true;
         }
 
@@ -865,11 +941,11 @@ public class ConfigManager {
         // it. The sections themselves stay mergeable so configs that predate any of these menus
         // still receive them once.
         if ("menus.yml".equals(resourceName)
-                && (path.startsWith("RANKS-MENU.BUTTONS.")
-                || path.startsWith("RULES-MENU.BUTTONS.")
+                && (path.startsWith("RANK-STORE-MENU.BUTTONS.")
+                || path.startsWith("RULE-PAGES-MENU.BUTTONS.")
                 || path.startsWith("SERVERS-MENU.SERVERS.")
-                || path.startsWith("SPAWN-MENU.AREAS.")
-                || path.startsWith("AFK-MENU.AREAS."))) {
+                || path.startsWith("SPAWN-PICKER-MENU.AREAS.")
+                || path.startsWith("AFK-PICKER-MENU.AREAS."))) {
             return true;
         }
 
@@ -889,7 +965,7 @@ public class ConfigManager {
         // Shop categories and shop menus are customized by server admins.
         return "shop.yml".equals(resourceName)
                 && !path.equals("SHOP-GUI") && !path.startsWith("SHOP-GUI.")
-                && !path.equals("BACK-BUTTON") && !path.startsWith("BACK-BUTTON.");
+                && !path.equals("RETURN-BUTTON") && !path.startsWith("RETURN-BUTTON.");
     }
 
     private boolean hasScalarParent(ConfigurationSection configuration, String path) {
@@ -991,6 +1067,7 @@ public class ConfigManager {
 
     private FileConfiguration load(String name, FileConfiguration previousConfiguration) {
         File file = new File(plugin.getDataFolder(), name);
+        updateSettingNames(name, file);
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.options().parseComments(true);
 
@@ -1043,7 +1120,7 @@ public class ConfigManager {
     }
 
     private boolean hasLegacyButtons(YamlConfiguration config) {
-        ConfigurationSection buttons = config.getConfigurationSection("SETTINGS-MENU.BUTTONS");
+        ConfigurationSection buttons = config.getConfigurationSection("PREFERENCES-MENU.BUTTONS");
         if (buttons == null) {
             return false;
         }
@@ -1052,14 +1129,14 @@ public class ConfigManager {
         // is a set of slots that only that layout ever used together.
 
         // The scattered layout: join/leave, pay alerts and money nametags parked at 31 to 33.
-        if (buttons.getInt("JOIN_LEAVE_MESSAGES.SLOT", -1) == 31
-                && buttons.getInt("PAY_ALERTS.SLOT", -1) == 32
+        if (buttons.getInt("JOIN_QUIT_NOTICES.SLOT", -1) == 31
+                && buttons.getInt("PAYMENT_NOTICES.SLOT", -1) == 32
                 && buttons.getInt("MONEY_NAMETAGS.SLOT", -1) == 33) {
             return true;
         }
 
         // The first grouped layout, which put the confirmation prompts on their own row at 36.
-        if (buttons.getInt("TPA_CONFIRM_MENUS.SLOT", -1) == 36
+        if (buttons.getInt("TPA_PROMPTS.SLOT", -1) == 36
                 && buttons.getInt("NOTIFICATION_SOUNDS.SLOT", -1) == 16) {
             return true;
         }
@@ -1083,10 +1160,10 @@ public class ConfigManager {
         try {
             TextFileContent currentText = readTextFile(file);
             Map<String, YamlPathLine> index = indexYamlPathLines(currentText.lines());
-            YamlPathLine settingsNode = index.get("SETTINGS-MENU");
+            YamlPathLine settingsNode = index.get("PREFERENCES-MENU");
             List<String> bundledLines = readBundledResourceLines("menus.yml");
             Map<String, YamlPathLine> bundledIndex = indexYamlPathLines(bundledLines);
-            YamlPathLine bundledSettingsNode = bundledIndex.get("SETTINGS-MENU");
+            YamlPathLine bundledSettingsNode = bundledIndex.get("PREFERENCES-MENU");
 
             if (settingsNode != null && bundledSettingsNode != null) {
                 int start = attachedCommentStart(currentText.lines(), settingsNode.lineIndex);
@@ -1116,13 +1193,13 @@ public class ConfigManager {
             }
         } catch (Exception e) {
             if (plugin != null) {
-                plugin.getLogger().log(Level.WARNING, "Failed to regenerate SETTINGS-MENU with line preservation, falling back to section copy: " + e.getMessage());
+                plugin.getLogger().log(Level.WARNING, "Failed to regenerate PREFERENCES-MENU with line preservation, falling back to section copy: " + e.getMessage());
             }
         }
 
         try {
             YamlConfiguration bundled = loadBundledYaml("menus.yml");
-            configuration.set("SETTINGS-MENU", bundled.get("SETTINGS-MENU"));
+            configuration.set("PREFERENCES-MENU", bundled.get("PREFERENCES-MENU"));
             configuration.set("SETTINGS-MENU-LEGACY", null);
             configuration.save(file);
             return true;
@@ -1135,7 +1212,7 @@ public class ConfigManager {
     }
 
     private void restoreAccidentallyResetAreasIfPresent(File file, YamlConfiguration configuration) {
-        if (plugin == null || (!hasOnlyPlaceholderAreas(configuration, "SPAWN-MENU") && !hasOnlyPlaceholderAreas(configuration, "AFK-MENU"))) {
+        if (plugin == null || (!hasOnlyPlaceholderAreas(configuration, "SPAWN-PICKER-MENU") && !hasOnlyPlaceholderAreas(configuration, "AFK-PICKER-MENU"))) {
             return;
         }
 
@@ -1158,23 +1235,22 @@ public class ConfigManager {
             }
 
             try {
-                YamlConfiguration backupConfig = new YamlConfiguration();
-                backupConfig.load(backupMenus);
+                YamlConfiguration backupConfig = SettingRenames.bundled().read("menus.yml", backupMenus.toPath());
                 boolean restoredAny = false;
 
-                if (hasOnlyPlaceholderAreas(configuration, "SPAWN-MENU") && hasCustomAreas(backupConfig, "SPAWN-MENU")) {
-                    configuration.set("SPAWN-MENU.AREAS", backupConfig.get("SPAWN-MENU.AREAS"));
+                if (hasOnlyPlaceholderAreas(configuration, "SPAWN-PICKER-MENU") && hasCustomAreas(backupConfig, "SPAWN-PICKER-MENU")) {
+                    configuration.set("SPAWN-PICKER-MENU.AREAS", backupConfig.get("SPAWN-PICKER-MENU.AREAS"));
                     restoredAny = true;
                     if (plugin != null) {
-                        plugin.getLogger().info("Restored configured SPAWN-MENU areas from backup: " + backupMenus.getPath());
+                        plugin.getLogger().info("Restored configured SPAWN-PICKER-MENU areas from backup: " + backupMenus.getPath());
                     }
                 }
 
-                if (hasOnlyPlaceholderAreas(configuration, "AFK-MENU") && hasCustomAreas(backupConfig, "AFK-MENU")) {
-                    configuration.set("AFK-MENU.AREAS", backupConfig.get("AFK-MENU.AREAS"));
+                if (hasOnlyPlaceholderAreas(configuration, "AFK-PICKER-MENU") && hasCustomAreas(backupConfig, "AFK-PICKER-MENU")) {
+                    configuration.set("AFK-PICKER-MENU.AREAS", backupConfig.get("AFK-PICKER-MENU.AREAS"));
                     restoredAny = true;
                     if (plugin != null) {
-                        plugin.getLogger().info("Restored configured AFK-MENU areas from backup: " + backupMenus.getPath());
+                        plugin.getLogger().info("Restored configured AFK-PICKER-MENU areas from backup: " + backupMenus.getPath());
                     }
                 }
 
@@ -1351,9 +1427,9 @@ public class ConfigManager {
                 return sound.isBlank() ? "" : sound;
             }
         }
-        if ("BUY.SUCCESS".equalsIgnoreCase(path) || "SHOP.BUY-SUCCESS".equalsIgnoreCase(path)) {
+        if ("BUY.SUCCESS".equalsIgnoreCase(path) || "SHOP.PURCHASED".equalsIgnoreCase(path)) {
             return sounds != null
-                    ? sounds.getString("SHOP.BUY-SUCCESS", "minecraft:entity.experience_orb.pickup|1.0|1.0")
+                    ? sounds.getString("SHOP.PURCHASED", "minecraft:entity.experience_orb.pickup|1.0|1.0")
                     : "minecraft:entity.experience_orb.pickup|1.0|1.0";
         }
         if ("SELL.SUCCESS".equalsIgnoreCase(path) || "SHOP.SELL-SUCCESS".equalsIgnoreCase(path)) {
@@ -1361,9 +1437,9 @@ public class ConfigManager {
                     ? sounds.getString("SELL.SUCCESS", "minecraft:entity.experience_orb.pickup|1.0|1.0")
                     : "minecraft:entity.experience_orb.pickup|1.0|1.0";
         }
-        if ("SELL.LEVEL-UP".equalsIgnoreCase(path)) {
+        if ("SELL.TIER-UP".equalsIgnoreCase(path)) {
             return sounds != null
-                    ? sounds.getString("SELL.LEVEL-UP", "minecraft:entity.player.levelup|1.0|2.0")
+                    ? sounds.getString("SELL.TIER-UP", "minecraft:entity.player.levelup|1.0|2.0")
                     : "minecraft:entity.player.levelup|1.0|2.0";
         }
         if ("PAY.SUCCESS".equalsIgnoreCase(path)) {
@@ -1376,10 +1452,10 @@ public class ConfigManager {
                     ? sounds.getString("COMMANDS.ERROR", "minecraft:entity.villager.no|1.0|1.0")
                     : "minecraft:entity.villager.no|1.0|1.0";
         }
-        if ("MENUS.PAGE-TURN".equalsIgnoreCase(path) || "PAGE-TURN".equalsIgnoreCase(path)
-                || "AUCTION_HOUSE.PAGE-TURN".equalsIgnoreCase(path)) {
+        if ("MENUS.PAGE-FLIP".equalsIgnoreCase(path) || "PAGE-FLIP".equalsIgnoreCase(path)
+                || "AUCTION_HOUSE.PAGE-FLIP".equalsIgnoreCase(path)) {
             return sounds != null
-                    ? sounds.getString(path, sounds.getString("MENUS.PAGE-TURN", "minecraft:item.book.page_turn|1.0|1.0"))
+                    ? sounds.getString(path, sounds.getString("MENUS.PAGE-FLIP", "minecraft:item.book.page_turn|1.0|1.0"))
                     : "minecraft:item.book.page_turn|1.0|1.0";
         }
         if ("AUCTION_HOUSE.LIST-ITEM".equalsIgnoreCase(path)) {
@@ -1414,10 +1490,10 @@ public class ConfigManager {
     private String ordersSoundFallback(String path) {
         return switch (path.toUpperCase(Locale.ROOT)) {
             case "ORDERS.CLICK" -> sounds != null
-                    ? sounds.getString("MENUS.BUTTON-CLICK", "minecraft:ui.button.click|1.0|1.0")
+                    ? sounds.getString("MENUS.CLICK", "minecraft:ui.button.click|1.0|1.0")
                     : "minecraft:ui.button.click|1.0|1.0";
-            case "ORDERS.PAGE-TURN" -> sounds != null
-                    ? sounds.getString("MENUS.PAGE-TURN", "minecraft:item.book.page_turn|1.0|1.0")
+            case "ORDERS.PAGE-FLIP" -> sounds != null
+                    ? sounds.getString("MENUS.PAGE-FLIP", "minecraft:item.book.page_turn|1.0|1.0")
                     : "minecraft:item.book.page_turn|1.0|1.0";
             case "ORDERS.OPEN" -> "minecraft:block.chest.open|0.8|1.15";
             case "ORDERS.SEARCH" -> "minecraft:entity.villager.work_cartographer|1.0|1.2";
@@ -1439,16 +1515,16 @@ public class ConfigManager {
         return switch (path.toUpperCase(Locale.ROOT)) {
             case "QUICK_BUY.OPEN" -> "minecraft:block.chest.open|0.8|1.15";
             case "QUICK_BUY.CLICK" -> sounds != null
-                    ? sounds.getString("MENUS.BUTTON-CLICK", "minecraft:ui.button.click|1.0|1.0")
+                    ? sounds.getString("MENUS.CLICK", "minecraft:ui.button.click|1.0|1.0")
                     : "minecraft:ui.button.click|1.0|1.0";
-            case "QUICK_BUY.PAGE-TURN" -> sounds != null
-                    ? sounds.getString("MENUS.PAGE-TURN", "minecraft:item.book.page_turn|1.0|1.0")
+            case "QUICK_BUY.PAGE-FLIP" -> sounds != null
+                    ? sounds.getString("MENUS.PAGE-FLIP", "minecraft:item.book.page_turn|1.0|1.0")
                     : "minecraft:item.book.page_turn|1.0|1.0";
             case "QUICK_BUY.SEARCH" -> "minecraft:entity.villager.work_cartographer|1.0|1.2";
             case "QUICK_BUY.FILTER" -> "minecraft:block.note_block.hat|1.0|1.2";
             case "QUICK_BUY.REFRESH" -> "minecraft:item.book.page_turn|1.0|1.15";
-            case "QUICK_BUY.BUY-SUCCESS" -> sounds != null
-                    ? sounds.getString("SHOP.BUY-SUCCESS", "minecraft:entity.experience_orb.pickup|1.0|1.2")
+            case "QUICK_BUY.PURCHASED" -> sounds != null
+                    ? sounds.getString("SHOP.PURCHASED", "minecraft:entity.experience_orb.pickup|1.0|1.2")
                     : "minecraft:entity.experience_orb.pickup|1.0|1.2";
             case "QUICK_BUY.FAIL" -> "minecraft:entity.villager.no|1.0|1.0";
             case "QUICK_BUY.EDIT" -> "minecraft:block.note_block.pling|0.9|1.1";
@@ -1467,10 +1543,10 @@ public class ConfigManager {
         return switch (path.toUpperCase(Locale.ROOT)) {
             case "AUCTION_HOUSE.OPEN" -> "minecraft:block.chest.open|0.8|1.15";
             case "AUCTION_HOUSE.CLICK" -> sounds != null
-                    ? sounds.getString("MENUS.BUTTON-CLICK", "minecraft:ui.button.click|1.0|1.0")
+                    ? sounds.getString("MENUS.CLICK", "minecraft:ui.button.click|1.0|1.0")
                     : "minecraft:ui.button.click|1.0|1.0";
-            case "AUCTION_HOUSE.PAGE-TURN" -> sounds != null
-                    ? sounds.getString("MENUS.PAGE-TURN", "minecraft:item.book.page_turn|1.0|1.0")
+            case "AUCTION_HOUSE.PAGE-FLIP" -> sounds != null
+                    ? sounds.getString("MENUS.PAGE-FLIP", "minecraft:item.book.page_turn|1.0|1.0")
                     : "minecraft:item.book.page_turn|1.0|1.0";
             case "AUCTION_HOUSE.SEARCH" -> "minecraft:entity.villager.work_cartographer|1.0|1.2";
             case "AUCTION_HOUSE.FILTER" -> "minecraft:block.note_block.hat|1.0|1.2";
@@ -1609,6 +1685,8 @@ public class ConfigManager {
                 return false;
             }
         }
+
+        updateSettingNames(name, targetFile);
 
         YamlConfiguration current;
         try {

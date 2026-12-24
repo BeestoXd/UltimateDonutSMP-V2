@@ -57,10 +57,10 @@ UltimateDonutSMP2 - Cross-Server Network System Configuration
 | `NETWORK.STAFF_ALERTS_MAX_REASON_LENGTH` | `integer` | Any integer | `256` | Maximum allowed report/helpop reason text length (in characters) |
 | `NETWORK.HELPOP_COOLDOWN_SECONDS` | `integer` | Any integer | `30` | Cooldown between helpop submissions per player (in seconds) |
 | `NETWORK.REPORT_COOLDOWN_SECONDS` | `integer` | Any integer | `60` | Cooldown between report submissions per player (in seconds) |
-| `NETWORK.SERVER_STATUS` | `string` | Any text | `&6%server% &eis now %status%&e.` | Message format for server online/offline status broadcasts |
-| `NETWORK.STAFF_CHAT` | `string` | Any text | `&8[&eNetwork&8] &7[%server%] &e%player%&8: &f%message%` | Message format for cross-server staff chat messages |
-| `NETWORK.STAFF_JOIN` | `string` | Any text | `&8[&a+&8] &a%player% &7joined &b%server%` | Message format for staff member server join alert |
-| `NETWORK.STAFF_LEAVE` | `string` | Any text | `&8[&c-&8] &a%player% &7left &b%server%` | Message format for staff member server leave alert |
+| `NETWORK.SERVER_STATUS_LINE` | `string` | Any text | `&eServer &6%server%&e: %status%` | Message format for server online/offline status broadcasts |
+| `NETWORK.STAFF_CHAT_LINE` | `string` | Any text | `&8[&eStaff&8] &7%server% &8\| &e%player%&7: &f%message%` | Message format for cross-server staff chat messages |
+| `NETWORK.STAFF_JOIN_LINE` | `string` | Any text | `&8[&eStaff&8] &a%player% &7is now on &b%server%` | Message format for staff member server join alert |
+| `NETWORK.STAFF_LEAVE_LINE` | `string` | Any text | `&8[&eStaff&8] &c%player% &7went off &b%server%` | Message format for staff member server leave alert |
 
 <details>
 <summary>Default <code>NETWORK</code> block as shipped</summary>
@@ -255,7 +255,7 @@ How this server looks in the multiplayer list while maintenance mode is active
 | `MAINTENANCE.SERVER_LIST.ENABLED` | `boolean` | `true`, `false` | `true` | Set to false to leave the server list entry alone and only gate the login |
 | `MAINTENANCE.SERVER_LIST.LINES` | `list` | A list of values | _list of 2 items_ | The lines shown under the server name. The client draws the first two. %time% is the time left before maintenance lifts itself, written as 03:29, or 1:03:29 once more than an hour is left |
 | `MAINTENANCE.SERVER_LIST.LINES_NO_TIMER` | `list` | A list of values | _list of 2 items_ | Used instead of LINES when maintenance was started with no duration, as in a plain /maintenance on, so the entry never shows a countdown with nothing to count down to |
-| `MAINTENANCE.SERVER_LIST.VERSION_LABEL` | `string` | Any text | `&cMaintenance` | Text shown where the player count normally sits. The client draws it in red next to a broken connection icon, which is what makes the entry stand out in a long server list. Leave it empty to keep the real player count on show |
+| `MAINTENANCE.SERVER_LIST.VERSION_LABEL` | `string` | Any text | `&cUnder Maintenance` | Text shown where the player count normally sits. The client draws it in red next to a broken connection icon, which is what makes the entry stand out in a long server list. Leave it empty to keep the real player count on show |
 | `MAINTENANCE.SERVER_LIST.HOVER` | `list` | A list of values | _list of 1 item_ | Lines shown when the player count is hovered. Leaving the list empty keeps the usual sample of online player names |
 
 <details>

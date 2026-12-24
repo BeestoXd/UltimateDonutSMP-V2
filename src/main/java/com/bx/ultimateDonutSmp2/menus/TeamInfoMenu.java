@@ -27,7 +27,7 @@ import java.util.function.Function;
  */
 public class TeamInfoMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "TEAM-MENUS.TEAM-INFO";
+    private static final String MENU_PATH = "TEAM-SCREENS.TEAM-INFO";
 
     private final Team team;
     private int page;
@@ -43,7 +43,7 @@ public class TeamInfoMenu extends BaseMenu {
         fill("TEAM-INFO-MENU", Material.GRAY_STAINED_GLASS_PANE);
 
         List<UUID> members = orderMembers(team, memberUuid -> realName(memberUuid, null));
-        int perPage = Math.max(1, menus().getInt(MENU_PATH + ".MAX-ITEMS-PER-PAGE", 45));
+        int perPage = Math.max(1, menus().getInt(MENU_PATH + ".ENTRIES-PER-PAGE", 45));
         int totalPages = pageCount(members.size(), perPage);
         page = Math.max(0, Math.min(page, totalPages - 1));
 
@@ -59,7 +59,7 @@ public class TeamInfoMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        int perPage = Math.max(1, menus().getInt(MENU_PATH + ".MAX-ITEMS-PER-PAGE", 45));
+        int perPage = Math.max(1, menus().getInt(MENU_PATH + ".ENTRIES-PER-PAGE", 45));
         int totalPages = pageCount(team.getMemberCount(), perPage);
 
         if (slot == 47 && page > 0) {
@@ -75,7 +75,7 @@ public class TeamInfoMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
     }
 
     /** Leader first, then everyone else by name, so the roster reads the same on every page load. */
@@ -104,11 +104,11 @@ public class TeamInfoMenu extends BaseMenu {
 
         List<String> lore = new ArrayList<>();
         lore.add((online
-                ? menus().getString(MENU_PATH + ".PLAYER-BUTTON.ONLINE-SYMBOL", "&a■")
-                : menus().getString(MENU_PATH + ".PLAYER-BUTTON.OFFLINE-SYMBOL", "&4■"))
+                ? menus().getString(MENU_PATH + ".PLAYER-HEAD.ONLINE-DOT", "&a■")
+                : menus().getString(MENU_PATH + ".PLAYER-HEAD.OFFLINE-DOT", "&4■"))
                 + "&7 " + (online ? "online" : "offline"));
         if (team.isLeader(memberUuid)) {
-            lore.add(menus().getString(MENU_PATH + ".PLAYER-BUTTON.LEADER-LORE", "&6Leader"));
+            lore.add(menus().getString(MENU_PATH + ".PLAYER-HEAD.LEADER-LORE", "&6Leader"));
         }
 
         String title = "&f" + displayName(viewer, memberUuid);
@@ -121,14 +121,14 @@ public class TeamInfoMenu extends BaseMenu {
     private void renderSummaryButton(Player viewer) {
         String path = MENU_PATH + ".SUMMARY-BUTTON";
         String pvpState = team.isFriendlyFireEnabled()
-                ? menus().getString(path + ".ON-STATE", "&a&lOn")
-                : menus().getString(path + ".OFF-STATE", "&c&lOff");
+                ? menus().getString(path + ".STATE-ON", "&a&lOn")
+                : menus().getString(path + ".STATE-OFF", "&c&lOff");
 
         Map<String, String> placeholders = Map.of(
                 "team_name", team.getName(),
                 "leader", displayName(viewer, team.getLeaderUuid()),
                 "members", String.valueOf(team.getMemberCount()),
-                "max_members", String.valueOf(plugin.getConfigManager().getConfig().getInt("TEAM.LIMIT-MEMBERS", 10)),
+                "max_members", String.valueOf(plugin.getConfigManager().getConfig().getInt("TEAM.MAX-MEMBERS", 10)),
                 "state", pvpState
         );
 
@@ -148,14 +148,14 @@ public class TeamInfoMenu extends BaseMenu {
         }
 
         FileConfiguration menus = menus();
-        String globalPath = "GLOBAL.PAGE-MENU";
+        String globalPath = "GLOBAL.PAGING";
         Material material = material(globalPath + ".MATERIAL", Material.ARROW);
 
         if (page > 0) {
             set(47, ItemUtils.createItem(
                     material,
-                    menus.getString(globalPath + ".BACK-BUTTON", "&aBack"),
-                    menus.getStringList(globalPath + ".BACK-LORE")
+                    menus.getString(globalPath + ".RETURN-BUTTON", "&aBack"),
+                    menus.getStringList(globalPath + ".RETURN-LORE")
             ));
         }
 
@@ -176,8 +176,8 @@ public class TeamInfoMenu extends BaseMenu {
         if (page < totalPages - 1) {
             set(51, ItemUtils.createItem(
                     material,
-                    menus.getString(globalPath + ".NEXT-BUTTON", "&aNext"),
-                    menus.getStringList(globalPath + ".NEXT-LORE")
+                    menus.getString(globalPath + ".FORWARD-BUTTON", "&aNext"),
+                    menus.getStringList(globalPath + ".FORWARD-LORE")
             ));
         }
     }

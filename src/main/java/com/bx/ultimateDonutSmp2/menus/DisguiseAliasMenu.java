@@ -73,7 +73,7 @@ public class DisguiseAliasMenu extends BaseMenu {
                         "&7Key: &f" + option.key(),
                         "&7Preview skin: &f" + option.skinUsername(),
                         "",
-                        "&eClick to select this name."
+                        "&eTake this name."
                 )
         );
     }

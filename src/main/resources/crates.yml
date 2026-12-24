@@ -32,13 +32,13 @@ SETTINGS:
     FILLER: GRAY_STAINED_GLASS_PANE
     PREVIEW-SLOT: 13
     CONFIRM-SLOT: 15
-    CONFIRM-BUTTON:
+    ACCEPT-BUTTON:
       MATERIAL: LIME_STAINED_GLASS_PANE
       DISPLAY-NAME: '&aConfirm'
       LORE:
       - '&7Claim &f{reward}&7 from'
       - '&b{crate}&7.'
-    CANCEL-BUTTON:
+    DECLINE-BUTTON:
       SLOT: 11
       MATERIAL: RED_STAINED_GLASS_PANE
       DISPLAY-NAME: '&cCancel'
@@ -56,7 +56,7 @@ SETTINGS:
     LINE-SPACING: 0.27
     LINES:
     - '{crate}'
-    - '&7Right-click to open'
+    - '&7Open it with a right-click'
     KEY-LINE: '&7Keys: &f{keys}'
   
   PARTICLES:
@@ -102,7 +102,7 @@ CRATES:
       SIZE: 27
       FILLER: BLACK_STAINED_GLASS_PANE
       BACK-SLOT: 26
-      BACK-BUTTON:
+      RETURN-BUTTON:
         MATERIAL: BARRIER
         DISPLAY-NAME: '&cBack'
         LORE:
@@ -243,7 +243,7 @@ CRATES:
       SIZE: 27
       FILLER: BLACK_STAINED_GLASS_PANE
       BACK-SLOT: 26
-      BACK-BUTTON:
+      RETURN-BUTTON:
         MATERIAL: BARRIER
         DISPLAY-NAME: '&cBack'
         LORE:
@@ -253,7 +253,7 @@ CRATES:
         SLOT: 10
         DISPLAY:
           MATERIAL: NETHERITE_HELMET
-          DISPLAY-NAME: '&9Prime Netherite Helmet'
+          DISPLAY-NAME: '&9Prime Helmet'
           ENCHANTMENTS:
           - aqua_affinity:1
           - protection:4
@@ -263,7 +263,7 @@ CRATES:
         GRANT:
           TYPE: ITEM
           MATERIAL: NETHERITE_HELMET
-          DISPLAY-NAME: '&9Prime Netherite Helmet'
+          DISPLAY-NAME: '&9Prime Helmet'
           AMOUNT: 1
           ENCHANTMENTS:
           - aqua_affinity:1
@@ -275,7 +275,7 @@ CRATES:
         SLOT: 11
         DISPLAY:
           MATERIAL: NETHERITE_CHESTPLATE
-          DISPLAY-NAME: '&9Prime Netherite Chestplate'
+          DISPLAY-NAME: '&9Prime Chestplate'
           ENCHANTMENTS:
           - protection:4
           - unbreaking:3
@@ -283,7 +283,7 @@ CRATES:
         GRANT:
           TYPE: ITEM
           MATERIAL: NETHERITE_CHESTPLATE
-          DISPLAY-NAME: '&9Prime Netherite Chestplate'
+          DISPLAY-NAME: '&9Prime Chestplate'
           AMOUNT: 1
           ENCHANTMENTS:
           - protection:4
@@ -293,7 +293,7 @@ CRATES:
         SLOT: 12
         DISPLAY:
           MATERIAL: NETHERITE_LEGGINGS
-          DISPLAY-NAME: '&9Prime Netherite Leggings'
+          DISPLAY-NAME: '&9Prime Leggings'
           ENCHANTMENTS:
           - swift_sneak:3
           - blast_protection:4
@@ -302,7 +302,7 @@ CRATES:
         GRANT:
           TYPE: ITEM
           MATERIAL: NETHERITE_LEGGINGS
-          DISPLAY-NAME: '&9Prime Netherite Leggings'
+          DISPLAY-NAME: '&9Prime Leggings'
           AMOUNT: 1
           ENCHANTMENTS:
           - swift_sneak:3
@@ -418,7 +418,7 @@ CRATES:
       SIZE: 27
       FILLER: BLACK_STAINED_GLASS_PANE
       BACK-SLOT: 26
-      BACK-BUTTON:
+      RETURN-BUTTON:
         MATERIAL: BARRIER
         DISPLAY-NAME: '&cBack'
         LORE:
@@ -607,7 +607,7 @@ CRATES:
       SIZE: 27
       FILLER: BLACK_STAINED_GLASS_PANE
       BACK-SLOT: 26
-      BACK-BUTTON:
+      RETURN-BUTTON:
         MATERIAL: BARRIER
         DISPLAY-NAME: '&cBack'
         LORE:
@@ -844,7 +844,7 @@ CRATES:
       SIZE: 27
       FILLER: BLACK_STAINED_GLASS_PANE
       BACK-SLOT: 26
-      BACK-BUTTON:
+      RETURN-BUTTON:
         MATERIAL: BARRIER
         DISPLAY-NAME: '&cBack'
         LORE:
@@ -945,7 +945,7 @@ CRATES:
           MATERIAL: BUCKET
           DISPLAY-NAME: '&#9B59B6&lAmethyst Bucket'
           LORE:
-          - '&#BDC3C7Drains &e27 water blocks &7at once'
+          - '&#BDC3C7Soaks up &e27 water blocks &7per use'
           - '&#BDC3C7Right-click water to drain'
           - ''
           - '&cSelf Destruct: 5h'

@@ -62,16 +62,16 @@ NETWORK:
   REPORT_COOLDOWN_SECONDS: 60
 
   # Message format for server online/offline status broadcasts
-  SERVER_STATUS: '&6%server% &eis now %status%&e.'
+  SERVER_STATUS_LINE: '&eServer &6%server%&e: %status%'
 
   # Message format for cross-server staff chat messages
-  STAFF_CHAT: '&8[&eNetwork&8] &7[%server%] &e%player%&8: &f%message%'
+  STAFF_CHAT_LINE: '&8[&eStaff&8] &7%server% &8| &e%player%&7: &f%message%'
 
   # Message format for staff member server join alert
-  STAFF_JOIN: '&8[&a+&8] &a%player% &7joined &b%server%'
+  STAFF_JOIN_LINE: '&8[&eStaff&8] &a%player% &7is now on &b%server%'
 
   # Message format for staff member server leave alert
-  STAFF_LEAVE: '&8[&c-&8] &a%player% &7left &b%server%'
+  STAFF_LEAVE_LINE: '&8[&eStaff&8] &c%player% &7went off &b%server%'
 
 # Network status monitoring & HTTP endpoint configuration
 NETWORK-STATUS:
@@ -174,7 +174,7 @@ MAINTENANCE:
     # Text shown where the player count normally sits. The client draws it in red next to a
     # broken connection icon, which is what makes the entry stand out in a long server list.
     # Leave it empty to keep the real player count on show
-    VERSION_LABEL: '&cMaintenance'
+    VERSION_LABEL: '&cUnder Maintenance'
 
     # Lines shown when the player count is hovered. Leaving the list empty keeps the usual
     # sample of online player names

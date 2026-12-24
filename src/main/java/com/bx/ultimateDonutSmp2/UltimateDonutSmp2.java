@@ -1025,7 +1025,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
 
     public void initializeLunarRichPresenceManager() {
         if (!featureManager.isEnabled(FeatureManager.Feature.LUNAR_RICH_PRESENCE)
-                || !configManager.getConfig().getBoolean("LUNAR-CLIENT.RICH-PRESENCE.ENABLED", true)) {
+                || !configManager.getConfig().getBoolean("LUNAR.RICH-PRESENCE.ENABLED", true)) {
             return;
         }
 

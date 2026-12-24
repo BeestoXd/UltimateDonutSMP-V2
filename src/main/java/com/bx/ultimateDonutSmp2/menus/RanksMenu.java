@@ -19,9 +19,9 @@ import java.util.Map;
 
 public class RanksMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "RANKS-MENU";
+    private static final String MENU_PATH = "RANK-STORE-MENU";
     private static final String BUTTONS_PATH = MENU_PATH + ".BUTTONS";
-    private static final String CLICK_SOUND_PATH = "MENUS.BUTTON-CLICK";
+    private static final String CLICK_SOUND_PATH = "MENUS.CLICK";
 
     private final List<RankButton> buttons;
     private final Map<Integer, RankButton> slotButtons = new HashMap<>();

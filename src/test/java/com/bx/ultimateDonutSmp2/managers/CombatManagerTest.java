@@ -96,6 +96,6 @@ class CombatManagerTest {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(
                 new InputStreamReader(stream, StandardCharsets.UTF_8)
         );
-        return config.getStringList("COMBAT-MANAGER.BLOCK-COMMANDS");
+        return config.getStringList("COMBAT-TAG.BLOCKED-COMMANDS");
     }
 }

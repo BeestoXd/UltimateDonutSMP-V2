@@ -112,7 +112,7 @@ public class BalancedPriceManager {
         }
 
         if (plugin != null && plugin.getConfigManager() != null && plugin.getConfigManager().getWorth() != null) {
-            List<String> blocked = plugin.getConfigManager().getWorth().getStringList("BLOCK-ITEMS");
+            List<String> blocked = plugin.getConfigManager().getWorth().getStringList("UNSELLABLE-ITEMS");
             if (blocked != null && blocked.contains(material.name())) {
                 return -1.0;
             }

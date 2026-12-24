@@ -474,7 +474,7 @@ public class PvpMatchManager {
         String fallback = switch (key) {
             case "MATCH_WIN" -> "&aYou beat &f{opponent} &8(&a{elo} elo&8)";
             case "MATCH_LOSS" -> "&cYou lost to &f{opponent} &8(&c{elo} elo&8)";
-            default -> "&7The match against &f{opponent} &7ended in a draw.";
+            default -> "&7Nobody won: you and &f{opponent} &7are even.";
         };
 
         send(player, message(key, fallback)

@@ -42,9 +42,9 @@ class AuctionYourItemsMenuLayoutTest {
         assertEquals("GRAY_STAINED_GLASS_PANE", shop.getString("YOUR-ITEMS.EMPTY-SLOT.MATERIAL"));
         assertEquals("&fList", shop.getString("YOUR-ITEMS.EMPTY-SLOT.NAME"));
         assertEquals(List.of("&o&7Click to sell an item"), shop.getStringList("YOUR-ITEMS.EMPTY-SLOT.LORE"));
-        assertEquals("GRAY_STAINED_GLASS_PANE", shop.getString("YOUR-ITEMS.SELL-BUTTON.MATERIAL"));
-        assertEquals("&fList", shop.getString("YOUR-ITEMS.SELL-BUTTON.NAME"));
-        assertEquals(0, shop.getInt("YOUR-ITEMS.SELL-BUTTON.SLOT"));
+        assertEquals("GRAY_STAINED_GLASS_PANE", shop.getString("YOUR-ITEMS.SELL-NOW-BUTTON.MATERIAL"));
+        assertEquals("&fList", shop.getString("YOUR-ITEMS.SELL-NOW-BUTTON.NAME"));
+        assertEquals(0, shop.getInt("YOUR-ITEMS.SELL-NOW-BUTTON.SLOT"));
     }
 
     @Test

@@ -5,9 +5,9 @@ import java.util.Locale;
 public enum StaffToolType {
     VANISH("VANISH"),
     FREEZE("FREEZE"),
-    STAFF_LIST("STAFF_LIST"),
-    BETTER_VIEW("BETTER_VIEW"),
-    RANDOM_TELEPORT("RANDOM_TELEPORT"),
+    STAFF_LIST("ONLINE_STAFF"),
+    BETTER_VIEW("CLEAR_VIEW"),
+    RANDOM_TELEPORT("JUMP_TO_PLAYER"),
     SPECTATOR("SPECTATOR"),
     /**
      * Marker for admin defined items from {@code CUSTOM-ITEMS}. The concrete definition is

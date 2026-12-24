@@ -70,8 +70,8 @@ public class HideListMenu extends BaseMenu {
                             "&7Skin: &f" + (state.skinUsername().isBlank() ? "Original" : state.skinUsername()),
                             "&7Status: " + (online == null ? "&cOffline" : "&aOnline"),
                             "",
-                            online == null ? "&7Left-click unavailable." : "&aLeft-click to teleport.",
-                            "&cRight-click to remove."
+                            online == null ? "&7Left-click unavailable." : "&aLeft-click takes you there.",
+                            "&cRight-click takes the disguise off."
                     )
             ));
             targets.put(slot, state.playerUuid());

@@ -357,7 +357,7 @@ public class FreezeManager {
 
         if (state != null) {
             broadcastStaffMessage(formatText(
-                    getConfig().getString("FREEZE.QUIT_MESSAGE", "&c[freeze] &4%player% &cleft while frozen on &4%server%"),
+                    getConfig().getString("FREEZE.LOGOUT-MESSAGE", "&c[Freeze] &4%player% &clogged out on &4%server% &cwhile frozen"),
                     state,
                     null
             ));
@@ -418,8 +418,8 @@ public class FreezeManager {
         if (lines.isEmpty()) {
             lines = List.of(
                     "",
-                    "&c&lYou're currently frozen!",
-                    "&7- You cannot move or interact",
+                    "&c&lA staff member froze you",
+                    "&7- Moving and using items is switched off",
                     ""
             );
         }
@@ -481,12 +481,12 @@ public class FreezeManager {
         }
 
         String status = getConfig().getString(
-                result.active() ? "FREEZE.STATUS_ON" : "FREEZE.STATUS_OFF",
+                result.active() ? "FREEZE.STATE-FROZEN" : "FREEZE.STATE-FREE",
                 result.active() ? "&a&lon" : "&c&loff"
         );
         String template = getConfig().getString(
                 "FREEZE.MESSAGE",
-                "&bfreeze &a%player% &7is now %status%"
+                "&bFreeze &8» &a%player%&7: %status%"
         );
         return formatText(template, result.state(), status);
     }

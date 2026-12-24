@@ -23,8 +23,8 @@ class FirstJoinSpawnManagerTest {
         assertFalse(config.getBoolean("FIRST-JOIN-RTP.ENABLED"));
         assertTrue(config.getBoolean("FIRST-JOIN-RTP.FALLBACK-TO-SPAWN"));
         assertEquals("", config.getString("FIRST-JOIN-RTP.WORLD.NAME"));
-        assertEquals(500, config.getInt("FIRST-JOIN-RTP.WORLD.MIN-RADIUS"));
-        assertEquals(5000, config.getInt("FIRST-JOIN-RTP.WORLD.MAX-RADIUS"));
+        assertEquals(500, config.getInt("FIRST-JOIN-RTP.WORLD.INNER-RADIUS"));
+        assertEquals(5000, config.getInt("FIRST-JOIN-RTP.WORLD.OUTER-RADIUS"));
     }
 
     @Test

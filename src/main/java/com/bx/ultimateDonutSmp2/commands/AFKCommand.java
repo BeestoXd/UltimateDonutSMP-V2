@@ -54,7 +54,7 @@ public class AFKCommand implements CommandExecutor {
 
         if (plugin.getCombatManager().isInCombat(player.getUniqueId())) {
             player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getConfig()
-                    .getString("COMBAT-MANAGER.BLOCK-MESSAGE", "&cYou can't use this in combat.")));
+                    .getString("COMBAT-TAG.DENY-MESSAGE", "&cYou can't use this in combat.")));
             return true;
         }
 

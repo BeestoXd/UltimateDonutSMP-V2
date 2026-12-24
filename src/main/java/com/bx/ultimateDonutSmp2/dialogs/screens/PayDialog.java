@@ -29,11 +29,11 @@ import java.util.UUID;
  */
 public final class PayDialog extends PlayerListDialog {
 
-    private static final String LIST = "PAY_DIALOG";
-    private static final String ADD = "ADD_PAY_PLAYER_DIALOG";
-    private static final String AMOUNTS = "PAY_AMOUNTS_DIALOG";
-    private static final String CUSTOM = "PAY_CUSTOM_DIALOG";
-    private static final String CONFIRM = "PAY_CONFIRM_DIALOG";
+    private static final String LIST = "PAY-SCREEN";
+    private static final String ADD = "PAY-FIND-SCREEN";
+    private static final String AMOUNTS = "PAY-PRESETS-SCREEN";
+    private static final String CUSTOM = "PAY-TYPED-SCREEN";
+    private static final String CONFIRM = "PAY-REVIEW-SCREEN";
 
     public PayDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
         super(plugin, config, sessions);
@@ -61,17 +61,17 @@ public final class PayDialog extends PlayerListDialog {
                     DialogActions.PAY_TARGET + shortcut.uuid());
         }
         screen.button(
-                config.string(LIST + ".ADD-BUTTON-LABEL", "&7+ Add Player to List"),
+                config.string(LIST + ".FIND-LABEL", "&7+ Add Player to List"),
                 null,
-                config.integer(LIST + ".ADD-BUTTON-WIDTH", 150),
+                config.integer(LIST + ".FIND-WIDTH", 150),
                 DialogActions.PAY_ADD_PROMPT
         );
-        String backLabel = config.string(LIST + ".BACK-LABEL", null);
+        String backLabel = config.string(LIST + ".RETURN-LABEL", null);
         if (backLabel != null && !backLabel.isBlank()) {
             screen.exit(
                     backLabel,
-                    config.string(LIST + ".BACK-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU),
-                    config.integer(LIST + ".ADD-BUTTON-WIDTH", 150)
+                    config.string(LIST + ".RETURN-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU),
+                    config.integer(LIST + ".FIND-WIDTH", 150)
             );
         }
         return show(player, screen.build());
@@ -127,7 +127,7 @@ public final class PayDialog extends PlayerListDialog {
         }
 
         boolean hasBackButton = false;
-        for (Map<?, ?> entry : plugin.getConfigManager().getDialog().getMapList(AMOUNTS + ".AMOUNTS")) {
+        for (Map<?, ?> entry : plugin.getConfigManager().getDialog().getMapList(AMOUNTS + ".PRESETS")) {
             Object label = entry.get("LABEL");
             if (label == null) {
                 continue;
@@ -141,7 +141,7 @@ public final class PayDialog extends PlayerListDialog {
                 if ("back".equalsIgnoreCase(String.valueOf(action))) {
                     hasBackButton = true;
                     screen.button(String.valueOf(label), null, width,
-                            backAction(player, config.string(AMOUNTS + ".BACK-ACTION",
+                            backAction(player, config.string(AMOUNTS + ".RETURN-ACTION",
                                     DialogActions.NAMESPACE + ':' + DialogActions.PAY_MENU, tokens)));
                 } else {
                     // Anything without an AMOUNT is the custom-entry button.
@@ -151,13 +151,13 @@ public final class PayDialog extends PlayerListDialog {
         }
 
         if (!hasBackButton) {
-            String backLabel = config.string(AMOUNTS + ".BACK-LABEL", "&7Back");
+            String backLabel = config.string(AMOUNTS + ".RETURN-LABEL", "&7Back");
             if (backLabel != null && !backLabel.isBlank()) {
                 screen.button(
                         backLabel,
                         null,
                         width,
-                        backAction(player, config.string(AMOUNTS + ".BACK-ACTION",
+                        backAction(player, config.string(AMOUNTS + ".RETURN-ACTION",
                                 DialogActions.NAMESPACE + ':' + DialogActions.PAY_MENU, tokens))
                 );
             }
@@ -210,15 +210,15 @@ public final class PayDialog extends PlayerListDialog {
                 : DialogPlayerHeads.insertBetween(null, head, Component.text(" " + name));
         screen.text(headAndName);
 
-        screen.text(config.string(CONFIRM + ".AMOUNT-LABEL", "&#00FC00$ &f%amount%", tokens));
+        screen.text(config.string(CONFIRM + ".SUM-LABEL", "&#00FC00$ &f%amount%", tokens));
 
-        String yesAction = config.string(CONFIRM + ".YES-ACTION",
+        String yesAction = config.string(CONFIRM + ".ACCEPT-ACTION",
                 DialogActions.NAMESPACE + ':' + amountAction, tokens);
-        String noAction = config.string(CONFIRM + ".NO-ACTION",
+        String noAction = config.string(CONFIRM + ".DECLINE-ACTION",
                 DialogActions.NAMESPACE + ':' + DialogActions.PAY_TARGET + target, tokens);
 
-        screen.button(config.string(CONFIRM + ".YES-LABEL", "&#00FC00Yes", tokens), null, width, yesAction);
-        screen.button(config.string(CONFIRM + ".NO-LABEL", "&cNo", tokens), null, width, noAction);
+        screen.button(config.string(CONFIRM + ".ACCEPT-LABEL", "&#00FC00Yes", tokens), null, width, yesAction);
+        screen.button(config.string(CONFIRM + ".DECLINE-LABEL", "&cNo", tokens), null, width, noAction);
         return show(player, screen.build());
     }
 
@@ -304,7 +304,7 @@ public final class PayDialog extends PlayerListDialog {
             return;
         }
         if (name.equalsIgnoreCase(player.getName())) {
-            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.CANT-PAY-SELF"));
+            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.SELF-PAY-BLOCKED"));
             openAdd(player);
             return;
         }
@@ -328,12 +328,12 @@ public final class PayDialog extends PlayerListDialog {
         try {
             amount = NumberUtils.parse(raw == null ? "" : raw);
         } catch (NumberFormatException ignored) {
-            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.INVALID-AMOUNT"));
+            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.BAD-AMOUNT"));
             openCustom(player, target);
             return;
         }
         if (amount <= 0) {
-            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.MUST-BE-POSITIVE"));
+            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.AMOUNT-TOO-LOW"));
             openCustom(player, target);
             return;
         }

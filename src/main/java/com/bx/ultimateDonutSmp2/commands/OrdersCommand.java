@@ -49,7 +49,7 @@ public class OrdersCommand implements CommandExecutor {
         if (!plugin.getOrdersManager().isEnabled()) {
             player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                     "ORDERS.DISABLED",
-                    "&cOrders is currently disabled."
+                    "&cOrders are switched off right now."
             )));
             plugin.getOrdersManager().playSound(player, "ORDERS.FAIL");
             return true;

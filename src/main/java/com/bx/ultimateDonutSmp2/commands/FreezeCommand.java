@@ -26,7 +26,7 @@ public class FreezeCommand implements CommandExecutor {
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!freezeManager.canAdmin(sender)) {
                 sender.sendMessage(ColorUtils.toComponent(
-                        freezeManager.getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                        freezeManager.getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
                 ));
                 return true;
             }
@@ -48,7 +48,7 @@ public class FreezeCommand implements CommandExecutor {
 
         if (!freezeManager.canUse(sender)) {
             sender.sendMessage(ColorUtils.toComponent(
-                    freezeManager.getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                    freezeManager.getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return true;
         }
@@ -113,7 +113,7 @@ public class FreezeCommand implements CommandExecutor {
         String path = freezeManager.hasKnownPlayer(args[0]) ? "TARGET-OFFLINE" : "PLAYER-NOT-FOUND";
         String fallback = freezeManager.hasKnownPlayer(args[0])
                 ? "&cthat player must be online."
-                : "&cplayer not found.";
+                : "&cNo player with that name was found.";
         sender.sendMessage(ColorUtils.toComponent(freezeManager.getMessage(path, fallback)));
         return true;
     }

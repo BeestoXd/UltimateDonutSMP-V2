@@ -26,28 +26,28 @@ class InsertItemAdvertisedSlotsProofTest {
     void bundledYamlShipsTheAdvertisedButtonSlots() throws Exception {
         YamlConfiguration shop = new YamlConfiguration();
         shop.load(SHOP_YAML.toFile());
-        assertEquals(0, shop.getInt("INSERT-ITEM.CANCEL-BUTTON.SLOT"));
-        assertEquals(4, shop.getInt("INSERT-ITEM.CONFIRM-BUTTON.SLOT"));
+        assertEquals(0, shop.getInt("INSERT-ITEM.DECLINE-BUTTON.SLOT"));
+        assertEquals(4, shop.getInt("INSERT-ITEM.ACCEPT-BUTTON.SLOT"));
     }
 
     @Test
     void wikiTablesTheKeysAsLiveHopperCells() throws Exception {
         String wiki = Files.readString(WIKI, StandardCharsets.UTF_8);
-        assertTrue(wiki.contains("`INSERT-ITEM.CANCEL-BUTTON.SLOT`"),
-                "Config-shop.yml.md tables INSERT-ITEM.CANCEL-BUTTON.SLOT as the hopper cancel cell");
-        assertTrue(wiki.contains("`INSERT-ITEM.CONFIRM-BUTTON.SLOT`"),
-                "Config-shop.yml.md tables INSERT-ITEM.CONFIRM-BUTTON.SLOT as the hopper confirm cell");
+        assertTrue(wiki.contains("`INSERT-ITEM.DECLINE-BUTTON.SLOT`"),
+                "Config-shop.yml.md tables INSERT-ITEM.DECLINE-BUTTON.SLOT as the hopper cancel cell");
+        assertTrue(wiki.contains("`INSERT-ITEM.ACCEPT-BUTTON.SLOT`"),
+                "Config-shop.yml.md tables INSERT-ITEM.ACCEPT-BUTTON.SLOT as the hopper confirm cell");
     }
 
     @Test
     void insertItemClicksMustUseConfiguredButtonSlots() throws Exception {
         String source = Files.readString(MENU_SOURCE, StandardCharsets.UTF_8);
         assertTrue(
-                source.contains("getCancelSlot()") || (source.contains("INSERT-ITEM.CANCEL-BUTTON.SLOT") && source.indexOf("INSERT-ITEM.CANCEL-BUTTON.SLOT") != source.lastIndexOf("INSERT-ITEM.CANCEL-BUTTON.SLOT")),
+                source.contains("getCancelSlot()") || (source.contains("INSERT-ITEM.DECLINE-BUTTON.SLOT") && source.indexOf("INSERT-ITEM.DECLINE-BUTTON.SLOT") != source.lastIndexOf("INSERT-ITEM.DECLINE-BUTTON.SLOT")),
                 "QuickBuyInsertItemMenu click handling must use the configured cancel button slot"
         );
         assertTrue(
-                source.contains("getConfirmSlot()") || (source.contains("INSERT-ITEM.CONFIRM-BUTTON.SLOT") && source.indexOf("INSERT-ITEM.CONFIRM-BUTTON.SLOT") != source.lastIndexOf("INSERT-ITEM.CONFIRM-BUTTON.SLOT")),
+                source.contains("getConfirmSlot()") || (source.contains("INSERT-ITEM.ACCEPT-BUTTON.SLOT") && source.indexOf("INSERT-ITEM.ACCEPT-BUTTON.SLOT") != source.lastIndexOf("INSERT-ITEM.ACCEPT-BUTTON.SLOT")),
                 "QuickBuyInsertItemMenu click handling must use the configured confirm button slot"
         );
         assertFalse(
@@ -65,8 +65,8 @@ class InsertItemAdvertisedSlotsProofTest {
         UltimateDonutSmp2 plugin = allocate(UltimateDonutSmp2.class);
         ConfigManager configManager = new ConfigManager(plugin);
         YamlConfiguration shop = new YamlConfiguration();
-        shop.set("INSERT-ITEM.CANCEL-BUTTON.SLOT", 1);
-        shop.set("INSERT-ITEM.CONFIRM-BUTTON.SLOT", 3);
+        shop.set("INSERT-ITEM.DECLINE-BUTTON.SLOT", 1);
+        shop.set("INSERT-ITEM.ACCEPT-BUTTON.SLOT", 3);
         set(ConfigManager.class, configManager, "shop", shop);
         set(UltimateDonutSmp2.class, plugin, "configManager", configManager);
 

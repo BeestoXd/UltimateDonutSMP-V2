@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  */
 public final class SettingsDialog extends DialogScreen {
 
-    private static final String PATH = "SETTINGS_DIALOG";
+    private static final String PATH = "SETTINGS-SCREEN";
     private static final Pattern ITEM_TAG = Pattern.compile("(?i)<item:[^>]+>\\s*");
 
     public SettingsDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
@@ -33,12 +33,12 @@ public final class SettingsDialog extends DialogScreen {
     /** Opens the category picker. */
     public boolean open(Player player) {
         Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
-        int defaultWidth = DialogConfig.clampWidth(config.integer(PATH + ".CATEGORIES-BUTTON-WIDTH", 150));
+        int defaultWidth = DialogConfig.clampWidth(config.integer(PATH + ".OVERVIEW-CELL-WIDTH", 150));
         DialogFactory.Screen screen = screen(player)
                 .title(config.string(PATH + ".TITLE", "Settings", tokens))
                 .externalTitle(config.string(PATH + ".EXTERNAL-TITLE", null, tokens))
                 .afterAction(config.string(PATH + ".AFTER-ACTION", "NONE"))
-                .columns(config.integer(PATH + ".CATEGORIES-COLUMNS", 2))
+                .columns(config.integer(PATH + ".OVERVIEW-COLUMNS", 2))
                 .text(config.string(PATH + ".TEXT", null, tokens))
                 .item(config.string(PATH + ".ITEM", null));
 
@@ -46,13 +46,13 @@ public final class SettingsDialog extends DialogScreen {
             int width = category.width() > 0 ? category.width() : defaultWidth;
             screen.button(category.label(), null, width, DialogActions.SETTINGS_CATEGORY + category.id());
         }
-        String backLabel = config.string(PATH + ".BACK-LABEL", null);
+        String backLabel = config.string(PATH + ".RETURN-LABEL", null);
         if (backLabel != null && !backLabel.isBlank()) {
             screen.button(
                     backLabel,
                     null,
                     defaultWidth,
-                    config.string(PATH + ".BACK-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU)
+                    config.string(PATH + ".RETURN-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU)
             );
         }
         return show(player, screen.build());
@@ -86,13 +86,13 @@ public final class SettingsDialog extends DialogScreen {
                 .columns(config.columns(PATH, 1))
                 .buttons(config.buttonsFrom(category.buttons(), tokens, width));
 
-        String backLabel = config.string(PATH + ".CATEGORY-BACK-LABEL", "Back");
+        String backLabel = config.string(PATH + ".CATEGORY-RETURN-LABEL", "Back");
         if (backLabel != null && !backLabel.isBlank()) {
             screen.button(
                     backLabel,
                     null,
                     width,
-                    config.string(PATH + ".CATEGORY-BACK-ACTION",
+                    config.string(PATH + ".CATEGORY-RETURN-ACTION",
                             DialogActions.NAMESPACE + ':' + DialogActions.SETTINGS)
             );
         }

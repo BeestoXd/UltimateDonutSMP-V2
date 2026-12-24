@@ -598,7 +598,7 @@ public class FfaManager {
 
     public boolean joinArena(Player player) {
         if (!isEnabled()) {
-            send(player, "&cFFA is currently disabled.");
+            send(player, "&cFFA is switched off right now.");
             return false;
         }
         if (!canEnterFfa(player, true)) {
@@ -941,7 +941,7 @@ public class FfaManager {
                 && !plugin.getBountyManager().isExcludedWorld(victim.getWorld().getName())) {
             double amount = plugin.getBountyManager().claimBounty(killer, victim.getUniqueId());
             if (amount > 0) {
-                String msg = plugin.getConfigManager().getMessage("BOUNTY.CLAIM-SUCCESS",
+                String msg = plugin.getConfigManager().getMessage("BOUNTY.COLLECTED",
                         "{amount}", NumberUtils.format(amount),
                         "{amount_formatted}", plugin.getCurrencyManager().formatMoney(amount),
                         "{player}", plugin.getHideManager().publicName(victim));
@@ -2996,7 +2996,7 @@ public class FfaManager {
         UUID uuid = player.getUniqueId();
         if (isInMatch(uuid)) {
             if (selfFeedback) {
-                send(player, "&cYou are already in FFA.");
+                send(player, "&cYou already joined FFA.");
             }
             return false;
         }

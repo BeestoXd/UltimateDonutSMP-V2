@@ -29,11 +29,11 @@ public class KeyAllManager {
     public boolean isEnabled() {
         return plugin.getFeatureManager().isEnabled(FeatureManager.Feature.KEY_ALL)
                 && plugin.getFeatureManager().isEnabled(FeatureManager.Feature.CRATES)
-                && plugin.getConfigManager().getConfig().getBoolean("KEY-ALL.ENABLED", true);
+                && plugin.getConfigManager().getConfig().getBoolean("KEY-GIVEAWAY.ENABLED", true);
     }
 
     public int getEveryMinutes() {
-        return Math.max(1, plugin.getConfigManager().getConfig().getInt("KEY-ALL.EVERY", 60));
+        return Math.max(1, plugin.getConfigManager().getConfig().getInt("KEY-GIVEAWAY.INTERVAL-MINUTES", 60));
     }
 
     public long getCycleSeconds() {
@@ -166,7 +166,7 @@ public class KeyAllManager {
     }
 
     private SelectedKeyReward selectConfiguredReward() {
-        String configuredType = plugin.getConfigManager().getConfig().getString("KEY-ALL.TYPE");
+        String configuredType = plugin.getConfigManager().getConfig().getString("KEY-GIVEAWAY.TYPE");
         if (configuredType == null) {
             configuredType = "RANDOM";
         } else if (configuredType.isBlank()) {
@@ -187,7 +187,7 @@ public class KeyAllManager {
 
     private SelectedKeyReward loadRandomReward() {
         ConfigurationSection keysSection = plugin.getConfigManager().getConfig()
-                .getConfigurationSection("KEY-ALL.RANDOM.KEYS");
+                .getConfigurationSection("KEY-GIVEAWAY.RANDOM.KEYS");
         if (keysSection == null) {
             return loadLegacyReward();
         }
@@ -201,7 +201,7 @@ public class KeyAllManager {
 
             CrateManager.CrateDefinition crate = plugin.getCrateManager().getCrate(crateId);
             if (crate == null) {
-                plugin.getLogger().warning("Skipping KEY-ALL random crate '" + crateId + "' because it does not exist.");
+                plugin.getLogger().warning("Skipping KEY-GIVEAWAY random crate '" + crateId + "' because it does not exist.");
                 continue;
             }
 
@@ -221,14 +221,14 @@ public class KeyAllManager {
     }
 
     private SelectedKeyReward loadOneKeyOnlyReward() {
-        String crateId = plugin.getConfigManager().getConfig().getString("KEY-ALL.ONE-KEY-ONLY.KEY", "");
+        String crateId = plugin.getConfigManager().getConfig().getString("KEY-GIVEAWAY.ONE-KEY-ONLY.KEY", "");
         if (crateId == null || crateId.isBlank()) {
             return loadLegacyReward();
         }
 
         CrateManager.CrateDefinition crate = plugin.getCrateManager().getCrate(crateId);
         if (crate == null) {
-            plugin.getLogger().warning("Skipping KEY-ALL one-key-only crate '" + crateId + "' because it does not exist.");
+            plugin.getLogger().warning("Skipping KEY-GIVEAWAY one-key-only crate '" + crateId + "' because it does not exist.");
             return loadLegacyReward();
         }
 
@@ -241,7 +241,7 @@ public class KeyAllManager {
     }
 
     private SelectedKeyReward loadLegacyReward() {
-        ConfigurationSection rewardsSection = plugin.getConfigManager().getConfig().getConfigurationSection("KEY-ALL.REWARDS");
+        ConfigurationSection rewardsSection = plugin.getConfigManager().getConfig().getConfigurationSection("KEY-GIVEAWAY.REWARDS");
         if (rewardsSection != null) {
             List<SelectedKeyReward> rewards = new ArrayList<>();
             for (String key : rewardsSection.getKeys(false)) {
@@ -269,7 +269,7 @@ public class KeyAllManager {
             }
         }
 
-        String crateId = plugin.getConfigManager().getConfig().getString("KEY-ALL.REWARD.CRATE-ID", "");
+        String crateId = plugin.getConfigManager().getConfig().getString("KEY-GIVEAWAY.REWARD.CRATE-ID", "");
         if (crateId == null || crateId.isBlank()) {
             return null;
         }
@@ -317,7 +317,7 @@ public class KeyAllManager {
 
         executingCommands = true;
         try {
-            boolean randomize = plugin.getConfigManager().getConfig().getBoolean("KEY-ALL.RANDOM-COMMANDS", false);
+            boolean randomize = plugin.getConfigManager().getConfig().getBoolean("KEY-GIVEAWAY.RANDOM-COMMANDS", false);
             if (randomize) {
                 String command = commands.get(random.nextInt(commands.size()));
                 if (command != null && !command.isBlank()) {
@@ -347,7 +347,7 @@ public class KeyAllManager {
             checkLower = checkLower.substring(1).trim();
         }
         if (checkLower.startsWith("crate keyall") || checkLower.startsWith("ultimatedonutsmp2:crate keyall") || checkLower.startsWith("keyall")) {
-            plugin.getLogger().warning("Blocked recursive KEY-ALL command in config: '" + command + "'. Key-all already grants keys automatically.");
+            plugin.getLogger().warning("Blocked recursive KEY-GIVEAWAY command in config: '" + command + "'. Key-all already grants keys automatically.");
             return;
         }
 
@@ -371,12 +371,12 @@ public class KeyAllManager {
     }
 
     private List<String> readCommandRewards() {
-        List<String> commands = plugin.getConfigManager().getConfig().getStringList("KEY-ALL.COMMANDS");
+        List<String> commands = plugin.getConfigManager().getConfig().getStringList("KEY-GIVEAWAY.COMMANDS");
         if (!commands.isEmpty()) {
             return commands;
         }
 
-        String command = plugin.getConfigManager().getConfig().getString("KEY-ALL.COMMANDS", "");
+        String command = plugin.getConfigManager().getConfig().getString("KEY-GIVEAWAY.COMMANDS", "");
         if (command == null || command.isBlank()) {
             return List.of();
         }
@@ -388,7 +388,7 @@ public class KeyAllManager {
             return;
         }
 
-        if (!plugin.getConfigManager().getConfig().getBoolean("KEY-ALL.NOTIFICATION.ENABLED", true)) {
+        if (!plugin.getConfigManager().getConfig().getBoolean("KEY-GIVEAWAY.NOTIFICATION.ENABLED", true)) {
             return;
         }
 
@@ -410,10 +410,10 @@ public class KeyAllManager {
             ));
         }
 
-        String sound = plugin.getConfigManager().getSound("KEY-ALL.REWARD");
+        String sound = plugin.getConfigManager().getSound("KEY-GIVEAWAY.REWARD");
         if (sound == null || sound.isBlank()) {
             sound = plugin.getConfigManager().getConfig().getString(
-                    "KEY-ALL.NOTIFICATION.SOUND",
+                    "KEY-GIVEAWAY.NOTIFICATION.SOUND",
                     "minecraft:entity.player.levelup|1.0|1.1"
             );
         }
@@ -422,11 +422,11 @@ public class KeyAllManager {
     }
 
     private List<String> readNotificationMessages() {
-        List<String> messages = plugin.getConfigManager().getConfig().getStringList("KEY-ALL.NOTIFICATION.MESSAGE");
+        List<String> messages = plugin.getConfigManager().getConfig().getStringList("KEY-GIVEAWAY.NOTIFICATION.MESSAGE");
         if (!messages.isEmpty()) {
             return messages;
         }
-        return plugin.getConfigManager().getConfig().getStringList("KEY-ALL.MESSAGE");
+        return plugin.getConfigManager().getConfig().getStringList("KEY-GIVEAWAY.MESSAGE");
     }
 
     private record SelectedKeyReward(String crateId, int amount, int weight, String displayName) {

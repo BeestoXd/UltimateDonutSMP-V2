@@ -146,9 +146,9 @@ class CombatTeleportBypassTest {
         UltimateDonutSmp2 plugin = (UltimateDonutSmp2) newConstructor.newInstance();
 
         YamlConfiguration config = new YamlConfiguration();
-        config.set("COMBAT-MANAGER.ENABLED", combatEnabled);
-        config.set("COMBAT-MANAGER.COOLDOWN", 16);
-        config.set("COMBAT-MANAGER.BLOCK-MESSAGE", "&cyou can't use this command in your current status.");
+        config.set("COMBAT-TAG.ENABLED", combatEnabled);
+        config.set("COMBAT-TAG.SECONDS", 16);
+        config.set("COMBAT-TAG.DENY-MESSAGE", "&cyou can't use this command in your current status.");
 
         ConfigManager configManager = new ConfigManager(plugin);
         Field configField = ConfigManager.class.getDeclaredField("config");

@@ -14,11 +14,11 @@ public final class QuickBuySounds {
 
     public static final String OPEN = "QUICK_BUY.OPEN";
     public static final String CLICK = "QUICK_BUY.CLICK";
-    public static final String PAGE_TURN = "QUICK_BUY.PAGE-TURN";
+    public static final String PAGE_TURN = "QUICK_BUY.PAGE-FLIP";
     public static final String SEARCH = "QUICK_BUY.SEARCH";
     public static final String FILTER = "QUICK_BUY.FILTER";
     public static final String REFRESH = "QUICK_BUY.REFRESH";
-    public static final String BUY_SUCCESS = "QUICK_BUY.BUY-SUCCESS";
+    public static final String BUY_SUCCESS = "QUICK_BUY.PURCHASED";
     public static final String FAIL = "QUICK_BUY.FAIL";
     public static final String EDIT = "QUICK_BUY.EDIT";
     public static final String SAVE = "QUICK_BUY.SAVE";

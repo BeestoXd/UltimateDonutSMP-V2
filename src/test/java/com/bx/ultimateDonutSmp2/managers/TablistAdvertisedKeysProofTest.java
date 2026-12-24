@@ -24,8 +24,8 @@ class TablistAdvertisedKeysProofTest {
 
         String javaSource = Files.readString(tablistManagerFile.toPath());
         assertTrue(
-                javaSource.contains("TABLIST.LUCKPERMS-PRIORITY") && javaSource.contains("TABLIST.ICON-HEAD-SKIN"),
-                "Config-config.yml.md tables LUCKPERMS-PRIORITY and ICON-HEAD-SKIN as live TABLIST keys"
+                javaSource.contains("TABLIST.SORT-BY-LUCKPERMS-WEIGHT") && javaSource.contains("TABLIST.ICON-HEAD-SKIN"),
+                "Config-config.yml.md tables SORT-BY-LUCKPERMS-WEIGHT and ICON-HEAD-SKIN as live TABLIST keys"
         );
     }
 

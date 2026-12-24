@@ -165,7 +165,7 @@ public class WorthManager {
         blockedMaterialsLoaded = false;
     }
 
-    // flipping WORTH-LORE.ENABLED otherwise only reaches a player once they next touch an item,
+    // flipping PRICE-TAG.ENABLED otherwise only reaches a player once they next touch an item,
     // so a config reload pushes the new answer out to everyone already on the server
     public void resyncOnlineWorthDisplays() {
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -252,7 +252,7 @@ public class WorthManager {
             return SellCategory.POTIONS;
         }
 
-        ConfigurationSection typedValues = plugin.getConfigManager().getWorth().getConfigurationSection("TYPE");
+        ConfigurationSection typedValues = plugin.getConfigManager().getWorth().getConfigurationSection("PRICES");
         if (typedValues == null) {
             return null;
         }
@@ -271,29 +271,38 @@ public class WorthManager {
         return null;
     }
 
+    /** Configured categories first, then the ones the list leaves out. */
+    static List<String> categoryOrder(List<String> configured, ConfigurationSection prices) {
+        List<String> order = new ArrayList<>();
+        for (String entry : configured) {
+            // A list from an older install names a category that has another section name today.
+            order.add(prices.isConfigurationSection(entry)
+                    ? entry
+                    : SellCategory.fromConfigKey(entry).map(SellCategory::getWorthSectionKey).orElse(entry));
+        }
+        for (String category : prices.getKeys(false)) {
+            if (!order.contains(category)) {
+                order.add(category);
+            }
+        }
+        return order;
+    }
+
     public List<WorthBrowserEntry> getBrowserEntries() {
         if (browserEntriesLoaded) {
             return browserEntriesCache;
         }
 
         FileConfiguration worthConfig = plugin.getConfigManager().getWorth();
-        ConfigurationSection typedValues = worthConfig.getConfigurationSection("TYPE");
+        ConfigurationSection typedValues = worthConfig.getConfigurationSection("PRICES");
         if (typedValues == null) {
             browserEntriesCache = List.of();
             browserEntriesLoaded = true;
             return browserEntriesCache;
         }
 
-        List<String> configuredOrder = worthConfig.getStringList("BROWSER.CATEGORY-SORT");
-        List<String> categoryOrder = new ArrayList<>();
-        if (!configuredOrder.isEmpty()) {
-            categoryOrder.addAll(configuredOrder);
-        }
-        for (String categoryKey : typedValues.getKeys(false)) {
-            if (!categoryOrder.contains(categoryKey)) {
-                categoryOrder.add(categoryKey);
-            }
-        }
+        List<String> categoryOrder =
+                categoryOrder(worthConfig.getStringList("BROWSER.CATEGORY-SORT"), typedValues);
 
         List<WorthBrowserEntry> entries = new ArrayList<>();
         Set<Material> seenMaterials = new HashSet<>();
@@ -334,12 +343,12 @@ public class WorthManager {
 
     public String getBrowserTitle() {
         if (plugin != null && plugin.getConfigManager() != null && plugin.getConfigManager().getMenus() != null) {
-            String menuTitle = plugin.getConfigManager().getMenus().getString("WORTH-MENU.TITLE");
+            String menuTitle = plugin.getConfigManager().getMenus().getString("PRICE-LIST-MENU.TITLE");
             if (menuTitle != null && !menuTitle.isBlank()) {
                 return menuTitle;
             }
         }
-        return plugin.getConfigManager().getWorth().getString("BROWSER.TITLE", "&8item prices");
+        return plugin.getConfigManager().getWorth().getString("BROWSER.TITLE", "&8What Items Are Worth");
     }
 
     public int getBrowserSize() {
@@ -459,7 +468,7 @@ public class WorthManager {
 
     // the server wide switch. off means nobody sees the line, whatever they picked in /settings
     public boolean isWorthLoreEnabled() {
-        return plugin.getConfigManager().getConfig().getBoolean("WORTH-LORE.ENABLED", true);
+        return plugin.getConfigManager().getConfig().getBoolean("PRICE-TAG.ENABLED", true);
     }
 
     public boolean isWorthDisplayEnabledFor(Player player) {
@@ -933,7 +942,7 @@ public class WorthManager {
 
         if (!blockedMaterialsLoaded) {
             blockedMaterialsCache.clear();
-            List<String> blockItems = plugin.getConfigManager().getWorth().getStringList("BLOCK-ITEMS");
+            List<String> blockItems = plugin.getConfigManager().getWorth().getStringList("UNSELLABLE-ITEMS");
             if (blockItems != null) {
                 for (String rawMaterial : blockItems) {
                     if (rawMaterial == null || rawMaterial.isBlank()) {
@@ -1026,7 +1035,7 @@ public class WorthManager {
         }
 
         FileConfiguration worthConfig = plugin.getConfigManager().getWorth();
-        ConfigurationSection typedValues = worthConfig.getConfigurationSection("TYPE");
+        ConfigurationSection typedValues = worthConfig.getConfigurationSection("PRICES");
         DirectWorthData resolved = null;
         if (typedValues != null) {
             for (String categoryKey : typedValues.getKeys(false)) {
@@ -1117,7 +1126,7 @@ public class WorthManager {
             return 0;
         }
 
-        double direct = worthConfig.getDouble("TYPE.BOOK." + lookupKey, -1);
+        double direct = worthConfig.getDouble("PRICES.BOOK." + lookupKey, -1);
         if (direct >= 0) {
             return direct;
         }
@@ -1530,8 +1539,8 @@ public class WorthManager {
         FileConfiguration mainConfig = plugin.getConfigManager().getConfig();
         FileConfiguration worthConfig = plugin.getConfigManager().getWorth();
         return normalizeWorthLoreFormat(firstNonBlank(
-                mainConfig == null ? null : mainConfig.getString("WORTH-LORE.FORMAT"),
-                worthConfig == null ? null : worthConfig.getString("WORTH-LORE.FORMAT"),
+                mainConfig == null ? null : mainConfig.getString("PRICE-TAG.FORMAT"),
+                worthConfig == null ? null : worthConfig.getString("PRICE-TAG.FORMAT"),
                 worthConfig == null ? null : worthConfig.getString("DISPLAY.FORMAT"),
                 worthConfig == null ? null : worthConfig.getString("FORMAT")
         ));

@@ -67,7 +67,7 @@ public class EcseeCommand implements CommandExecutor {
             viewer.sendMessage(ColorUtils.toComponent(
                     plugin.getEnderChestManager().formatMessage(
                             "ECSEE-PLAYER-NOT-FOUND",
-                            "&cPlayer not found.",
+                            "&cNo player with that name was found.",
                             "{player}", input,
                             "{target}", input
                     )

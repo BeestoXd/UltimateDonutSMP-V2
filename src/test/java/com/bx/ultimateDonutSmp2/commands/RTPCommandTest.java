@@ -51,22 +51,22 @@ class RTPCommandTest {
     @Test
     void menuEnabledReflectsConfigSetting() throws Exception {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("RTP-MENU.ENABLED", false);
+        config.set("RTP-PICKER-MENU.ENABLED", false);
         UltimateDonutSmp2 plugin = createMockPlugin(config);
         RTPCommand command = new RTPCommand(plugin);
 
         assertFalse(command.isMenuEnabled(), "RTP menu should be disabled when configured as false");
 
-        config.set("RTP-MENU.ENABLED", true);
+        config.set("RTP-PICKER-MENU.ENABLED", true);
         assertTrue(command.isMenuEnabled(), "RTP menu should be enabled when configured as true");
     }
 
     @Test
     void shippedRtpConfigEnablesMenuAndDocumentsIt() throws Exception {
         YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new File("src/main/resources/rtp.yml"));
-        assertTrue(shipped.getBoolean("RTP-MENU.ENABLED"), "bundled rtp.yml should enable RTP-MENU.ENABLED");
+        assertTrue(shipped.getBoolean("RTP-PICKER-MENU.ENABLED"), "bundled rtp.yml should enable RTP-PICKER-MENU.ENABLED");
 
         String wiki = Files.readString(Path.of("docs/wiki/Config-rtp.yml.md"));
-        assertTrue(wiki.contains("RTP-MENU.ENABLED"), "docs/wiki/Config-rtp.yml.md must document RTP-MENU.ENABLED");
+        assertTrue(wiki.contains("RTP-PICKER-MENU.ENABLED"), "docs/wiki/Config-rtp.yml.md must document RTP-PICKER-MENU.ENABLED");
     }
 }
