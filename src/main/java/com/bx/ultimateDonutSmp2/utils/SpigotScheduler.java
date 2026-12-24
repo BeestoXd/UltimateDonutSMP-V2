@@ -34,7 +34,24 @@ public final class SpigotScheduler {
         return foliaBridge.available();
     }
 
+    /**
+     * A plugin that is being disabled can't schedule anything. What was due right away runs at once,
+     * on the thread that stops the server, because it may give something back to a player or save it.
+     * What was due later is dropped (#434).
+     */
+    private BukkitTask runNow(Runnable runnable) {
+        try {
+            runnable.run();
+        } catch (RuntimeException | LinkageError error) {
+            plugin.getLogger().log(Level.WARNING, "A task failed while the plugin was shutting down.", error);
+        }
+        return null;
+    }
+
     public BukkitTask runGlobal(Runnable runnable) {
+        if (!plugin.isEnabled()) {
+            return runNow(runnable);
+        }
         if (isFolia()) {
             return foliaBridge.runGlobal(runnable);
         }
@@ -45,6 +62,9 @@ public final class SpigotScheduler {
         if (delayTicks <= 0L) {
             return runGlobal(runnable);
         }
+        if (!plugin.isEnabled()) {
+            return null;
+        }
         if (isFolia()) {
             return foliaBridge.runGlobalLater(runnable, delayTicks);
         }
@@ -52,6 +72,9 @@ public final class SpigotScheduler {
     }
 
     public BukkitTask runGlobalTimer(Runnable runnable, long initialDelayTicks, long periodTicks) {
+        if (!plugin.isEnabled()) {
+            return null;
+        }
         if (isFolia()) {
             return foliaBridge.runGlobalTimer(runnable, initialDelayTicks, periodTicks);
         }
@@ -59,6 +82,9 @@ public final class SpigotScheduler {
     }
 
     public BukkitTask runAsync(Runnable runnable) {
+        if (!plugin.isEnabled()) {
+            return runNow(runnable);
+        }
         if (isFolia()) {
             return foliaBridge.runAsync(runnable);
         }
@@ -66,6 +92,9 @@ public final class SpigotScheduler {
     }
 
     public BukkitTask runAsyncLater(Runnable runnable, long delayTicks) {
+        if (!plugin.isEnabled()) {
+            return null;
+        }
         if (isFolia()) {
             return foliaBridge.runAsyncLater(runnable, delayTicks);
         }
@@ -73,6 +102,9 @@ public final class SpigotScheduler {
     }
 
     public BukkitTask runAsyncTimer(Runnable runnable, long initialDelayTicks, long periodTicks) {
+        if (!plugin.isEnabled()) {
+            return null;
+        }
         if (isFolia()) {
             return foliaBridge.runAsyncTimer(runnable, initialDelayTicks, periodTicks);
         }
@@ -82,6 +114,9 @@ public final class SpigotScheduler {
     public BukkitTask runEntity(Entity entity, Runnable runnable) {
         if (entity == null) {
             return null;
+        }
+        if (!plugin.isEnabled()) {
+            return runNow(runnable);
         }
         if (isFolia()) {
             return foliaBridge.runEntity(entity, runnable);
@@ -96,6 +131,9 @@ public final class SpigotScheduler {
         if (delayTicks <= 0L) {
             return runEntity(entity, runnable);
         }
+        if (!plugin.isEnabled()) {
+            return null;
+        }
         if (isFolia()) {
             return foliaBridge.runEntityLater(entity, runnable, delayTicks);
         }
@@ -104,6 +142,9 @@ public final class SpigotScheduler {
 
     public BukkitTask runEntityTimer(Entity entity, Runnable runnable, long initialDelayTicks, long periodTicks) {
         if (entity == null) {
+            return null;
+        }
+        if (!plugin.isEnabled()) {
             return null;
         }
         if (isFolia()) {
@@ -115,6 +156,9 @@ public final class SpigotScheduler {
     public BukkitTask runRegion(Location location, Runnable runnable) {
         if (location == null || location.getWorld() == null) {
             return null;
+        }
+        if (!plugin.isEnabled()) {
+            return runNow(runnable);
         }
         if (isFolia()) {
             return foliaBridge.runRegion(location, runnable);
@@ -129,6 +173,9 @@ public final class SpigotScheduler {
         if (delayTicks <= 0L) {
             return runRegion(location, runnable);
         }
+        if (!plugin.isEnabled()) {
+            return null;
+        }
         if (isFolia()) {
             return foliaBridge.runRegionLater(location, runnable, delayTicks);
         }
@@ -138,6 +185,9 @@ public final class SpigotScheduler {
     public BukkitTask runRegion(World world, int chunkX, int chunkZ, Runnable runnable) {
         if (world == null) {
             return null;
+        }
+        if (!plugin.isEnabled()) {
+            return runNow(runnable);
         }
         if (isFolia()) {
             return foliaBridge.runRegion(world, chunkX, chunkZ, runnable);

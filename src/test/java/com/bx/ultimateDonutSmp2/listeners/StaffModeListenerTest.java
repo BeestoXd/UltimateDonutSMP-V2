@@ -137,6 +137,10 @@ class StaffModeListenerTest {
         Field schedulerField = UltimateDonutSmp2.class.getDeclaredField("SpigotScheduler");
         schedulerField.setAccessible(true);
         schedulerField.set(mockPlugin, new SpigotScheduler(mockPlugin));
+        // A disabled plugin runs its tasks right away instead of scheduling them.
+        Field enabledField = org.bukkit.plugin.java.JavaPlugin.class.getDeclaredField("isEnabled");
+        enabledField.setAccessible(true);
+        enabledField.set(mockPlugin, true);
 
         staffModeManager = mockStaffModeManager;
         listener = new StaffModeListener(mockPlugin);
