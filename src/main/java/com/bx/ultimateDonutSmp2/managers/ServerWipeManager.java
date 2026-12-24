@@ -65,6 +65,7 @@ public class ServerWipeManager {
     private record Validation(
             List<String> worlds,
             Map<String, World.Environment> environments,
+            List<String> paths,
             List<String> errors
     ) {
         private boolean valid() {
@@ -72,7 +73,7 @@ public class ServerWipeManager {
         }
     }
 
-    private record MovedPath(Path original, Path backup, boolean world, World.Environment environment) {
+    private record MovedPath(Path original, Path backup) {
     }
 
     private static final DateTimeFormatter BACKUP_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
@@ -240,13 +241,15 @@ public class ServerWipeManager {
 
             List<String> worlds = normalizeWorldNames(pending.getStringList("WORLDS"));
             for (String worldName : worlds) {
+                // The server made its own worlds again before it enabled the plugins. Folia can't add
+                // others while it runs, so there is nothing to do for it here.
+                if (Bukkit.getWorld(worldName) != null || plugin.getSpigotScheduler().isFolia()) {
+                    continue;
+                }
                 World.Environment environment = parseEnvironment(
                         pending.getString("ENVIRONMENTS." + worldName, inferEnvironment(worldName).name())
                 );
-                World world = Bukkit.getWorld(worldName);
-                if (world == null) {
-                    world = WorldCreator.name(worldName).environment(environment).createWorld();
-                }
+                World world = WorldCreator.name(worldName).environment(environment).createWorld();
                 if (world == null) {
                     throw new IOException("Failed to recreate world " + worldName + ".");
                 }
@@ -277,13 +280,12 @@ public class ServerWipeManager {
                 activeBackupDirectory = backupDirectory;
             }
 
-            List<Path> playerDataDirectories = findPlayerDataDirectories(validation.worlds());
+            List<Path> playerDataDirectories = findPlayerDataDirectories(validation.paths());
             writePendingMarker(pendingFile, backupDirectory, wipeId, validation, playerDataDirectories);
             writeManifest(backupDirectory, validation, "BACKING_UP", null);
             plugin.getDatabaseManager().writePortableBackup(backupDirectory.resolve("database.sql"));
 
             movePlayerDataDirectories(playerDataDirectories, backupDirectory, movedPaths);
-            moveResetWorlds(validation, backupDirectory, movedPaths);
 
             double startingMoney = plugin.getConfigManager().getConfig()
                     .getDouble("SETTINGS.STARTING-BALANCE", 1000D);
@@ -398,9 +400,10 @@ public class ServerWipeManager {
         List<String> errors = new ArrayList<>();
         Map<String, World.Environment> environments = new LinkedHashMap<>();
 
+        List<String> paths = new ArrayList<>();
         if (worlds.isEmpty()) {
             errors.add("RESET-WORLDS is empty in server-wipe.yml.");
-            return new Validation(worlds, environments, errors);
+            return new Validation(worlds, environments, paths, errors);
         }
 
         Set<String> protectedWorlds = configuredProtectedWorlds(config().getStringList("PROTECTED-WORLDS"));
@@ -415,20 +418,59 @@ public class ServerWipeManager {
                 continue;
             }
 
-            Path worldFolder = worldContainer.resolve(worldName).normalize();
-            if (!worldFolder.getParent().equals(worldContainer)) {
-                errors.add("World " + worldName + " is not a direct child of the server world directory.");
-                continue;
-            }
             World loaded = Bukkit.getWorld(worldName);
-            if (loaded == null && !Files.isDirectory(worldFolder)) {
+            Path worldFolder = loaded == null
+                    ? findWorldFolder(worldContainer, mainLevelFolder(), worldName)
+                    : loaded.getWorldFolder().toPath().toAbsolutePath().normalize();
+            if (worldFolder == null) {
                 errors.add("World folder does not exist: " + worldName + ".");
                 continue;
+            }
+            if (!worldFolder.startsWith(worldContainer) || worldFolder.equals(worldContainer)) {
+                errors.add("World " + worldName + " is not inside the server world directory.");
+                continue;
+            }
+            for (Path path : pathsToReset(worldFolder)) {
+                paths.add(worldContainer.relativize(path).toString().replace('\\', '/'));
             }
             environments.put(worldName, loaded == null ? inferEnvironment(worldName) : loaded.getEnvironment());
         }
 
-        return new Validation(List.copyOf(worlds), Map.copyOf(environments), List.copyOf(errors));
+        return new Validation(List.copyOf(worlds), Map.copyOf(environments), List.copyOf(paths), List.copyOf(errors));
+    }
+
+    private static Path mainLevelFolder() {
+        Path main = Bukkit.getWorlds().get(0).getWorldFolder().toPath().toAbsolutePath().normalize();
+        Path level = PlayerLogoutLocationNbt.findLevelRoot(main);
+        return level == null ? main : level;
+    }
+
+    /** Where a world that isn't loaded is kept: in a folder of its own, or inside the main world. */
+    static Path findWorldFolder(Path worldContainer, Path mainLevel, String worldName) {
+        for (Path folder : List.of(
+                worldContainer.resolve(worldName),
+                mainLevel.resolve("dimensions").resolve("minecraft").resolve(worldName.toLowerCase(Locale.ROOT)))) {
+            if (Files.isDirectory(folder)) {
+                return folder.normalize();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * What has to go so the server makes a world again.
+     *
+     * <p>On Spigot every world is a folder with its own {@code level.dat}. Since 26.1 Paper and Folia
+     * keep all of them in {@code world/dimensions}, next to one shared {@code level.dat}. That file
+     * goes together with the overworld, because it holds the seed (#437).</p>
+     */
+    static List<Path> pathsToReset(Path worldFolder) {
+        Path level = PlayerLogoutLocationNbt.findLevelRoot(worldFolder);
+        if (level == null || level.equals(worldFolder)
+                || !worldFolder.equals(level.resolve("dimensions").resolve("minecraft").resolve("overworld"))) {
+            return List.of(worldFolder);
+        }
+        return List.of(worldFolder, level.resolve("level.dat"), level.resolve("level.dat_old"));
     }
 
     private Path createBackupDirectory() throws IOException {
@@ -449,22 +491,18 @@ public class ServerWipeManager {
         return backup;
     }
 
-    private List<Path> findPlayerDataDirectories(List<String> resetWorlds) {
-        Set<String> reset = new LinkedHashSet<>();
-        for (String world : resetWorlds) {
-            reset.add(world.toLowerCase(Locale.ROOT));
-        }
-
+    /** The players' folders, except those inside a folder that is moved anyway. */
+    private List<Path> findPlayerDataDirectories(List<String> resetPaths) {
         LinkedHashSet<Path> directories = new LinkedHashSet<>();
         Path worldContainer = Bukkit.getWorldContainer().toPath().toAbsolutePath().normalize();
+        List<Path> moved = resetPaths.stream().map(worldContainer::resolve).toList();
         for (World world : Bukkit.getWorlds()) {
-            if (reset.contains(world.getName().toLowerCase(Locale.ROOT))) {
-                continue;
-            }
             Path worldFolder = world.getWorldFolder() == null ? null : world.getWorldFolder().toPath();
             for (Path playerData : PlayerLogoutLocationNbt.playerDataFoldersForWorld(worldFolder)) {
                 Path absolute = playerData.toAbsolutePath().normalize();
-                if (absolute.startsWith(worldContainer) && Files.isDirectory(absolute)) {
+                if (absolute.startsWith(worldContainer)
+                        && Files.isDirectory(absolute)
+                        && moved.stream().noneMatch(absolute::startsWith)) {
                     directories.add(absolute);
                 }
             }
@@ -483,69 +521,26 @@ public class ServerWipeManager {
             Path backup = backupDirectory.resolve("playerdata").resolve(relative).normalize();
             Files.createDirectories(backup.getParent());
             moveDirectory(original, backup);
-            movedPaths.add(new MovedPath(original, backup, false, null));
+            movedPaths.add(new MovedPath(original, backup));
             Files.createDirectories(original);
         }
     }
 
-    private void moveResetWorlds(
-            Validation validation,
-            Path backupDirectory,
-            List<MovedPath> movedPaths
-    ) throws IOException {
-        Path worldContainer = Bukkit.getWorldContainer().toPath().toAbsolutePath().normalize();
-        for (String worldName : validation.worlds()) {
-            World loaded = Bukkit.getWorld(worldName);
-            World.Environment environment = validation.environments().getOrDefault(worldName, inferEnvironment(worldName));
-            if (loaded != null) {
-                for (Player leftover : List.copyOf(loaded.getPlayers())) {
-                    leftover.kickPlayer(ColorUtils.toComponent(
-                            config().getString(
-                                    "MESSAGES.KICK",
-                                    "&cA season reset is starting. The server will restart shortly."
-                            )
-                    ));
-                }
-                loaded.setKeepSpawnInMemory(false);
-                loaded.save();
-                if (shouldDeferWorldMove(true, Bukkit.unloadWorld(loaded, false))) {
-                    plugin.getLogger().warning(
-                            "World " + worldName
-                                    + " could not be unloaded while the server is running; "
-                                    + "it will be moved during the next startup."
-                    );
-                    continue;
-                }
-            }
-
-            Path original = worldContainer.resolve(worldName).normalize();
-            Path backup = backupDirectory.resolve("worlds").resolve(worldName).normalize();
-            Files.createDirectories(backup.getParent());
-            moveDirectory(original, backup);
-            movedPaths.add(new MovedPath(original, backup, true, environment));
-        }
-    }
-
-    private void moveDirectory(Path source, Path target) throws IOException {
+    private static void moveDirectory(Path source, Path target) throws IOException {
         try {
             Files.move(source, target, StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException ignored) {
-            Files.move(source, target);
+            // The backups can be on another disk.
+            copyDirectory(source, target);
+            deleteRecursively(source);
         }
     }
 
     private void restoreMovedPaths(List<MovedPath> movedPaths) {
-        List<MovedPath> reverse = new ArrayList<>(movedPaths);
-        reverse.sort(Comparator.comparing((MovedPath moved) -> moved.world() ? 0 : 1));
-        for (MovedPath moved : reverse) {
+        for (MovedPath moved : movedPaths) {
             try {
                 deleteRecursively(moved.original());
                 copyDirectory(moved.backup(), moved.original());
-                if (moved.world() && Bukkit.getWorld(moved.original().getFileName().toString()) == null) {
-                    WorldCreator.name(moved.original().getFileName().toString())
-                            .environment(moved.environment())
-                            .createWorld();
-                }
             } catch (Exception exception) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to restore " + moved.original(), exception);
             }
@@ -563,6 +558,7 @@ public class ServerWipeManager {
         pending.set("BACKUP-DIRECTORY", backupDirectory.toAbsolutePath().normalize().toString());
         pending.set("WIPE-ID", wipeId);
         pending.set("WORLDS", validation.worlds());
+        pending.set("PATHS", validation.paths());
         for (Map.Entry<String, World.Environment> entry : validation.environments().entrySet()) {
             pending.set("ENVIRONMENTS." + entry.getKey(), entry.getValue().name());
         }
@@ -618,38 +614,41 @@ public class ServerWipeManager {
 
         Path worldContainer = Bukkit.getWorldContainer().toPath().toAbsolutePath().normalize();
         Path worldsBackupRoot = backupDirectory.resolve("worlds").normalize();
-        for (String worldName : normalizeWorldNames(pending.getStringList("WORLDS"))) {
-            if (!isSafeWorldName(worldName)) {
+        for (String relative : pathsOf(pending)) {
+            Path original = worldContainer.resolve(relative).normalize();
+            Path backup = worldsBackupRoot.resolve(relative).normalize();
+            if (!original.startsWith(worldContainer) || original.equals(worldContainer)
+                    || !backup.startsWith(worldsBackupRoot) || backup.equals(worldsBackupRoot)) {
                 continue;
             }
-            Path original = worldContainer.resolve(worldName).normalize();
-            if (!original.getParent().equals(worldContainer)) {
-                continue;
-            }
-            Path backup = worldsBackupRoot.resolve(worldName).normalize();
-            if (!backup.startsWith(worldsBackupRoot)) {
-                continue;
-            }
-            if (!shouldMoveWorldFolder(Files.isDirectory(original), Files.exists(backup))) {
+            if (!shouldMoveWorldFolder(Files.exists(original), Files.exists(backup))) {
                 continue;
             }
             try {
-                Files.deleteIfExists(original.resolve("session.lock"));
-                Files.createDirectories(backup.getParent());
-                try {
-                    Files.move(original, backup, StandardCopyOption.ATOMIC_MOVE);
-                } catch (AtomicMoveNotSupportedException ignored) {
-                    Files.move(original, backup);
+                if (Files.isDirectory(original)) {
+                    Files.deleteIfExists(original.resolve("session.lock"));
                 }
-                plugin.getLogger().info("Moved server-wipe world " + worldName + " out of the way for reset.");
+                Files.createDirectories(backup.getParent());
+                moveDirectory(original, backup);
+                plugin.getLogger().info("Moved " + relative + " out of the way for the season reset.");
             } catch (IOException exception) {
                 plugin.getLogger().log(
                         Level.SEVERE,
-                        "Could not move server-wipe world " + worldName + " before world load",
+                        "Could not move " + relative + " for the season reset",
                         exception
                 );
             }
         }
+    }
+
+    /** The files and folders of a wipe. A marker of an earlier version only has the world names. */
+    static List<String> pathsOf(YamlConfiguration pending) {
+        List<String> paths = pending.getStringList("PATHS");
+        return paths.isEmpty()
+                ? normalizeWorldNames(pending.getStringList("WORLDS")).stream()
+                        .filter(ServerWipeManager::isSafeWorldName)
+                        .toList()
+                : paths;
     }
 
     private static Path readAbsolutePathStatic(String value) {
@@ -665,10 +664,10 @@ public class ServerWipeManager {
 
     private void restoreStagedFiles(YamlConfiguration pending, Path backupDirectory) throws IOException {
         Path worldContainer = Bukkit.getWorldContainer().toPath().toAbsolutePath().normalize();
-        for (String worldName : normalizeWorldNames(pending.getStringList("WORLDS"))) {
-            Path backup = backupDirectory.resolve("worlds").resolve(worldName).normalize();
-            Path original = worldContainer.resolve(worldName).normalize();
-            if (Files.isDirectory(backup) && !Files.exists(original)) {
+        for (String relative : pathsOf(pending)) {
+            Path backup = backupDirectory.resolve("worlds").resolve(relative).normalize();
+            Path original = worldContainer.resolve(relative).normalize();
+            if (original.startsWith(worldContainer) && Files.exists(backup) && !Files.exists(original)) {
                 copyDirectory(backup, original);
             }
         }
@@ -702,7 +701,7 @@ public class ServerWipeManager {
         manifest.save(backupDirectory.resolve("manifest.yml").toFile());
     }
 
-    private void copyDirectory(Path source, Path target) throws IOException {
+    private static void copyDirectory(Path source, Path target) throws IOException {
         try (Stream<Path> paths = Files.walk(source)) {
             for (Path current : paths.toList()) {
                 Path relative = source.relativize(current);
@@ -717,7 +716,7 @@ public class ServerWipeManager {
         }
     }
 
-    private void deleteRecursively(Path root) throws IOException {
+    private static void deleteRecursively(Path root) throws IOException {
         if (root == null || !Files.exists(root)) {
             return;
         }
@@ -751,10 +750,6 @@ public class ServerWipeManager {
 
     private String generateToken() {
         return String.format(Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
-    }
-
-    static boolean shouldDeferWorldMove(boolean currentlyLoaded, boolean unloadSucceeded) {
-        return currentlyLoaded && !unloadSucceeded;
     }
 
     static boolean shouldMoveWorldFolder(boolean originalExists, boolean backupExists) {

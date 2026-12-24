@@ -1,12 +1,17 @@
 package com.bx.ultimateDonutSmp2.managers;
 
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ServerWipeManagerTest {
@@ -51,10 +56,47 @@ class ServerWipeManagerTest {
     }
 
     @Test
-    void defersMoveWhenALoadedWorldCannotUnload() {
-        assertTrue(ServerWipeManager.shouldDeferWorldMove(true, false));
-        assertFalse(ServerWipeManager.shouldDeferWorldMove(true, true));
-        assertFalse(ServerWipeManager.shouldDeferWorldMove(false, false));
+    void aWorldWithItsOwnLevelFileGoesAsAWhole(@TempDir Path server) throws Exception {
+        Path end = Files.createDirectories(server.resolve("world_the_end"));
+        Files.createFile(end.resolve("level.dat"));
+
+        assertEquals(List.of(end), ServerWipeManager.pathsToReset(end));
+    }
+
+    @Test
+    void aWorldInsideTheMainOneLeavesTheOthersAlone(@TempDir Path server) throws Exception {
+        Path level = Files.createDirectories(server.resolve("world"));
+        Files.createFile(level.resolve("level.dat"));
+        Path dimensions = level.resolve("dimensions").resolve("minecraft");
+        Path end = Files.createDirectories(dimensions.resolve("the_end"));
+        Path overworld = Files.createDirectories(dimensions.resolve("overworld"));
+
+        assertEquals(List.of(end), ServerWipeManager.pathsToReset(end));
+        assertEquals(List.of(overworld, level.resolve("level.dat"), level.resolve("level.dat_old")),
+                ServerWipeManager.pathsToReset(overworld), "the seed is in the shared level file");
+    }
+
+    @Test
+    void findsAWorldThatIsNotLoaded(@TempDir Path server) throws Exception {
+        Path level = Files.createDirectories(server.resolve("world"));
+        Path inside = Files.createDirectories(level.resolve("dimensions").resolve("minecraft").resolve("mining"));
+        Path own = Files.createDirectories(server.resolve("Events"));
+
+        assertEquals(own, ServerWipeManager.findWorldFolder(server, level, "Events"));
+        assertEquals(inside, ServerWipeManager.findWorldFolder(server, level, "Mining"));
+        assertNull(ServerWipeManager.findWorldFolder(server, level, "nothing"));
+    }
+
+    @Test
+    void readsMarkersFromBeforeThePathsWereNoted() {
+        YamlConfiguration old = new YamlConfiguration();
+        old.set("WORLDS", List.of("world_the_end", "../world"));
+        YamlConfiguration current = new YamlConfiguration();
+        current.set("WORLDS", List.of("world_the_end"));
+        current.set("PATHS", List.of("world/dimensions/minecraft/the_end"));
+
+        assertEquals(List.of("world_the_end"), ServerWipeManager.pathsOf(old));
+        assertEquals(List.of("world/dimensions/minecraft/the_end"), ServerWipeManager.pathsOf(current));
     }
 
     @Test
