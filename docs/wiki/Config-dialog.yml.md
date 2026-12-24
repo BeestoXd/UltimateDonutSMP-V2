@@ -339,10 +339,10 @@ CATEGORIES:
         %ultimatedonutsmp2_setting_joinleavemessages%'}], ID: chat, LABEL: '<item:oak_sign>
     Chat', NAME: Chat}
   - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_payalerts', LABEL: 'Payment Notices: %ultimatedonutsmp2_setting_payalerts%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_tpaalerts', LABEL: 'Teleport Alerts: %ultimatedonutsmp2_setting_tpaalerts%'},
+    {ACTION: 'ultimatedonutsmp2:toggle_tpaalerts', LABEL: 'Teleport Notices: %ultimatedonutsmp2_setting_tpaalerts%'},
     {ACTION: 'ultimatedonutsmp2:toggle_bountyalerts', LABEL: 'Bounty Notices: %ultimatedonutsmp2_setting_bountyalerts%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_auctionalerts', LABEL: 'Auction Alerts: %ultimatedonutsmp2_setting_auctionalerts%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_orderalerts', LABEL: 'Order Alerts: %ultimatedonutsmp2_setting_orderalerts%'},
+    {ACTION: 'ultimatedonutsmp2:toggle_auctionalerts', LABEL: 'Auction Notices: %ultimatedonutsmp2_setting_auctionalerts%'},
+    {ACTION: 'ultimatedonutsmp2:toggle_orderalerts', LABEL: 'Order Notices: %ultimatedonutsmp2_setting_orderalerts%'},
     {ACTION: 'ultimatedonutsmp2:toggle_serversounds', LABEL: 'Notification Sounds: %ultimatedonutsmp2_setting_serversounds%'},
     {ACTION: 'ultimatedonutsmp2:toggle_followalerts', LABEL: 'New Follower Notices: %ultimatedonutsmp2_setting_followalerts%'}],
   ID: notifications, LABEL: '<item:bell> Notifications', NAME: Notifications}
@@ -432,13 +432,13 @@ SETTINGS-SCREEN:
       BUTTONS:
         - LABEL: "Payment Notices: %ultimatedonutsmp2_setting_payalerts%"
           ACTION: "ultimatedonutsmp2:toggle_payalerts"
-        - LABEL: "Teleport Alerts: %ultimatedonutsmp2_setting_tpaalerts%"
+        - LABEL: "Teleport Notices: %ultimatedonutsmp2_setting_tpaalerts%"
           ACTION: "ultimatedonutsmp2:toggle_tpaalerts"
         - LABEL: "Bounty Notices: %ultimatedonutsmp2_setting_bountyalerts%"
           ACTION: "ultimatedonutsmp2:toggle_bountyalerts"
-        - LABEL: "Auction Alerts: %ultimatedonutsmp2_setting_auctionalerts%"
+        - LABEL: "Auction Notices: %ultimatedonutsmp2_setting_auctionalerts%"
           ACTION: "ultimatedonutsmp2:toggle_auctionalerts"
-        - LABEL: "Order Alerts: %ultimatedonutsmp2_setting_orderalerts%"
+        - LABEL: "Order Notices: %ultimatedonutsmp2_setting_orderalerts%"
           ACTION: "ultimatedonutsmp2:toggle_orderalerts"
 # ... section continues, see the file on disk for the full block
 ```
@@ -859,7 +859,7 @@ LEADERBOARD-RANKING-SCREEN:
 | `HOMES-SCREEN.LOCKED-SLOT-TOOLTIP-PLUS` | `string` | Any text | `More homes come with Donut&#00A4FC+` | Locked slot tooltip plus. |
 | `HOMES-SCREEN.LOCKED-SLOT-TOOLTIP-PLUS-PLUS` | `string` | Any text | `More homes come with Donut&#00A4FC++` | Locked slot tooltip plus plus. |
 | `HOMES-SCREEN.LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS` | `string` | Any text | `More homes come with Donut&#00A4FC+++` | Locked slot tooltip plus plus plus. |
-| `HOMES-SCREEN.EXPAND-LABEL` | `string` | Any text | `More Homes` | Expand label. |
+| `HOMES-SCREEN.EXPAND-LABEL` | `string` | Any text | `+ More` | Expand label. |
 | `HOMES-SCREEN.TOTAL-SLOTS` | `integer` | Any integer | `90` | Total slots. |
 | `HOMES-SCREEN.TIERS` | `list` | A list of values | _list of 4 items_ | The tiers list. |
 
@@ -901,7 +901,7 @@ HOMES-SCREEN:
   LOCKED-SLOT-TOOLTIP-PLUS: "More homes come with Donut&#00A4FC+"
   LOCKED-SLOT-TOOLTIP-PLUS-PLUS: "More homes come with Donut&#00A4FC++"
   LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS: "More homes come with Donut&#00A4FC+++"
-  EXPAND-LABEL: "More Homes"
+  EXPAND-LABEL: "+ More"
   TOTAL-SLOTS: 90
   TIERS:
     - 3
@@ -1502,11 +1502,11 @@ TELEPORT-CHOICE-SCREEN:
 | `FRIENDS-SCREEN.ADD-FOLLOW-TOOLTIP` | `string` | Any text | `&7Search for a player to follow` | Add follow tooltip. |
 | `FRIENDS-SCREEN.RETURN-LABEL` | `string` | Any text | `''` | The reference has no Back on this screen. Escape still closes it. |
 | `FRIENDS-SCREEN.RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Return action. |
-| `FRIENDS-SCREEN.EMPTY-ALL` | `string` | Any text | `&7No friends or following` | Empty all. |
+| `FRIENDS-SCREEN.EMPTY-ALL` | `string` | Any text | `&7Nobody here yet` | Empty all. |
 | `FRIENDS-SCREEN.EMPTY-FRIENDS` | `string` | Any text | `&7No friends` | Empty friends. |
 | `FRIENDS-SCREEN.EMPTY-FOLLOWING` | `string` | Any text | `&7No following` | Empty following. |
 | `FRIENDS-SCREEN.EMPTY-FOLLOWERS` | `string` | Any text | `&7No followers` | Empty followers. |
-| `FRIENDS-SCREEN.EMPTY-SEARCH` | `string` | Any text | `&7No players matched that name.` | Empty search. |
+| `FRIENDS-SCREEN.EMPTY-SEARCH` | `string` | Any text | `&7No match found` | Empty search. |
 | `FRIENDS-SCREEN.LOOKUP-TOOLTIP` | `string` | Any text | `&7Start a search` | Lookup tooltip. |
 | `FRIENDS-SCREEN.LOOKUP-ACTIVE-TOOLTIP` | `string` | Any text | `&7Looking for: &f%query% &7Start a new search` | Lookup active tooltip. |
 | `FRIENDS-SCREEN.VIEW-TOOLTIP` | `string` | Any text | `&7Next option %all% %friends% %following% %followers%` | View tooltip. |
@@ -1559,11 +1559,11 @@ FRIENDS-SCREEN:
   # The reference has no Back on this screen. Escape still closes it.
   RETURN-LABEL: ""
   RETURN-ACTION: "ultimatedonutsmp2:main_menu"
-  EMPTY-ALL: "&7No friends or following"
+  EMPTY-ALL: "&7Nobody here yet"
   EMPTY-FRIENDS: "&7No friends"
   EMPTY-FOLLOWING: "&7No following"
   EMPTY-FOLLOWERS: "&7No followers"
-  EMPTY-SEARCH: "&7No players matched that name."
+  EMPTY-SEARCH: "&7No match found"
   LOOKUP-TOOLTIP: "&7Start a search"
   LOOKUP-ACTIVE-TOOLTIP: "&7Looking for: &f%query%\n&7Start a new search"
   VIEW-TOOLTIP: "&7Next option\n%all%\n%friends%\n%following%\n%followers%"

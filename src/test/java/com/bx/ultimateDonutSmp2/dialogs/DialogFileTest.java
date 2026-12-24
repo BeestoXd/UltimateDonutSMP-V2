@@ -249,10 +249,10 @@ class DialogFileTest {
         ), buttonNames("chat"));
         assertEquals(List.of(
                 "Payment Notices",
-                "Teleport Alerts",
+                "Teleport Notices",
                 "Bounty Notices",
-                "Auction Alerts",
-                "Order Alerts",
+                "Auction Notices",
+                "Order Notices",
                 "Notification Sounds",
                 "New Follower Notices"
         ), buttonNames("notifications"));
@@ -472,7 +472,7 @@ class DialogFileTest {
         assertEquals(65, dialog.getInt("HOMES-SCREEN.CELL-WIDTH"));
         assertEquals(List.of(3, 9, 27, 90), dialog.getIntegerList("HOMES-SCREEN.TIERS"));
         assertEquals(90, dialog.getInt("HOMES-SCREEN.TOTAL-SLOTS"));
-        assertEquals("More Homes", dialog.getString("HOMES-SCREEN.EXPAND-LABEL"));
+        assertEquals("+ More", dialog.getString("HOMES-SCREEN.EXPAND-LABEL"));
     }
 
     @Test

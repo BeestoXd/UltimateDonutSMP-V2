@@ -291,7 +291,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 data.setJoinLeaveMessagesChoice(nextTwoChoice(data.getJoinLeaveMessagesChoice()));
                 sendToggleMessage(player, "Arrivals and Departures", data.isJoinLeaveMessagesEnabled());
             }
-            case "TELEPORT_ALERTS" -> toggle(player, "Teleport Alerts",
+            case "TELEPORT_ALERTS" -> toggle(player, "Teleport Notices",
                     !data.isTeleportAlertsEnabled(), data::setTeleportAlertsEnabled);
             case "FOLLOW_ALERT_SETTINGS" -> toggle(player, "New Follower Notices",
                     !data.isFollowAlertsEnabled(), data::setFollowAlertsEnabled);

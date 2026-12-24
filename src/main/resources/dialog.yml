@@ -141,13 +141,13 @@ SETTINGS-SCREEN:
       BUTTONS:
         - LABEL: "Payment Notices: %ultimatedonutsmp2_setting_payalerts%"
           ACTION: "ultimatedonutsmp2:toggle_payalerts"
-        - LABEL: "Teleport Alerts: %ultimatedonutsmp2_setting_tpaalerts%"
+        - LABEL: "Teleport Notices: %ultimatedonutsmp2_setting_tpaalerts%"
           ACTION: "ultimatedonutsmp2:toggle_tpaalerts"
         - LABEL: "Bounty Notices: %ultimatedonutsmp2_setting_bountyalerts%"
           ACTION: "ultimatedonutsmp2:toggle_bountyalerts"
-        - LABEL: "Auction Alerts: %ultimatedonutsmp2_setting_auctionalerts%"
+        - LABEL: "Auction Notices: %ultimatedonutsmp2_setting_auctionalerts%"
           ACTION: "ultimatedonutsmp2:toggle_auctionalerts"
-        - LABEL: "Order Alerts: %ultimatedonutsmp2_setting_orderalerts%"
+        - LABEL: "Order Notices: %ultimatedonutsmp2_setting_orderalerts%"
           ACTION: "ultimatedonutsmp2:toggle_orderalerts"
         - LABEL: "Notification Sounds: %ultimatedonutsmp2_setting_serversounds%"
           ACTION: "ultimatedonutsmp2:toggle_serversounds"
@@ -374,7 +374,7 @@ HOMES-SCREEN:
   LOCKED-SLOT-TOOLTIP-PLUS: "More homes come with Donut&#00A4FC+"
   LOCKED-SLOT-TOOLTIP-PLUS-PLUS: "More homes come with Donut&#00A4FC++"
   LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS: "More homes come with Donut&#00A4FC+++"
-  EXPAND-LABEL: "More Homes"
+  EXPAND-LABEL: "+ More"
   TOTAL-SLOTS: 90
   TIERS:
     - 3
@@ -573,11 +573,11 @@ FRIENDS-SCREEN:
   # The reference has no Back on this screen. Escape still closes it.
   RETURN-LABEL: ""
   RETURN-ACTION: "ultimatedonutsmp2:main_menu"
-  EMPTY-ALL: "&7No friends or following"
+  EMPTY-ALL: "&7Nobody here yet"
   EMPTY-FRIENDS: "&7No friends"
   EMPTY-FOLLOWING: "&7No following"
   EMPTY-FOLLOWERS: "&7No followers"
-  EMPTY-SEARCH: "&7No players matched that name."
+  EMPTY-SEARCH: "&7No match found"
   LOOKUP-TOOLTIP: "&7Start a search"
   LOOKUP-ACTIVE-TOOLTIP: "&7Looking for: &f%query%\n&7Start a new search"
   VIEW-TOOLTIP: "&7Next option\n%all%\n%friends%\n%following%\n%followers%"

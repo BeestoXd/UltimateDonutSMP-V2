@@ -27,7 +27,7 @@ import java.util.UUID;
  * per-player edit stack, settings toggles, and the Search / Follow name prompts.
  *
  * <p>"Friend" is a mutual follow. Filter, Search and {@code + Follow} sit in the same grid as
- * the names so the empty state is {@code Filter | Search | No friends or following} with
+ * the names so the empty state is {@code Filter | Search | Nobody here yet} with
  * {@code + Follow} on the next row, exactly as the reference screenshots.
  *
  * <p>{@code + Follow} opens a name search, then a picker of matches. Follow only happens after
@@ -577,10 +577,10 @@ public final class FriendsDialog extends PlayerListDialog {
 
     private String emptyLabel(DialogSession session) {
         if (session.getFriendSearch() != null) {
-            return config.string(MENU + ".EMPTY-SEARCH", "&7No players matched that name.");
+            return config.string(MENU + ".EMPTY-SEARCH", "&7No match found");
         }
         return config.string(MENU + ".EMPTY-" + session.getFriendFilter().name(),
-                "&7No friends or following");
+                "&7Nobody here yet");
     }
 
     private String searchTooltip(DialogSession session) {

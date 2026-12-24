@@ -409,7 +409,7 @@ PREFERENCES-MENU:
       - '&7Receive pay alerts'
       - '&fNow: {status}'
     TELEPORT_ALERTS:
-      DISPLAY-NAME: '&#6BF18DTeleport Alerts'
+      DISPLAY-NAME: '&#6BF18DTeleport Notices'
       MATERIAL: ENDER_PEARL
       SLOT: 10
       LORE:
@@ -423,14 +423,14 @@ PREFERENCES-MENU:
       - '&7Notify when bounties are set/claimed'
       - '&fNow: {status}'
     AUCTION_NOTIFICATIONS:
-      DISPLAY-NAME: '&#6BF18DAuction Alerts'
+      DISPLAY-NAME: '&#6BF18DAuction Notices'
       MATERIAL: ACACIA_SIGN
       SLOT: 12
       LORE:
       - '&7Notify when items are bought/sold'
       - '&fNow: {status}'
     ORDER_NOTIFICATIONS:
-      DISPLAY-NAME: '&#6BF18DOrder Alerts'
+      DISPLAY-NAME: '&#6BF18DOrder Notices'
       MATERIAL: MAP
       SLOT: 13
       LORE:

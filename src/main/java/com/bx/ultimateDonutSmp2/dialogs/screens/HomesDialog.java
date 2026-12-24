@@ -136,7 +136,7 @@ public final class HomesDialog extends DialogScreen {
 
         if (shown < totalSlots && tierIndex < tiers.length - 1) {
             screen.button(
-                    config.string(LIST + ".EXPAND-LABEL", "More Homes"),
+                    config.string(LIST + ".EXPAND-LABEL", "+ More"),
                     null,
                     width,
                     DialogActions.HOMES_PAGE + (tierIndex + 1)
@@ -273,7 +273,7 @@ public final class HomesDialog extends DialogScreen {
         // exit action is pinned outside that scroll area where it would never be seen.
         screen.button(config.string(ICON + ".LOOKUP-LABEL", "Search"), null, width,
                 DialogActions.HOME_ICON_SEARCH + index);
-        screen.button(config.string(ICON + ".RESET-LABEL", "Default"), null, width,
+        screen.button(config.string(ICON + ".RESET-LABEL", "Usual Icon"), null, width,
                 DialogActions.HOME_ICON_DEFAULT + index);
         screen.button(config.string(ICON + ".RETURN-LABEL", "Back"), null, width,
                 DialogActions.HOME_MANAGE + index);

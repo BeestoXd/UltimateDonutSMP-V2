@@ -206,12 +206,12 @@ public final class PlayerSettingToggles {
 
         // Notifications — Design/Dialog API/Settings/Notifications
         addFlag("payalerts", "Payment Notices", PlayerData::isPayAlertsEnabled, PlayerData::setPayAlertsEnabled);
-        addFlag("tpaalerts", "Teleport Alerts",
+        addFlag("tpaalerts", "Teleport Notices",
                 PlayerData::isTeleportAlertsEnabled, PlayerData::setTeleportAlertsEnabled);
         addFlag("bountyalerts", "Bounty Notices", PlayerData::isBountyAlertsEnabled, PlayerData::setBountyAlertsEnabled);
-        addFlag("auctionalerts", "Auction Alerts",
+        addFlag("auctionalerts", "Auction Notices",
                 PlayerData::isAuctionNotificationsEnabled, PlayerData::setAuctionNotificationsEnabled);
-        addFlag("orderalerts", "Order Alerts",
+        addFlag("orderalerts", "Order Notices",
                 PlayerData::isOrderNotificationsEnabled, PlayerData::setOrderNotificationsEnabled);
         addFlag("serversounds", "Notification Sounds",
                 PlayerData::isNotificationSoundsEnabled, PlayerData::setNotificationSoundsEnabled);

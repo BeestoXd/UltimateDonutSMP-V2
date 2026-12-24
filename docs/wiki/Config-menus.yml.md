@@ -799,10 +799,10 @@ Each entry under `PREFERENCES-MENU.BUTTONS` is keyed by a name you choose, and e
 | `TEAM_CHAT_VISIBILITY` | `&#6BF18DTeam Chat Visibility` | `MANGROVE_SIGN` | `7` |
 | `AMETHYST_BREAK_MESSAGES` | `&#6BF18DAmethyst Break Messages` | `CHERRY_SIGN` | `8` |
 | `PAYMENT_NOTICES` | `&#6BF18DPayment Notices` | `GOLD_NUGGET` | `9` |
-| `TELEPORT_ALERTS` | `&#6BF18DTeleport Alerts` | `ENDER_PEARL` | `10` |
+| `TELEPORT_ALERTS` | `&#6BF18DTeleport Notices` | `ENDER_PEARL` | `10` |
 | `BOUNTY_NOTICES` | `&#6BF18DBounty Notices` | `BAMBOO_SIGN` | `11` |
-| `AUCTION_NOTIFICATIONS` | `&#6BF18DAuction Alerts` | `ACACIA_SIGN` | `12` |
-| `ORDER_NOTIFICATIONS` | `&#6BF18DOrder Alerts` | `MAP` | `13` |
+| `AUCTION_NOTIFICATIONS` | `&#6BF18DAuction Notices` | `ACACIA_SIGN` | `12` |
+| `ORDER_NOTIFICATIONS` | `&#6BF18DOrder Notices` | `MAP` | `13` |
 | `NOTIFICATION_SOUNDS` | `&#6BF18DNotification Sounds` | `NOTE_BLOCK` | `14` |
 | `FOLLOW_ALERT_SETTINGS` | `&#6BF18DNew Follower Notices` | `PLAYER_HEAD` | `15` |
 | `KEY_ALL_NOTIFICATIONS` | `&#6BF18DKey All Notifications` | `TRIPWIRE_HOOK` | `16` |
