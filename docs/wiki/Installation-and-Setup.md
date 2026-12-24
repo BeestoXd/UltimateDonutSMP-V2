@@ -215,8 +215,13 @@ region thread. Database work is already async.
 
 ## Reload versus restart
 
-`/ultimatedonutsmp2 reload` (or `/uds reload`) re-reads the YAML files and most managers. A feature
-switched on or off under `FEATURES` in [config.yml](Config-config.yml) counts after a reload too.
+`/ultimatedonutsmp2 reload` (or `/uds reload`) reads all YAML files again. Switches count after a reload
+too, such as the ones under `FEATURES` in [config.yml](Config-config.yml) and `ENABLED` in the other files.
+A duel that is running when duels are switched off is played to the end.
+
+You can edit the files while the server is running. Commands that save something, like `/setspawn`,
+`/crate` or `/arena`, only change their own setting in the file. What you edited stays there and counts
+after the next reload or restart.
 
 If a file can't be read, the console names the file and the line, and the plugin goes on with the
 last version that worked, after a restart with the shipped one. The file itself is not touched, so
@@ -233,6 +238,9 @@ before worlds load, so a change there needs a full server restart.
   They get the value that keeps your server as it was. A new server starts with a 2% tax on payments,
   for example, and yours with 0. These cases are listed in `updated-server-defaults.yml` in the jar.
 - **Values you have are never changed.** An update does not turn on what you turned off.
+- **The way you write a file doesn't matter.** Two or four spaces per level, names with or without
+  quotes, lists on one line: new settings go to the right place. Nothing is added to a section that is
+  written on one line, like `BUTTONS: {}`.
 - **Entries you deleted stay deleted**, such as a button, a category or an item in a shop. The plugin
   remembers in `data/known-config-entries.txt` which entries it has given you. To get the shipped ones
   back, delete the whole list or section and reload.

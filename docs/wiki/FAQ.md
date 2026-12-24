@@ -58,9 +58,11 @@ Look for these, in this order:
    worked, and after a restart with the shipped one.
 3. **The language file may have the text.** A text you didn't touch in `menus.yml` comes from `MENUS`
    in `languages/<locale>.yml`. A text you changed in `menus.yml` wins over it.
-4. **Update the plugin.** Versions from before 25 December 2026 ignored changes to the help menu
-   (`GUIDE-MENU`), brought deleted buttons back at the next start, and did not use some titles in
-   `orders.yml`, `spawners.yml`, `auction-house.yml` and `duels.yml`.
+4. **Update the plugin.** Versions from before 25 December 2026
+   - ignored changes to the help menu (`GUIDE-MENU`),
+   - brought deleted buttons back at the next start,
+   - did not use some titles in `orders.yml`, `spawners.yml`, `auction-house.yml` and `duels.yml`,
+   - and undid edits when somebody ran a command like `/setspawn` or `/chat mute` before the reload.
 
 ---
 

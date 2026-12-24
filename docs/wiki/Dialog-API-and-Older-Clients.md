@@ -57,7 +57,8 @@ choices:
   `menus.yml`: `PREFERENCES-MENU`, `PLAYER-STATS-MENU` and `TOP-PLAYERS-MENU`.
 - Where a dialog has a text field, the chest version asks on a sign.
 
-`SCREENS` in `dialog.yml` switches single dialogs off. The others stay dialogs then.
+`SCREENS` in `dialog.yml` switches single dialogs off, for their command and for the buttons that lead to
+them. The others stay dialogs then.
 
 Only for admins, `/uds2a` and the picker of `/amethysttool` need dialogs. `/amethysttool give`
 works everywhere. The additions to the ESC screen exist with dialogs only.
