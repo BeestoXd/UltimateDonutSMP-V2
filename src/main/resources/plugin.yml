@@ -1199,6 +1199,9 @@ permissions:
       ultimatedonutsmp2.staff.punishments.mute: true
       ultimatedonutsmp2.staff.vcmute: true
       ultimatedonutsmp2.staff.punishments.blacklist: true
+  ultimatedonutsmp2.staff.punishments.offend:
+    description: Punish a player from the list of offenses with /offend
+    default: op
   ultimatedonutsmp2.staff.punishments.remove:
     description: Remove active punishment records
     default: op
@@ -1464,6 +1467,19 @@ permissions:
       ultimatedonutsmp2.command.playerwipe: true
       ultimatedonutsmp2.command.playerunwipe: true
       ultimatedonutsmp2.command.amod: true
+      ultimatedonutsmp2.command.flyspeed: true
+      ultimatedonutsmp2.command.flyspeed.others: true
+      ultimatedonutsmp2.command.offend: true
+      ultimatedonutsmp2.command.vcmute: true
+      ultimatedonutsmp2.command.vcunmute: true
+      # /god has no node of its own below "command"
+      ultimatedonutsmp2.staff.god: true
+  ultimatedonutsmp2.command.setspawn:
+    description: Access to /setspawn command
+    default: op
+  ultimatedonutsmp2.command.setafk:
+    description: Access to /setafk command
+    default: op
   ultimatedonutsmp2.command.team:
     description: Access to /team command
     default: true
