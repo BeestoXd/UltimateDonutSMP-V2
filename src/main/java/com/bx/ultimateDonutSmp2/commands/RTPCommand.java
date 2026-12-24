@@ -45,7 +45,9 @@ public class RTPCommand implements CommandExecutor {
                 return true;
             }
 
-            plugin.getRtpManager().queueCommandTeleport(player, player.getWorld().getName());
+            String world = plugin.getConfigManager().getRtp().getString("SETTINGS.DEFAULT-WORLD", "");
+            plugin.getRtpManager().queueCommandTeleport(player,
+                    world == null || world.isBlank() ? player.getWorld().getName() : world);
             return true;
         }
 

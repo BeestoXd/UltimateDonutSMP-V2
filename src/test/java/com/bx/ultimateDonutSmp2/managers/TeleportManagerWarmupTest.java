@@ -12,11 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TeleportManagerWarmupTest {
 
     @Test
-    void tpaAndTpahereWaitFiveSecondsInTheShippedConfig() {
+    void acceptedRequestsHomesAndRtpDoNotWaitInTheShippedConfig() {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
 
-        assertEquals(5, TeleportManager.warmupSeconds(config, "TPA"));
-        assertEquals(5, TeleportManager.warmupSeconds(config, "tpahere"));
+        assertEquals(0, TeleportManager.warmupSeconds(config, "TPA"));
+        assertEquals(0, TeleportManager.warmupSeconds(config, "tpahere"));
         assertEquals(0, TeleportManager.warmupSeconds(config, "RTP"));
         assertEquals(0, TeleportManager.warmupSeconds(config, "HOME"));
         assertEquals(0, TeleportManager.warmupSeconds(config, "home"));

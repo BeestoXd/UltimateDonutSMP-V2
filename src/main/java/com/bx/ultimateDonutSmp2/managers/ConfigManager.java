@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.migration.FormerDefaultTexts;
 import com.bx.ultimateDonutSmp2.migration.GuideFirstPage;
 import com.bx.ultimateDonutSmp2.migration.RepeatedSections;
 import com.bx.ultimateDonutSmp2.migration.SettingRenames;
+import com.bx.ultimateDonutSmp2.migration.UpdatedServerDefaults;
 import com.bx.ultimateDonutSmp2.utils.YamlLines;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.ConfigurationSection;
@@ -542,11 +543,12 @@ public class ConfigManager {
     private int mergeBundledDefaults(
             String resourceName,
             List<String> currentLines,
-            List<String> bundledLines,
+            List<String> shippedLines,
             YamlConfiguration current,
             YamlConfiguration bundledDefault
     ) {
         int changes = 0;
+        List<String> bundledLines = UpdatedServerDefaults.bundled().applyTo(resourceName, shippedLines);
         Map<String, YamlLines.Node> bundledLineIndex = YamlLines.index(bundledLines);
         Set<String> insertedSubtrees = new HashSet<>();
         // A key without a value is there as well, although the parsed file doesn't have it (#429).

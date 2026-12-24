@@ -101,8 +101,8 @@ SETTINGS:
       "ultimatedonutsmp2.homes.vip++": 90
       "ultimatedonutsmp2.homes.vip+": 27
       "ultimatedonutsmp2.homes.vip": 9
-  # The numerical value for Kill Shard Reward. Available options: Any valid integer
-  KILL-SHARD-REWARD: 1
+  # Shards for killing a player. 0 gives none.
+  KILL-SHARD-REWARD: 0
   # The text or value for Kill Shard Message. Available options: Any valid string text
   KILL-SHARD-MESSAGE: '&7Shards for the kill: &#A303F9+{shards}'
   # The text or value for Kill Shard Message Boosted, shown instead of Kill Shard
@@ -572,7 +572,7 @@ SHARDS:
     # it at the spawn/AFK area, so players start earning shards there. Set false to keep spawn
     # a plain spawn (no shard countdown); the region can still be configured by hand.
     # Available options: true, false
-    SETUP-CREATES-SPAWN-REGION: true
+    SETUP-CREATES-SPAWN-REGION: false
     # Configuration section for Regions.
     REGIONS:
       # Configuration section for Spawn.
@@ -629,24 +629,27 @@ SHARDS:
         AFK-PAUSED-MESSAGE: '&cYou are AFK. Move to resume shard gain'
         # The text or value for Excluded World Message. Available options: Any valid string text
         EXCLUDED-WORLD-MESSAGE: '&cShards are disabled in this world'
-  # Configuration section for Server Wide.
+  # Shards for everybody who is online, wherever they are.
   SERVER-WIDE:
     # Determines whether Enabled is enabled or disabled. Available options: true, false
-    ENABLED: false
-    # The numerical value for Interval Minutes. Available options: Any valid integer
-    INTERVAL-MINUTES: 3
+    ENABLED: true
+    # Minutes between two rewards
+    INTERVAL-MINUTES: 10
     # The numerical value for Amount. Available options: Any valid integer
     AMOUNT: 1
-    # The text or value for Required Permission. Available options: Any valid string text
-    REQUIRED-PERMISSION: ultimatedonutsmp2.shards.everywhere
-    # The numerical value for Recent Movement Window. Available options: Any valid integer
-    RECENT-MOVEMENT-WINDOW: 15
+    # Only players with this permission get them. Leave it empty for everybody.
+    REQUIRED-PERMISSION: ''
+    # true gives nothing to players who are AFK. Available options: true, false
+    SKIP-AFK-PLAYERS: false
+    # Any number above 0 gives nothing to players who haven't moved since the last reward.
+    # 0 doesn't look at it.
+    RECENT-MOVEMENT-WINDOW: 0
     # Determines whether Disable While In Shard Cuboid is enabled or disabled. Available options: true, false
     DISABLE-WHILE-IN-SHARD-CUBOID: false
     # The text or value for Reward Message. Available options: Any valid string text
-    REWARD-MESSAGE: '&#A303F9You received %amount% Shard &8[Everywhere] &7(Total: &#A303F9%total%&7)'
+    REWARD-MESSAGE: '&#A303F9You received %amount% Shard &7(Total: &#A303F9%total%&7)'
     # The text or value for Boosted Reward Message. Available options: Any valid string text
-    BOOSTED-REWARD-MESSAGE: '&#A303F9You received %amount% Shards &7(&ax%multiplier%&7) &8[Everywhere] &7(Total: &#A303F9%total%&7)'
+    BOOSTED-REWARD-MESSAGE: '&#A303F9You received %amount% Shards &7(&ax%multiplier%&7) &7(Total: &#A303F9%total%&7)'
     # Configuration section for Skipped Worlds.
     SKIPPED-WORLDS:
     - duels
@@ -1003,7 +1006,7 @@ RESPAWN-RTP:
     INNER-RADIUS: 500
     # The numerical value for Outer Radius. Available options: Any valid integer
     OUTER-RADIUS: 5000
-# Configuration section for Teleport Warmup.
+# Seconds a player has to stand still before a teleport. 0 teleports right away.
 TELEPORT-WARMUP:
   # The numerical value for Home. Available options: Any valid integer
   HOME: 0
@@ -1013,10 +1016,10 @@ TELEPORT-WARMUP:
   SPAWN: 5
   # The numerical value for Afk. Available options: Any valid integer
   AFK: 5
-  # The numerical value for Tpa. Available options: Any valid integer
-  TPA: 5
-  # The numerical value for Tpahere. Available options: Any valid integer
-  TPAHERE: 5
+  # After somebody accepted a /tpa
+  TPA: 0
+  # After somebody accepted a /tpahere
+  TPAHERE: 0
   # The numerical value for Warp. Available options: Any valid integer
   WARP: 5
   # The numerical value for Rtp. Available options: Any valid integer

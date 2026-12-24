@@ -1,0 +1,15 @@
+# Values for servers that are updated, by file.
+#
+# A new server starts with the values in the shipped files. When an update adds one of the settings
+# below to the file of a server that is already running, it gets the value from here instead, so that
+# the update alone changes nothing for its players. Server owners never edit this file and it is not
+# copied to the plugin folder.
+
+config.yml:
+  SHARDS:
+    SERVER-WIDE:
+      SKIP-AFK-PLAYERS: true
+
+rtp.yml:
+  SETTINGS:
+    DEFAULT-WORLD: ''
