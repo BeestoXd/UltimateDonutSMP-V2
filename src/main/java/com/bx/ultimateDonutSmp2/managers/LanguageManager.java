@@ -255,6 +255,18 @@ public class LanguageManager {
     }
 
     public FileConfiguration localize(String rootPath, FileConfiguration legacyConfiguration) {
+        return localize(rootPath, legacyConfiguration, Set.of());
+    }
+
+    /**
+     * @param removedEntries sections the owner deleted from the file. Without this their texts from
+     *                       the language file would bring half of a deleted button back.
+     */
+    FileConfiguration localize(
+            String rootPath,
+            FileConfiguration legacyConfiguration,
+            Set<String> removedEntries
+    ) {
         if (legacyConfiguration == null || !hasLanguageSection(rootPath)) {
             return legacyConfiguration;
         }
@@ -264,8 +276,16 @@ public class LanguageManager {
         );
         return byRoot.computeIfAbsent(
                 rootPath,
-                ignored -> buildLocalizedConfiguration(rootPath, legacyConfiguration)
+                ignored -> withoutRemoved(
+                        buildLocalizedConfiguration(rootPath, legacyConfiguration), removedEntries)
         );
+    }
+
+    private static FileConfiguration withoutRemoved(FileConfiguration localized, Set<String> removedEntries) {
+        for (String entry : removedEntries) {
+            localized.set(entry, null);
+        }
+        return localized;
     }
 
     public String formatDuration(long totalSeconds) {

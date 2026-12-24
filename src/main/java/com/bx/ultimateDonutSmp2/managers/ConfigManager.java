@@ -1,7 +1,10 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.migration.GuideFirstPage;
+import com.bx.ultimateDonutSmp2.migration.RepeatedSections;
 import com.bx.ultimateDonutSmp2.migration.SettingRenames;
+import com.bx.ultimateDonutSmp2.utils.YamlLines;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -21,6 +24,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -75,6 +79,10 @@ public class ConfigManager {
 
     private final UltimateDonutSmp2 plugin;
     private final Set<String> invalidConfigurations = new HashSet<>();
+    /** Per file, the entries of a list that the owner deleted. They stay out of the file and the menus. */
+    private final Map<String, Set<String>> removedEntries = new HashMap<>();
+    private KnownConfigEntries knownEntries;
+    private boolean updatedFromEarlierVersion;
     private File oldNamesBackup;
 
     private FileConfiguration config;
@@ -155,6 +163,7 @@ public class ConfigManager {
         anvilModeration = load("anvil-moderation.yml", anvilModeration);
         enchantments = load("enchantments.yml", enchantments);
         filter       = load("filter.yml", filter);
+        updatedFromEarlierVersion = false;
     }
 
     private void syncBundledConfigurations() {
@@ -167,6 +176,8 @@ public class ConfigManager {
         int updated = 0;
         int skipped = 0;
 
+        knownEntries = loadKnownEntries();
+        updatedFromEarlierVersion = knownEntries != null && knownEntries.isFirstRun();
         for (String name : CONFIGURATION_RESOURCES) {
             SyncResult result = syncBundledConfiguration(name, backupDirectory);
             if (result.created) {
@@ -180,6 +191,7 @@ public class ConfigManager {
             }
         }
 
+        saveKnownEntries();
         plugin.getLogger().info("Configuration sync complete: "
                 + created + " created, "
                 + updated + " updated"
@@ -203,6 +215,7 @@ public class ConfigManager {
         if (!targetFile.exists()) {
             if (copyBundledResource(name, targetFile, false)) {
                 result.created = true;
+                rememberEntries(name, bundledDefault);
             } else {
                 result.skipped = true;
             }
@@ -235,9 +248,23 @@ public class ConfigManager {
             return result;
         }
 
+        int removedCopies = removeRepeatedSections(name, currentText.lines(), bundledDefault);
+        boolean guideTidied = "menus.yml".equals(name)
+                && GuideFirstPage.tidy(currentText.lines(), current, bundledDefault);
+        if (removedCopies > 0 || guideTidied) {
+            try {
+                current = loadYamlLines(currentText.lines());
+            } catch (InvalidConfigurationException e) {
+                result.skipped = true;
+                plugin.getLogger().log(Level.WARNING, "Could not tidy up " + targetFile.getPath(), e);
+                return result;
+            }
+        }
+
         int mergedPaths = mergeBundledDefaults(name, currentText.lines(), current, bundledDefault);
+        rememberEntries(name, bundledDefault);
         int repairedLines = repairMiscasedPlaceholders(name, currentText.lines());
-        if (mergedPaths == 0 && repairedLines == 0) {
+        if (mergedPaths == 0 && repairedLines == 0 && removedCopies == 0 && !guideTidied) {
             return result;
         }
 
@@ -257,6 +284,14 @@ public class ConfigManager {
             if (repairedLines > 0) {
                 plugin.getLogger().info("Repaired " + repairedLines
                         + " mis-cased placeholder line(s) in " + name + ".");
+            }
+            if (removedCopies > 0) {
+                plugin.getLogger().info("Removed " + removedCopies + " repeated section(s) from " + name + ".");
+            }
+            if (guideTidied) {
+                plugin.getLogger().info("GUIDE-MENU in menus.yml had the first help page twice. "
+                        + "It is now only under PAGES, with the changes you made. The previous file is in "
+                        + backupDirectory.getPath() + ".");
             }
         } catch (IOException | InvalidConfigurationException e) {
             result.skipped = true;
@@ -365,14 +400,6 @@ public class ConfigManager {
         }
     }
 
-    private String leadingWhitespace(String line) {
-        int index = 0;
-        while (index < line.length() && Character.isWhitespace(line.charAt(index))) {
-            index++;
-        }
-        return line.substring(0, index);
-    }
-
     /**
      * A July 2026 casing pass over the bundled text upper-cased the "x" inside placeholder names as
      * well, so menus.yml and the language files briefly shipped tokens like {neXt_multiplier}. The
@@ -444,6 +471,70 @@ public class ConfigManager {
         return mergeBundledDefaults(resourceName, currentLines, bundledLines, current, bundledDefault);
     }
 
+    private KnownConfigEntries loadKnownEntries() {
+        try {
+            return KnownConfigEntries.load(
+                    plugin.getDataFolder().toPath().resolve("data").resolve(KnownConfigEntries.FILE_NAME));
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.WARNING, "Could not read " + KnownConfigEntries.FILE_NAME
+                    + ", deleted buttons and prices may come back this time", e);
+            return null;
+        }
+    }
+
+    private void saveKnownEntries() {
+        if (knownEntries == null) {
+            return;
+        }
+        try {
+            knownEntries.save();
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.WARNING, "Could not save " + KnownConfigEntries.FILE_NAME, e);
+        }
+    }
+
+    private void rememberEntries(String resourceName, YamlConfiguration bundledDefault) {
+        if (knownEntries != null) {
+            knownEntries.addAll(resourceName, bundledDefault);
+        }
+    }
+
+    private int removeRepeatedSections(String resourceName, List<String> lines, YamlConfiguration bundledDefault) {
+        try {
+            return RepeatedSections.remove(lines, readBundledResourceLines(resourceName), bundledDefault);
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to read bundled configuration lines for " + resourceName, e);
+            return 0;
+        }
+    }
+
+    /**
+     * The entries an owner deleted: the plugin added them before, and the list they belong to is
+     * still in the file. When the whole list is gone, everything in it is added again.
+     */
+    private Set<String> findRemovedEntries(
+            String resourceName,
+            YamlConfiguration current,
+            YamlConfiguration bundledDefault,
+            Set<String> writtenPaths
+    ) {
+        Set<String> removed = new HashSet<>();
+        if (knownEntries == null) {
+            return removed;
+        }
+        for (String path : bundledDefault.getKeys(true)) {
+            String list = YamlLines.parentPath(path);
+            if (KnownConfigEntries.isEntry(resourceName, path)
+                    && !current.contains(path, true)
+                    && !writtenPaths.contains(path)
+                    && (current.contains(list, true) || writtenPaths.contains(list))
+                    && knownEntries.contains(resourceName, path)) {
+                removed.add(path);
+            }
+        }
+        return removed;
+    }
+
     private int mergeBundledDefaults(
             String resourceName,
             List<String> currentLines,
@@ -452,11 +543,19 @@ public class ConfigManager {
             YamlConfiguration bundledDefault
     ) {
         int changes = 0;
-        Map<String, YamlPathLine> bundledLineIndex = indexYamlPathLines(bundledLines);
+        Map<String, YamlLines.Node> bundledLineIndex = YamlLines.index(bundledLines);
         Set<String> insertedSubtrees = new HashSet<>();
+        // A key without a value is there as well, although the parsed file doesn't have it (#429).
+        Set<String> writtenPaths = Set.copyOf(YamlLines.index(currentLines).keySet());
+        Set<String> removed = findRemovedEntries(resourceName, current, bundledDefault, writtenPaths);
+        removedEntries.put(resourceName, removed);
 
         for (String path : bundledDefault.getKeys(true)) {
-            if (isUserManagedBundledPath(resourceName, path) || isUnderAnyPath(insertedSubtrees, path)) {
+            if (isUserManagedBundledPath(resourceName, path)
+                    || isUnderAnyPath(insertedSubtrees, path)
+                    || removed.contains(path)
+                    || isUnderAnyPath(removed, path)
+                    || !current.contains(path, true) && writtenPaths.contains(path)) {
                 continue;
             }
 
@@ -509,275 +608,58 @@ public class ConfigManager {
     private boolean insertBundledPathBlock(
             List<String> currentLines,
             List<String> bundledLines,
-            Map<String, YamlPathLine> bundledLineIndex,
+            Map<String, YamlLines.Node> bundledLineIndex,
             String path
     ) {
-        YamlPathLine bundledNode = bundledLineIndex.get(path);
+        YamlLines.Node bundledNode = bundledLineIndex.get(path);
         if (bundledNode == null) {
             return false;
         }
 
-        Map<String, YamlPathLine> currentLineIndex = indexYamlPathLines(currentLines);
+        Map<String, YamlLines.Node> currentLineIndex = YamlLines.index(currentLines);
         int insertAt = findBundledOrderInsertionIndex(currentLines, currentLineIndex, bundledLineIndex, path);
-        List<String> block = extractYamlNodeBlock(bundledLines, bundledNode, true);
-        insertYamlBlock(currentLines, insertAt, block);
+        List<String> block = YamlLines.block(bundledLines, bundledNode, true);
+        YamlLines.insert(currentLines, insertAt, block);
         return true;
     }
 
     private int findBundledOrderInsertionIndex(
             List<String> currentLines,
-            Map<String, YamlPathLine> currentLineIndex,
-            Map<String, YamlPathLine> bundledLineIndex,
+            Map<String, YamlLines.Node> currentLineIndex,
+            Map<String, YamlLines.Node> bundledLineIndex,
             String path
     ) {
-        List<YamlPathLine> siblings = bundledLineIndex.values().stream()
-                .filter(node -> parentPath(node.path).equals(parentPath(path)))
+        List<YamlLines.Node> siblings = bundledLineIndex.values().stream()
+                .filter(node -> YamlLines.parentPath(node.path()).equals(YamlLines.parentPath(path)))
                 .toList();
 
         int siblingIndex = -1;
         for (int index = 0; index < siblings.size(); index++) {
-            if (siblings.get(index).path.equals(path)) {
+            if (siblings.get(index).path().equals(path)) {
                 siblingIndex = index;
                 break;
             }
         }
 
         for (int index = siblingIndex - 1; index >= 0; index--) {
-            YamlPathLine currentSibling = currentLineIndex.get(siblings.get(index).path);
+            YamlLines.Node currentSibling = currentLineIndex.get(siblings.get(index).path());
             if (currentSibling != null) {
-                return findYamlNodeEnd(currentLines, currentSibling);
+                return YamlLines.end(currentLines, currentSibling);
             }
         }
 
         for (int index = siblingIndex + 1; index < siblings.size(); index++) {
-            YamlPathLine currentSibling = currentLineIndex.get(siblings.get(index).path);
+            YamlLines.Node currentSibling = currentLineIndex.get(siblings.get(index).path());
             if (currentSibling != null) {
-                return attachedCommentStart(currentLines, currentSibling.lineIndex);
+                return YamlLines.commentStart(currentLines, currentSibling.lineIndex());
             }
         }
 
-        YamlPathLine parent = currentLineIndex.get(parentPath(path));
+        YamlLines.Node parent = currentLineIndex.get(YamlLines.parentPath(path));
         if (parent != null) {
-            return findYamlNodeEnd(currentLines, parent);
+            return YamlLines.end(currentLines, parent);
         }
         return currentLines.size();
-    }
-
-    private Map<String, YamlPathLine> indexYamlPathLines(List<String> lines) {
-        Map<String, YamlPathLine> index = new LinkedHashMap<>();
-        List<YamlStackEntry> stack = new ArrayList<>();
-        List<Integer> listItemIndents = new ArrayList<>();
-        int blockScalarBaseIndent = -1;
-
-        for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
-            String line = lines.get(lineIndex);
-            String trimmed = line.trim();
-            int indent = leadingWhitespace(line).length();
-
-            if (blockScalarBaseIndent >= 0) {
-                if (trimmed.isEmpty() || indent > blockScalarBaseIndent) {
-                    continue;
-                }
-                blockScalarBaseIndent = -1;
-            }
-
-            if (trimmed.isEmpty() || trimmed.startsWith("#") || trimmed.startsWith("-")) {
-                if (trimmed.startsWith("-")) {
-                    while (!listItemIndents.isEmpty()
-                            && indent <= listItemIndents.get(listItemIndents.size() - 1)) {
-                        listItemIndents.remove(listItemIndents.size() - 1);
-                    }
-                    listItemIndents.add(indent);
-                }
-                continue;
-            }
-
-            while (!listItemIndents.isEmpty()
-                    && indent <= listItemIndents.get(listItemIndents.size() - 1)) {
-                listItemIndents.remove(listItemIndents.size() - 1);
-            }
-            if (!listItemIndents.isEmpty()) {
-                continue;
-            }
-
-            int colonIndex = yamlKeyColonIndex(line, indent);
-            if (colonIndex < 0) {
-                continue;
-            }
-
-            while (!stack.isEmpty() && stack.get(stack.size() - 1).indent >= indent) {
-                stack.remove(stack.size() - 1);
-            }
-
-            String key = line.substring(indent, colonIndex).trim();
-            if (key.isEmpty()) {
-                continue;
-            }
-
-            String path = stack.isEmpty() ? key : stack.get(stack.size() - 1).path + "." + key;
-            String rawValue = line.substring(colonIndex + 1);
-            String value = yamlValueWithoutInlineComment(rawValue).trim();
-            boolean blockScalar = isBlockScalarValue(value) || isUnclosedQuotedScalarValue(rawValue);
-            boolean sectionSyntax = value.isEmpty();
-
-            index.putIfAbsent(path, new YamlPathLine(path, lineIndex, indent, sectionSyntax, blockScalar));
-            if (sectionSyntax) {
-                stack.add(new YamlStackEntry(indent, path));
-            }
-            if (blockScalar) {
-                blockScalarBaseIndent = indent;
-            }
-        }
-
-        return index;
-    }
-
-    private int yamlKeyColonIndex(String line, int indent) {
-        int colonIndex = line.indexOf(':', indent);
-        if (colonIndex <= indent) {
-            return -1;
-        }
-
-        String key = line.substring(indent, colonIndex).trim();
-        if (key.isEmpty() || key.startsWith("-") || key.startsWith("#")) {
-            return -1;
-        }
-        return colonIndex;
-    }
-
-    private String yamlValueWithoutInlineComment(String rawValue) {
-        boolean singleQuoted = false;
-        boolean doubleQuoted = false;
-        boolean escaped = false;
-        for (int index = 0; index < rawValue.length(); index++) {
-            char current = rawValue.charAt(index);
-            if (current == '"' && !singleQuoted && !escaped) {
-                doubleQuoted = !doubleQuoted;
-            } else if (current == '\'' && !doubleQuoted) {
-                singleQuoted = !singleQuoted;
-            } else if (current == '#'
-                    && !singleQuoted
-                    && !doubleQuoted
-                    && (index == 0 || Character.isWhitespace(rawValue.charAt(index - 1)))) {
-                return rawValue.substring(0, index);
-            }
-            escaped = current == '\\' && doubleQuoted && !escaped;
-            if (current != '\\') {
-                escaped = false;
-            }
-        }
-        return rawValue;
-    }
-
-    private boolean isUnclosedQuotedScalarValue(String rawValue) {
-        String trimmed = rawValue.stripLeading();
-        if (!trimmed.startsWith("\"") && !trimmed.startsWith("'")) {
-            return false;
-        }
-
-        boolean singleQuoted = false;
-        boolean doubleQuoted = false;
-        boolean escaped = false;
-        for (int index = 0; index < rawValue.length(); index++) {
-            char current = rawValue.charAt(index);
-            if (current == '"' && !singleQuoted && !escaped) {
-                doubleQuoted = !doubleQuoted;
-            } else if (current == '\'' && !doubleQuoted) {
-                if (singleQuoted && index + 1 < rawValue.length() && rawValue.charAt(index + 1) == '\'') {
-                    index++;
-                } else {
-                    singleQuoted = !singleQuoted;
-                }
-            }
-            escaped = current == '\\' && doubleQuoted && !escaped;
-            if (current != '\\') {
-                escaped = false;
-            }
-        }
-        return singleQuoted || doubleQuoted;
-    }
-
-    private boolean isBlockScalarValue(String value) {
-        return value.startsWith("|") || value.startsWith(">");
-    }
-
-    private List<String> extractYamlNodeBlock(List<String> lines, YamlPathLine node, boolean includeAttachedComments) {
-        int start = includeAttachedComments ? attachedCommentStart(lines, node.lineIndex) : node.lineIndex;
-        int end = findYamlNodeEnd(lines, node);
-        return new ArrayList<>(lines.subList(start, end));
-    }
-
-    private int attachedCommentStart(List<String> lines, int lineIndex) {
-        int start = lineIndex;
-        while (start > 0 && lines.get(start - 1).trim().startsWith("#")) {
-            start--;
-        }
-        return start;
-    }
-
-    private int findYamlNodeEnd(List<String> lines, YamlPathLine node) {
-        if (!node.sectionSyntax && !node.blockScalar) {
-            return Math.min(node.lineIndex + 1, lines.size());
-        }
-
-        int index = node.lineIndex + 1;
-        while (index < lines.size()) {
-            String line = lines.get(index);
-            String trimmed = line.trim();
-            if (trimmed.isEmpty()) {
-                index++;
-                continue;
-            }
-
-            int indent = leadingWhitespace(line).length();
-            if (indent < node.indent || (indent == node.indent && !trimmed.startsWith("-"))) {
-                break;
-            }
-            index++;
-        }
-
-        while (index > node.lineIndex + 1 && lines.get(index - 1).trim().isEmpty()) {
-            index--;
-        }
-        return index;
-    }
-
-    private void insertYamlBlock(List<String> lines, int insertAt, List<String> block) {
-        List<String> cleanBlock = trimYamlBlock(block);
-        if (cleanBlock.isEmpty()) {
-            return;
-        }
-
-        int firstIndent = leadingWhitespace(cleanBlock.get(0)).length();
-        boolean topLevelBlock = firstIndent == 0;
-        if (topLevelBlock
-                && insertAt > 0
-                && !lines.get(insertAt - 1).trim().isEmpty()
-                && !cleanBlock.get(0).trim().isEmpty()) {
-            cleanBlock.add(0, "");
-        }
-
-        lines.addAll(insertAt, cleanBlock);
-
-        int afterInsert = insertAt + cleanBlock.size();
-        if (topLevelBlock
-                && afterInsert < lines.size()
-                && !lines.get(afterInsert - 1).trim().isEmpty()
-                && !lines.get(afterInsert).trim().isEmpty()) {
-            lines.add(afterInsert, "");
-        }
-    }
-
-    private List<String> trimYamlBlock(List<String> block) {
-        int start = 0;
-        int end = block.size();
-        while (start < end && block.get(start).trim().isEmpty()) {
-            start++;
-        }
-        while (end > start && block.get(end - 1).trim().isEmpty()) {
-            end--;
-        }
-        return new ArrayList<>(block.subList(start, end));
     }
 
     private boolean isUnderAnyPath(Set<String> parentPaths, String path) {
@@ -787,11 +669,6 @@ public class ConfigManager {
             }
         }
         return false;
-    }
-
-    private String parentPath(String path) {
-        int dotIndex = path.lastIndexOf('.');
-        return dotIndex < 0 ? "" : path.substring(0, dotIndex);
     }
 
     private int countBundledDefaultPaths(String resourceName, YamlConfiguration bundledDefault, String rootPath) {
@@ -1076,14 +953,16 @@ public class ConfigManager {
                 configuration.load(reader);
             }
             invalidConfigurations.remove(name);
-            if ("menus.yml".equals(name) && (configuration.contains("SETTINGS-MENU-LEGACY") || hasLegacyButtons(configuration))) {
+            // Both repair files that an earlier version damaged. Later on the owner decides (#428).
+            if ("menus.yml".equals(name) && (configuration.contains("SETTINGS-MENU-LEGACY")
+                    || updatedFromEarlierVersion && hasLegacyButtons(configuration))) {
                 if (plugin != null) {
                     plugin.getLogger().warning("Detected legacy menus.yml format. Regenerating settings menu layout...");
                 }
                 backupInvalidFile(file);
                 regenerateSettingsMenu(file, configuration);
             }
-            if ("menus.yml".equals(name)) {
+            if ("menus.yml".equals(name) && updatedFromEarlierVersion) {
                 restoreAccidentallyResetAreasIfPresent(file, configuration);
             }
             if ("crates.yml".equals(name) && migrateAmethystCrateRewardNames(configuration)) {
@@ -1159,26 +1038,26 @@ public class ConfigManager {
     private boolean regenerateSettingsMenu(File file, YamlConfiguration configuration) {
         try {
             TextFileContent currentText = readTextFile(file);
-            Map<String, YamlPathLine> index = indexYamlPathLines(currentText.lines());
-            YamlPathLine settingsNode = index.get("PREFERENCES-MENU");
+            Map<String, YamlLines.Node> index = YamlLines.index(currentText.lines());
+            YamlLines.Node settingsNode = index.get("PREFERENCES-MENU");
             List<String> bundledLines = readBundledResourceLines("menus.yml");
-            Map<String, YamlPathLine> bundledIndex = indexYamlPathLines(bundledLines);
-            YamlPathLine bundledSettingsNode = bundledIndex.get("PREFERENCES-MENU");
+            Map<String, YamlLines.Node> bundledIndex = YamlLines.index(bundledLines);
+            YamlLines.Node bundledSettingsNode = bundledIndex.get("PREFERENCES-MENU");
 
             if (settingsNode != null && bundledSettingsNode != null) {
-                int start = attachedCommentStart(currentText.lines(), settingsNode.lineIndex);
-                int end = findYamlNodeEnd(currentText.lines(), settingsNode);
-                List<String> newBlock = extractYamlNodeBlock(bundledLines, bundledSettingsNode, true);
+                int start = YamlLines.commentStart(currentText.lines(), settingsNode.lineIndex());
+                int end = YamlLines.end(currentText.lines(), settingsNode);
+                List<String> newBlock = YamlLines.block(bundledLines, bundledSettingsNode, true);
                 for (int i = end - 1; i >= start; i--) {
                     currentText.lines().remove(i);
                 }
-                insertYamlBlock(currentText.lines(), start, newBlock);
+                YamlLines.insert(currentText.lines(), start, newBlock);
 
-                Map<String, YamlPathLine> updatedIndex = indexYamlPathLines(currentText.lines());
-                YamlPathLine legacyNode = updatedIndex.get("SETTINGS-MENU-LEGACY");
+                Map<String, YamlLines.Node> updatedIndex = YamlLines.index(currentText.lines());
+                YamlLines.Node legacyNode = updatedIndex.get("SETTINGS-MENU-LEGACY");
                 if (legacyNode != null) {
-                    int legStart = attachedCommentStart(currentText.lines(), legacyNode.lineIndex);
-                    int legEnd = findYamlNodeEnd(currentText.lines(), legacyNode);
+                    int legStart = YamlLines.commentStart(currentText.lines(), legacyNode.lineIndex());
+                    int legEnd = YamlLines.end(currentText.lines(), legacyNode);
                     for (int i = legEnd - 1; i >= legStart; i--) {
                         currentText.lines().remove(i);
                     }
@@ -1572,7 +1451,18 @@ public class ConfigManager {
         if (plugin == null || plugin.getLanguageManager() == null) {
             return legacy;
         }
-        return plugin.getLanguageManager().localize(rootPath, legacy);
+        return plugin.getLanguageManager().localize(rootPath, legacy, removedEntries(fileName(rootPath)));
+    }
+
+    /** {@code CONFIG.AUCTION_HOUSE} in the language files belongs to {@code auction-house.yml}. */
+    private static String fileName(String languageRoot) {
+        String name = languageRoot.startsWith("CONFIG.") ? languageRoot.substring("CONFIG.".length()) : languageRoot;
+        return name.toLowerCase(Locale.ROOT).replace('_', '-') + ".yml";
+    }
+
+    /** Entries of a list in this file that the owner deleted, for example {@code X-MENU.BUTTONS.KILLS}. */
+    private Set<String> removedEntries(String resourceName) {
+        return removedEntries.getOrDefault(resourceName, Set.of());
     }
 
     private boolean save(String name, FileConfiguration configuration) {
@@ -1766,18 +1656,6 @@ public class ConfigManager {
         private boolean created;
         private boolean updated;
         private boolean skipped;
-    }
-
-    private record YamlPathLine(
-            String path,
-            int lineIndex,
-            int indent,
-            boolean sectionSyntax,
-            boolean blockScalar
-    ) {
-    }
-
-    private record YamlStackEntry(int indent, String path) {
     }
 
     private record TextFileContent(

@@ -425,6 +425,20 @@ class LanguageManagerTest {
     }
 
     @Test
+    void aButtonTheOwnerDeletedDoesNotComeBackWithItsTranslatedName() throws Exception {
+        LanguageManager manager = new LanguageManager(null);
+        YamlConfiguration english = language("MENUS.TOP-MENU.BUTTONS.KILLS.NAME", "Kills");
+        english.set("MENUS.TOP-MENU.BUTTONS.DEATHS.NAME", "Deaths");
+        useLanguages(manager, "en_US", "en_US", Map.of("en_US", english), Map.of("en_us", english));
+        YamlConfiguration menus = language("TOP-MENU.BUTTONS.KILLS.NAME", "Kills");
+
+        FileConfiguration localized = manager.localize("MENUS", menus, Set.of("TOP-MENU.BUTTONS.DEATHS"));
+
+        assertEquals(Set.of("KILLS"),
+                localized.getConfigurationSection("TOP-MENU.BUTTONS").getKeys(false));
+    }
+
+    @Test
     void localizeLeavesConfigurationsWithoutALanguageSectionAlone() throws Exception {
         LanguageManager manager = new LanguageManager(null);
         YamlConfiguration bundledEnglish = language("MESSAGES.SOCIAL.DISCORD", "&fJoin our discord");

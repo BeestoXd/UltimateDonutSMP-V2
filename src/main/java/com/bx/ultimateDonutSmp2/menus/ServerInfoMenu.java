@@ -257,14 +257,16 @@ public class ServerInfoMenu extends BaseMenu {
                     continue;
                 }
 
-                List<ButtonDefinition> buttons = loadButtons(plugin, pageSection.getConfigurationSection("BUTTONS"), pageKey);
+                int size = normalizeSize(pageSection.getInt("SIZE", configuredSize(plugin)));
+                List<ButtonDefinition> buttons = loadButtons(plugin, pageSection.getConfigurationSection("BUTTONS"), size);
                 if (!buttons.isEmpty()) {
-            loadedPages.add(new PageDefinition(
-                    pageKey,
-                    pageSection.getString("TITLE", plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Server Guide")),
-                    normalizeSize(pageSection.getInt("SIZE", plugin.getConfigManager().getMenus().getInt(MENU_PATH + ".SIZE", 27))),
-                    buttons
-            ));
+                    loadedPages.add(new PageDefinition(
+                            pageKey,
+                            pageSection.getString("TITLE", plugin.getConfigManager().getMenus()
+                                    .getString(MENU_PATH + ".TITLE", "&8Server Guide")),
+                            size,
+                            buttons
+                    ));
                 }
             }
         }
@@ -276,13 +278,13 @@ public class ServerInfoMenu extends BaseMenu {
         List<ButtonDefinition> legacyButtons = loadButtons(
                 plugin,
                 plugin.getConfigManager().getMenus().getConfigurationSection(BUTTONS_PATH),
-                "legacy"
+                configuredSize(plugin)
         );
         if (!legacyButtons.isEmpty()) {
             loadedPages.add(new PageDefinition(
                     "1",
                     plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Server Guide"),
-                    normalizeSize(plugin.getConfigManager().getMenus().getInt(MENU_PATH + ".SIZE", 27)),
+                    configuredSize(plugin),
                     legacyButtons
             ));
             loadedPages.add(createDefaultGettingStartedPage(plugin));
@@ -291,13 +293,12 @@ public class ServerInfoMenu extends BaseMenu {
         return loadedPages;
     }
 
-    private static List<ButtonDefinition> loadButtons(UltimateDonutSmp2 plugin, ConfigurationSection buttonsSection, String pageKey) {
+    private static List<ButtonDefinition> loadButtons(UltimateDonutSmp2 plugin, ConfigurationSection buttonsSection, int inventorySize) {
         List<ButtonDefinition> buttons = new ArrayList<>();
         if (buttonsSection == null) {
             return buttons;
         }
 
-        int inventorySize = normalizeSize(plugin.getConfigManager().getMenus().getInt(MENU_PATH + ".SIZE", 27));
         int reservedBack = plugin.getConfigManager().getMenus().getInt(NAVIGATION_PATH + ".BACK-SLOT", inventorySize - 9);
         int reservedInfo = plugin.getConfigManager().getMenus().getInt(NAVIGATION_PATH + ".PAGE-INFO-SLOT", inventorySize - 5);
         int reservedNext = plugin.getConfigManager().getMenus().getInt(NAVIGATION_PATH + ".NEXT-SLOT", inventorySize - 1);
@@ -402,6 +403,10 @@ public class ServerInfoMenu extends BaseMenu {
             return loadedPages.get(safePage - 1).size();
         }
 
+        return configuredSize(plugin);
+    }
+
+    private static int configuredSize(UltimateDonutSmp2 plugin) {
         return normalizeSize(plugin.getConfigManager().getMenus().getInt(MENU_PATH + ".SIZE", 27));
     }
 
