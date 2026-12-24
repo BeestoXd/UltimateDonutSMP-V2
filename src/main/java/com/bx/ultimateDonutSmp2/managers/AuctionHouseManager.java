@@ -16,6 +16,7 @@ import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.TaxUtils;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -460,7 +461,7 @@ public final class AuctionHouseManager {
     public double getPlayerTotalMade(UUID playerId) {
         return listingCache.get().stream()
                 .filter(l -> l.status() == AuctionListing.Status.SOLD && l.sellerUuid().equals(playerId))
-                .mapToDouble(AuctionListing::price)
+                .mapToDouble(this::priceForSeller)
                 .sum();
     }
 
@@ -563,7 +564,7 @@ public final class AuctionHouseManager {
         repository.createListing(
                 seller.getUniqueId(),
                 seller.getName(),
-                price,
+                priceForBuyers(price),
                 calculateTax(price),
                 storedItem,
                 now,
@@ -1323,8 +1324,8 @@ public final class AuctionHouseManager {
                 "&#00FC88{buyer} &7bought your {item} for &#00FC88${price}",
                 "{buyer}", buyerName,
                 "{item}", describeItem(listing.item()),
-                "{price}", NumberUtils.format(listing.price()),
-                "{price_formatted}", plugin.getCurrencyManager().formatMoney(listing.price()),
+                "{price}", NumberUtils.format(priceForSeller(listing)),
+                "{price_formatted}", plugin.getCurrencyManager().formatMoney(priceForSeller(listing)),
                 "{payout}", NumberUtils.format(listing.sellerPayout()),
                 "{payout_formatted}", plugin.getCurrencyManager().formatMoney(listing.sellerPayout())
         );
@@ -1334,8 +1335,8 @@ public final class AuctionHouseManager {
                 "&#00FC88{buyer} &7bought your {item} for &#00FC88${price}",
                 "{buyer}", buyerName,
                 "{item}", describeItem(listing.item()),
-                "{price}", NumberUtils.format(listing.price()),
-                "{price_formatted}", plugin.getCurrencyManager().formatMoney(listing.price())
+                "{price}", NumberUtils.format(priceForSeller(listing)),
+                "{price_formatted}", plugin.getCurrencyManager().formatMoney(priceForSeller(listing))
         );
         PlayerSettingUtils.sendActionBar(plugin, seller, actionBar);
         AuctionHouseSounds.play(seller, plugin, AuctionHouseSounds.BOUGHT_YOUR_ITEM);
@@ -1374,8 +1375,31 @@ public final class AuctionHouseManager {
     }
 
     private double calculateTax(double price) {
-        double percent = Math.max(0D, config().getDouble("PRICING.TAX_PERCENT", 5D));
-        return Math.max(0D, price * (percent / 100D));
+        return TaxUtils.of(price, config().getDouble("PRICING.TAX_PERCENT", 5D));
+    }
+
+    /** Whether the tax is added to the price instead of taken from the seller's money. */
+    private boolean isTaxPaidByBuyer() {
+        return "BUYER".equalsIgnoreCase(config().getString("PRICING.TAX_PAID_BY", "SELLER").trim());
+    }
+
+    /** What an item costs that a seller asks this much for. */
+    public double priceForBuyers(double askedPrice) {
+        return isTaxPaidByBuyer()
+                ? Math.round((askedPrice + calculateTax(askedPrice)) * 100D) / 100D
+                : askedPrice;
+    }
+
+    /** What a seller gets for an item they ask this much for. */
+    public double payoutFor(double askedPrice) {
+        return isTaxPaidByBuyer()
+                ? askedPrice
+                : Math.round((askedPrice - calculateTax(askedPrice)) * 100D) / 100D;
+    }
+
+    /** The price a seller typed. The one on the listing has the tax in it when the buyer pays it. */
+    public double priceForSeller(AuctionListing listing) {
+        return isTaxPaidByBuyer() ? listing.sellerPayout() : listing.price();
     }
 
     private void validateConfiguration() {

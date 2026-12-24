@@ -10,6 +10,7 @@ import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PaymentUtils;
+import com.bx.ultimateDonutSmp2.utils.TaxUtils;
 import io.papermc.paper.dialog.DialogResponseView;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -214,6 +215,12 @@ public final class PayDialog extends PlayerListDialog {
         screen.text(headAndName);
 
         screen.text(config.string(CONFIRM + ".SUM-LABEL", "&#00FC00$ &f%amount%", tokens));
+        double tax = plugin.getEconomyManager().getPaymentTax(amount);
+        if (tax > 0D) {
+            screen.text(config.string(CONFIRM + ".TAX-LABEL", "&7Tax: &f%tax%", DialogConfig.tokens(
+                    "tax", plugin.getCurrencyManager().formatMoney(tax),
+                    "percent", TaxUtils.formatPercent(plugin.getEconomyManager().getPaymentTaxPercent()))));
+        }
 
         String yesAction = config.string(CONFIRM + ".ACCEPT-ACTION",
                 DialogActions.NAMESPACE + ':' + amountAction, tokens);

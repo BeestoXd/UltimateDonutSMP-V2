@@ -8,6 +8,7 @@ import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.SignInputUtil;
+import com.bx.ultimateDonutSmp2.utils.TaxUtils;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -99,7 +100,8 @@ public class OrdersNewMenu extends BaseMenu {
         // Slot 16: Confirm
         double totalBudget = manager.roundCurrency(amount * priceEach);
         double creationFee = plugin.getConfigManager().getOrders().getDouble("PRICING.ORDER_CREATION_FEE", 0D);
-        double requiredTotal = totalBudget + creationFee;
+        double tax = TaxUtils.of(totalBudget, manager.getTaxPercent());
+        double requiredTotal = totalBudget + tax + creationFee;
         boolean canConfirm = session.getChosenItem() != null && amount > 0 && priceEach > 0D;
 
         List<String> confirmLore = new ArrayList<>();
@@ -107,6 +109,10 @@ public class OrdersNewMenu extends BaseMenu {
             confirmLore.add("&cPlease set item, quantity, and price first.");
         } else {
             confirmLore.add("&7Total budget: &e" + plugin.getCurrencyManager().formatMoney(totalBudget));
+            if (tax > 0D) {
+                confirmLore.add("&7Tax (" + TaxUtils.formatPercent(manager.getTaxPercent()) + "%): &e"
+                        + plugin.getCurrencyManager().formatMoney(tax));
+            }
             confirmLore.add("&7Creation fee: &e" + plugin.getCurrencyManager().formatMoney(creationFee));
             confirmLore.add("&7Required total: &e" + plugin.getCurrencyManager().formatMoney(requiredTotal));
             confirmLore.add("");

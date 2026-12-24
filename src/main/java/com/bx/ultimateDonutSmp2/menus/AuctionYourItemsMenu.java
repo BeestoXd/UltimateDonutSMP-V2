@@ -219,7 +219,8 @@ public class AuctionYourItemsMenu extends BaseMenu {
         String name = plugin.getAuctionHouseManager().describeItem(listing.item());
         long remainingSec = Math.max(0, (listing.expiresAt() - System.currentTimeMillis()) / 1000);
         List<String> lore = List.of(
-                priceFmt.replace("{price}", NumberUtils.format(listing.price())),
+                priceFmt.replace("{price}", NumberUtils.format(
+                        plugin.getAuctionHouseManager().priceForSeller(listing))),
                 expiresFmt.replace("{time}", NumberUtils.formatTimeLong(remainingSec)),
                 "",
                 cancelLore

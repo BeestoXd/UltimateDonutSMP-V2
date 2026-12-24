@@ -758,6 +758,7 @@ MENUS:
       - "&7算了"
     PLAYER-HEAD:
       TITLE: '&#00FC00{player}'
+      TAX-LORE: "&7税（{percent}%）：&f{tax}"
   SELLALL-CONFIRM-MENU:
     TITLE: '&8Confirm sell all'
     ACCEPT-BUTTON:
@@ -1973,10 +1974,12 @@ MESSAGES:
       BAD-AMOUNT: "&c这不是有效金额。请输入数字，例如 250、100k、1.5M 或 2b。"
       AMOUNT-TOO-LOW: "&c金额必须大于零。"
       MONEY-SHORT: "&c你的钱还不够。"
+      TAX-SHORT: "&c加上税一共是 {total}。你的钱还不够。"
       PAYMENT-FAILED: "&c付款未完成，钱已退还给你。"
       PLAYER-NOT-ONLINE: "&c该玩家不在线。"
       UNKNOWN-TARGET: "&c没有该玩家的数据。"
       SENT: "&7你向 &b{player}&7 支付了 &a${amount}&7。"
+      TAX-NOTE: " &7（税：{tax}&7）"
       ARRIVED: "&b{player}&7 给你转了 &a${amount}&7。"
       TARGET-REFUSES-PAYMENTS: "&c该玩家不接受付款。"
   SHARD_PAY:

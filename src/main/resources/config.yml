@@ -119,6 +119,10 @@ SETTINGS:
   KILL-SHARD-COOLDOWN-MESSAGE: '&cNo Shard &7(killed recently, {time} left)'
   # The decimal value for Starting Balance. Available options: Any decimal number
   STARTING-BALANCE: 1000.0
+  # What /pay costs the sender on top of the amount, in percent. Nobody gets it, which keeps
+  # inflation down. The other player always gets the full amount. 0 switches it off.
+  # Auctions and orders have a TAX_PERCENT of their own in auction-house.yml and orders.yml.
+  PAYMENT-TAX-PERCENT: 2
   # The text or value for Sale Message. Available options: Any valid string text
   SALE-MESSAGE: '&a+$%price%'
   # Determines whether Spawn Picker Menu is enabled or disabled. Available options: true, false

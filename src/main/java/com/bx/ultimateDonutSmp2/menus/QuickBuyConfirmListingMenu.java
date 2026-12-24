@@ -62,7 +62,13 @@ public class QuickBuyConfirmListingMenu extends BaseMenu {
         if (meta != null) {
             List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
             lore.add(ColorUtils.colorize(notice1));
-            lore.add(ColorUtils.colorize(notice2.replace("{price}", NumberUtils.format(price))));
+            double buyersPay = plugin.getAuctionHouseManager().priceForBuyers(price);
+            double payout = plugin.getAuctionHouseManager().payoutFor(price);
+            lore.add(ColorUtils.colorize(notice2.replace("{price}", NumberUtils.format(buyersPay))));
+            if (buyersPay > payout) {
+                lore.add(ColorUtils.colorize(shopCfg.getString("CONFIRM-LISTING.PREVIEW-ITEM.PAYOUT-LINE",
+                        "&7You get &#00FC00$ &#00FC00{payout}").replace("{payout}", NumberUtils.format(payout))));
+            }
             meta.setLore(lore);
             preview.setItemMeta(meta);
         }

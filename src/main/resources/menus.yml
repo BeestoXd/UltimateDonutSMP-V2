@@ -1159,6 +1159,8 @@ PAY-PROMPT-MENU:
     - '&7Never mind'
   PLAYER-HEAD:
     TITLE: '&#00FC00{player}'
+    # Only shown when PAYMENT-TAX-PERCENT in config.yml is above 0
+    TAX-LORE: '&7Tax ({percent}%): &f{tax}'
     MATERIAL: PLAYER_HEAD
 SELLALL-CONFIRM-MENU:
   FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE

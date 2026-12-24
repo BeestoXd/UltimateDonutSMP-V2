@@ -75,7 +75,7 @@ public record AuctionListing(
     }
 
     public double sellerPayout() {
-        return Math.max(0D, price - tax);
+        return Math.max(0D, Math.round((price - tax) * 100D) / 100D);
     }
 
     public long secondsRemaining(long nowMillis) {

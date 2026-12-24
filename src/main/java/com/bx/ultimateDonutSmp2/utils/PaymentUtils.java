@@ -58,6 +58,14 @@ public final class PaymentUtils {
             sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.MONEY-SHORT")));
             return false;
         }
+        double tax = plugin.getEconomyManager().getPaymentTax(amount);
+        if (!plugin.getEconomyManager().has(sender, amount + tax)) {
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
+                    "BALANCE.PAY.TAX-SHORT",
+                    "{tax}", plugin.getCurrencyManager().formatMoney(tax),
+                    "{total}", plugin.getCurrencyManager().formatMoney(amount + tax))));
+            return false;
+        }
 
         var transferResult = plugin.getEconomyManager().transfer(
                 sender.getUniqueId(),
@@ -65,6 +73,7 @@ public final class PaymentUtils {
                 target.uuid(),
                 target.name(),
                 amount,
+                tax,
                 EconomyReason.PLAYER_PAY
         );
         if (!transferResult.success()) {
@@ -72,13 +81,20 @@ public final class PaymentUtils {
             return false;
         }
 
-        sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
+        String sent = plugin.getConfigManager().getMessage(
                 "BALANCE.PAY.SENT",
                 "{player}", target.publicName(),
                 "{amount}", compactMoneyAmount(plugin, amount),
                 "{amount_full}", fullMoneyAmount(plugin, amount),
                 "{money}", plugin.getCurrencyManager().formatMoneyCompact(amount),
-                "{money_full}", fullMoney(plugin, amount))));
+                "{money_full}", fullMoney(plugin, amount));
+        if (tax > 0D) {
+            sent += plugin.getConfigManager().getMessage(
+                    "BALANCE.PAY.TAX-NOTE",
+                    "{tax}", plugin.getCurrencyManager().formatMoney(tax),
+                    "{percent}", TaxUtils.formatPercent(plugin.getEconomyManager().getPaymentTaxPercent()));
+        }
+        sender.sendMessage(ColorUtils.toComponent(sent));
         SoundUtils.play(plugin, sender, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
         String senderName = plugin.getHideManager().publicName(sender);
         if (target.online() != null) {

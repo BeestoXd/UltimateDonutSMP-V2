@@ -835,6 +835,7 @@ MENUS:
       - "&7Doch nicht"
     PLAYER-HEAD:
       TITLE: '&#00FC00{player}'
+      TAX-LORE: "&7Steuer ({percent}%): &f{tax}"
   SELLALL-CONFIRM-MENU:
     TITLE: '&8Confirm sell all'
     ACCEPT-BUTTON:
@@ -2063,10 +2064,12 @@ MESSAGES:
       BAD-AMOUNT: "&cDas ist kein Betrag. Schreib eine Zahl wie 250, 100k, 1.5M oder 2b."
       AMOUNT-TOO-LOW: "&cDer Betrag muss größer als null sein."
       MONEY-SHORT: "&cDas kannst du dir noch nicht leisten."
+      TAX-SHORT: "&cMit der Steuer sind das {total}. Das kannst du dir noch nicht leisten."
       PAYMENT-FAILED: "&cDie Zahlung hat nicht geklappt. Du hast dein Geld zurück."
       PLAYER-NOT-ONLINE: "&cDieser Spieler ist offline."
       UNKNOWN-TARGET: "&cZu diesem Spieler gibt es keine Daten."
       SENT: "&7Du hast &a${amount}&7 an &b{player}&7 geschickt."
+      TAX-NOTE: " &7(Steuer: {tax}&7)"
       ARRIVED: "&b{player}&7 hat dir &a${amount}&7 geschickt."
       TARGET-REFUSES-PAYMENTS: "&cDieser Spieler nimmt keine Zahlungen an."
   SHARD_PAY:

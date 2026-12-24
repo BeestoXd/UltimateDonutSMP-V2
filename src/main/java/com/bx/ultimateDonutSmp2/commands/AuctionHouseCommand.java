@@ -218,8 +218,8 @@ public final class AuctionHouseCommand implements CommandExecutor, TabCompleter 
                 "&fYou listed {amount} {item} for &a$ &f{price}",
                 "{amount}", String.valueOf(result.listing().item().getAmount()),
                 "{item}", plugin.getAuctionHouseManager().describeItem(result.listing().item()),
-                "{price}", NumberUtils.format(result.listing().price()),
-                "{price_formatted}", plugin.getCurrencyManager().formatMoney(result.listing().price()),
+                "{price}", NumberUtils.format(price),
+                "{price_formatted}", plugin.getCurrencyManager().formatMoney(price),
                 "{listing_id}", String.valueOf(result.listing().id()),
                 "{fee}", NumberUtils.format(result.listingFee()),
                 "{fee_formatted}", plugin.getCurrencyManager().formatMoney(result.listingFee()),
@@ -232,8 +232,8 @@ public final class AuctionHouseCommand implements CommandExecutor, TabCompleter 
                 "&fYou listed {amount} {item} for &a$ &f{price}",
                 "{amount}", String.valueOf(result.listing().item().getAmount()),
                 "{item}", plugin.getAuctionHouseManager().describeItem(result.listing().item()),
-                "{price}", NumberUtils.format(result.listing().price()),
-                "{price_formatted}", plugin.getCurrencyManager().formatMoney(result.listing().price())
+                "{price}", NumberUtils.format(price),
+                "{price_formatted}", plugin.getCurrencyManager().formatMoney(price)
         );
         PlayerSettingUtils.sendActionBar(plugin, player, actionBar);
         AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.LIST_ITEM);

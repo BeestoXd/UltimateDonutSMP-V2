@@ -173,6 +173,7 @@ ORDERS:
         ITEM: '&7Item: &f{item}'
         AMOUNT: '&7Amount: &f{amount}'
         PRICE: '&7Price: &a$ &f{price} each'
+        TAX: '&7Tax ({percent}%): &a$ &f{tax}'
         TOTAL: '&7Total: &a$ &f{total}'
         CANCEL: '&cCancel'
         CHANGE_ITEM: Change Item
@@ -973,6 +974,7 @@ MENUS:
       - '&7Never mind'
     PLAYER-HEAD:
       TITLE: '&#00FC00{player}'
+      TAX-LORE: '&7Tax ({percent}%): &f{tax}'
   SELLALL-CONFIRM-MENU:
     TITLE: '&8Confirm sell all'
     ACCEPT-BUTTON:
@@ -2623,10 +2625,12 @@ MESSAGES:
         or 2b.'
       AMOUNT-TOO-LOW: '&cThe amount has to be more than zero.'
       MONEY-SHORT: '&cYou can''t afford that yet.'
+      TAX-SHORT: '&cWith the tax that is {total}. You can''t afford that yet.'
       PAYMENT-FAILED: '&cThe payment did not go through. You got your money back.'
       PLAYER-NOT-ONLINE: '&cThat player is offline.'
       UNKNOWN-TARGET: '&cThere is no data for that player.'
       SENT: '&7You sent &a${amount}&7 to &b{player}&7.'
+      TAX-NOTE: ' &7(Tax: {tax}&7)'
       ARRIVED: '&b{player}&7 sent you &a${amount}&7.'
       TARGET-REFUSES-PAYMENTS: '&cThat player does not take payments.'
   SHARD_PAY:

@@ -759,6 +759,7 @@ MENUS:
       - "&7Laisse tomber"
     PLAYER-HEAD:
       TITLE: '&#00FC00{player}'
+      TAX-LORE: "&7Taxe ({percent}%): &f{tax}"
   SELLALL-CONFIRM-MENU:
     TITLE: '&8Confirm sell all'
     ACCEPT-BUTTON:
@@ -1989,10 +1990,12 @@ MESSAGES:
       BAD-AMOUNT: "&cCe n'est pas un montant. Écris un nombre comme 250, 100k, 1.5M ou 2b."
       AMOUNT-TOO-LOW: "&cLe montant doit dépasser zéro."
       MONEY-SHORT: "&cTu n'as pas encore les moyens."
+      TAX-SHORT: "&cAvec la taxe, cela fait {total}. Tu n'as pas encore les moyens."
       PAYMENT-FAILED: "&cLe paiement a échoué. Ton argent t'a été rendu."
       PLAYER-NOT-ONLINE: "&cCe joueur est hors ligne."
       UNKNOWN-TARGET: "&cIl n'y a aucune donnée sur ce joueur."
       SENT: "&7Tu as envoyé &a${amount}&7 à &b{player}&7."
+      TAX-NOTE: " &7(Taxe : {tax}&7)"
       ARRIVED: "&b{player}&7 t'a envoyé &a${amount}&7."
       TARGET-REFUSES-PAYMENTS: "&cCe joueur n'accepte pas les paiements."
   SHARD_PAY:

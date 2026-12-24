@@ -9,11 +9,11 @@ SETTINGS:
   # Duration in hours before an active order expires automatically
   ORDER_DURATION_HOURS: 168
   # Default maximum active orders a player can create simultaneously
-  MAX_ACTIVE_ORDERS_DEFAULT: 5
+  MAX_ACTIVE_ORDERS_DEFAULT: 18
   # Maximum active order limits granted by permission node
   MAX_ACTIVE_ORDERS_BY_PERMISSION:
-    ultimatedonutsmp2.orders.limit.10: 10
-    ultimatedonutsmp2.orders.limit.15: 15
+    ultimatedonutsmp2.orders.limit.45: 45
+    ultimatedonutsmp2.orders.limit.90: 90
   # Maximum quantity of items requested per single order listing
   MAX_QUANTITY_PER_ORDER: 2304
   # Anti-spam click cooldown between menu interactions (in milliseconds)
@@ -26,13 +26,16 @@ SETTINGS:
 # Pricing, budget, and fee limits
 PRICING:
   # Minimum price per individual item offered in an order
-  MIN_PRICE_EACH: 10
+  MIN_PRICE_EACH: 1
   # Maximum price per individual item offered in an order
   MAX_PRICE_EACH: 1000000
   # Maximum total money budget allowed for a single order listing
   MAX_TOTAL_BUDGET: 250000000
   # Flat creation fee charged when listing a new item order
   ORDER_CREATION_FEE: 0
+  # What the owner pays on top of an order, in percent. Nobody gets it. The part for items that
+  # never arrive comes back with the rest of the money. 0 switches it off
+  TAX_PERCENT: 2.0
 
 # Delivery system configuration
 DELIVERY:

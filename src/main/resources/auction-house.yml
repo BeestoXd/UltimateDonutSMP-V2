@@ -9,7 +9,7 @@ SETTINGS:
   # Duration in hours before an unpurchased auction listing expires
   LISTING_DURATION_HOURS: 48
   # Default maximum active listings a player can post simultaneously
-  MAX_ACTIVE_LISTINGS_DEFAULT: 5
+  MAX_ACTIVE_LISTINGS_DEFAULT: 18
   # Explicit mapping from permission node to a maximum active listing count
   # Players can also be given ultimatedonutsmp2.auctionhouse.limit.<1-100> directly, for example
   # ultimatedonutsmp2.auctionhouse.limit.25 for 25 active listings, without adding it below
@@ -17,8 +17,8 @@ SETTINGS:
   # The highest value the player has wins, and a negative value here means unlimited
   # Wildcards do not grant a limit, the node has to be set on the player or their group
   MAX_ACTIVE_LISTINGS_BY_PERMISSION:
-    ultimatedonutsmp2.auctionhouse.limit.10: 10
-    ultimatedonutsmp2.auctionhouse.limit.15: 15
+    ultimatedonutsmp2.auctionhouse.limit.45: 45
+    ultimatedonutsmp2.auctionhouse.limit.90: 90
   # Anti-spam click cooldown between menu interactions (in milliseconds)
   CLICK_COOLDOWN_MS: 750
   # Interval in seconds to check for expired auction listings
@@ -27,13 +27,17 @@ SETTINGS:
 # Pricing, fees, and tax limits
 PRICING:
   # Minimum allowed listing price for an item
-  MIN_PRICE: 100
+  MIN_PRICE: 1
   # Maximum allowed listing price for an item
   MAX_PRICE: 100000000
   # Flat fee charged upfront to create an auction listing
   LISTING_FEE: 0
-  # Percentage tax deducted from the final sale price upon purchase (%)
-  TAX_PERCENT: 5.0
+  # Part of every sale that nobody gets, in percent. 0 switches it off
+  TAX_PERCENT: 2.0
+  # Who pays that tax (BUYER / SELLER)
+  # BUYER: it is already in the price everybody sees, and the seller gets what they asked for
+  # SELLER: it is taken from the money the seller gets
+  TAX_PAID_BY: BUYER
 
 # Item restrictions and blacklist
 RESTRICTIONS:

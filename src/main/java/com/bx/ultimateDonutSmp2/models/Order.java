@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.models;
 
+import com.bx.ultimateDonutSmp2.utils.TaxUtils;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.UUID;
@@ -21,8 +22,38 @@ public record Order(
         double escrowRemaining,
         long createdAt,
         long expiresAt,
-        long closedAt
+        long closedAt,
+        double taxPercent
 ) {
+
+    public Order(
+            long id,
+            UUID ownerUuid,
+            String ownerName,
+            ItemStack requestedItem,
+            String requestedMaterialKey,
+            String categoryKey,
+            OrderStatus status,
+            int requestedQuantity,
+            int deliveredQuantity,
+            int collectedQuantity,
+            double priceEach,
+            double totalBudget,
+            double paidAmount,
+            double escrowRemaining,
+            long createdAt,
+            long expiresAt,
+            long closedAt
+    ) {
+        this(id, ownerUuid, ownerName, requestedItem, requestedMaterialKey, categoryKey, status, requestedQuantity,
+                deliveredQuantity, collectedQuantity, priceEach, totalBudget, paidAmount, escrowRemaining,
+                createdAt, expiresAt, closedAt, 0D);
+    }
+
+    /** What the owner gets back when the order ends now: the unspent money and the tax they paid on it. */
+    public double refund() {
+        return Math.round((escrowRemaining + TaxUtils.of(escrowRemaining, taxPercent)) * 100D) / 100D;
+    }
 
     public boolean active() {
         return status == OrderStatus.ACTIVE;
