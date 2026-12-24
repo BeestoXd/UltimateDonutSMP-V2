@@ -660,12 +660,13 @@ public class ScoreboardManager {
         return ScoreboardStyle.LEGACY;
     }
 
-    /** The style chosen by the player, falling back to the configured default style. */
+    /** The style the player picked, or the one from scoreboard.yml if there is none. */
+    public ScoreboardStyle styleOf(PlayerData data) {
+        return data != null && data.getScoreboardStyle() != null ? data.getScoreboardStyle() : defaultStyle();
+    }
+
     private ScoreboardStyle styleOf(Player player) {
-        PlayerData data = plugin.getPlayerDataManager().get(player);
-        ScoreboardStyle style = data != null && data.getScoreboardStyle() != null
-                ? data.getScoreboardStyle()
-                : defaultStyle();
+        ScoreboardStyle style = styleOf(plugin.getPlayerDataManager().get(player));
         // Bedrock has no icons in text and would show their names instead (#390).
         return style == ScoreboardStyle.SPRITE && BedrockPlayers.isBedrock(player)
                 ? ScoreboardStyle.MODERN

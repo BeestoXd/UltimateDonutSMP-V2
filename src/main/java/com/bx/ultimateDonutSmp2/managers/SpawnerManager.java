@@ -172,27 +172,17 @@ public class SpawnerManager {
         defaultXpPerCycle = Math.max(0.0, config.getDouble("SETTINGS.XP_PER_CYCLE", 3.7));
         hopperExtractionEnabled = config.getBoolean("SETTINGS.HOPPER_EXTRACTION.ENABLED", false);
         hopperExtractionAmountPerCycle = Math.max(1, config.getInt("SETTINGS.HOPPER_EXTRACTION.AMOUNT_PER_CYCLE", 64));
-        FileConfiguration menusConfig = plugin.getConfigManager().getMenus();
-        mainMenuTitle = menusConfig.getString("SPAWNER-MENUS.MAIN-MENU.TITLE",
-                config.getString("GUI.MAIN_MENU.TITLE", " "));
-        mainMenuSize = normalizeSize(menusConfig.getInt("SPAWNER-MENUS.MAIN-MENU.SIZE",
-                config.getInt("GUI.MAIN_MENU.SIZE", 54)));
-        mainMenuFillerMaterial = menusConfig.getString("SPAWNER-MENUS.MAIN-MENU.FILLER-MATERIAL",
-                config.getString("GUI.MAIN_MENU.FILLER-MATERIAL", "AIR"));
-        storageTitle = menusConfig.getString("SPAWNER-MENUS.STORAGE-MENU.TITLE",
-                config.getString("GUI.STORAGE.TITLE", " "));
-        storageSize = normalizeSize(menusConfig.getInt("SPAWNER-MENUS.STORAGE-MENU.SIZE",
-                config.getInt("GUI.STORAGE.SIZE", 54)));
-        storageItemsPerPage = Math.max(9, Math.min(storageSize - 9, menusConfig.getInt("SPAWNER-MENUS.STORAGE-MENU.ITEMS-PER-PAGE",
-                config.getInt("GUI.STORAGE.ITEMS_PER_PAGE", 45))));
-        panelTitle = menusConfig.getString("SPAWNER-MENUS.PANEL-MENU.TITLE",
-                config.getString("GUI.PANEL.TITLE", "&8Spawners"));
-        panelSize = normalizeSize(menusConfig.getInt("SPAWNER-MENUS.PANEL-MENU.SIZE",
-                config.getInt("GUI.PANEL.SIZE", 54)));
-        worldListTitle = menusConfig.getString("SPAWNER-MENUS.WORLD-LIST-MENU.TITLE",
-                config.getString("GUI.WORLD_LIST.TITLE", "&8Spawners panel"));
-        worldListSize = normalizeSize(menusConfig.getInt("SPAWNER-MENUS.WORLD-LIST-MENU.SIZE",
-                config.getInt("GUI.WORLD_LIST.SIZE", 27)));
+        mainMenuTitle = menuText("SPAWNER-MENUS.MAIN-MENU.TITLE", "GUI.MAIN_MENU.TITLE", " ");
+        mainMenuSize = normalizeSize(menuNumber("SPAWNER-MENUS.MAIN-MENU.SIZE", "GUI.MAIN_MENU.SIZE", 54));
+        mainMenuFillerMaterial = menuText("SPAWNER-MENUS.MAIN-MENU.FILLER-MATERIAL", "GUI.MAIN_MENU.FILLER-MATERIAL", "AIR");
+        storageTitle = menuText("SPAWNER-MENUS.STORAGE-MENU.TITLE", "GUI.STORAGE.TITLE", " ");
+        storageSize = normalizeSize(menuNumber("SPAWNER-MENUS.STORAGE-MENU.SIZE", "GUI.STORAGE.SIZE", 54));
+        storageItemsPerPage = Math.max(9, Math.min(storageSize - 9,
+                menuNumber("SPAWNER-MENUS.STORAGE-MENU.ITEMS-PER-PAGE", "GUI.STORAGE.ITEMS_PER_PAGE", 45)));
+        panelTitle = menuText("SPAWNER-MENUS.PANEL-MENU.TITLE", "GUI.PANEL.TITLE", "&8Spawners");
+        panelSize = normalizeSize(menuNumber("SPAWNER-MENUS.PANEL-MENU.SIZE", "GUI.PANEL.SIZE", 54));
+        worldListTitle = menuText("SPAWNER-MENUS.WORLD-LIST-MENU.TITLE", "GUI.WORLD_LIST.TITLE", "&8Spawners panel");
+        worldListSize = normalizeSize(menuNumber("SPAWNER-MENUS.WORLD-LIST-MENU.SIZE", "GUI.WORLD_LIST.SIZE", 27));
         FileConfiguration sounds = plugin.getConfigManager().getSounds();
         soundOpenMenu = sounds.getString("SPAWNERS.OPEN-MENU", "minecraft:block.chest.open|1.0|1.0");
         soundCollectLoot = sounds.getString("SPAWNERS.COLLECT-LOOT", "minecraft:entity.item.pickup|1.0|1.0");
@@ -2160,6 +2150,30 @@ public class SpawnerManager {
     public Material getTypeIcon(String typeKey) {
         SpawnerTypeDefinition def = getTypeDefinition(typeKey);
         return def == null || def.iconMaterial() == null ? Material.SPAWNER : def.iconMaterial();
+    }
+
+    /**
+     * The spawner menus are set up in menus.yml and once more in spawners.yml. A change counts in
+     * either file, menus.yml wins when both were changed (#430).
+     */
+    private String menuText(String menusPath, String spawnersPath, String fallback) {
+        ConfigManager configs = plugin.getConfigManager();
+        String own = configs.ownText("menus.yml", menusPath);
+        if (own == null) {
+            own = configs.ownText("spawners.yml", spawnersPath);
+        }
+        return own != null ? own : configs.getMenus().getString(menusPath, fallback);
+    }
+
+    private int menuNumber(String menusPath, String spawnersPath, int fallback) {
+        ConfigManager configs = plugin.getConfigManager();
+        Object own = configs.ownValue("menus.yml", menusPath);
+        if (own == null) {
+            own = configs.ownValue("spawners.yml", spawnersPath);
+        }
+        return own instanceof Number number
+                ? number.intValue()
+                : configs.getMenus().getInt(menusPath, fallback);
     }
 
     public int normalizeSize(int size) {

@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import com.bx.ultimateDonutSmp2.models.ScoreboardStyle;
 import com.bx.ultimateDonutSmp2.models.PlayerPreference;
 import com.bx.ultimateDonutSmp2.models.ThreeChoice;
 import com.bx.ultimateDonutSmp2.models.TwoChoice;
@@ -290,9 +291,9 @@ public final class PlayerSettingToggles {
         addFlag("showplaytime", "Show Playtime", PlayerData::isShowPlaytimeLine, PlayerData::setShowPlaytimeLine,
                 PlayerSettingToggles::refreshScoreboard);
         add("scoreboardstyle", "Scoreboard Style",
-                context -> context.data().getScoreboardStyle().display(),
+                context -> scoreboardStyle(context).display(),
                 context -> {
-                    context.data().setScoreboardStyle(context.data().getScoreboardStyle().next());
+                    context.data().setScoreboardStyle(scoreboardStyle(context).next());
                     refreshScoreboard(context);
                 });
 
@@ -407,6 +408,17 @@ public final class PlayerSettingToggles {
             context.plugin().getDatabaseManager().savePlayer(context.data());
         }
         context.player().kickPlayer(ColorUtils.colorize("&cThe setting has been changed. Please rejoin."));
+    }
+
+    private static ScoreboardStyle scoreboardStyle(Context context) {
+        ScoreboardManager scoreboardManager = context.plugin() == null
+                ? null
+                : context.plugin().getScoreboardManager();
+        if (scoreboardManager != null) {
+            return scoreboardManager.styleOf(context.data());
+        }
+        ScoreboardStyle picked = context.data().getScoreboardStyle();
+        return picked == null ? ScoreboardStyle.LEGACY : picked;
     }
 
     private static void refreshScoreboard(Context context) {

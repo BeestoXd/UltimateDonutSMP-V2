@@ -15,9 +15,7 @@ public class VoiceChatConsentMenu extends BaseMenu {
     public VoiceChatConsentMenu(UltimateDonutSmp2 plugin) {
         super(
                 plugin,
-                plugin.getLanguageManager().menu(
-                        ROOT + ".TITLE",
-                        plugin.getConfigManager().getMenus().getString(ROOT + ".TITLE", "&8Confirm Voice Chat")),
+                plugin.getConfigManager().getMenus().getString(ROOT + ".TITLE", "&8Confirm Voice Chat"),
                 plugin.getConfigManager().getMenus().getInt(ROOT + ".SIZE", 27)
         );
     }
@@ -67,9 +65,7 @@ public class VoiceChatConsentMenu extends BaseMenu {
             material = fallbackMaterial;
         }
 
-        String name = plugin.getLanguageManager().menu(
-                path + ".DISPLAY-NAME",
-                plugin.getConfigManager().getMenus().getString(path + ".DISPLAY-NAME", fallbackName));
+        String name = plugin.getConfigManager().getMenus().getString(path + ".DISPLAY-NAME", fallbackName);
 
         List<String> configured = plugin.getConfigManager().getMenus().getStringList(path + ".LORE");
         List<String> lore = plugin.getLanguageManager().menuList(

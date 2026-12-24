@@ -16,6 +16,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class ScoreboardPlayerStylePreferenceTest {
 
@@ -108,9 +109,16 @@ class ScoreboardPlayerStylePreferenceTest {
     }
 
     @Test
-    void newPlayerDataDefaultsToLegacyStyle() {
-        PlayerData data = new PlayerData(UUID.randomUUID(), "NewPlayer");
-        assertEquals(ScoreboardStyle.LEGACY, data.getScoreboardStyle());
+    void aPlayerWithoutAStyleGetsTheConfiguredOne() throws Exception {
+        PlayerData data = new PlayerData(UUID.randomUUID(), "Unit");
+
+        assertNull(data.getScoreboardStyle());
+        assertEquals("LEGACY", ScoreboardStyle.toStorage(null));
+        assertNull(ScoreboardStyle.fromStorage("LEGACY"), "every player used to be saved with this name");
+        assertNull(ScoreboardStyle.fromStorage(null));
+        for (ScoreboardStyle picked : ScoreboardStyle.values()) {
+            assertEquals(picked, ScoreboardStyle.fromStorage(ScoreboardStyle.toStorage(picked)));
+        }
     }
 
     @Test

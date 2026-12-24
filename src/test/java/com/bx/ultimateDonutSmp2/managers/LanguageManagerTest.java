@@ -425,6 +425,24 @@ class LanguageManagerTest {
     }
 
     @Test
+    void menusAreTranslatedWhenActiveAndFallbackAreTheSameLanguage() throws Exception {
+        YamlConfiguration english = language("MENUS.A-MENU.TITLE", "Auction");
+        YamlConfiguration indonesian = language("MENUS.A-MENU.TITLE", "Lelang");
+        Map<String, YamlConfiguration> languages = Map.of("en_US", english, "id_ID", indonesian);
+        Map<String, YamlConfiguration> bundled = Map.of("en_us", english, "id_id", indonesian);
+
+        LanguageManager manager = new LanguageManager(null);
+        useLanguages(manager, "id_ID", "id_ID", languages, bundled);
+        assertEquals("Lelang", manager.localize("MENUS", language("A-MENU.TITLE", "Auction")).getString("A-MENU.TITLE"));
+        assertEquals("My shop", manager.localize("MENUS", language("A-MENU.TITLE", "My shop")).getString("A-MENU.TITLE"),
+                "a text the owner wrote still wins");
+
+        LanguageManager reversed = new LanguageManager(null);
+        useLanguages(reversed, "en_US", "id_ID", languages, bundled);
+        assertEquals("Auction", reversed.localize("MENUS", language("A-MENU.TITLE", "Auction")).getString("A-MENU.TITLE"));
+    }
+
+    @Test
     void aButtonTheOwnerDeletedDoesNotComeBackWithItsTranslatedName() throws Exception {
         LanguageManager manager = new LanguageManager(null);
         YamlConfiguration english = language("MENUS.TOP-MENU.BUTTONS.KILLS.NAME", "Kills");

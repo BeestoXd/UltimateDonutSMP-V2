@@ -22,13 +22,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
+import java.util.stream.Stream;
 
 public class LanguageManager {
 
@@ -60,27 +62,56 @@ public class LanguageManager {
     );
 
     private final UltimateDonutSmp2 plugin;
-    private final Map<String, YamlConfiguration> languages = new LinkedHashMap<>();
-    private final Map<String, YamlConfiguration> bundledLanguages = new HashMap<>();
-    private final Map<FileConfiguration, Map<String, FileConfiguration>> localizedConfigurations =
-            new IdentityHashMap<>();
-    private final Set<String> warnedMissingKeys = new HashSet<>();
+    // Replaced as a whole on a reload, never emptied: on Folia every region keeps reading meanwhile.
+    private volatile Map<String, YamlConfiguration> languages = new LinkedHashMap<>();
+    private volatile Map<String, YamlConfiguration> bundledLanguages = new HashMap<>();
+    private volatile Map<FileConfiguration, Map<String, FileConfiguration>> localizedConfigurations =
+            new ConcurrentHashMap<>();
+    private final Set<String> warnedMissingKeys = ConcurrentHashMap.newKeySet();
     private final Set<String> warnedInvalidLocales = new HashSet<>();
-    private final Map<String, String> builtInTranslations = new HashMap<>();
+    private volatile Map<String, String> builtInTranslations = new HashMap<>();
 
-    private String activeLocale = DEFAULT_LOCALE;
-    private String fallbackLocale = DEFAULT_LOCALE;
+    private volatile String activeLocale = DEFAULT_LOCALE;
+    private volatile String fallbackLocale = DEFAULT_LOCALE;
 
     public LanguageManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
     }
 
     public void load() {
-        languages.clear();
-        localizedConfigurations.clear();
+        LanguageManager loaded = new LanguageManager(plugin);
+        loaded.readFiles();
+        bundledLanguages = loaded.bundledLanguages;
+        languages = loaded.languages;
+        activeLocale = loaded.activeLocale;
+        fallbackLocale = loaded.fallbackLocale;
+        builtInTranslations = loaded.builtInTranslations;
+        localizedConfigurations = new ConcurrentHashMap<>();
         warnedMissingKeys.clear();
-        bundledLanguages.clear();
+        current = this;
 
+        NumberUtils.setDurationFormatter(new NumberUtils.DurationFormatter() {
+            @Override
+            public String formatTimeLong(long totalSeconds) {
+                return formatDuration(totalSeconds);
+            }
+
+            @Override
+            public String formatCountdown(long totalSeconds) {
+                return formatCountdownDuration(totalSeconds);
+            }
+
+            @Override
+            public String formatTimeScoreboard(long totalSeconds) {
+                return formatScoreboardDuration(totalSeconds);
+            }
+        });
+
+        plugin.getLogger().info("Language loaded: " + activeLocale
+                + (activeLocale.equals(fallbackLocale) ? "" : " (fallback: " + fallbackLocale + ")"));
+    }
+
+    private void readFiles() {
         for (String locale : BUNDLED_LOCALES) {
             bundledLanguages.put(locale.toLowerCase(Locale.ROOT), loadBundledLanguage(locale));
         }
@@ -152,27 +183,6 @@ public class LanguageManager {
             }
         }
         rebuildBuiltInTranslations();
-        current = this;
-
-        NumberUtils.setDurationFormatter(new NumberUtils.DurationFormatter() {
-            @Override
-            public String formatTimeLong(long totalSeconds) {
-                return formatDuration(totalSeconds);
-            }
-
-            @Override
-            public String formatCountdown(long totalSeconds) {
-                return formatCountdownDuration(totalSeconds);
-            }
-
-            @Override
-            public String formatTimeScoreboard(long totalSeconds) {
-                return formatScoreboardDuration(totalSeconds);
-            }
-        });
-
-        plugin.getLogger().info("Language loaded: " + activeLocale
-                + (activeLocale.equals(fallbackLocale) ? "" : " (fallback: " + fallbackLocale + ")"));
     }
 
     public void reload() {
@@ -212,6 +222,16 @@ public class LanguageManager {
             }
         }
         return replace(value, placeholders);
+    }
+
+    /**
+     * @param ownText what the owner wrote for this text in a config file, null if nothing. It wins
+     *                over the language files, like in every other config file.
+     */
+    public String ownOrText(String ownText, String path, String javaFallback, String... placeholders) {
+        return ownText != null
+                ? replace(ownText, placeholders)
+                : text(path, null, javaFallback, placeholders);
     }
 
     public List<String> list(String path, List<String> legacyFallback, String... placeholders) {
@@ -272,7 +292,7 @@ public class LanguageManager {
         }
         Map<String, FileConfiguration> byRoot = localizedConfigurations.computeIfAbsent(
                 legacyConfiguration,
-                ignored -> new HashMap<>()
+                ignored -> new ConcurrentHashMap<>()
         );
         return byRoot.computeIfAbsent(
                 rootPath,
@@ -374,49 +394,50 @@ public class LanguageManager {
             }
         }
         Set<String> customized = customizedLegacyKeys(rootPath, legacyConfiguration);
-        applyLanguageSection(localized, languages.get(fallbackLocale), fallbackLocale, rootPath, customized);
+        applyLanguageSection(localized, fallbackLocale, rootPath, customized,
+                DEFAULT_LOCALE.equalsIgnoreCase(fallbackLocale));
         if (!activeLocale.equals(fallbackLocale)) {
-            applyLanguageSection(localized, languages.get(activeLocale), activeLocale, rootPath, customized);
+            applyLanguageSection(localized, activeLocale, rootPath, customized, false);
         }
         return localized;
     }
 
     private Set<String> customizedLegacyKeys(String rootPath, FileConfiguration legacyConfiguration) {
-        YamlConfiguration baseline = bundledLanguages.get(fallbackLocale.toLowerCase(Locale.ROOT));
-        ConfigurationSection baselineSection = baseline != null
-                ? baseline.getConfigurationSection(rootPath)
-                : null;
-        if (baselineSection == null) {
-            return Set.of();
-        }
-        // Configs written by an earlier version still hold the defaults of that version. They are
-        // English, so they only say something about a server whose fallback is English as well.
-        FormerDefaultTexts formerDefaults = DEFAULT_LOCALE.equalsIgnoreCase(fallbackLocale)
-                ? FormerDefaultTexts.bundled()
-                : null;
+        // The config files come in English, whatever language the server uses. A text also isn't the
+        // owner's when it was copied from the language files or comes from an earlier version.
+        List<ConfigurationSection> shipped = Stream.of(DEFAULT_LOCALE, fallbackLocale, activeLocale)
+                .map(locale -> bundledLanguages.get(locale.toLowerCase(Locale.ROOT)))
+                .filter(Objects::nonNull)
+                .map(language -> language.getConfigurationSection(rootPath))
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
         Set<String> customized = new HashSet<>();
-        for (String key : baselineSection.getKeys(true)) {
-            if (baselineSection.isConfigurationSection(key)) {
-                continue;
-            }
-            Object legacyValue = legacyConfiguration.get(key);
-            if (legacyValue == null || legacyValue.equals(baselineSection.get(key))) {
-                continue;
-            }
-            if (formerDefaults == null || !formerDefaults.contains(rootPath + "." + key, legacyValue)) {
-                customized.add(key);
+        for (ConfigurationSection section : shipped) {
+            for (String key : section.getKeys(true)) {
+                Object legacyValue = section.isConfigurationSection(key) ? null : legacyConfiguration.get(key);
+                if (legacyValue != null
+                        && shipped.stream().noneMatch(texts -> legacyValue.equals(texts.get(key)))
+                        && !FormerDefaultTexts.bundled().contains(rootPath + "." + key, legacyValue)) {
+                    customized.add(key);
+                }
             }
         }
         return customized;
     }
 
+    /**
+     * @param keepSameText leave a text of the config file alone when the language file only repeats
+     *                     the shipped one. Right for English, which is what the config files are in.
+     */
     private void applyLanguageSection(
             YamlConfiguration target,
-            YamlConfiguration language,
             String locale,
             String rootPath,
-            Set<String> customizedLegacyKeys
+            Set<String> customizedLegacyKeys,
+            boolean keepSameText
     ) {
+        YamlConfiguration language = languages.get(locale);
         if (language == null) {
             return;
         }
@@ -438,7 +459,7 @@ public class LanguageManager {
             if (customizedLegacyKeys.contains(key)) {
                 continue;
             }
-            if (locale.equals(fallbackLocale)
+            if (keepSameText
                     && bundledSection != null
                     && value.equals(bundledSection.get(key))
                     && target.contains(key)) {
