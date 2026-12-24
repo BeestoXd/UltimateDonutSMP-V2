@@ -20,6 +20,10 @@ orders.yml:
   PRICING:
     TAX_PERCENT: 0
 
+spawners.yml:
+  SETTINGS:
+    STORAGE_STACKS_PER_SPAWNER: 0
+
 rtp.yml:
   SETTINGS:
     DEFAULT-WORLD: ''

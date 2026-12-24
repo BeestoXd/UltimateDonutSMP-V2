@@ -1875,6 +1875,8 @@ SPAWNER-MENUS:
     MOB-HEAD-BUTTON:
       SLOT: 49
       TITLE: '&a{amount} {type} Spawner'
+      # The last line of the head, below the loot
+      FILL-LORE: '&a({percent}% filled)'
     DROP-LOOT-BUTTON:
       SLOT: 50
       MATERIAL: DROPPER
