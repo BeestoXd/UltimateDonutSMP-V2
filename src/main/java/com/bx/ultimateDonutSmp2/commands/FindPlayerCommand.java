@@ -49,6 +49,16 @@ public class FindPlayerCommand implements CommandExecutor {
             return true;
         }
 
+        // On Folia only the region the target is in may read the biome there (#436).
+        if (plugin.getSpigotScheduler().isFolia()) {
+            plugin.getSpigotScheduler().runEntity(target, () -> describe(player, target));
+        } else {
+            describe(player, target);
+        }
+        return true;
+    }
+
+    private void describe(Player player, Player target) {
         LocationMessage locationMessage = resolveLocationMessage(target);
         String msg = plugin.getConfigManager().getMessageOrDefault(
                 locationMessage.key(),
@@ -58,7 +68,6 @@ public class FindPlayerCommand implements CommandExecutor {
                 "{biome}", formatBiome(target.getLocation())
         );
         player.sendMessage(ColorUtils.toComponent(msg));
-        return true;
     }
 
     private LocationMessage resolveLocationMessage(Player target) {

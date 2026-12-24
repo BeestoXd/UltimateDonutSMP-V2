@@ -541,14 +541,16 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     private void registerListeners() {
         PluginManager pm = getServer().getPluginManager();
         pm.registerEvents(new PlayerContextListener(this), this);
-        pm.registerEvents(new PlayerJoinQuitListener(this), this);
+        PlayerJoinQuitListener joinQuitListener = new PlayerJoinQuitListener(this);
+        pm.registerEvents(joinQuitListener, this);
         pm.registerEvents(new PlayerDeathListener(this), this);
         pm.registerEvents(new ChatListener(this), this);
         pm.registerEvents(new CombatListener(this), this);
         pm.registerEvents(new GodModeListener(this), this);
         pm.registerEvents(new FastCrystalListener(this), this);
         pm.registerEvents(new ExplosionDamageListener(this), this);
-        pm.registerEvents(new PlayerRespawnListener(this), this);
+        PlayerRespawnListener respawnListener = new PlayerRespawnListener(this);
+        pm.registerEvents(respawnListener, this);
         pm.registerEvents(new PlayerMoveListener(this), this);
         pm.registerEvents(new PlayerActivityListener(this), this);
         pm.registerEvents(new PortalListener(this), this);
@@ -559,7 +561,8 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         pm.registerEvents(new CrateChestListener(this), this);
         pm.registerEvents(new EnderChestListener(this), this);
         pm.registerEvents(enderPearlManager, this);
-        pm.registerEvents(new FreezeListener(this), this);
+        FreezeListener freezeListener = new FreezeListener(this);
+        pm.registerEvents(freezeListener, this);
         pm.registerEvents(new StaffModeListener(this), this);
         pm.registerEvents(new InvseeListener(this), this);
         pm.registerEvents(new PlayerStatsListener(this), this);
@@ -578,7 +581,12 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         }
         pm.registerEvents(new DuelListener(this), this);
         pm.registerEvents(new FfaListener(this), this);
-        pm.registerEvents(new PvpListener(this), this);
+        PvpListener pvpListener = new PvpListener(this);
+        pm.registerEvents(pvpListener, this);
+        if (SpigotScheduler.isFolia()) {
+            pm.registerEvents(new FoliaRespawnListener(
+                    this, respawnListener, pvpListener, joinQuitListener, freezeListener), this);
+        }
         pm.registerEvents(new AmethystToolsListener(this), this);
         pm.registerEvents(new SpawnerBlockListener(this), this);
         pm.registerEvents(new SpawnerInteractListener(this), this);

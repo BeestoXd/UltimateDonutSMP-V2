@@ -28,6 +28,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.util.BoundingBox;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -1791,11 +1792,11 @@ public class FfaManager {
             return;
         }
 
-        plugin.getSpigotScheduler().runGlobal(() -> {
+        plugin.getSpigotScheduler().runGlobal(() -> inArenaRegion(arena, () -> {
             if (!hasArenaOccupants(arena.getId()) && !hasPendingResetForArena(arena.getId())) {
                 resetArena(arena, arenaSnapshot, null);
             }
-        });
+        }));
     }
 
     private void finishParticipantMatch(FfaMatch match, UUID exitingUuid, String endReason, boolean respawnParticipant) {
@@ -2447,8 +2448,30 @@ public class FfaManager {
         pendingResetEarliestAt.remove(match.getId());
         combatLockedPlayers.remove(match.getPlayerOneUuid());
         combatLockedPlayers.remove(match.getPlayerTwoUuid());
-        resetArena(match);
-        resumeWaitingArena(match.getArena(), match);
+        if (match.getArena() != null) {
+            match.getArena().setState(FfaArena.ArenaState.RESETTING);
+        }
+        inArenaRegion(match.getArena(), () -> {
+            resetArena(match);
+            resumeWaitingArena(match.getArena(), match);
+        });
+    }
+
+    /** On Folia only the region an arena is in may put its blocks back (#435). */
+    private void inArenaRegion(FfaArena arena, Runnable reset) {
+        ArenaRegionBounds bounds = plugin.getSpigotScheduler().isFolia() && arena != null
+                ? resolveArenaRegionBounds(arena)
+                : null;
+        if (bounds == null) {
+            reset.run();
+            return;
+        }
+        plugin.getSpigotScheduler().runRegion(
+                bounds.world(),
+                (bounds.minX() + bounds.maxX()) >> 5,
+                (bounds.minZ() + bounds.maxZ()) >> 5,
+                reset
+        );
     }
 
     private void scheduleReturn(UUID uuid, Location location, long delayTicks) {
@@ -4537,7 +4560,10 @@ public class FfaManager {
         boolean cleanupDrops = shouldCleanupDrops();
         boolean cleanupProjectiles = shouldCleanupProjectiles();
 
-        for (Entity entity : world.getEntities()) {
+        BoundingBox area = new BoundingBox(
+                snapshot.minX(), snapshot.minY(), snapshot.minZ(),
+                snapshot.maxX() + 1.0D, snapshot.maxY() + 1.0D, snapshot.maxZ() + 1.0D);
+        for (Entity entity : world.getNearbyEntities(area)) {
             if (entity instanceof Player || !snapshot.contains(entity.getLocation())) {
                 continue;
             }

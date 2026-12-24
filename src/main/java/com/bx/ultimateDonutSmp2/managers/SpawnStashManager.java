@@ -676,6 +676,22 @@ public class SpawnStashManager {
     private void restoreSnapshots(List<BlockState> snapshots) {
         List<BlockState> states = new ArrayList<>(snapshots);
         Collections.reverse(states);
+        if (!plugin.getSpigotScheduler().isFolia()) {
+            restoreStates(states);
+            return;
+        }
+        // On Folia every block has to be put back by the region it is in, whoever asked for it (#436).
+        Map<Long, List<BlockState>> byChunk = new LinkedHashMap<>();
+        for (BlockState state : states) {
+            byChunk.computeIfAbsent(((long) (state.getX() >> 4) << 32) | ((state.getZ() >> 4) & 0xFFFFFFFFL),
+                    key -> new ArrayList<>()).add(state);
+        }
+        for (List<BlockState> chunk : byChunk.values()) {
+            plugin.getSpigotScheduler().runRegion(chunk.get(0).getLocation(), () -> restoreStates(chunk));
+        }
+    }
+
+    private void restoreStates(List<BlockState> states) {
         for (BlockState state : states) {
             try {
                 state.update(true, false);

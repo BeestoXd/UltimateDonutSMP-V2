@@ -966,6 +966,11 @@ public class PvpManager {
         return uuid != null && lobbyOnRespawn.remove(uuid);
     }
 
+    /** Whether the arena decides where this player respawns, inside it or in its lobby. */
+    public boolean handlesRespawn(UUID uuid) {
+        return isInArena(uuid) || uuid != null && lobbyOnRespawn.contains(uuid);
+    }
+
     /** Sends a player who logged out inside the arena back to the lobby on their next join. */
     public void handleJoin(Player player) {
         if (player == null) {
