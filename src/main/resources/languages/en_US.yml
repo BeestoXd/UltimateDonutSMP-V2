@@ -1229,6 +1229,7 @@ MENUS:
         - '&7&oClick to sell all loot'
       MOB-HEAD-BUTTON:
         TITLE: '&a{amount} {type} Spawner'
+        FILL-LORE: '&a({percent}% filled)'
       DROP-LOOT-BUTTON:
         TITLE: '&fDrop Loot'
         LORE:

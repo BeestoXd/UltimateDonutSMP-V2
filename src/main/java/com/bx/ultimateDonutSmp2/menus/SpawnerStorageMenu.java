@@ -193,7 +193,10 @@ public class SpawnerStorageMenu extends BaseMenu {
         long currentTotal = instance.getTotalStoredItems();
         double fillPercentage = calculateFillPercentage(currentTotal, totalCapacity);
         String pctStr = (fillPercentage <= 0.0) ? "0" : (fillPercentage < 1.0 ? String.format(Locale.US, "%.1f", fillPercentage) : String.valueOf(Math.round(fillPercentage)));
-        headLore.add("&a(" + pctStr + "% filled)");
+        String fillText = config == null
+                ? "&a({percent}% filled)"
+                : config.getString("SPAWNER-MENUS.STORAGE-MENU.MOB-HEAD-BUTTON.FILL-LORE", "&a({percent}% filled)");
+        headLore.add(fillText.replace("{percent}", pctStr));
 
         String customTexture = def != null ? def.headTexture() : null;
         return ItemUtils.createMobHead(

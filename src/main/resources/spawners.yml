@@ -2,12 +2,15 @@
 SETTINGS:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
-  # The Access Mode setting. Available options: OWNER_ONLY, OWNER_AND_TEAM, PUBLIC
-  ACCESS_MODE: OWNER_ONLY
-  # Determines whether spawner stealing (breaking or accessing other players' spawners) is allowed globally. Available options: true, false
-  ALLOW_SPAWNER_STEAL: false
-  # The numerical value for Generation Interval Seconds. Available options: Any valid integer
-  GENERATION_INTERVAL_SECONDS: 5
+  # Who can use a spawner after it was placed: OWNER_ONLY, OWNER_AND_TEAM or PUBLIC. It is saved
+  # with every spawner, so a change counts for the ones that are placed later.
+  ACCESS_MODE: PUBLIC
+  # true lets everybody open and take every spawner, whatever ACCESS_MODE says. A hidden base is the
+  # only protection then. Available options: true, false
+  ALLOW_SPAWNER_STEAL: true
+  # Seconds until a spawner produces again. MIN, MAX and CHANCE under TYPES are for one spawner in
+  # this time, so with 60 they are amounts per minute.
+  GENERATION_INTERVAL_SECONDS: 60
   # Determines whether Process Only Loaded Chunks is enabled or disabled. Available options: true, false
   PROCESS_ONLY_LOADED_CHUNKS: true
   # Determines whether Require Player Nearby is enabled or disabled. Available options: true, false
@@ -16,7 +19,10 @@ SETTINGS:
   PLAYER_NEARBY_RADIUS: 16
   # The numerical value for Max Stack Per Block. Available options: Any valid integer
   MAX_STACK_PER_BLOCK: 100000
-  # The numerical value for Storage Cap Per Loot Key. Available options: Any valid integer
+  # Stacks of 64 that one spawner can hold, all kinds of loot together. Ten spawners in one block hold
+  # ten times as much. When it is full, nothing more is produced. 0 uses the limit below instead.
+  STORAGE_STACKS_PER_SPAWNER: 45
+  # The limit for every kind of loot in a block when STORAGE_STACKS_PER_SPAWNER is 0
   STORAGE_CAP_PER_LOOT_KEY: 1000000
   # Determines whether Drop On Break If Inventory Full is enabled or disabled. Available options: true, false
   DROP_ON_BREAK_IF_INVENTORY_FULL: true
@@ -67,20 +73,11 @@ TYPES:
       PORKCHOP:
         MATERIAL: PORKCHOP
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 2
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 3
+        MAX: 2
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
-      # Configuration section for Leather.
-      LEATHER:
-        MATERIAL: LEATHER
-        # The numerical value for Min. Available options: Any valid integer
-        MIN: 0
-        # The numerical value for Max. Available options: Any valid integer
-        MAX: 1
-        # The decimal value for Chance. Available options: Any decimal number
-        CHANCE: 0.35
   # Configuration section for Cow.
   COW:
     # The text or value for Display Name. Available options: Any valid string text
@@ -101,20 +98,20 @@ TYPES:
       BEEF:
         MATERIAL: BEEF
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 2
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 3
+        MAX: 2
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
       # Configuration section for Leather.
       LEATHER:
         MATERIAL: LEATHER
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 0
         # The numerical value for Max. Available options: Any valid integer
         MAX: 2
         # The decimal value for Chance. Available options: Any decimal number
-        CHANCE: 0.8
+        CHANCE: 1.0
   # Configuration section for Zombie.
   ZOMBIE:
     # The text or value for Display Name. Available options: Any valid string text
@@ -133,9 +130,9 @@ TYPES:
       ROTTEN_FLESH:
         MATERIAL: ROTTEN_FLESH
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 2
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 3
+        MAX: 2
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
       # Configuration section for Iron Ingot.
@@ -183,9 +180,9 @@ TYPES:
       STRING:
         MATERIAL: STRING
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 5
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 2
+        MAX: 5
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
       # Configuration section for Spider Eye.
@@ -196,7 +193,7 @@ TYPES:
         # The numerical value for Max. Available options: Any valid integer
         MAX: 1
         # The decimal value for Chance. Available options: Any decimal number
-        CHANCE: 0.4
+        CHANCE: 1.0
   # Configuration section for Skeleton.
   SKELETON:
     # The text or value for Display Name. Available options: Any valid string text
@@ -217,16 +214,16 @@ TYPES:
         # The numerical value for Min. Available options: Any valid integer
         MIN: 1
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 3
+        MAX: 1
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
       # Configuration section for Arrow.
       ARROW:
         MATERIAL: ARROW
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 0
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 3
+        MAX: 1
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
   # Configuration section for Creeper.
@@ -247,7 +244,7 @@ TYPES:
       GUNPOWDER:
         MATERIAL: GUNPOWDER
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 2
         # The numerical value for Max. Available options: Any valid integer
         MAX: 2
         # The decimal value for Chance. Available options: Any decimal number
@@ -270,20 +267,20 @@ TYPES:
       ROTTEN_FLESH:
         MATERIAL: ROTTEN_FLESH
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 5
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 2
+        MAX: 5
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
       # Configuration section for Gold Nugget.
       GOLD_NUGGET:
         MATERIAL: GOLD_NUGGET
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 2
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 4
+        MAX: 2
         # The decimal value for Chance. Available options: Any decimal number
-        CHANCE: 0.85
+        CHANCE: 1.0
       # Configuration section for Gold Ingot.
       GOLD_INGOT:
         MATERIAL: GOLD_INGOT
@@ -292,7 +289,7 @@ TYPES:
         # The numerical value for Max. Available options: Any valid integer
         MAX: 1
         # The decimal value for Chance. Available options: Any decimal number
-        CHANCE: 0.06
+        CHANCE: 0.05
   # Configuration section for Blaze.
   BLAZE:
     # The text or value for Display Name. Available options: Any valid string text
@@ -307,13 +304,13 @@ TYPES:
     BASE_ITEMS_PER_CYCLE: 1
     # Configuration section for Drops.
     DROPS:
-      # Configuration section for Blaze Rod.
-      BLAZE_ROD:
-        MATERIAL: BLAZE_ROD
+      # Configuration section for Blaze Powder.
+      BLAZE_POWDER:
+        MATERIAL: BLAZE_POWDER
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 9
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 2
+        MAX: 10
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
   # Configuration section for Iron Golem.
@@ -334,9 +331,9 @@ TYPES:
       IRON_INGOT:
         MATERIAL: IRON_INGOT
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 3
+        MIN: 1
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 5
+        MAX: 1
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
       # Configuration section for Poppy.
@@ -345,6 +342,6 @@ TYPES:
         # The numerical value for Min. Available options: Any valid integer
         MIN: 0
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 2
+        MAX: 1
         # The decimal value for Chance. Available options: Any decimal number
-        CHANCE: 0.45
+        CHANCE: 0.2

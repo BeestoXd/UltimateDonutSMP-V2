@@ -62,6 +62,9 @@ import java.util.logging.Level;
 
 public class SpawnerManager {
 
+    /** The storage counts in stacks of 64, whatever an item stacks to. */
+    private static final int ITEMS_PER_STACK = 64;
+
     public static final String SILK_TOUCH_BYPASS_PERMISSION = "ultimatedonutsmp2.spawner.bypass";
     public static final String SILK_TOUCH_REQUIRED_MESSAGE = "&cYou need Silk Touch to break this spawner!";
     /** Vanilla spawner items stack to 64. A crouch break pays out one of these stacks. */
@@ -112,6 +115,8 @@ public class SpawnerManager {
     private int generationCursor;
     private long maxStackPerBlock;
     private long storageCapPerLootKey;
+    /** Stacks that one spawner holds, or 0 when every kind of loot has a limit of its own. */
+    private int storageStacksPerSpawner;
     private boolean dropOnBreakIfInventoryFull;
     private boolean allowSpawnerSteal;
     private boolean hopperExtractionEnabled;
@@ -166,6 +171,7 @@ public class SpawnerManager {
         playerNearbyRadius = Math.max(1D, config.getDouble("SETTINGS.PLAYER_NEARBY_RADIUS", 16D));
         maxStackPerBlock = Math.max(1L, config.getLong("SETTINGS.MAX_STACK_PER_BLOCK", 100_000L));
         storageCapPerLootKey = Math.max(1L, config.getLong("SETTINGS.STORAGE_CAP_PER_LOOT_KEY", 1_000_000L));
+        storageStacksPerSpawner = Math.max(0, config.getInt("SETTINGS.STORAGE_STACKS_PER_SPAWNER", 0));
         dropOnBreakIfInventoryFull = config.getBoolean("SETTINGS.DROP_ON_BREAK_IF_INVENTORY_FULL", true);
         requireSilkTouch = config.getBoolean("SETTINGS.REQUIRE_SILK_TOUCH", true);
         cancelMobSpawn = config.getBoolean("SETTINGS.CANCEL_MOB_SPAWN", true);
@@ -1523,8 +1529,37 @@ public class SpawnerManager {
         if (instance == null) {
             return storageCapPerLootKey;
         }
+        if (storageStacksPerSpawner > 0) {
+            return stackedStorageCapacity(instance.getStackAmount(), storageStacksPerSpawner);
+        }
         SpawnerTypeDefinition def = getTypeDefinition(instance.getMobTypeKey());
         return calculateTotalStorageCapacity(def, instance.getDisabledLootKeys(), storageCapPerLootKey);
+    }
+
+    /** Items that a pile of spawners holds, all kinds of loot together. */
+    static long stackedStorageCapacity(long spawners, int stacksPerSpawner) {
+        long perSpawner = (long) stacksPerSpawner * ITEMS_PER_STACK;
+        long pile = Math.max(1L, spawners);
+        return pile > Long.MAX_VALUE / perSpawner ? Long.MAX_VALUE : pile * perSpawner;
+    }
+
+    /** Shares the space that is left between the kinds of loot when not everything fits. */
+    static void limitToSpace(Map<Material, Long> loot, long space) {
+        long total = loot.values().stream().mapToLong(Long::longValue).sum();
+        if (total <= space) {
+            return;
+        }
+        long free = Math.max(0L, space);
+        double share = free / (double) total;
+        loot.replaceAll((material, amount) -> (long) Math.floor(amount * share));
+        // Rounding down leaves a few places, or the storage would never be full.
+        long left = free - loot.values().stream().mapToLong(Long::longValue).sum();
+        for (Map.Entry<Material, Long> entry : loot.entrySet()) {
+            if (left-- <= 0L) {
+                break;
+            }
+            entry.setValue(entry.getValue() + 1L);
+        }
     }
 
     public static long calculateTotalStorageCapacity(SpawnerTypeDefinition def, Set<String> disabledKeys, long storageCapPerLootKey) {
@@ -1599,6 +1634,7 @@ public class SpawnerManager {
             }
             return;
         }
+        Map<Material, Long> loot = new LinkedHashMap<>();
         for (SpawnerTypeDefinition.DropDefinition drop : definition.drops()) {
             if (instance.isLootDisabled(drop.key())) {
                 continue;
@@ -1610,12 +1646,20 @@ public class SpawnerManager {
                 generated++;
             }
 
-            if (generated <= 0L) {
-                continue;
+            if (generated > 0L) {
+                loot.merge(drop.material(), generated, Long::sum);
             }
-
-            instance.addAutoMobDrop(drop.material(), generated, storageCapPerLootKey);
-            changed = true;
+        }
+        long capPerMaterial = storageCapPerLootKey;
+        if (storageStacksPerSpawner > 0) {
+            limitToSpace(loot, getTotalStorageCapacity(instance) - instance.getTotalStoredItems());
+            capPerMaterial = 0L;
+        }
+        for (Map.Entry<Material, Long> entry : loot.entrySet()) {
+            if (entry.getValue() > 0L) {
+                instance.addAutoMobDrop(entry.getKey(), entry.getValue(), capPerMaterial);
+                changed = true;
+            }
         }
 
         instance.setLastProcessedAt(instance.getLastProcessedAt() + (cycles * intervalMillis));

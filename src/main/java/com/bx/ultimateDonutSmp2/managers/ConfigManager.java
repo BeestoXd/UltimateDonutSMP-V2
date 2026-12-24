@@ -775,6 +775,11 @@ public class ConfigManager {
             return true;
         }
 
+        // What a spawner drops decides about the economy, so a running server doesn't get new drops.
+        if ("spawners.yml".equals(resourceName) && path.matches("TYPES\\.[^.]+\\.DROPS\\..+")) {
+            return true;
+        }
+
         // Bot settings and item definitions are customized by server admins.
         if (("orders.yml".equals(resourceName) || "auction-house.yml".equals(resourceName))
                 && (path.equals("BOTS") || path.startsWith("BOTS.") || path.equals("ITEMS") || path.startsWith("ITEMS."))) {

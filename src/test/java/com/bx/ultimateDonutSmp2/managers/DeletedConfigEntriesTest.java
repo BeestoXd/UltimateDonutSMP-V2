@@ -140,6 +140,32 @@ class DeletedConfigEntriesTest {
     }
 
     @Test
+    void aRunningSpawnerGetsNoNewDrops() throws Exception {
+        List<String> old = List.of(
+                "TYPES:",
+                "  BLAZE:",
+                "    DROPS:",
+                "      BLAZE_ROD:",
+                "        MIN: 1");
+        List<String> update = List.of(
+                "TYPES:",
+                "  BLAZE:",
+                "    DROPS:",
+                "      BLAZE_POWDER:",
+                "        MIN: 9",
+                "  PIG:",
+                "    DROPS:",
+                "      PORKCHOP:",
+                "        MIN: 2");
+        List<String> lines = new ArrayList<>(old);
+
+        merge("spawners.yml", lines, update);
+
+        assertFalse(lines.contains("      BLAZE_POWDER:"));
+        assertTrue(lines.contains("      PORKCHOP:"));
+    }
+
+    @Test
     void knowsWhatAnEntryIs() {
         assertTrue(KnownConfigEntries.isEntry("menus.yml", "A-MENU.BUTTONS.KILLS"));
         assertTrue(KnownConfigEntries.isEntry("worth.yml", "PRICES.CROPS.WHEAT"));
