@@ -37,17 +37,7 @@ public class AFKManager {
                 .getString("IDLE-CHECK.SPAWN-REGION", "spawn");
     }
 
-    private Set<String> cachedTrackedCuboidNames;
-
-    public void clearCache() {
-        cachedTrackedCuboidNames = null;
-    }
-
     public Set<String> getTrackedSpawnCuboidNames() {
-        if (cachedTrackedCuboidNames != null) {
-            return cachedTrackedCuboidNames;
-        }
-
         LinkedHashSet<String> cuboidNames = new LinkedHashSet<>(
                 plugin.getSpawnManager().getAreaCuboidNames(SpawnManager.AreaType.SPAWN)
         );
@@ -57,9 +47,7 @@ public class AFKManager {
                 cuboidNames.add(legacy.toLowerCase());
             }
         }
-        Set<String> unmodifiable = Set.copyOf(cuboidNames);
-        cachedTrackedCuboidNames = unmodifiable;
-        return unmodifiable;
+        return Set.copyOf(cuboidNames);
     }
 
     public void recordMovement(UUID uuid) {

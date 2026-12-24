@@ -16,7 +16,7 @@ public class DuelMatchTask implements Runnable {
 
     @Override
     public void run() {
-        if (plugin.getDuelManager() != null && plugin.getDuelManager().isEnabled()) {
+        if (plugin.getDuelManager() != null) {
             plugin.getDuelManager().tick();
         }
     }

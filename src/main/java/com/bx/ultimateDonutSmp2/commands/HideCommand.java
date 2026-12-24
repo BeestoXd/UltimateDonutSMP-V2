@@ -41,6 +41,10 @@ public class HideCommand implements CommandExecutor, TabCompleter {
                 send(sender, manager.message("PLAYER-ONLY", "&cOnly players can use this command."));
                 return true;
             }
+            if (!manager.isEnabled()) {
+                send(player, manager.message("DISABLED", "&cThe hide feature is disabled."));
+                return true;
+            }
             new HideMenu(plugin).open(player);
             return true;
         }
@@ -60,6 +64,10 @@ public class HideCommand implements CommandExecutor, TabCompleter {
     private boolean handleDisguise(CommandSender sender, String[] args, HideManager manager) {
         if (!(sender instanceof Player player)) {
             send(sender, manager.message("PLAYER-ONLY", "&cOnly players can use this command."));
+            return true;
+        }
+        if (!manager.isEnabled()) {
+            send(player, manager.message("DISABLED", "&cThe hide feature is disabled."));
             return true;
         }
         if (args.length == 0) {

@@ -158,20 +158,9 @@ public class FfaManager {
         transitionDeadlines.clear();
     }
 
-    private Boolean cachedEnabled = null;
-
-    public void clearCache() {
-        cachedEnabled = null;
-    }
-
     public boolean isEnabled() {
-        if (cachedEnabled != null) {
-            return cachedEnabled;
-        }
-        boolean val = plugin.getFeatureManager().isEnabled(FeatureManager.Feature.FFA)
+        return plugin.getFeatureManager().isEnabled(FeatureManager.Feature.FFA)
                 && config().getBoolean("SETTINGS.ENABLED", true);
-        cachedEnabled = val;
-        return val;
     }
 
     public boolean shouldBlockCommands() {
