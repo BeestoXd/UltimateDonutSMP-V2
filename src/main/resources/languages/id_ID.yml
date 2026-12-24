@@ -1735,60 +1735,43 @@ CONFIG:
   HIDE:
     GUI:
       MAIN:
-        TITLE: "&8Hide"
+        TITLE: "&8Samaran"
       ALIASES:
-        TITLE: '&8Select a name - {page}/{pages}'
+        TITLE: "&8Pilih nama - {page}/{pages}"
       SKINS:
-        TITLE: "&8Select a skin - {page}/{pages}"
+        TITLE: "&8Pilih skin - {page}/{pages}"
       LIST:
-        TITLE: "&8Hidden players - {page}/{pages}"
+        TITLE: "&8Pemain yang menyamar - {page}/{pages}"
     MESSAGES:
-      PLAYER-ONLY: "&cOnly players can use this command."
+      PLAYER-ONLY: "&cHanya pemain yang bisa memakai perintah ini."
       NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
-      DEPENDENCY-MISSING: "&cHide requires protocollib to be installed and enabled."
-      DISABLED: "&cThe hide feature is currently disabled."
-      IN-COMBAT: "&cYou cannot change your hide state while in combat."
-      COOLDOWN: "&cWait &f{seconds}s &cbefore changing hide again."
-      ALREADY-HIDDEN: "&cYou are already using that hide identity."
-      NOT-HIDDEN: "&cThat player is not hidden."
+      DEPENDENCY-MISSING: "&cFitur samaran membutuhkan ProtocolLib yang terpasang dan aktif."
+      DISABLED: "&cFitur samaran sedang dimatikan."
+      IN-COMBAT: "&cKamu tidak bisa mengganti samaran saat bertarung."
+      COOLDOWN: "&cTunggu &f{seconds}s &csebelum mengganti samaran lagi."
+      ALREADY-HIDDEN: "&cKamu sudah memakai samaran itu."
+      NOT-HIDDEN: "&cPemain itu tidak sedang menyamar."
       PLAYER-NOT-FOUND: "&cTidak ada pemain dengan nama itu."
-      INVALID-ALIAS: "&cThat disguise alias is not configured or is invalid."
-      INVALID-SKIN: "&cUnable to resolve that skin name or url."
-      SKIN-SEARCHING: "&7Searching skin for &f{skin}&7..."
-      ALIAS-IN-USE: "&cThat alias is already in use."
-      SCRAMBLED: "&aYour identity is now scrambled as &f{alias}&a."
-      DISGUISED: "&aYou are now disguised as &f{alias}&a."
-      REMOVED: "&aYour hide state has been removed."
-      ADMIN-REMOVED: "&aSuccessfully removed hide from &f{player}&a."
-      REMOVED-BY-ADMIN: "&cYour hide state has been removed by an administrator."
-      STATUS-NONE: "&7Hide status: &cinactive"
-      STATUS-ACTIVE: "&7Hide status: &a{mode} &8- &f{alias}"
-      CHECK: "&bHide check\n&7Real name: &f{real}\n&7Alias: &f{alias}\n&7Mode: &f{mode}\n\
-        &7Skin: &f{skin}"
-      PERMISSION-REMOVED: "&cYour hide state was removed because its permission is
-        no longer available."
+      INVALID-ALIAS: "&cNama samaran itu tidak terdaftar atau tidak valid."
+      INVALID-SKIN: "&cSkin dengan nama atau URL itu tidak ditemukan."
+      SKIN-SEARCHING: "&7Mencari skin &f{skin}&7..."
+      ALIAS-IN-USE: "&cNama itu sudah dipakai."
+      SCRAMBLED: "&aSekarang kamu memakai nama acak &f{alias}&a."
+      DISGUISED: "&aSekarang kamu menyamar sebagai &f{alias}&a."
+      REMOVED: "&aSamaranmu sudah dilepas."
+      ADMIN-REMOVED: "&aSamaran &f{player} &asudah dilepas."
+      REMOVED-BY-ADMIN: "&cSeorang admin melepas samaranmu."
+      STATUS-NONE: "&7Samaran: &ctidak aktif"
+      STATUS-ACTIVE: "&7Samaran: &a{mode} &8- &f{alias}"
+      CHECK: "&bCek samaran\n&7Nama asli: &f{real}\n&7Nama samaran: &f{alias}\n&7Mode: &f{mode}\n&7Skin: &f{skin}"
+      PERMISSION-REMOVED: "&cSamaranmu dilepas karena kamu tidak lagi punya izin memakainya."
   ENCHANTMENTS:
     messages:
-      select: '&fClick to select'
-      selected: '&aSelected'
-      cannot: '&fCannot add this enchantment'
+      select: "&fKlik untuk memilih"
+      selected: "&aTerpilih"
+      cannot: "&fEnchantment ini tidak bisa ditambahkan"
     gui:
-      title: '&#444444Pick enchantments'
-      buttons:
-        cancel:
-          name: '&#39FF14Cancel'
-          lore:
-          - '&fKembali'
-        confirm:
-          name: '&#39FF14Confirm'
-          lore:
-          - '&fClick to confirm enchants'
-        page_filler:
-          name: '&7 '
-        filler:
-          displayname: '&7 '
-      sounds:
-        click: {}
+      title: "&#444444Pilih enchantment"
 MESSAGES:
   AUCTION_HOUSE:
     PLAYERS_ONLY: "&cOnly players can use this command."

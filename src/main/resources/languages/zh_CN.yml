@@ -1659,60 +1659,43 @@ CONFIG:
   HIDE:
     GUI:
       MAIN:
-        TITLE: "&8Hide"
+        TITLE: "&8伪装"
       ALIASES:
-        TITLE: '&8Select a name - {page}/{pages}'
+        TITLE: "&8选择名称 - {page}/{pages}"
       SKINS:
-        TITLE: "&8Select a skin - {page}/{pages}"
+        TITLE: "&8选择皮肤 - {page}/{pages}"
       LIST:
-        TITLE: "&8Hidden players - {page}/{pages}"
+        TITLE: "&8已伪装的玩家 - {page}/{pages}"
     MESSAGES:
-      PLAYER-ONLY: "&cOnly players can use this command."
+      PLAYER-ONLY: "&c只有玩家才能使用此命令。"
       NO-PERMISSION: '&c你无权执行此操作。'
-      DEPENDENCY-MISSING: "&cHide requires protocollib to be installed and enabled."
-      DISABLED: "&cThe hide feature is currently disabled."
-      IN-COMBAT: "&cYou cannot change your hide state while in combat."
-      COOLDOWN: "&cWait &f{seconds}s &cbefore changing hide again."
-      ALREADY-HIDDEN: "&cYou are already using that hide identity."
-      NOT-HIDDEN: "&cThat player is not hidden."
+      DEPENDENCY-MISSING: "&c伪装功能需要安装并启用 ProtocolLib。"
+      DISABLED: "&c伪装功能目前已关闭。"
+      IN-COMBAT: "&c战斗中无法更改伪装。"
+      COOLDOWN: "&c请等待 &f{seconds} 秒&c后再更改伪装。"
+      ALREADY-HIDDEN: "&c你已经在使用该伪装。"
+      NOT-HIDDEN: "&c该玩家没有伪装。"
       PLAYER-NOT-FOUND: "&c找不到该名称的玩家。"
-      INVALID-ALIAS: "&cThat disguise alias is not configured or is invalid."
-      INVALID-SKIN: "&cUnable to resolve that skin name or url."
-      SKIN-SEARCHING: "&7Searching skin for &f{skin}&7..."
-      ALIAS-IN-USE: "&cThat alias is already in use."
-      SCRAMBLED: "&aYour identity is now scrambled as &f{alias}&a."
-      DISGUISED: "&aYou are now disguised as &f{alias}&a."
-      REMOVED: "&aYour hide state has been removed."
-      ADMIN-REMOVED: "&aSuccessfully removed hide from &f{player}&a."
-      REMOVED-BY-ADMIN: "&cYour hide state has been removed by an administrator."
-      STATUS-NONE: "&7Hide status: &cinactive"
-      STATUS-ACTIVE: "&7Hide status: &a{mode} &8- &f{alias}"
-      CHECK: "&bHide check\n&7Real name: &f{real}\n&7Alias: &f{alias}\n&7Mode: &f{mode}\n\
-        &7Skin: &f{skin}"
-      PERMISSION-REMOVED: "&cYour hide state was removed because its permission is
-        no longer available."
+      INVALID-ALIAS: "&c该伪装名称未配置或无效。"
+      INVALID-SKIN: "&c找不到该名称或网址对应的皮肤。"
+      SKIN-SEARCHING: "&7正在搜索 &f{skin} &7的皮肤..."
+      ALIAS-IN-USE: "&c该名称已被使用。"
+      SCRAMBLED: "&a你现在使用随机名称 &f{alias}&a。"
+      DISGUISED: "&a你现在伪装成 &f{alias}&a。"
+      REMOVED: "&a你的伪装已解除。"
+      ADMIN-REMOVED: "&a已解除 &f{player} &a的伪装。"
+      REMOVED-BY-ADMIN: "&c管理员解除了你的伪装。"
+      STATUS-NONE: "&7伪装状态：&c未启用"
+      STATUS-ACTIVE: "&7伪装状态：&a{mode} &8- &f{alias}"
+      CHECK: "&b伪装检查\n&7真实名称：&f{real}\n&7伪装名称：&f{alias}\n&7模式：&f{mode}\n&7皮肤：&f{skin}"
+      PERMISSION-REMOVED: "&c你的伪装已被解除，因为你不再拥有该权限。"
   ENCHANTMENTS:
     messages:
-      select: '&fClick to select'
-      selected: '&aSelected'
-      cannot: '&fCannot add this enchantment'
+      select: "&f点击选择"
+      selected: "&a已选择"
+      cannot: "&f无法添加此附魔"
     gui:
-      title: '&#444444Pick enchantments'
-      buttons:
-        cancel:
-          name: '&#39FF14Cancel'
-          lore:
-          - '&f返回'
-        confirm:
-          name: '&#39FF14Confirm'
-          lore:
-          - '&fClick to confirm enchants'
-        page_filler:
-          name: '&7 '
-        filler:
-          displayname: '&7 '
-      sounds:
-        click: {}
+      title: "&#444444选择附魔"
 MESSAGES:
   AUCTION_HOUSE:
     PLAYERS_ONLY: "&cOnly players can use this command."

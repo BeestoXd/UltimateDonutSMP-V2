@@ -122,8 +122,8 @@ class AdminConfigDocumentTest {
                 document.resolve(List.of("MESSAGES", "CHECK"))
         );
         assertTrue(check.block());
-        assertTrue(check.raw().contains("hide check"));
-        assertTrue(check.raw().contains("real name"));
+        assertTrue(check.raw().contains("Hide check"));
+        assertTrue(check.raw().contains("Real name"));
 
         String updated = document.apply(List.of(
                 AdminConfigDocument.Edit.scalar(List.of("MESSAGES", "CHECK"), "&bhide check\n&7alias: &f{alias}")
