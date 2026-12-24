@@ -103,4 +103,17 @@ class DialogActionsTest {
         assertTrue(DialogActions.isOurs(key));
         assertEquals(uuid.toString(), DialogActions.argument(key.value(), DialogActions.STATS_VIEW_FULL));
     }
+
+    @Test
+    void everyScreenThatAButtonOpensHasASwitchAndACommand() {
+        var switches = org.bukkit.configuration.file.YamlConfiguration
+                .loadConfiguration(new java.io.File("src/main/resources/dialog.yml")).getConfigurationSection("SCREENS");
+        for (String action : java.util.List.of(DialogActions.MAIN_MENU, DialogActions.SETTINGS, DialogActions.PAY_MENU,
+                DialogActions.STATS_MENU, DialogActions.LEADERBOARDS_MENU, DialogActions.HOMES, DialogActions.HOMES_MENU,
+                DialogActions.FRIENDS, DialogActions.TPA, DialogActions.RTP_QUEUE)) {
+            assertTrue(switches.contains(DialogActions.screenOf(action)), action);
+            assertNotNull(DialogActions.commandOf(action), action);
+        }
+        assertNull(DialogActions.screenOf(DialogActions.HOME_CREATE_PROMPT));
+    }
 }

@@ -146,8 +146,8 @@ public final class ChestDialogs implements Listener {
             player.closeInventory();
             return;
         }
-        if (COMMANDS.containsKey(action)) {
-            run(player, COMMANDS.get(action));
+        if (COMMANDS.containsKey(action) || isDialog(action)) {
+            run(player, COMMANDS.getOrDefault(action, command));
             return;
         }
         sessions.answering(answer, () -> {
@@ -157,6 +157,13 @@ public final class ChestDialogs implements Listener {
                 }
             }
         });
+    }
+
+    /** With only some of the dialogs switched off, a button can lead from a chest to a dialog. */
+    private boolean isDialog(String action) {
+        String screen = DialogActions.screenOf(action);
+        return screen != null && plugin.getDialogManager() != null
+                && plugin.getDialogManager().getConfig().isScreenEnabled(screen);
     }
 
     private void run(Player player, String command) {

@@ -203,6 +203,12 @@ public final class DialogManager {
             DialogSupport.close(player);
             return;
         }
+        String screenName = DialogActions.screenOf(action);
+        if (screenName != null && !config.isScreenEnabled(screenName)) {
+            // Its command opens the chest version.
+            closeAndRun(player, command);
+            return;
+        }
         if (DialogActions.ORDERS.equals(action) || DialogActions.ORDERS_MENU.equals(action)) {
             main.openOrders(player);
             return;
@@ -234,10 +240,14 @@ public final class DialogManager {
             main.openOrdersIfAllowed(player);
             return;
         }
+        closeAndRun(player, trimmedCmd);
+    }
+
+    private void closeAndRun(Player player, String command) {
         DialogSupport.close(player);
         plugin.getBedrockScreens().afterScreen(player, () -> {
             if (player.isOnline()) {
-                plugin.getSpigotScheduler().dispatchPlayerCommand(player, trimmedCmd);
+                plugin.getSpigotScheduler().dispatchPlayerCommand(player, command);
             }
         });
     }
