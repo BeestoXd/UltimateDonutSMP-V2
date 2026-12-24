@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -28,14 +29,11 @@ public class PingCommand implements CommandExecutor {
                 return true;
             }
 
-            player.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessageOrDefault(
-                            "PING.SELF",
-                            "&7Ping: &b%ping%ms",
-                            "%ping%",
-                            String.valueOf(plugin.getPingManager().getPing(player))
-                    ),
-                    player
+            PlayerSettingUtils.answer(plugin, player, plugin.getConfigManager().getMessageOrDefault(
+                    "PING.SELF",
+                    "&7Ping: &b%ping%ms",
+                    "%ping%",
+                    String.valueOf(plugin.getPingManager().getPing(player))
             ));
             return true;
         }

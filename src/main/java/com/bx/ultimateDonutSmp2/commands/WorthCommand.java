@@ -152,7 +152,9 @@ public class WorthCommand implements CommandExecutor {
     }
 
     private void sendMessage(CommandSender sender, String message) {
-        if (sender instanceof Player player) {
+        if (sender instanceof Player player && PlayerSettingUtils.answersInHotbar(plugin)) {
+            PlayerSettingUtils.answer(plugin, player, message);
+        } else if (sender instanceof Player player) {
             PlayerSettingUtils.sendActionBar(plugin, player, message);
         } else {
             sender.sendMessage(ColorUtils.toComponent(message));

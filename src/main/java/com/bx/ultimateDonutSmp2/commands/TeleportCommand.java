@@ -37,6 +37,18 @@ public class TeleportCommand implements CommandExecutor {
         return joined.isEmpty() ? "minecraft:tp" : "minecraft:tp " + joined;
     }
 
+    /**
+     * What /tp means for a player who isn't staff: a request to somebody. Null for what only staff can
+     * do, like a position or everybody at once.
+     */
+    static String requestCommand(String normalizedLabel, String[] args) {
+        if ("tpall".equals(normalizedLabel) || args.length > 1) {
+            return null;
+        }
+        String request = "tphere".equals(normalizedLabel) ? "tpahere" : "tpa";
+        return args.length == 0 ? request : request + " " + args[0];
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
@@ -51,12 +63,17 @@ public class TeleportCommand implements CommandExecutor {
             return true;
         }
 
+        String normalizedLabel = CommandLabelUtils.normalizeLabel(label, command);
         if (!PermissionUtils.has(player, PERMISSION)) {
-            player.sendMessage(ColorUtils.toComponent("&cYou are not allowed to do that."));
+            String request = requestCommand(normalizedLabel, args);
+            if (request == null) {
+                player.sendMessage(ColorUtils.toComponent("&cYou are not allowed to do that."));
+            } else {
+                plugin.getSpigotScheduler().dispatchPlayerCommand(player, request);
+            }
             return true;
         }
 
-        String normalizedLabel = CommandLabelUtils.normalizeLabel(label, command);
         if ("tphere".equals(normalizedLabel)) {
             return handleTeleportHereAlias(player, args);
         }

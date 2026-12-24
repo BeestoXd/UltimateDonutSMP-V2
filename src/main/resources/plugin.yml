@@ -138,7 +138,9 @@ commands:
     permission-message: "&cYou do not have permission to use /shop."
   orders:
     description: Open the Orders board
-    usage: /orders [my|collect|reload]
+    usage: /orders [my|collect|reload|<search>]
+    aliases:
+    - order
     permission: ultimatedonutsmp2.command.orders
     permission-message: "&cYou do not have permission to use /orders."
   duel:
@@ -193,6 +195,7 @@ commands:
     usage: /auctionhouse [sell|my|claims|cancel|search|reload]
     aliases:
     - ah
+    - auction
     permission: ultimatedonutsmp2.command.auctionhouse
     permission-message: "&cYou do not have permission to use /auctionhouse."
   enderchest:
@@ -407,7 +410,7 @@ commands:
     permission: ultimatedonutsmp2.command.randomteleport
     permission-message: "&cYou do not have permission to use /randomteleport."
   teleport:
-    description: Staff teleport command suite
+    description: Ask to teleport to a player, or teleport right away as staff
     usage: /teleport <player|here <player>|all|top|x y z [world]>
     aliases:
     - tp
@@ -536,6 +539,8 @@ commands:
   tpahere:
     description: Request player to teleport to you
     usage: /tpahere <player>
+    aliases:
+    - teleporthere
     permission: ultimatedonutsmp2.command.tpahere
     permission-message: "&cYou do not have permission to use /tpahere."
   tpaccept:
@@ -632,6 +637,11 @@ commands:
     usage: /twitter
     permission: ultimatedonutsmp2.command.twitter
     permission-message: "&cYou do not have permission to use /twitter."
+  subscription:
+    description: Show how long your rank still lasts
+    usage: /subscription
+    permission: ultimatedonutsmp2.command.subscription
+    permission-message: "&cYou do not have permission to use /subscription."
   store:
     description: Get store link
     usage: /store
@@ -751,7 +761,8 @@ commands:
     permission: ultimatedonutsmp2.command.create
     permission-message: "&cYou do not have permission to use /create."
   kill:
-    description: Command kill
+    description: Let your character die, after a question
+    usage: /kill
     permission: ultimatedonutsmp2.command.kill
     permission-message: "&cYou do not have permission to use /kill."
   safety:
@@ -1428,6 +1439,7 @@ permissions:
       ultimatedonutsmp2.command.discord: true
       ultimatedonutsmp2.command.twitter: true
       ultimatedonutsmp2.command.store: true
+      ultimatedonutsmp2.command.subscription: true
       ultimatedonutsmp2.command.website: true
       ultimatedonutsmp2.command.whereami: true
       ultimatedonutsmp2.command.social: true
@@ -1676,8 +1688,8 @@ permissions:
     description: Access to /randomteleport command
     default: op
   ultimatedonutsmp2.command.teleport:
-    description: Access to /teleport command
-    default: op
+    description: Access to /teleport command. Without ultimatedonutsmp2.staff.teleport it sends a request like /tpa
+    default: true
   ultimatedonutsmp2.command.alts:
     description: Access to /alts command
     default: op
@@ -1821,6 +1833,9 @@ permissions:
   ultimatedonutsmp2.command.store:
     description: Access to /store command
     default: true
+  ultimatedonutsmp2.command.subscription:
+    description: Access to /subscription command
+    default: true
   ultimatedonutsmp2.command.website:
     description: Access to /website command
     default: true
@@ -1898,7 +1913,7 @@ permissions:
     default: op
   ultimatedonutsmp2.command.kill:
     description: Access to /kill command
-    default: op
+    default: true
   ultimatedonutsmp2.command.safety:
     description: Access to /safety command
     default: op

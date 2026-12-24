@@ -99,6 +99,19 @@ public final class PlayerSettingUtils {
         return data != null && data.isQuietSpawnEnabled();
     }
 
+    /** Whether the answer to a command shows above the hotbar as well as in the chat. */
+    public static boolean answersInHotbar(UltimateDonutSmp2 plugin) {
+        return plugin.getConfigManager().getConfig().getBoolean("SETTINGS.ANSWERS-IN-HOTBAR", false);
+    }
+
+    /** Answers a command of a player. */
+    public static void answer(UltimateDonutSmp2 plugin, Player player, String text) {
+        player.sendMessage(ColorUtils.toComponent(text, player));
+        if (answersInHotbar(plugin)) {
+            sendActionBar(plugin, player, text);
+        }
+    }
+
     public static void sendActionBar(UltimateDonutSmp2 plugin, Player player, String text) {
         if (!hotbarMessagesEnabled(plugin, player)) return;
         if (text == null || text.isBlank()) return;

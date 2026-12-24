@@ -1,6 +1,6 @@
 # Commands & Permissions
 
-143 commands. Almost all need `ultimatedonutsmp2.command.<name>` just to run. Changing data
+148 commands. Almost all need `ultimatedonutsmp2.command.<name>` just to run. Changing data
 usually needs a second node (`ultimatedonutsmp2.admin.*` or `ultimatedonutsmp2.staff.*`).
 You can also turn a whole feature off in [config.yml](Config-config.yml) — that is not a
 permission.
@@ -117,8 +117,8 @@ The five sell commands (`/sell`, `/sellall`, `/sellhand`, `/sellhistory`, `/sell
 
 | Command | Aliases | Usage | Permission | Description |
 |---------|---------|-------|------------|-------------|
-| `/auctionhouse` | `/ah` | `/auctionhouse [sell\|my\|claims\|cancel\|search\|limit\|fastbuy\|fastsell\|reload]` | `ultimatedonutsmp2.command.auctionhouse`; per-action `ultimatedonutsmp2.auctionhouse.<action>` or `donutauction.<action>`; `reload` requires `ultimatedonutsmp2.admin.auctionhouse` | Open and operate the Auction House. |
-| `/orders` | — | `/orders [my\|collect\|reload]` | `ultimatedonutsmp2.command.orders`; `reload` requires `ultimatedonutsmp2.admin.orders` | Open the Orders board, view your own orders, or collect fulfilled orders. |
+| `/auctionhouse` | `/ah`, `/auction` | `/auctionhouse [sell\|my\|claims\|cancel\|search\|limit\|fastbuy\|fastsell\|reload]` | `ultimatedonutsmp2.command.auctionhouse`; per-action `ultimatedonutsmp2.auctionhouse.<action>` or `donutauction.<action>`; `reload` requires `ultimatedonutsmp2.admin.auctionhouse` | Open and operate the Auction House. |
+| `/orders` | `/order` | `/orders [my\|collect\|reload\|<search>]` | `ultimatedonutsmp2.command.orders`; `reload` requires `ultimatedonutsmp2.admin.orders` | Open the Orders board, view your own orders, collect fulfilled orders, or search the board. |
 
 ### `/auctionhouse` subcommands
 
@@ -162,7 +162,7 @@ Buying from the browse menu is checked against `ultimatedonutsmp2.auctionhouse.b
 | `/delwarp` | — | `/delwarp <name>` | `ultimatedonutsmp2.command.delwarp`; action check `ultimatedonutsmp2.admin.delwarp` | Delete a warp. Shares the executor with `/warpmanager`. |
 | `/portalmanager` | — `/portalmanager <list\|info\|create\|delete\|setcuboid\|setdestination\|setdisplay\|toggle\|setpriority\|sethologramhere>` | see Usage | `ultimatedonutsmp2.command.portalmanager`; action check `ultimatedonutsmp2.admin.portalmanager` | Manage RTP portal triggers. |
 | `/tpa` | — | `/tpa [player]` | `ultimatedonutsmp2.command.tpa` | Request to teleport to a player. Without a name it shows the requests waiting for you and the players you can ask. |
-| `/tpahere` | — | `/tpahere <player>` | `ultimatedonutsmp2.command.tpahere` | Request that a player teleports to you. |
+| `/tpahere` | `/teleporthere` | `/tpahere <player>` | `ultimatedonutsmp2.command.tpahere` | Request that a player teleports to you. |
 | `/tpaccept` | — | `/tpaccept [player]` | `ultimatedonutsmp2.command.tpaccept` | Accept a pending teleport request. A name accepts that player. No name accepts the newest request. |
 | `/tpadeny` | `/tpdeny` | `/tpadeny [player]` | `ultimatedonutsmp2.command.tpadeny` | Deny a pending teleport request. A name denies that player. No name denies the newest request. |
 | `/tpacancel` | — | `/tpacancel` | `ultimatedonutsmp2.command.tpacancel` | Cancel your outgoing teleport requests. |
@@ -324,6 +324,7 @@ Both commands require `ultimatedonutsmp2.admin.duels` and `ultimatedonutsmp2.adm
 | `/discord` | — | `/discord` | `ultimatedonutsmp2.command.discord` | Show the Discord link from `SOCIAL.DISCORD`. |
 | `/twitter` | — | `/twitter` | `ultimatedonutsmp2.command.twitter` | Show the Twitter/X link from `SOCIAL.TWITTER`. |
 | `/store` | — | `/store` | `ultimatedonutsmp2.command.store` | Show the store link from `SOCIAL.STORE`. |
+| `/subscription` | — | `/subscription` | `ultimatedonutsmp2.command.subscription` | Show how long the temporary ranks of the player still last. LuckPerms knows that, for example after `/lp user <name> parent addtemp <group> 30d`. |
 | `/social` | `/media` | `/social` | `ultimatedonutsmp2.command.social` | Show all configured social links. |
 | `/voicechatconsent` | `/vcconsent`, `/voiceconsent` | `/voicechatconsent [revoke]` | `ultimatedonutsmp2.command.voicechatconsent` | Open the voice chat consent menu, or revoke consent. |
 
@@ -395,7 +396,7 @@ Entry to `/chat` requires at least one of `ultimatedonutsmp2.staff.chat.use`, `.
 | `/alts` | — | `/alts <player>` | `ultimatedonutsmp2.command.alts`; action check `ultimatedonutsmp2.staff.alts` | View alternate accounts by shared IP history. |
 | `/chatlog` | — | `/chatlog [player]` | `ultimatedonutsmp2.command.chatlog`; action check `ultimatedonutsmp2.admin.chatlog` | Browse logged public chat, server-wide or per player. |
 | `/logs` | — | `/logs [player]` | `ultimatedonutsmp2.command.logs`; action check `ultimatedonutsmp2.admin.logs` | Browse logged shop, auction and admin activity. |
-| `/teleport` | `/tp`, `/tphere`, `/tpall` | `/teleport <player>`, `/teleport here <player>`, `/teleport all`, `/teleport top`, `/teleport <x> <y> <z> [world]` | `ultimatedonutsmp2.command.teleport`; action check `ultimatedonutsmp2.staff.teleport` | Staff teleport suite. |
+| `/teleport` | `/tp`, `/tphere`, `/tpall` | `/teleport <player>`, `/teleport here <player>`, `/teleport all`, `/teleport top`, `/teleport <x> <y> <z> [world]` | `ultimatedonutsmp2.command.teleport`; action check `ultimatedonutsmp2.staff.teleport` | Staff teleport suite. For everybody else, `/teleport <player>` and `/tp <player>` ask like `/tpa`, and `/tphere <player>` asks like `/tpahere`. |
 | `/randomteleport` | `/randomtp` | `/randomteleport` | `ultimatedonutsmp2.command.randomteleport`; hotbar equivalent `ultimatedonutsmp2.staff.mode.randomtp` | Teleport to a random online player. |
 | `/findplayer` | `/fp` | `/findplayer <player>` | `ultimatedonutsmp2.command.findplayer` | Report a player's current location. |
 | `/fly` | — | `/fly [player]` | `ultimatedonutsmp2.command.fly`; action check `ultimatedonutsmp2.staff.fly`; player-facing node configurable via `FLY-SYSTEM.PLAYER-FLY-PERMISSION`, default `ultimatedonutsmp2.player.fly` | Toggle flight for yourself or another player. |
@@ -499,7 +500,7 @@ Two nodes govern who may be punished: a target holding `ultimatedonutsmp2.admin.
 | `/ultimatedonutsmp2` | `/uds`, `/udsmp` | `/ultimatedonutsmp2 <reload\|statswipe\|optimize\|setup\|features\|maintenance>` | `ultimatedonutsmp2.command.ultimatedonutsmp2`; each subcommand has its own `ultimatedonutsmp2.admin.*` node | Plugin administration entry point. |
 | `/uds2a` | — | `/uds2a [ranks]` | `ultimatedonutsmp2.command.uds2a` | Edit the YAML files in a dialog. See [Editing a file in the game](Configuration-Reference#editing-a-file-in-the-game). `ranks` sets up the donut ranks in LuckPerms. |
 | `/cuboid` | — | `/cuboid <wand\|create\|delete\|list\|setspawn\|delspawn\|bind\|reload>` | `ultimatedonutsmp2.command.cuboid`; action check `ultimatedonutsmp2.admin.cuboid` | Manage cuboid regions and bind them to systems. |
-| `/kill` | — | `/kill` | `ultimatedonutsmp2.command.kill` | Open a confirmation menu to kill yourself. Blocked while combat-tagged. |
+| `/kill` | — | `/kill` | `ultimatedonutsmp2.command.kill` | Open a confirmation menu to kill yourself. Blocked while combat-tagged. The console, command blocks and operators can still use the vanilla `/kill <target>`. |
 
 ### `/ultimatedonutsmp2` subcommands
 

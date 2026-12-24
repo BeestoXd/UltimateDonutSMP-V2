@@ -403,6 +403,10 @@ public class UniversalCommandTabCompleter implements TabCompleter {
     }
 
     private List<String> completeTeleport(CommandSender sender, String label, String[] args) {
+        if (!PermissionUtils.has(sender, "ultimatedonutsmp2.staff.teleport")) {
+            // Without the staff permission it is a teleport request.
+            return completeNetworkPlayer(args, sender);
+        }
         if (label.equals("tphere")) {
             return completeOnlinePlayer(args, sender, false);
         }

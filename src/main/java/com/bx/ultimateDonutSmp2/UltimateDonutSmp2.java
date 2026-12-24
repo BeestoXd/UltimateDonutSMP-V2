@@ -737,6 +737,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         setExecutor("fly", new FlyCommand(this));
         setExecutor("flyspeed", new FlySpeedCommand(this));
         setExecutor("kill", new KillCommand(this));
+        setExecutor("subscription", new SubscriptionCommand(this));
         setExecutor("heal", new HealCommand(this));
         setExecutor("feed", new FeedCommand(this));
         registerGodModeCommand(new GodModeCommand(this));

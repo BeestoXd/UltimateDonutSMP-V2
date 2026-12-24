@@ -2042,8 +2042,8 @@ MESSAGES:
     SELF-BOUNTY-BLOCKED: "&c你不能悬赏自己。"
     BELOW-MINIMUM: "&c悬赏最低 $1.00。"
   BALANCE:
-    OWN-MONEY: "&7你的余额为 &a${amount}&7。"
-    TARGET-MONEY: "&7&b{player} &7的余额为 &a${amount}&7。"
+    OWN-MONEY: "&7你的余额为 &a${amount_full}&7。"
+    TARGET-MONEY: "&7&b{player} &7的余额为 &a${amount_full}&7。"
     OWN-SHARDS: "&7你有 &#A303F9{amount} &7个碎片。"
     TARGET-SHARDS: "&7{player} 有 &#A303F9{amount} &7个碎片。"
     ADMIN:
@@ -2205,6 +2205,7 @@ MESSAGES:
     - ""
     - "&f网站：&#6BF18Dyourserver.net"
     - ""
+    IN_CHAT: "&f地址已发送到聊天栏"
   CRASH_PROTECTION:
     ITEM_BLOCKED: "&c该项目不能在这里使用，因为它的数据看起来不安全。 &7上下文：&f{context}&7。原因：&f{reason}"
   ORDERS:
@@ -2467,6 +2468,9 @@ MESSAGES:
     NO_MONEY: "&c你的金钱不足以购买此物品。"
     OUT_OF_STOCK: "&c该物品当前无法购买。"
     NO_ITEM_INSERTED: "&c请放入要出售的物品。"
+  SUBSCRIPTION:
+    NONE: "&c你没有会到期的头衔。"
+    RANK: "&7你的头衔 &f{rank} &7还剩 &f{time}&7。"
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "

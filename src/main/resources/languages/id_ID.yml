@@ -2117,8 +2117,8 @@ MESSAGES:
     SELF-BOUNTY-BLOCKED: "&cKamu tidak bisa memasang harga untuk dirimu sendiri."
     BELOW-MINIMUM: "&cHadiah buronan mulai dari $1.00."
   BALANCE:
-    OWN-MONEY: "&7Saldomu &a${amount}&7."
-    TARGET-MONEY: "&7Saldo &b{player} &7adalah &a${amount}&7."
+    OWN-MONEY: "&7Saldomu &a${amount_full}&7."
+    TARGET-MONEY: "&7Saldo &b{player} &7adalah &a${amount_full}&7."
     OWN-SHARDS: "&7Kamu punya &#A303F9{amount} &7shard."
     TARGET-SHARDS: "&7{player} punya &#A303F9{amount} &7shard."
     ADMIN:
@@ -2286,6 +2286,7 @@ MESSAGES:
     - ""
     - "&fSitus web: &#6BF18Dyourserver.net"
     - ""
+    IN_CHAT: "&fAlamatnya ada di chat kamu"
   CRASH_PROTECTION:
     ITEM_BLOCKED: "&cItem tersebut tidak dapat digunakan di sini karena datanya terlihat
       tidak aman. &7konteks: &f{context}&7. alasan: &f{reason}"
@@ -2550,6 +2551,9 @@ MESSAGES:
     NO_MONEY: "&cUang Anda tidak cukup untuk membeli item ini."
     OUT_OF_STOCK: "&cItem ini sedang tidak tersedia untuk dibeli."
     NO_ITEM_INSERTED: "&cSilakan masukkan item untuk dijual."
+  SUBSCRIPTION:
+    NONE: "&cKamu tidak punya rank yang bisa habis."
+    RANK: "&7Rank &f{rank} &7milikmu masih berlaku &f{time}&7."
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "

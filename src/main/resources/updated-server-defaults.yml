@@ -7,6 +7,7 @@
 
 config.yml:
   SETTINGS:
+    ANSWERS-IN-HOTBAR: false
     PAYMENT-TAX-PERCENT: 0
   SHARDS:
     SERVER-WIDE:

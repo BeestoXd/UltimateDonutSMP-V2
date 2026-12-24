@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.commands;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -27,7 +28,7 @@ public class BalanceCommand implements CommandExecutor {
                     "{amount_full}", fullAmount(balance),
                     "{money}", plugin.getCurrencyManager().formatMoneyCompact(balance),
                     "{money_full}", fullMoney(balance));
-            player.sendMessage(ColorUtils.toComponent(msg));
+            PlayerSettingUtils.answer(plugin, player, msg);
         } else {
             var account = plugin.getEconomyManager().resolveAccount(args[0]);
             if (account == null) {
@@ -41,7 +42,7 @@ public class BalanceCommand implements CommandExecutor {
                     "{amount_full}", fullAmount(balance),
                     "{money}", plugin.getCurrencyManager().formatMoneyCompact(balance),
                     "{money_full}", fullMoney(balance));
-            player.sendMessage(ColorUtils.toComponent(msg));
+            PlayerSettingUtils.answer(plugin, player, msg);
         }
         return true;
     }
