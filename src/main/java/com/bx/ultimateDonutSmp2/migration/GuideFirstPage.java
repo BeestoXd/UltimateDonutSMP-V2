@@ -141,13 +141,7 @@ public final class GuideFirstPage {
     }
 
     private static YamlLines.Node firstPage(Map<String, YamlLines.Node> nodes) {
-        for (String key : List.of("'1'", "\"1\"", "1")) {
-            YamlLines.Node node = nodes.get(PAGES + "." + key);
-            if (node != null) {
-                return node;
-            }
-        }
-        return null;
+        return nodes.get(PAGES + ".1");
     }
 
     private static List<String> topParts(List<String> lines, Map<String, YamlLines.Node> nodes, int indent) {
@@ -157,10 +151,7 @@ public final class GuideFirstPage {
             if (node == null) {
                 continue;
             }
-            int shift = indent - node.indent();
-            for (String line : YamlLines.block(lines, node, true)) {
-                parts.add(line.isBlank() ? "" : shift >= 0 ? " ".repeat(shift) + line : line.substring(-shift));
-            }
+            parts.addAll(YamlLines.shifted(YamlLines.block(lines, node, true), indent - node.indent()));
         }
         return parts;
     }

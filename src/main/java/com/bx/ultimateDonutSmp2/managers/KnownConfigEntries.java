@@ -61,10 +61,11 @@ final class KnownConfigEntries {
     }
 
     boolean contains(String resourceName, String path) {
-        // Versions without this list never added names with a colon, like POTION:SWIFTNESS. One that
-        // is missing in their files was deleted, or never there, and stays out as it did before.
+        // Versions without this list never added names with a colon, like POTION:SWIFTNESS, and nothing
+        // below a number, like the pages of the help menu. What is missing there in their files was
+        // deleted, or never there, and stays out as it did before.
         return entries.contains(resourceName + SEPARATOR + path)
-                || firstRun && path.indexOf(':') >= 0;
+                || firstRun && (path.indexOf(':') >= 0 || path.matches(".*\\.\\d+(\\..*)?"));
     }
 
     /** Notes all entries the shipped file has, whether they were just added or left out on purpose. */
@@ -96,6 +97,8 @@ final class KnownConfigEntries {
             case "worth.yml" -> parts.length == 3 && "PRICES".equals(parts[0]);
             case "offenses.yml" -> parts.length == 2 && "offenses".equals(parts[0]);
             case "enchantments.yml" -> parts.length == 2;
+            case "duels.yml" -> path.startsWith("START-COUNTDOWN.MESSAGES.")
+                    || LISTS.contains(parts[parts.length - 2]);
             default -> !resourceName.startsWith("languages/") && LISTS.contains(parts[parts.length - 2]);
         };
     }

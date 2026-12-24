@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * Finds, moves and adds keys in the text of a yaml file, so comments, order and spacing stay the way
- * the server owner left them. Keys are taken as they are written, with quotes if they have any.
+ * the server owner left them. A name in quotes counts like the same name without them.
  */
 public final class YamlLines {
 
@@ -68,7 +68,7 @@ public final class YamlLines {
                 stack.remove(stack.size() - 1);
             }
 
-            String key = line.substring(indent, colonIndex).trim();
+            String key = unquoted(line.substring(indent, colonIndex).trim());
             if (key.isEmpty()) {
                 continue;
             }
@@ -108,7 +108,7 @@ public final class YamlLines {
         char first = line.charAt(indent);
         int index = indent;
         if (first == '\'' || first == '"') {
-            index = line.indexOf(first, indent + 1);
+            index = closingQuote(line, indent);
             if (index < 0) {
                 return -1;
             }
@@ -120,6 +120,31 @@ public final class YamlLines {
             }
         }
         return -1;
+    }
+
+    private static int closingQuote(String line, int start) {
+        char quote = line.charAt(start);
+        for (int index = start + 1; index < line.length(); index++) {
+            if (quote == '"' && line.charAt(index) == '\\') {
+                index++;
+            } else if (line.charAt(index) == quote) {
+                if (quote == '"' || index + 1 == line.length() || line.charAt(index + 1) != quote) {
+                    return index;
+                }
+                index++;
+            }
+        }
+        return -1;
+    }
+
+    private static String unquoted(String key) {
+        if (key.length() > 1 && key.startsWith("'") && key.endsWith("'")) {
+            return key.substring(1, key.length() - 1).replace("''", "'");
+        }
+        if (key.length() > 1 && key.startsWith("\"") && key.endsWith("\"")) {
+            return key.substring(1, key.length() - 1).replace("\\\"", "\"").replace("\\\\", "\\");
+        }
+        return key;
     }
 
     /** What is written behind the key on this line, with the space in front of it. */
@@ -236,6 +261,14 @@ public final class YamlLines {
             index--;
         }
         return index;
+    }
+
+    /** The block moved to the right, or to the left with a number below 0. */
+    public static List<String> shifted(List<String> block, int spaces) {
+        return block.stream()
+                .map(line -> line.isBlank() ? "" : spaces >= 0 ? " ".repeat(spaces) + line
+                        : line.substring(Math.min(-spaces, indent(line))))
+                .toList();
     }
 
     public static void insert(List<String> lines, int insertAt, List<String> block) {

@@ -624,9 +624,21 @@ public class ConfigManager {
         }
 
         Map<String, YamlLines.Node> currentLineIndex = YamlLines.index(currentLines);
+        String section = YamlLines.parentPath(path);
+        YamlLines.Node sectionNode = currentLineIndex.get(section);
+        if (!section.isEmpty() && (sectionNode == null || !sectionNode.sectionSyntax())) {
+            // The section is written on one line as {a: b}, or it is one that stays out of the file.
+            return false;
+        }
         int insertAt = findBundledOrderInsertionIndex(currentLines, currentLineIndex, bundledLineIndex, path);
         List<String> block = YamlLines.block(bundledLines, bundledNode, true);
-        YamlLines.insert(currentLines, insertAt, block);
+        // The owner may use more spaces per level than the shipped files do.
+        int indent = currentLineIndex.values().stream()
+                .filter(node -> YamlLines.parentPath(node.path()).equals(section))
+                .mapToInt(YamlLines.Node::indent)
+                .findFirst()
+                .orElseGet(() -> sectionNode == null ? 0 : sectionNode.indent() + 2);
+        YamlLines.insert(currentLines, insertAt, YamlLines.shifted(block, indent - bundledNode.indent()));
         return true;
     }
 
@@ -795,12 +807,13 @@ public class ConfigManager {
             return true;
         }
 
-        // Rank cooldown permission entries are live server content keyed by the ranks a server
+        // Rank cooldown and queue permission entries are live server content keyed by the ranks a server
         // actually runs, so the bundled vip examples must not be merged back after admins delete
         // or replace them. The RANK-COOLDOWNS section itself stays mergeable so configs that
         // predate the feature still receive it once.
         if ("rtp.yml".equals(resourceName)
-                && path.startsWith("SETTINGS.RANK-COOLDOWNS.PERMISSIONS.")) {
+                && (path.startsWith("SETTINGS.RANK-COOLDOWNS.PERMISSIONS.")
+                || path.startsWith("SETTINGS.PRIORITY-QUEUE.PERMISSIONS."))) {
             return true;
         }
 
