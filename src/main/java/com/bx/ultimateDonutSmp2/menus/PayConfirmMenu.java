@@ -12,6 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.List;
+import java.util.Locale;
 
 public class PayConfirmMenu extends BaseMenu {
 
@@ -75,10 +76,10 @@ public class PayConfirmMenu extends BaseMenu {
         String amountText = paymentType == PaymentType.MONEY
                 ? (plugin != null && plugin.getCurrencyManager() != null
                         ? plugin.getCurrencyManager().formatMoney(moneyAmount)
-                        : String.format("$%,.2f", moneyAmount))
+                        : String.format(Locale.ROOT, "$%,.2f", moneyAmount))
                 : (plugin != null && plugin.getCurrencyManager() != null
                         ? plugin.getCurrencyManager().formatShards(shardAmount)
-                        : String.format("%,d shards", shardAmount));
+                        : String.format(Locale.ROOT, "%,d shards", shardAmount));
 
         String cancelTitle = menus != null
                 ? menus.getString("PAY-PROMPT-MENU.DECLINE-BUTTON.TITLE", "&#FC0000Cancel")

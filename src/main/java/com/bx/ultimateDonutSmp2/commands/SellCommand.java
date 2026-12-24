@@ -9,6 +9,7 @@ import com.bx.ultimateDonutSmp2.menus.SellStatsAdminMenu;
 import com.bx.ultimateDonutSmp2.models.SellCategory;
 import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -55,7 +56,19 @@ public class SellCommand implements CommandExecutor, TabCompleter {
                 new SellProgressMenu(plugin, category).open(player);
             }
             case "sellhand"    -> {
-                double total = plugin.getShopManager().sellInventory(player, true);
+                int amount = Integer.MAX_VALUE;
+                if (args.length > 0) {
+                    try {
+                        amount = Math.toIntExact(NumberUtils.parseLong(args[0]));
+                    } catch (NumberFormatException | ArithmeticException invalid) {
+                        amount = 0;
+                    }
+                    if (amount <= 0) {
+                        player.sendMessage(ColorUtils.toComponent("&cUsage: /sellhand [amount]"));
+                        return true;
+                    }
+                }
+                double total = plugin.getShopManager().sellHand(player, amount);
                 if (total <= 0) player.sendMessage(ColorUtils.toComponent(
                         plugin.getConfigManager().getMessage("WORTH.NOTHING-TO-SELL")));
             }

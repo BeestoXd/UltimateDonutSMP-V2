@@ -2115,11 +2115,36 @@ public class ShopManager {
         return commitSale(player, sale, sendFeedback);
     }
 
-    public double sellInventory(Player player, boolean handOnly) {
+    /** Sells up to {@code amount} of the item in the main hand and leaves the rest there. */
+    public double sellHand(Player player, int amount) {
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (held == null || held.getType().isAir() || amount <= 0) {
+            return 0;
+        }
+        ItemStack sold = held.clone();
+        sold.setAmount(Math.min(amount, held.getAmount()));
+
         PendingSale sale = createPendingSale(player);
-        ItemStack[] contents = handOnly
-                ? new ItemStack[]{player.getInventory().getItemInMainHand()}
-                : player.getInventory().getContents();
+        double payout = collectSellWorthEntries(sold, sale);
+        if (payout > 0) {
+            sale.totalPayout += payout;
+            sale.soldSlots.add(0);
+        }
+        SellResult result = executeSale(player, sale, EconomyReason.SELL_PAYOUT, true, () -> {
+            if (sold.getAmount() >= held.getAmount()) {
+                player.getInventory().setItemInMainHand(null);
+                return;
+            }
+            ItemStack rest = held.clone();
+            rest.setAmount(held.getAmount() - sold.getAmount());
+            player.getInventory().setItemInMainHand(rest);
+        });
+        return result.hasSales() ? result.totalPayout() : 0;
+    }
+
+    public double sellInventory(Player player) {
+        PendingSale sale = createPendingSale(player);
+        ItemStack[] contents = player.getInventory().getContents();
 
         for (int i = 0; i < contents.length; i++) {
             ItemStack item = contents[i];
@@ -2137,12 +2162,8 @@ public class ShopManager {
         }
 
         SellResult result = executeSale(player, sale, EconomyReason.SELL_PAYOUT, true, () -> {
-            if (handOnly) {
-                player.getInventory().setItemInMainHand(null);
-            } else {
-                for (int slot : sale.soldSlots) {
-                    player.getInventory().setItem(slot, null);
-                }
+            for (int slot : sale.soldSlots) {
+                player.getInventory().setItem(slot, null);
             }
         });
 

@@ -96,7 +96,7 @@ class NamespacedCommandLabelTest {
         }
 
         @Override
-        public double sellInventory(Player player, boolean handOnly) {
+        public double sellHand(Player player, int amount) {
             sold = true;
             return 1.0D;
         }

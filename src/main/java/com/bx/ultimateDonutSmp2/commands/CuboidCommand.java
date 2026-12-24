@@ -17,6 +17,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 public class CuboidCommand implements CommandExecutor {
@@ -102,7 +103,7 @@ public class CuboidCommand implements CommandExecutor {
         player.sendMessage(ColorUtils.toComponent("&aCuboid &b" + args[1] + " &ahas been created."));
 
         if (plugin.getCuboidManager().dropSpawnOutsideBounds(args[1]) && plugin.getConfigManager().saveConfig()) {
-            plugin.reloadAllPluginConfigurations();
+            plugin.refreshCuboidUsers();
             player.sendMessage(ColorUtils.toComponent(
                     "&7Its old spawn point was outside the new corners, so it has been cleared."
             ));
@@ -135,12 +136,12 @@ public class CuboidCommand implements CommandExecutor {
             player.sendMessage(ColorUtils.toComponent("&cFailed to save config.yml."));
             return;
         }
-        plugin.reloadAllPluginConfigurations();
+        plugin.refreshCuboidUsers();
         player.sendMessage(ColorUtils.toComponent(
                 "&aCuboid &b" + cuboidName + " &anow spawns players where you are standing. &7(X: &f"
-                        + String.format("%.1f", location.getX()) + "&7, Y: &f"
-                        + String.format("%.1f", location.getY()) + "&7, Z: &f"
-                        + String.format("%.1f", location.getZ()) + "&7)"
+                        + String.format(Locale.ROOT, "%.1f", location.getX()) + "&7, Y: &f"
+                        + String.format(Locale.ROOT, "%.1f", location.getY()) + "&7, Z: &f"
+                        + String.format(Locale.ROOT, "%.1f", location.getZ()) + "&7)"
         ));
     }
 
@@ -160,7 +161,7 @@ public class CuboidCommand implements CommandExecutor {
             player.sendMessage(ColorUtils.toComponent("&cFailed to save config.yml."));
             return;
         }
-        plugin.reloadAllPluginConfigurations();
+        plugin.refreshCuboidUsers();
         player.sendMessage(ColorUtils.toComponent(
                 "&aSpawn point for &b" + cuboidName + " &aremoved. &7Players land near the middle of the region again."
         ));
@@ -178,7 +179,7 @@ public class CuboidCommand implements CommandExecutor {
             player.sendMessage(ColorUtils.toComponent("&cFailed to save config.yml."));
             return;
         }
-        plugin.reloadAllPluginConfigurations();
+        plugin.refreshCuboidUsers();
         player.sendMessage(ColorUtils.toComponent("&aCuboid &b" + args[1] + " &ahas been deleted."));
     }
 
@@ -268,7 +269,7 @@ public class CuboidCommand implements CommandExecutor {
             player.sendMessage(ColorUtils.toComponent("&cFailed to save " + file + "."));
             return;
         }
-        plugin.reloadAllPluginConfigurations();
+        plugin.refreshCuboidUsers();
 
         String state = enabled ? "&atrue" : "&cfalse";
         player.sendMessage(ColorUtils.toComponent(

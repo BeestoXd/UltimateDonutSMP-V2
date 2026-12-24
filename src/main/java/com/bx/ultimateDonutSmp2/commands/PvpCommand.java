@@ -22,6 +22,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -32,7 +33,7 @@ import java.util.UUID;
  */
 public class PvpCommand implements CommandExecutor, TabCompleter {
 
-    private static final DecimalFormat RATIO_FORMAT = new DecimalFormat("0.00");
+    private static final DecimalFormat RATIO_FORMAT = new DecimalFormat("0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
     private static final List<String> PLAYER_SUBCOMMANDS = List.of(
             "join", "leave", "kit", "stats", "top", "queue", "leaderboard", "history", "sync"
     );

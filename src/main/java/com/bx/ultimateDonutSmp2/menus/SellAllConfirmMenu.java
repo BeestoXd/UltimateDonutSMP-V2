@@ -73,7 +73,7 @@ public class SellAllConfirmMenu extends BaseMenu {
         player.closeInventory();
 
         if (slot == confirmSlot) {
-            double total = plugin.getShopManager().sellInventory(player, false);
+            double total = plugin.getShopManager().sellInventory(player);
             if (total <= 0) {
                 player.sendMessage(ColorUtils.toComponent(
                         plugin.getConfigManager().getMessage("WORTH.NOTHING-TO-SELL", "&cNobody buys this item.")));

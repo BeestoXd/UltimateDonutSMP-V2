@@ -590,8 +590,13 @@ public class SpawnerManager {
             return fail("&cthat spawner item exceeds the max stack per block (&f" + NumberUtils.format(maxStackPerBlock) + "&c).");
         }
 
-        if (getSpawner(block) != null) {
+        // Something new was just placed here, so the block an old record belongs to is gone.
+        SpawnerInstance old = getSpawner(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
+        if (isTemporarySpawner(old)) {
             return fail("&cthat block is already a managed spawner.");
+        }
+        if (old != null) {
+            forgetSpawner(old);
         }
 
         SpawnerTypeDefinition definition = getTypeDefinition(typeKey);
@@ -770,7 +775,26 @@ public class SpawnerManager {
         if (block == null) {
             return null;
         }
-        return getSpawner(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
+        SpawnerInstance instance =
+                getSpawner(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
+        if (instance == null || isTemporarySpawner(instance) || block.getType() == Material.SPAWNER) {
+            return instance;
+        }
+        forgetSpawner(instance);
+        return null;
+    }
+
+    /**
+     * Drops the record of a spawner whose block is gone without a player breaking it, because of a
+     * command, an editing plugin or a rollback (#440). The console keeps what was there.
+     */
+    private void forgetSpawner(SpawnerInstance instance) {
+        unregisterSpawner(instance);
+        deleteSpawnerAsync(instance.getId());
+        plugin.getLogger().info("The block of " + instance.getStackAmount() + "x " + instance.getMobTypeKey()
+                + " spawner owned by " + instance.getOwnerNameSnapshot() + " at " + instance.getWorld() + " "
+                + instance.getX() + ", " + instance.getY() + ", " + instance.getZ()
+                + " is gone, so it was taken off the list.");
     }
 
     public SpawnerInstance getSpawner(String world, int x, int y, int z) {
@@ -1308,7 +1332,7 @@ public class SpawnerManager {
         player.giveExp(xpPoints);
 
         playCollectXpSound(player);
-        return ok("&acollected &f" + String.format("%.1f", xp) + " &aXP points!");
+        return ok("&acollected &f" + String.format(Locale.ROOT, "%.1f", xp) + " &aXP points!");
     }
 
     public ActionResult sellAndCollectXp(Player player, SpawnerInstance instance) {
