@@ -1826,7 +1826,7 @@ MESSAGES:
     DISABLED: "&cIgnore command is currently disabled."
     CANNOT-IGNORE-SELF: "&cO seu próprio nome não pode entrar na lista de ignorados."
     PLAYER-NOT-FOUND: "&cNenhum jogador com esse nome foi encontrado."
-    NOT-IGNORED: "&7%player% &cIs not in your ignore list."
+    NOT-IGNORED: "&7%player% &cnão está na sua lista de ignorados."
     LIST-EMPTY: "&7You are not ignoring anyone."
     LIST-HEADER: "&8&m-------- &cIgnored players &7(%count%) &8&m--------"
     LIST-ENTRY: '&8- &7%player%'
@@ -2025,8 +2025,7 @@ MESSAGES:
       AMOUNT-TOO-LOW: "&cO valor precisa ser maior que zero."
       MUST-BE-NON-NEGATIVE: "&cO valor não pode ser menor que zero."
       PLAYER-NOT-FOUND: "&cNenhum jogador com esse nome foi encontrado."
-      TARGET-NOT-ENOUGH-MONEY: "&c{player} Does not have enough money. current balance:
-        &f${balance}&c."
+      TARGET-NOT-ENOUGH-MONEY: "&c{player} não tem dinheiro suficiente. Saldo atual: &f${balance}&c."
       ADD-MONEY-SUCCESS: "&aAdded &f${amount} &ato &b{player}&a. new balance: &f${balance}&a."
       ADD-MONEY-RECEIVED: "&a{admin} Added &f${amount} &ato your balance. new balance:
         &f${balance}&a."
@@ -2038,8 +2037,7 @@ MESSAGES:
         balance: &f${previous_balance}&a."
       SET-MONEY-RECEIVED: "&e{admin} Set your balance to &f${amount}&e. previous balance:
         &f${previous_balance}&e."
-      TARGET-NOT-ENOUGH-SHARDS: "&c{player} Não tem shards suficientes. saldo atual:
-        &#A303F9{shards}&c."
+      TARGET-NOT-ENOUGH-SHARDS: "&c{player} não tem shards suficientes. Saldo atual: &#A303F9{shards}&c."
       ADD-SHARDS-SUCCESS: "&aAdded &#A303F9{amount} &ashards to &b{player}&a. new balance:
         &#A303F9{shards}&a."
       ADD-SHARDS-RECEIVED: "&a{admin} Added &#A303F9{amount} &ashards to your balance. new
@@ -2332,7 +2330,7 @@ MESSAGES:
     OTHER: "&7Ping de &e%player%&7: &b%ping%ms"
   PLAYTIME:
     MESSAGE: "&eVocê jogou &a%time% &eem &a%server%"
-    OTHER: "&e%player% &7Has played for &a%time% &7on &a%server%"
+    OTHER: "&e%player% &7jogou &a%time% &7em &a%server%"
   STAFFCHAT:
     NO_PERMISSION: '&cYou do not have permission to use staff chat.'
     USAGE: "&cUsage: /staffchat <message>"

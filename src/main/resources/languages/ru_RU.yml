@@ -1823,7 +1823,7 @@ MESSAGES:
     DISABLED: "&cIgnore command is currently disabled."
     CANNOT-IGNORE-SELF: "&cСебя в список игнорируемых добавить нельзя."
     PLAYER-NOT-FOUND: "&cИгрок с таким именем не найден."
-    NOT-IGNORED: "&7%player% &cIs not in your ignore list."
+    NOT-IGNORED: "&7%player% &cнет в вашем списке игнорируемых."
     LIST-EMPTY: "&7You are not ignoring anyone."
     LIST-HEADER: "&8&m-------- &cIgnored players &7(%count%) &8&m--------"
     LIST-ENTRY: '&8- &7%player%'
@@ -2022,8 +2022,7 @@ MESSAGES:
       AMOUNT-TOO-LOW: "&cСумма должна быть больше нуля."
       MUST-BE-NON-NEGATIVE: "&cСумма не может быть меньше нуля."
       PLAYER-NOT-FOUND: "&cИгрок с таким именем не найден."
-      TARGET-NOT-ENOUGH-MONEY: "&c{player} Does not have enough money. current balance:
-        &f${balance}&c."
+      TARGET-NOT-ENOUGH-MONEY: "&cУ {player} недостаточно денег. Текущий баланс: &f${balance}&c."
       ADD-MONEY-SUCCESS: "&aAdded &f${amount} &ato &b{player} &a. new balance: &f${balance}&a."
       ADD-MONEY-RECEIVED: "&a{admin} Added &f${amount} &ato your balance. new balance:
         &f${balance}&a."
@@ -2035,8 +2034,7 @@ MESSAGES:
         balance: &f${previous_balance}&a."
       SET-MONEY-RECEIVED: "&e{admin} Set your balance to &f${amount}&e. previous balance:
         &f${previous_balance}&e."
-      TARGET-NOT-ENOUGH-SHARDS: "&c{player} Does not have enough shards. current balance:
-        &#A303F9{shards}&c."
+      TARGET-NOT-ENOUGH-SHARDS: "&cУ {player} недостаточно шардов. Текущий баланс: &#A303F9{shards}&c."
       ADD-SHARDS-SUCCESS: "&aAdded &#A303F9{amount} &ashards to &b{player} &a. new balance:
         &#A303F9{shards}&a."
       ADD-SHARDS-RECEIVED: "&a{admin} Added &#A303F9{amount} &ashards to your balance. new
@@ -2329,7 +2327,7 @@ MESSAGES:
     OTHER: "&7Пинг &e%player%&7: &b%ping%мс"
   PLAYTIME:
     MESSAGE: "&eВы наиграли &a%time% &eна &a%server%"
-    OTHER: "&e%player% &7Has played for &a%time% &7on &a%server%"
+    OTHER: "&e%player% &7провёл в игре &a%time% &7на &a%server%"
   STAFFCHAT:
     NO_PERMISSION: '&cYou do not have permission to use staff chat.'
     USAGE: "&cUsage: /staffchat <message>"
