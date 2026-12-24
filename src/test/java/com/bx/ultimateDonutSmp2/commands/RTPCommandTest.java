@@ -62,9 +62,9 @@ class RTPCommandTest {
     }
 
     @Test
-    void shippedRtpConfigEnablesMenuAndDocumentsIt() throws Exception {
+    void newServersSearchRightAwayAndTheMenuIsDocumented() throws Exception {
         YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new File("src/main/resources/rtp.yml"));
-        assertTrue(shipped.getBoolean("RTP-PICKER-MENU.ENABLED"), "bundled rtp.yml should enable RTP-PICKER-MENU.ENABLED");
+        assertFalse(shipped.getBoolean("RTP-PICKER-MENU.ENABLED", true), "/rtp should not open the menu on a new server");
 
         String wiki = Files.readString(Path.of("docs/wiki/Config-rtp.yml.md"));
         assertTrue(wiki.contains("RTP-PICKER-MENU.ENABLED"), "docs/wiki/Config-rtp.yml.md must document RTP-PICKER-MENU.ENABLED");

@@ -2,7 +2,6 @@ package com.bx.ultimateDonutSmp2.listeners;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.FeatureManager;
-import com.bx.ultimateDonutSmp2.managers.ShardManager;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.ThreeChoice;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -91,15 +90,7 @@ public class PlayerDeathListener implements Listener {
                 killerData.addKill();
                 killerData.addKillStreak();
                 if (plugin.getFeatureManager().isEnabled(FeatureManager.Feature.SHARDS)) {
-                    if (plugin.getShardManager().tryClaimKillReward(killer.getUniqueId(), victim.getUniqueId())) {
-                        long multiplier = plugin.getShardManager().getKillMultiplier(killer.getUniqueId());
-                        long shardsPerKill = ShardManager.applyMultiplier(
-                                plugin.getShardManager().rollKillReward(), multiplier);
-                        plugin.getShardManager().giveShards(killer, shardsPerKill, false);
-                        plugin.getShardManager().sendKillRewardFeedback(killer, shardsPerKill, multiplier);
-                    } else {
-                        plugin.getShardManager().sendKillRewardCooldownFeedback(killer, victim.getUniqueId());
-                    }
+                    plugin.getShardManager().rewardKill(killer, victim.getUniqueId());
                 }
             }
 

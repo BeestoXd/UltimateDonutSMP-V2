@@ -217,15 +217,15 @@ public class ShardManager {
     }
 
     public long rollKillReward() {
+        return rollKillReward(getKillRewardRange(), ThreadLocalRandom.current());
+    }
+
+    private KillRewardRange getKillRewardRange() {
         FileConfiguration config = plugin.getConfigManager().getConfig();
-        long fallback = Math.max(0L, config.getLong("SETTINGS.KILL-SHARD-REWARD", 1L));
-        return rollKillReward(
-                normalizeKillRewardRange(
-                        numericLong(config.get("SETTINGS.SHARDS-PER-KILL-MIN")),
-                        numericLong(config.get("SETTINGS.SHARDS-PER-KILL-MAX")),
-                        fallback
-                ),
-                ThreadLocalRandom.current()
+        return normalizeKillRewardRange(
+                numericLong(config.get("SETTINGS.SHARDS-PER-KILL-MIN")),
+                numericLong(config.get("SETTINGS.SHARDS-PER-KILL-MAX")),
+                Math.max(0L, config.getLong("SETTINGS.KILL-SHARD-REWARD", 1L))
         );
     }
 
@@ -437,6 +437,21 @@ public class ShardManager {
                 .replace("{shards_formatted}", plugin.getCurrencyManager().formatShards(amount))
                 .replace("{amount_formatted}", plugin.getCurrencyManager().formatShards(amount))
                 .replace("{multiplier}", String.valueOf(Math.max(1L, multiplier)));
+    }
+
+    /** Pays the shards for a kill and tells the killer. Says nothing when kills give none. */
+    public void rewardKill(Player killer, UUID victimId) {
+        if (getKillRewardRange().max() <= 0L) {
+            return;
+        }
+        if (!tryClaimKillReward(killer.getUniqueId(), victimId)) {
+            sendKillRewardCooldownFeedback(killer, victimId);
+            return;
+        }
+        long multiplier = getKillMultiplier(killer.getUniqueId());
+        long amount = applyMultiplier(rollKillReward(), multiplier);
+        giveShards(killer, amount, false);
+        sendKillRewardFeedback(killer, amount, multiplier);
     }
 
     public void sendKillRewardFeedback(Player killer, long amount, long multiplier) {
@@ -812,7 +827,8 @@ public class ShardManager {
         if (isEverywhereExcludedWorld(player.getWorld().getName())) {
             return EverywhereEligibilityResult.EXCLUDED_WORLD;
         }
-        if (plugin.getAFKManager().isAfk(player.getUniqueId())) {
+        if (plugin.getConfigManager().getConfig().getBoolean("SHARDS.SERVER-WIDE.SKIP-AFK-PLAYERS", true)
+                && plugin.getAFKManager().isAfk(player.getUniqueId())) {
             return EverywhereEligibilityResult.AFK;
         }
         if (!plugin.getAFKManager().hasRecentMovement(

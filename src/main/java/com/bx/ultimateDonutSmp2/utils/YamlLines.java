@@ -122,6 +122,16 @@ public final class YamlLines {
         return -1;
     }
 
+    /** What is written behind the key on this line, with the space in front of it. */
+    public static String value(String line) {
+        return line.substring(yamlKeyColonIndex(line, indent(line)) + 1);
+    }
+
+    /** The same key with something else behind it. */
+    public static String withValue(String line, String value) {
+        return line.substring(0, yamlKeyColonIndex(line, indent(line)) + 1) + value;
+    }
+
     private static String yamlValueWithoutInlineComment(String rawValue) {
         boolean singleQuoted = false;
         boolean doubleQuoted = false;

@@ -924,14 +924,7 @@ public class FfaManager {
         if (plugin.getFeatureManager() != null && plugin.getFeatureManager().isEnabled(FeatureManager.Feature.SHARDS)) {
             ShardManager shardManager = plugin.getShardManager();
             if (shardManager != null) {
-                if (shardManager.tryClaimKillReward(killer.getUniqueId(), victim.getUniqueId())) {
-                    long multiplier = shardManager.getKillMultiplier(killer.getUniqueId());
-                    long shardsPerKill = ShardManager.applyMultiplier(shardManager.rollKillReward(), multiplier);
-                    shardManager.giveShards(killer, shardsPerKill, false);
-                    shardManager.sendKillRewardFeedback(killer, shardsPerKill, multiplier);
-                } else {
-                    shardManager.sendKillRewardCooldownFeedback(killer, victim.getUniqueId());
-                }
+                shardManager.rewardKill(killer, victim.getUniqueId());
             }
         }
 

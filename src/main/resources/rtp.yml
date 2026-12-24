@@ -7,6 +7,9 @@ ENABLED: true
 
 # General RTP settings
 SETTINGS:
+  # The world for /rtp without a name. The others stay reachable with /rtp nether and /rtp end.
+  # Leave it empty to search the world the player is in
+  DEFAULT-WORLD: overworld
   # Maximum number of players allowed to perform RTP simultaneously
   CONCURRENT-SEARCHES: 3
   # Maximum safe location search attempts per RTP request
@@ -206,8 +209,8 @@ WORLD-RANGES:
 
 # RTP GUI Menu configuration
 RTP-PICKER-MENU:
-  # Enable GUI menu when /rtp is run without arguments (true / false)
-  ENABLED: true
+  # true opens a menu for /rtp without a world, false starts searching right away (true / false)
+  ENABLED: false
   TITLE: '&8RTP Menu'
   SIZE: 27
   # Enable background glass filler item in GUI (true / false)
