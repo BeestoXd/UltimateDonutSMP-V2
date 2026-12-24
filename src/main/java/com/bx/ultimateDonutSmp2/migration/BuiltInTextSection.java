@@ -37,7 +37,7 @@ public final class BuiltInTextSection {
         for (Map.Entry<String, List<String>> entry : shipped.entrySet()) {
             List<String> written = own.get(entry.getKey());
             if (written == null) {
-                written = indented(entry.getValue(), indent - indentOf(shipped));
+                written = YamlLines.shifted(entry.getValue(), indent - indentOf(shipped));
                 changes++;
             }
             merged.addAll(written);
@@ -63,11 +63,5 @@ public final class BuiltInTextSection {
     private static int indentOf(Map<String, List<String>> entries) {
         String first = entries.values().iterator().next().get(0);
         return first.length() - first.stripLeading().length();
-    }
-
-    private static List<String> indented(List<String> block, int spaces) {
-        return block.stream()
-                .map(line -> spaces >= 0 ? " ".repeat(spaces) + line : line.substring(-spaces))
-                .toList();
     }
 }

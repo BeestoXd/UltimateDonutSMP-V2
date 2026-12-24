@@ -118,7 +118,7 @@ public final class RepeatedSections {
     private static List<String> content(List<String> lines, YamlLines.Node node) {
         List<String> block = YamlLines.block(lines, node, false);
         List<String> content = new ArrayList<>();
-        String value = block.get(0).substring(block.get(0).indexOf(':', node.indent()) + 1).strip();
+        String value = YamlLines.value(block.get(0)).strip();
         if (!value.isEmpty() && !value.startsWith("#")) {
             content.add(value);
         }

@@ -128,6 +128,28 @@ class DeletedConfigEntriesTest {
     }
 
     @Test
+    void thePagesOfTheHelpMenuAreEntriesToo() throws Exception {
+        List<String> help = List.of("GUIDE-MENU:", "  PAGES:", "    '1':", "      SIZE: 27", "      BUTTONS:",
+                "        SHOP:", "          SLOT: 1", "        TEAM:", "          SLOT: 2", "    '2':", "      SIZE: 27");
+        List<String> own = new ArrayList<>(help.subList(0, 7));
+        own.remove("      SIZE: 27");
+
+        known = KnownConfigEntries.load(folder.resolve("a file of an older version is updated for the first time"));
+        merge("menus.yml", own, help);
+        assertEquals(help.subList(0, 7), own, "the size is completed, the deleted button and page stay deleted");
+
+        known.addAll("menus.yml", yaml(help));
+        merge("menus.yml", own, help);
+        assertEquals(help.subList(0, 7), own);
+    }
+
+    @Test
+    void aSecondOfTheDuelCountdownCanBeDeleted() {
+        assertTrue(KnownConfigEntries.isEntry("duels.yml", "START-COUNTDOWN.MESSAGES.5"));
+        assertFalse(KnownConfigEntries.isEntry("duels.yml", "MESSAGES.START"));
+    }
+
+    @Test
     void noShippedFileIsChangedByTheChecks() throws Exception {
         for (String name : ConfigManager.bundledConfigurationNames()) {
             List<String> shipped = Files.readAllLines(Path.of("src/main/resources", name));
