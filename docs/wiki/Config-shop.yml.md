@@ -220,7 +220,7 @@ Configuration section for Shop Web Analytics Server
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHOP-GUI.SHOW-AUCTION-PRICE` | `boolean` | `true`, `false` | `true` | On/off for show auction price. |
+| `SHOP-GUI.SHOW-AUCTION-PRICE` | `boolean` | `true`, `false` | `false` | On/off for show auction price. |
 
 ### `SHOP-GUI.ITEM`
 
@@ -228,20 +228,16 @@ Configuration section for Shop Web Analytics Server
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHOP-GUI.ITEM.LORE` | `list` | A list of values | _list of 7 items_ | Tooltip lines under the item name. |
+| `SHOP-GUI.ITEM.LORE` | `list` | A list of values | _list of 3 items_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>SHOP-GUI.ITEM.LORE</code> (7 items)</summary>
+<summary>Default contents of <code>SHOP-GUI.ITEM.LORE</code> (3 items)</summary>
 
 ```yaml
 LORE:
-  - '&7Shop price: {shop_price}'
-  - '{auction_line}'
+  - '&7Price: {shop_price}'
   - ''
-  - '{favorite_line}'
-  - '&eLeft-click to buy from the shop'
-  - '{auction_action}'
-  - '{favorite_action}'
+  - '&eBuy this item'
 ```
 
 </details>
@@ -252,7 +248,7 @@ LORE:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHOP-GUI.FAVORITES.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `FAVORITES` section on or off. |
+| `SHOP-GUI.FAVORITES.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `FAVORITES` section on or off. |
 
 ### `SHOP-GUI.WEB-SERVER`
 
@@ -270,20 +266,16 @@ LORE:
 ```yaml
 # Configuration section for Shop Web Analytics Server
 SHOP-GUI:
-  SHOW-AUCTION-PRICE: true
+  SHOW-AUCTION-PRICE: false
   # Configuration section for Item.
   ITEM:
     # Configuration section for Lore.
     LORE:
-    - '&7Shop price: {shop_price}'
-    - '{auction_line}'
+    - '&7Price: {shop_price}'
     - ''
-    - '{favorite_line}'
-    - '&eLeft-click to buy from the shop'
-    - '{auction_action}'
-    - '{favorite_action}'
+    - '&eBuy this item'
   FAVORITES:
-    ENABLED: true
+    ENABLED: false
   WEB-SERVER:
     # Set to true to enable the embedded Shop Analytics web server
     ENABLED: false
@@ -306,7 +298,7 @@ Quick Buy configuration (/shop overhaul)
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `true` | Master toggle for Quick Buy system |
+| `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `false` | Master toggle for Quick Buy system (false =&gt; /shop opens the category menu) |
 | `QUICK-BUY.ACTIONBAR-TEXT` | `string` | Any text | `&fYou bought {amount} {item} for &a$ &f{price}` | Action bar message displayed above the hotbar when purchasing an item Placeholders: {amount}, {item}, {price}, {price_formatted} |
 | `QUICK-BUY.PURCHASE-SOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED. |
 | `QUICK-BUY.TITLE` | `string` | Any text | `&8Quick Buy` | Main GUI title and inventory size |
@@ -453,8 +445,8 @@ Each entry under `QUICK-BUY.BUTTONS` is keyed by a name you choose, and every en
 ```yaml
 # Quick Buy configuration (/shop overhaul)
 QUICK-BUY:
-  # Master toggle for Quick Buy system
-  ENABLED: true
+  # Master toggle for Quick Buy system (false => /shop opens the category menu)
+  ENABLED: false
 
   # Action bar message displayed above the hotbar when purchasing an item
   # Placeholders: {amount}, {item}, {price}, {price_formatted}
