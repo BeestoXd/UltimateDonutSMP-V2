@@ -15,7 +15,7 @@ in chat and tab list formats.
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/hide.yml` |
 | **Commands** | `/hide`, `/disguise` |
-| **Player-facing text** | Not translated. Edit this file directly. |
+| **Player-facing text** | `CONFIG.HIDE` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -283,7 +283,7 @@ SKINS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUI.MAIN.TITLE` | `string` | Any text | `&8hide` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GUI.MAIN.TITLE` | `string` | Any text | `&8Hide` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `GUI.MAIN.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
 ### `GUI.ALIASES`
@@ -292,7 +292,7 @@ SKINS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUI.ALIASES.TITLE` | `string` | Any text | `&8select a name - {page}/{pages}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GUI.ALIASES.TITLE` | `string` | Any text | `&8Select a name - {page}/{pages}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `GUI.ALIASES.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
 ### `GUI.SKINS`
@@ -301,7 +301,7 @@ SKINS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUI.SKINS.TITLE` | `string` | Any text | `&8select a skin - {page}/{pages}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GUI.SKINS.TITLE` | `string` | Any text | `&8Select a skin - {page}/{pages}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `GUI.SKINS.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
 ### `GUI.LIST`
@@ -310,7 +310,7 @@ SKINS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUI.LIST.TITLE` | `string` | Any text | `&8hidden players - {page}/{pages}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GUI.LIST.TITLE` | `string` | Any text | `&8Hidden players - {page}/{pages}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `GUI.LIST.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
 <details>
@@ -321,19 +321,19 @@ SKINS:
 GUI:
   # Configuration section for Main.
   MAIN:
-    TITLE: '&8hide'
+    TITLE: '&8Hide'
     SIZE: 27
   # Configuration section for Aliases.
   ALIASES:
-    TITLE: '&8select a name - {page}/{pages}'
+    TITLE: '&8Select a name - {page}/{pages}'
     SIZE: 54
   # Configuration section for Skins.
   SKINS:
-    TITLE: '&8select a skin - {page}/{pages}'
+    TITLE: '&8Select a skin - {page}/{pages}'
     SIZE: 54
   # Configuration section for List.
   LIST:
-    TITLE: '&8hidden players - {page}/{pages}'
+    TITLE: '&8Hidden players - {page}/{pages}'
     SIZE: 54
 ```
 
@@ -347,28 +347,28 @@ GUI:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `MESSAGES.PLAYER-ONLY` | `string` | Any text | `&conly players can use this command.` | Player only. |
+| `MESSAGES.PLAYER-ONLY` | `string` | Any text | `&cOnly players can use this command.` | Player only. |
 | `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cYou are not allowed to do that.` | Permission node. Leave empty to allow everyone. |
-| `MESSAGES.DEPENDENCY-MISSING` | `string` | Any text | `&chide requires protocollib to be installed and enabled.` | Dependency missing. |
-| `MESSAGES.DISABLED` | `string` | Any text | `&cthe hide feature is currently disabled.` | Disabled. |
-| `MESSAGES.IN-COMBAT` | `string` | Any text | `&cyou cannot change your hide state while in combat.` | In combat. |
-| `MESSAGES.COOLDOWN` | `string` | Any text | `&cwait &f{seconds}s &cbefore changing hide again.` | Wait time before the action can run again. |
-| `MESSAGES.ALREADY-HIDDEN` | `string` | Any text | `&cyou are already using that hide identity.` | Already hidden. |
-| `MESSAGES.NOT-HIDDEN` | `string` | Any text | `&cthat player is not hidden.` | Not hidden. |
+| `MESSAGES.DEPENDENCY-MISSING` | `string` | Any text | `&cHide requires protocollib to be installed and enabled.` | Dependency missing. |
+| `MESSAGES.DISABLED` | `string` | Any text | `&cThe hide feature is currently disabled.` | Disabled. |
+| `MESSAGES.IN-COMBAT` | `string` | Any text | `&cYou cannot change your hide state while in combat.` | In combat. |
+| `MESSAGES.COOLDOWN` | `string` | Any text | `&cWait &f{seconds}s &cbefore changing hide again.` | Wait time before the action can run again. |
+| `MESSAGES.ALREADY-HIDDEN` | `string` | Any text | `&cYou are already using that hide identity.` | Already hidden. |
+| `MESSAGES.NOT-HIDDEN` | `string` | Any text | `&cThat player is not hidden.` | Not hidden. |
 | `MESSAGES.PLAYER-NOT-FOUND` | `string` | Any text | `&cNo player with that name was found.` | Player not found. |
-| `MESSAGES.INVALID-ALIAS` | `string` | Any text | `&cthat disguise alias is not configured or is invalid.` | Invalid alias. |
-| `MESSAGES.INVALID-SKIN` | `string` | Any text | `&cunable to resolve that skin name or url.` | Invalid skin. |
-| `MESSAGES.SKIN-SEARCHING` | `string` | Any text | `&7searching skin for &f{skin}&7...` | Skin searching. |
-| `MESSAGES.ALIAS-IN-USE` | `string` | Any text | `&cthat alias is already in use.` | Alias in use. |
-| `MESSAGES.SCRAMBLED` | `string` | Any text | `&ayour identity is now scrambled as &f{alias}&a.` | Scrambled. |
-| `MESSAGES.DISGUISED` | `string` | Any text | `&ayou are now disguised as &f{alias}&a.` | Disguised. |
-| `MESSAGES.REMOVED` | `string` | Any text | `&ayour hide state has been removed.` | Removed. |
-| `MESSAGES.ADMIN-REMOVED` | `string` | Any text | `&asuccessfully removed hide from &f{player}&a.` | Admin removed. |
-| `MESSAGES.REMOVED-BY-ADMIN` | `string` | Any text | `&cyour hide state has been removed by an administrator.` | Removed by admin. |
-| `MESSAGES.STATUS-NONE` | `string` | Any text | `&7hide status: &cinactive` | Status none. |
-| `MESSAGES.STATUS-ACTIVE` | `string` | Any text | `&7hide status: &a{mode} &8- &f{alias}` | Status active. |
-| `MESSAGES.CHECK` | `string` | Any text | `&bhide check &7real name: &f{real} &7alias: &f{alias} &7m…` | Check. |
-| `MESSAGES.PERMISSION-REMOVED` | `string` | Any text | `&cyour hide state was removed because its permission is n…` | Permission removed. |
+| `MESSAGES.INVALID-ALIAS` | `string` | Any text | `&cThat disguise alias is not configured or is invalid.` | Invalid alias. |
+| `MESSAGES.INVALID-SKIN` | `string` | Any text | `&cUnable to resolve that skin name or url.` | Invalid skin. |
+| `MESSAGES.SKIN-SEARCHING` | `string` | Any text | `&7Searching skin for &f{skin}&7...` | Skin searching. |
+| `MESSAGES.ALIAS-IN-USE` | `string` | Any text | `&cThat alias is already in use.` | Alias in use. |
+| `MESSAGES.SCRAMBLED` | `string` | Any text | `&aYour identity is now scrambled as &f{alias}&a.` | Scrambled. |
+| `MESSAGES.DISGUISED` | `string` | Any text | `&aYou are now disguised as &f{alias}&a.` | Disguised. |
+| `MESSAGES.REMOVED` | `string` | Any text | `&aYour hide state has been removed.` | Removed. |
+| `MESSAGES.ADMIN-REMOVED` | `string` | Any text | `&aSuccessfully removed hide from &f{player}&a.` | Admin removed. |
+| `MESSAGES.REMOVED-BY-ADMIN` | `string` | Any text | `&cYour hide state has been removed by an administrator.` | Removed by admin. |
+| `MESSAGES.STATUS-NONE` | `string` | Any text | `&7Hide status: &cinactive` | Status none. |
+| `MESSAGES.STATUS-ACTIVE` | `string` | Any text | `&7Hide status: &a{mode} &8- &f{alias}` | Status active. |
+| `MESSAGES.CHECK` | `string` | Any text | `&bHide check &7Real name: &f{real} &7Alias: &f{alias} &7M…` | Check. |
+| `MESSAGES.PERMISSION-REMOVED` | `string` | Any text | `&cYour hide state was removed because its permission is n…` | Permission removed. |
 
 <details>
 <summary>Default <code>MESSAGES</code> block as shipped</summary>
@@ -376,52 +376,52 @@ GUI:
 ```yaml
 MESSAGES:
   # The text or value for Player Only. Available options: Any valid string text
-  PLAYER-ONLY: '&conly players can use this command.'
+  PLAYER-ONLY: '&cOnly players can use this command.'
   # The text or value for No Permission. Available options: Any valid string text
   NO-PERMISSION: '&cYou are not allowed to do that.'
   # The text or value for Dependency Missing. Available options: Any valid string text
-  DEPENDENCY-MISSING: '&chide requires protocollib to be installed and enabled.'
+  DEPENDENCY-MISSING: '&cHide requires protocollib to be installed and enabled.'
   # The text or value for Disabled. Available options: Any valid string text
-  DISABLED: '&cthe hide feature is currently disabled.'
+  DISABLED: '&cThe hide feature is currently disabled.'
   # The text or value for In Combat. Available options: Any valid string text
-  IN-COMBAT: '&cyou cannot change your hide state while in combat.'
+  IN-COMBAT: '&cYou cannot change your hide state while in combat.'
   # The text or value for Cooldown. Available options: Any valid string text
-  COOLDOWN: '&cwait &f{seconds}s &cbefore changing hide again.'
+  COOLDOWN: '&cWait &f{seconds}s &cbefore changing hide again.'
   # The text or value for Already Hidden. Available options: Any valid string text
-  ALREADY-HIDDEN: '&cyou are already using that hide identity.'
+  ALREADY-HIDDEN: '&cYou are already using that hide identity.'
   # The text or value for Not Hidden. Available options: Any valid string text
-  NOT-HIDDEN: '&cthat player is not hidden.'
+  NOT-HIDDEN: '&cThat player is not hidden.'
   # The text or value for Player Not Found. Available options: Any valid string text
   PLAYER-NOT-FOUND: '&cNo player with that name was found.'
   # The text or value for Invalid Alias. Available options: Any valid string text
-  INVALID-ALIAS: '&cthat disguise alias is not configured or is invalid.'
+  INVALID-ALIAS: '&cThat disguise alias is not configured or is invalid.'
   # The text or value for Invalid Skin. Available options: Any valid string text
-  INVALID-SKIN: '&cunable to resolve that skin name or url.'
+  INVALID-SKIN: '&cUnable to resolve that skin name or url.'
   # The text or value for Skin Searching. Available options: Any valid string text
-  SKIN-SEARCHING: '&7searching skin for &f{skin}&7...'
+  SKIN-SEARCHING: '&7Searching skin for &f{skin}&7...'
   # The text or value for Alias In Use. Available options: Any valid string text
-  ALIAS-IN-USE: '&cthat alias is already in use.'
+  ALIAS-IN-USE: '&cThat alias is already in use.'
   # The text or value for Scrambled. Available options: Any valid string text
-  SCRAMBLED: '&ayour identity is now scrambled as &f{alias}&a.'
+  SCRAMBLED: '&aYour identity is now scrambled as &f{alias}&a.'
   # The text or value for Disguised. Available options: Any valid string text
-  DISGUISED: '&ayou are now disguised as &f{alias}&a.'
+  DISGUISED: '&aYou are now disguised as &f{alias}&a.'
   # The text or value for Removed. Available options: Any valid string text
-  REMOVED: '&ayour hide state has been removed.'
+  REMOVED: '&aYour hide state has been removed.'
   # The text or value for Admin Removed. Available options: Any valid string text
-  ADMIN-REMOVED: '&asuccessfully removed hide from &f{player}&a.'
+  ADMIN-REMOVED: '&aSuccessfully removed hide from &f{player}&a.'
   # The text or value for Removed By Admin. Available options: Any valid string text
-  REMOVED-BY-ADMIN: '&cyour hide state has been removed by an administrator.'
+  REMOVED-BY-ADMIN: '&cYour hide state has been removed by an administrator.'
   # The text or value for Status None. Available options: Any valid string text
-  STATUS-NONE: '&7hide status: &cinactive'
+  STATUS-NONE: '&7Hide status: &cinactive'
   # The text or value for Status Active. Available options: Any valid string text
-  STATUS-ACTIVE: '&7hide status: &a{mode} &8- &f{alias}'
+  STATUS-ACTIVE: '&7Hide status: &a{mode} &8- &f{alias}'
   # The text or value for Check. Available options: Any valid string text
   CHECK: |-
-    &bhide check
-    &7real name: &f{real}
-    &7alias: &f{alias}
-    &7mode: &f{mode}
-    &7skin: &f{skin}
+    &bHide check
+    &7Real name: &f{real}
+    &7Alias: &f{alias}
+    &7Mode: &f{mode}
+    &7Skin: &f{skin}
 # ... section continues, see the file on disk for the full block
 ```
 

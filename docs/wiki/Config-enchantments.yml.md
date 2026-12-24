@@ -9,15 +9,11 @@ entry per selectable enchantment level. Each entry maps an `enchantment` string 
 separate entries. There is no standalone command for this GUI — it is reached through
 Orders, not from a `/enchant`-style command.
 
-Note that although the language files carry a `CONFIG.ENCHANTMENTS` block, this file is
-read raw and is **not** overlaid per locale, so translate the `messages` section here
-rather than in `languages/`.
-
 | | |
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/enchantments.yml` |
 | **Commands** | Opened from the Orders flow when a listed item accepts enchantments |
-| **Player-facing text** | Not translated. Edit this file directly. |
+| **Player-facing text** | `CONFIG.ENCHANTMENTS` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -77,7 +73,7 @@ messages:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `gui.title` | `string` | Any text | `&#444444pick enchantments` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `gui.title` | `string` | Any text | `&#444444Pick enchantments` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `gui.rows` | `integer` | Any integer | `6` | Menu rows. Each row is 9 slots. |
 
 ### `gui.slots`
@@ -99,7 +95,7 @@ messages:
 # Configuration section for Gui.
 gui:
   # The text or value for Title. Available options: Any valid string text
-  title: '&#444444pick enchantments'
+  title: '&#444444Pick enchantments'
   # The numerical value for Rows. Available options: Any valid integer
   rows: 6
   # Configuration section for Slots.

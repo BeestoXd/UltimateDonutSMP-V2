@@ -129,7 +129,8 @@ There are 47 settings. Chat and messaging: `publicchat`, `privatemessages`, `ser
 `explosionsounds`, `combattimer`, `displaydonutplus`, `moneynametags`, `worthdisplay`,
 `nightvision`, `destroypearlondeath`. Teleport and payment: `tpaconfirm`, `tparequests`,
 `tpahere`, `tpauto`, `payments`, `payconfirm`, `privatetransactions`, `randomizedcoords`.
-Scoreboard: `scoreboard`, `showmoney`, `showshards`, `showkills`, `showdeaths`, `showplaytime`.
+Scoreboard: `scoreboard`, `showmoney`, `showshards`, `showkills`, `showdeaths`, `showplaytime`,
+`scoreboardstyle`.
 Marketplace: `auctionquickbuy`, `auctionquicksell`, `sellshulkers`. World: `mobspawns`,
 `phantomspawning`. Lunar: `lunarteammates`. Legacy inverted aliases: `disablemobspawn`,
 `disablephantom`.
@@ -152,6 +153,8 @@ leaderboard is that long. Type matching is normalised, so `blocks_placed`, `bloc
 `BLOCKS_PLACED` are all accepted.
 
 *Supported Types*: `money`, `shards`, `kills`, `deaths`, `playtime`, `blocksPlaced`, `blocksBroken`, `mobsKilled`, `killStreak`, `highestKillStreak`, `moneySpent`, `moneyMade`, `bounties`, `followers`.
+
+`followers` only lists players that somebody follows.
 
 **Outputs:**
 

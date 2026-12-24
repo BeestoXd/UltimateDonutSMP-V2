@@ -26,7 +26,7 @@ Players can mute the lot for themselves with the `serversounds` toggle in `/sett
 | [`TPA`](#section-tpa) | section | 4 keys |
 | [`TELEPORT`](#section-teleport) | section | 3 keys |
 | [`GROUP-RTP`](#section-group-rtp) | section | 2 keys |
-| [`RTP`](#section-rtp) | section | 4 keys |
+| [`RTP`](#section-rtp) | section | 3 keys |
 | [`SHOP`](#section-shop) | section | 2 keys |
 | [`QUICK_BUY`](#section-quick_buy) | section | 14 keys |
 | [`BUY`](#section-buy) | section | 1 keys |
@@ -297,7 +297,6 @@ GROUP-RTP:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `RTP.SEARCH-START` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|1.1` | Search start. |
-| `RTP.SEARCH-TICK` | `string` | Any text | `minecraft:block.note_block.hat\|0.5\|1.6` | Search tick. |
 | `RTP.SEARCH-FOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.35` | Search found. |
 | `RTP.SEARCH-FAIL` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Search fail. |
 
@@ -309,8 +308,6 @@ GROUP-RTP:
 RTP:
   # The text or value for Search Start. Available options: Any valid string text
   SEARCH-START: minecraft:block.note_block.pling|0.9|1.1
-  # The text or value for Search Tick. Available options: Any valid string text
-  SEARCH-TICK: minecraft:block.note_block.hat|0.5|1.6
   # The text or value for Search Found. Available options: Any valid string text
   SEARCH-FOUND: minecraft:entity.experience_orb.pickup|1.0|1.35
   # The text or value for Search Fail. Available options: Any valid string text

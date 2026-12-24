@@ -52,7 +52,7 @@ COLUMNS controls how many buttons sit side by side.
 | | |
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/dialog.yml` |
-| **Player-facing text** | Edit `DIALOG` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `DIALOG` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -69,10 +69,11 @@ COLUMNS controls how many buttons sit side by side.
 | [`PAY-FIND-SCREEN`](#section-pay-find-screen) | section | 7 keys |
 | [`PAY-PRESETS-SCREEN`](#section-pay-presets-screen) | section | 8 keys |
 | [`PAY-TYPED-SCREEN`](#section-pay-typed-screen) | section | 7 keys |
-| [`PAY-REVIEW-SCREEN`](#section-pay-review-screen) | section | 9 keys |
+| [`PAY-REVIEW-SCREEN`](#section-pay-review-screen) | section | 10 keys |
 | [`LEADERBOARDS-SCREEN`](#section-leaderboards-screen) | section | 6 keys |
+| [`LEADERBOARDS-MORE-SCREEN`](#section-leaderboards-more-screen) | section | 6 keys |
 | [`LEADERBOARD-RANKING-SCREEN`](#section-leaderboard-ranking-screen) | section | 10 keys |
-| [`HOMES-SCREEN`](#section-homes-screen) | section | 20 keys |
+| [`HOMES-SCREEN`](#section-homes-screen) | section | 21 keys |
 | [`HOME-NEW-SCREEN`](#section-home-new-screen) | section | 5 keys |
 | [`HOME-OPTIONS-SCREEN`](#section-home-options-screen) | section | 5 keys |
 | [`HOME-ICON-SCREEN`](#section-home-icon-screen) | section | 10 keys |
@@ -89,7 +90,7 @@ COLUMNS controls how many buttons sit side by side.
 | [`FOLLOW-FIND-SCREEN`](#section-follow-find-screen) | section | 7 keys |
 | [`FOLLOW-RESULTS-SCREEN`](#section-follow-results-screen) | section | 9 keys |
 | [`FRIEND-PROFILE-SCREEN`](#section-friend-profile-screen) | section | 20 keys |
-| [`FRIEND-RIGHTS-SCREEN`](#section-friend-rights-screen) | section | 15 keys |
+| [`FRIEND-RIGHTS-SCREEN`](#section-friend-rights-screen) | section | 16 keys |
 | [`RTP-QUEUE-SCREEN`](#section-rtp-queue-screen) | section | 14 keys |
 
 ---
@@ -686,6 +687,7 @@ PAY-TYPED-SCREEN:
 | `PAY-REVIEW-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
 | `PAY-REVIEW-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
 | `PAY-REVIEW-SCREEN.SUM-LABEL` | `string` | Any text | `&#00FC00$ &f%amount%` | Sum label. |
+| `PAY-REVIEW-SCREEN.TAX-LABEL` | `string` | Any text | `&7Tax (%percent%%): &f%tax%` | Only shown when PAYMENT-TAX-PERCENT in config.yml is above 0 |
 | `PAY-REVIEW-SCREEN.DECLINE-LABEL` | `string` | Any text | `&cNo` | Decline label. |
 | `PAY-REVIEW-SCREEN.DECLINE-ACTION` | `string` | Any text | `ultimatedonutsmp2:pay_target_%target_uuid%` | Decline action. |
 | `PAY-REVIEW-SCREEN.ACCEPT-LABEL` | `string` | Any text | `&#00FC00Yes` | Accept label. |
@@ -701,6 +703,8 @@ PAY-REVIEW-SCREEN:
   COLUMNS: 2
   CELL-WIDTH: 150
   SUM-LABEL: "&#00FC00$ &f%amount%"
+  # Only shown when PAYMENT-TAX-PERCENT in config.yml is above 0
+  TAX-LABEL: "&7Tax (%percent%%): &f%tax%"
   DECLINE-LABEL: "&cNo"
   DECLINE-ACTION: "ultimatedonutsmp2:pay_target_%target_uuid%"
   ACCEPT-LABEL: "&#00FC00Yes"
@@ -722,19 +726,18 @@ PAY-REVIEW-SCREEN:
 | `LEADERBOARDS-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
 | `LEADERBOARDS-SCREEN.COLUMNS` | `integer` | Any integer | `3` | Columns. |
 | `LEADERBOARDS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
-| `LEADERBOARDS-SCREEN.BUTTONS` | `list` | A list of values | _list of 6 items_ | The buttons list. |
+| `LEADERBOARDS-SCREEN.BUTTONS` | `list` | A list of values | _list of 5 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>LEADERBOARDS-SCREEN.BUTTONS</code> (6 items)</summary>
+<summary>Default contents of <code>LEADERBOARDS-SCREEN.BUTTONS</code> (5 items)</summary>
 
 ```yaml
 BUTTONS:
   - {ACTION: 'ultimatedonutsmp2:lb_category_money', LABEL: Richest Players}
-  - {ACTION: 'ultimatedonutsmp2:lb_category_deaths', LABEL: Most Deaths}
   - {ACTION: 'ultimatedonutsmp2:lb_category_playtime', LABEL: Most Active}
-  - {ACTION: 'ultimatedonutsmp2:lb_category_blocksplaced', LABEL: Top Builders}
-  - {ACTION: 'ultimatedonutsmp2:lb_category_blocksbroken', LABEL: Top Miners}
-  - {ACTION: 'ultimatedonutsmp2:lb_category_mobskilled', LABEL: Top Mob Hunters}
+  - {ACTION: 'ultimatedonutsmp2:lb_category_deaths', LABEL: Most Deaths}
+  - {ACTION: 'ultimatedonutsmp2:lb_category_followers', LABEL: Most Followed}
+  - {ACTION: 'ultimatedonutsmp2:leaderboards_more', LABEL: More Lists}
 ```
 
 </details>
@@ -752,16 +755,75 @@ LEADERBOARDS-SCREEN:
   BUTTONS:
     - LABEL: "Richest Players"
       ACTION: "ultimatedonutsmp2:lb_category_money"
-    - LABEL: "Most Deaths"
-      ACTION: "ultimatedonutsmp2:lb_category_deaths"
     - LABEL: "Most Active"
       ACTION: "ultimatedonutsmp2:lb_category_playtime"
+    - LABEL: "Most Deaths"
+      ACTION: "ultimatedonutsmp2:lb_category_deaths"
+    - LABEL: "Most Followed"
+      ACTION: "ultimatedonutsmp2:lb_category_followers"
+    - LABEL: "More Lists"
+      ACTION: "ultimatedonutsmp2:leaderboards_more"
+```
+
+</details>
+
+---
+
+## Section: `LEADERBOARDS-MORE-SCREEN`
+
+The second page of the leaderboards. lb_category_ works with every name under TYPE-LABELS in the TOP-PLAYERS-MENU of menus.yml, in lower case.
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `LEADERBOARDS-MORE-SCREEN.TITLE` | `string` | Any text | `More Leaderboards` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `LEADERBOARDS-MORE-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `More Leaderboards` | External title. |
+| `LEADERBOARDS-MORE-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
+| `LEADERBOARDS-MORE-SCREEN.COLUMNS` | `integer` | Any integer | `3` | Columns. |
+| `LEADERBOARDS-MORE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `LEADERBOARDS-MORE-SCREEN.BUTTONS` | `list` | A list of values | _list of 6 items_ | The buttons list. |
+
+<details>
+<summary>Default contents of <code>LEADERBOARDS-MORE-SCREEN.BUTTONS</code> (6 items)</summary>
+
+```yaml
+BUTTONS:
+  - {ACTION: 'ultimatedonutsmp2:lb_category_kills', LABEL: Top Fighters}
+  - {ACTION: 'ultimatedonutsmp2:lb_category_shards', LABEL: Shard Collectors}
+  - {ACTION: 'ultimatedonutsmp2:lb_category_blocksplaced', LABEL: Top Builders}
+  - {ACTION: 'ultimatedonutsmp2:lb_category_blocksbroken', LABEL: Top Miners}
+  - {ACTION: 'ultimatedonutsmp2:lb_category_mobskilled', LABEL: Top Mob Hunters}
+  - {ACTION: 'ultimatedonutsmp2:leaderboards_menu', LABEL: Back}
+```
+
+</details>
+
+<details>
+<summary>Default <code>LEADERBOARDS-MORE-SCREEN</code> block as shipped</summary>
+
+```yaml
+# The second page of the leaderboards. lb_category_ works with every name under TYPE-LABELS in the
+# TOP-PLAYERS-MENU of menus.yml, in lower case.
+LEADERBOARDS-MORE-SCREEN:
+  TITLE: "More Leaderboards"
+  EXTERNAL-TITLE: "More Leaderboards"
+  ITEM: ""
+  COLUMNS: 3
+  CELL-WIDTH: 100
+  BUTTONS:
+    - LABEL: "Top Fighters"
+      ACTION: "ultimatedonutsmp2:lb_category_kills"
+    - LABEL: "Shard Collectors"
+      ACTION: "ultimatedonutsmp2:lb_category_shards"
     - LABEL: "Top Builders"
       ACTION: "ultimatedonutsmp2:lb_category_blocksplaced"
     - LABEL: "Top Miners"
       ACTION: "ultimatedonutsmp2:lb_category_blocksbroken"
     - LABEL: "Top Mob Hunters"
       ACTION: "ultimatedonutsmp2:lb_category_mobskilled"
+    - LABEL: "Back"
+      ACTION: "ultimatedonutsmp2:leaderboards_menu"
 ```
 
 </details>
@@ -860,6 +922,7 @@ LEADERBOARD-RANKING-SCREEN:
 | `HOMES-SCREEN.LOCKED-SLOT-TOOLTIP-PLUS-PLUS` | `string` | Any text | `More homes come with Donut&#00A4FC++` | Locked slot tooltip plus plus. |
 | `HOMES-SCREEN.LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS` | `string` | Any text | `More homes come with Donut&#00A4FC+++` | Locked slot tooltip plus plus plus. |
 | `HOMES-SCREEN.EXPAND-LABEL` | `string` | Any text | `+ More` | Expand label. |
+| `HOMES-SCREEN.ASK-FOR-NAME` | `boolean` | `true`, `false` | `false` | A free slot saves the home at once, as "Home 1", "Home 2" and so on, and it can be renamed later. true asks for a name first, with the screen in HOME-NEW-SCREEN. |
 | `HOMES-SCREEN.TOTAL-SLOTS` | `integer` | Any integer | `90` | Total slots. |
 | `HOMES-SCREEN.TIERS` | `list` | A list of values | _list of 4 items_ | The tiers list. |
 
@@ -902,6 +965,9 @@ HOMES-SCREEN:
   LOCKED-SLOT-TOOLTIP-PLUS-PLUS: "More homes come with Donut&#00A4FC++"
   LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS: "More homes come with Donut&#00A4FC+++"
   EXPAND-LABEL: "+ More"
+  # A free slot saves the home at once, as "Home 1", "Home 2" and so on, and it can be renamed later.
+  # true asks for a name first, with the screen in HOME-NEW-SCREEN.
+  ASK-FOR-NAME: false
   TOTAL-SLOTS: 90
   TIERS:
     - 3
@@ -1294,11 +1360,11 @@ STATS-FIND-SCREEN:
 | `STATS-PROFILE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `200` | Cell width. |
 | `STATS-PROFILE-SCREEN.ONLINE-ITEM` | `string` | Any text | `LIME_CONCRETE` | The banner is the player's current head (SkinsRestorer included). These materials are only used when that head cannot be built. |
 | `STATS-PROFILE-SCREEN.OFFLINE-ITEM` | `string` | Any text | `GRAY_CONCRETE` | Offline item. |
-| `STATS-PROFILE-SCREEN.STAT-LINES` | `list` | A list of values | _list of 4 items_ | The stat lines list. |
+| `STATS-PROFILE-SCREEN.STAT-LINES` | `list` | A list of values | _list of 5 items_ | The stat lines list. |
 | `STATS-PROFILE-SCREEN.BUTTONS` | `list` | A list of values | _list of 2 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>STATS-PROFILE-SCREEN.STAT-LINES</code> (4 items)</summary>
+<summary>Default contents of <code>STATS-PROFILE-SCREEN.STAT-LINES</code> (5 items)</summary>
 
 ```yaml
 STAT-LINES:
@@ -1306,6 +1372,7 @@ STAT-LINES:
   - '&7Kills: &f%kills%'
   - '&7Deaths: &f%deaths%'
   - '&7Played: &f%playtime%'
+  - '&7Followers: &f%followers%'
 ```
 
 </details>
@@ -1340,6 +1407,7 @@ STATS-PROFILE-SCREEN:
     - "&7Kills: &f%kills%"
     - "&7Deaths: &f%deaths%"
     - "&7Played: &f%playtime%"
+    - "&7Followers: &f%followers%"
   BUTTONS:
     - LABEL: "Open the Whole Profile"
       ACTION: "ultimatedonutsmp2:stats_view_full_%player_uuid%"
@@ -1818,6 +1886,7 @@ FRIEND-PROFILE-SCREEN:
 | `FRIEND-RIGHTS-SCREEN.RETURN-WIDTH` | `integer` | Any integer | `300` | Return width. |
 | `FRIEND-RIGHTS-SCREEN.JOIN-ALERTS-LABEL` | `string` | Any text | `Tell me when they join: %state%` | Join alerts label. |
 | `FRIEND-RIGHTS-SCREEN.TRADE-ALERTS-LABEL` | `string` | Any text | `Tell me about their trades: %state%` | Trade alerts label. |
+| `FRIEND-RIGHTS-SCREEN.PAYMENT-ALERTS-LABEL` | `string` | Any text | `Tell me when they pay me: %state%` | Payment alerts label. |
 | `FRIEND-RIGHTS-SCREEN.DIRECT-MESSAGE-LABEL` | `string` | Any text | `May message me: %state%` | Direct message label. |
 | `FRIEND-RIGHTS-SCREEN.ASK-TPA-LABEL` | `string` | Any text | `May ask to teleport: %state%` | Ask tpa label. |
 | `FRIEND-RIGHTS-SCREEN.INSTANT-TPA-LABEL` | `string` | Any text | `Teleports without asking: %state%` | Instant tpa label. |
@@ -1839,6 +1908,7 @@ FRIEND-RIGHTS-SCREEN:
   RETURN-WIDTH: 300
   JOIN-ALERTS-LABEL: "Tell me when they join: %state%"
   TRADE-ALERTS-LABEL: "Tell me about their trades: %state%"
+  PAYMENT-ALERTS-LABEL: "Tell me when they pay me: %state%"
   DIRECT-MESSAGE-LABEL: "May message me: %state%"
   ASK-TPA-LABEL: "May ask to teleport: %state%"
   INSTANT-TPA-LABEL: "Teleports without asking: %state%"

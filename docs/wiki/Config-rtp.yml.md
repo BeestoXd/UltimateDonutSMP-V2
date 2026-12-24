@@ -19,7 +19,7 @@ UltimateDonutSMP2 - Random Teleport (RTP) Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/rtp.yml` |
 | **Commands** | `/rtp`, `/rtpq` |
-| **Player-facing text** | Edit `CONFIG.RTP` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.RTP` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -27,9 +27,9 @@ UltimateDonutSMP2 - Random Teleport (RTP) Configuration
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`ENABLED`](#section-enabled) | boolean | `true` |
-| [`SETTINGS`](#section-settings) | section | 26 keys |
+| [`SETTINGS`](#section-settings) | section | 27 keys |
 | [`QUEUE`](#section-queue) | section | 6 keys |
-| [`MESSAGES`](#section-messages) | section | 16 keys |
+| [`MESSAGES`](#section-messages) | section | 13 keys |
 | [`BLOCKED-WORLDS`](#section-blocked-worlds) | list | 1 entries |
 | [`LOBBY-WORLDS`](#section-lobby-worlds) | list | 3 entries |
 | [`WORLD-RANGES`](#section-world-ranges) | section | 3 keys |
@@ -65,6 +65,7 @@ General RTP settings
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `SETTINGS.DEFAULT-WORLD` | `string` | Any text | `overworld` | The world for /rtp without a name. The others stay reachable with /rtp nether and /rtp end. Leave it empty to search the world the player is in |
 | `SETTINGS.CONCURRENT-SEARCHES` | `integer` | Any integer | `3` | Maximum number of players allowed to perform RTP simultaneously |
 | `SETTINGS.SEARCH-TRIES` | `integer` | Any integer | `64` | Maximum safe location search attempts per RTP request |
 | `SETTINGS.MAX-CHUNK-SAMPLES` | `integer` | Any integer | `128` | Maximum chunk samples to inspect while looking for a valid location |
@@ -153,6 +154,9 @@ Per-rank RTP cooldown overrides resolved from permissions
 ```yaml
 # General RTP settings
 SETTINGS:
+  # The world for /rtp without a name. The others stay reachable with /rtp nether and /rtp end.
+  # Leave it empty to search the world the player is in
+  DEFAULT-WORLD: overworld
   # Maximum number of players allowed to perform RTP simultaneously
   CONCURRENT-SEARCHES: 3
   # Maximum safe location search attempts per RTP request
@@ -196,9 +200,6 @@ SETTINGS:
   # client catch up on its own
   PRELOAD-TELEPORT-CHUNKS: true
   # Chunk radius loaded around the destination, from 2 to 4. This is a floor rather than a
-  # cap: while POST-TELEPORT-CHUNK-THROTTLE is on, the throttled view distance below raises
-  # it, so on stock settings the radius is 4 whatever you put here
-  PRELOAD-RADIUS: 2
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -299,13 +300,10 @@ User feedback and status messages
 | `MESSAGES.SEARCHES-FULL` | `string` | Any text | `&cAll search slots are taken. Try again in a moment.` | Searches full. |
 | `MESSAGES.WORLD-MISSING` | `string` | Any text | `&cThere is no world with that name.` | World missing. |
 | `MESSAGES.SEARCHING` | `string` | Any text | `&aLooking for safe ground in {world}...` | Searching. |
-| `MESSAGES.TP-WARNING` | `string` | Any text | `&eDo not move for &b{countdown}&e seconds or the teleport…` | Tp warning. |
-| `MESSAGES.SEARCH-ACTIONBAR` | `string` | Any text | `&7Searching {world}... &b{elapsed}s &8(&f{attempts}/{max_…` | Search actionbar. |
 | `MESSAGES.SEARCH-FOUND-ACTIONBAR` | `string` | Any text | `&aSafe location found in {world}! &7Preparing teleport...` | Search found actionbar. |
 | `MESSAGES.NOTHING-FOUND` | `string` | Any text | `&cNo safe ground after %attempts% tries. Give it another …` | Nothing found. |
 | `MESSAGES.DESTINATION-CLOSED` | `string` | Any text | `&cThat world is closed for random teleports.` | Destination closed. |
 | `MESSAGES.PLAYTIME-REQUIRED` | `string` | Any text | `&cYou need at least {required} hours of playtime to RTP t…` | Playtime required. |
-| `MESSAGES.SAFE-LOCATION-FOUND-HIDDEN` | `string` | Any text | `&aSafe location found! Teleporting you blindly...` | Safe location found hidden. |
 | `MESSAGES.SEARCH-FOUND-ACTIONBAR-HIDDEN` | `string` | Any text | `&aFound safe location` | Search found actionbar hidden. |
 | `MESSAGES.QUEUE-JOINED` | `string` | Any text | `&eRTP slots are full. You are in queue at position &#4B72…` | Queue joined. |
 | `MESSAGES.QUEUE-POSITION` | `string` | Any text | `&7Waiting for RTP slot... Your current position: &#4B72FF…` | Queue position. |
@@ -322,13 +320,10 @@ MESSAGES:
   SEARCHES-FULL: '&cAll search slots are taken. Try again in a moment.'
   WORLD-MISSING: '&cThere is no world with that name.'
   SEARCHING: '&aLooking for safe ground in {world}...'
-  TP-WARNING: '&eDo not move for &b{countdown}&e seconds or the teleport will be canceled.'
-  SEARCH-ACTIONBAR: '&7Searching {world}... &b{elapsed}s &8(&f{attempts}/{max_attempts}&8)'
   SEARCH-FOUND-ACTIONBAR: '&aSafe location found in {world}! &7Preparing teleport...'
   NOTHING-FOUND: '&cNo safe ground after %attempts% tries. Give it another go.'
   DESTINATION-CLOSED: '&cThat world is closed for random teleports.'
   PLAYTIME-REQUIRED: '&cYou need at least {required} hours of playtime to RTP to {world}. &7(Current: {current}h)'
-  SAFE-LOCATION-FOUND-HIDDEN: '&aSafe location found! Teleporting you blindly...'
   SEARCH-FOUND-ACTIONBAR-HIDDEN: '&aFound safe location'
   QUEUE-JOINED: '&eRTP slots are full. You are in queue at position &#4B72FF#{position}&e (Priority: &f{priority}&e).'
   QUEUE-POSITION: '&7Waiting for RTP slot... Your current position: &#4B72FF#{position}&7.'
@@ -493,7 +488,7 @@ RTP GUI Menu configuration
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RTP-PICKER-MENU.ENABLED` | `boolean` | `true`, `false` | `true` | When true, `/rtp` without arguments opens the RTP menu. When false, it teleports immediately. |
+| `RTP-PICKER-MENU.ENABLED` | `boolean` | `true`, `false` | `false` | true opens a menu for /rtp without a world, false starts searching right away (true / false) |
 | `RTP-PICKER-MENU.TITLE` | `string` | Any text | `&8RTP Menu` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `RTP-PICKER-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `RTP-PICKER-MENU.FILL-GAPS` | `boolean` | `true`, `false` | `true` | Enable background glass filler item in GUI (true / false) |
@@ -589,8 +584,8 @@ LORE:
 ```yaml
 # RTP GUI Menu configuration
 RTP-PICKER-MENU:
-  # Enable GUI menu when /rtp is run without arguments (true / false)
-  ENABLED: true
+  # true opens a menu for /rtp without a world, false starts searching right away (true / false)
+  ENABLED: false
   TITLE: '&8RTP Menu'
   SIZE: 27
   # Enable background glass filler item in GUI (true / false)

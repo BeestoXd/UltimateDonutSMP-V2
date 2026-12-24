@@ -16,7 +16,7 @@ its live state is kept separately in `farming-meta-data.yml`.
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/worth.yml` |
 | **Commands** | `/worth`, `/sell`, `/sellhand`, `/sellall`, `/meta` |
-| **Player-facing text** | Edit `CONFIG.WORTH` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.WORTH` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

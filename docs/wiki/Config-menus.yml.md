@@ -18,7 +18,7 @@ customisations.
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/menus.yml` |
 | **Commands** | `/menu`, `/settings`, `/rules`, `/ranks`, `/stats`, `/leaderboard`, and most GUI commands |
-| **Player-facing text** | Edit `MENUS` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `MENUS` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -40,9 +40,10 @@ customisations.
 | [`BOUNTY-PROMPT-MENU`](#section-bounty-prompt-menu) | section | 5 keys |
 | [`SALES-LOG-MENU`](#section-sales-log-menu) | section | 4 keys |
 | [`CHECKOUT-MENU`](#section-checkout-menu) | section | 6 keys |
+| [`KEYS-MENU`](#section-keys-menu) | section | 4 keys |
 | [`PAY-PROMPT-MENU`](#section-pay-prompt-menu) | section | 5 keys |
 | [`SELLALL-CONFIRM-MENU`](#section-sellall-confirm-menu) | section | 5 keys |
-| [`GUIDE-MENU`](#section-guide-menu) | section | 5 keys |
+| [`GUIDE-MENU`](#section-guide-menu) | section | 3 keys |
 | [`RULE-PAGES-MENU`](#section-rule-pages-menu) | section | 3 keys |
 | [`AFK-PICKER-MENU`](#section-afk-picker-menu) | section | 4 keys |
 | [`SPAWN-PICKER-MENU`](#section-spawn-picker-menu) | section | 4 keys |
@@ -55,6 +56,7 @@ customisations.
 | [`SERVERS-MENU`](#section-servers-menu) | section | 6 keys |
 | [`SPAWNER-MENUS`](#section-spawner-menus) | section | 6 keys |
 | [`VOICE-CHAT-CONSENT-MENU`](#section-voice-chat-consent-menu) | section | 5 keys |
+| [`DIALOG-CHEST`](#section-dialog-chest) | section | 6 keys |
 
 ---
 
@@ -126,6 +128,12 @@ END-LORE:
 <summary>Default <code>GLOBAL</code> block as shipped</summary>
 
 ```yaml
+# The chest menus.
+#
+# On Paper and Folia some screens are dialogs, and dialog.yml is the file for them: /settings instead
+# of PREFERENCES-MENU, /leaderboard instead of TOP-PLAYERS-MENU, and /pay instead of PAY-PROMPT-MENU.
+# These three sections are used on Spigot and while the dialog is switched off under SCREENS in
+# dialog.yml. DIALOG-CHEST at the end is for the screens that only exist as dialogs.
 GLOBAL:
   ESC-BACK-TO-MENU: true
   PAGING:
@@ -664,7 +672,7 @@ RANK-STORE-MENU:
 
 ### `PLAYER-STATS-MENU.BUTTONS`
 
-Eight icons only — Design/Dialog API/Stats/View Full Profile. Extra keys are ignored.
+A FOLLOWERS button can be added as well. Other extra keys are ignored.
 
 #### Entry schema (8 entries)
 
@@ -718,7 +726,7 @@ LORE:
 PLAYER-STATS-MENU:
   TITLE: '&8Stats of {username}'
   SIZE: 36
-  # Eight icons only — Design/Dialog API/Stats/View Full Profile. Extra keys are ignored.
+  # A FOLLOWERS button can be added as well. Other extra keys are ignored.
   BUTTONS:
     MONEY:
       DISPLAY-NAME: '&#00FC88Money'
@@ -797,7 +805,6 @@ Each entry under `PREFERENCES-MENU.BUTTONS` is keyed by a name you choose, and e
 | `ADVANCEMENT_MESSAGES` | `&#6BF18DAdvancement Messages` | `BIRCH_SIGN` | `5` |
 | `JOIN_QUIT_NOTICES` | `&#6BF18DArrivals and Departures` | `JUNGLE_SIGN` | `6` |
 | `TEAM_CHAT_VISIBILITY` | `&#6BF18DTeam Chat Visibility` | `MANGROVE_SIGN` | `7` |
-| `AMETHYST_BREAK_MESSAGES` | `&#6BF18DAmethyst Break Messages` | `CHERRY_SIGN` | `8` |
 | `PAYMENT_NOTICES` | `&#6BF18DPayment Notices` | `GOLD_NUGGET` | `9` |
 | `TELEPORT_ALERTS` | `&#6BF18DTeleport Notices` | `ENDER_PEARL` | `10` |
 | `BOUNTY_NOTICES` | `&#6BF18DBounty Notices` | `BAMBOO_SIGN` | `11` |
@@ -936,6 +943,98 @@ PREFERENCES-MENU:
 | `TOP-PLAYERS-MENU.TYPE-RANKING.BUTTON.DISPLAY-NAME` | `string` | Any text | `&#6BF18D{player}` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
 | `TOP-PLAYERS-MENU.TYPE-RANKING.BUTTON.LORE` | `string` | Any text | `&f{type}: &7{value} &#6BF18D(#{position})` | Tooltip lines under the item name. |
 
+#### `TOP-PLAYERS-MENU.TYPE-RANKING.EMPTY-BUTTON`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.EMPTY-BUTTON.TITLE` | `string` | Any text | `&cNo leaderboard data` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.EMPTY-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.EMPTY-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>TOP-PLAYERS-MENU.TYPE-RANKING.EMPTY-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7No players have data in this category yet.'
+```
+
+</details>
+
+#### `TOP-PLAYERS-MENU.TYPE-RANKING.RETURN-BUTTON`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.RETURN-BUTTON.TITLE` | `string` | Any text | `&cBack` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.RETURN-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.RETURN-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>TOP-PLAYERS-MENU.TYPE-RANKING.RETURN-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Return to leaderboard menu.'
+```
+
+</details>
+
+#### `TOP-PLAYERS-MENU.TYPE-RANKING.PAGE-BUTTON`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.PAGE-BUTTON.TITLE` | `string` | Any text | `&6{type}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.PAGE-BUTTON.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>TOP-PLAYERS-MENU.TYPE-RANKING.PAGE-BUTTON.LORE</code> (2 items)</summary>
+
+```yaml
+LORE:
+  - '&7Page: &f{page}'
+  - '&7Entries shown: &f{shown}'
+```
+
+</details>
+
+#### `TOP-PLAYERS-MENU.TYPE-RANKING.OWN-RANK-BUTTON`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.OWN-RANK-BUTTON.TITLE` | `string` | Any text | `&eYour rank` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.OWN-RANK-BUTTON.LORE` | `list` | A list of values | _list of 3 items_ | Tooltip lines under the item name. |
+| `TOP-PLAYERS-MENU.TYPE-RANKING.OWN-RANK-BUTTON.NO-RANK-LORE` | `list` | A list of values | _list of 1 item_ | The no rank lore list. |
+
+<details>
+<summary>Default contents of <code>TOP-PLAYERS-MENU.TYPE-RANKING.OWN-RANK-BUTTON.LORE</code> (3 items)</summary>
+
+```yaml
+LORE:
+  - '&7Player: &f{player}'
+  - '&7Position: &f#{position}'
+  - '&7Value: &f{value}'
+```
+
+</details>
+
+<details>
+<summary>Default contents of <code>TOP-PLAYERS-MENU.TYPE-RANKING.OWN-RANK-BUTTON.NO-RANK-LORE</code> (1 item)</summary>
+
+```yaml
+NO-RANK-LORE:
+  - '&7No data available for this category.'
+```
+
+</details>
+
 ### `TOP-PLAYERS-MENU.TYPE-LABELS`
 
 #### Options
@@ -955,10 +1054,11 @@ PREFERENCES-MENU:
 | `TOP-PLAYERS-MENU.TYPE-LABELS.highestKillStreak` | `string` | Any text | `Best Streak Ever` | Highestkillstreak. |
 | `TOP-PLAYERS-MENU.TYPE-LABELS.shards` | `string` | Any text | `Shards` | Shards. |
 | `TOP-PLAYERS-MENU.TYPE-LABELS.bounties` | `string` | Any text | `Bounties` | Bounties. |
+| `TOP-PLAYERS-MENU.TYPE-LABELS.followers` | `string` | Any text | `Followers` | Followers. |
 
 ### `TOP-PLAYERS-MENU.BUTTONS`
 
-#### Entry schema (13 entries)
+#### Entry schema (14 entries)
 
 Each entry under `TOP-PLAYERS-MENU.BUTTONS` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -979,6 +1079,7 @@ Each entry under `TOP-PLAYERS-MENU.BUTTONS` is keyed by a name you choose, and e
 | `SPENT` | `&#6BF18DBiggest Spenders` | `moneySpent` | `GOLD_NUGGET` |
 | `EARNED` | `&#6BF18DTop Sellers` | `moneyMade` | `IRON_NUGGET` |
 | `BOUNTIES` | `&#6BF18DMost Wanted` | `bounties` | `WITHER_SKELETON_SKULL` |
+| `FOLLOWERS` | `&#6BF18DMost Followed` | `followers` | `PLAYER_HEAD` |
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
@@ -1002,6 +1103,29 @@ TOP-PLAYERS-MENU:
       MATERIAL: PLAYER_HEAD
       DISPLAY-NAME: '&#6BF18D{player}'
       LORE: '&f{type}: &7{value} &#6BF18D(#{position})'
+    EMPTY-BUTTON:
+      TITLE: '&cNo leaderboard data'
+      MATERIAL: BARRIER
+      LORE:
+      - '&7No players have data in this category yet.'
+    RETURN-BUTTON:
+      TITLE: '&cBack'
+      MATERIAL: RED_STAINED_GLASS_PANE
+      LORE:
+      - '&7Return to leaderboard menu.'
+    PAGE-BUTTON:
+      TITLE: '&6{type}'
+      LORE:
+      - '&7Page: &f{page}'
+      - '&7Entries shown: &f{shown}'
+    OWN-RANK-BUTTON:
+      TITLE: '&eYour rank'
+      LORE:
+      - '&7Player: &f{player}'
+      - '&7Position: &f#{position}'
+      - '&7Value: &f{value}'
+      NO-RANK-LORE:
+      - '&7No data available for this category.'
   TYPE-LABELS:
     money: Money
     moneySpent: Money Spent
@@ -1016,30 +1140,7 @@ TOP-PLAYERS-MENU:
     highestKillStreak: 'Best Streak Ever'
     shards: Shards
     bounties: Bounties
-  BUTTONS:
-    MONEY:
-      TYPE: money
-      DISPLAY-NAME: '&#6BF18DRichest Players'
-      MATERIAL: EMERALD
-      SLOT: 10
-      LORE:
-      - '&fThe richest players'
-    SHARDS:
-      TYPE: shards
-      DISPLAY-NAME: '&#6BF18DShard Collectors'
-      MATERIAL: AMETHYST_SHARD
-      SLOT: 11
-      LORE:
-      - '&fWho owns the most shards'
-    KILLS:
-      TYPE: kills
-      DISPLAY-NAME: '&#6BF18DTop Fighters'
-      MATERIAL: DIAMOND_SWORD
-      SLOT: 12
-      LORE:
-      - '&fWho won the most fights'
-    DEATHS:
-      TYPE: deaths
+    followers: Followers
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -2032,6 +2133,66 @@ CHECKOUT-MENU:
 
 ---
 
+## Section: `KEYS-MENU`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `KEYS-MENU.TITLE` | `string` | Any text | `&8Your keys` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `KEYS-MENU.FILLER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Filler material. |
+| `KEYS-MENU.KEY-LORE` | `list` | A list of values | _list of 1 item_ | The key lore list. |
+
+<details>
+<summary>Default contents of <code>KEYS-MENU.KEY-LORE</code> (1 item)</summary>
+
+```yaml
+KEY-LORE:
+  - '&7Keys: &f{keys}'
+```
+
+</details>
+
+### `KEYS-MENU.EMPTY-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `KEYS-MENU.EMPTY-BUTTON.TITLE` | `string` | Any text | `&cNo crates` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `KEYS-MENU.EMPTY-BUTTON.MATERIAL` | `string` | Any text | `BARRIER` | Bukkit `Material` name for the icon. |
+| `KEYS-MENU.EMPTY-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>KEYS-MENU.EMPTY-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7No crate keys are available right now.'
+```
+
+</details>
+
+<details>
+<summary>Default <code>KEYS-MENU</code> block as shipped</summary>
+
+```yaml
+KEYS-MENU:
+  TITLE: '&8Your keys'
+  FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
+  KEY-LORE:
+  - '&7Keys: &f{keys}'
+  EMPTY-BUTTON:
+    TITLE: '&cNo crates'
+    MATERIAL: BARRIER
+    LORE:
+    - '&7No crate keys are available right now.'
+```
+
+</details>
+
+---
+
 ## Section: `PAY-PROMPT-MENU`
 
 ### Options
@@ -2088,6 +2249,7 @@ LORE:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `PAY-PROMPT-MENU.PLAYER-HEAD.TITLE` | `string` | Any text | `&#00FC00{player}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `PAY-PROMPT-MENU.PLAYER-HEAD.TAX-LORE` | `string` | Any text | `&7Tax ({percent}%): &f{tax}` | Only shown when PAYMENT-TAX-PERCENT in config.yml is above 0 |
 | `PAY-PROMPT-MENU.PLAYER-HEAD.MATERIAL` | `string` | Any text | `PLAYER_HEAD` | Bukkit `Material` name for the icon. |
 
 <details>
@@ -2109,6 +2271,8 @@ PAY-PROMPT-MENU:
     - '&7Never mind'
   PLAYER-HEAD:
     TITLE: '&#00FC00{player}'
+    # Only shown when PAYMENT-TAX-PERCENT in config.yml is above 0
+    TAX-LORE: '&7Tax ({percent}%): &f{tax}'
     MATERIAL: PLAYER_HEAD
 ```
 
@@ -2230,34 +2394,7 @@ SELLALL-CONFIRM-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUIDE-MENU.TITLE` | `string` | Any text | `&8Server Guide` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `GUIDE-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `GUIDE-MENU.FILLER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Bukkit `Material` name for background filler panes. Set to `AIR` to leave slots empty. |
-
-### `GUIDE-MENU.BUTTONS`
-
-#### Entry schema (7 entries)
-
-Each entry under `GUIDE-MENU.BUTTONS` is keyed by a name you choose, and every entry accepts the same options:
-
-#### Shipped entries
-
-| Entry key | `NAME` | `MATERIAL` | `SLOT` |
-| :--- | :--- | :--- | :--- |
-| `SERVER` | `&#00A4FCYour Server` | `LANTERN` | `10` |
-| `ECONOMY` | `&#00A4FCEarning Money` | `GOLD_INGOT` | `11` |
-| `RULES` | `&#00A4FCRules` | `KNOWLEDGE_BOOK` | `12` |
-| `LEADERBOARDS` | `&#00A4FCTop Players` | `CLOCK` | `13` |
-| `SHARDS` | `&#00A4FCShards` | `AMETHYST_SHARD` | `14` |
-| `SETTINGS` | `&#00A4FCSettings` | `GRAY_DYE` | `15` |
-| `RTP` | `&#00A4FCRandom Teleport` | `OAK_SAPLING` | `16` |
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `NAME` | `string` | Any text | Required | Display name shown to players. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
+| `GUIDE-MENU.FILLER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Filler material. |
 
 ### `GUIDE-MENU.NAVIGATION`
 
@@ -2270,6 +2407,18 @@ Each entry under `GUIDE-MENU.BUTTONS` is keyed by a name you choose, and every e
 | `GUIDE-MENU.NAVIGATION.NEXT-SLOT` | `integer` | Any integer | `26` | Inventory slot, `0` is the top-left cell. |
 | `GUIDE-MENU.NAVIGATION.PAGE-INFO-MATERIAL` | `string` | Any text | `BOOK` | Page info material. |
 | `GUIDE-MENU.NAVIGATION.PAGE-INFO-NAME` | `string` | Any text | `&#00A4FCHelp Pages` | Page info name. |
+| `GUIDE-MENU.NAVIGATION.PAGE-INFO-LORE` | `list` | A list of values | _list of 2 items_ | The page info lore list. |
+
+<details>
+<summary>Default contents of <code>GUIDE-MENU.NAVIGATION.PAGE-INFO-LORE</code> (2 items)</summary>
+
+```yaml
+PAGE-INFO-LORE:
+  - '&7Page: &f{page}&7/&f{pages}'
+  - '&7Click the arrows to keep reading.'
+```
+
+</details>
 
 ### `GUIDE-MENU.PAGES`
 
@@ -2385,53 +2534,53 @@ Each entry under `GUIDE-MENU.PAGES.3.BUTTONS` is keyed by a name you choose, and
 
 ```yaml
 GUIDE-MENU:
-  TITLE: '&8Server Guide'
-  SIZE: 27
-  BUTTONS:
-    SERVER:
-      MATERIAL: LANTERN
-      SLOT: 10
-      NAME: '&#00A4FCYour Server'
-      LORE:
-      - '&fA survival world with its own economy.'
-      - '&fSettle down and make your name.'
-      - ''
-      - '&7Fighting: &callowed'
-      - '&7Difficulty: &chard'
-      - '&7Items on death: &cdropped'
-    ECONOMY:
-      MATERIAL: GOLD_INGOT
-      SLOT: 11
-      NAME: '&#00A4FCEarning Money'
-      LORE:
-      - '&fTurn crops, ores and mob drops into money.'
-      - '&fSpend it on gear, or on what others sell.'
-      - ''
-      - '&7Type &f/sell &7or &f/auctionhouse'
-    RULES:
-      MATERIAL: KNOWLEDGE_BOOK
-      SLOT: 12
-      NAME: '&#00A4FCRules'
-      LORE:
-      - '&fA short list that keeps things fair.'
-      - '&fBreaking it can get you banned.'
-      - ''
-      - '&7Type &f/rules'
-    LEADERBOARDS:
-      MATERIAL: CLOCK
-      SLOT: 13
-      NAME: '&#00A4FCTop Players'
-      LORE:
-      - '&fWho is the richest, who fights best?'
-      - '&fSee where you stand.'
-      - ''
-      - '&7Type &f/leaderboards'
-    SHARDS:
-      MATERIAL: AMETHYST_SHARD
-      SLOT: 14
-      NAME: '&#00A4FCShards'
-      LORE:
-      - '&fStay in the AFK area and shards come in.'
+  FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
+  NAVIGATION:
+    BACK-SLOT: 18
+    PAGE-INFO-SLOT: 22
+    NEXT-SLOT: 26
+    PAGE-INFO-MATERIAL: BOOK
+    PAGE-INFO-NAME: '&#00A4FCHelp Pages'
+    PAGE-INFO-LORE:
+    - '&7Page: &f{page}&7/&f{pages}'
+    - '&7Click the arrows to keep reading.'
+  PAGES:
+    '1':
+      TITLE: '&8Server Guide'
+      SIZE: 27
+      BUTTONS:
+        SERVER:
+          MATERIAL: LANTERN
+          SLOT: 10
+          NAME: '&#00A4FCYour Server'
+          LORE:
+          - '&fA survival world with its own economy.'
+          - '&fSettle down and make your name.'
+          - ''
+          - '&7Fighting: &callowed'
+          - '&7Difficulty: &chard'
+          - '&7Items on death: &cdropped'
+        ECONOMY:
+          MATERIAL: GOLD_INGOT
+          SLOT: 11
+          NAME: '&#00A4FCEarning Money'
+          LORE:
+          - '&fTurn crops, ores and mob drops into money.'
+          - '&fSpend it on gear, or on what others sell.'
+          - ''
+          - '&7Type &f/sell &7or &f/auctionhouse'
+        RULES:
+          MATERIAL: KNOWLEDGE_BOOK
+          SLOT: 12
+          NAME: '&#00A4FCRules'
+          LORE:
+          - '&fA short list that keeps things fair.'
+          - '&fBreaking it can get you banned.'
+          - ''
+          - '&7Type &f/rules'
+          COMMAND: rules
+        LEADERBOARDS:
+          MATERIAL: CLOCK
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -3798,6 +3947,7 @@ Each entry under `SPAWNER-MENUS` is keyed by a name you choose, and every entry 
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `FILL-LORE` | `string` | Any text | Required | The last line of the head, below the loot |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
 | `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 
@@ -3854,6 +4004,8 @@ SPAWNER-MENUS:
     MOB-HEAD-BUTTON:
       SLOT: 49
       TITLE: '&a{amount} {type} Spawner'
+      # The last line of the head, below the loot
+      FILL-LORE: '&a({percent}% filled)'
     DROP-LOOT-BUTTON:
       SLOT: 50
       MATERIAL: DROPPER
@@ -3878,8 +4030,6 @@ SPAWNER-MENUS:
     ITEM-META:
       TITLE: '&b{material}'
       LORE:
-      - '&7Filter Status: {filter_status}'
-      - '&7Drop Chance: &e{chance}%'
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -4006,6 +4156,209 @@ VOICE-CHAT-CONSENT-MENU:
     SLOT: 15
     LORE:
     - '&fVoice chat will stay disabled'
+```
+
+</details>
+
+---
+
+## Section: `CONFIRM-KILL-MENU`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CONFIRM-KILL-MENU.TITLE` | `string` | Any text | `&8Confirm kill` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `CONFIRM-KILL-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `CONFIRM-KILL-MENU.FILLER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Filler material. |
+
+### `CONFIRM-KILL-MENU.DECLINE-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CONFIRM-KILL-MENU.DECLINE-BUTTON.TITLE` | `string` | Any text | `&cCancel` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `CONFIRM-KILL-MENU.DECLINE-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `CONFIRM-KILL-MENU.DECLINE-BUTTON.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
+| `CONFIRM-KILL-MENU.DECLINE-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>CONFIRM-KILL-MENU.DECLINE-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Click to cancel and live.'
+```
+
+</details>
+
+### `CONFIRM-KILL-MENU.ACCEPT-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CONFIRM-KILL-MENU.ACCEPT-BUTTON.TITLE` | `string` | Any text | `&aConfirm` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `CONFIRM-KILL-MENU.ACCEPT-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `CONFIRM-KILL-MENU.ACCEPT-BUTTON.SLOT` | `integer` | Any integer | `15` | Inventory slot, `0` is the top-left cell. |
+| `CONFIRM-KILL-MENU.ACCEPT-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>CONFIRM-KILL-MENU.ACCEPT-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Yes, respawn me'
+```
+
+</details>
+
+### `CONFIRM-KILL-MENU.SKULL-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CONFIRM-KILL-MENU.SKULL-BUTTON.TITLE` | `string` | Any text | `&cKill yourself` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `CONFIRM-KILL-MENU.SKULL-BUTTON.MATERIAL` | `string` | Any text | `SKELETON_SKULL` | Bukkit `Material` name for the icon. |
+| `CONFIRM-KILL-MENU.SKULL-BUTTON.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
+| `CONFIRM-KILL-MENU.SKULL-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>CONFIRM-KILL-MENU.SKULL-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7This will kill your character.'
+```
+
+</details>
+
+<details>
+<summary>Default <code>CONFIRM-KILL-MENU</code> block as shipped</summary>
+
+```yaml
+CONFIRM-KILL-MENU:
+  TITLE: '&8Confirm kill'
+  SIZE: 27
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  DECLINE-BUTTON:
+    TITLE: '&cCancel'
+    MATERIAL: RED_STAINED_GLASS_PANE
+    SLOT: 11
+    LORE:
+    - '&7Click to cancel and live.'
+  ACCEPT-BUTTON:
+    TITLE: '&aConfirm'
+    MATERIAL: LIME_STAINED_GLASS_PANE
+    SLOT: 15
+    LORE:
+    - '&7Yes, respawn me'
+  SKULL-BUTTON:
+    TITLE: '&cKill yourself'
+    MATERIAL: SKELETON_SKULL
+    SLOT: 13
+    LORE:
+    - '&7This will kill your character.'
+```
+
+</details>
+
+---
+
+## Section: `DIALOG-CHEST`
+
+Homes, friends, the main menu and the player lists of /pay and the statistics as a chest, on Spigot and while dialogs are switched off. The buttons and all texts are the ones in dialog.yml.
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `DIALOG-CHEST.FILLER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Filler material. |
+| `DIALOG-CHEST.INFO-MATERIAL` | `string` | Any text | `BOOK` | The item at the top when a screen has a description but no item of its own |
+| `DIALOG-CHEST.LOCKED-MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | A slot without a function, like a home that needs a higher rank |
+| `DIALOG-CHEST.BACK-MATERIAL` | `string` | Any text | `ARROW` | Back material. |
+| `DIALOG-CHEST.OTHER-MATERIAL` | `string` | Any text | `PAPER` | A button that isn't listed below |
+
+### `DIALOG-CHEST.ICONS`
+
+The icon of a button, by its action or command in dialog.yml. teleport_home also covers teleport_home_1 and so on. Players show their head and homes the icon that was picked for them.
+
+#### Values (47 entries)
+
+| Key | Value | Key | Value | Key | Value |
+| :--- | ---: | :--- | ---: | :--- | ---: |
+| `homes` | `RED_BED` | `rtp` | `GRASS_BLOCK` | `ah` | `ANVIL` |
+| `rtp_queue` | `CLOCK` | `shop` | `ENDER_CHEST` | `friends` | `PLAYER_HEAD` |
+| `orders` | `BOOK` | `shardshop` | `AMETHYST_SHARD` | `sell` | `HOPPER` |
+| `pay_menu` | `GOLD_INGOT` | `tpa` | `ENDER_EYE` | `stats_menu` | `DIAMOND_SWORD` |
+| `leaderboards_menu` | `GOLD_BLOCK` | `settings` | `COMPARATOR` | `homes_page` | `CHEST` |
+| `create_home_prompt` | `LIME_STAINED_GLASS_PANE` | `team_home` | `WHITE_BANNER` | `manage_home` | `ARROW` |
+| `teleport_home` | `ENDER_PEARL` | `change_icon_prompt` | `ITEM_FRAME` | `search_home_icon` | `OAK_SIGN` |
+| `default_home_icon` | `WHITE_BED` | `rename_home_prompt` | `NAME_TAG` | `delete_home_prompt` | `BARRIER` |
+| `execute_delete_home` | `RED_STAINED_GLASS_PANE` | `friends_filter` | `HOPPER` | `friends_search_prompt` | `OAK_SIGN` |
+| `friends_follow_prompt` | `LIME_DYE` | `friends_follow_add` | `LIME_DYE` | `friends_settings` | `COMPARATOR` |
+| `friends_unfollow` | `RED_DYE` | `toggle_on` | `LIME_DYE` | `toggle_off` | `GRAY_DYE` |
+| `pay_target` | `GOLD_INGOT` | `pay_add_prompt` | `OAK_SIGN` | `pay_amount` | `GOLD_NUGGET` |
+| `pay_custom` | `OAK_SIGN` | `tpa_target` | `ENDER_EYE` | `tpa_add_prompt` | `OAK_SIGN` |
+| `tpa_to` | `ENDER_PEARL` | `tpa_here` | `LEAD` | `stats_view` | `BOOK` |
+| `stats_add_prompt` | `OAK_SIGN` | `accept` | `LIME_STAINED_GLASS_PANE` | `decline` | `RED_STAINED_GLASS_PANE` |
+| `rtp_queue_accept` | `LIME_STAINED_GLASS_PANE` | `rtp_queue_deny` | `RED_STAINED_GLASS_PANE` |  |  |
+
+<details>
+<summary>Default <code>DIALOG-CHEST</code> block as shipped</summary>
+
+```yaml
+# Homes, friends, the main menu and the player lists of /pay and the statistics as a chest, on Spigot
+# and while dialogs are switched off. The buttons and all texts are the ones in dialog.yml.
+DIALOG-CHEST:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  # The item at the top when a screen has a description but no item of its own
+  INFO-MATERIAL: BOOK
+  # A slot without a function, like a home that needs a higher rank
+  LOCKED-MATERIAL: RED_STAINED_GLASS_PANE
+  BACK-MATERIAL: ARROW
+  # A button that isn't listed below
+  OTHER-MATERIAL: PAPER
+  # The icon of a button, by its action or command in dialog.yml. teleport_home also covers
+  # teleport_home_1 and so on. Players show their head and homes the icon that was picked for them.
+  ICONS:
+    # Main menu
+    homes: RED_BED
+    rtp: GRASS_BLOCK
+    ah: ANVIL
+    rtp_queue: CLOCK
+    shop: ENDER_CHEST
+    friends: PLAYER_HEAD
+    orders: BOOK
+    shardshop: AMETHYST_SHARD
+    sell: HOPPER
+    pay_menu: GOLD_INGOT
+    tpa: ENDER_EYE
+    stats_menu: DIAMOND_SWORD
+    leaderboards_menu: GOLD_BLOCK
+    settings: COMPARATOR
+    # Homes
+    homes_page: CHEST
+    create_home_prompt: LIME_STAINED_GLASS_PANE
+    team_home: WHITE_BANNER
+    manage_home: ARROW
+    teleport_home: ENDER_PEARL
+    change_icon_prompt: ITEM_FRAME
+    search_home_icon: OAK_SIGN
+    default_home_icon: WHITE_BED
+    rename_home_prompt: NAME_TAG
+    delete_home_prompt: BARRIER
+    execute_delete_home: RED_STAINED_GLASS_PANE
+    # Friends
+    friends_filter: HOPPER
+    friends_search_prompt: OAK_SIGN
+    friends_follow_prompt: LIME_DYE
+    friends_follow_add: LIME_DYE
+    friends_settings: COMPARATOR
+    friends_unfollow: RED_DYE
+# ... section continues, see the file on disk for the full block
 ```
 
 </details>

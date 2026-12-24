@@ -13,7 +13,7 @@ fake player feature checks the legacy permission prefix `ultimatedonutsmp.staff.
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/staff-mode.yml` |
 | **Commands** | `/staffmode`, `/vanish`, `/stafflist`, `/fakeplayer` |
-| **Player-facing text** | Edit `CONFIG.STAFF_MODE` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.STAFF_MODE` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -618,8 +618,7 @@ MENUS:
 | `MESSAGES.VANISH-OFF` | `string` | Any text | `&cVanish disabled.` | Vanish off. |
 | `MESSAGES.BETTER-VIEW-ON` | `string` | Any text | `&aBetter View enabled.` | Better view on. |
 | `MESSAGES.BETTER-VIEW-OFF` | `string` | Any text | `&cBetter View disabled.` | Better view off. |
-| `MESSAGES.RANDOM-TELEPORT-NO-TARGET` | `string` | Any text | `&cNo eligible player found.` | Random teleport no target. |
-| `MESSAGES.RANDOM-TELEPORT-SUCCESS` | `string` | Any text | `&eYou are now with &f{player}&e.` | Random teleport success. |
+
 | `MESSAGES.RESTORE-FAILED` | `string` | Any text | `&cStaff mode restore failed. Contact an admin.` | Restore failed. |
 | `MESSAGES.RECOVERED-AFTER-RESTART` | `string` | Any text | `&eStaff mode was disabled because the server restarted. Y…` | Recovered after restart. |
 | `MESSAGES.TOOL-LOCKED` | `string` | Any text | `&cYour staff tools are locked while Staff Mode is active.` | Tool locked. |
@@ -653,10 +652,10 @@ MESSAGES:
   BETTER-VIEW-ON: '&aBetter View enabled.'
   # The text or value for Better View Off. Available options: Any valid string text
   BETTER-VIEW-OFF: '&cBetter View disabled.'
-  # The text or value for Random Teleport No Target. Available options: Any valid string text
-  RANDOM-TELEPORT-NO-TARGET: '&cNo eligible player found.'
-  # The text or value for Random Teleport Success. Available options: Any valid string text
-  RANDOM-TELEPORT-SUCCESS: '&eYou are now with &f{player}&e.'
+  # The text or value for Spectator On. Available options: Any valid string text
+  SPECTATOR-ON: '&aSpectator enabled.'
+  # The text or value for Spectator Off. Available options: Any valid string text
+  SPECTATOR-OFF: '&cSpectator disabled.'
   # The text or value for Restore Failed. Available options: Any valid string text
   RESTORE-FAILED: '&cStaff mode restore failed. Contact an admin.'
   # The text or value for Recovered After Restart. Available options: Any valid string text

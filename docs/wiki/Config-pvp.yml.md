@@ -26,7 +26,7 @@ run stays in charge of that.
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/pvp.yml` |
 | **Commands** | `/pvp` |
-| **Player-facing text** | Edit `CONFIG.PVP` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.PVP` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

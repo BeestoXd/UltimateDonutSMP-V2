@@ -32,7 +32,7 @@ overwriting it, and drops a copy of the previous version into `config-backups/<t
 | [`LANGUAGE`](#section-language) | section | 2 keys |
 | [`SAVED-LOCATIONS`](#section-saved-locations) | section | 2 keys |
 | [`PORTAL-SYSTEM`](#section-portal-system) | section | 5 keys |
-| [`SETTINGS`](#section-settings) | section | 20 keys |
+| [`SETTINGS`](#section-settings) | section | 21 keys |
 | [`FEATURES_SETTINGS`](#section-features_settings) | section | 1 keys |
 | [`CHAT`](#section-chat) | section | 12 keys |
 | [`SERVER-NOTIFICATIONS`](#section-server-notifications) | section | 5 keys |
@@ -216,12 +216,13 @@ PORTAL-SYSTEM:
 | :--- | :--- | :--- | :--- | :--- |
 | `SETTINGS.USE-BED-SPAWN` | `boolean` | `true`, `false` | `false` | On/off for use bed spawn. |
 | `SETTINGS.HOME-BASE-LIMIT` | `integer` | Any integer | `3` | Homes every player gets when no HOME-PERMISSIONS entry applies to them Raise the HOME-PERMISSIONS entries below to hand out extra homes as a rank perk |
-| `SETTINGS.KILL-SHARD-REWARD` | `integer` | Any integer | `1` | Kill shard reward. |
+| `SETTINGS.KILL-SHARD-REWARD` | `integer` | Any integer | `0` | Shards for killing a player. 0 gives none. |
 | `SETTINGS.KILL-SHARD-MESSAGE` | `string` | Any text | `&7Shards for the kill: &#A303F9+{shards}` | Kill shard message. |
 | `SETTINGS.KILL-SHARD-MESSAGE-BOOSTED` | `string` | Any text | `&7Shards for the kill: &#A303F9+{shards} &7(&ax{multiplie…` | Kill shard message boosted. |
 | `SETTINGS.KILL-SHARD-COOLDOWN-SECONDS` | `integer` | Any integer | `600` | Kill shard cooldown seconds. Seconds. |
 | `SETTINGS.KILL-SHARD-COOLDOWN-MESSAGE` | `string` | Any text | `&cNo Shard &7(killed recently, {time} left)` | Kill shard cooldown message. |
 | `SETTINGS.STARTING-BALANCE` | `decimal` | Any decimal number | `1000.0` | Starting balance. |
+| `SETTINGS.PAYMENT-TAX-PERCENT` | `integer` | Any integer | `2` | What /pay costs the sender on top of the amount, in percent. Nobody gets it, which keeps inflation down. The other player always gets the full amount. 0 switches it off. Auctions and orders have a TAX_PERCENT of their own in auction-house.yml and orders.yml. |
 | `SETTINGS.SALE-MESSAGE` | `string` | Any text | `&a+$%price%` | Sale message. |
 | `SETTINGS.SPAWN-PICKER-MENU` | `boolean` | `true`, `false` | `true` | On/off for spawn picker menu. |
 | `SETTINGS.AFK-PICKER-MENU` | `boolean` | `true`, `false` | `true` | On/off for afk picker menu. |
@@ -299,7 +300,7 @@ SETTINGS:
       "ultimatedonutsmp2.homes.vip+": 27
       "ultimatedonutsmp2.homes.vip": 9
   # The numerical value for Kill Shard Reward. Available options: Any valid integer
-  KILL-SHARD-REWARD: 1
+  KILL-SHARD-REWARD: 0
   # The text or value for Kill Shard Message. Available options: Any valid string text
   KILL-SHARD-MESSAGE: '&7Shards for the kill: &#A303F9+{shards}'
   # The text or value for Kill Shard Message Boosted, shown instead of Shards Kill
@@ -1273,6 +1274,7 @@ LUNAR:
 
 ### `SHARDS.CUBOIDS`
 
+
 #### `SHARDS.CUBOIDS.REGIONS`
 
 ##### `SHARDS.CUBOIDS.REGIONS.spawn`
@@ -1318,17 +1320,20 @@ SKIPPED-WORLDS:
 
 ### `SHARDS.SERVER-WIDE`
 
+Shards for everybody who is online, wherever they are.
+
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARDS.SERVER-WIDE.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `SERVER-WIDE` section on or off. |
-| `SHARDS.SERVER-WIDE.INTERVAL-MINUTES` | `integer` | Any integer | `3` | Interval minutes. Minutes. |
+| `SHARDS.SERVER-WIDE.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `SERVER-WIDE` section on or off. |
+| `SHARDS.SERVER-WIDE.INTERVAL-MINUTES` | `integer` | Any integer | `10` | Minutes between two rewards |
 | `SHARDS.SERVER-WIDE.AMOUNT` | `integer` | Any integer | `1` | How many to give or take. |
-| `SHARDS.SERVER-WIDE.REQUIRED-PERMISSION` | `string` | Any text | `ultimatedonutsmp2.shards.everywhere` | Permission node. Leave empty to allow everyone. |
-| `SHARDS.SERVER-WIDE.RECENT-MOVEMENT-WINDOW` | `integer` | Any integer | `15` | Recent movement window. |
+| `SHARDS.SERVER-WIDE.REQUIRED-PERMISSION` | `string` | Any text | `''` | Only players with this permission get them. Leave it empty for everybody. |
+| `SHARDS.SERVER-WIDE.SKIP-AFK-PLAYERS` | `boolean` | `true`, `false` | `false` | true gives nothing to players who are AFK. |
+| `SHARDS.SERVER-WIDE.RECENT-MOVEMENT-WINDOW` | `integer` | Any integer | `0` | Any number above 0 gives nothing to players who haven't moved since the last reward. 0 doesn't look at it. |
 | `SHARDS.SERVER-WIDE.DISABLE-WHILE-IN-SHARD-CUBOID` | `boolean` | `true`, `false` | `false` | On/off for disable while in shard cuboid. |
-| `SHARDS.SERVER-WIDE.REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shard &8[Everywhere] &7(Tot…` | Reward message. |
+| `SHARDS.SERVER-WIDE.REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shard &7(Total: &#A303F9%to…` | Reward message. |
 | `SHARDS.SERVER-WIDE.BOOSTED-REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shards &7(&ax%multiplier%&7…` | Boosted reward message. |
 | `SHARDS.SERVER-WIDE.SKIPPED-WORLDS` | `list` | A list of values | _list of 1 item_ | The skipped worlds list. |
 
@@ -2227,6 +2232,8 @@ RESPAWN-RTP:
 
 ## Section: `TELEPORT-WARMUP`
 
+Seconds a player has to stand still before a teleport. 0 teleports right away.
+
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
@@ -2235,8 +2242,8 @@ RESPAWN-RTP:
 | `TELEPORT-WARMUP.TEAM-HOME` | `integer` | Any integer | `5` | Team home. |
 | `TELEPORT-WARMUP.SPAWN` | `integer` | Any integer | `5` | Spawn. |
 | `TELEPORT-WARMUP.AFK` | `integer` | Any integer | `5` | Afk. |
-| `TELEPORT-WARMUP.TPA` | `integer` | Any integer | `5` | Tpa. |
-| `TELEPORT-WARMUP.TPAHERE` | `integer` | Any integer | `5` | Tpahere. |
+| `TELEPORT-WARMUP.TPA` | `integer` | Any integer | `0` | After somebody accepted a /tpa |
+| `TELEPORT-WARMUP.TPAHERE` | `integer` | Any integer | `0` | After somebody accepted a /tpahere |
 | `TELEPORT-WARMUP.WARP` | `integer` | Any integer | `5` | Warp. |
 | `TELEPORT-WARMUP.RTP` | `integer` | Any integer | `0` | Rtp. |
 
@@ -2244,7 +2251,7 @@ RESPAWN-RTP:
 <summary>Default <code>TELEPORT-WARMUP</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Teleport Warmup.
+# Seconds a player has to stand still before a teleport. 0 teleports right away.
 TELEPORT-WARMUP:
   # The numerical value for Home. Available options: Any valid integer
   HOME: 0
@@ -2254,10 +2261,10 @@ TELEPORT-WARMUP:
   SPAWN: 5
   # The numerical value for Afk. Available options: Any valid integer
   AFK: 5
-  # The numerical value for Tpa. Available options: Any valid integer
-  TPA: 5
-  # The numerical value for Tpahere. Available options: Any valid integer
-  TPAHERE: 5
+  # After somebody accepted a /tpa
+  TPA: 0
+  # After somebody accepted a /tpahere
+  TPAHERE: 0
   # The numerical value for Warp. Available options: Any valid integer
   WARP: 5
   # The numerical value for Rtp. Available options: Any valid integer

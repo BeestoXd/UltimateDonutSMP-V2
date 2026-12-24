@@ -59,7 +59,7 @@ Tab completion is suppressed for any command whose feature group is disabled, re
 | Command | Aliases | Usage | Permission | Description |
 |---------|---------|-------|------------|-------------|
 | `/balance` | `/bal`, `/money` | `/balance [player]` | `ultimatedonutsmp2.command.balance` | Show your own money balance, or another player's. |
-| `/pay` | — | `/pay <player> <amount>` | `ultimatedonutsmp2.command.pay` | Transfer money to another player. |
+| `/pay` | — | `/pay <player> <amount>` | `ultimatedonutsmp2.command.pay` | Transfer money to another player. Without a name it lists the players you can pay. The sender pays the tax from `SETTINGS.PAYMENT-TAX-PERCENT` on top. |
 | `/addmoney` | — | `/addmoney <player> <amount>` | `ultimatedonutsmp2.command.addmoney`; action check `ultimatedonutsmp2.admin.addmoney` | Add money to a player's balance. |
 | `/removemoney` | — | `/removemoney <player> <amount>` | `ultimatedonutsmp2.command.removemoney`; action check `ultimatedonutsmp2.admin.removemoney` | Remove money from a player's balance. |
 | `/setmoney` | — | `/setmoney <player> <amount>` | `ultimatedonutsmp2.command.setmoney`; action check `ultimatedonutsmp2.admin.setmoney` | Set a player's balance to an exact value. |
@@ -80,7 +80,7 @@ Tab completion is suppressed for any command whose feature group is disabled, re
 | `/shardshop` | — | `/shardshop [reload\|legacy]` | `ultimatedonutsmp2.command.shardshop`; `reload` requires `ultimatedonutsmp2.admin.shop` | Open the shard-currency shop. Shares the executor with `/shop`. |
 | `/sell` | — | `/sell` | `ultimatedonutsmp2.command.sell` | Open the sell menu. |
 | `/sellall` | — | `/sellall` | `ultimatedonutsmp2.command.sellall` | Open the confirmation menu to sell every sellable item in your inventory. |
-| `/sellhand` | — | `/sellhand [amount]` | `ultimatedonutsmp2.command.sellhand` | Sell the item held in your main hand. Any `[amount]` argument is ignored at runtime and the command sells the entire held stack; see [Known inconsistencies](#known-inconsistencies). |
+| `/sellhand` | — | `/sellhand [amount]` | `ultimatedonutsmp2.command.sellhand` | Sell the item in your main hand: the whole stack, or `[amount]` pieces of it. |
 | `/sellhistory` | — | `/sellhistory` | `ultimatedonutsmp2.command.sellhistory` | View your recent sell transactions. |
 | `/sellmulti` | — | `/sellmulti [category]` | `ultimatedonutsmp2.command.sellmulti` | Open the sell multiplier menu. |
 | `/sellmultiplier` | — | `/sellmultiplier [category]` | `ultimatedonutsmp2.command.sellmulti` | Identical to `/sellmulti`; note that it reuses the `sellmulti` node rather than declaring its own. |
@@ -133,8 +133,8 @@ Each action is checked against `ultimatedonutsmp2.auctionhouse.<action>` **or** 
 | `claims` | — | `ultimatedonutsmp2.auctionhouse.claims` / `donutauction.claims` | View and collect sale proceeds and expired items. |
 | `cancel` | — | `ultimatedonutsmp2.auctionhouse.cancel` / `donutauction.cancel` | Cancel one of your own listings. |
 | `limit` | — | `ultimatedonutsmp2.auctionhouse.limit` / `donutauction.limit` | Report your current listing limit. Not listed in the `plugin.yml` usage string. |
-| `fastbuy` | — | `ultimatedonutsmp2.auctionhouse.fastbuy` / `donutauction.fastbuy` | Toggle the confirmation-free buying preference. Not declared in `plugin.yml`. |
-| `fastsell` | — | `ultimatedonutsmp2.auctionhouse.fastsell` / `donutauction.fastsell` | Toggle the confirmation-free selling preference. Not declared in `plugin.yml`. |
+| `fastbuy` | — | `ultimatedonutsmp2.auctionhouse.fastbuy` / `donutauction.fastbuy` | Toggle buying without the confirm menu. Everybody has the permission by default. |
+| `fastsell` | — | `ultimatedonutsmp2.auctionhouse.fastsell` / `donutauction.fastsell` | Toggle selling without the confirm menu. Everybody has the permission by default. |
 | `reload` | — | `ultimatedonutsmp2.admin.auctionhouse` | Reload Auction House settings. |
 
 Words that are not one of those subcommands are a search as well. `/ah neth boot prot 4` opens the browser on netherite boots with Protection IV or higher, and `/ah search neth boot prot 4` does the same thing. `prot4` and `prot iv` count as Protection IV.
@@ -145,26 +145,26 @@ Buying from the browse menu is checked against `ultimatedonutsmp2.auctionhouse.b
 
 | Command | Aliases | Usage | Permission | Description |
 |---------|---------|-------|------------|-------------|
-| `/home` | — | `/home [name]` | `ultimatedonutsmp2.command.home` | Teleport to one of your homes. |
-| `/homes` | — | `/homes` | `ultimatedonutsmp2.command.homes` | Open the homes dialog. |
-| `/sethome` | — | `/sethome [name]` | `ultimatedonutsmp2.command.sethome` | Create a home at your position, subject to your home slot tier. |
-| `/delhome` | — | `/delhome <name>` | `ultimatedonutsmp2.command.delhome` | Delete one of your homes. |
-| `/renamehome` | — | `/renamehome <old> <new>` | `ultimatedonutsmp2.command.renamehome` | Rename one of your homes. |
+| `/home` | — | `/home [name or number]` | `ultimatedonutsmp2.command.home` | Teleport to one of your homes. Without a name it goes to the home called `home`, or opens the list when you have none with that name. `/home 2` goes to `Home 2`. |
+| `/homes` | — | `/homes` | `ultimatedonutsmp2.command.homes` | Open the list of your homes. |
+| `/sethome` | — | `/sethome [name]` | `ultimatedonutsmp2.command.sethome` | Create a home at your position, subject to your home slot tier. Without a name it becomes the next free `Home 1`, `Home 2` and so on. |
+| `/delhome` | — | `/delhome <name or number>` | `ultimatedonutsmp2.command.delhome` | Delete one of your homes. |
+| `/renamehome` | — | `/renamehome <old> <new>` | `ultimatedonutsmp2.command.renamehome` | Rename one of your homes. The old one can be given as a number, and both names may contain spaces. |
 | `/spawn` | — | `/spawn [set\|setspawn\|setup]` | `ultimatedonutsmp2.command.spawn`; the sub-arguments require `ultimatedonutsmp2.command.setspawn` or `ultimatedonutsmp2.admin.setup` | Teleport to spawn, or set the spawn location. |
 | `/setspawn` | — | `/setspawn` | `ultimatedonutsmp2.command.setspawn`; also accepts `ultimatedonutsmp2.admin.setup` | Set the server spawn location. |
 | `/afk` | — | `/afk [set\|setafk\|setup]` | `ultimatedonutsmp2.command.afk`; the sub-arguments require `ultimatedonutsmp2.command.setafk` or `ultimatedonutsmp2.admin.setup` | Go to the AFK zone, or set its location. |
 | `/setafk` | — | `/setafk` | `ultimatedonutsmp2.command.setafk`; also accepts `ultimatedonutsmp2.admin.setup` | Set the AFK zone location. |
-| `/rtp` | — | `/rtp [world]` | `ultimatedonutsmp2.command.rtp` | Random teleport, with cooldown resolved from the RTP cooldown tier. |
+| `/rtp` | — | `/rtp [world]` | `ultimatedonutsmp2.command.rtp` | Random teleport, into the named world or the one from `SETTINGS.DEFAULT-WORLD` in `rtp.yml`. `RTP-PICKER-MENU.ENABLED: true` opens a menu of worlds for `/rtp` without one. The cooldown comes from the RTP cooldown tier. |
 | `/rtpq` | `/rtpqueue` | `/rtpq [join\|leave]` | `ultimatedonutsmp2.command.rtpq` | Join or leave the RTP matchmaking queue. Queue position uses the RTP priority tier. |
 | `/warp` | — | `/warp [name]` | `ultimatedonutsmp2.command.warp` | Teleport to a public warp, or open the warp list. |
 | `/warpmanager` | — | `/warpmanager <create\|delete\|list> [name]` | `ultimatedonutsmp2.command.warpmanager`; action checks `ultimatedonutsmp2.admin.warpmanager`, `.setwarp`, `.delwarp` | Manage public warps. |
 | `/setwarp` | — | `/setwarp <name>` | `ultimatedonutsmp2.command.setwarp`; action check `ultimatedonutsmp2.admin.setwarp` | Create a warp at your position. Shares the executor with `/warpmanager`. |
 | `/delwarp` | — | `/delwarp <name>` | `ultimatedonutsmp2.command.delwarp`; action check `ultimatedonutsmp2.admin.delwarp` | Delete a warp. Shares the executor with `/warpmanager`. |
 | `/portalmanager` | — `/portalmanager <list\|info\|create\|delete\|setcuboid\|setdestination\|setdisplay\|toggle\|setpriority\|sethologramhere>` | see Usage | `ultimatedonutsmp2.command.portalmanager`; action check `ultimatedonutsmp2.admin.portalmanager` | Manage RTP portal triggers. |
-| `/tpa` | — | `/tpa <player>` | `ultimatedonutsmp2.command.tpa` | Request to teleport to a player. |
+| `/tpa` | — | `/tpa [player]` | `ultimatedonutsmp2.command.tpa` | Request to teleport to a player. Without a name it shows the requests waiting for you and the players you can ask. |
 | `/tpahere` | — | `/tpahere <player>` | `ultimatedonutsmp2.command.tpahere` | Request that a player teleports to you. |
 | `/tpaccept` | — | `/tpaccept [player]` | `ultimatedonutsmp2.command.tpaccept` | Accept a pending teleport request. A name accepts that player. No name accepts the newest request. |
-| `/tpadeny` | — | `/tpadeny [player]` | `ultimatedonutsmp2.command.tpadeny` | Deny a pending teleport request. A name denies that player. No name denies the newest request. |
+| `/tpadeny` | `/tpdeny` | `/tpadeny [player]` | `ultimatedonutsmp2.command.tpadeny` | Deny a pending teleport request. A name denies that player. No name denies the newest request. |
 | `/tpacancel` | — | `/tpacancel` | `ultimatedonutsmp2.command.tpacancel` | Cancel your outgoing teleport requests. |
 | `/tpauto` | — | `/tpauto` | `ultimatedonutsmp2.command.tpauto` | Toggle automatic acceptance of `/tpa` requests. While it is on, the action bar says you have tpauto on. Dying turns it off. |
 | `/tpahereauto` | — | `/tpahereauto` | `ultimatedonutsmp2.command.tpahereauto` | Toggle automatic acceptance of `/tpahere` requests. |
@@ -311,20 +311,23 @@ Both commands require `ultimatedonutsmp2.admin.duels` and `ultimatedonutsmp2.adm
 | `/msg` | `/message`, `/tell`, `/whisper`, `/w` | `/msg <player> <message>` | `ultimatedonutsmp2.command.msg`; action check `ultimatedonutsmp2.message` | Send a private message. |
 | `/reply` | `/r` | `/reply <message>` | `ultimatedonutsmp2.command.reply`; action check `ultimatedonutsmp2.message` | Reply to your last private conversation. |
 | `/pm` | `/togglepm`, `/privatemessages` | `/pm` | `ultimatedonutsmp2.command.pm`; action check `ultimatedonutsmp2.message.toggle` | Toggle whether you receive private messages. |
-| `/ignore` | — | `/ignore <player\|list>` | `ultimatedonutsmp2.command.ignore`; action check `ultimatedonutsmp2.ignore` | Add a player to your ignore list, or list it. |
-| `/unignore` | — | `/unignore <player>` | `ultimatedonutsmp2.command.unignore`; action check `ultimatedonutsmp2.ignore` | Remove a player from your ignore list. |
+| `/ignore` | `/block` | `/ignore <player\|list>` | `ultimatedonutsmp2.command.ignore`; action check `ultimatedonutsmp2.ignore` | Add a player to your ignore list, or list it. You no longer see their public chat, and their private messages, teleport requests and duel requests don't reach you. |
+| `/unignore` | `/unblock` | `/unignore <player>` | `ultimatedonutsmp2.command.unignore`; action check `ultimatedonutsmp2.ignore` | Remove a player from your ignore list. |
 | `/helpop` | — | `/helpop <message>` | `ultimatedonutsmp2.command.helpop`; action check `ultimatedonutsmp2.helpop` | Request staff assistance. |
 | `/report` | — | `/report <player> <reason>` | `ultimatedonutsmp2.command.report`; action check `ultimatedonutsmp2.report` | Report a player to online staff. |
 | `/team` | — | `/team <create\|disband\|invite\|kick\|join\|leave\|home\|sethome\|delhome\|chat\|info\|pvp>` | `ultimatedonutsmp2.command.team` | Team creation, membership, team home and team chat. |
 | `/friend` | — | `/friend [list\|friends\|following\|followers\|add\|remove\|search\|reload]` | `ultimatedonutsmp2.command.friend`; action check `ultimatedonutsmp2.friends`; `reload` requires `donutfriends.admin` | Friends and follows. Same executor as `/friends`. |
 | `/friends` | — | `/friends [list\|friends\|following\|followers\|add\|remove\|search\|reload]` | `ultimatedonutsmp2.command.friends`; action check `ultimatedonutsmp2.friends`; `reload` requires `donutfriends.admin` | Friends and follows. |
+| `/follow` | — | `/follow <player>` | `ultimatedonutsmp2.command.follow` | Follow a player. They don't have to accept, and two players who follow each other are friends. |
+| `/unfollow` | — | `/unfollow <player>` | `ultimatedonutsmp2.command.unfollow` | Stop following a player. |
+| `/website` | — | `/website` | `ultimatedonutsmp2.command.website` | Show the website from `SOCIAL.WEBSITE`. |
 | `/discord` | — | `/discord` | `ultimatedonutsmp2.command.discord` | Show the Discord link from `SOCIAL.DISCORD`. |
 | `/twitter` | — | `/twitter` | `ultimatedonutsmp2.command.twitter` | Show the Twitter/X link from `SOCIAL.TWITTER`. |
 | `/store` | — | `/store` | `ultimatedonutsmp2.command.store` | Show the store link from `SOCIAL.STORE`. |
 | `/social` | `/media` | `/social` | `ultimatedonutsmp2.command.social` | Show all configured social links. |
 | `/voicechatconsent` | `/vcconsent`, `/voiceconsent` | `/voicechatconsent [revoke]` | `ultimatedonutsmp2.command.voicechatconsent` | Open the voice chat consent menu, or revoke consent. |
 
-`/discord`, `/twitter`, `/store` and `/social` share a single executor that selects the configuration key from the command label.
+`/website`, `/discord`, `/twitter`, `/store` and `/social` share a single executor that selects the configuration key from the command label.
 
 A received `/msg` is clickable when the sender is a player. The click puts `/msg <name> ` into the chat box, with a space after the name, so the reply can be typed immediately. That name is the one other players see, including a disguise alias. The receiver also hears `PRIVATE_MESSAGE.RECEIVED` from `sounds.yml`, unless notification sounds are off in `/settings` or that sound value is empty.
 
@@ -352,18 +355,19 @@ Entry to `/chat` requires at least one of `ultimatedonutsmp2.staff.chat.use`, `.
 | `kick` | `<player>` | Command gate only | Remove a member. |
 | `home` / `sethome` / `delhome` | — | Command gate only | Use, set or delete the team home. |
 | `chat` | — | Command gate only | Toggle team chat. |
-| `info` | `[team]` | Command gate only | Show team information. |
+| `info` | `[team]` | Command gate only | Show team information. Without a name it is your own team. |
 | `pvp` | — | Command gate only | Toggle team-internal PvP. |
 
 ## Player Settings & Info
 
 | Command | Aliases | Usage | Permission | Description |
 |---------|---------|-------|------------|-------------|
-| `/menu` | `/donut`, `/dialog` | `/menu` | `ultimatedonutsmp2.command.menu` | Open the main dialog menu. |
+| `/menu` | `/donut`, `/dialog` | `/menu` | `ultimatedonutsmp2.command.menu` | Open the main menu. |
 | `/settings` | — | `/settings` | `ultimatedonutsmp2.command.settings` | Open your personal settings menu. |
 | `/stats` | — | `/stats [player]` | `ultimatedonutsmp2.command.stats` | View player statistics. |
 | `/ping` | — | `/ping [player]` | `ultimatedonutsmp2.command.ping` | Check your latency or another online player's. |
 | `/playtime` | `/pt` | `/playtime [player]` | `ultimatedonutsmp2.command.playtime` | Check playtime. |
+| `/whereami` | — | `/whereami` | `ultimatedonutsmp2.command.whereami` | Show your world and coordinates, and the server on a network. The coordinates are left out while Randomized Coords is on in `/settings`. |
 | `/leaderboard` | `/lb`, `/top`, `/leaderboards`, `/baltop` | `/leaderboard [type]` | `ultimatedonutsmp2.command.leaderboard` | View leaderboards. |
 | `/ranks` | `/rank` | `/ranks` | `ultimatedonutsmp2.command.ranks` | View rank perks. |
 | `/rules` | — | `/rules` | `ultimatedonutsmp2.command.rules` | View server rules. |
@@ -451,7 +455,7 @@ All punishment commands share one executor, which dispatches on the command labe
 | `/unblacklist` | — | `/unblacklist <player> [reason]` | `ultimatedonutsmp2.staff.punishments.unblacklist` | Remove active blacklist records. |
 | `/warn` | — | `/warn <player> [reason]` | `ultimatedonutsmp2.staff.punishments.create` | Warn a player and record the punishment. |
 | `/kick` | — | `/kick <player> [reason]` | `ultimatedonutsmp2.staff.punishments.create` | Kick a player and record the punishment. |
-| `/offend` | — | `/offend <player> <reason> [time] [wipe]` | `ultimatedonutsmp2.staff.punishments.offend`; also checks `ultimatedonutsmp2.staff.punishments.create` | Apply a preset offence from `offenses.yml`, with an optional duration and wipe override (`wipe`/`true`/`nowipe`/`false`). |
+| `/offend` | `/sus` | `/offend <player> [reason] [time] [wipe]` | `ultimatedonutsmp2.staff.punishments.offend`; also checks `ultimatedonutsmp2.staff.punishments.create` | Apply a preset offence from `offenses.yml`, with an optional duration and wipe override (`wipe`/`true`/`nowipe`/`false`). Without a reason it opens the offence menu. |
 | `/punishments` | `/phistory` | `/punishments [player]` | `ultimatedonutsmp2.command.punishments`; GUI actions use `ultimatedonutsmp2.staff.punishments.view` and `.delete` | Browse punishment history, server-wide or per player. |
 
 Two nodes govern who may be punished: a target holding `ultimatedonutsmp2.admin.punishments.exempt` cannot be punished, unless the issuing staff member holds `ultimatedonutsmp2.admin.punishments.exempt.bypass`.
@@ -493,6 +497,7 @@ Two nodes govern who may be punished: a target holding `ultimatedonutsmp2.admin.
 | Command | Aliases | Usage | Permission | Description |
 |---------|---------|-------|------------|-------------|
 | `/ultimatedonutsmp2` | `/uds`, `/udsmp` | `/ultimatedonutsmp2 <reload\|statswipe\|optimize\|setup\|features\|maintenance>` | `ultimatedonutsmp2.command.ultimatedonutsmp2`; each subcommand has its own `ultimatedonutsmp2.admin.*` node | Plugin administration entry point. |
+| `/uds2a` | — | `/uds2a [ranks]` | `ultimatedonutsmp2.command.uds2a` | Edit the YAML files in a dialog. See [Editing a file in the game](Configuration-Reference#editing-a-file-in-the-game). `ranks` sets up the donut ranks in LuckPerms. |
 | `/cuboid` | — | `/cuboid <wand\|create\|delete\|list\|setspawn\|delspawn\|bind\|reload>` | `ultimatedonutsmp2.command.cuboid`; action check `ultimatedonutsmp2.admin.cuboid` | Manage cuboid regions and bind them to systems. |
 | `/kill` | — | `/kill` | `ultimatedonutsmp2.command.kill` | Open a confirmation menu to kill yourself. Blocked while combat-tagged. |
 
@@ -593,15 +598,15 @@ Every node below is declared in `src/main/resources/plugin.yml`, 260 in total. D
 
 ### `ultimatedonutsmp2.command.*`
 
-`ultimatedonutsmp2.command.*` (default `op`) is a wildcard granting all 136 declared children. Defaults split into two groups.
+`ultimatedonutsmp2.command.*` (default `op`) is a wildcard for every command of the plugin, including `/god` through `ultimatedonutsmp2.staff.god`. The defaults of the single nodes split into two groups.
 
 Nodes with default `true` (available to everyone):
 
-`afk`, `auctionhouse`, `balance`, `bounty`, `chat`, `crates`, `delhome`, `discord`, `draw`, `duel`, `enderchest`, `ffa`, `ffastats`, `friend`, `friends`, `help`, `helpop`, `home`, `homes`, `ignore`, `keys`, `leaderboard`, `leave`, `menu`, `meta`, `msg`, `nightvision`, `orders`, `pay`, `phantom`, `ping`, `playtime`, `pm`, `pvp`, `queue`, `ranks`, `renamehome`, `reply`, `report`, `rtp`, `rtpq`, `rules`, `sell`, `sellall`, `sellhand`, `sellhistory`, `sellmulti`, `sellprogress`, `sethome`, `settings`, `shardpay`, `shards`, `shardshop`, `shop`, `social`, `spawn`, `spawner`, `stats`, `store`, `team`, `tpa`, `tpacancel`, `tpaccept`, `tpadeny`, `tpahere`, `tpahereauto`, `tpauto`, `twitter`, `unignore`, `voicechatconsent`, `warp`, `worth`.
+`afk`, `auctionhouse`, `balance`, `bounty`, `chat`, `crates`, `delhome`, `discord`, `draw`, `duel`, `enderchest`, `ffa`, `ffastats`, `follow`, `friend`, `friends`, `help`, `helpop`, `home`, `homes`, `ignore`, `keys`, `leaderboard`, `leave`, `menu`, `meta`, `msg`, `nightvision`, `orders`, `pay`, `phantom`, `ping`, `playtime`, `pm`, `pvp`, `queue`, `ranks`, `renamehome`, `reply`, `report`, `rtp`, `rtpq`, `rules`, `sell`, `sellall`, `sellhand`, `sellhistory`, `sellmulti`, `sellprogress`, `sethome`, `settings`, `shardpay`, `shards`, `shardshop`, `shop`, `social`, `spawn`, `spawner`, `stats`, `store`, `team`, `tpa`, `tpacancel`, `tpaccept`, `tpadeny`, `tpahere`, `tpahereauto`, `tpauto`, `twitter`, `unfollow`, `unignore`, `voicechatconsent`, `warp`, `website`, `whereami`, `worth`.
 
 Nodes with default `op`:
 
-`addmoney`, `addshards`, `alts`, `amethysttool`, `amod`, `arena`, `ban`, `blacklist`, `chatlog`, `clearlag`, `crate`, `create`, `cuboid`, `delwarp`, `disguise`, `ecsee`, `fakeplayer`, `feed`, `ffaarena`, `findplayer`, `fly`, `flyspeed`, `flyspeed.others`, `freeze`, `gamemode`, `heal`, `hide`, `invsee`, `kick`, `kill`, `logs`, `maintenance`, `mute`, `offend`, `playerunwipe`, `playerwipe`, `portalmanager`, `profileviewer`, `punishments`, `randomteleport`, `removemoney`, `removeshards`, `rename`, `safety`, `seehomes`, `servers`, `serverwipe`, `setmoney`, `setshards`, `setwarp`, `spawnstash`, `staffchat`, `stafflist`, `staffmode`, `teleport`, `tempban`, `tempmute`, `topsell`, `ultimatedonutsmp2`, `unban`, `unblacklist`, `unmute`, `vanish`, `vcmute`, `vcunmute`, `warn`, `warpmanager`.
+`addmoney`, `addshards`, `alts`, `amethysttool`, `amod`, `arena`, `ban`, `blacklist`, `chatlog`, `clearlag`, `crate`, `create`, `cuboid`, `delwarp`, `disguise`, `ecsee`, `fakeplayer`, `feed`, `ffaarena`, `findplayer`, `fly`, `flyspeed`, `flyspeed.others`, `freeze`, `gamemode`, `heal`, `hide`, `invsee`, `kick`, `kill`, `logs`, `maintenance`, `mute`, `offend`, `playerunwipe`, `playerwipe`, `portalmanager`, `profileviewer`, `punishments`, `randomteleport`, `removemoney`, `removeshards`, `rename`, `safety`, `seehomes`, `servers`, `serverwipe`, `setafk`, `setmoney`, `setshards`, `setspawn`, `setwarp`, `spawnstash`, `staffchat`, `stafflist`, `staffmode`, `teleport`, `tempban`, `tempmute`, `topsell`, `uds2a`, `ultimatedonutsmp2`, `unban`, `unblacklist`, `unmute`, `vanish`, `vcmute`, `vcunmute`, `warn`, `warpmanager`.
 
 Ten of these nodes are declared as parents of a punishment child, so granting the command node also grants the action node:
 
@@ -727,17 +732,17 @@ Every node here mirrors the `ultimatedonutsmp2.auctionhouse.*` node of the same 
 | `ultimatedonutsmp2.message.bypass-disabled` | op | Message a player who has private messages disabled. |
 | `ultimatedonutsmp2.report` | true | Report players to staff. |
 | `ultimatedonutsmp2.servers` | false | Access the network servers status menu. |
-| `ultimatedonutsmp2.shards.everywhere` | false | Receive passive Shards Everywhere rewards. Overridable via `SHARDS.SERVER-WIDE.REQUIRED-PERMISSION`. |
+| `ultimatedonutsmp2.shards.everywhere` | false | Receive passive Shards Everywhere rewards while `SHARDS.SERVER-WIDE.REQUIRED-PERMISSION` names it. New servers leave that setting empty, so everybody gets them. |
 | `ultimatedonutsmp2.spawner.bypass` | false | Break spawners without a Silk Touch pickaxe while `REQUIRE_SILK_TOUCH` is enabled. |
 
 ### Nodes checked in Java but not declared in `plugin.yml`
 
-These 38 nodes are enforced at runtime but have no declaration, so they have no Bukkit default and will not appear in permission-plugin tab completion. They must be granted explicitly. The five numbered prefixes are listed here in their raw form because they are only ever used as a prefix plus an integer.
+These nodes are enforced at runtime but have no declaration, so they have no Bukkit default and will not appear in permission-plugin tab completion. They must be granted explicitly. The numbered prefixes are listed here in their raw form because they are only ever used as a prefix plus an integer.
 
 | Node | Where it is used |
 |------|------------------|
 | `anvilmod.admin` | `/amod` |
-| `safety.use`, `safety.add`, `safety.reload` | `/safety` (these three are additional to the 38 and likewise undeclared) |
+| `safety.use`, `safety.add`, `safety.reload` | `/safety` |
 | `donutauction.fastbuy` | Auction House browse menu |
 | `donutauction.fastsell` | `/auctionhouse fastsell` |
 | `donutfriends.admin` | `/friend reload`, `/friends reload` |
@@ -753,11 +758,7 @@ These 38 nodes are enforced at runtime but have no declaration, so they have no 
 | `ultimatedonutsmp2.admin.sellstats` | `/topsell` |
 | `ultimatedonutsmp2.admin.spawnstash` | `/spawnstash remove`, `/spawnstash reload` |
 | `ultimatedonutsmp2.admin.teleportareas.delete` | Teleport area menu |
-| `ultimatedonutsmp2.auctionhouse.fastbuy` | Auction House browse menu |
-| `ultimatedonutsmp2.auctionhouse.fastsell` | `/auctionhouse fastsell` |
 | `ultimatedonutsmp2.auctionhouse.limit.<N>` | Auction House listing limit tier |
-| `ultimatedonutsmp2.command.setafk` | `/setafk` and `/afk set` |
-| `ultimatedonutsmp2.command.setspawn` | `/setspawn` and `/spawn set` |
 | `ultimatedonutsmp2.enderchest.rows.<N>` | Ender Chest row tier |
 | `ultimatedonutsmp2.hide.scramble` | `/hide scramble` |
 | `ultimatedonutsmp2.hide.disguise` | `/disguise <alias>` |
@@ -768,7 +769,6 @@ These 38 nodes are enforced at runtime but have no declaration, so they have no 
 | `ultimatedonutsmp2.preventdrop.bypass` | Item drop prevention; configurable via `PREVENT-ITEM-DROP.BYPASS-PERMISSION` |
 | `ultimatedonutsmp2.rtp.cooldown.<seconds>` | RTP cooldown tier |
 | `ultimatedonutsmp2.rtp.priority.<N>` | RTP queue priority tier |
-| `ultimatedonutsmp2.staff.punishments.offend` | `/offend` — this is the command's gate, declared on the command but not in the permissions block |
 | `ultimatedonutsmp2.staff.spawnstash` | `/spawnstash` |
 | `ultimatedonutsmp2.staff.spawnstash.alert` | SpawnStash trip alerts |
 | `ultimatedonutsmp2.staff.spawnstash.bypass` | Not triggering a SpawnStash |
@@ -784,9 +784,7 @@ These are real, verified mismatches between `plugin.yml` and the Java source. Th
 
 **`/spawnstash` command node and runtime node differ.** The command gate is `ultimatedonutsmp2.command.spawnstash` (default `op`), but every action inside the command checks `ultimatedonutsmp2.staff.spawnstash` for ordinary use and `ultimatedonutsmp2.admin.spawnstash` for `remove` and `reload`. Neither runtime node is declared in `plugin.yml`, and `ultimatedonutsmp2.admin.spawnstash` is not a child of `ultimatedonutsmp2.admin`. Grant all three explicitly.
 
-**`/god` has no `command.` node.** Unlike every other staff command, `/god` is gated directly by `ultimatedonutsmp2.staff.god` in `plugin.yml`. There is no `ultimatedonutsmp2.command.god`, so `ultimatedonutsmp2.command.*` does not grant it; `ultimatedonutsmp2.staff.mode` does, because `staff.god` is one of its children.
-
-**`/setspawn`, `/setafk` and `/offend` gates are undeclared.** These three commands name `ultimatedonutsmp2.command.setspawn`, `ultimatedonutsmp2.command.setafk` and `ultimatedonutsmp2.staff.punishments.offend` as their `permission:` value, but those nodes are absent from the `permissions:` block. As undeclared nodes they have no default and are not children of `ultimatedonutsmp2.command.*`, so operators pass via operator status while non-operator staff need an explicit grant. Note that `/spawn set` and `/afk set` accept `ultimatedonutsmp2.admin.setup` as an alternative, which *is* declared.
+**`/god` has no `command.` node.** Unlike every other staff command, `/god` is gated directly by `ultimatedonutsmp2.staff.god` in `plugin.yml`. There is no `ultimatedonutsmp2.command.god`. `ultimatedonutsmp2.command.*` and `ultimatedonutsmp2.staff.mode` both include `ultimatedonutsmp2.staff.god`.
 
 **The `donutauction.*` alias family is fully live.** All seven Auction House actions accept either `ultimatedonutsmp2.auctionhouse.<action>` or `donutauction.<action>`, and both families are declared with default `true`. The listing limit resolver additionally reads `donutauction.limit.<N>`. If you intend to restrict the Auction House, you must negate both families; revoking only the `ultimatedonutsmp2.` nodes leaves the aliases granting access.
 
@@ -797,6 +795,4 @@ These are real, verified mismatches between `plugin.yml` and the Java source. Th
 **`/safety` uses a bare namespace.** Its runtime checks are `safety.use`, `safety.add` and `safety.reload`, outside the plugin's own namespace and undeclared in `plugin.yml`.
 
 **Twenty-three declared nodes never appear in Java.** Besides the `ultimatedonutsmp2.command.*` family, which Bukkit enforces from `plugin.yml` and which therefore does not need string literals, several feature nodes are declared but not referenced in the source: `ultimatedonutsmp2.admin.ecsee`, `ultimatedonutsmp2.staff.freeze`, `ultimatedonutsmp2.staff.freeze.alert`, `ultimatedonutsmp2.staff.freeze.exempt`, `ultimatedonutsmp2.staff.invsee.modify`, `ultimatedonutsmp2.staff.mode` and its six `mode.*` children, `ultimatedonutsmp2.enderchest`, and the `auctionhouse`/`donutauction` `cancel`, `claims`, `limit`, `my` and `sell` nodes, which are constructed dynamically as `"ultimatedonutsmp2.auctionhouse." + action` rather than written out. In the Auction House case the nodes do work; in the freeze and staff-mode cases they are consumed by their respective managers through parent relationships and hotbar wiring rather than direct literal checks, so treat them as advisory until you have tested your own group setup.
-
-**`/sellhand [amount]` ignores the quantity argument.** `plugin.yml` advertises `/sellhand [amount]` and tab completion suggests quantity values, but the command executor always sells the complete item stack held in your main hand.
 

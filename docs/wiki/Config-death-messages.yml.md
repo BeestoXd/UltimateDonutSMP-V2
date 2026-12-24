@@ -16,7 +16,7 @@ damager or hostile projectile knocked or pushed the player into a hazard.
 | | |
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/death-messages.yml` |
-| **Player-facing text** | Edit `DEATH_MESSAGES` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `DEATH_MESSAGES` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

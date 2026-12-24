@@ -754,7 +754,7 @@ class Page(object):
         if entry.get('commands'):
             facts.append('| **Commands** | %s |' % entry['commands'])
         facts.append('| **Player-facing text** | %s |' % (
-            'Edit `%s` in `languages/<locale>.yml` \u2014 not this file' % loc
+            '`%s` in `languages/<locale>.yml`. A text you change in this file wins over it' % loc
             if loc else 'Not translated. Edit this file directly.'))
         facts.append('| **Reload** | `%s` |' % reload)
         self.out[facts_at] = '\n'.join(facts)
@@ -786,10 +786,25 @@ key, type, and shipped default. `plugin.yml` is not listed — edit commands thr
 - Dialog screens need a **Java client 1.21.6 or newer**. 1.21.5 and older render a broken UI.
   See [Dialog API & older clients](Dialog-API-and-Older-Clients).
 - New keys from an update are merged in. Your old file is copied to `config-backups/`.
+  Entries you deleted stay deleted, see
+  [What an update does to your files](Installation-and-Setup#what-an-update-does-to-your-files).
   Crates you defined, plus `pvp.yml` `ARENA`/`KITS` and the arena blocks in `duels.yml` /
   `ffa.yml`, are never overwritten.
 - If a file is marked **translated**, change wording in `languages/<locale>.yml` and leave
-  this file for layout and numbers. See [Localization & Messages](Localization-and-Messages).
+  this file for layout and numbers. A text you change here anyway wins over the language file. See [Localization & Messages](Localization-and-Messages).
+
+## Editing a file in the game
+
+`/uds2a` opens these files in a dialog, for operators and everybody with `ultimatedonutsmp2.command.uds2a`.
+Pick a file, open a section, change a value, and press Save changes. That writes the file and reloads the
+plugin.
+
+- Only the value you changed is written. Comments and everything else in the file stay as they are, and
+  the version from before goes to `config-backups/uds2a-<timestamp>/`.
+- In a list every line has a box. Empty a box to remove its line. Lines that were empty before stay.
+- Language files are not offered there, they have thousands of texts.
+- It needs dialogs, so it works on Paper, Purpur, Pufferfish and Folia. On Spigot, edit the files by hand.
+- `/uds2a ranks` sets up the three donut ranks in LuckPerms. That needs LuckPerms and PlaceholderAPI.
 
 ## I want to\u2026
 
@@ -840,7 +855,7 @@ BLURBS = {
     'orders.yml': 'Buy-order board, matching, Bedrock forms',
     'pvp.yml': 'Ranked arena, Elo, kits, schematic reset',
     'rtp.yml': 'Random teleport worlds, cache, and queue',
-    'scoreboard.yml': 'Sidebar layouts (MODERN / LEGACY)',
+    'scoreboard.yml': 'Sidebar layouts (LABELED / COMPACT / SPRITE)',
     'server-wipe.yml': 'Season reset worlds and confirmation token',
     'shop.yml': 'Quick Buy + shard shop',
     'sounds.yml': 'Every sound the plugin plays',
@@ -869,7 +884,7 @@ def write_index(meta, stats):
 def main():
     meta = load_meta()
     files = sorted(f for f in os.listdir(RES)
-                   if f.endswith('.yml') and f not in ('plugin.yml', 'renamed-settings.yml'))
+                   if f.endswith('.yml') and f not in ('plugin.yml', 'renamed-settings.yml', 'updated-server-defaults.yml'))
     total_leaves = total_missing = 0
     gaps = []
     stats = []

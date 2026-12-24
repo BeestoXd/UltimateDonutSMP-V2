@@ -36,13 +36,31 @@ That is expected. UltimateDonutSMP V2 uses Mojang's native **Dialog API**, added
 joining through ViaVersion or ViaBackwards — has no renderer for the packet, so `/ah`, `/menu`,
 `/homes`, `/pay`, `/settings`, and similar look broken or do nothing useful.
 
-This cannot be fixed in the plugin. Other plugins that use Dialog API have the same limit. The
-chest-menu fallback in `menus.yml` only applies when the **server** itself lacks Paper's Dialog
-API (Spigot, or Paper older than 1.21.6). On the Paper versions this plugin supports, every player
-gets dialogs. There is no per-client switch to chest GUIs.
+This cannot be fixed in the plugin. Other plugins that use Dialog API have the same limit. There is
+no switch per client. If you have to let these players in, set `ENABLED: false` in
+[dialog.yml](Config-dialog.yml): then everybody gets chest menus instead, as on Spigot.
 
 **Block Java clients below 1.21.6** on the proxy or ViaVersion. Do not allow 1.21.5-and-older
 players onto a live network. Full write-up: [Dialog API & older clients](Dialog-API-and-Older-Clients).
+
+---
+
+## I changed `menus.yml` and the menu looks the same
+
+Look for these, in this order:
+
+1. **The menu may be a dialog.** On Paper and Folia, the main menu, settings, homes, friends, `/pay`,
+   `/tpa`, `/stats` and the leaderboards are dialogs. Their texts are in
+   [dialog.yml](Config-dialog.yml). `menus.yml` has the chest versions, for Spigot and for servers
+   that switched dialogs off.
+2. **Reload.** Run `/uds reload` or restart, and read the console. A file with a mistake is not used:
+   the console names the line. Until it is corrected, the plugin goes on with the last version that
+   worked, and after a restart with the shipped one.
+3. **The language file may have the text.** A text you didn't touch in `menus.yml` comes from `MENUS`
+   in `languages/<locale>.yml`. A text you changed in `menus.yml` wins over it.
+4. **Update the plugin.** Versions from before 25 December 2026 ignored changes to the help menu
+   (`GUIDE-MENU`), brought deleted buttons back at the next start, and did not use some titles in
+   `orders.yml`, `spawners.yml`, `auction-house.yml` and `duels.yml`.
 
 ---
 
@@ -191,6 +209,7 @@ The numbered families the code actually scans:
 | RTP queue priority | `ultimatedonutsmp2.rtp.priority.<N>` |
 | Ender chest rows | `ultimatedonutsmp2.enderchest.rows.<N>` |
 | Auction House listing cap | `ultimatedonutsmp2.auctionhouse.limit.<N>` |
+| Active orders | nodes under `MAX_ACTIVE_ORDERS_BY_PERMISSION` in [orders.yml](Config-orders.yml) |
 | Donut+ prefix | `ultimatedonutsmp2.donutplus` (also accepts `donutplus`) |
 
 There is no `ultimatedonutsmp2.command.sethome.multiple.<amount>` node and no `/booster` command.
@@ -243,6 +262,20 @@ Permissions, commands, placeholders and the database did not change.
 Most default texts and the default prices in [worth.yml](Config-worth.yml) and
 [shop.yml](Config-shop.yml) were rewritten in the same update as the setting names. A server that
 was already running keeps its own: an update only adds settings that are missing from a file.
+
+Gameplay settings that were added or changed later follow the same rule. This is what a new server
+starts with, and what a server from before keeps:
+
+| Setting | New server | Server from before |
+| :--- | :--- | :--- |
+| Tax on `/pay` (`SETTINGS.PAYMENT-TAX-PERCENT` in [config.yml](Config-config.yml)) | 2, the sender pays it | 0 |
+| Tax on auctions (`PRICING` in [auction-house.yml](Config-auction-house.yml)) | 2%, the buyer pays it | your value, the seller pays it |
+| Tax on orders (`PRICING.TAX_PERCENT` in [orders.yml](Config-orders.yml)) | 2 | 0 |
+| Active listings and orders | 18 each | your values |
+| `/rtp` | teleports into the overworld at once | opens the menu, as before |
+| Waiting time of `/tpa` and `/tpahere` | none | your value |
+| Shards | 1 every 10 minutes for everybody online, none for kills | your values |
+| Spawners ([spawners.yml](Config-spawners.yml)) | once a minute, anybody can open and take them, 45 stacks per spawner | your values |
 
 To get the new defaults, stop the server, rename the file (for example `worth.yml` to
 `worth-old.yml`) and start again. The file is created with the new defaults, and you can copy your

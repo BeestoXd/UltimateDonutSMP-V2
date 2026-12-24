@@ -30,7 +30,7 @@ def wiki_paths(path):
     return out
 
 ymls = sorted(f for f in os.listdir(RES) if f.endswith('.yml')
-              and f not in ('plugin.yml', 'renamed-settings.yml'))
+              and f not in ('plugin.yml', 'renamed-settings.yml', 'updated-server-defaults.yml'))
 report = []
 for y in ymls:
     ypath = os.path.join(RES, y)

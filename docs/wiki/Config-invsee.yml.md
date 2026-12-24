@@ -17,7 +17,7 @@ UltimateDonutSMP2 - Invsee (Staff Inventory View) Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/invsee.yml` |
 | **Commands** | `/invsee` |
-| **Player-facing text** | Edit `CONFIG.INVSEE` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.INVSEE` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

@@ -19,7 +19,7 @@ UltimateDonutSMP2 - Cross-Server Network System Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/network.yml` |
 | **Commands** | `/servers`, `/staffchat`, `/helpop`, `/report`, `/maintenance` |
-| **Player-facing text** | Edit `CONFIG.NETWORK` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.NETWORK` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

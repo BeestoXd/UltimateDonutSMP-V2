@@ -12,10 +12,10 @@ ViaVersion / ViaBackwards. Do not let those clients onto a live network.
 ## What happens
 
 Join on 1.21.5 or lower (usually through ViaVersion or ViaBackwards) and dialog screens
-render as a broken, unusable layout. Commands that open those screens — `/menu`, `/ah`,
-`/homes`, `/pay`, `/settings`, `/stats`, `/friends`, `/rtp` queue, and similar — do not
-present a usable UI. Some chest-based menus still exist for a few flows, but dialog-first
-features (Auction House included) will not work for that player.
+render as a broken, unusable layout. Commands that open those screens do not present a
+usable UI: `/menu`, `/homes`, `/pay`, `/settings`, `/stats`, `/friends`, `/tpa`,
+`/leaderboard`, the question of `/rtpqueue`, and the searches of `/ah` and `/orders`.
+Menus that are chests for everybody, such as the pages of `/ah`, still work for that player.
 
 That is the same result any other plugin gets when it uses Mojang's Dialog API.
 
@@ -36,13 +36,31 @@ UltimateDonutSMP V2 cannot:
   clients
 
 `DialogSupport` only checks whether **this server** exposes Paper's dialog classes. On
-Spigot, or on Paper older than 1.21.6, every command falls back to the chest menus in
-`menus.yml`. On a current Paper / Purpur / Pufferfish / Folia build (the versions this
+Spigot, or on Paper older than 1.21.6, every screen opens as a chest menu instead. On a current Paper / Purpur / Pufferfish / Folia build (the versions this
 plugin actually supports: `26.1.2`–`26.4`), dialogs are on for everyone. The plugin does
 not look at ViaVersion protocol versions.
 
 Turning `ENABLED: false` in [dialog.yml](Config-dialog.yml) forces chest menus for the
 whole server. That is a global switch, not a per-client fallback.
+
+---
+
+## The chest version of a dialog
+
+On Spigot, and with dialogs switched off, players get a chest version of every screen with the same
+choices:
+
+- Homes, friends, the main menu, and the player lists of `/pay`, `/tpa` and `/stats` take their
+  texts from [dialog.yml](Config-dialog.yml), so you write them once. The icons are in
+  `DIALOG-CHEST` in [menus.yml](Config-menus.yml).
+- Settings, the profile of `/stats` and the leaderboards have sections of their own in
+  `menus.yml`: `PREFERENCES-MENU`, `PLAYER-STATS-MENU` and `TOP-PLAYERS-MENU`.
+- Where a dialog has a text field, the chest version asks on a sign.
+
+`SCREENS` in `dialog.yml` switches single dialogs off. The others stay dialogs then.
+
+Only for admins, `/uds2a` and the picker of `/amethysttool` need dialogs. `/amethysttool give`
+works everywhere. The additions to the ESC screen exist with dialogs only.
 
 ---
 
@@ -52,9 +70,11 @@ whole server. That is a global switch, not a per-client fallback.
 2. On Velocity, BungeeCord, or ViaVersion, **block protocol versions below 1.21.6**.
    That is the supported way to keep 1.21.5-and-older clients off the network.
 3. Do not rely on ViaBackwards as a compatibility layer for this plugin's menus.
+4. If you have to let older clients in, set `ENABLED: false` in `dialog.yml`. Nobody is sent a
+   dialog then, and everybody gets the chest version.
 
-Layout and copy for the dialogs themselves live in [dialog.yml](Config-dialog.yml) and
-`DIALOG` in `languages/<locale>.yml`.
+Layout and texts of the dialogs are in [dialog.yml](Config-dialog.yml). `DIALOG` in
+`languages/<locale>.yml` can replace a text for one language.
 
 ---
 
