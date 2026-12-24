@@ -5,7 +5,6 @@ import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.dialog.DialogResponseView;
-import io.papermc.paper.registry.data.dialog.DialogBase;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
@@ -51,13 +50,26 @@ public abstract class DialogScreen {
      */
     protected DialogFactory.Screen screen(Player player) {
         DialogSession session = session(player);
+        if (config.isChest()) {
+            return new ChestScreen(session, isRoot());
+        }
         // NONE keeps the current overlay up so the next screen can replace it in place.
         // CLOSE drops the client back to the world and Minecraft recenters the mouse.
         return DialogFactory.screen(player, session::registerCommand)
-                .afterAction(DialogBase.DialogAfterAction.NONE);
+                .afterAction("NONE");
+    }
+
+    /** The first screen. A button to the homes or the friends isn't a way back there. */
+    protected boolean isRoot() {
+        return false;
     }
 
     protected boolean show(Player player, Dialog dialog) {
+        if (config.isChest()) {
+            // The dialog is null here, ChestScreen left what it built in the session.
+            ChestScreen built = session(player).takeChestScreen();
+            return built != null && plugin.getChestDialogs().show(player, built);
+        }
         return DialogSupport.show(player, dialog);
     }
 
@@ -87,10 +99,10 @@ public abstract class DialogScreen {
 
     /** Reads a text input, trimmed, or null when the player left it blank. */
     protected String input(DialogResponseView response, String key) {
-        if (response == null) {
+        if (response == null && !config.isChest()) {
             return null;
         }
-        String value = response.getText(key);
+        String value = config.isChest() ? sessions.chestAnswer(key) : response.getText(key);
         if (value == null) {
             return null;
         }

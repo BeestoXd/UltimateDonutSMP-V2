@@ -42,10 +42,10 @@ public class RTPQueueCommand implements CommandExecutor, TabCompleter {
         switch (subcommand) {
             case "leave", "quit" -> plugin.getRtpQueueManager().leave(player);
             default -> {
-                // The dialog asks for confirmation first; joining outright stays the fallback.
-                if (args.length > 0 || plugin.getDialogManager() == null
-                        || !plugin.getDialogManager().openRtpQueue(player)) {
+                if (args.length > 0) {
                     plugin.getRtpQueueManager().join(player);
+                } else if (plugin.getDialogManager() == null || !plugin.getDialogManager().openRtpQueue(player)) {
+                    plugin.getChestDialogs().openRtpQueue(player);
                 }
             }
         }

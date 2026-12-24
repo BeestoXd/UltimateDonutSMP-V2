@@ -101,10 +101,7 @@ public class FriendsCommand implements CommandExecutor {
                 && plugin.getDialogManager().openFriends(player, filter, search)) {
             return;
         }
-        player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                "FRIENDS.UNAVAILABLE",
-                "&cFriends needs a Paper server running 1.21.6 or newer."
-        ), player));
+        plugin.getChestDialogs().openFriends(player, filter, search);
     }
 
     private void handleFollow(Player player, String targetName) {

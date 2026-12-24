@@ -146,6 +146,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     private PlayerSettingToggles playerSettingToggles;
     /** Null on a server without the 1.21.6 dialog API; every caller checks before use. */
     private com.bx.ultimateDonutSmp2.dialogs.DialogManager dialogManager;
+    private com.bx.ultimateDonutSmp2.dialogs.ChestDialogs chestDialogs;
     private com.bx.ultimateDonutSmp2.menus.MenuNavigationTracker menuNavigationTracker;
     private BedrockScreens bedrockScreens;
     private BedrockSetup bedrockSetup;
@@ -349,6 +350,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             dialogManager = new com.bx.ultimateDonutSmp2.dialogs.DialogManager(this);
             dialogManager.refreshPauseScreen();
         }
+        chestDialogs = new com.bx.ultimateDonutSmp2.dialogs.ChestDialogs(this);
         initializeLuckPermsTablistRefreshBridge();
         initializeLuckPermsStaffModeContextBridge();
         initializeSkinsRestorerTablistRefreshBridge();
@@ -598,6 +600,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         if (dialogManager != null) {
             pm.registerEvents(new com.bx.ultimateDonutSmp2.dialogs.DialogListener(this, dialogManager), this);
         }
+        pm.registerEvents(chestDialogs, this);
     }
 
     private void registerCommands() {
@@ -1258,6 +1261,11 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     /** Null when the server cannot render dialogs, so callers fall back to their chest menu. */
     public com.bx.ultimateDonutSmp2.dialogs.DialogManager getDialogManager() {
         return dialogManager;
+    }
+
+    /** The screens that only exist as dialogs, as chests for servers without dialogs. */
+    public com.bx.ultimateDonutSmp2.dialogs.ChestDialogs getChestDialogs() {
+        return chestDialogs;
     }
 
     public com.bx.ultimateDonutSmp2.menus.MenuNavigationTracker getMenuNavigationTracker() {

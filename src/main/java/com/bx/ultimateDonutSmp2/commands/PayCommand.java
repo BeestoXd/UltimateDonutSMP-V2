@@ -24,7 +24,10 @@ public class PayCommand implements CommandExecutor {
         if (!(sender instanceof Player player)) { sender.sendMessage("Player only."); return true; }
 
         // With no arguments the dialog is the whole interface: pick a player, then an amount.
-        if (args.length == 0 && plugin.getDialogManager() != null && plugin.getDialogManager().openPay(player)) {
+        if (args.length == 0) {
+            if (plugin.getDialogManager() == null || !plugin.getDialogManager().openPay(player)) {
+                plugin.getChestDialogs().openPay(player);
+            }
             return true;
         }
         if (args.length < 2) { player.sendMessage(ColorUtils.toComponent("&cUsage: /pay <player> <amount>")); return true; }

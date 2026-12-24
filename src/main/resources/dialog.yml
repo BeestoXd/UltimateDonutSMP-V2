@@ -375,6 +375,9 @@ HOMES-SCREEN:
   LOCKED-SLOT-TOOLTIP-PLUS-PLUS: "More homes come with Donut&#00A4FC++"
   LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS: "More homes come with Donut&#00A4FC+++"
   EXPAND-LABEL: "+ More"
+  # A free slot saves the home at once, as "Home 1", "Home 2" and so on, and it can be renamed later.
+  # true asks for a name first, with the screen in HOME-NEW-SCREEN.
+  ASK-FOR-NAME: false
   TOTAL-SLOTS: 90
   TIERS:
     - 3

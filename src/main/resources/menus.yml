@@ -3,7 +3,8 @@
 # On Paper and Folia some screens are dialogs, and dialog.yml is the file for them: /settings instead
 # of PREFERENCES-MENU, /leaderboard instead of TOP-PLAYERS-MENU, and /pay instead of PAY-PROMPT-MENU.
 # These three sections are used on Spigot, for players with an older client, and while the dialog is
-# switched off under SCREENS in dialog.yml.
+# switched off under SCREENS in dialog.yml. DIALOG-CHEST at the end is for the screens that only
+# exist as dialogs.
 GLOBAL:
   ESC-BACK-TO-MENU: true
   PAGING:
@@ -1999,3 +2000,69 @@ CONFIRM-KILL-MENU:
     SLOT: 13
     LORE:
     - '&7This will kill your character.'
+# Homes, friends, the main menu and the player lists of /pay and the statistics as a chest, on Spigot
+# and while dialogs are switched off. The buttons and all texts are the ones in dialog.yml.
+DIALOG-CHEST:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  # The item at the top when a screen has a description but no item of its own
+  INFO-MATERIAL: BOOK
+  # A slot without a function, like a home that needs a higher rank
+  LOCKED-MATERIAL: RED_STAINED_GLASS_PANE
+  BACK-MATERIAL: ARROW
+  # A button that isn't listed below
+  OTHER-MATERIAL: PAPER
+  # The icon of a button, by its action or command in dialog.yml. teleport_home also covers
+  # teleport_home_1 and so on. Players show their head and homes the icon that was picked for them.
+  ICONS:
+    # Main menu
+    homes: RED_BED
+    rtp: GRASS_BLOCK
+    ah: ANVIL
+    rtp_queue: CLOCK
+    shop: ENDER_CHEST
+    friends: PLAYER_HEAD
+    orders: BOOK
+    shardshop: AMETHYST_SHARD
+    sell: HOPPER
+    pay_menu: GOLD_INGOT
+    tpa: ENDER_EYE
+    stats_menu: DIAMOND_SWORD
+    leaderboards_menu: GOLD_BLOCK
+    settings: COMPARATOR
+    # Homes
+    homes_page: CHEST
+    create_home_prompt: LIME_STAINED_GLASS_PANE
+    team_home: WHITE_BANNER
+    manage_home: ARROW
+    teleport_home: ENDER_PEARL
+    change_icon_prompt: ITEM_FRAME
+    search_home_icon: OAK_SIGN
+    default_home_icon: WHITE_BED
+    rename_home_prompt: NAME_TAG
+    delete_home_prompt: BARRIER
+    execute_delete_home: RED_STAINED_GLASS_PANE
+    # Friends
+    friends_filter: HOPPER
+    friends_search_prompt: OAK_SIGN
+    friends_follow_prompt: LIME_DYE
+    friends_follow_add: LIME_DYE
+    friends_settings: COMPARATOR
+    friends_unfollow: RED_DYE
+    toggle_on: LIME_DYE
+    toggle_off: GRAY_DYE
+    # Paying, teleporting and statistics
+    pay_target: GOLD_INGOT
+    pay_add_prompt: OAK_SIGN
+    pay_amount: GOLD_NUGGET
+    pay_custom: OAK_SIGN
+    tpa_target: ENDER_EYE
+    tpa_add_prompt: OAK_SIGN
+    tpa_to: ENDER_PEARL
+    tpa_here: LEAD
+    stats_view: BOOK
+    stats_add_prompt: OAK_SIGN
+    # Questions
+    accept: LIME_STAINED_GLASS_PANE
+    decline: RED_STAINED_GLASS_PANE
+    rtp_queue_accept: LIME_STAINED_GLASS_PANE
+    rtp_queue_deny: RED_STAINED_GLASS_PANE

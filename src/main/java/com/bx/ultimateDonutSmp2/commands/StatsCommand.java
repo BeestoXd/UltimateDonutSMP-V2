@@ -36,11 +36,10 @@ public class StatsCommand implements CommandExecutor {
                 sender.sendMessage(ColorUtils.toComponent("&cUsage: /" + label + " <player>"));
                 return true;
             }
-            if (plugin.getDialogManager() != null && plugin.getDialogManager().openStats(player)) {
-                return true;
+            if (plugin.getDialogManager() == null || !plugin.getDialogManager().openStats(player)) {
+                plugin.getChestDialogs().openStats(player);
             }
-            targetUuid = player.getUniqueId();
-            targetName = plugin.getHideManager().publicName(player);
+            return true;
         } else {
             Player online = plugin.getHideManager().findOnlinePlayer(sender, args[0]);
             if (online != null) {

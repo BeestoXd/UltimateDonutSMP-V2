@@ -1841,7 +1841,6 @@ MESSAGES:
     SELF-INVITE-BLOCKED: "&c请选择除你以外的人。"
     TARGET-REFUSES-REQUESTS: "&c该玩家已关闭传送请求。"
   HOME:
-    UNAVAILABLE: "&cHomes needs a Paper server running 1.21.6 or newer."
     NAME-PROMPT: "&7Type the home name in chat for &b{name}&7。 type &ccancel &7to
       abort。"
     SET: "&7已保存这个家"

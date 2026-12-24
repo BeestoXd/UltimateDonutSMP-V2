@@ -9,10 +9,9 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-public class HomeCommand implements CommandExecutor {
+import java.util.Arrays;
 
-    private static final String UNAVAILABLE_FALLBACK =
-            "&cHomes needs a Paper server running 1.21.6 or newer.";
+public class HomeCommand implements CommandExecutor {
 
     private final UltimateDonutSmp2 plugin;
 
@@ -54,7 +53,9 @@ public class HomeCommand implements CommandExecutor {
                 player.sendMessage(ColorUtils.toComponent(blockedWorld));
                 return true;
             }
-            String name = args.length > 0 ? args[0] : "home";
+            String name = args.length > 0
+                    ? String.join(" ", args)
+                    : plugin.getHomeManager().nextHomeName(player.getUniqueId());
             boolean success = plugin.getHomeManager().setHome(player, name);
             if (success) {
                 player.sendMessage(ColorUtils.toComponent(
@@ -75,7 +76,9 @@ public class HomeCommand implements CommandExecutor {
                 }
                 return true;
             }
-            boolean removed = plugin.getHomeManager().deleteHome(player.getUniqueId(), args[0]);
+            Home named = plugin.getHomeManager().findHome(player.getUniqueId(), String.join(" ", args));
+            boolean removed = named != null
+                    && plugin.getHomeManager().deleteHome(player.getUniqueId(), named.getName());
             player.sendMessage(ColorUtils.toComponent(removed
                     ? plugin.getConfigManager().getMessage("HOME.DELETED")
                     : "&cYou have no home with that name."));
@@ -84,18 +87,29 @@ public class HomeCommand implements CommandExecutor {
 
         if (sub.equals("renamehome")) {
             if (args.length < 2) { player.sendMessage(ColorUtils.toComponent("&cUsage: /renamehome <old> <new>")); return true; }
-            boolean ok = plugin.getHomeManager().renameHome(player.getUniqueId(), args[0], args[1]);
-            player.sendMessage(ColorUtils.toComponent(ok
-                    ? plugin.getConfigManager().getMessage("HOME.NAME-CHANGED", "{name}", args[1])
+            // Both names can have spaces, so the old one ends where a home is found.
+            String newName = null;
+            for (int split = args.length - 1; split >= 1 && newName == null; split--) {
+                Home old = plugin.getHomeManager().findHome(player.getUniqueId(),
+                        String.join(" ", Arrays.copyOf(args, split)));
+                String wanted = String.join(" ", Arrays.copyOfRange(args, split, args.length));
+                if (old != null && plugin.getHomeManager()
+                        .renameHome(player.getUniqueId(), old.getName(), wanted)) {
+                    newName = wanted;
+                }
+            }
+            player.sendMessage(ColorUtils.toComponent(newName != null
+                    ? plugin.getConfigManager().getMessage("HOME.NAME-CHANGED", "{name}", newName)
                     : "&cFailed to rename home."));
             return true;
         }
 
-        // /home [name]
-        String homeName = args.length > 0 ? args[0] : "home";
-        Home home = plugin.getHomeManager().getHome(player.getUniqueId(), homeName);
+        // /home [name]. Without one it shows the list, except to players whose home is called "home",
+        // the name /sethome used to give it.
+        String homeName = args.length > 0 ? String.join(" ", args) : "home";
+        Home home = plugin.getHomeManager().findHome(player.getUniqueId(), homeName);
         if (home == null) {
-            if (plugin.getHomeManager().getHomeCount(player.getUniqueId()) == 0) {
+            if (args.length == 0 || plugin.getHomeManager().getHomeCount(player.getUniqueId()) == 0) {
                 openHomesUi(player);
             } else {
                 player.sendMessage(ColorUtils.toComponent("&cHome '&e" + homeName + "&c' not found."));
@@ -114,7 +128,6 @@ public class HomeCommand implements CommandExecutor {
         if (plugin.getDialogManager() != null && plugin.getDialogManager().openHomes(player)) {
             return;
         }
-        player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                "HOME.UNAVAILABLE", UNAVAILABLE_FALLBACK), player));
+        plugin.getChestDialogs().openHomes(player);
     }
 }
