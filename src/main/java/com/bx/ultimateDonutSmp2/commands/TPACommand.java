@@ -84,7 +84,8 @@ public class TPACommand implements CommandExecutor {
             return;
         }
 
-        if (plugin.getFriendsManager() != null && plugin.getFriendsManager().isTeleportRequestBlocked(player.getUniqueId(), target.getUniqueId())) {
+        if (plugin.getIgnoreManager().blocks(target.getUniqueId(), player)
+                || plugin.getFriendsManager() != null && plugin.getFriendsManager().isTeleportRequestBlocked(player.getUniqueId(), target.getUniqueId())) {
             send(player, "&c" + target.getName() + " has disabled teleport requests from you.");
             return;
         }
@@ -174,7 +175,8 @@ public class TPACommand implements CommandExecutor {
             return;
         }
 
-        if (plugin.getFriendsManager() != null && plugin.getFriendsManager().isTeleportRequestBlocked(player.getUniqueId(), target.getUniqueId())) {
+        if (plugin.getIgnoreManager().blocks(target.getUniqueId(), player)
+                || plugin.getFriendsManager() != null && plugin.getFriendsManager().isTeleportRequestBlocked(player.getUniqueId(), target.getUniqueId())) {
             send(player, "&c" + target.getName() + " has disabled teleport requests from you.");
             return;
         }

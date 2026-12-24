@@ -1265,6 +1265,12 @@ permissions:
   ultimatedonutsmp2.auctionhouse.limit:
     description: Check listing limits in the Auction House
     default: true
+  ultimatedonutsmp2.auctionhouse.fastbuy:
+    description: Switch on Auction Quick Buy, which skips the confirm screen
+    default: true
+  ultimatedonutsmp2.auctionhouse.fastsell:
+    description: Switch on Auction Quick Sell, which skips the confirm screen
+    default: true
   donutauction.use:
     description: Open the Auction House menu (alias)
     default: true

@@ -2,7 +2,6 @@ package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.ThreeChoice;
-import com.bx.ultimateDonutSmp2.models.TwoChoice;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
@@ -75,9 +74,9 @@ class DatabaseManagerPlayerSettingsTest {
             // New settings
             original.setDestroyPearlOnDeath(false);
             original.setRandomizedCoords(true);
-            original.setDeathMessagesChoice(TwoChoice.OFF);
+            original.setDeathMessagesChoice(ThreeChoice.OFF);
             original.setAdvancementMessagesEnabled(false);
-            original.setJoinLeaveMessagesChoice(TwoChoice.OFF);
+            original.setJoinLeaveMessagesChoice(ThreeChoice.OFF);
             original.setTeleportAlertsEnabled(false);
             original.setFollowAlertsEnabled(false);
             original.setExplosionSoundsEnabled(false);
@@ -111,9 +110,9 @@ class DatabaseManagerPlayerSettingsTest {
             // New settings assertions
             assertFalse(loaded.isDestroyPearlOnDeath());
             assertTrue(loaded.isRandomizedCoords());
-            assertEquals(TwoChoice.OFF, loaded.getDeathMessagesChoice());
+            assertEquals(ThreeChoice.OFF, loaded.getDeathMessagesChoice());
             assertFalse(loaded.isAdvancementMessagesEnabled());
-            assertEquals(TwoChoice.OFF, loaded.getJoinLeaveMessagesChoice());
+            assertEquals(ThreeChoice.OFF, loaded.getJoinLeaveMessagesChoice());
             assertFalse(loaded.isTeleportAlertsEnabled());
             assertFalse(loaded.isFollowAlertsEnabled());
             assertFalse(loaded.isExplosionSoundsEnabled());

@@ -10,6 +10,7 @@ import com.bx.ultimateDonutSmp2.utils.NightVisionUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PaperJoinQuitMessages;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.TitleUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -585,9 +586,7 @@ public class PlayerJoinQuitListener implements Listener {
 
     /**
      * A vanished joiner stays hidden from anyone without the permission to see them. Past that,
-     * everyone online reads the feed unless they muted it in /settings. Narrowing it to players who
-     * follow the joiner emptied it instead: the server's own join and leave message is cleared and
-     * resent through here, so on a server where nobody has followed anybody it reached no one.
+     * every player decides in /settings: everybody, only the people they follow, or nobody.
      */
     private boolean shouldReceiveJoinLeaveMessage(Player receiver, Player joiner) {
         if (plugin.getStaffModeManager() != null && plugin.getStaffModeManager().isVanished(joiner.getUniqueId())) {
@@ -596,7 +595,9 @@ public class PlayerJoinQuitListener implements Listener {
             }
         }
         PlayerData receiverData = plugin.getPlayerDataManager().get(receiver);
-        return receiverData == null || receiverData.isJoinLeaveMessagesEnabled();
+        return PlayerSettingUtils.showsMessageAbout(plugin,
+                receiverData == null ? null : receiverData.getJoinLeaveMessagesChoice(),
+                receiver.getUniqueId(), joiner.getUniqueId());
     }
 
     private String kickMessage(PunishmentRecord record) {

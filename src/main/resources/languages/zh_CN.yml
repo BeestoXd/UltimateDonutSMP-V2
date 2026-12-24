@@ -2134,6 +2134,8 @@ MESSAGES:
     CLAIM_INVENTORY_FULL: "&cYou need a free inventory slot to claim that item。"
     CLAIMED_REFUND: "&aClaimedescrowrefundof&a${amount}&a。"
     CLAIMED_ITEM: "&aClaimeddelivereditem：&f{item}&a。"
+    OWNER_DELIVERY: '&#00FC88{player} &7为你的订单交付了 &f{amount} {item}&7。 &8({delivered}/{requested})'
+    OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7交付了 &f{amount} {item}'
   STATS-WIPE:
     NO-PERMISSION: "&cYou do not have permission to use stats wipe。"
     PLAYER-ONLY-GUI: "&cOpen the stats wipe gui in-game、or use /uds 统计滑动<target> confirm。"

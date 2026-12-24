@@ -139,6 +139,8 @@ public class ChatListener implements Listener {
         }
 
         if (!chatManager.isFormatEnabled()) {
+            event.getRecipients().removeIf(
+                    recipient -> plugin.getIgnoreManager().blocks(recipient.getUniqueId(), player));
             chatManager.trackAcceptedGlobalMessage(player, rawMessage);
             return;
         }
@@ -152,7 +154,8 @@ public class ChatListener implements Listener {
 
         final var finalMsg = chatComponent;
         plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
-            if (PlayerSettingUtils.notificationEnabled(plugin, p, PlayerSettingUtils.NotificationChannel.PUBLIC_CHAT)) {
+            if (PlayerSettingUtils.notificationEnabled(plugin, p, PlayerSettingUtils.NotificationChannel.PUBLIC_CHAT)
+                    && !plugin.getIgnoreManager().blocks(p.getUniqueId(), player)) {
                 p.spigot().sendMessage(finalMsg);
             }
         });

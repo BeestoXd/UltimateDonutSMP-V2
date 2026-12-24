@@ -2769,6 +2769,8 @@ MESSAGES:
     CLAIM_INVENTORY_FULL: '&cYou need a free inventory slot to claim that item.'
     CLAIMED_REFUND: '&aClaimed escrow refund of &a${amount}&a.'
     CLAIMED_ITEM: '&aClaimed delivered item: &f{item}&a.'
+    OWNER_DELIVERY: '&#00FC88{player} &7delivered &f{amount} {item} &7to your order. &8({delivered}/{requested})'
+    OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7delivered &f{amount} {item}'
   STATS-WIPE:
     NO-PERMISSION: '&cYou do not have permission to use stats wipe.'
     PLAYER-ONLY-GUI: '&cOpen the stats wipe gui in-game, or use /uds statswipe <target>

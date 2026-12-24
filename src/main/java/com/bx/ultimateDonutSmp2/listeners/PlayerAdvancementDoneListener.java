@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.listeners;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.World;
@@ -16,6 +17,7 @@ import org.bukkit.event.world.WorldLoadEvent;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
+import java.util.UUID;
 
 public class PlayerAdvancementDoneListener implements Listener {
 
@@ -114,17 +116,16 @@ public class PlayerAdvancementDoneListener implements Listener {
         final String finalAnnouncement = ColorUtils.colorize(announcement);
 
         plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
-            if (shouldReceiveAdvancement(p)) {
+            if (shouldReceiveAdvancement(p, player.getUniqueId())) {
                 p.sendMessage(ColorUtils.toComponent(finalAnnouncement));
             }
         });
     }
 
-    private boolean shouldReceiveAdvancement(Player receiver) {
+    private boolean shouldReceiveAdvancement(Player receiver, UUID subject) {
         PlayerData receiverData = plugin.getPlayerDataManager().get(receiver);
-        if (receiverData == null) {
-            return true;
-        }
-        return receiverData.isAdvancementMessagesEnabled();
+        return PlayerSettingUtils.showsMessageAbout(plugin,
+                receiverData == null ? null : receiverData.getAdvancementMessagesChoice(),
+                receiver.getUniqueId(), subject);
     }
 }
