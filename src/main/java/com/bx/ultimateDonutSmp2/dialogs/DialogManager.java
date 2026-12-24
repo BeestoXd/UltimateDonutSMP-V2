@@ -5,14 +5,17 @@ import com.bx.ultimateDonutSmp2.dialogs.screens.AmethystToolDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.FriendsDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.HomesDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.LeaderboardDialog;
+import com.bx.ultimateDonutSmp2.dialogs.screens.LinkDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.MainDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.PayDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.QuickBuyItemDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.OrdersDialog;
+import com.bx.ultimateDonutSmp2.dialogs.screens.RanksDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.RtpQueueDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.SettingsDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.StatsDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.TeleportDialog;
+import com.bx.ultimateDonutSmp2.managers.LeaderboardManager.LeaderboardType;
 import com.bx.ultimateDonutSmp2.utils.SpigotScheduler;
 import io.papermc.paper.dialog.DialogResponseView;
 import net.kyori.adventure.key.Key;
@@ -47,6 +50,8 @@ public final class DialogManager {
     private final FriendsDialog friends;
     private final TeleportDialog teleport;
     private final RtpQueueDialog rtpQueue;
+    private final RanksDialog ranks;
+    private final LinkDialog links;
     private final QuickBuyItemDialog quickBuyItem;
     private final OrdersDialog orders;
     private final com.bx.ultimateDonutSmp2.dialogs.screens.BountyDialog bounty;
@@ -68,6 +73,8 @@ public final class DialogManager {
         this.friends = new FriendsDialog(plugin, config, sessions);
         this.teleport = new TeleportDialog(plugin, config, sessions);
         this.rtpQueue = new RtpQueueDialog(plugin, config, sessions);
+        this.ranks = new RanksDialog(plugin, config, sessions);
+        this.links = new LinkDialog(plugin, config, sessions);
         this.quickBuyItem = new QuickBuyItemDialog(plugin, config, sessions);
         this.orders = new OrdersDialog(plugin, config, sessions);
         this.bounty = new com.bx.ultimateDonutSmp2.dialogs.screens.BountyDialog(plugin, config, sessions);
@@ -137,6 +144,21 @@ public final class DialogManager {
 
     public boolean openLeaderboards(Player player) {
         return config.isScreenEnabled("LEADERBOARDS") && leaderboards.open(player);
+    }
+
+    /** The richest players, for /baltop. */
+    public boolean openRichestPlayers(Player player) {
+        return config.isScreenEnabled("LEADERBOARDS") && config.isScreenEnabled("BALTOP")
+                && leaderboards.openBoard(player, LeaderboardType.MONEY);
+    }
+
+    public boolean openRanks(Player player) {
+        return config.isScreenEnabled("RANKS") && ranks.open(player);
+    }
+
+    /** Offers to open the web page that a chat message leads to. */
+    public boolean openLink(Player player, List<String> message) {
+        return config.isScreenEnabled("LINKS") && links.open(player, LinkDialog.addressIn(message));
     }
 
     public boolean openHomes(Player player) {

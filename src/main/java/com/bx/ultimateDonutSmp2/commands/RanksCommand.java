@@ -24,6 +24,10 @@ public class RanksCommand implements CommandExecutor {
             return true;
         }
 
+        if (plugin.getDialogManager() != null && plugin.getDialogManager().openRanks(player)) {
+            return true;
+        }
+
         RanksMenu menu = new RanksMenu(plugin);
         if (!menu.hasValidButtons()) {
             player.sendMessage(ColorUtils.toComponent("&cThe ranks menu has no usable buttons configured."));

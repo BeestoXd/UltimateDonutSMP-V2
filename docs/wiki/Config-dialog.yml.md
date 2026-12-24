@@ -61,7 +61,7 @@ COLUMNS controls how many buttons sit side by side.
 | :--- | :--- | :--- |
 | [`ENABLED`](#section-enabled) | boolean | `true` |
 | [`PAUSE-SCREEN`](#section-pause-screen) | section | 3 keys |
-| [`SCREENS`](#section-screens) | section | 10 keys |
+| [`SCREENS`](#section-screens) | section | 13 keys |
 | [`OTHER-SERVER`](#section-other-server) | string | ` &7(%server%)` |
 | [`MAIN-SCREEN`](#section-main-screen) | section | 8 keys |
 | [`SETTINGS-SCREEN`](#section-settings-screen) | section | 15 keys |
@@ -72,7 +72,7 @@ COLUMNS controls how many buttons sit side by side.
 | [`PAY-REVIEW-SCREEN`](#section-pay-review-screen) | section | 10 keys |
 | [`LEADERBOARDS-SCREEN`](#section-leaderboards-screen) | section | 6 keys |
 | [`LEADERBOARDS-MORE-SCREEN`](#section-leaderboards-more-screen) | section | 6 keys |
-| [`LEADERBOARD-RANKING-SCREEN`](#section-leaderboard-ranking-screen) | section | 10 keys |
+| [`LEADERBOARD-RANKING-SCREEN`](#section-leaderboard-ranking-screen) | section | 12 keys |
 | [`HOMES-SCREEN`](#section-homes-screen) | section | 21 keys |
 | [`HOME-NEW-SCREEN`](#section-home-new-screen) | section | 5 keys |
 | [`HOME-OPTIONS-SCREEN`](#section-home-options-screen) | section | 5 keys |
@@ -82,16 +82,18 @@ COLUMNS controls how many buttons sit side by side.
 | [`STATS-PLAYERS-SCREEN`](#section-stats-players-screen) | section | 15 keys |
 | [`STATS-FIND-SCREEN`](#section-stats-find-screen) | section | 7 keys |
 | [`STATS-PROFILE-SCREEN`](#section-stats-profile-screen) | section | 9 keys |
-| [`TELEPORT-SCREEN`](#section-teleport-screen) | section | 11 keys |
+| [`TELEPORT-SCREEN`](#section-teleport-screen) | section | 14 keys |
 | [`TELEPORT-FIND-SCREEN`](#section-teleport-find-screen) | section | 5 keys |
 | [`TELEPORT-CHOICE-SCREEN`](#section-teleport-choice-screen) | section | 7 keys |
-| [`FRIENDS-SCREEN`](#section-friends-screen) | section | 26 keys |
+| [`FRIENDS-SCREEN`](#section-friends-screen) | section | 28 keys |
 | [`FRIENDS-LOOKUP-SCREEN`](#section-friends-lookup-screen) | section | 7 keys |
 | [`FOLLOW-FIND-SCREEN`](#section-follow-find-screen) | section | 7 keys |
 | [`FOLLOW-RESULTS-SCREEN`](#section-follow-results-screen) | section | 9 keys |
 | [`FRIEND-PROFILE-SCREEN`](#section-friend-profile-screen) | section | 20 keys |
 | [`FRIEND-RIGHTS-SCREEN`](#section-friend-rights-screen) | section | 16 keys |
 | [`RTP-QUEUE-SCREEN`](#section-rtp-queue-screen) | section | 14 keys |
+| [`RANKS-SCREEN`](#section-ranks-screen) | section | 5 keys |
+| [`LINK-SCREEN`](#section-link-screen) | section | 7 keys |
 
 ---
 
@@ -167,6 +169,9 @@ Per-screen overrides. Set one to false to force that command back to its chest m
 | `SCREENS.TELEPORT` | `boolean` | `true`, `false` | `true` | On/off for teleport. |
 | `SCREENS.RTP-QUEUE` | `boolean` | `true`, `false` | `true` | On/off for rtp queue. |
 | `SCREENS.AMETHYST` | `boolean` | `true`, `false` | `true` | On/off for the `/amethysttool` Dialog API give flow. |
+| `SCREENS.RANKS` | `boolean` | `true`, `false` | `true` | /ranks as a dialog. The Ranks button in the shard shop opens the chest version either way |
+| `SCREENS.BALTOP` | `boolean` | `true`, `false` | `true` | /baltop as a dialog. It needs LEADERBOARDS too |
+| `SCREENS.LINKS` | `boolean` | `true`, `false` | `true` | /store and /website offer to open the page. false writes the address into the chat |
 
 <details>
 <summary>Default <code>SCREENS</code> block as shipped</summary>
@@ -185,6 +190,12 @@ SCREENS:
   TELEPORT: true
   RTP-QUEUE: true
   AMETHYST: true
+  # /ranks as a dialog. The Ranks button in the shard shop opens the chest version either way
+  RANKS: true
+  # /baltop as a dialog. It needs LEADERBOARDS too
+  BALTOP: true
+  # /store and /website offer to open the page. false writes the address into the chat
+  LINKS: true
 ```
 
 </details>
@@ -224,27 +235,24 @@ OTHER-SERVER: " &7(%server%)"
 | `MAIN-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | Keep this on NONE. With CLOSE the client drops back to the world the moment a button is pressed and only then receives the next screen, and Minecraft warps the mouse to the middle of the window every time a GUI opens from the world -- so every click threw the cursor to the centre. A button that opens nothing is closed by the plugin itself, so nothing needs CLOSE. |
 | `MAIN-SCREEN.PAUSE` | `boolean` | `true`, `false` | `false` | On/off for pause. |
 | `MAIN-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `MAIN-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
-| `MAIN-SCREEN.BUTTONS` | `list` | A list of values | _list of 14 items_ | The buttons list. |
+| `MAIN-SCREEN.CELL-WIDTH` | `integer` | Any integer | `160` | Cell width. |
+| `MAIN-SCREEN.BUTTONS` | `list` | A list of values | _list of 11 items_ | A label can start with a picture: &lt;item:emerald&gt; for an item, &lt;item:block/stone&gt; for a block and &lt;head:entity/player/slim/alex&gt; for the face of a skin that is part of the game. |
 
 <details>
-<summary>Default contents of <code>MAIN-SCREEN.BUTTONS</code> (14 items)</summary>
+<summary>Default contents of <code>MAIN-SCREEN.BUTTONS</code> (11 items)</summary>
 
 ```yaml
 BUTTONS:
-  - {ACTION: 'ultimatedonutsmp2:homes', LABEL: Homes}
-  - {COMMAND: rtp, LABEL: RTP}
-  - {COMMAND: ah, LABEL: Auction}
-  - {ACTION: 'ultimatedonutsmp2:rtp_queue', LABEL: RTP Queue}
-  - {COMMAND: shop, LABEL: Quick Buy}
-  - {ACTION: 'ultimatedonutsmp2:friends', LABEL: Friends}
-  - {ACTION: 'ultimatedonutsmp2:orders', LABEL: Orders}
-  - {COMMAND: shardshop, LABEL: Shard Shop}
-  - {COMMAND: sell, LABEL: Sell}
-  - {ACTION: 'ultimatedonutsmp2:pay_menu', LABEL: Pay}
-  - {ACTION: 'ultimatedonutsmp2:tpa', LABEL: Teleport}
-  - {ACTION: 'ultimatedonutsmp2:stats_menu', LABEL: Stats}
-  - {ACTION: 'ultimatedonutsmp2:leaderboards_menu', LABEL: Leaderboards}
+  - {ACTION: 'ultimatedonutsmp2:homes', LABEL: '<item:oak_door> Homes'}
+  - {COMMAND: sell, LABEL: '<item:emerald> Sell'}
+  - {ACTION: 'ultimatedonutsmp2:friends', LABEL: '<head:entity/player/slim/alex> Friends'}
+  - {COMMAND: ah, LABEL: '<item:emerald> Auction'}
+  - {ACTION: 'ultimatedonutsmp2:tpa', LABEL: '<item:ender_pearl> Teleport'}
+  - {ACTION: 'ultimatedonutsmp2:orders', LABEL: '<item:emerald> Orders'}
+  - {ACTION: 'ultimatedonutsmp2:stats_menu', LABEL: '<item:book> Stats'}
+  - {ACTION: 'ultimatedonutsmp2:pay_menu', LABEL: '<item:emerald> Pay'}
+  - {ACTION: 'ultimatedonutsmp2:leaderboards_menu', LABEL: '<item:golden_helmet> Leaderboards'}
+  - {COMMAND: shardshop, LABEL: '<item:amethyst_shard> &#AD46FFShard Shop'}
   - {ACTION: 'ultimatedonutsmp2:settings', LABEL: Settings}
 ```
 
@@ -265,34 +273,30 @@ MAIN-SCREEN:
   AFTER-ACTION: NONE
   PAUSE: false
   COLUMNS: 2
-  CELL-WIDTH: 150
+  CELL-WIDTH: 160
+  # A label can start with a picture: <item:emerald> for an item, <item:block/stone> for a block and
+  # <head:entity/player/slim/alex> for the face of a skin that is part of the game.
   BUTTONS:
-    - LABEL: "Homes"
+    - LABEL: "<item:oak_door> Homes"
       ACTION: "ultimatedonutsmp2:homes"
-    - LABEL: "RTP"
-      COMMAND: "rtp"
-    - LABEL: "Auction"
-      COMMAND: "ah"
-    - LABEL: "RTP Queue"
-      ACTION: "ultimatedonutsmp2:rtp_queue"
-    - LABEL: "Quick Buy"
-      COMMAND: "shop"
-    - LABEL: "Friends"
-      ACTION: "ultimatedonutsmp2:friends"
-    - LABEL: "Orders"
-      ACTION: "ultimatedonutsmp2:orders"
-    - LABEL: "Shard Shop"
-      COMMAND: "shardshop"
-    - LABEL: "Sell"
+    - LABEL: "<item:emerald> Sell"
       COMMAND: "sell"
-    - LABEL: "Pay"
-      ACTION: "ultimatedonutsmp2:pay_menu"
-    - LABEL: "Teleport"
+    - LABEL: "<head:entity/player/slim/alex> Friends"
+      ACTION: "ultimatedonutsmp2:friends"
+    - LABEL: "<item:emerald> Auction"
+      COMMAND: "ah"
+    - LABEL: "<item:ender_pearl> Teleport"
       ACTION: "ultimatedonutsmp2:tpa"
-    - LABEL: "Stats"
+    - LABEL: "<item:emerald> Orders"
+      ACTION: "ultimatedonutsmp2:orders"
+    - LABEL: "<item:book> Stats"
       ACTION: "ultimatedonutsmp2:stats_menu"
-    - LABEL: "Leaderboards"
+    - LABEL: "<item:emerald> Pay"
+      ACTION: "ultimatedonutsmp2:pay_menu"
+    - LABEL: "<item:golden_helmet> Leaderboards"
       ACTION: "ultimatedonutsmp2:leaderboards_menu"
+    - LABEL: "<item:amethyst_shard> &#AD46FFShard Shop"
+      COMMAND: "shardshop"
     - LABEL: "Settings"
       ACTION: "ultimatedonutsmp2:settings"
 ```
@@ -308,7 +312,7 @@ MAIN-SCREEN:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SETTINGS-SCREEN.TITLE` | `string` | Any text | `Settings` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `SETTINGS-SCREEN.TEXT` | `string` | Any text | `What would you like to set up in UltimateDonutSMP V2?` | Text. |
+| `SETTINGS-SCREEN.TEXT` | `string` | Any text | `&7What would you like to set up in UltimateDonutSMP V2?` | Text. |
 | `SETTINGS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Settings` | External title. |
 | `SETTINGS-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
 | `SETTINGS-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
@@ -319,7 +323,7 @@ MAIN-SCREEN:
 | `SETTINGS-SCREEN.CATEGORY-TITLE` | `string` | Any text | `Settings - %category%` | Category title. |
 | `SETTINGS-SCREEN.RETURN-LABEL` | `string` | Any text | `''` | Return label. |
 | `SETTINGS-SCREEN.RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Return action. |
-| `SETTINGS-SCREEN.CATEGORY-RETURN-LABEL` | `string` | Any text | `Back` | Category return label. |
+| `SETTINGS-SCREEN.CATEGORY-RETURN-LABEL` | `string` | Any text | `&7Back` | Category return label. |
 | `SETTINGS-SCREEN.CATEGORY-RETURN-ACTION` | `string` | Any text | `ultimatedonutsmp2:settings` | Category return action. |
 | `SETTINGS-SCREEN.CATEGORIES` | `list` | A list of values | _list of 7 items_ | The categories list. |
 
@@ -328,63 +332,97 @@ MAIN-SCREEN:
 
 ```yaml
 CATEGORIES:
-  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_publicchat', LABEL: 'Public Chat: %ultimatedonutsmp2_setting_publicchat%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_privatemessages', LABEL: 'Private Messages:
-        %ultimatedonutsmp2_setting_privatemessages%'}, {ACTION: 'ultimatedonutsmp2:toggle_servermessages',
-      LABEL: 'Server Broadcasts: %ultimatedonutsmp2_setting_servermessages%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_hotbarmessages', LABEL: 'Server Hotbar Messages:
-        %ultimatedonutsmp2_setting_hotbarmessages%'}, {ACTION: 'ultimatedonutsmp2:toggle_deathmessages',
-      LABEL: 'Death Notices: %ultimatedonutsmp2_setting_deathmessages%'}, {ACTION: 'ultimatedonutsmp2:toggle_advancementmessages',
-      LABEL: 'Advancement Messages: %ultimatedonutsmp2_setting_advancementmessages%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_joinleavemessages', LABEL: 'Join/Leave Messages:
-        %ultimatedonutsmp2_setting_joinleavemessages%'}], ID: chat, LABEL: '<item:oak_sign>
-    Chat', NAME: Chat}
-  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_payalerts', LABEL: 'Payment Notices: %ultimatedonutsmp2_setting_payalerts%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_tpaalerts', LABEL: 'Teleport Notices: %ultimatedonutsmp2_setting_tpaalerts%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_bountyalerts', LABEL: 'Bounty Notices: %ultimatedonutsmp2_setting_bountyalerts%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_auctionalerts', LABEL: 'Auction Notices: %ultimatedonutsmp2_setting_auctionalerts%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_orderalerts', LABEL: 'Order Notices: %ultimatedonutsmp2_setting_orderalerts%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_serversounds', LABEL: 'Notification Sounds: %ultimatedonutsmp2_setting_serversounds%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_followalerts', LABEL: 'New Follower Notices: %ultimatedonutsmp2_setting_followalerts%'}],
-  ID: notifications, LABEL: '<item:bell> Notifications', NAME: Notifications}
-  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_fastcrystals', LABEL: 'Fast Crystals:
-        %ultimatedonutsmp2_setting_fastcrystals%'}, {ACTION: 'ultimatedonutsmp2:toggle_totemparticles',
-      LABEL: 'Totem Effects: %ultimatedonutsmp2_setting_totemparticles%'}, {ACTION: 'ultimatedonutsmp2:toggle_explosionparticles',
-      LABEL: 'Explosion Particles: %ultimatedonutsmp2_setting_explosionparticles%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_explosionsounds', LABEL: 'Explosion Sounds:
-        %ultimatedonutsmp2_setting_explosionsounds%'}, {ACTION: 'ultimatedonutsmp2:toggle_combattimer',
-      LABEL: 'Combat Timer: %ultimatedonutsmp2_setting_combattimer%'}], ID: pvp, LABEL: '<item:diamond_sword>
-    PvP', NAME: PvP}
+  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_publicchat', LABEL: 'Public Chat: %ultimatedonutsmp2_setting_publicchat%',
+      TOOLTIP: What other players write in the chat}, {ACTION: 'ultimatedonutsmp2:toggle_privatemessages',
+      LABEL: 'Private Messages: %ultimatedonutsmp2_setting_privatemessages%', TOOLTIP: Who
+        may send you a private message}, {ACTION: 'ultimatedonutsmp2:toggle_servermessages',
+      LABEL: 'Server Broadcasts: %ultimatedonutsmp2_setting_servermessages%', TOOLTIP: Announcements
+        of the server in the chat}, {ACTION: 'ultimatedonutsmp2:toggle_hotbarmessages',
+      LABEL: 'Hotbar Messages: %ultimatedonutsmp2_setting_hotbarmessages%', TOOLTIP: Short
+        notes above your hotbar}, {ACTION: 'ultimatedonutsmp2:toggle_deathmessages',
+      LABEL: 'Death Notices: %ultimatedonutsmp2_setting_deathmessages%', TOOLTIP: Whose
+        deaths you read about}, {ACTION: 'ultimatedonutsmp2:toggle_advancementmessages',
+      LABEL: 'Advancement Messages: %ultimatedonutsmp2_setting_advancementmessages%',
+      TOOLTIP: Whose advancements you read about}, {ACTION: 'ultimatedonutsmp2:toggle_joinleavemessages',
+      LABEL: 'Arrivals and Departures: %ultimatedonutsmp2_setting_joinleavemessages%',
+      TOOLTIP: Who you see coming and going}], ID: chat, LABEL: '<item:oak_sign> Chat',
+  NAME: Chat}
+  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_payalerts', LABEL: 'Payment Notices:
+        %ultimatedonutsmp2_setting_payalerts%', TOOLTIP: Tells you when somebody pays
+        you}, {ACTION: 'ultimatedonutsmp2:toggle_tpaalerts', LABEL: 'Teleport Notices:
+        %ultimatedonutsmp2_setting_tpaalerts%', TOOLTIP: Tells you when somebody wants
+        to teleport}, {ACTION: 'ultimatedonutsmp2:toggle_followalerts', LABEL: 'New
+        Follower Notices: %ultimatedonutsmp2_setting_followalerts%', TOOLTIP: Tells
+        you when somebody follows you}, {ACTION: 'ultimatedonutsmp2:toggle_bountyalerts',
+      LABEL: 'Bounty Notices: %ultimatedonutsmp2_setting_bountyalerts%', TOOLTIP: Tells
+        you when the bounty on you changes}, {ACTION: 'ultimatedonutsmp2:toggle_auctionalerts',
+      LABEL: 'Auction Notices: %ultimatedonutsmp2_setting_auctionalerts%', TOOLTIP: Tells
+        you when an auction of yours is sold}, {ACTION: 'ultimatedonutsmp2:toggle_orderalerts',
+      LABEL: 'Order Notices: %ultimatedonutsmp2_setting_orderalerts%', TOOLTIP: Tells
+        you when somebody delivers to your order}, {ACTION: 'ultimatedonutsmp2:toggle_serversounds',
+      LABEL: 'Notification Sounds: %ultimatedonutsmp2_setting_serversounds%', TOOLTIP: Plays
+        a sound along with these notices}], ID: notifications, LABEL: '<item:bell>
+    Notifications', NAME: Notifications}
+  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_tparequests', LABEL: 'Tpa Requests:
+        %ultimatedonutsmp2_setting_tparequests%', TOOLTIP: Who may ask to teleport
+        to you}, {ACTION: 'ultimatedonutsmp2:toggle_tpahere', LABEL: 'Tpahere Invites:
+        %ultimatedonutsmp2_setting_tpahere%', TOOLTIP: Who may ask you to come to
+        them}, {ACTION: 'ultimatedonutsmp2:toggle_tpaconfirm', LABEL: 'Ask Before
+        Tpa: %ultimatedonutsmp2_setting_tpaconfirm%', TOOLTIP: Shows a question before
+        a request is sent or accepted}], ID: teleports, LABEL: '<item:ender_pearl>
+    Teleports', NAME: Teleports}
+  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_payments', LABEL: 'Payments From: %ultimatedonutsmp2_setting_payments%',
+      TOOLTIP: Who may send you money}, {ACTION: 'ultimatedonutsmp2:toggle_privatetransactions',
+      LABEL: 'Private Transactions: %ultimatedonutsmp2_setting_privatetransactions%',
+      TOOLTIP: Keeps your trades out of the activity your friends see}, {ACTION: 'ultimatedonutsmp2:toggle_auctionquickbuy',
+      LABEL: 'Auction Quick Buy: %ultimatedonutsmp2_setting_auctionquickbuy%', TOOLTIP: 'Buys
+        an item with one click, without a question'}, {ACTION: 'ultimatedonutsmp2:toggle_auctionquicksell',
+      LABEL: 'Auction Quick Sell: %ultimatedonutsmp2_setting_auctionquicksell%', TOOLTIP: Lists
+        an item without a question}, {ACTION: 'ultimatedonutsmp2:toggle_worthdisplay',
+      LABEL: 'Price Tags: %ultimatedonutsmp2_setting_worthdisplay%', TOOLTIP: Shows
+        on every item what it sells for}], ID: economy, LABEL: '<item:emerald> Economy',
+  NAME: Economy}
+  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_mobspawns', LABEL: 'Mob Spawns: %ultimatedonutsmp2_setting_mobspawns%',
+      TOOLTIP: Lets monsters appear around you}, {ACTION: 'ultimatedonutsmp2:toggle_phantomspawning',
+      LABEL: 'Phantom Spawning: %ultimatedonutsmp2_setting_phantomspawning%', TOOLTIP: Lets
+        phantoms come when you have not slept}, {ACTION: 'ultimatedonutsmp2:toggle_nightvision',
+      LABEL: 'Night Vision: %ultimatedonutsmp2_setting_nightvision%', TOOLTIP: Lets
+        you see in the dark}, {ACTION: 'ultimatedonutsmp2:toggle_destroypearlondeath',
+      LABEL: 'Remove Pearls on Death: %ultimatedonutsmp2_setting_destroypearlondeath%',
+      TOOLTIP: Removes your flying ender pearls when you die}, {ACTION: 'ultimatedonutsmp2:toggle_fastcrystals',
+      LABEL: 'Fast Crystals: %ultimatedonutsmp2_setting_fastcrystals%', TOOLTIP: Makes
+        end crystals react faster in a fight}], ID: gameplay, LABEL: '<item:iron_pickaxe>
+    Gameplay', NAME: Gameplay}
   - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_displaydonutplus', LABEL: 'Display Donut+:
-        %ultimatedonutsmp2_setting_displaydonutplus%'}, {ACTION: 'ultimatedonutsmp2:toggle_moneynametags',
-      LABEL: 'Money Nametags: %ultimatedonutsmp2_setting_moneynametags%'}, {ACTION: 'ultimatedonutsmp2:toggle_worthdisplay',
-      LABEL: 'Price Tags: %ultimatedonutsmp2_setting_worthdisplay%'}, {ACTION: 'ultimatedonutsmp2:toggle_tpaconfirm',
-      LABEL: 'Ask Before Tpa: %ultimatedonutsmp2_setting_tpaconfirm%'}], ID: visuals,
-  LABEL: '<item:spyglass> Visuals', NAME: Visuals}
-  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_tparequests', LABEL: 'Teleport Requests:
-        %ultimatedonutsmp2_setting_tparequests%'}, {ACTION: 'ultimatedonutsmp2:toggle_tpahere',
-      LABEL: 'Tpahere Invites: %ultimatedonutsmp2_setting_tpahere%'}, {ACTION: 'ultimatedonutsmp2:toggle_payments',
-      LABEL: 'Payments From: %ultimatedonutsmp2_setting_payments%'}, {ACTION: 'ultimatedonutsmp2:toggle_randomizedcoords',
-      LABEL: 'Randomized Coords: %ultimatedonutsmp2_setting_randomizedcoords%'}, {
-      ACTION: 'ultimatedonutsmp2:toggle_privatetransactions', LABEL: 'Private Transactions:
-        %ultimatedonutsmp2_setting_privatetransactions%'}], ID: privacy, LABEL: '<item:barrier>
-    Privacy', NAME: Privacy}
-  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_scoreboard', LABEL: 'Scoreboard: %ultimatedonutsmp2_setting_scoreboard%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showmoney', LABEL: 'Show Money: %ultimatedonutsmp2_setting_showmoney%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showshards', LABEL: 'Show Shards: %ultimatedonutsmp2_setting_showshards%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showkills', LABEL: 'Show Kills: %ultimatedonutsmp2_setting_showkills%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showdeaths', LABEL: 'Show Deaths: %ultimatedonutsmp2_setting_showdeaths%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showplaytime', LABEL: 'Show Playtime: %ultimatedonutsmp2_setting_showplaytime%'}],
-  ID: scoreboard, LABEL: '<item:paper> Scoreboard', NAME: Scoreboard}
-  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_auctionquickbuy', LABEL: 'Auction Quick
-        Buy: %ultimatedonutsmp2_setting_auctionquickbuy%'}, {ACTION: 'ultimatedonutsmp2:toggle_auctionquicksell',
-      LABEL: 'Auction Quick Sell: %ultimatedonutsmp2_setting_auctionquicksell%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_mobspawns', LABEL: 'Mob Spawns: %ultimatedonutsmp2_setting_mobspawns%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_phantomspawning', LABEL: 'Phantom Spawning:
-        %ultimatedonutsmp2_setting_phantomspawning%'}, {ACTION: 'ultimatedonutsmp2:toggle_nightvision',
-      LABEL: 'Night Vision: %ultimatedonutsmp2_setting_nightvision%'}, {ACTION: 'ultimatedonutsmp2:toggle_destroypearlondeath',
-      LABEL: 'Remove Pearls on Death: %ultimatedonutsmp2_setting_destroypearlondeath%'}],
-  ID: general, LABEL: '<item:paper> General', NAME: General}
+        %ultimatedonutsmp2_setting_displaydonutplus%', TOOLTIP: Shows the ranks of
+        other players}, {ACTION: 'ultimatedonutsmp2:toggle_moneynametags', LABEL: 'Money
+        Nametags: %ultimatedonutsmp2_setting_moneynametags%', TOOLTIP: Shows how rich
+        players are above their heads}, {ACTION: 'ultimatedonutsmp2:toggle_randomizedcoords',
+      LABEL: 'Randomized Coords: %ultimatedonutsmp2_setting_randomizedcoords%', TOOLTIP: Makes
+        the F3 screen show wrong coordinates}, {ACTION: 'ultimatedonutsmp2:toggle_totemparticles',
+      LABEL: 'Totem Effects: %ultimatedonutsmp2_setting_totemparticles%', TOOLTIP: Shows
+        the particles of a used totem}, {ACTION: 'ultimatedonutsmp2:toggle_explosionparticles',
+      LABEL: 'Explosion Particles: %ultimatedonutsmp2_setting_explosionparticles%',
+      TOOLTIP: Shows the particles of explosions}, {ACTION: 'ultimatedonutsmp2:toggle_explosionsounds',
+      LABEL: 'Explosion Sounds: %ultimatedonutsmp2_setting_explosionsounds%', TOOLTIP: Plays
+        the sound of explosions}, {ACTION: 'ultimatedonutsmp2:toggle_combattimer',
+      LABEL: 'Combat Timer: %ultimatedonutsmp2_setting_combattimer%', TOOLTIP: Shows
+        how long you are still in combat}], ID: visuals, LABEL: '<item:spyglass> Visuals',
+  NAME: Visuals}
+  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_scoreboard', LABEL: 'Scoreboard: %ultimatedonutsmp2_setting_scoreboard%',
+      TOOLTIP: The board at the side of your screen}, {ACTION: 'ultimatedonutsmp2:toggle_scoreboardstyle',
+      LABEL: 'Scoreboard Style: %ultimatedonutsmp2_setting_scoreboardstyle%', TOOLTIP: How
+        the lines of the board look}, {ACTION: 'ultimatedonutsmp2:toggle_showmoney',
+      LABEL: 'Show Money: %ultimatedonutsmp2_setting_showmoney%', TOOLTIP: The line
+        with your money}, {ACTION: 'ultimatedonutsmp2:toggle_showshards', LABEL: 'Show
+        Shards: %ultimatedonutsmp2_setting_showshards%', TOOLTIP: The line with your
+        shards}, {ACTION: 'ultimatedonutsmp2:toggle_showkills', LABEL: 'Show Kills:
+        %ultimatedonutsmp2_setting_showkills%', TOOLTIP: The line with your kills},
+    {ACTION: 'ultimatedonutsmp2:toggle_showdeaths', LABEL: 'Show Deaths: %ultimatedonutsmp2_setting_showdeaths%',
+      TOOLTIP: The line with your deaths}, {ACTION: 'ultimatedonutsmp2:toggle_showplaytime',
+      LABEL: 'Show Playtime: %ultimatedonutsmp2_setting_showplaytime%', TOOLTIP: The
+        line with your playtime}], ID: scoreboard, LABEL: '<item:paper> Scoreboard',
+  NAME: Scoreboard}
 ```
 
 </details>
@@ -395,7 +433,7 @@ CATEGORIES:
 ```yaml
 SETTINGS-SCREEN:
   TITLE: "Settings"
-  TEXT: "What would you like to set up in UltimateDonutSMP V2?"
+  TEXT: "&7What would you like to set up in UltimateDonutSMP V2?"
   EXTERNAL-TITLE: "Settings"
   AFTER-ACTION: NONE
   ITEM: ""
@@ -406,7 +444,7 @@ SETTINGS-SCREEN:
   CATEGORY-TITLE: "Settings - %category%"
   RETURN-LABEL: ""
   RETURN-ACTION: "ultimatedonutsmp2:main_menu"
-  CATEGORY-RETURN-LABEL: "Back"
+  CATEGORY-RETURN-LABEL: "&7Back"
   CATEGORY-RETURN-ACTION: "ultimatedonutsmp2:settings"
   CATEGORIES:
     - ID: "chat"
@@ -414,33 +452,33 @@ SETTINGS-SCREEN:
       LABEL: "<item:oak_sign> Chat"
       BUTTONS:
         - LABEL: "Public Chat: %ultimatedonutsmp2_setting_publicchat%"
+          TOOLTIP: "What other players write in the chat"
           ACTION: "ultimatedonutsmp2:toggle_publicchat"
         - LABEL: "Private Messages: %ultimatedonutsmp2_setting_privatemessages%"
+          TOOLTIP: "Who may send you a private message"
           ACTION: "ultimatedonutsmp2:toggle_privatemessages"
         - LABEL: "Server Broadcasts: %ultimatedonutsmp2_setting_servermessages%"
+          TOOLTIP: "Announcements of the server in the chat"
           ACTION: "ultimatedonutsmp2:toggle_servermessages"
         - LABEL: "Hotbar Messages: %ultimatedonutsmp2_setting_hotbarmessages%"
+          TOOLTIP: "Short notes above your hotbar"
           ACTION: "ultimatedonutsmp2:toggle_hotbarmessages"
         - LABEL: "Death Notices: %ultimatedonutsmp2_setting_deathmessages%"
+          TOOLTIP: "Whose deaths you read about"
           ACTION: "ultimatedonutsmp2:toggle_deathmessages"
         - LABEL: "Advancement Messages: %ultimatedonutsmp2_setting_advancementmessages%"
+          TOOLTIP: "Whose advancements you read about"
           ACTION: "ultimatedonutsmp2:toggle_advancementmessages"
         - LABEL: "Arrivals and Departures: %ultimatedonutsmp2_setting_joinleavemessages%"
+          TOOLTIP: "Who you see coming and going"
           ACTION: "ultimatedonutsmp2:toggle_joinleavemessages"
     - ID: "notifications"
       NAME: "Notifications"
       LABEL: "<item:bell> Notifications"
       BUTTONS:
         - LABEL: "Payment Notices: %ultimatedonutsmp2_setting_payalerts%"
+          TOOLTIP: "Tells you when somebody pays you"
           ACTION: "ultimatedonutsmp2:toggle_payalerts"
-        - LABEL: "Teleport Notices: %ultimatedonutsmp2_setting_tpaalerts%"
-          ACTION: "ultimatedonutsmp2:toggle_tpaalerts"
-        - LABEL: "Bounty Notices: %ultimatedonutsmp2_setting_bountyalerts%"
-          ACTION: "ultimatedonutsmp2:toggle_bountyalerts"
-        - LABEL: "Auction Notices: %ultimatedonutsmp2_setting_auctionalerts%"
-          ACTION: "ultimatedonutsmp2:toggle_auctionalerts"
-        - LABEL: "Order Notices: %ultimatedonutsmp2_setting_orderalerts%"
-          ACTION: "ultimatedonutsmp2:toggle_orderalerts"
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -724,8 +762,8 @@ PAY-REVIEW-SCREEN:
 | `LEADERBOARDS-SCREEN.TITLE` | `string` | Any text | `Leaderboards` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `LEADERBOARDS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Leaderboards` | External title. |
 | `LEADERBOARDS-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
-| `LEADERBOARDS-SCREEN.COLUMNS` | `integer` | Any integer | `3` | Columns. |
-| `LEADERBOARDS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `LEADERBOARDS-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `LEADERBOARDS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `200` | Cell width. |
 | `LEADERBOARDS-SCREEN.BUTTONS` | `list` | A list of values | _list of 5 items_ | The buttons list. |
 
 <details>
@@ -737,7 +775,7 @@ BUTTONS:
   - {ACTION: 'ultimatedonutsmp2:lb_category_playtime', LABEL: Most Active}
   - {ACTION: 'ultimatedonutsmp2:lb_category_deaths', LABEL: Most Deaths}
   - {ACTION: 'ultimatedonutsmp2:lb_category_followers', LABEL: Most Followed}
-  - {ACTION: 'ultimatedonutsmp2:leaderboards_more', LABEL: More Lists}
+  - {ACTION: 'ultimatedonutsmp2:leaderboards_more', LABEL: '&7More Lists'}
 ```
 
 </details>
@@ -750,8 +788,8 @@ LEADERBOARDS-SCREEN:
   TITLE: "Leaderboards"
   EXTERNAL-TITLE: "Leaderboards"
   ITEM: ""
-  COLUMNS: 3
-  CELL-WIDTH: 100
+  COLUMNS: 2
+  CELL-WIDTH: 200
   BUTTONS:
     - LABEL: "Richest Players"
       ACTION: "ultimatedonutsmp2:lb_category_money"
@@ -761,7 +799,7 @@ LEADERBOARDS-SCREEN:
       ACTION: "ultimatedonutsmp2:lb_category_deaths"
     - LABEL: "Most Followed"
       ACTION: "ultimatedonutsmp2:lb_category_followers"
-    - LABEL: "More Lists"
+    - LABEL: "&7More Lists"
       ACTION: "ultimatedonutsmp2:leaderboards_more"
 ```
 
@@ -780,8 +818,8 @@ The second page of the leaderboards. lb_category_ works with every name under TY
 | `LEADERBOARDS-MORE-SCREEN.TITLE` | `string` | Any text | `More Leaderboards` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `LEADERBOARDS-MORE-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `More Leaderboards` | External title. |
 | `LEADERBOARDS-MORE-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
-| `LEADERBOARDS-MORE-SCREEN.COLUMNS` | `integer` | Any integer | `3` | Columns. |
-| `LEADERBOARDS-MORE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `LEADERBOARDS-MORE-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `LEADERBOARDS-MORE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `200` | Cell width. |
 | `LEADERBOARDS-MORE-SCREEN.BUTTONS` | `list` | A list of values | _list of 6 items_ | The buttons list. |
 
 <details>
@@ -794,7 +832,7 @@ BUTTONS:
   - {ACTION: 'ultimatedonutsmp2:lb_category_blocksplaced', LABEL: Top Builders}
   - {ACTION: 'ultimatedonutsmp2:lb_category_blocksbroken', LABEL: Top Miners}
   - {ACTION: 'ultimatedonutsmp2:lb_category_mobskilled', LABEL: Top Mob Hunters}
-  - {ACTION: 'ultimatedonutsmp2:leaderboards_menu', LABEL: Back}
+  - {ACTION: 'ultimatedonutsmp2:leaderboards_menu', LABEL: '&7Back'}
 ```
 
 </details>
@@ -809,8 +847,8 @@ LEADERBOARDS-MORE-SCREEN:
   TITLE: "More Leaderboards"
   EXTERNAL-TITLE: "More Leaderboards"
   ITEM: ""
-  COLUMNS: 3
-  CELL-WIDTH: 100
+  COLUMNS: 2
+  CELL-WIDTH: 200
   BUTTONS:
     - LABEL: "Top Fighters"
       ACTION: "ultimatedonutsmp2:lb_category_kills"
@@ -822,7 +860,7 @@ LEADERBOARDS-MORE-SCREEN:
       ACTION: "ultimatedonutsmp2:lb_category_blocksbroken"
     - LABEL: "Top Mob Hunters"
       ACTION: "ultimatedonutsmp2:lb_category_mobskilled"
-    - LABEL: "Back"
+    - LABEL: "&7Back"
       ACTION: "ultimatedonutsmp2:leaderboards_menu"
 ```
 
@@ -838,22 +876,22 @@ LEADERBOARDS-MORE-SCREEN:
 | :--- | :--- | :--- | :--- | :--- |
 | `LEADERBOARD-RANKING-SCREEN.TITLE` | `string` | Any text | `Top %category%` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `LEADERBOARD-RANKING-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Top %category%` | External title. |
-| `LEADERBOARD-RANKING-SCREEN.ROW-FORMAT` | `string` | Any text | `%rank_color%#%rank% %skin% &f%player% &7- &#00FC00%value%` | Row format. |
+| `LEADERBOARD-RANKING-SCREEN.ROW-FORMAT` | `string` | Any text | `%rank_color%#%rank% %skin% %name_color%%player% &8— %scor…` | %rank_color% is the color of the rank below. %name_color% is the same for the first three and white for the others. %score% is the value in white with a green $ if it is money, %value% has no color |
+| `LEADERBOARD-RANKING-SCREEN.ROW-TOOLTIP` | `string` | Any text | `Open the profile` | Pointing at a row shows this, and a click opens the profile of the player. "" switches both off |
 | `LEADERBOARD-RANKING-SCREEN.EMPTY-TEXT` | `string` | Any text | `&cNobody is on this list yet.` | Empty text. |
-| `LEADERBOARD-RANKING-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `LEADERBOARD-RANKING-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
-| `LEADERBOARD-RANKING-SCREEN.SHORT-BUTTONS` | `list` | A list of values | _list of 2 items_ | Shown on the top 10 view. |
+| `LEADERBOARD-RANKING-SCREEN.COLUMNS` | `integer` | Any integer | `1` | Columns. |
+| `LEADERBOARD-RANKING-SCREEN.CELL-WIDTH` | `integer` | Any integer | `200` | Cell width. |
+| `LEADERBOARD-RANKING-SCREEN.SHORT-BUTTONS` | `list` | A list of values | _list of 1 item_ | Shown on the top 10 view. |
 | `LEADERBOARD-RANKING-SCREEN.FULL-BUTTONS` | `list` | A list of values | _list of 1 item_ | Shown on the expanded view. |
 | `LEADERBOARD-RANKING-SCREEN.SHORT-LIMIT` | `integer` | Any integer | `10` | How many rows each view shows. |
 | `LEADERBOARD-RANKING-SCREEN.FULL-LIMIT` | `integer` | Any integer | `200` | Full limit. |
 
 <details>
-<summary>Default contents of <code>LEADERBOARD-RANKING-SCREEN.SHORT-BUTTONS</code> (2 items)</summary>
+<summary>Default contents of <code>LEADERBOARD-RANKING-SCREEN.SHORT-BUTTONS</code> (1 item)</summary>
 
 ```yaml
 SHORT-BUTTONS:
-  - {ACTION: 'ultimatedonutsmp2:leaderboards_menu', LABEL: Back}
-  - {ACTION: 'ultimatedonutsmp2:lb_full_%category_lower%', LABEL: Show the Whole List}
+  - {ACTION: 'ultimatedonutsmp2:lb_full_%category_lower%', LABEL: '&7Show the Whole List'}
 ```
 
 </details>
@@ -863,10 +901,21 @@ SHORT-BUTTONS:
 
 ```yaml
 FULL-BUTTONS:
-  - {ACTION: 'ultimatedonutsmp2:lb_category_%category_lower%', LABEL: Back}
+  - {ACTION: 'ultimatedonutsmp2:lb_category_%category_lower%', LABEL: '&7Back'}
 ```
 
 </details>
+
+### `LEADERBOARD-RANKING-SCREEN.RANK-COLORS`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `LEADERBOARD-RANKING-SCREEN.RANK-COLORS.FIRST` | `string` | Any text | `&#FFD700` | First. |
+| `LEADERBOARD-RANKING-SCREEN.RANK-COLORS.SECOND` | `string` | Any text | `&#C0C0C0` | Second. |
+| `LEADERBOARD-RANKING-SCREEN.RANK-COLORS.THIRD` | `string` | Any text | `&#CD7F32` | Third. |
+| `LEADERBOARD-RANKING-SCREEN.RANK-COLORS.OTHERS` | `string` | Any text | `&#AAAAAA` | Others. |
 
 <details>
 <summary>Default <code>LEADERBOARD-RANKING-SCREEN</code> block as shipped</summary>
@@ -875,19 +924,26 @@ FULL-BUTTONS:
 LEADERBOARD-RANKING-SCREEN:
   TITLE: "Top %category%"
   EXTERNAL-TITLE: "Top %category%"
-  ROW-FORMAT: "%rank_color%#%rank% %skin% &f%player% &7- &#00FC00%value%"
+  # %rank_color% is the color of the rank below. %name_color% is the same for the first three and white
+  # for the others. %score% is the value in white with a green $ if it is money, %value% has no color
+  ROW-FORMAT: "%rank_color%#%rank% %skin% %name_color%%player% &8— %score%"
+  # Pointing at a row shows this, and a click opens the profile of the player. "" switches both off
+  ROW-TOOLTIP: "Open the profile"
+  RANK-COLORS:
+    FIRST: "&#FFD700"
+    SECOND: "&#C0C0C0"
+    THIRD: "&#CD7F32"
+    OTHERS: "&#AAAAAA"
   EMPTY-TEXT: "&cNobody is on this list yet."
-  COLUMNS: 2
-  CELL-WIDTH: 150
+  COLUMNS: 1
+  CELL-WIDTH: 200
   # Shown on the top 10 view.
   SHORT-BUTTONS:
-    - LABEL: "Back"
-      ACTION: "ultimatedonutsmp2:leaderboards_menu"
-    - LABEL: "Show the Whole List"
+    - LABEL: "&7Show the Whole List"
       ACTION: "ultimatedonutsmp2:lb_full_%category_lower%"
   # Shown on the expanded view.
   FULL-BUTTONS:
-    - LABEL: "Back"
+    - LABEL: "&7Back"
       ACTION: "ultimatedonutsmp2:lb_category_%category_lower%"
   # How many rows each view shows.
   SHORT-LIMIT: 10
@@ -1241,13 +1297,13 @@ HOME-DELETE-SCREEN:
 | :--- | :--- | :--- | :--- | :--- |
 | `STATS-PLAYERS-SCREEN.TITLE` | `string` | Any text | `Player Stats` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `STATS-PLAYERS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Player Stats` | External title. |
-| `STATS-PLAYERS-SCREEN.DESCRIPTION` | `string` | Any text | `Whose stats do you want to see?` | Description. |
+| `STATS-PLAYERS-SCREEN.DESCRIPTION` | `string` | Any text | `&7Whose stats do you want to see?` | Description. |
 | `STATS-PLAYERS-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
 | `STATS-PLAYERS-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `STATS-PLAYERS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
-| `STATS-PLAYERS-SCREEN.FIND-WIDTH` | `integer` | Any integer | `200` | Wider than the name cells so "+ Somebody Else" is not clipped. 200 matches two 100-wide columns, so the add row sits full-width under the grid. |
-| `STATS-PLAYERS-SCREEN.LIST-SIZE` | `integer` | Any integer | `5` | How many player buttons sit in the grid before the Add button. Self, pinned names, incoming follow requests, people the player follows, then other online players fill it. |
-| `STATS-PLAYERS-SCREEN.FIND-LABEL` | `string` | Any text | `+ Somebody Else` | Find label. |
+| `STATS-PLAYERS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+| `STATS-PLAYERS-SCREEN.FIND-WIDTH` | `integer` | Any integer | `150` | Find width. |
+| `STATS-PLAYERS-SCREEN.LIST-SIZE` | `integer` | Any integer | `8` | How many player buttons sit in the grid before the Add button. Self, pinned names, incoming follow requests, people the player follows, then other online players fill it. |
+| `STATS-PLAYERS-SCREEN.FIND-LABEL` | `string` | Any text | `&7+ Somebody Else` | Find label. |
 | `STATS-PLAYERS-SCREEN.YOU-TOOLTIP` | `string` | Any text | `You` | You tooltip. |
 | `STATS-PLAYERS-SCREEN.RECOMMENDED-TOOLTIP` | `string` | Any text | `Recommended` | Recommended tooltip. |
 | `STATS-PLAYERS-SCREEN.REQUEST-TOOLTIP` | `string` | Any text | `Sent you a request %time% ago` | Request tooltip. |
@@ -1262,17 +1318,15 @@ HOME-DELETE-SCREEN:
 STATS-PLAYERS-SCREEN:
   TITLE: "Player Stats"
   EXTERNAL-TITLE: "Player Stats"
-  DESCRIPTION: "Whose stats do you want to see?"
+  DESCRIPTION: "&7Whose stats do you want to see?"
   AFTER-ACTION: NONE
   COLUMNS: 2
-  CELL-WIDTH: 100
-  # Wider than the name cells so "+ Somebody Else" is not clipped. 200 matches
-  # two 100-wide columns, so the add row sits full-width under the grid.
-  FIND-WIDTH: 200
+  CELL-WIDTH: 150
+  FIND-WIDTH: 150
   # How many player buttons sit in the grid before the Add button. Self, pinned names,
   # incoming follow requests, people the player follows, then other online players fill it.
-  LIST-SIZE: 5
-  FIND-LABEL: "+ Somebody Else"
+  LIST-SIZE: 8
+  FIND-LABEL: "&7+ Somebody Else"
   YOU-TOOLTIP: "You"
   RECOMMENDED-TOOLTIP: "Recommended"
   REQUEST-TOOLTIP: "Sent you a request %time% ago"
@@ -1369,9 +1423,9 @@ STATS-FIND-SCREEN:
 ```yaml
 STAT-LINES:
   - '&7Balance: &#00FC00$ &f%money%'
+  - '&7Played: &f%playtime%'
   - '&7Kills: &f%kills%'
   - '&7Deaths: &f%deaths%'
-  - '&7Played: &f%playtime%'
   - '&7Followers: &f%followers%'
 ```
 
@@ -1382,8 +1436,9 @@ STAT-LINES:
 
 ```yaml
 BUTTONS:
-  - {ACTION: 'ultimatedonutsmp2:stats_view_full_%player_uuid%', LABEL: Open the Whole Profile}
-  - {ACTION: 'ultimatedonutsmp2:stats_menu', LABEL: Back}
+  - {ACTION: 'ultimatedonutsmp2:stats_view_full_%player_uuid%', LABEL: Open the Whole
+    Profile}
+  - {ACTION: 'ultimatedonutsmp2:stats_menu', LABEL: '&7Back'}
 ```
 
 </details>
@@ -1404,14 +1459,14 @@ STATS-PROFILE-SCREEN:
   OFFLINE-ITEM: "GRAY_CONCRETE"
   STAT-LINES:
     - "&7Balance: &#00FC00$ &f%money%"
+    - "&7Played: &f%playtime%"
     - "&7Kills: &f%kills%"
     - "&7Deaths: &f%deaths%"
-    - "&7Played: &f%playtime%"
     - "&7Followers: &f%followers%"
   BUTTONS:
     - LABEL: "Open the Whole Profile"
       ACTION: "ultimatedonutsmp2:stats_view_full_%player_uuid%"
-    - LABEL: "Back"
+    - LABEL: "&7Back"
       ACTION: "ultimatedonutsmp2:stats_menu"
 ```
 
@@ -1427,13 +1482,16 @@ STATS-PROFILE-SCREEN:
 | :--- | :--- | :--- | :--- | :--- |
 | `TELEPORT-SCREEN.TITLE` | `string` | Any text | `Teleport` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `TELEPORT-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Teleport` | External title. |
-| `TELEPORT-SCREEN.DESCRIPTION` | `string` | Any text | `Click a player to teleport` | Description. |
+| `TELEPORT-SCREEN.DESCRIPTION` | `string` | Any text | `&7Go somewhere random, or click a player` | Description. |
+| `TELEPORT-SCREEN.RANDOM-TELEPORT` | `boolean` | `true`, `false` | `true` | The buttons for /rtp and for the RTP queue above the players |
+| `TELEPORT-SCREEN.RTP-LABEL` | `string` | Any text | `RTP` | Rtp label. |
+| `TELEPORT-SCREEN.RTP-QUEUE-LABEL` | `string` | Any text | `RTP Queue` | Rtp queue label. |
 | `TELEPORT-SCREEN.LIST-SIZE` | `integer` | Any integer | `24` | How many players the list offers: those picked before, then followed ones, then everybody online, on this server first and then on the others of the network. |
 | `TELEPORT-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `TELEPORT-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `TELEPORT-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
 | `TELEPORT-SCREEN.FIND-LABEL` | `string` | Any text | `&7+ Somebody Else` | Find label. |
 | `TELEPORT-SCREEN.FIND-TOOLTIP` | `string` | Any text | `Type a player name to add` | Find tooltip. |
-| `TELEPORT-SCREEN.FIND-WIDTH` | `integer` | Any integer | `200` | Find width. |
+| `TELEPORT-SCREEN.FIND-WIDTH` | `integer` | Any integer | `150` | Find width. |
 | `TELEPORT-SCREEN.RETURN-LABEL` | `string` | Any text | `''` | Return label. |
 | `TELEPORT-SCREEN.EMPTY-TEXT` | `string` | Any text | `&7Nobody on your list yet.` | Empty text. |
 
@@ -1444,15 +1502,19 @@ STATS-PROFILE-SCREEN:
 TELEPORT-SCREEN:
   TITLE: "Teleport"
   EXTERNAL-TITLE: "Teleport"
-  DESCRIPTION: "Click a player to teleport"
+  DESCRIPTION: "&7Go somewhere random, or click a player"
+  # The buttons for /rtp and for the RTP queue above the players
+  RANDOM-TELEPORT: true
+  RTP-LABEL: "RTP"
+  RTP-QUEUE-LABEL: "RTP Queue"
   # How many players the list offers: those picked before, then followed ones, then everybody online,
   # on this server first and then on the others of the network.
   LIST-SIZE: 24
   COLUMNS: 2
-  CELL-WIDTH: 100
+  CELL-WIDTH: 150
   FIND-LABEL: "&7+ Somebody Else"
   FIND-TOOLTIP: "Type a player name to add"
-  FIND-WIDTH: 200
+  FIND-WIDTH: 150
   RETURN-LABEL: ""
   EMPTY-TEXT: "&7Nobody on your list yet."
 ```
@@ -1558,12 +1620,14 @@ TELEPORT-CHOICE-SCREEN:
 | :--- | :--- | :--- | :--- | :--- |
 | `FRIENDS-SCREEN.TITLE` | `string` | Any text | `Friends: {friends} mutual, {following} followed` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `FRIENDS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Friends: {friends} mutual, {following} followed` | External title. |
+| `FRIENDS-SCREEN.SHORT-WHEN-EMPTY` | `boolean` | `true`, `false` | `true` | Without a single friend there is nothing to search. The screen is one row then: the filter, EMPTY-ALL and the button to follow somebody |
+| `FRIENDS-SCREEN.TITLE-EMPTY` | `string` | Any text | `Friends` | Title empty. |
 | `FRIENDS-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
 | `FRIENDS-SCREEN.COLUMNS` | `integer` | Any integer | `3` | Columns. |
-| `FRIENDS-SCREEN.VIEW-WIDTH` | `integer` | Any integer | `100` | View width. |
-| `FRIENDS-SCREEN.LOOKUP-WIDTH` | `integer` | Any integer | `100` | Lookup width. |
-| `FRIENDS-SCREEN.ENTRY-WIDTH` | `integer` | Any integer | `100` | Entry width. |
-| `FRIENDS-SCREEN.ADD-FOLLOW-WIDTH` | `integer` | Any integer | `200` | Wider than a name cell so "+ Follow" sits under Filter + Search on the empty / 1-friend rows. |
+| `FRIENDS-SCREEN.VIEW-WIDTH` | `integer` | Any integer | `90` | View width. |
+| `FRIENDS-SCREEN.LOOKUP-WIDTH` | `integer` | Any integer | `90` | Lookup width. |
+| `FRIENDS-SCREEN.ENTRY-WIDTH` | `integer` | Any integer | `120` | Entry width. |
+| `FRIENDS-SCREEN.ADD-FOLLOW-WIDTH` | `integer` | Any integer | `120` | Add follow width. |
 | `FRIENDS-SCREEN.VIEW-LABEL` | `string` | Any text | `Filter` | View label. |
 | `FRIENDS-SCREEN.LOOKUP-LABEL` | `string` | Any text | `Search` | Lookup label. |
 | `FRIENDS-SCREEN.ADD-FOLLOW-LABEL` | `string` | Any text | `&#00FC00+ Follow Somebody` | Add follow label. |
@@ -1613,13 +1677,16 @@ TELEPORT-CHOICE-SCREEN:
 FRIENDS-SCREEN:
   TITLE: "Friends: {friends} mutual, {following} followed"
   EXTERNAL-TITLE: "Friends: {friends} mutual, {following} followed"
+  # Without a single friend there is nothing to search. The screen is one row then: the filter,
+  # EMPTY-ALL and the button to follow somebody
+  SHORT-WHEN-EMPTY: true
+  TITLE-EMPTY: "Friends"
   AFTER-ACTION: NONE
   COLUMNS: 3
-  VIEW-WIDTH: 100
-  LOOKUP-WIDTH: 100
-  ENTRY-WIDTH: 100
-  # Wider than a name cell so "+ Follow" sits under Filter + Search on the empty / 1-friend rows.
-  ADD-FOLLOW-WIDTH: 200
+  VIEW-WIDTH: 90
+  LOOKUP-WIDTH: 90
+  ENTRY-WIDTH: 120
+  ADD-FOLLOW-WIDTH: 120
   VIEW-LABEL: "Filter"
   LOOKUP-LABEL: "Search"
   ADD-FOLLOW-LABEL: "&#00FC00+ Follow Somebody"
@@ -1935,7 +2002,7 @@ FRIEND-RIGHTS-SCREEN:
 | `RTP-QUEUE-SCREEN.PAUSE` | `boolean` | `true`, `false` | `false` | On/off for pause. |
 | `RTP-QUEUE-SCREEN.ITEM` | `string` | Any text | `''` | Item. |
 | `RTP-QUEUE-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
-| `RTP-QUEUE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `100` | Cell width. |
+| `RTP-QUEUE-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
 | `RTP-QUEUE-SCREEN.TEXT-WIDTH` | `integer` | Any integer | `200` | Text width. |
 | `RTP-QUEUE-SCREEN.PROMPT-TEXT` | `string` | Any text | `You and another player land together somewhere random. Re…` | Prompt text. |
 | `RTP-QUEUE-SCREEN.DECLINE-LABEL` | `string` | Any text | `&cNo` | Decline label. |
@@ -1955,7 +2022,7 @@ RTP-QUEUE-SCREEN:
   PAUSE: false
   ITEM: ""
   COLUMNS: 2
-  CELL-WIDTH: 100
+  CELL-WIDTH: 150
   TEXT-WIDTH: 200
   PROMPT-TEXT: "You and another player land together somewhere random. Ready?"
   DECLINE-LABEL: "&cNo"
@@ -1967,6 +2034,71 @@ RTP-QUEUE-SCREEN:
 </details>
 
 ---
+
+## Section: `RANKS-SCREEN`
+
+/ranks. The names and what each rank offers come from RANK-STORE-MENU in menus.yml.
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `RANKS-SCREEN.TITLE` | `string` | Any text | `Ranks` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `RANKS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Ranks` | External title. |
+| `RANKS-SCREEN.STORE-LABEL` | `string` | Any text | `Open the Store` | Leads to the address in SOCIAL.STORE of the messages. Without an address there is no button |
+| `RANKS-SCREEN.STORE-TOOLTIP` | `string` | Any text | `&fOpen the store` | Store tooltip. |
+| `RANKS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+
+<details>
+<summary>Default <code>RANKS-SCREEN</code> block as shipped</summary>
+
+```yaml
+# /ranks. The names and what each rank offers come from RANK-STORE-MENU in menus.yml.
+RANKS-SCREEN:
+  TITLE: "Ranks"
+  EXTERNAL-TITLE: "Ranks"
+  # Leads to the address in SOCIAL.STORE of the messages. Without an address there is no button
+  STORE-LABEL: "Open the Store"
+  STORE-TOOLTIP: "&fOpen the store"
+  CELL-WIDTH: 150
+```
+
+</details>
+
+---
+
+## Section: `LINK-SCREEN`
+
+/store and /website. The address comes from the lines in SOCIAL of the messages.
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `LINK-SCREEN.TITLE` | `string` | Any text | `Open this page?` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `LINK-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Open this page?` | External title. |
+| `LINK-SCREEN.ADDRESS` | `string` | Any text | `&#55AAFF&n%url%` | Address. |
+| `LINK-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
+| `LINK-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+| `LINK-SCREEN.DECLINE-LABEL` | `string` | Any text | `&cNot Now` | Decline label. |
+| `LINK-SCREEN.ACCEPT-LABEL` | `string` | Any text | `&#00FC00Open` | Accept label. |
+
+<details>
+<summary>Default <code>LINK-SCREEN</code> block as shipped</summary>
+
+```yaml
+# /store and /website. The address comes from the lines in SOCIAL of the messages.
+LINK-SCREEN:
+  TITLE: "Open this page?"
+  EXTERNAL-TITLE: "Open this page?"
+  ADDRESS: "&#55AAFF&n%url%"
+  COLUMNS: 2
+  CELL-WIDTH: 150
+  DECLINE-LABEL: "&cNot Now"
+  ACCEPT-LABEL: "&#00FC00Open"
+```
+
+</details>
 
 ---
 

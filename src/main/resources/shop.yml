@@ -957,8 +957,8 @@ SHOP-GUI:
 
 # Quick Buy configuration (/shop overhaul)
 QUICK-BUY:
-  # Master toggle for Quick Buy system (false => /shop opens the category menu)
-  ENABLED: false
+  # /shop opens Quick Buy. false opens the category menu instead, and /shop legacy always does
+  ENABLED: true
 
   # Action bar message displayed above the hotbar when purchasing an item
   # Placeholders: {amount}, {item}, {price}, {price_formatted}

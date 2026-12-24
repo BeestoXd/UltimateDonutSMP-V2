@@ -27,8 +27,8 @@ import java.util.UUID;
  * per-player edit stack, settings toggles, and the Search / Follow name prompts.
  *
  * <p>"Friend" is a mutual follow. Filter, Search and {@code + Follow} sit in the same grid as
- * the names so the empty state is {@code Filter | Search | Nobody here yet} with
- * {@code + Follow} on the next row, exactly as the reference screenshots.
+ * the names. Somebody without any friends gets {@code Filter | Nobody here yet | + Follow}, because
+ * there is nothing to search.
  *
  * <p>{@code + Follow} opens a name search, then a picker of matches. Follow only happens after
  * the player clicks a result.
@@ -75,13 +75,17 @@ public final class FriendsDialog extends PlayerListDialog {
                 "following", String.valueOf(plugin.getFriendsManager().getFollowing(viewer).size()),
                 "followers", String.valueOf(plugin.getFriendsManager().getFollowers(viewer).size())
         );
-        String title = applyBraces(config.string(MENU + ".TITLE",
+        boolean nobody = entries.isEmpty()
+                && session.getFriendFilter() == DialogSession.FriendFilter.ALL
+                && (session.getFriendSearch() == null || session.getFriendSearch().isBlank())
+                && config.bool(MENU + ".SHORT-WHEN-EMPTY", false);
+        String title = applyBraces(config.string(MENU + (nobody ? ".TITLE-EMPTY" : ".TITLE"),
                 "Friends: {friends} mutual, {following} followed"), tokens);
         int cellWidth = config.integer(MENU + ".ENTRY-WIDTH", config.buttonWidth(MENU, 100));
 
         DialogFactory.Screen screen = screen(player)
                 .title(title)
-                .externalTitle(applyBraces(config.string(MENU + ".EXTERNAL-TITLE", title), tokens))
+                .externalTitle(nobody ? title : applyBraces(config.string(MENU + ".EXTERNAL-TITLE", title), tokens))
                 .afterAction(config.string(MENU + ".AFTER-ACTION", "NONE"))
                 .columns(config.columns(MENU, 3));
 
@@ -91,12 +95,14 @@ public final class FriendsDialog extends PlayerListDialog {
                 config.integer(MENU + ".VIEW-WIDTH", cellWidth),
                 DialogActions.FRIENDS_FILTER
         );
-        screen.button(
-                config.string(MENU + ".LOOKUP-LABEL", "Search"),
-                searchTooltip(session),
-                config.integer(MENU + ".LOOKUP-WIDTH", cellWidth),
-                DialogActions.FRIENDS_SEARCH_PROMPT
-        );
+        if (!nobody) {
+            screen.button(
+                    config.string(MENU + ".LOOKUP-LABEL", "Search"),
+                    searchTooltip(session),
+                    config.integer(MENU + ".LOOKUP-WIDTH", cellWidth),
+                    DialogActions.FRIENDS_SEARCH_PROMPT
+            );
+        }
 
         if (entries.isEmpty()) {
             screen.inertButton(emptyLabel(session), null, cellWidth);
@@ -114,7 +120,7 @@ public final class FriendsDialog extends PlayerListDialog {
         screen.button(
                 config.string(MENU + ".ADD-FOLLOW-LABEL", "&#00FC00+ Follow Somebody"),
                 config.string(MENU + ".ADD-FOLLOW-TOOLTIP", "&7Search for a player to follow"),
-                config.integer(MENU + ".ADD-FOLLOW-WIDTH", 200),
+                nobody ? cellWidth : config.integer(MENU + ".ADD-FOLLOW-WIDTH", 200),
                 DialogActions.FRIENDS_FOLLOW_PROMPT
         );
 

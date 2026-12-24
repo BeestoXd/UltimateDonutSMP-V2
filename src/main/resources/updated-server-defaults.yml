@@ -37,3 +37,19 @@ spawners.yml:
 rtp.yml:
   SETTINGS:
     DEFAULT-WORLD: ''
+
+dialog.yml:
+  SCREENS:
+    RANKS: false
+    BALTOP: false
+    LINKS: false
+  LEADERBOARD-RANKING-SCREEN:
+    ROW-TOOLTIP: ''
+    RANK-COLORS:
+      FIRST: '&#FCFC00'
+      SECOND: '&#FCFCFC'
+      THIRD: '&#FCA800'
+  TELEPORT-SCREEN:
+    RANDOM-TELEPORT: false
+  FRIENDS-SCREEN:
+    SHORT-WHEN-EMPTY: false

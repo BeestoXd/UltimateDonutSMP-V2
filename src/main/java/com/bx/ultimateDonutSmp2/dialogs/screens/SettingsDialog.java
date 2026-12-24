@@ -67,7 +67,7 @@ public final class SettingsDialog extends DialogScreen {
             return open(player);
         }
 
-        if ("general".equals(category.id()) && plugin.getPlayerSettingToggles() != null
+        if (showsAuctionSettings(category) && plugin.getPlayerSettingToggles() != null
                 && !plugin.getPlayerSettingToggles().auctionCacheReady(player)) {
             plugin.getPlayerSettingToggles().prefetchAuction(player, () -> openCategory(player, category.id()));
             return true;
@@ -97,6 +97,12 @@ public final class SettingsDialog extends DialogScreen {
             );
         }
         return show(player, screen.build());
+    }
+
+    /** Those two are stored with the auction house and have to be loaded before they can be shown. */
+    private boolean showsAuctionSettings(Category category) {
+        return config.buttonsFrom(category.buttons(), null, 0).stream()
+                .anyMatch(button -> button.hasAction() && button.action().contains("toggle_auctionquick"));
     }
 
     @Override

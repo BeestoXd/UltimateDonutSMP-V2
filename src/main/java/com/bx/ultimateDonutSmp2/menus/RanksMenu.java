@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 
 public class RanksMenu extends BaseMenu {
 
@@ -29,6 +30,14 @@ public class RanksMenu extends BaseMenu {
     public RanksMenu(UltimateDonutSmp2 plugin) {
         super(plugin, configuredTitle(plugin), configuredSize(plugin));
         this.buttons = loadButtons(plugin, inventory.getSize());
+    }
+
+    /** What each rank offers, for the dialog: its name and the lines below it. */
+    public static List<List<String>> describe(UltimateDonutSmp2 plugin) {
+        return loadButtons(plugin, configuredSize(plugin)).stream()
+                .sorted(Comparator.comparingInt(RankButton::slot))
+                .map(button -> Stream.concat(Stream.of(button.displayName()), button.lore().stream()).toList())
+                .toList();
     }
 
     public boolean hasValidButtons() {

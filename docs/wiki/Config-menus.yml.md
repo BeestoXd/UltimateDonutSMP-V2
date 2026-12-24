@@ -525,9 +525,9 @@ Every button takes an optional HEAD-TEXTURE, used when its MATERIAL is PLAYER_HE
 
 ```yaml
 LORE:
-  - '&7Up to 3 homes'
-  - '&7Up to 18 auction listings'
-  - '&7Up to 18 orders'
+  - '&f3 &7homes'
+  - '&f18 &7auction listings'
+  - '&f18 &7orders'
 ```
 
 </details>
@@ -549,9 +549,9 @@ LORE:
 
 ```yaml
 LORE:
-  - '&7Up to 9 homes'
-  - '&7Up to 45 auction listings'
-  - '&7Up to 45 orders'
+  - '&f9 &7homes'
+  - '&f45 &7auction listings'
+  - '&f45 &7orders'
 ```
 
 </details>
@@ -573,9 +573,9 @@ LORE:
 
 ```yaml
 LORE:
-  - '&7Up to 27 homes'
-  - '&7Up to 90 auction listings'
-  - '&7Up to 90 orders'
+  - '&f27 &7homes'
+  - '&f90 &7auction listings'
+  - '&f90 &7orders'
 ```
 
 </details>
@@ -597,9 +597,9 @@ LORE:
 
 ```yaml
 LORE:
-  - '&7Up to 90 homes'
-  - '&7Up to 90 auction listings'
-  - '&7Up to 90 orders'
+  - '&f90 &7homes'
+  - '&f90 &7auction listings'
+  - '&f90 &7orders'
 ```
 
 </details>
@@ -620,9 +620,9 @@ RANK-STORE-MENU:
       SLOT: 11
       DISPLAY-NAME: '&fDefault'
       LORE:
-      - '&7Up to 3 homes'
-      - '&7Up to 18 auction listings'
-      - '&7Up to 18 orders'
+      - '&f3 &7homes'
+      - '&f18 &7auction listings'
+      - '&f18 &7orders'
       # HEAD-TEXTURE: 'https://textures.minecraft.net/texture/<texture id>'
       COMMAND: ''
     DONUT_PLUS:
@@ -630,9 +630,9 @@ RANK-STORE-MENU:
       SLOT: 13
       DISPLAY-NAME: '&fDonut&#00A4FC+'
       LORE:
-      - '&7Up to 9 homes'
-      - '&7Up to 45 auction listings'
-      - '&7Up to 45 orders'
+      - '&f9 &7homes'
+      - '&f45 &7auction listings'
+      - '&f45 &7orders'
       # HEAD-TEXTURE: 'https://textures.minecraft.net/texture/<texture id>'
       COMMAND: ''
     DONUT_PLUS_PLUS:
@@ -640,9 +640,9 @@ RANK-STORE-MENU:
       SLOT: 14
       DISPLAY-NAME: '&fDonut&#00A4FC++'
       LORE:
-      - '&7Up to 27 homes'
-      - '&7Up to 90 auction listings'
-      - '&7Up to 90 orders'
+      - '&f27 &7homes'
+      - '&f90 &7auction listings'
+      - '&f90 &7orders'
       # HEAD-TEXTURE: 'https://textures.minecraft.net/texture/<texture id>'
       COMMAND: ''
     DONUT_PLUS_PLUS_PLUS:
@@ -650,9 +650,9 @@ RANK-STORE-MENU:
       SLOT: 15
       DISPLAY-NAME: '&fDonut&#00A4FC+++'
       LORE:
-      - '&7Up to 90 homes'
-      - '&7Up to 90 auction listings'
-      - '&7Up to 90 orders'
+      - '&f90 &7homes'
+      - '&f90 &7auction listings'
+      - '&f90 &7orders'
       # HEAD-TEXTURE: 'https://textures.minecraft.net/texture/<texture id>'
       COMMAND: ''
 ```

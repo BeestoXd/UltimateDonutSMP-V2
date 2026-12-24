@@ -40,6 +40,11 @@ public final class TeleportDialog extends PlayerListDialog {
                 .columns(config.columns(LIST, 2))
                 .text(config.string(LIST + ".DESCRIPTION", "Click a player to teleport", tokens));
 
+        if (config.bool(LIST + ".RANDOM-TELEPORT", false)) {
+            screen.commandButton(config.string(LIST + ".RTP-LABEL", "RTP"), null, width, "rtp");
+            screen.button(config.string(LIST + ".RTP-QUEUE-LABEL", "RTP Queue"), null, width,
+                    DialogActions.RTP_QUEUE);
+        }
         List<DialogSession.Shortcut> shortcuts = playersToPick(
                 player, session.getTeleportList(), config.integer(LIST + ".LIST-SIZE", 24));
         if (shortcuts.isEmpty()) {

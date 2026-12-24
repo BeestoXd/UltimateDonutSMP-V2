@@ -7,9 +7,12 @@ import com.bx.ultimateDonutSmp2.dialogs.DialogFactory;
 import com.bx.ultimateDonutSmp2.dialogs.DialogScreen;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
 import com.bx.ultimateDonutSmp2.dialogs.DialogText;
+import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.LeaderboardManager;
 import io.papermc.paper.dialog.DialogResponseView;
+import net.kyori.adventure.nbt.api.BinaryTagHolder;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -27,6 +30,7 @@ public final class LeaderboardDialog extends DialogScreen {
     private static final String MENU = "LEADERBOARDS-SCREEN";
     private static final String MORE = "LEADERBOARDS-MORE-SCREEN";
     private static final String DETAIL = "LEADERBOARD-RANKING-SCREEN";
+    private static final String COLORS = DETAIL + ".RANK-COLORS";
 
     public LeaderboardDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
         super(plugin, config, sessions);
@@ -34,6 +38,10 @@ public final class LeaderboardDialog extends DialogScreen {
 
     public boolean open(Player player) {
         return openGrid(player, MENU);
+    }
+
+    public boolean openBoard(Player player, LeaderboardManager.LeaderboardType type) {
+        return openDetail(player, type, false);
     }
 
     private boolean openGrid(Player player, String path) {
@@ -94,30 +102,46 @@ public final class LeaderboardDialog extends DialogScreen {
             name = displayName(entry.playerData().getUuid(), "?");
         }
         String rankColor = switch (entry.position()) {
-            case 1 -> "&#FCFC00";
-            case 2 -> "&#FCFCFC";
-            case 3 -> "&#FCA800";
-            default -> "&#AAAAAA";
+            case 1 -> config.string(COLORS + ".FIRST", "&#FFD700");
+            case 2 -> config.string(COLORS + ".SECOND", "&#C0C0C0");
+            case 3 -> config.string(COLORS + ".THIRD", "&#CD7F32");
+            default -> config.string(COLORS + ".OTHERS", "&#AAAAAA");
         };
+        String value = plugin.getLeaderboardManager().formatValue(type, entry.playerData());
         Map<String, String> tokens = DialogConfig.tokens(
                 "rank", String.valueOf(entry.position()),
                 "rank_color", rankColor,
+                "name_color", entry.position() <= 3 ? rankColor : "&f",
                 "player", name,
-                "value", plugin.getLeaderboardManager().formatValue(type, entry.playerData())
+                "value", value,
+                "score", score(value)
         );
         String line = DialogConfig.apply(format, tokens);
 
         int skin = line.indexOf("%skin%");
-        if (skin < 0) {
-            return DialogText.of(line, viewer);
-        }
         // Rank colour lives on the prefix. Appending the head there tints the face, which is why
         // #1 turned solid yellow while #2 (white) still looked like a real skin.
-        Component head = DialogPlayerHeads.component(entry.playerData().getUuid(), name);
-        return DialogPlayerHeads.insertBetween(
-                DialogText.of(line.substring(0, skin), viewer),
-                head,
-                DialogText.of(line.substring(skin + "%skin%".length()), viewer));
+        Component row = skin < 0
+                ? DialogText.of(line, viewer)
+                : DialogPlayerHeads.insertBetween(
+                        DialogText.of(line.substring(0, skin), viewer),
+                        DialogPlayerHeads.component(entry.playerData().getUuid(), name),
+                        DialogText.of(line.substring(skin + "%skin%".length()), viewer));
+        String hint = config.string(DETAIL + ".ROW-TOOLTIP", null);
+        return hint == null || hint.isBlank()
+                ? row
+                : row.hoverEvent(DialogText.of(hint, viewer)).clickEvent(ClickEvent.custom(
+                        DialogActions.of(DialogActions.STATS_VIEW, entry.playerData().getUuid().toString()),
+                        BinaryTagHolder.binaryTagHolder("{}")));
+    }
+
+    /** A value in white, with a green currency sign in front of it when it is an amount of money. */
+    private String score(String value) {
+        String symbol = plugin.getCurrencyManager().symbol(CurrencyManager.CurrencyType.MONEY);
+        String plain = DialogText.plain(value);
+        return !symbol.isBlank() && plain.startsWith(symbol)
+                ? "&#00FC00" + symbol + " &f" + plain.substring(symbol.length()).stripLeading()
+                : "&f" + plain;
     }
 
     @Override
