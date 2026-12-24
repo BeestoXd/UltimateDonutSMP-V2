@@ -10,11 +10,10 @@ public class AuctionHouseExpiryTask implements Runnable {
         this.plugin = plugin;
     }
 
-    public static void start(UltimateDonutSmp2 plugin) {
-        long configuredSeconds = plugin.getConfigManager().getAuctionHouse()
-                .getLong("SETTINGS.EXPIRE_CHECK_SECONDS", 30L);
-        long periodTicks = Math.max(20L, configuredSeconds * 20L);
-        plugin.getSpigotScheduler().runAsyncTimer(new AuctionHouseExpiryTask(plugin), periodTicks, periodTicks);
+    public static IntervalTask create(UltimateDonutSmp2 plugin) {
+        return new IntervalTask(
+                () -> Math.max(20L, plugin.getConfigManager().getAuctionHouse().getLong("SETTINGS.EXPIRE_CHECK_SECONDS", 30L) * 20L),
+                ticks -> plugin.getSpigotScheduler().runAsyncTimer(new AuctionHouseExpiryTask(plugin), ticks, ticks));
     }
 
     @Override

@@ -10,12 +10,7 @@ public class SpawnerGenerationTask implements Runnable {
         this.plugin = plugin;
     }
 
-    public static void start(UltimateDonutSmp2 plugin) {
-        long configuredSeconds = plugin.getConfigManager().getSpawners()
-                .getLong("SETTINGS.GENERATION_INTERVAL_SECONDS", 5L);
-        long periodTicks = Math.max(20L, configuredSeconds * 20L);
-        plugin.getSpigotScheduler().runGlobalTimer(new SpawnerGenerationTask(plugin), periodTicks, periodTicks);
-
+    public static IntervalTask create(UltimateDonutSmp2 plugin) {
         // 1-second auto-refresh task for open Spawner GUI windows (storage and main menu)
         plugin.getSpigotScheduler().runGlobalTimer(() -> {
             if (plugin.getSpawnerManager() != null && plugin.getSpawnerManager().isEnabled()) {
@@ -23,6 +18,9 @@ public class SpawnerGenerationTask implements Runnable {
                 plugin.getSpawnerManager().refreshOpenMainMenus();
             }
         }, 20L, 20L);
+        return new IntervalTask(
+                () -> Math.max(20L, plugin.getConfigManager().getSpawners().getLong("SETTINGS.GENERATION_INTERVAL_SECONDS", 5L) * 20L),
+                ticks -> plugin.getSpigotScheduler().runGlobalTimer(new SpawnerGenerationTask(plugin), ticks, ticks));
     }
 
     @Override

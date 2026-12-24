@@ -100,6 +100,7 @@ public class SpawnerCommand implements CommandExecutor {
 
         plugin.getConfigManager().reloadSpawners();
         plugin.getSpawnerManager().reload();
+        plugin.refreshTaskIntervals();
         sender.sendMessage(ColorUtils.toComponent("&aSpawner settings reloaded."));
         return true;
     }

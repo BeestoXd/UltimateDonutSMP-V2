@@ -23,11 +23,8 @@ public class ScoreboardTask implements Runnable {
         plugin.getScoreboardManager().updateAll();
     }
 
-    public static void start(UltimateDonutSmp2 plugin) {
-        if (!plugin.getScoreboardManager().isRuntimeSupported()) {
-            return;
-        }
-        long interval = plugin.getScoreboardManager().getUpdateIntervalTicks();
-        plugin.getSpigotScheduler().runGlobalTimer(new ScoreboardTask(plugin), interval, interval);
+    public static IntervalTask create(UltimateDonutSmp2 plugin) {
+        return new IntervalTask(() -> plugin.getScoreboardManager().getUpdateIntervalTicks(),
+                ticks -> plugin.getSpigotScheduler().runGlobalTimer(new ScoreboardTask(plugin), ticks, ticks));
     }
 }

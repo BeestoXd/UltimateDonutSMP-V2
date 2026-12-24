@@ -19,9 +19,9 @@ public class MoneyNametagTask implements Runnable {
         plugin.getMoneyNametagManager().updateAll();
     }
 
-    public static void start(UltimateDonutSmp2 plugin) {
+    public static IntervalTask create(UltimateDonutSmp2 plugin) {
         plugin.getMoneyNametagManager().purgeOrphanedDisplays();
-        long interval = plugin.getMoneyNametagManager().getUpdateIntervalTicks();
-        plugin.getSpigotScheduler().runGlobalTimer(new MoneyNametagTask(plugin), interval, interval);
+        return new IntervalTask(() -> plugin.getMoneyNametagManager().getUpdateIntervalTicks(),
+                ticks -> plugin.getSpigotScheduler().runGlobalTimer(new MoneyNametagTask(plugin), ticks, ticks));
     }
 }

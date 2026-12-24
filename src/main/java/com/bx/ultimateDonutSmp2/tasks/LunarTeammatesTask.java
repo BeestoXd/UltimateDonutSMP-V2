@@ -84,8 +84,9 @@ public class LunarTeammatesTask implements Runnable {
                 && (plugin.getStaffModeManager() == null || !plugin.getStaffModeManager().isVanished(player.getUniqueId()));
     }
 
-    public static void start(UltimateDonutSmp2 plugin) {
-        long period = Math.max(10L, plugin.getConfigManager().getConfig().getLong("LUNAR.TEAMMATES.INTERVAL-TICKS", 20));
-        plugin.getSpigotScheduler().runGlobalTimer(new LunarTeammatesTask(plugin), period, period);
+    public static IntervalTask create(UltimateDonutSmp2 plugin) {
+        return new IntervalTask(
+                () -> Math.max(10L, plugin.getConfigManager().getConfig().getLong("LUNAR.TEAMMATES.INTERVAL-TICKS", 20)),
+                ticks -> plugin.getSpigotScheduler().runGlobalTimer(new LunarTeammatesTask(plugin), ticks, ticks));
     }
 }
