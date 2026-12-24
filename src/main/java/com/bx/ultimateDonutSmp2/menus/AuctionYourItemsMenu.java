@@ -246,7 +246,8 @@ public class AuctionYourItemsMenu extends BaseMenu {
                 shopCfg, "YOUR-ITEMS.BUTTONS.FILTER.LORE", List.of("&o&7Next option")));
         filterLore.add("");
         for (YourItemsFilter f : YourItemsFilter.values()) {
-            filterLore.add((f == filter ? "&f▪ " : "&8▪ ") + f.getDisplayName());
+            filterLore.add((f == filter ? "&f▪ " : "&8▪ ")
+                    + shopCfg.getString("YOUR-ITEMS.BUTTONS.FILTER.OPTIONS." + f.name(), f.getDisplayName()));
         }
         set(filterSlot, chrome(
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.FILTER.MATERIAL", "HOPPER")),

@@ -716,6 +716,29 @@ TOP-PLAYERS-MENU:
       MATERIAL: PLAYER_HEAD
       DISPLAY-NAME: '&#6BF18D{player}'
       LORE: '&f{type}: &7{value} &#6BF18D(#{position})'
+    EMPTY-BUTTON:
+      TITLE: '&cNo leaderboard data'
+      MATERIAL: BARRIER
+      LORE:
+      - '&7No players have data in this category yet.'
+    RETURN-BUTTON:
+      TITLE: '&cBack'
+      MATERIAL: RED_STAINED_GLASS_PANE
+      LORE:
+      - '&7Return to leaderboard menu.'
+    PAGE-BUTTON:
+      TITLE: '&6{type}'
+      LORE:
+      - '&7Page: &f{page}'
+      - '&7Entries shown: &f{shown}'
+    OWN-RANK-BUTTON:
+      TITLE: '&eYour rank'
+      LORE:
+      - '&7Player: &f{player}'
+      - '&7Position: &f#{position}'
+      - '&7Value: &f{value}'
+      NO-RANK-LORE:
+      - '&7No data available for this category.'
   TYPE-LABELS:
     money: Money
     moneySpent: Money Spent
@@ -1151,6 +1174,16 @@ CHECKOUT-MENU:
   SOUNDS:
     SUCCESS: ENTITY_EXPERIENCE_ORB_PICKUP
     ERROR: ENTITY_VILLAGER_NO
+KEYS-MENU:
+  TITLE: '&8Your keys'
+  FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
+  KEY-LORE:
+  - '&7Keys: &f{keys}'
+  EMPTY-BUTTON:
+    TITLE: '&cNo crates'
+    MATERIAL: BARRIER
+    LORE:
+    - '&7No crate keys are available right now.'
 PAY-PROMPT-MENU:
   FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Send this payment?'
@@ -1202,6 +1235,9 @@ GUIDE-MENU:
     NEXT-SLOT: 26
     PAGE-INFO-MATERIAL: BOOK
     PAGE-INFO-NAME: '&#00A4FCHelp Pages'
+    PAGE-INFO-LORE:
+    - '&7Page: &f{page}&7/&f{pages}'
+    - '&7Click the arrows to keep reading.'
   PAGES:
     '1':
       TITLE: '&8Server Guide'

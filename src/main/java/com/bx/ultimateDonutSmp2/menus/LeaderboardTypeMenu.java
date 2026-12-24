@@ -60,18 +60,12 @@ public class LeaderboardTypeMenu extends BaseMenu {
         }
 
         if (entries.isEmpty()) {
-            set(22, ItemUtils.createItem(
-                    Material.BARRIER,
-                    "&cNo leaderboard data",
-                    List.of("&7No players have data in this category yet.")
-            ));
+            set(22, button("EMPTY-BUTTON", Material.BARRIER, "&cNo leaderboard data",
+                    List.of("&7No players have data in this category yet."), Map.of()));
         }
 
-        set(45, ItemUtils.createItem(
-                Material.RED_STAINED_GLASS_PANE,
-                "&cBack",
-                List.of("&7Return to leaderboard menu.")
-        ));
+        set(45, button("RETURN-BUTTON", Material.RED_STAINED_GLASS_PANE, "&cBack",
+                List.of("&7Return to leaderboard menu."), Map.of()));
 
         if (page > 0) {
             set(48, ItemUtils.createItem(
@@ -89,14 +83,11 @@ public class LeaderboardTypeMenu extends BaseMenu {
             ));
         }
 
-        set(49, ItemUtils.createItem(
-                currentTypeMaterial(),
-                "&6" + plugin.getLeaderboardManager().getDisplayName(type),
-                List.of(
-                        "&7Page: &f" + (page + 1),
-                        "&7Entries shown: &f" + entries.size()
-                )
-        ));
+        set(49, button("PAGE-BUTTON", currentTypeMaterial(), "&6{type}",
+                List.of("&7Page: &f{page}", "&7Entries shown: &f{shown}"),
+                Map.of("type", plugin.getLeaderboardManager().getDisplayName(type),
+                        "page", String.valueOf(page + 1),
+                        "shown", String.valueOf(entries.size()))));
 
         set(53, createPlayerRankItem(player));
     }
@@ -121,6 +112,17 @@ public class LeaderboardTypeMenu extends BaseMenu {
             page++;
             build(player);
         }
+    }
+
+    private ItemStack button(String key, Material material, String title, List<String> lore, Map<String, String> values) {
+        ConfigurationSection section = plugin.getConfigManager().getMenus()
+                .getConfigurationSection(MENU_PATH + "." + key);
+        Material configured = ItemUtils.parseMaterial(valueOrDefault(section, "MATERIAL", material.name()));
+        return ItemUtils.createItem(
+                configured == null ? material : configured,
+                applyPlaceholders(valueOrDefault(section, "TITLE", title), values),
+                applyPlaceholders(section == null ? lore : ItemUtils.readLore(section, "LORE", lore), values)
+        );
     }
 
     private ItemStack createEntryItem(LeaderboardManager.LeaderboardEntry entry) {
@@ -156,23 +158,22 @@ public class LeaderboardTypeMenu extends BaseMenu {
         LeaderboardManager.LeaderboardEntry entry = plugin.getLeaderboardManager()
                 .getPlayerEntry(player.getUniqueId(), type);
         if (entry == null) {
+            ConfigurationSection section = plugin.getConfigManager().getMenus()
+                    .getConfigurationSection(MENU_PATH + ".OWN-RANK-BUTTON");
+            List<String> lore = List.of("&7No data available for this category.");
             return ItemUtils.createItem(
                     Material.PLAYER_HEAD,
-                    "&eYour rank",
-                    List.of("&7No data available for this category.")
+                    valueOrDefault(section, "TITLE", "&eYour rank"),
+                    section == null ? lore : ItemUtils.readLore(section, "NO-RANK-LORE", lore)
             );
         }
 
         PlayerData data = entry.playerData();
-        ItemStack item = ItemUtils.createItem(
-                Material.PLAYER_HEAD,
-                "&eYour rank",
-                List.of(
-                        "&7Player: &f" + data.getUsername(),
-                        "&7Position: &f#" + entry.position(),
-                        "&7Value: &f" + plugin.getLeaderboardManager().formatValue(type, data)
-                )
-        );
+        ItemStack item = button("OWN-RANK-BUTTON", Material.PLAYER_HEAD, "&eYour rank",
+                List.of("&7Player: &f{player}", "&7Position: &f#{position}", "&7Value: &f{value}"),
+                Map.of("player", data.getUsername(),
+                        "position", String.valueOf(entry.position()),
+                        "value", plugin.getLeaderboardManager().formatValue(type, data)));
 
         if (item.getItemMeta() instanceof SkullMeta meta) {
             meta.setOwningPlayer(player);

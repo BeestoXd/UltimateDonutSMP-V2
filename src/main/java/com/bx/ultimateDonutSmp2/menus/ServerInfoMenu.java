@@ -212,7 +212,7 @@ public class ServerInfoMenu extends BaseMenu {
                     ItemUtils.parseMaterial(plugin.getConfigManager().getMenus()
                             .getString(NAVIGATION_PATH + ".PAGE-INFO-MATERIAL", "BOOK")),
                     plugin.getConfigManager().getMenus().getString(NAVIGATION_PATH + ".PAGE-INFO-NAME", "&bHelp pages"),
-                    List.of("&7Page: &f" + page + "&7/&f" + pages.size(), "&7Click the arrows to keep reading.")
+                    pageInfoLore()
             ));
         }
 
@@ -224,6 +224,15 @@ public class ServerInfoMenu extends BaseMenu {
                     plugin.getConfigManager().getMenus().getStringList(GLOBAL_PAGE_PATH + ".FORWARD-LORE")
             ));
         }
+    }
+
+    private List<String> pageInfoLore() {
+        return ItemUtils.readLore(plugin.getConfigManager().getMenus(), NAVIGATION_PATH + ".PAGE-INFO-LORE",
+                        List.of("&7Page: &f{page}&7/&f{pages}", "&7Click the arrows to keep reading."))
+                .stream()
+                .map(line -> line.replace("{page}", String.valueOf(page))
+                        .replace("{pages}", String.valueOf(pages.size())))
+                .toList();
     }
 
     private PageDefinition getCurrentPage() {

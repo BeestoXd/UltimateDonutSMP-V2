@@ -204,6 +204,12 @@ ARENA_SETTINGS: {}
 
 # GUI Inventory Titles and Sizes
 GUI:
+  # Shown below "no maps available" on Folia, which can't make random biome maps
+  NO_MAPS_FOLIA_LORE:
+    - '&7Folia can''t make random biome maps.'
+    - '&7An admin has to set up an arena first:'
+    - '&f/arena create <name>'
+    - '&7/arena shows the other steps.'
   QUEUE:
     TITLE: '&8Casual Queue'
     SIZE: 27

@@ -323,6 +323,17 @@ public class DuelManager {
         return val;
     }
 
+    /** What to do about a menu without maps. Folia can't make random ones, so it says something else there. */
+    public List<String> getNoMapsLore(String path, List<String> def) {
+        return plugin.getSpigotScheduler().isFolia()
+                ? getGuiTextList("NO_MAPS_FOLIA_LORE", List.of(
+                        "&7Folia can't make random biome maps.",
+                        "&7An admin has to set up an arena first:",
+                        "&f/arena create <name>",
+                        "&7/arena shows the other steps."))
+                : getGuiTextList(path, def);
+    }
+
     public List<String> getGuiTextList(String path, List<String> def, Object... replacements) {
         List<String> list = config().getStringList(GUI_PATH + path);
         if (list == null || list.isEmpty()) {

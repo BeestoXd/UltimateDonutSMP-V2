@@ -104,7 +104,9 @@ public class ColorUtils {
      * PlaceholderAPI only understands {@code %tokens%}. Scoreboard and tablist lines hit this
      * thousands of times a second, so a missing percent sign skips the expansion entirely.
      */
-    private static String applyPlaceholders(String text, OfflinePlayer player) {
+    private static String applyPlaceholders(String source, OfflinePlayer player) {
+        // Everything that is shown comes through here, so this is the place for the texts below BUILTIN.
+        String text = LanguageManager.translateBuiltInText(source);
         if (!hasPAPI || text.indexOf('%') < 0) {
             return text;
         }
