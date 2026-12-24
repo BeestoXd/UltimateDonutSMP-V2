@@ -2680,8 +2680,14 @@ public class DuelManager {
         crossServerSubscribedChannel = "";
     }
 
+    /** Whether this server is in one of the lists under CROSS_SERVER. An empty list means every server. */
+    private boolean isListedServer(String list) {
+        List<String> servers = config().getStringList("CROSS_SERVER." + list);
+        return servers.isEmpty() || servers.stream().anyMatch(getLocalServerId()::equalsIgnoreCase);
+    }
+
     private void publishCrossServerQueueJoin(Player player, DuelMapSelection selection) {
-        if (!isCrossServerEnabled() || player == null) {
+        if (!isCrossServerEnabled() || player == null || !isListedServer("ALLOWED_QUEUE_SERVERS")) {
             return;
         }
 
@@ -2766,7 +2772,10 @@ public class DuelManager {
 
     /** Reads the shared queue off the main thread, then pairs players on it. */
     private void attemptCrossServerMatchmaking() {
-        if (!isCrossServerEnabled() || !crossServerPollRunning.compareAndSet(false, true)) {
+        // The server that pairs two players also hosts their match.
+        if (!isCrossServerEnabled()
+                || !isListedServer("ALLOWED_MATCH_SERVERS")
+                || !crossServerPollRunning.compareAndSet(false, true)) {
             return;
         }
         String lockKey = getCrossLockKey();

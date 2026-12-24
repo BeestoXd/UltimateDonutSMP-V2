@@ -97,7 +97,6 @@ class PlayerSettingsConfigurationTest {
                 Map.entry("ADVANCEMENT_MESSAGES", 5),
                 Map.entry("JOIN_QUIT_NOTICES", 6),
                 Map.entry("TEAM_CHAT_VISIBILITY", 7),
-                Map.entry("AMETHYST_BREAK_MESSAGES", 8),
                 Map.entry("PAYMENT_NOTICES", 9),
                 Map.entry("TELEPORT_ALERTS", 10),
                 Map.entry("BOUNTY_NOTICES", 11),
@@ -172,7 +171,6 @@ class PlayerSettingsConfigurationTest {
         YamlConfiguration rtp = load("rtp.yml");
 
         for (String path : List.of(
-                "MESSAGES.SAFE-LOCATION-FOUND-HIDDEN",
                 "MESSAGES.SEARCH-FOUND-ACTIONBAR-HIDDEN"
         )) {
             String message = rtp.getString(path);

@@ -17,8 +17,6 @@ ROLLBACK:
   PADDING_HORIZONTAL: 8
   # Extra vertical padding blocks preserved around FFA arena (in blocks)
   PADDING_VERTICAL: 6
-  # Delay in seconds before starting block rollback
-  TIMEOUT_SECONDS: 10
   # Automatically remove projectiles (arrows, snowballs) in FFA arena (true / false)
   CLEANUP_PROJECTILES: true
   # Automatically remove dropped item entities in FFA arena (true / false)

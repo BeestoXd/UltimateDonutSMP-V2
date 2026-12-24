@@ -62,8 +62,6 @@ GROUP-RTP:
 RTP:
   # The text or value for Search Start. Available options: Any valid string text
   SEARCH-START: minecraft:block.note_block.pling|0.9|1.1
-  # The text or value for Search Tick. Available options: Any valid string text
-  SEARCH-TICK: minecraft:block.note_block.hat|0.5|1.6
   # The text or value for Search Found. Available options: Any valid string text
   SEARCH-FOUND: minecraft:entity.experience_orb.pickup|1.0|1.35
   # The text or value for Search Fail. Available options: Any valid string text
