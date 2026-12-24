@@ -29,12 +29,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.stream.Stream;
 
 public class LanguageManager {
 
     public static final String DEFAULT_LOCALE = "en_US";
+    private static final String BUILT_IN = "BUILTIN";
     private static volatile LanguageManager current;
 
     private static final List<String> BUNDLED_LOCALES = List.of(
@@ -69,7 +71,7 @@ public class LanguageManager {
             new ConcurrentHashMap<>();
     private final Set<String> warnedMissingKeys = ConcurrentHashMap.newKeySet();
     private final Set<String> warnedInvalidLocales = new HashSet<>();
-    private volatile Map<String, String> builtInTranslations = new HashMap<>();
+    private volatile Map<String, String> builtInTexts = Map.of();
 
     private volatile String activeLocale = DEFAULT_LOCALE;
     private volatile String fallbackLocale = DEFAULT_LOCALE;
@@ -85,7 +87,7 @@ public class LanguageManager {
         languages = loaded.languages;
         activeLocale = loaded.activeLocale;
         fallbackLocale = loaded.fallbackLocale;
-        builtInTranslations = loaded.builtInTranslations;
+        builtInTexts = loaded.builtInTexts;
         localizedConfigurations = new ConcurrentHashMap<>();
         warnedMissingKeys.clear();
         current = this;
@@ -182,7 +184,7 @@ public class LanguageManager {
                 mergePlayerLegacyCustomizations(langConfig, locale, false);
             }
         }
-        rebuildBuiltInTranslations();
+        builtInTexts = builtInTexts(bundledLanguages.get(DEFAULT_LOCALE.toLowerCase(Locale.ROOT)), this::findString);
     }
 
     public void reload() {
@@ -201,8 +203,12 @@ public class LanguageManager {
         return List.copyOf(languages.keySet());
     }
 
+    /** What to show for a text that stands in the code, see {@link #builtInTexts}. */
     public static String translateBuiltInText(String text) {
-        return text;
+        LanguageManager manager = current;
+        return manager == null || manager.builtInTexts.isEmpty()
+                ? text
+                : manager.builtInTexts.getOrDefault(text, text);
     }
 
     public String text(String path) {
@@ -723,41 +729,24 @@ public class LanguageManager {
         return configuration;
     }
 
-    private void rebuildBuiltInTranslations() {
-        builtInTranslations.clear();
-        YamlConfiguration english = languages.get(DEFAULT_LOCALE);
-        if (english == null) {
-            return;
+    /**
+     * The texts that have no setting of their own. The key below {@code BUILTIN} is made from the
+     * text in the code, so the shipped English file knows what a changed or translated one replaces.
+     */
+    static Map<String, String> builtInTexts(ConfigurationSection shipped, Function<String, String> shown) {
+        Map<String, String> texts = new HashMap<>();
+        ConfigurationSection section = shipped == null ? null : shipped.getConfigurationSection(BUILT_IN);
+        if (section == null) {
+            return texts;
         }
-
-        for (String path : english.getKeys(true)) {
-            if (english.isConfigurationSection(path)) {
-                continue;
-            }
-            Object source = english.get(path);
-            Object translated = localizedValue(path);
-            if (source instanceof String sourceText && translated instanceof String translatedText) {
-                builtInTranslations.putIfAbsent(sourceText, translatedText);
-            } else if (source instanceof List<?> sourceList && translated instanceof List<?> translatedList) {
-                int size = Math.min(sourceList.size(), translatedList.size());
-                for (int index = 0; index < size; index++) {
-                    Object sourceLine = sourceList.get(index);
-                    Object translatedLine = translatedList.get(index);
-                    if (sourceLine instanceof String sourceText && translatedLine instanceof String translatedText) {
-                        builtInTranslations.putIfAbsent(sourceText, translatedText);
-                    }
-                }
+        for (String key : section.getKeys(false)) {
+            String text = section.getString(key);
+            String replacement = shown.apply(BUILT_IN + "." + key);
+            if (text != null && replacement != null && !replacement.equals(text)) {
+                texts.put(text, replacement);
             }
         }
-    }
-
-    private Object localizedValue(String path) {
-        YamlConfiguration active = languages.get(activeLocale);
-        if (active != null && active.contains(path, true)) {
-            return active.get(path);
-        }
-        YamlConfiguration fallback = languages.get(fallbackLocale);
-        return fallback != null && fallback.contains(path, true) ? fallback.get(path) : null;
+        return texts;
     }
 
     private String resolveAvailableLocale(String raw, String fallback, String role) {

@@ -206,11 +206,17 @@ public final class YamlLines {
 
     /** The line after the last one that belongs to a key. */
     public static int end(List<String> lines, Node node) {
+        int index = node.lineIndex + 1;
         if (!node.sectionSyntax && !node.blockScalar) {
-            return Math.min(node.lineIndex + 1, lines.size());
+            // A long text without quotes goes on in the lines below, further in than its key.
+            while (index < lines.size() && !lines.get(index).isBlank()
+                    && indent(lines.get(index)) > node.indent
+                    && !lines.get(index).trim().startsWith("#")) {
+                index++;
+            }
+            return Math.min(index, lines.size());
         }
 
-        int index = node.lineIndex + 1;
         while (index < lines.size()) {
             String line = lines.get(index);
             String trimmed = line.trim();

@@ -70,7 +70,7 @@ public final class ConfirmPurchaseGui extends BaseMenu {
                     "&8Click to look inside"
             ));
         }
-        set(AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.ITEM", 11), display);
+        set(AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.ITEM", 13), display);
         set(AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.CONFIRM", 15),
                 AuctionHouseMenuSupport.control(
                         plugin,
@@ -80,7 +80,7 @@ public final class ConfirmPurchaseGui extends BaseMenu {
                         List.of("&7Price: {price}", "&eClick to purchase"),
                         "{price}", plugin.getCurrencyManager().formatMoney(listing.price())
                 ));
-        set(AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.CANCEL", 22),
+        set(AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.CANCEL", 11),
                 AuctionHouseMenuSupport.control(
                         plugin,
                         "GUI.CONFIRM_PURCHASE.CANCEL",
@@ -92,12 +92,12 @@ public final class ConfirmPurchaseGui extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        if (slot == AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.CANCEL", 22)) {
+        if (slot == AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.CANCEL", 11)) {
             AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.CANCEL);
             reopen(player, false);
             return;
         }
-        if (slot == AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.ITEM", 11)
+        if (slot == AuctionHouseMenuSupport.slot(plugin, "GUI.CONFIRM_PURCHASE.ITEM", 13)
                 && ShulkerBoxSupport.isShulkerBox(listing.item())) {
             AuctionHouseSounds.click(player, plugin);
             plugin.getAuctionHouseManager().startNavigating(player.getUniqueId());

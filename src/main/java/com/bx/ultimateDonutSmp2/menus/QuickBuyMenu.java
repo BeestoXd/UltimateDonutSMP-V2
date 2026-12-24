@@ -217,11 +217,8 @@ public class QuickBuyMenu extends BaseMenu {
         List<String> filterLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.FILTER.LORE", List.of("&o&7Next option")));
         filterLore.add("");
         for (Filter f : Filter.values()) {
-            if (f == filter) {
-                filterLore.add("&f• " + f.getDisplayName());
-            } else {
-                filterLore.add("&8• " + f.getDisplayName());
-            }
+            filterLore.add((f == filter ? "&f• " : "&8• ")
+                    + shopCfg.getString("QUICK-BUY.BUTTONS.FILTER.OPTIONS." + f.name(), f.getDisplayName()));
         }
         set(filterSlot, ItemUtils.createItem(filterMat, filterName, filterLore));
 

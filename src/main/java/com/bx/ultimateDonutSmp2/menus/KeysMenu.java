@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CrateManager;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -12,6 +13,8 @@ import java.util.List;
 
 public class KeysMenu extends BaseMenu {
 
+    private static final String PATH = "KEYS-MENU";
+
     private static final List<Integer> CENTERED_SLOTS = List.of(
             13, 12, 14, 11, 15, 10, 16,
             4, 22, 3, 5, 21, 23, 2, 6,
@@ -19,20 +22,23 @@ public class KeysMenu extends BaseMenu {
     );
 
     public KeysMenu(UltimateDonutSmp2 plugin) {
-        super(plugin, "&8Your keys", 27);
+        super(plugin, plugin.getConfigManager().getMenus().getString(PATH + ".TITLE", "&8Your keys"), 27);
     }
 
     @Override
     public void build(Player player) {
         clear();
-        fill("KEYS-MENU", Material.BLACK_STAINED_GLASS_PANE);
+        fill(PATH, Material.BLACK_STAINED_GLASS_PANE);
+        FileConfiguration menus = plugin.getConfigManager().getMenus();
 
         List<CrateManager.CrateDefinition> crates = new ArrayList<>(plugin.getCrateManager().getCrates());
         if (crates.isEmpty()) {
+            Material material = ItemUtils.parseMaterial(menus.getString(PATH + ".EMPTY-BUTTON.MATERIAL", "BARRIER"));
             set(13, ItemUtils.createItem(
-                    Material.BARRIER,
-                    "&cNo crates",
-                    List.of("&7No crate keys are available right now.")
+                    material == null ? Material.BARRIER : material,
+                    menus.getString(PATH + ".EMPTY-BUTTON.TITLE", "&cNo crates"),
+                    ItemUtils.readLore(menus, PATH + ".EMPTY-BUTTON.LORE",
+                            List.of("&7No crate keys are available right now."))
             ));
             return;
         }
@@ -53,7 +59,10 @@ public class KeysMenu extends BaseMenu {
         ItemStack item = ItemUtils.createItem(
                 keyItem.material(),
                 plugin.getCrateManager().applyPlaceholders(keyItem.displayName(), player, crate, null),
-                List.of("&7Keys: &f" + keyCount)
+                ItemUtils.readLore(plugin.getConfigManager().getMenus(), PATH + ".KEY-LORE", List.of("&7Keys: &f{keys}"))
+                        .stream()
+                        .map(line -> line.replace("{keys}", String.valueOf(keyCount)))
+                        .toList()
         );
         ItemUtils.addEnchantments(item, keyItem.enchantments());
 

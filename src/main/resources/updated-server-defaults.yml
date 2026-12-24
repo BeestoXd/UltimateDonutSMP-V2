@@ -15,6 +15,12 @@ config.yml:
 auction-house.yml:
   PRICING:
     TAX_PAID_BY: SELLER
+  GUI:
+    CONFIRM_PURCHASE:
+      ITEM:
+        SLOT: 11
+      CANCEL:
+        SLOT: 22
 
 orders.yml:
   PRICING:

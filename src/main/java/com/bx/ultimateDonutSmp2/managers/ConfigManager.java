@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.migration.BuiltInTextSection;
 import com.bx.ultimateDonutSmp2.migration.FormerDefaultTexts;
 import com.bx.ultimateDonutSmp2.migration.GuideFirstPage;
 import com.bx.ultimateDonutSmp2.migration.RepeatedSections;
@@ -1672,6 +1673,17 @@ public class ConfigManager {
             return false;
         }
 
+        int syncedTexts = name.startsWith("languages/")
+                ? BuiltInTextSection.sync(currentText.lines(), defaultText.lines())
+                : 0;
+        if (syncedTexts > 0) {
+            try {
+                current = loadYamlLines(currentText.lines());
+            } catch (InvalidConfigurationException e) {
+                plugin.getLogger().log(Level.WARNING, "Failed to update the BUILTIN texts in " + name, e);
+                return false;
+            }
+        }
         int mergedPaths = mergeBundledDefaults(
                 name,
                 currentText.lines(),
@@ -1680,7 +1692,7 @@ public class ConfigManager {
                 defaults
         );
         int repairedLines = repairMiscasedPlaceholders(name, currentText.lines());
-        if (mergedPaths == 0 && repairedLines == 0) {
+        if (mergedPaths == 0 && repairedLines == 0 && syncedTexts == 0) {
             return true;
         }
 
@@ -1698,6 +1710,9 @@ public class ConfigManager {
             if (repairedLines > 0) {
                 plugin.getLogger().info("Repaired " + repairedLines
                         + " mis-cased placeholder line(s) in " + name + ".");
+            }
+            if (syncedTexts > 0) {
+                plugin.getLogger().info("Updated " + syncedTexts + " text(s) below BUILTIN in " + name + ".");
             }
             return true;
         } catch (IOException | InvalidConfigurationException e) {

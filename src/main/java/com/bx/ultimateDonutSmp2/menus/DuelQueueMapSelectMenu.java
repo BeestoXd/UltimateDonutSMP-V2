@@ -53,7 +53,7 @@ public class DuelQueueMapSelectMenu extends BaseMenu {
             set(13, ItemUtils.createItem(
                     Material.BARRIER,
                     plugin.getDuelManager().getGuiText("QUEUE_MAP_SELECT.ITEMS.NO_MAPS.NAME", "&cNo queue maps available"),
-                    plugin.getDuelManager().getGuiTextList("QUEUE_MAP_SELECT.ITEMS.NO_MAPS.LORE",
+                    plugin.getDuelManager().getNoMapsLore("QUEUE_MAP_SELECT.ITEMS.NO_MAPS.LORE",
                             List.of("&7Configure queue arenas or enable random biomes."))
             ));
         }

@@ -90,7 +90,7 @@ public class DuelCreateMenu extends BaseMenu {
             set(13, ItemUtils.createItem(
                     Material.BARRIER,
                     plugin.getDuelManager().getGuiText("CREATE.ITEMS.NO_MAPS.NAME", "&cno duel maps available"),
-                    plugin.getDuelManager().getGuiTextList("CREATE.ITEMS.NO_MAPS.LORE",
+                    plugin.getDuelManager().getNoMapsLore("CREATE.ITEMS.NO_MAPS.LORE",
                             List.of("&7configure arenas or enable random biomes."))
             ));
         }

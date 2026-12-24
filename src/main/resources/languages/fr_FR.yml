@@ -558,6 +558,27 @@ MENUS:
       BUTTON:
         DISPLAY-NAME: '&#6BF18D{player}'
         LORE: "&f{type} : &7{value} &#6BF18D(#{position})"
+      EMPTY-BUTTON:
+        TITLE: "&cAucune donnée"
+        LORE:
+        - "&7Personne n'a encore de données ici."
+      RETURN-BUTTON:
+        TITLE: "&cRetour"
+        LORE:
+        - "&7Retour aux classements."
+      PAGE-BUTTON:
+        TITLE: "&6{type}"
+        LORE:
+        - "&7Page : &f{page}"
+        - "&7Entrées affichées : &f{shown}"
+      OWN-RANK-BUTTON:
+        TITLE: "&eTon rang"
+        LORE:
+        - "&7Joueur : &f{player}"
+        - "&7Position : &f#{position}"
+        - "&7Valeur : &f{value}"
+        NO-RANK-LORE:
+        - "&7Aucune donnée pour cette catégorie."
     BUTTONS:
       MONEY:
         DISPLAY-NAME: "&#6BF18DLes plus riches"
@@ -764,6 +785,14 @@ MENUS:
     PLAYER-HEAD:
       TITLE: '&#00FC00{player}'
       TAX-LORE: "&7Taxe ({percent}%): &f{tax}"
+  KEYS-MENU:
+    TITLE: "&8Tes clés"
+    KEY-LORE:
+    - "&7Clés : &f{keys}"
+    EMPTY-BUTTON:
+      TITLE: "&cAucune caisse"
+      LORE:
+      - "&7Aucune clé disponible pour le moment."
   SELLALL-CONFIRM-MENU:
     TITLE: '&8Confirm sell all'
     ACCEPT-BUTTON:
@@ -1119,6 +1148,22 @@ CONFIG:
             - "&o&7Ouvrir"
       CONFIRM_PURCHASE:
         PREVIEW_LORE: "&8Clique pour regarder à l'intérieur"
+        TITLE: "&8Confirmer l'achat"
+        CONFIRM:
+          NAME: "&aConfirmer l'achat"
+          LORE:
+          - "&7Prix : {price}"
+          - "&eClique pour acheter"
+        CANCEL:
+          NAME: "&cAnnuler"
+          LORE:
+          - "&7Retour à l'hôtel des ventes"
+      SHULKER_PREVIEW:
+        TITLE: "&8Aperçu : {item}"
+        BACK:
+          NAME: "&fRetour aux enchères"
+          LORE:
+          - "&7Retour à la liste des enchères"
       MY_LISTINGS:
         TITLE: "Enchères -> Mes annonces"
       CLAIMS:
@@ -1379,6 +1424,11 @@ CONFIG:
         message: "&e[Timer] &ftime limit reached ! match ended as a &edraw &f- streaks
           unchanged."
     GUI:
+      NO_MAPS_FOLIA_LORE:
+      - "&7Folia ne peut pas créer de cartes de biomes aléatoires."
+      - "&7Un admin doit d'abord préparer une arène :"
+      - "&f/arena create <name>"
+      - "&7/arena montre les autres étapes."
       QUEUE:
         TITLE: "&8Casual queue"
       CREATE:
@@ -1588,10 +1638,24 @@ CONFIG:
   SHOP:
     QUICK-BUY:
       TITLE: "&8Achat Rapide"
+      BUTTONS:
+        FILTER:
+          OPTIONS:
+            DEFAULT: "Par défaut"
+            CHEAPEST: "Moins cher"
+            MOST_EXPENSIVE: "Plus cher"
+            NAME: "Nom"
       EMPTY-SLOT:
         NAME: "&fEmplacement Vide"
     YOUR-ITEMS:
       TITLE: "Enchères -> Mes annonces"
+      BUTTONS:
+        FILTER:
+          OPTIONS:
+            DEFAULT: "Par défaut"
+            LOWEST_PRICE: "Prix le plus bas"
+            HIGHEST_PRICE: "Prix le plus élevé"
+            RECENTLY_LISTED: "Mis en vente récemment"
     INSERT-ITEM:
       TITLE: "Insérer un Objet"
     CONFIRM-LISTING:
@@ -2443,1230 +2507,1253 @@ DEATH_MESSAGES:
       BY-PLAYER: "{player} n'a pas échappé à l'explosion de {killer}"
     DEFAULT: "{player} n'a pas survécu"
 BUILTIN:
-  f644b07bb7d7194c2190: "&7(Tentatives : &f"
-  39f0408258ee4724d5ba: '&7-> &e'
-  87e6bf17dbcf8c2635b6: "&7Après : &f"
-  a68e9b2d2fcac8f13535: '&7[&b'
-  8867bfe2c4f3110916f6: '&7[&b%team_name%&7]'
-  8af63cc508dbd8a10caa: '&7Is worth &a$'
-  77ee13fd7da7ee7a1dd4: '&7Ready=&f'
-  ce7ef14aa4c40e279201: '&7Return=&f'
-  2ea2efbc38885c6620d0: '&7Rollback=&f'
-  8870d09a002a483fe894: '&7Slot &f'
-  d4093460b3c783e2d0ab: '&7State=&f'
-  03f7d7ba6fe4edd8c46f: '&7Claimed &f'
-  8862dc0497985c7d535b: '&7Configured=&f'
-  d672b425bdf5dc8a6314: '&7Or &f/duel refuser'
-  757115b658b2a438f634: '&7Pos1=&f'
-  b4971fc2dbf2be237b59: '&7Pos2=&f'
-  405eb1a83ba8610d169f: '&7From &b'
-  975ff24dae2d587e2a15: "&8(&f{attempts} Vérifie&8)"
-  a3cec2e64a42efc6b13a: '&8(&f{attempts}/{max_attempts}&8)'
-  edcf8c57b87761e907b3: '&8[&b%team_name%&8]'
-  56d85cc977e8ec86f5b2: '&8[&e%team_name%&8]'
-  d2cb483bac7070e294a5: "&8| &7Blocs de caisse : &f"
-  921793d84bbc302dbe6c: "&8| &7Coffres ender : &f"
-  d94eebac828ec71881cb: "&8| &7Enregistrements pvp : &f"
-  0e72062d477163f474a1: "&8| &7Équipes : &f"
-  258d2ea6836917f4f0cf: '&8| &7Radius &f'
-  627aab8503096d873834: '&8| &7By &f'
-  c079de4fff87a573fe06: "&8| &7Mspt : &f"
-  2c7336ac8a91777de78f: '&8| &7Ttl &f'
-  7fa23c5fbb8baab47510: '&8| &a/draw To accept'
-  3cf7d5bd24e5984c1c5e: '&8| &eType'
-  6e3113d663568d76b67e: "&8| &eTime left : &f"
-  050de506497b1ba3461b: '&a'
-  49af453523380c8f7a51: '&a='
-  3975bb49c8b0800dfa3c: '&aHas been created.'
-  36ad3e0c7d0a4794b4a1: '&aHas been deleted.'
-  a5e2a66fca0d048e881c: '&aSet for &f'
-  ddb4ce639260a9bd4cef: '&aMore time(s).'
-  1bab421be3780dc123cc: '&aMore time(s).'
-  dccfc2adf65ef0de9ba2: '&cExpired.'
-  3769be6d7e7177583013: '&eHas been sent to your duel claims.'
-  fa44782041828cb87396: '&f'
-  61d7eec6a6c9d11f8d99: '&fX'
-  f3946e6130951410e3ae: '&fHas requested a draw. use &f/draw &fto accept.'
-  4f6f035e8a0f716c99c8: '&fHas challenged you to a duel.'
-  b6c6b134161811c9a4be: "&fWon this match !"
-  ac1487ddaad0c35648ce: "&fWon the match !"
-  e2361d61c346b630023a: <type> &7- Spawn a bait stash
-  6c8f25d0c18fbdc456cd: '[&b%team_name%]'
-  b6f0c4139fbbf5a25659: '[&e%team_name%]'
-  6c0bdec14d249552d44b: "Créer <crate> &7- create a crate"
-  e9cad36f99dc562a7f9f: Supprimer <crate> &7- delete a crate
-  d17732f9b82f2fd3b583: A &a
-  84fff984ba917d96f1b2: "A &aacceptation automatique tpa&7 activé. votre demande &b/tpa&7
-    est en cours de traitement."
-  c7ebbfbf5e8b3f862aef: "A &atpahere auto-accept&7 activé. votre demande &b/tpahere&7
-    est en cours de traitement."
-  6f85bea4f47bba24cba1: Liste &7- list active/configured stashes
-  ce95f5f513d28c2b721d: Recharger &7- reload spawn-stash.yml
-  436821e7b47185f696d0: Supprimer <id|nearest|all> &7- rollback stashes
-  85b4d997723b4947e150: Configuration setafk&7.
-  797cc4f1d0d7142915ab: Configuration setspawn &7and &f/
-  8c09c1dfc24c095eb9c3: Fragments pour &f
-  b71bd3ef58710a477cb0: Spawn <type> &7- spawn a bait stash
-  33678c43591388a83992: Give <player> <type> [montant] &7- give a spawner item
-  4f615c6ab583bf90164d: Remove <crate> <slot> &7- remove a reward
-  98cc0b57f68f791f2fe8: Reward in slot &f
-  6796ebbb532cbdf59971: Bind <crate|cancel> &7- bind a crate chest
-  280f05f9bb6415d6020f: Has &a
-  d0ff6a4f4954d7f9d3a4: Has &atpa auto-accept&7 enabled. your &b/tpa&7 request 
-    is being processed.
-  d24a8e799edfd86fcfdc: Has &atpahere auto-accept&7 enabled. your &b/tpahere&7 
-    request is being processed.
-  6bcc8a5dddf15a8dadd6: Set <player> <crate> <amount> &7- set key balance
-  532248f9ea8f47ddd841: Setpos <id> &euntuk set pusat arena combat.
-  f752cfabea4219230f02: Setup setspawn &7and &f/
-  e429ccf6dfb3ac647a7e: "Area : &f"
-  f447a6fc5924dd71e3a8: Add <crate> [slot] &7- add reward by gui or hand
-  2fc4f5819ff76160d51b: Edit <crate> [slot] &7- edit reward by gui or hand
-  de18746aadae03afb3d9: Key <player> <crate> <amount> &7- give keys
-  a09a3f404c36d27fdb01: Keyall <crate> <amount> &7- grant keys to online players
-  f611e51641ed6ebf3061: Open <crate> &7- open a crate directly
-  e969f79d7e1f42d238e2: Type <crate> <choose_one|gacha> &7- set crate type
-  fef567638f22cb64901b: Take <player> <crate> <amount> &7- remove keys
-  115620d253b205d50f22: With &f/sell &7and trade better gear through 
-    &f/auctionhouse&7.
-  76a96b56c02df387cfec: ${price}X &lshards
-  7ffe6140f6316a2a89ae: '&#00A4FCRtp guide'
-  ba74da6d17d7212e49c3: '&#00A4FCSocial & media'
-  ca493c24a18dbd83970c: '&#00A4FCStart here'
-  d9681c6d3db918f1fc04: '&#00A4FCCombat tips'
-  7d39d590a0e5a2223695: "&#00A4FCCommand : &f/media"
-  d1b626e386bf4baf0d0e: "&#00A4FCCommand : &f/sell"
-  177255070e1866d9d8d6: "&#00A4FCCommand : &f/shop"
-  629a575e8e7aa4882d0b: "&#00A4FCCommand : &f/spawn"
-  8a1aa4c9922f002b073b: '&#00A4FCMake'
-  8a37a5d0fedf02591df1: '&#00A4FCMake money'
-  33d5e33005dbbcebd8a9: "&#00A4FCOpen : &f/home"
-  fba316d15243e97883ec: "&#00A4FCOpen : &f/team"
-  4e6704a3d63c8439cf80: "&#00A4FCTip : &favoid risky fights"
-  3c6be9adbe3e1b172456: "&#00A4FCTip : &fkeep rare loot to trade."
-  410e009dc07b408565ba: "&#00A4FCTip : &fonly teleport to"
-  4fd8864a677dfbfe2033: '&#00A4FCTeams'
-  957e3214f13b051b5799: '&#37BFF9+'
-  43ebba1c4e738571cf9a: '&#6BF18D'
-  699a1771c0efa43a8b37: "&#9B59B6[Améthyste] &r"
-  f99c404d59b90caf896c: '&#A303F9'
-  02457852d9cbcd023eea: "&#A303F9You received %amount% shard &7(total : &#A303F9%total%&7)"
-  1051ac66a370696ebe38: "&#A303F9You received %amount% shard &8[everywhere] &7(total :
-    &#A303F9%total%&7)"
-  a474e8f0510d915cfd99: "&#A303F9You received %amount% shards &7(&ax%multiplier%&7)
-    &7(total : &#A303F9%total%&7)"
-  9e49359616b93bc29b78: "&#A303F9You received %amount% shards &7(&ax%multiplier%&7)
-    &8[everywhere] &7(total : &#A303F9%total%&7)"
-  08d5c8b556c394211b78: '&#A303F9Shard reward'
-  81de377058d4f63e12d5: '&#A303F9Shards everywhere &7for &b'
-  dfe471e38024f31f16ca: '&#A303F9Afk #'
-  a617db830f383d597b93: '&#BDC3C7'
-  e4b55377e146954c7e26: "&6&l[Billford] &etrade rotated ! &7next change in &b{countdown}&7."
-  8f2929db061025549858: "&6Aperçu de l'effacement du serveur"
-  5bb503360e7210800b8a: '&6Inventory of &f'
-  e1dda02e3a02571bbd20: '&6Ffa info &7for &f'
-  216103560b1af1d60e89: '&7 - &f'
-  1007024b5a8dbf864980: "&7 Activé. votre &b"
-  e1adbd6ecc6847700c2e: '&7 Demande de &f'
-  4244ab4398787d60084f: La demande &7 est en cours de traitement.
-  59165e731165f7772026: "&7 Demande à &f"
-  bcb473a4ab4fdb4756e8: "&7 A été effacé car"
-  c005adb24f2bbb5e0fc3: '&7 Request to &f'
-  b2692d5e38b79a07f140: '&7 Request from &f'
-  a07ab205d21998318746: '&7 Enabled. your &b'
-  67ec35675e483e8272c5: '&7 Key balance is now &f'
-  be6841e12877b4477a2c: '&7 From &b'
-  c6cca3a9c9a15a5eec3b: '&7&m-------- &bHelp &7&m--------'
-  2128625bba798274c455: '&7&m----------'
-  69b39a601de5e02e4afb: '&7&m------------------'
-  1c9d50247a477af8f7c3: '&7&m---------------------'
-  e76635728e744d037909: '&7&m-----------------------------------'
-  d01e658449b77e2d4734: File d'attente d'acceptation automatique de &7 &8(#
-  669242b0ec8f77ef880a: File d'attente de &7 &8(#
-  93c9a68a658c726e00d6: '&7, &b'
-  346bee94d2c31302278e: '&7, &f'
-  ed1db2e028ffc26ddf6e: "&7, Échantillons : &f"
-  01d6e3287d50da07176e: '&7- &f'
-  74a92792789fb10b5fb0: "&7- &fNo hunger : &a"
-  268746b356a91f93f46e: "&7- &fNo weather : &a"
-  c77a3f94807d3916dca5: "&7- &fNo fall damage : &a"
-  1832c8bad5eccd6eeed6: "&7- &fAlways morning : &a"
-  64deb029a41d218f9d71: '&7/&e'
-  045067f1ea20955f6eee: '&7/&f'
-  81c95ab9a6bdbffbd476: '&71. &fNo cheating or hacking'
-  91432c133ddc129c3c23: '&72. &fBe respectful to other players'
-  a4330ce64fe32c127121: '&73. &fNo griefing at spawn'
-  6861f5ec0808b635c218: '&74. &fNo use of exploits or duplication'
-  ad9189b2b2b1a00727c6: "&75. &fHave fun !"
-  9334f9b665b91bdbd979: "&7Enchères : &f"
-  ba04ee4b12283198e2f6: '&7Acceptation automatique de la demande &b/tpa&7 de &f'
-  5cd7b5cd7407990acda7: '&7Acceptation automatique de la demande &b/tpahere&7 de &f'
-  965f5a0a53aaaa8532a3: '&7Acceptation automatique en attente &b'
-  05d1a5b91c3b9f12b6b0: "&7Meilleure séquence : &f"
-  e3c9d37cb09a3d554f67: '&7Choisissez une carte pour envoyer une demande de duel.'
-  009a05ef8e9ec72a8d47: '&7Cliquez pour rejoindre la file d''attente du duel.'
-  789d5e17cd20abe3199f: '&7Cliquez pour quitter la file d''attente du duel.'
-  ede3d9a315bc1661110d: "&7Cliquez pour prévisualiser ce package de butin."
-  46971c0f9626940e8cf8: "&7Configurez des arènes ou activez des biomes aléatoires."
-  6c29e1113f81288c9e4c: "&7Configurez des arènes de file d'attente ou activez des
-    biomes aléatoires."
-  2f5404c789c91bc071c7: '&7Duel sur invitation directe.'
-  182348d0b2458605900d: "&7Tirages : &f"
-  9a63507ff21439b78fe1: '&7Activez vanilla_pool.runtime_generation.'
-  3a35a7caccb64a1d9299: "&7Id : &f#"
-  01730e5fdeab6c76cc61: "&7Clés : &f"
-  c6bedc48e5f925980f3c: "&7Le butin des victoires en duel apparaîtra ici."
-  0490f5adeb7aac042aa8: "&7Pertes : &f"
-  512dc7bb5acba609b2c9: "&7Carte : &f"
-  75e02c6d3d4a2f8d39de: "&7Correspondance : &f#"
-  91fed95f69306d4d2d55: "&7Mode : &farène de file d'attente par défaut"
-  8735de1c20d8c46e0ba0: "&7Mode : &farène de biome plat"
-  672d35ff0786d724fdaf: "&7Mode : &fgénération vanilla désactivée"
-  fe4106765c01d20caa4c: "&7Pseudo : &f{player}"
-  3b682568a491267a775e: "&7Aucune carte n'est sélectionnée."
-  b559feacd592f5b4db5f: "&7Seuls les membres de la même équipe peuvent accepter ce
-    duel."
-  ccc0452ee863b195f1b7: "&7Ouvrez les packages de réclamation de butin en duel."
-  2ac84f362949bcb9b626: "&7Joueurs en file d'attente : &f"
-  8a9cbc62547f0d88c6cd: "&7Joueurs : &f"
-  6ea63a768ab1574a651b: "&7File d'attente : &f#{position}"
-  ffff66fa41a744c8ecad: "&7Les requêtes envoyées alors que ce paramètre était désactivé
-    apparaîtront ici."
-  67854ea05223531a8d05: "&7Géniteurs de réinitialisation du monde : &f"
-  d7c2d7dd963c64895fba: '&7Retour au menu de file d''attente.'
-  576e7df1bf80f9fc94b4: "&7Sélectionné : &f"
-  329358e0cc6b811da15f: "&7Effacement du serveur : &f"
-  db77abbfc185891bac14: "&7Éléments stockés : &f"
-  6faf995b7cadce4705a9: "&7Série : &f"
-  1412227822bc979445ea: "&7Demande tpa refusée."
-  1aa60756dbface3c90d0: "&7Tps : &f"
-  0753f42fa4d1523b0184: "&7Cible : &f"
-  e484dd4a0d12b0b61d26: "&7Utilise une carte de duel personnalisée configurée."
-  9cfea04890cf5f7e3d01: "&7Utilise une arène de duel configurée disponible."
-  87ca8a08adaa04013613: "&7Utilise un terrain plat généré léger."
-  ea0fbdb44940f5f4e43b: "&7Gagnements : &f"
-  793ee7d98c932cb007b0: "&7Mondes : &f"
-  73a5af4e91720dff87b4: "&7X : &f{x} &7y : &f{y} &7z : &f{z}"
-  06a6d82b575f37902f9f: '&7Votre &b'
-  0f291dc973c59f0150bb: "&7Votre demande /tpa a été stockée dans &b"
-  8211eeb10e1aae68df6d: "&7Votre demande /tpahere a été ajoutée à &b"
-  95ecda145eebcf5e7a2e: "&7Votre demande de téléportation a été refusée."
-  787e9855242755c7dd5e: "&7Quantity : &e"
-  29fb579fec6e9551b866: "&7Quantity : &f"
-  608302b46b564de48a37: '&7Go to page &f'
-  8978f56956389989bf6f: "&7Interval : &f"
-  1df432de35dd6818754d: "&7Id : &f#{id}"
-  8f8fb7d597d2e98d7741: "&7Item : &f"
-  e867cc546fdb0207ba88: '&7Night vision &aenabled&7.'
-  96915ea3773ad7fbec27: '&7Night vision &cdisabled&7.'
-  c3b97ff39c0c6cd875ca: '&7Next reward in %time%'
-  6bb9e385da39ba3e0472: "&7Next : use &f/"
-  f7be34cbbef097a7543e: "&7New name : &f%name%"
-  1109d50d57c0e3acf97b: '&7No orderable items matched &f'
-  cfbe44d5dc275ea5172d: '&7No team member matched &f'
-  3ee1e6c307e7611015cf: "&7Right click : &fprevious sort"
-  04c95cc9aa008024bd15: "&7Required permission : &f"
-  28efe8565bf9b227b70b: "&7Requested item : &f"
-  456b6ff8c44a1245dd12: '&7Region {region}'
-  89c7791cc4faf6e16289: "&7Remaining after this : &e"
-  7b879e9db3bde1ff4fb3: '&7Refreshing status for &f'
-  0f362d6146a97f5dacaa: '&7You healed &e%player%'
-  aa625c3206d3f3b413c1: '&7You claimed &f'
-  20d2263722e898b5e04f: '&7You only need to meet &fone&7 of the listed requirements.'
-  a0af840c3ada4a330211: '&7You fed &e%player%'
-  f210b24b82ae047d8040: '&7Your &b'
-  6850da5b6aa7cb8bfec1: "&7Base : &f{base_formatted} &8| &7contents : &f{contents_formatted}"
-  dfe0b285e29679d9e8d5: '&7Build your base, gear up, and use &f/spawn &7or &f/rtp
-    &7to begin exploring.'
-  b09bcaf19e36ee280ae6: "&7Homes saved : &f"
-  51553dd2a494a55857cf: "&7Left click : &fnext sort"
-  087dad3db924861d36ab: '&7Left-click a chest, trapped chest, barrel, ender chest,
-    or shulker box to bind it.'
-  2baa20d5404dc6377c61: "&7Shard bonus : &#A303F9+"
-  1c7d8c708d75d554e9f2: '&7Scoreboard is now &aenabled&7.'
-  d04316a360a0bc16e33b: '&7Scoreboard is now &cdisabled&7.'
-  7a059d18bf2e703d5f30: "&7Server : &f"
-  1031afd7e6ec7fce4fee: '&7Searching team members for &f'
-  89f3eaf2a7ddbe34e8b0: "&7Seconds since movement : &f"
-  599614ad9117e53c7815: '&7Set duel arenas first with &f/arena&7.'
-  fb4d93449d869266ef93: "&7Skipped task runs : &f"
-  70fabb46a21ef06c0892: "&7Source : &fserver materials"
-  e9c2bf52d7a178bacebd: "&7Source : &fserver.jar"
-  f8b61e9bee138f437123: "&7Spawners in world : &f"
-  d667ca05e1a21b0d9fa2: '&7Start with &f/rtp &7to find land away from spawn.'
-  1fe0146cb4b1f70aedb5: "&7Stack x64 :"
-  52d5d53ae51937f1b8e7: "&7Stack x64 : &a$"
-  ab76dd450563279eba1b: "&7Stack : &f"
-  9f4c20a89980112fe720: "&7Status : &f"
-  1d7858baaf8a95c36e76: "&7Step 1 : left click a block to set &aposition 1"
-  366bc601652278171773: "&7Step 2 : right click a block to set &bposition 2"
-  ca9e08e23f08e8d6ec23: "&7Step 3 : use &f/cuboid créer <name> &7to save"
-  6f1a0b2ba681b530a2f5: "&7Stored items : &f"
-  c002cf6ad7cf4326d3b1: "&7Stored loot : &f"
-  cb81144f39c333e1444e: "&7Stored : &f"
-  1bc439ac2e7a8f22f54e: "&7Arena id : &f"
-  46878709f6c747cc1ccd: "&7Allowed : &f"
-  31f2d8ea0a0f214d2c72: "&7Active stashes : &f"
-  0706a16abe2d871fb7ca: '&7Add entries inside &fbillford.yml &7to enable the system.'
-  69e5800cae309aa1a7d4: '&7Add entries inside &fbillford.yml &7to enable the system.'
-  98bea5941045600a4b32: '&7Auto-accepting &b/tpa&7 request from &f'
-  f1a890825e26137bed62: '&7Auto-accepting &b/tpahere&7 request from &f'
-  aace0a51ff220635cd0c: '&7Auto-accepting pending &b'
-  727cb0015926c69b03c5: "&7Available items : &f"
-  58ac7b22bdb3856051dc: "&7Afk : &f"
-  f0bfb9a42be69a766365: '&7After building a base, save it with &f/sethome&7.'
-  9ab682ea0af641138c00: "&7Crate id : &f"
-  9381ae784497c03650f1: "&7Crate id : &f"
-  71aac2e2b3186b8237c6: '&7Create one with the &anew order &7button.'
-  a821fe4a7946ef84e262: "&7Created : &f"
-  0d573b7bd033cb883495: '&7Check back after the next rotation.'
-  0405888a97a485c9cd5a: '&7Click to challenge &f'
-  361d05fd890c046acc54: '&7Click to claim {reward}.'
-  bebb7035d118bd0789a9: "&7Claim type : &fdelivered item"
-  dd1817764f9cccea9045: "&7Categories : &f"
-  eef12357d6f936bcc4ee: "&7Category : &f"
-  3708e09cea7773e92fa9: '&7Configure server-info-menu first.'
-  f45ea2c4f54b9f309cdd: '&7Configure servers-menu and network.yml first.'
-  73461e9e5a5da84c1815: "&7Collected : &e"
-  1494e1a9618e812a6da0: "&7Commands : &f/"
-  e80ec12fd92388456698: "&7Coords : &f"
-  d2b6cdcf1962d536d28a: "&7Coords : &funavailable"
-  f8524056fd5a3f91500a: "&7Currency : &f"
-  a115b2e509bdb751155b: "&7Current quantity : &f"
-  123bb3c595079f5f6135: "&7Current shards : &#A303F9"
-  b45355236a541d5325bf: "&7Current page : &f"
-  62a2d2bdc672e85f9e40: "&7Current filter : &f"
-  f05a0e5c8e9d227d25ae: "&7Current : &e"
-  ed91b97fd41859b2cb3a: "&7Current : &f"
-  a402a74f65fb3dca308e: "&7Current : &fnone"
-  2256821feb2df5b49c5c: "&7Cuboids : &b"
-  71644ce1bb630c16597a: "&7Display : &f"
-  e2d1e2a3802fac4678ab: "&7Deliver quantity : &e"
-  f9e79b8f33eba2ad7fd8: "&7Delivered : &e"
-  bfc50a204927c7b86398: "&7Defeated player : &f"
-  32dbd44ab9d3bb82af2b: "&7Duration : &f"
-  a3f18144561cb6a8ef86: '&7Enable queue with &f/arena file d''attente <id> true&7,
-    then set &fpos1 &7and &fpos2&7.'
-  3b4a5e4da4541857a8fd: '&7Enable queue with &f/arena file d''attente <id> true&7,
-    then set &fpos1 &7and &fpos2&7.'
-  1b4c992b8e1f5c068dff: "&7Entries shown : &f"
-  93c18f71c8d95a6754bc: "&7Entries : &f"
-  dadab7422c9e843ae22c: '&7Earn money with &f/sell &7and trade better gear through
-    &f/auctionhouse&7.'
-  40cc716d9d187b8a71dc: "&7Keys : &f"
-  217844e86b0605bfed29: "&7Keys : &f{keys}"
-  0efc0f9dc828680b9ded: "&7Managed spawners : &f"
-  b45af74b453247cb9d90: "&7Match : &f#"
-  fc573924224683f13c92: "&7Matches : &f"
-  e352ad17d0a00feed842: "&7Memory : &f"
-  ecae5e3eb4d025b1e21f: "&7Money bonus : &a$"
-  f5a16883d3bca802fde6: "&7Mode : &f"
-  7cde078f9ad94bd0c267: "&7Movement window : &f"
-  7afc7dddd465efbc619f: "&7Multiplier : &f"
-  7ad9e4a3bae58a0809ac: "&7Order id : &f#"
-  fb8dcce4e783df3c6c10: '&7Opens the &f'
-  b9a50f18cb6d32a12be7: "&7Owner : &f"
-  925b340f65876088f8f1: "&7Preset : &f/"
-  26ad3b58db11c2d8aafd: "&7Progress : &e"
-  3935f50a8ce0d4690de4: "&7Player commands : &f/crates &7and &f/keys"
-  4ed6ae5af73746dbd99f: "&7Page : &f"
-  d5b92c6e0a84fdccf4bf: '&7Payments are now &aenabled&7.'
-  63ce72cbb98fdad316e7: '&7Payments are now &cdisabled&7.'
-  2dab961bad243ce3f4d6: "&7Pending claims : &f"
-  6d8205beded64171ac8c: "&7Position : &f#"
-  12fa81f18331f003ed9f: "&7Time left : &f"
-  02f272b0f4be84c79f6c: '&7Try a name like &fshulker&7, &foak&7, or &fblocks&7.'
-  da5c4d5b403ade3d69cc: '&7Type a team member name in chat to search. type &ccancel
-    &7to abort or &cclear &7to reset the filter.'
-  6b816460956a47dbf886: '&7Type a team member name in chat to search. type &ccancel
-    &7to abort.'
-  10418d04b074bf657942: '&7Type a team member name or &ccancel&7.'
-  23e289b9983667b76c10: "&7Type : &f"
-  45dd2369f85d7a3389bd: '&7This duel loot package no longer exists.'
-  09e5e54b0f2d64f5aa60: '&7This order no longer exists.'
-  193468491980c6d628ca: "&7Target : &f"
-  02ba0d8026e1e0a7a941: "&7Tps : &f"
-  f518d960bcfb0403155a: "&7Usage : &f/"
-  d9c62d7bef70f0c5a5dd: '&7Use &f/arena setpos1 <id> &7and &f/arena setpos2 <id>'
-  592a9557654fc68438c6: '&7Use &f/crates &7to open crates and &f/keys &7to view your
-    keys.'
-  3ab30d2a4a29b32dd220: '&7Use &f/duel accepter'
-  9ea339959430ea40c7f5: '&7Use &f/leave &7to leave the arena.'
-  2a7e49f5374ae75185d4: '&7Use &f/leave &7to surrender.'
-  1d36a62ac8acd5d4bb62: '&7Use &f/tpa <player> &7to request teleporting to them.'
-  811211b95a29aa0e9b47: '&7Use &f/tpahere <player> &7if you want them to come to you.'
-  918161436a1d7bf1eb88: "&7Value : &f"
-  cdb8c4089c641c1782d3: "&7World excluded :"
-  cf4db3278ccab9e7afbe: "&7Worth : &a$"
-  134c22be9a9d6f7af327: '&7Fix rules-menu.buttons to use the gui.'
-  79429cbdf762e0a05e83: '&7Fix servers-menu.servers first.'
-  77c4dd8e8d1b85595418: '&7Fix this help page or use the legacy chat fallback.'
-  0d0860e2762fcb90b070: "&7Frozen by : &f"
-  da951b3d5eaccc7603ee: '&7Flight for &e'
-  09b6442ff6ef46650a60: "&7For : &f"
-  60a04e8f29a4432b7ee3: '&8&m-------- &bCrate chest &8&m--------'
-  0e4645253a04bbe19e81: '&8&m---------- &bOptimization &8&m----------'
-  6315f6d0d7a80c4f6361: '&8&m--------- &bUltimatedonutsmp setup &8&m----------'
-  2daa51c03918ee025c18: '&8&m--------- &bUds setup status &8&m----------'
-  12a1e3ca62a43fcb4b8b: '&8&m---------- &bUds commands &8(&f'
-  242781765539a8b7de21: '&8&m---------- &bFeature toggles &8&m----------'
-  781f67dd51e9f6b80e88: '&8&m---------- &bFeature toggles &8&m----------'
-  277d9736db1f2605059a: '&8&m----------- &bSpawner info &8&m-----------'
-  00d763da13883ca20b65: '&8&m----------- &bCrate admin &8&m-----------'
-  b3489eb10bafc0245a73: '&8&m---------------------'
-  55c96d1590a804f1456e: '&8&m-------------------------------'
-  586281b883a406807243: '&8&m--------------------------------'
-  7b489caa5f69c644a730: '&8&m---------------------------------'
-  511ceb85d1ea4b3f4eeb: "&8(&f{attempts} Vérifie&8)"
-  6d4214c4bee17b94df07: '&8(&f{attempts}/{max_attempts}&8)'
-  bd00fd97dea21c335881: '&8) &8&m----------'
-  68463bb1ffddbcb1faba: '&8, &7Lunar=&f'
-  c0798ac51a6e82717bbe: '&8, &7Tablist=&f'
-  695388b4f9df6d90a2d0: "&8Supprimer est disponible dans l'aperçu."
-  b3a74b280812572e62e3: "&8Sélectionner la carte de duel"
-  1097cbf293c16a2bfc22: '&8[&b'
-  e2821a2d929b0e8272dc: '&8[&bCrates&8] &7click item di inventory kamu untuk memilih
-    template, lalu klik slot crate untuk menaruh atau menggantinya.'
-  c00d7776b2419e528d53: '&8[&bCrates&8] &7click a reward slot with no selected template
-    to remove the item reward from that slot.'
-  6812ea0356de1717f9ff: '&8[&bCrates&8] &7click an item in your inventory to select
-    it as a template, then click a crate slot to place or replace it.'
-  9c68362a943e59a4a6d2: '&8[&bCrates&8] &7klik slot reward tanpa template terpilih
-    untuk menghapus reward item dari slot itu.'
-  8f08824e71a6f3ae4e10: '&8[&bCrates&8] &f'
-  f772797820dd75085276: "&8] &7%player%&8 : &f%message%"
-  1227dbd53010c073f354: '&8{players}/200'
-  f7e37d94ca075cfaa6d3: '&8{type} File d''attente'
-  d2cb9522749be1cc6b75: '&a'
-  5035e5911b2502b3b51d: '&a In &f'
-  ee488af4ef4be66ab511: '&a Items from this spawner.'
-  f9b905da863f17a8c8cc: '&a Items for'
-  e1dc58bb52d87a4a2dbe: '&a Items for &f$'
-  17a815f35546bb023d67: '&a Stored items on the ground.'
-  26e48508068fdd9be7d6: '&a Key(s) to &f'
-  90a50ac35d4d5221f5cc: '&a Key(s) to &f'
-  0c7364d8495f58a4d360: '&a On arena &f'
-  7d2a09e8b436e9cdf55b: '&a Online player(s).'
-  ce7d5bddaf0ebee87df0: '&a Online player(s).'
-  28af19e1984cc82eb6ee: '&a To &f'
-  9a32b7adecbd1ddf7af3: '&a To chest at &f'
-  4a14d4708997351f7306: '&a With a default key config.'
-  8855d2453e7d4eec8766: '&a From &f'
-  62fe943c0b2afc80f035: '&a From crate &f'
-  4bddfe744071d7e0b0c3: '&a For &f'
-  793b26b86d6d9d7a4019: '&a For crate &f'
-  8220636caca011d0b1f4: '&a$'
-  b9a9735c2f3a7ac98015: '&a&lOn'
-  2661f4ada41306f83d78: "&a&lFight !"
-  e06659dbc4761725804a: '&a+$%price%'
-  6b0aaf3ee74fdd87133f: '&a+{price_formatted}'
-  f0401b53623e62aaeef3: '&a, Its key balances, and bound crate chests.'
-  7122733c51b6ad52d87a: '&a.'
-  fda2c368d3ef886b0825: "&a. &7Solde : &f"
-  8a0bf2769f3dc2b3a756: "&a. &7Avant : &f"
-  2518f4f624c790dcc550: '&a. &7Area &f'
-  090603aa6fac648aea85: '&a. &7Combat area dan rollback akan dibangun otomatis dari
-    titik ini.'
-  378fff8b5a167cafa646: "&a. Balance : &f"
-  897c7ee91f0621e2034e: '&a. Click a crate slot to place it.'
-  76bfae8cab082b6bf11c: '&a. This now acts as spawn 1 and rollback anchor.'
-  d8e478b5d2f9e0dc2b87: '&a. This now acts as spawn 2 and rollback anchor.'
-  93609516bcf8b4797a58: "&aDuel entre serveurs trouvé. préparation du match..."
-  5eec68952ddd859faa35: "&aDuel entre serveurs trouvé. transfert vers le serveur de
-    correspondance..."
-  fe85b54f917869cb0fa1: "&aActuellement sélectionné."
-  325c02ea0fa1faf73833: '&aRejoindre la file d''attente occasionnelle'
-  4cd2ab7345bb3843b719: "&aValidation réussie. la console peut exécuter la préparation
-    /serverwipe."
-  0ca91c519b580f620150: "&aVos fragments ont été mis à jour par &f"
-  22a6a1c14d1261867ceb: '&aGranted &f'
-  c8a1601b41e0b033d6ce: '&aGave &f'
-  f26cbed5d20a46ec14c4: '&aNew order'
-  c7a275c8f7bf66ee00d1: '&aNormal'
-  e146c9b4edee609ca78f: '&aReloaded duel arenas and config.'
-  2051f2182565e2680173: '&aReloaded ffa arenas and config.'
-  ff0cd4d1e658df271171: '&aRemoved reward in slot &f'
-  678270bcc9294c37ad7e: '&aRemoved active &f{type} &apunishment(s) for &b{player}&a.'
-  f251f848b15eb2677e7e: '&aRemoved crate binding from &f'
-  82282ef3ecdf6cc2d742: '&aYes'
-  6394c098911501af54b8: '&aYou received &f'
-  3b1483d1b58e5e2fbc2f: '&aYou received the &6cuboid wand&a. &7set both positions
-    to continue.'
-  aec0179a5e26cbaf4266: '&aYou can trade &f'
-  bacd5488b5b285619e68: '&aYou defeated &f'
-  5a965b8c8d07d1d76b2e: '&aBind mode enabled for &f'
-  9c9dcc5c8533d6eac2ed: '&aBound crate &f'
-  da84794780b0949f477f: '&aLive sync'
-  e27a19cab3b5045f9bff: '&aSingle paper setup preset applied.'
-  c3c764a98ee930108ec9: '&aSingle-paper setup preset applied.'
-  640a724478ba473ae916: '&aShop config reloaded.'
-  fc248a4ce5ef3c8d46b8: '&aSent a duel request to &f'
-  b216039e6ea7ad333072: '&aSelection complete. &7cuboid wand removed from your inventory.'
-  2af672e007cd89a052f5: '&aSelected &f'
-  8f6beb57ef82aa205164: '&aSecond position set at &f'
-  f4d4456c52812dbcf443: '&aSet return location for arena &f'
-  dd6170ce354a29c8dc65: '&aSet crate &f'
-  4e6d3dc09d5587909778: '&aSet pos 1 for arena &f'
-  c20978655284627520cc: '&aSet pos 2 for arena &f'
-  c3b90e19cc4e7ef8b6d5: '&aSet ffa arena center for &f'
-  7284c87845948fca00eb: '&aSold &f'
-  75ae458b588226bebd3f: '&aSpawn location saved at &f'
-  7b59df020fcf77a7bc6d: '&aSpawner removed.'
-  68d9e2a8a4b1f8360c90: '&aSpawner settings reloaded.'
-  b986a91e75b2f4bcc71e: '&aSpawner stack updated to &f'
-  a35b1bcce89cc5e7ba17: '&aAll configuration files have been reloaded.'
-  7ab5915650de00851d96: '&aAfk location saved at &f'
-  b0f528e99b092e21b8e3: '&aCrate bind mode cancelled.'
-  708cff719b793c37249d: '&aCrate settings reloaded.'
-  5443ebbeb216639bebb0: "&aCreated &f{type} &apunishment for &b{player}&a. id : &f#{id}"
-  80ec221663d4eb81dfa8: '&aCreated crate &f'
-  ce981883320c7c6675ea: '&aCreated duel arena &f'
-  16d42efdbe8d31ea69c6: '&aCreated ffa arena &f'
-  d47808563f525c9ed95d: "&aClick to open and choose 1 ​​reward."
-  d4692dd6f0218c441bde: '&aClaim all'
-  b0a8cbdae1ae03a28748: '&aClaimed duel loot from &f'
-  6e3fc8d1b73eb54fea22: '&aClaimed escrow refund of {amount_formatted}&a.'
-  ba56b34d064d3c2113ee: '&aConfirm delivery'
-  c906bf06d1706152fac6: '&aConfirm order'
-  56375df5859c3246df07: '&aCollect all'
-  b365f5d48780cb2177b8: '&aCollected &f'
-  9e25a055525f61db7329: '&aCombat started against &f'
-  a8a69b814ae35ab82a0a: '&aCuboid &b'
-  7182ac34a73af7900b3a: '&aDropped &f'
-  a9d0838047bece8df445: '&aDeliver items'
-  fe1d7c2aae29f121fda4: '&aDelivered &e{quantity} {item}&a and received {payout_formatted}&a.'
-  60bb8b92e4ca2c8c6095: '&aDeleted crate &f'
-  5e1f6c0448c891ce9e54: '&aDeleted duel arena &f'
-  0ab16107a93355b5e993: '&aDeleted ffa arena &f'
-  ef993e587c9caa573dd5: '&aDuel started against &f'
-  88520f5640a3aedff8d0: '&aDuel found against &f'
-  b5c9b3c648dea8ef97a0: '&aDuels config reloaded.'
-  b51596ab3271f3b2f21c: '&aEnabled duel arena &f'
-  08e042d97e602d9c3ee6: '&aEnabled ffa arena &f'
-  1a2c318bd73816d367bc: '&aEscrow refund'
-  b551cd2e234475d53eda: '&aJoined the casual duel queue.'
-  2666d5f3c0709fd7f8da: '&aOn'
-  7cd33dcd88c4eaab436b: "&aOrder created ! &7#{order_id} &ffor &e{quantity} {item}&7
-    at {price_each_formatted} &7each. budget locked : {budget_formatted}&7."
-  d60855dfbd27056128f9: '&aOk'
-  bf658dc26f39985b9788: '&aOptimization runtime counters reset.'
-  cf58e5630e69aa228bcf: '&aOptimization settings reloaded.'
-  db69dccea84fce79782e: '&aPicked up &f'
-  c3477fa8dffab7425093: '&aPlaced &f'
-  462605df1c962a91ac52: '&aTeleported to spawner at &f'
-  e6eceafdc278cd10cc7e: '&aTeleported to ffa arena &f'
-  e7f15ed2a97a97758e98: '&aTemporary spawner registered.'
-  87862e8d1aec2c4544cc: '&aTemporary spawner removed.'
-  74a6795553c59e770a2c: '&aUltimatedonutsmp configuration reloaded.'
-  3d9c707c1f7693233a62: '&aUpdated queue status for &f'
-  5444425106fd6b0e00cf: '&aUpdated crate chest at &f'
-  3f3161ba8813a61d9d07: '&aUpdated display name for arena &f'
-  7f4c765afaabe488b8a1: '&aUpdated display name for ffa arena &f'
-  1b24d2f5054f53e306a2: "&a■"
-  455c59b2d066e713ea75: "&aFight !"
-  2f2047c39e46fef5eedb: '&aFirst position set at &f'
-  0702dffb2a82a3c6169e: '&aFfa restarted against &f'
-  93d9483d9e9c4d74a03e: '&aFfa resumed against &f'
-  9371135ebcf3dc18e79f: '&aFfa started against &f'
-  3d9b5ef7fb3864aaf544: '&aFfa arena &f'
-  dbbe677157314f0569a8: '&aFfa config reloaded.'
-  d41449e6263dcb766cf1: '&b'
-  ca032482e498e6998856: '&b%server%'
-  09d79db2608efab316ca: '&b/balance &7- Check your balance'
-  7520bc0d8a1ea4b6c10b: '&b/billford &7- Special trade'
-  b5304c3ba7e33656aeee: '&b/bounty &7- View bounties'
-  835b8009f82e1377daea: '&b/crates &7- Open the crates menu'
-  42525de378bfb3f4142d: '&b/discord &7- Discord link'
-  956c89ba717cce571d58: '&b/home &7- Teleport to your home'
-  5d41ac4aa4e5ec722e29: '&b/leaderboard &7- View top players'
-  5d4193ea4ed8280ff706: '&b/media &7- View media rank requirements'
-  f7442cc2300c4a554e27: '&b/rules &7- View server rules'
-  ead2136806666eca8dcd: '&b/sell &7- Sell your items'
-  8de3cb32549259df17ba: '&b/sell &fOr list items in &b/auctionhouse&f.'
-  9eb475d93e63e7c1a6cc: '&b/settings &7- Player settings'
-  26734e50c4814d20cfec: '&b/shards &7- Check your'
-  49e748d7e9df86b4356b: '&b/shards &7- Check your shards'
-  979ea0b7d9aec00e3211: '&b/shop &7- Open the shop'
-  1189aad6b858837159e6: '&b/spawn &7- Teleport to spawn'
-  40670e75c3657ee2112a: '&b/stats &7- View your stats'
-  f40bbfc96ecd808e28c4: '&b/team &7- Manage your team'
-  6f85f00bbbd059c41fca: '&b/tpa &7- Request teleport to a player'
-  6f626b871885901a05b9: "&bSélectionner la carte"
-  d059f5759e2be7ffc09a: '&b{feature}'
-  20b4d5c5dbb74a854cd1: '&b{player}'
-  1ce36334a42684eb591f: '&b{username}'
-  1d08246cb08f95f84b09: '&bNew search'
-  2ce963cf4e474179467e: '&bRandom arena'
-  e490a3f74fe4156ee052: '&bRecent deliveries'
-  ba931fa4ded2e1cacb4a: '&bRefresh'
-  21248fbc0e551bb7a0bd: '&bBack to board'
-  c4bd3cecd806681807a8: '&bBack to orders'
-  0bc57674ae80cdb0aacf: '&bHelp pages'
-  fa76c9ef45381d632754: '&bLeft-click to update the team home'
-  00ac654668eb5f4cad3e: '&bSpawner info'
-  c939880cbf4b79b85768: '&bChange item'
-  9dd5676393299e1f5408: '&bChoose from inventory'
-  d92a6787a3f41dea8bb0: '&bCurrent location'
-  b6a000f79e295b1f66c9: '&bDelivery preview'
-  08ca83699fc8de84018e: '&bMy orders'
-  45570c97ada57e76acb2: '&bOrder info'
-  28e4011bbb925572c580: '&bOrder details'
-  3c6ed2b12674777a429c: '&bPunishments'
-  50046a4a22370ec2df49: '&bWorth browser'
-  ef9d5f1f8123b6c9e371: '&c'
-  40b06c81608055b4d503: '&c Is not valid for this crate menu.'
-  e733ec8f4d852f615dbc: '&c&lLimit reached this rotation.'
-  97b5139e5b6c3ded760e: '&c&lOff'
-  8e2e749b69a4d94f06f8: '&c'' Not found.'
-  eab66816f78cc809a2b2: '&c'' Already exists.'
-  1e27fc30fdeca656f0e6: '&c'' Must be online.'
-  fbdf2c15271c44268eaf: '&c'' Was not found.'
-  52aeee2b66f297077eff: '&c''.'
-  6692852a393abc03e4b4: '&c).'
-  6716a497f987c58adfcc: '&c-'
-  806f6368dede43b4ad86: '&c.'
-  d66abbb6d942827f5d5d: '&c/'
-  d12a5bd46edad141b9d5: "&cLe montant doit être un nombre valide."
-  1b5027c924f41a4b4253: "&cLe montant doit être supérieur à zéro."
-  5670885372f15c0e0a1a: "&cLe montant doit être nul ou supérieur."
-  b6103232a52f05d3a495: "&cImpossible de réclamer ce butin pour le moment."
-  0cf00e752e5468b91479: '&cImpossible de supprimer cette revendication de duel pour
-    le moment.'
-  f2478a172d07f0b575ca: "&cLe duel entre serveurs n'a pas pu démarrer car aucune arène
-    n'est disponible."
-  360065c709f3979e10b6: "&cDuel annulé car un joueur n'est plus disponible."
-  1ff9e6975eb07346f62b: "&cDuel annulé car un joueur a quitté la préparation."
-  6b075d2a959c3395334a: "&cLes duels sont actuellement désactivés."
-  96d5cab743be40671ded: "&cLes objets d'améthyste expirés ne peuvent pas être utilisés
-    comme récompenses de caisse."
-  b4e22355679e7e4691c7: "&cÉchec de l'enregistrement de config.yml."
-  f117562619f3eb6b3102: "&cÉchec de la sérialisation de cet objet pour la récompense
-    de la caisse."
-  5dba194e96ae90acd144: "&cLes duels entre amis ne peuvent cibler que les membres
-    de votre équipe."
-  c56e286d154841ce457c: "&cLes duels entre amis nécessitent que les deux joueurs soient
-    dans la même équipe."
-  89fa0273b7210398746f: '&cQuitter la file d''attente'
-  6d286cbc27c885285df2: "&cClé de langue manquante :"
-  fa7b5443635e42014534: "&cAucune arène de biome de duel n'est disponible pour le
-    moment."
-  b9639b80b7012307a2b5: '&cAucune carte de duel disponible'
-  de84b9a17265204a9393: "&cAucune réclamation en attente"
-  e7fa74a6c79996dbd2c8: '&cAucune mappe de files d''attente disponible'
-  133539422c544a3af4bf: '&cAucune demande en file d''attente'
-  ab5c40615fa505a7d377: "&cSeule la console du serveur peut exécuter cette action
-    destructrice."
-  b503925d3edcd63d8ff7: "&cLes données du lecteur n'ont pas pu être chargées."
-  765ed03efb9fc1d28a90: "&cL'achat a échoué car la récompense n'a pas pu être livrée."
-  5d4b723a0cb7d4e566bb: '&cLe demandeur n''est plus en ligne.'
-  639dc6ff765ee67dcf15: "&cTpahere l'acceptation automatique&7 a été désactivée."
-  747c32da44db1da748d4: '&cCible hors ligne'
-  947447d608f76d588c39: "&cCet objet d'améthyste a des métadonnées non valides et
-    ne peut pas être utilisé comme récompense de caisse."
-  decd04e0c7d2c1545300: '&cCette revendication de duel n''existe plus.'
-  3756ca10cdcfd5946942: '&cCette carte de duel n''est pas disponible.'
-  02c55e5cced4f07cbf80: "&cCette requête en file d'attente n'est plus disponible."
-  3fef3526ed0e3cd03094: "&cLe duel n'a pas pu commencer car votre adversaire possède
-    des données d'objet dangereuses."
-  8c0399103c6a30b12a4b: "&cIl n'y a aucune demande en file d'attente à accepter."
-  1161b4adfe4be95ba25e: '&cCommande d''administration de partition inconnue.'
-  12b535faecf1834e0f82: "&cUtilisation : /"
-  064a6c0534e86d33cccf: "&cUtilisation : /create amis <player> [carte]"
-  f37e8140d698691b1b7b: "&cUtilisation : /create inviter <player> [map]"
-  924fe3ce777c5cd594d1: "&cVous n'êtes pas autorisé à inspecter les nettoyages du
-    serveur."
-  f00038ba65f1f4471ba7: "&cVotre arène de duel se prépare."
-  668035e73c3259866e10: '&cQueue arenas exist but are not ready yet.'
-  8ecacc7ebb703543ad31: '&cInvalid quantity.'
-  a697b924138bb97b49ee: '&cInvalid block. left-click a chest, trapped chest, barrel,
-    ender chest, or shulker box.'
-  f59000a7f841ea92cf51: '&cInvalid block. left-click a chest, trapped chest, barrel,
-    or ender chest.'
-  1d10045da43ec623f1e6: '&cInvalid delay.'
-  6542c5aa3020bb7fc8b8: '&cInvalid price format.'
-  c5e4d99f607bfb410678: '&cInvalid price.'
-  deaab87b6e913b59e330: '&cNetwork server status is currently disabled.'
-  ce650fe3c7cf2dee9477: '&cNo'
-  64877acd8dfac93d329b: '&cNo items in this category'
-  2c4476331f005f9d2489: '&cNo results'
-  48439a416eacbc3033c0: '&cNo ready queue arenas are configured yet.'
-  9f9dda01f053e9452eef: '&cNo ready arena'
-  297b8c638b5bc3dbdb27: '&cNo ready ffa arenas are configured yet.'
-  de381b7cc581d8325b89: '&cNo reward was found in slot &f'
-  8c4c1f38b55e7b787900: '&cNo rtp destinations'
-  255acbf22b25fa7d997b: '&cNo billford trade configured'
-  a699fd72e0f3bbc04175: '&cNo leaderboard data'
-  95adbf583e459c570952: '&cNo shop categories'
-  5c92fe49029129ee45b7: '&cNo server info pages'
-  8466ce315ed7ea93a904: '&cNo servers are configured for the servers menu.'
-  992e9642e62222fd785f: '&cNo servers configured'
-  81388caa1d29fca4e388: '&cNo active crate session was found.'
-  8c33b3ea62c1aee3c1f4: '&cNo active orders'
-  f939e2de5714cc09e0b5: '&cNo available items'
-  901eb35b90d40e076902: "&cNo commands found for category : &f"
-  4b310ea92774f48c8daf: '&cNo duel arena is available right now.'
-  7f1a4976d9025b4a4eff: '&cNo duel arenas configured.'
-  359a99f07aabe5d3dea1: '&cNo members found'
-  396aa99d93d3474d4fc4: '&cNo orders yet'
-  22971e1005920e908e83: '&cNo other players online.'
-  763acb125fe3d3a3ddfc: '&cNo pending claims'
-  6c1a0ea979ed28ddbbea: '&cNo pending order'
-  35a11d5d0ba73a7b5a6a: '&cNo usable rules buttons'
-  c8a4998ee12bd5da601b: '&cNo usable help buttons'
-  9de43ab8188d524b6a3f: '&cNo usable server buttons'
-  80ac60f2cd2422a7c4b7: '&cNo valid area is available right now.'
-  aa5efee79492bd9c51c1: '&cNo ffa arenas configured.'
-  0611230ef51e8b76557f: '&cNothing here'
-  d3b71bec24d9bcd7f48c: '&cNothing to collect'
-  dd09392b436532c51174: '&cRtp is disabled.'
-  f615ce0fcb7407085340: '&cRtp cancelled because you left the zone.'
-  e4828dcea34ad987e1a4: '&cRules command is currently disabled.'
-  b6feccaa2aa36324f553: '&cYou no longer have a key for'
-  6a9080a8347afc1eb3e4: '&cYou have no pending duel request.'
-  a4c1cd699d34d030832e: '&cYou lost the duel against &f'
-  1f87d7da855dd7f22ca7: '&cYou are not in a duel or queue.'
-  054b08942830ebf751f1: '&cYou are not in a duel or ffa arena/match.'
-  851463bf8dba8c46ba4b: '&cYou are not in a duel or ffa arena/match.'
-  a63b7db8929f1cfb9fe9: '&cYou are not inside an ffa arena or match.'
-  09c8165bfc5bfe09848e: '&cYou are still finishing your previous ffa session.'
-  c4b15bd483c2bbed5da7: '&cYou are already in the queue.'
-  b16a8eba19e3c78946ec: '&cYou are already inside an ffa arena.'
-  8323a38cc0758213867f: '&cYou are afk. move to resume shard gain'
-  fa08a4885ff8f89ad8f7: '&cYou can only request a draw during an active duel.'
-  d063a95395d51eae7c2f: '&cYou can only stack the same spawner type onto this block.'
-  a04c5630ae8486f35ed8: '&cYou can''t use this in combat.'
-  19979f2a6e1bfa0580b3: '&cYou cannot rename staff mode items.'
-  08f1e754cb5edb7176c9: '&cYou cannot rtp in this world.'
-  3ac4113a9c6dda85021c: '&cYou cannot create another home right now.'
-  ca9a4d85f94dc2591269: '&cYou cannot edit the team home.'
-  c10505da9c5e13f51c11: '&cYou cannot join ffa while another teleport is pending.'
-  b0ae6c0a417c2f3aa6bf: '&cYou cannot join ffa while combat tagged.'
-  4115d213c887981b6a8c: '&cYou cannot join ffa while using the duel system.'
-  5b5ed6a3545c127f50ef: '&cYou cannot use duels while inside the ffa system.'
-  98d1c30468ff978c57d2: '&cYou cannot use that command during a duel.'
-  1f21d3e58c987b0f32d9: '&cYou cannot use that command during ffa.'
-  4eb58795897d3708685a: '&cYou cannot visit the team home.'
-  d445630ea2c37114f8d6: '&cYou do not have any'
-  1b1df1d3298e97e21db5: '&cYou do not have access to that spawner.'
-  54e375d34200cbc8c07b: '&cYou do not have enough money for that change.'
-  1e0bbc9e4da72d3e121e: '&cYou do not have permission to give spawners.'
-  33e0d6bbe4aa8ead623d: '&cYou do not have permission to inspect shards everywhere.'
-  84787161801259d621c6: '&cYou do not have permission to inspect crate chests.'
-  e6c2ed957ac870bbbd4f: '&cYou do not have permission to reload shop settings.'
-  ab8ad56aa49a708dd2ee: '&cYou do not have permission to reload spawners.'
-  743d5c93626ed1661984: '&cYou do not have permission to reload crate settings.'
-  540d46eea27b8e0127bb: '&cYou do not have permission to reload duels.'
-  b76a70b3247280ff72c2: '&cYou do not have permission to reload plugin settings.'
-  fa2eab8c681b32190dbb: '&cYou do not have permission to reload ffa.'
-  a600de4e38e5f8e6a467: '&cYou do not have permission to remove spawners.'
-  c590b5a56e8fc19bc187: '&cYou do not have permission to run crate key-all.'
-  3f7b491a979fd439df6b: '&cYou do not have permission to bind crate chests.'
-  89611990c8f8836910f6: '&cYou do not have permission to break that spawner.'
-  1db51718915857b1bfbd: '&cYou do not have permission to buy this item.'
-  1b3d8d8992a87903e0f2: '&cYou do not have permission to create crates.'
-  9c1093492aadfcd2e0b4: '&cYou do not have permission to change crate types.'
-  f52edf77dd2e1994694c: '&cYou do not have permission to delete crates.'
-  ddc7d3b29253c4662271: '&cYou do not have permission to manage duel arenas.'
-  4f0f145b7377125302f7: '&cYou do not have permission to manage feature toggles.'
-  eccee69dde46f6a782b3: '&cYou do not have permission to manage ffa arenas.'
-  9690388730dec64d4f08: '&cYou do not have permission to modify crate rewards.'
-  08c98a1a11e409b63c17: '&cYou do not have permission to modify crate keys.'
-  17c9beee7209500b0bba: '&cYou do not have permission to open the spawner admin panel.'
-  01684165a9f9034038be: '&cYou do not have permission to open the spawner panel.'
-  92cc6221517a917dea45: '&cYou do not have permission to unbind crate chests.'
-  bae0b33236350b449396: '&cYou do not have permission to use /servers.'
-  0d2e2643ae8cf12e1612: '&cYou do not have permission to use setup tools.'
-  154d54dfbf970a229278: '&cYou do not have permission to use optimization tools.'
-  23575a6cc8db9a74747b: '&cYou do not have permission to view player profiles.'
-  8336dee80675c334d2a8: '&cYou do not have permission to manage feature toggles.'
-  134cc7a6cf0f548ce065: '&cYou do not have permission to use optimization tools.'
-  75db2051326204368478: '&cYou do not own that spawner.'
-  1c3d17a87c7411ccf96e: '&cYou must be in staff mode to use /vanish.'
-  37245da79ba90f89d4f0: '&cYou must specify an arena id.'
-  7031c53729cbe3d65108: '&cYou''ve reached your home limit or the home already exists
-    at this name.'
-  6ccc41404761259956cb: '&cYou''ve reached the trade limit for this rotation.'
-  edf03598e4da3efcca28: '&cYour inventory is too full to receive the reward.'
-  25833bc3b300ec1f4f28: '&cYour inventory is full. clear space before claiming this
-    reward.'
-  63c8dc3c6cac5397f7a4: "&cYour request is too long. max : %max% characters."
-  3b850b0cccf02702375d: "&cYour report reason is too long. max : %max% characters."
-  6157f0d7a588a04ffb2e: '&cYour rtp is already in progress.'
-  3535ba9e8acd412bf8b0: '&cYour draw request expired.'
-  562d88e5c996f094249f: '&cYour duel request could not start because no arena is available.'
-  5045599210b865eb75a1: '&cYour duel request to &f'
-  898f0489f337b8118c74: '&cYour duel request was cleared.'
-  207d09d93c775c263d6b: '&cYour duel request from &f'
-  5801e26feef3715ebb6c: '&cYour opponent is no longer online.'
-  171e61a8d6404a151649: '&cYour player data could not be loaded.'
-  60f84b7c6c3a2783c018: '&cYour player data could not be loaded. try again in a moment.'
-  28cd1538a316170d30bd: '&cYour player data could not be loaded. try again.'
-  d032a439e6a4a271c030: '&cYour pending duel request is from &f'
-  9a0a4d73f4ea508598d8: '&cBillford could not complete the'
-  bc7ad9a8843c789caed1: '&cBillford could not complete the money reward.'
-  516e03bd68c5187649db: '&cBillford trade is not configured right now.'
-  5e1c7a712f325c1bfa11: '&cHelp command is currently disabled.'
-  060fe9983683649d763a: '&cHold a managed spawner item to stack.'
-  599712f7c6e65439c00a: '&cHold an item to check its worth.'
-  100c775048ad1338fda7: '&cHold the item you want to save in your main hand first.'
-  bb264bb400fc2886906c: '&cHome ''&e'
-  5a08a0997d64a7ab4420: '&cLeaderboards are currently disabled.'
-  ab412b365f0a09856157: '&cLocation not set'
-  371d9cd534f4af00319f: '&cLook at a bound crate chest first.'
-  3957f0021fa2acb28966: '&cLook at a crate chest first.'
-  bb6182c8822c170e4daf: '&cLook at a managed spawner to inspect it.'
-  72f1a126594c33e53edc: '&cLook at a managed spawner to remove it.'
-  45479c4c04b8707b4a93: '&cSingle paper preset was applied in memory, but one or more
-    files failed to save. check console.'
-  4c68ecb6655b867a0be8: '&cSingle-paper preset was applied in memory, but one or more
-    files failed to save. check console.'
-  cb4c3bfcf20888a8e429: '&cShard reward cancelled &7(left %cuboid% zone)'
-  820658f327075503d057: '&cShard reward cancelled &7(left %cuboid% zone)'
-  56ec6520540183a49d9f: '&cShards are disabled in this world'
-  13d6b5c9155c35d48a23: '&cSlot &f'
-  637039647c167563b6b8: '&cSlot must be a valid number, for example &f10&c.'
-  534db73cefdb709ae1bc: '&cSlow down for a moment.'
-  4b76a1a244e68fe3f11a: '&cSlow down. billford is still checking your last trade.'
-  af2cf42b89318fa024d1: '&cServers menu is currently disabled.'
-  7bb272867fbdf5bf3b12: '&cSelect both positions first using &f/cuboid baguette&c.'
-  68a5ea5eeb880da3d0da: '&cSelect a reward first.'
-  ebf544ad0ae50f317953: '&cSelect an item from your inventory first.'
-  253d6f927295580636b3: '&cSearch query cannot be empty.'
-  d3366a6471d3f6323864: '&cSettings command is currently disabled.'
-  b251ad96d24fad1c27df: '&cSocial commands are currently disabled.'
-  5a4b434c437b96c25c4f: '&cSpawn location is not set.'
-  9c2458a960836d23f14c: "&cSpawn location could not be saved : &f"
-  9dfccd38987c98aabe0c: "&cSpawnstash config is invalid : {reason}."
-  467a9cfa3485222e34e3: '&cSpawner system is currently disabled.'
-  216971de2978dec36381: "&cStaff chat message is too long. max : %max% characters."
-  8932a683d9ba8a12bf97: '&cA crate with id ''&f'
-  da17205fcd5c480bceab: '&cA crate with id ''&f'
-  999d5490b8c559387737: '&cAll interactions remain blocked.'
-  0d1b949f068b84038e8f: '&cAll interactions are blocked.'
-  d19b45a041b60abe0d0e: '&cAmount must be greater than zero.'
-  ec031a5f11380a0b5d01: '&cAmount must be a positive integer.'
-  9a2e13618ab9ecc4e32b: '&cAmount must be a valid positive number.'
-  52e23be2fc32c15e52b2: '&cAmount must be zero or a positive integer.'
-  b7aa44311416bf4959a0: '&cAuction house could not save your listing. try again.'
-  89b503d06c0b2f4e6bf8: '&cAuction house could not cancel that listing right now.'
-  8e7e51cdea382629f8c0: '&cAfk location is not set.'
-  1ee1278593f83e216b92: "&cAfk location could not be saved : &f"
-  27ecf805b0de953c7754: '&cAfk command is currently disabled.'
-  a75ef1d8052180bdba69: '&cCritical'
-  6dd1318f79ffca50348c: '&cCrate ''&f'
-  86bfa18f29d7508a9691: '&cCrate id may only contain lowercase letters, numbers, ''-''
-    and ''_''.'
-  51924b2a7df3f0f2d0a1: '&cCrate id may only contain lowercase letters, numbers, ''-''
-    and ''_''.'
-  99c9c3921bc496c8a699: '&cCrate commands are currently disabled.'
-  bb63d4e52488ffc73489: '&cClaim not found'
-  40c51d145de11197a3d1: '&cClose editor'
-  57a2abcf2550441a1857: '&cCannot deliver'
-  205e6927e4e8803e51a6: '&cCancel order'
-  03e547d378b789180688: '&cCoordinates must be valid numbers.'
-  a01dde9550a88098e5b0: '&cCould not restart ffa right now.'
-  804309b62cb16a1bfc41: '&cCould not set return location for that arena.'
-  f0e82a76eb13bd0e0ce9: '&cCould not set pos 1 for that arena.'
-  cc5de9e94bcdd122b4e7: '&cCould not set pos 2 for that arena.'
-  1c5ed4bebd0fe0c53c84: '&cCould not set ffa region for that arena.'
-  c49862aa40ef54472c77: '&cCould not start the duel right now.'
-  5d36995450a72ea9d36a: '&cCould not start ffa right now.'
-  011cf9a6da133162bf43: '&cCould not create that duel arena.'
-  0ca730b3649b9e003a69: '&cCould not create that ffa arena.'
-  8008949ca119f6ba9e3c: '&cCould not claim that loot right now.'
-  a868fc451f95c5cf7d1b: '&cCould not disable that duel arena.'
-  dc46a0250d737f5c9f96: '&cCould not disable that ffa arena.'
-  cdcea1a5b2c84b6a2c71: '&cCould not delete this'
-  aabd4136d2bdfc1c6c84: '&cCould not delete that duel arena.'
-  5871b71942b564db5ec7: '&cCould not delete that duel claim right now.'
-  5b0dedeec0595829bee1: '&cCould not delete that ffa arena.'
-  673e9270919eb671c55c: '&cCould not enable that duel arena.'
-  ce7c93f3f498ddaba912: '&cCould not enable that ffa arena.'
-  18f06a54e85ed5b358fe: '&cCould not enter ffa right now.'
-  7b20b7d73252addc42c7: '&cCould not update queue status for that arena.'
-  546002c68bad63d23488: '&cCould not update that arena display name.'
-  8b2f242c901a64635c07: '&cCould not update that ffa arena setting.'
-  07f9fffbea32e93f030a: '&cCould not update that ffa arena display name.'
-  5d041d38c59c3a029ac1: '&cCould not find a safe rtp zone location.'
-  d8f4458c56c1cf44d0fe: "&cCuboid not found : &f"
-  b31f6f513db13e78cac4: '&cDelete claim'
-  c34f2b756913a0d888c1: '&cDeleted duel loot claim from &f'
-  5a3c85f42d17285b3c50: '&cDuels are currently disabled.'
-  50ee805faa260dc4602a: '&cExpired'
-  3c5d959004afb210d9b0: '&cEdit locked'
-  26354186c0a92133de4b: '&cMissing item'
-  dce2d12a7a67e315c980: '&cMake room in your inventory before claiming that loot.'
-  658280e7f587f5fd0e80: '&cMessage not found'
-  f63c2c4a51b5bebae031: '&cOnly players can inspect crate chests.'
-  78c077f20fdec54f636c: '&cOnly players can bind crate chests.'
-  995f29616558ea82358a: '&cOnly players can save setup locations.'
-  e5281d152b9b8d83e196: '&cOnly players can open crates.'
-  1be28643c87611f86eee: '&cOnly players can open the crates menu.'
-  d2caffdd822b4b2c5cc2: '&cOnly players can unbind crate chests.'
-  dc900d90d81f0bf4daf7: '&cOnly players can use /'
-  e9a009654702eb028a95: '&cOnly players can use /crate'
-  e26d26a770c360089938: '&cOnly players can view crate keys.'
-  f4db4f31adf190153e92: '&cOrder not found'
-  ee944d06583eac025648: '&cOrder closed'
-  7f1eeb60ae17546f73ef: '&cOrder unavailable'
-  9fd4fb9962b684ac9a30: '&cOrders is still processing your previous action.'
-  a76d4698b0e506fa9d04: '&cOrders is disabled.'
-  f1e44908c7fbf77b7769: '&cOrders could not save your order right now. try again.'
-  79424d0912d41c749b06: '&cOrders could not cancel that order right now.'
-  0d528231f5846c4f1aee: '&cOrders could not complete that claim right now.'
-  edf289136d3fe630912f: '&cOrders could not complete that delivery right now.'
-  fee00446b45e16ad86bb: '&cOrders could not process the payout right now.'
-  926c8480ca0cddc37098: '&cOrders could not update that order right now.'
-  5f07bd7af0f43501bba4: '&cOpen type is invalid.'
-  01c8e5139a9e3541f292: '&cOpen the stats wipe gui in-game, or use /'
-  ea85fa91a76fa2127f66: '&cOptimization manager is not available.'
-  eab3c57b90578f749bc5: '&cOff'
-  4fcf344cfe8f3b612c26: '&cPrice each must be between &f{min_formatted}&c and &f{max_formatted}&c.'
-  2b5bf2b5e9876f450b76: '&cProfile not found'
-  ccc3230ec0aee395e467: '&cPlayer ''&f'
-  72c4b5e5637929edd899: '&cPlayer is not available.'
-  30930f93f78db5c1e2a1: '&cPlayer is not editable.'
-  ec91c86b536c55f77e7b: '&cPlayer profile not found.'
-  723d21c9bc7df89ba063: '&cPlease wait %seconds%s before reporting again.'
-  00a2a43fa2c174ee2ada: '&cPlease wait %seconds%s before using helpop again.'
-  52ce79c01045688e71d0: '&cPlease wait until the roll finishes.'
-  7e5a6551923328a5eb4c: "&cTipe leaderboard tidak valid. &7available : &f"
-  2e317ea8a425c0da5c10: '&cTrade limit reached for this rotation.'
-  f199b7fe091a51b14f65: '&cType must be &fchoose_one &cor &fgacha&c.'
-  7b81fbb5789bfc928018: '&cThis'
-  64fc656546d2aae967e0: '&cThis item cannot be purchased right now.'
-  8db3c98fb1f09887c11b: '&cThis spawner item has an invalid amount.'
-  e052286483f3bdec9390: '&cThis stash is protected.'
-  5fb73e81e3c5fd2c494b: '&cThis subcommand requires a player sender.'
-  4adf14cf8193ee8ec4a4: '&cThis area does not have a valid teleport destination.'
-  6c2a8128bc39123107e4: '&cThis crate is currently disabled.'
-  e4efd50b01a01c791737: '&cThis crate has no valid rewards configured.'
-  39dca2fb9a4631ea8a8a: '&cThis crate session is no longer valid.'
-  330cfaea8da18efb3c5b: '&cThis crate chest is bound to an invalid crate.'
-  9a11f70a86cbd3e90b69: '&cThis menu button is missing a command.'
-  4766dd0bb0ab1337d43d: '&cThis ffa arena no longer has a second safe combat spot.'
-  ab46792527d8f184ff4b: '&cThis ffa arena no longer has two safe combat spots and
-    has been disabled.'
-  97d86ab13cacd5da9b94: '&cThis ffa arena no longer has two safe combat spots.'
-  b2d79b995f7daa2dc55b: '&cThis ffa arena could not snapshot correctly and has been
-    disabled.'
-  5f7e22aad3f683eb77af: '&cThis ffa arena does not have a safe combat spot and has
-    been disabled.'
-  4bc6aab85a0be01e3e83: '&cThat is not a managed spawner item.'
-  187b736b8711efe4881e: '&cThat is not a managed spawner.'
-  a74fab976402ec041c83: '&cThat reward is no longer valid.'
-  1f74580f2221338216b8: '&cThat reward could not be selected.'
-  2704ceedfb229bea6d83: '&cThat block is not bound to any crate.'
-  a1a695338f7ebcfaa895: '&cThat block is already a managed spawner.'
-  c316f5263812098444b5: '&cThat loot entry is empty.'
-  edc6524e33d3f4a6023f: '&cThat slot already has a reward. use &f/crate modifier'
-  f35c2d9f75e2c085be82: '&cThat slot contains a non-item reward and cannot be edited
-    from the gui.'
-  9e9a8fcc1a88c15f9aab: '&cThat slot contains a non-item reward. edit it in crates.yml
-    if needed.'
-  edc67e272730e8134096: '&cThat slot contains a non-item reward. edit it in crates.yml
-    if needed.'
-  c0919c7dd219d5d60100: '&cThat slot does not have a reward yet. use &f/crate ajouter'
-  b68ec67884537c265c43: '&cThat server is not configured in network.yml.'
-  3b615dec9b735848d305: '&cThat server is not configured in network.yml.'
-  e709860975ea4dc29e12: '&cThat spawner item has an invalid amount.'
-  7fadade9caffd2ee7fc0: '&cThat spawner item exceeds the max stack per block (&f'
-  42d9905490c5084eb7ab: '&cThat spawner''s world is not currently loaded.'
-  da8f10c0995ce455ff54: '&cThat staff member is no longer online.'
-  21d3301450012dd68fa4: '&cThat arena is not available.'
-  82b492160abc60a4371a: '&cThat action is unavailable right now.'
-  da8237276f4f20964304: '&cThat crate no longer exists.'
-  e632a7617c68201aa06e: '&cThat crate has no valid rewards configured.'
-  59bae69841a519f75b6d: '&cThat crate chest is bound and cannot be broken until it
-    is unbound.'
-  ba60f253f601f9699050: '&cThat crate does not have any rewards configured.'
-  3f09bc942676b5b3d785: '&cThat challenger is no longer online.'
-  bbbf36fe27f46a97acc2: '&cThat duel request was cancelled.'
-  b12e1934c7fbdfa9c43e: '&cThat duel claim no longer exists.'
-  52d3936f9101e7832703: '&cThat player is no longer online.'
-  780a0a4bd9665d967bf7: '&cThat player was not found.'
-  e63b2c5c9b2f8fa02257: '&cThat would exceed the max stack per block (&f'
-  646a583ebaf6bf978ebf: '&cThat frozen player is currently offline.'
-  e530ce422c68efed154f: '&cThat ffa arena does not exist.'
-  df0205c7e875f8af0265: '&cThe /enderchest command is disabled.'
-  f231276a1a21970bfb1b: '&cThe {feature} feature is currently disabled.'
-  81f43184c1b7ef260c43: '&cThe selected quantity is not allowed for this item.'
-  4e1a37bd8dc9de61e4cf: '&cThere is no loot stored in that spawner.'
-  71c8d32de61cf4926ca8: '&cThere are no sellable items stored in that spawner.'
-  6442908bcf9dfc5e563b: '&cThere are no duel arenas ready yet.'
-  ac63095890c4e7344ac3: '&cThere was no space to collect your spawner loot.'
-  36738787d32ea2095380: '&cTarget offline'
-  46e1e85360ad4b5de651: '&cTarget player must be online for shards everywhere checks.'
-  21538c1440dc7e2f07e0: '&cTarget player must be online.'
-  b792664e6b79e1b56fdf: '&cTeleport failed. please try again.'
-  f8070b45822a50806876: '&cTeam name must be 3-5 alphanumeric characters.'
-  a1dd2305be7116bb5e05: '&cTemporary spawner needs a player and block.'
-  f077a67d1a26f27c3cf7: '&cTemporary spawners cannot be stacked.'
-  97f6b2e8bd4680280f0b: '&cToggle must be &ftrue &cor &ffalse&c.'
-  3cc71507b3eac5fde632: '&cTotal order budget cannot exceed &f{max_formatted}&c.'
-  626e503d58a329de2134: '&cTpahere auto-accept&7 was disabled.'
-  578c3a405d6e901d5539: '&cUnknown role.'
-  8b10d202b8dd750ed5fe: '&cUnknown role. use &fspawn&c, &fshard&c, or &frtp-zone&c.'
-  2a148d21eb13fe7a2a2a: '&cUnknown spawner type ''&f'
-  47a571588dc226953d34: '&cUnknown stash type ''&f{type}&c''.'
-  c3d23cfac92ae68044dc: '&cUnknown arena subcommand.'
-  43f09e396650deb7a4d3: "&cUnknown command category. available : &f"
-  279b904f3f0318eb2fcf: "&cUnknown feature : &f{feature}"
-  efb1388619bc0faa250b: "&cUnknown ffa arena setting. use : nohunger, noweather, alwaysmorning,
-    nofalldamage"
-  796ffcf4a1447747cb42: '&cUnknown ffa arena subcommand.'
-  392ca6e8d3cb48a6231c: "&cUsage : /"
-  978fe9da9d3182761b29: "&cUsage : /%label% <player>"
-  03389aa963eac44220fa: "&cUsage : /%label% <survival|creative|adventure|spectator>
-    <player>"
-  dd5c00075b3d9d9f3e02: "&cUsage : /%label% <survival|creative|adventure|spectator>
-    [joueur]"
-  7d08a126b0d2802f5a3c: "&cUsage : /%label% [joueur]"
-  acc122c78a16b773ccac: "&cUsage : /addmoney <player> <amount>"
-  2a825c2e75ecb8737c12: "&cUsage : /ah annuler <listingid>"
-  66f2e727f075b10ba642: "&cUsage : /arena file d'attente <id> <true|false>"
-  9b1f9bc5ab7195f6f8e5: "&cUsage : /arena setdisplay <id> <name>"
-  73ab1118dc2c247d6a38: "&cUsage : /ban <player> [raison]"
-  d47e9412c773141b12ca: "&cUsage : /blacklist <player> [raison]"
-  378c8d14524b57abc101: "&cUsage : /bounty <add|info|list> [joueur] [montant]"
-  e47ae37b001096892a1c: "&cUsage : /bounty ajouter <player> <amount>"
-  2e2445de3409ced50018: "&cUsage : /bounty informations <player>"
-  1bca546d7f574375dd71: "&cUsage : /crate"
-  73035a1b3c43e0f3e2cc: "&cUsage : /cuboid <baguette|créer <name>|supprimer <name>|liste|lier
-    <cuboid> <spawn|shard|rtp-zone> <true|false>|reload>"
-  413d026c424d9384f776: "&cUsage : /cuboid <baguette|créer <name>|delete <name>|list|bind
-    <cuboid> <spawn|shard|rtp-zone> <true|false>|reload>"
-  11329febc1f9efe46ae6: "&cUsage : /cuboid lier <cuboid> <spawn|shard|rtp-zone> <true|false>"
-  c77190ba5e78d1b8df80: "&cUsage : /cuboid créer <name>"
-  4d29a2b8774a78044eff: "&cUsage : /cuboid supprimer <name>"
-  83fad9e4e4da8171c3eb: "&cUsage : /delhome <name>"
-  0875240f77275dbdbbbd: "&cUsage : /findplayer <player>"
-  9693c86bc206fc68b182: "&cUsage : /kick <player> [raison]"
-  692da4ab36c472e22f6a: "&cUsage : /mute <player> [raison]"
-  6c88c5573a74036340c6: "&cUsage : /pardon <player> [raison]"
-  18bd83e4434b0d1aa1f2: "&cUsage : /pay <player> <amount>"
-  a5739ac0404019fe7a03: "&cUsage : /removemoney <player> <amount>"
-  3c1eb6bab2560f53fe83: "&cUsage : /renamehome <old> <new>"
-  6df036740b61a99b016d: "&cUsage : /setmoney <player> <amount>"
-  eef445f1097896d6923d: "&cUsage : /shardpay <player> <amount>"
-  b7144aadfa6926d7f17f: "&cUsage : /spawner donner <player> <type> [montant]"
-  ad34a54bf13be6dae531: "&cUsage : /team créer <name>"
-  78da85ac0582190a2900: "&cUsage : /team inviter <player>"
-  38b4dfef97783ed41c9a: "&cUsage : /team rejoindre <team>"
-  9ee4ce1cb505c347ea0d: "&cUsage : /team coup de pied <player>"
-  5fc4a5d6602069a88a68: "&cUsage : /tempban <player> <time> [raison] &7(time : 30s,
-    15m, 2h, 5d, or 5d 15m 30s)"
-  d53dc54783b97c1bfbb8: "&cUsage : /tempmute <player> <time> [raison] &7(time : 30s,
-    15m, 2h, 5d, or 5d 15m 30s)"
-  f7c9644a15050d176231: "&cUsage : /tpall"
-  60dd353842540256be54: "&cUsage : /tphere <player>"
-  1266c2e2590643b1524d: "&cUsage : /unban <player> [raison]"
-  5d69c683882501b8b12e: "&cUsage : /unblacklist <player> [raison]"
-  b8b5b23eed6500883804: "&cUsage : /unmute <player> [raison]"
-  ed1db463fe5fa57218fc: "&cUsage : /warn <player> [raison]"
-  e54e9981389a4d68ecff: "&cUsage : /warpmanager <create|delete|list> [nom]"
-  517f32890284b196bfcc: '&cUse /'
-  b387d01c87977a8564bc: "&cUsage : /"
-  3639250ba138f9a9dafe: '&cValue must be &fon &cor &foff&c.'
-  0353be0926a76d8e7f22: '&cWorld not found.'
-  03dedb23814190b99a61: "&c↑"
-  57e68d5b3d307179038f: "&c↓"
-  0875dd0c544c70b06467: '&cFailed to grant that reward. your key has been returned.'
-  c489af9a9ad89e5f27bb: '&cFailed to rename home.'
-  57eb9e77822c8652b8a7: '&cFailed to rename home. try another name.'
-  248eac6e68b54016fa55: '&cFailed to reload configuration. check console for details.'
-  791c693309d6a8d238fb: '&cFailed to bind that crate chest.'
-  6bcc675f7b261aaf664d: '&cFailed to save crates.yml while removing that reward.'
-  b6281e6d6b06bce16996: '&cFailed to save crates.yml while creating that crate.'
-  36480654d7fa714d913a: '&cFailed to save crates.yml while deleting that crate.'
-  5da12a02be42e881412b: '&cFailed to save crates.yml while updating crate type.'
-  c51f643d0c31e257c773: '&cFailed to save crates.yml while updating that reward.'
-  1340b54aa8e205fd9a48: '&cFailed to save location. check console for details.'
-  1f79fbcd824f17bd4810: "&cFailed to save spawn location : &f"
-  a2fe0ba0935736a989cb: "&cFailed to save afk location : &f"
-  f287349c55970293ccee: '&cFailed to save crates.yml while removing that reward.'
-  464a75f2fa96ec08950f: '&cFailed to save crates.yml while creating that crate.'
-  101f12edffbe4ea4dae1: '&cFailed to save crates.yml while deleting that crate.'
-  9fc5678c934f288af2a9: '&cFailed to save crates.yml while updating crate type.'
-  9f5456c17c801fb96cd2: '&cFailed to save crates.yml while updating that reward.'
-  53fcc682fc3855424df6: '&cFailed to save that spawner. please try again.'
-  1cde13231860584ba62d: '&cFailed to apply setup preset. check console for details.'
-  4b378b19a5af0478663a: '&cFailed to create item (check config).'
-  bba80aa718dac13d9418: '&cFailed to create the spawner item.'
-  ba57cb27448cdc518900: '&cFailed to pay out the spawner loot sale.'
-  546af6ae8a5d82937b13: '&cFailed to unbind that crate chest.'
-  68ef0324bc05ec38afb4: '&cFailed to update {feature}.'
-  3b5fb52fa7be967af909: '&cFfa arena is resetting right now. try again in a moment.'
-  d3b4f60d6db3b5b32fe9: "&cFfa arenas exist but are not ready yet. &7check : &f"
-  aed96afb3e552f728e76: '&e'
-  32c5b234a904c044b026: '&e&lAmethyst tool'
-  44ab94e200f17068a2e8: '&e<icon_media>'
-  2303d19167b916a5f839: '&eRefresh'
-  abfd541eca8421ce96d8: '&eStash'
-  a3cc4aa8f24da6450e2f: '&eState filter'
-  6a49d8b22a79869316ad: '&eCreate a ticket in discord to apply for media rank.'
-  09e4ca9d238d19a14a2c: '&eCollect'
-  ff80b83067676b70bea3: '&eType filter'
-  d05e90e591e8aa329314: '&e'
-  33ecbc31f0cb9adf189c: '&e Spawners'
-  1f972d3479053767e2f5: '&e After reconnecting.'
-  ad6313c8d789e781d389: '&e.'
-  b4bed9ce127cc96a87e2: '&e.'
-  9c6a0fd58536bb93a0cc: '&e/'
+  6ae8e261c62aa3abafc8: "&7(Conflicts with another enchantment)"
+  899cb86f1885434bbffa: "&7- Moving and using items is switched off"
+  352de2284505e87d7438: "&8&m-------- &bBound crates &8&m--------"
+  7bb96d27515a3c2278c7: "&8&m-------- &bCrate chest &8&m--------"
+  1b3a0c37355e50b8e29b: "&7&m-------- &bHelp &7&m--------"
+  b9cfac06d07fdf7d22c6: "&8&m---------- &bFeature toggles &8&m----------"
+  11e4579fc99c133d1121: "&8&m---------- &bOptimization &8&m----------"
+  3ffe05b25c29ced0aac1: "&7&m---------- &bServer rules &7&m----------"
+  e90d4237f095be445f87: "&8&m---------- &b&lTOP REVENUE SOLD ITEMS &8&m----------"
+  050670ad7d4f6ab331a6: "&8&m---------- &b&lTOP SELLING PLAYERS &8&m----------"
+  d3a4a8c4ac77e07018b0: "&8&m---------- &b&lTOP VOLUME SOLD ITEMS &8&m----------"
+  7e523877b67eec817159: "&8&m---------- &bUDS v1 import &8&m----------"
+  e2f7416d95d23417bd33: "&8&m---------- &bUltimateDonutSMP2 setup &8&m----------"
+  cc78d135ff0c0875dba5: "&8&m----------- &bCrate admin &8&m-----------"
+  5ab40ac99900d74db309: "&8&m----------- &eSpawner &8&m-----------"
+  d0fc0043019a7e6ce851: "&8&m----------- &bSpawner Info &8&m-----------"
+  19ca81c0bbe15c83a309: "&8&m----------- &eSpawnstash &8&m-----------"
   066edd122c0e84281f47: "&e/arena Créer <id>"
-  ccb7bcf1a33e1d075837: '&e/arena Supprimer <id>'
+  ccb7bcf1a33e1d075837: "&e/arena Supprimer <id>"
   902e2cc5c11a0a952892: "&e/arena Désactiver <id>"
-  a2358a3e049a76ed0ed9: '&e/arena Activer <id>'
-  89370462e068fbbc5f58: Liste &e/arena
-  b810255bf109a374b632: '&e/arena File d''attente <id> <true|false>'
-  9961c9f34112ff5ed51c: '&e/arena Recharger'
-  895eb8ad6bce260766ec: '&e/arena Setdisplay <id> <name>'
-  4edda7a78f13ea4f8697: '&e/arena Setpos1 <id>'
-  9b1249e6d46cd262b9fa: '&e/arena Setpos2 <id>'
-  151e943c52fb02efb1f1: '&e/arena Setreturn <id>'
-  265163f985c02189f2a1: '&e/ffastats [Joueur]'
-  de8f9f5b008a622bcf3b: '&e/leave'
-  dd019333370577a93543: '&eCliquez pour accepter.'
-  54e30554d0dd9523dfa3: "&eCliquez pour choisir une arène ou un biome."
-  99604ead57fdf198b554: '&eCliquez pour rejoindre la file d''attente.'
-  86b3218d4be33e6e13db: "&eCliquez pour sélectionner."
-  9be4b6bfd9890d79dbfc: "&eCliquez pour envoyer le défi."
-  4e355d5a9c5d508ffd05: '&eButin sur &f'
-  7ff87d71952749a5cc9e: "&ePréparation de l'arène du biome duel..."
-  5c056e60ea8385a7f7de: "&eCible : &f"
-  bd9048f5a71f2ade5b81: '&eVos statistiques de duel'
-  7332cd7aa362d32e4ecf: "&eVotre duel en préparation a été annulé."
-  c77b14567116b97c2389: "&e[Minuterie] &ftime limit reached ! match ended as a &edraw
-    &f- streaks unchanged."
-  007cf2235227e728f965: '&eRestart the server before going live so storage changes
-    are fully applied.'
-  ba08b01dd83e2a7a8608: '&eRefresh'
-  1b5d2b24041c92614045: '&eYou remain in the ffa arena.'
-  68c0e10ddce7a4fb2888: '&eYou left the ffa arena.'
-  8948c12290ab19f451d1: '&eYou are already in the casual duel queue.'
-  49d1588157a3820ba2d1: '&eYou already requested a draw.'
-  fca5672382ef208a39c7: '&eYou were moved out of duel arena &f'
-  266b10c31669b6adaee0: '&eYou were moved out of ffa arena &f'
-  68ed2f79c5c8cc5a9be5: '&eYour inventory is being viewed by staff.'
-  e5d7397a095c659e8b4e: '&eYour rank'
-  0a69c5e557cda0adf280: '&eYour outgoing duel request was cancelled.'
-  38c532ce760657aefd42: '&eYour pending duel request was cleared.'
-  5446a2d053df6156912c: '&eYour ffa session is already ending.'
-  380b5feb6ff6d02e007d: '&eYour ffa state was restored after reconnecting.'
-  ae7790295ed86c2c7952: '&eBind mode is active. left-click the target chest to finish
-    binding, or use &f/crate annulation de liaison&e.'
-  c6aced9795f4f5b900f9: '&eBalance check'
-  70106ff8d74a04c04bc0: '&eLeft-click &7to collect one stack'
-  03c4e23ac3f57ab439c3: '&eLoot summary'
-  571418fae45e1184c00e: '&eLoot from &f'
-  c86c7ec675173d6c863f: '&eShift-left &7to collect all of this loot'
-  b2fea77a1d7e3db89009: '&eSell all'
-  28384ccc8235949fb914: '&eStep 3/3 &7type'
-  f55f79292834288afc37: '&eAnother staff member is already editing this inventory.
-    opened in read-only mode.'
-  baf5c2601c39e99e6669: '&eChange quantity'
-  ec5ef1b82c70dba8a827: '&eChange price'
-  604f8b953e0647242917: '&eCheck'
-  50d7f3c3e74500ddc366: '&eClick to browse'
-  e3d406a010e2b4a8ea8c: '&eClick to send worth info in chat'
-  4429130f4b59e9470789: '&eClick to select'
-  3aea2032c4494422e2e2: '&eClick to adjust the quantity'
-  24cc7eebd77a18d280d0: '&eClick to create'
-  4b5da8a4e91614b0ce6c: '&eClick to choose quantity'
-  898846347171a668e8e5: '&eClick to claim'
-  996e8e31ce6ffe7395e9: '&eClick to deliver'
-  47e3473a9913c7f02bea: '&eClick to manage order'
-  1733b444329e8fb47eab: '&eClick to teleport to this spawner'
-  385e0787e373b2a2c6b5: '&eClick to view delivery options'
-  ee45dce2804618abe997: '&eClaimed some duel loot from &f'
-  a99e3c8269eda955e0b9: '&eCombat ended. wait while the arena resets.'
-  5b399ea640670c482fb2: '&eDisabled duel arena &f'
-  eefb48db58ea7517e052: '&eDisabled ffa arena &f'
-  2d7cec706a85516d7662: '&eDraw request sent to &f'
-  1cce90e5b72849033660: '&eDenied duel request from &f'
-  30f501630ad3758c8c77: "&eDuel arenas :"
-  7f6f75c7d977e2da7f0d: '&eExact item matching'
-  6530102ef752c0ce94ed: '&eMatching items found'
-  180c1852704659f8948d: '&eMoney reward'
-  c69e38f9aff591078910: '&eMove to keep earning'
-  b1d92d3357b10a6972ef: '&eMove to keep earning shards'
-  239ba2f150f1b5cb16da: "&eOpponent : &f"
-  e2d325cc9d76ebe78cb0: '&eProgress'
-  49fc4a3847ba43b32e6f: '&ePlace to create or stack this spawner.'
-  d92c6fcc8d0194ced327: '&ePage'
-  46a1b8eae4be31682c0d: '&eThis inventory is now a frozen snapshot because the target
-    logged out.'
-  35b679743c15ef8e872a: "&eTarget : &f"
-  b5ac33a4a9bc9b2ad746: '&eTeleported to staff member &f'
-  8ad8da9fc489590c49cf: '&eTeleported to frozen player &f'
-  b2b6182618e4685d1a2a: '&eWarning'
-  c57cfe06a14842f4bdce: '&eFfa arena sekarang tidak pakai spawn manual. gunakan &f/'
-  b4d0f52731d03aa17faa: '&eFfa arena settings &7('
-  260dd9bbd94edb4a19c6: "&eFfa arenas :"
-  a7f0cc7f731458387738: '&f'
-  52abc957f603e8b3b316: '&f#'
-  a1bd318b0b7b43f8b238: "&f%prefix%%player%&7 : &f%message%"
-  b84f78df972e83acab5a: '&f- &e'
-  597f1fac935dc04d584d: '&f/'
+  a2358a3e049a76ed0ed9: "&e/arena Activer <id>"
+  89370462e068fbbc5f58: "Liste &e/arena"
+  b810255bf109a374b632: "&e/arena File d'attente <id> <true|false>"
+  9961c9f34112ff5ed51c: "&e/arena Recharger"
+  895eb8ad6bce260766ec: "&e/arena setdisplay <id> <name>"
+  4edda7a78f13ea4f8697: "&e/arena setpos1 <id>"
+  9b1249e6d46cd262b9fa: "&e/arena setpos2 <id>"
+  151e943c52fb02efb1f1: "&e/arena setreturn <id>"
+  0cf21703a307daa320a5: "&e/arena setspawn1 <id>"
+  8e004c1d4b8be0b88bb9: "&e/arena setspawn2 <id>"
+  b01f6b5b6a1b35407f85: "&b/Balance &7- check your balance"
+  ca5c18cbd145ae6e2413: "&b/bounty &7- view bounties"
+  789dbcbd42a7bb4e6ca0: "&7/bounty add [player] [amount]"
+  9cf3e09f883ecce45442: "&f/chat clear &7- vide la fenêtre du chat"
+  0a58eaa720db69db5fb7: "&f/chat delay (time) &7- pause entre deux messages"
+  f0ff7f929a79c12474d7: "&f/chat mute &7- personne ne peut écrire"
+  be659a953455e9900e3a: "&f/chat unmute &7- tout le monde peut réécrire"
+  403667d9ed82e7504627: "&b/crates &7- open the crates menu"
   9898dd1d3077a2918cee: "&f/cuboid Créer <name>"
-  aeb43b6f6db03c1f3f2a: '&f1. Use &b/rtp &fto leave spawn.'
-  5c4eb067e184332fb992: '&f2. Gather wood, food, and iron.'
-  f00ec99fbdde8fafdeda: '&f3. Build a safe base.'
-  09ea6bf4d112a0cb9488: '&f4. Save it with &b/sethome&f.'
-  f6900960f3fc58e670a6: '&f<total_player> Players'
-  f5c12b43dc7b997a1250: '&f{portal}'
-  d15adf528133815c2959: '&fInto quick'
-  213a8cdb5677b178da21: '&fInto quick money.'
-  91a44556695b34efa763: '&fImportant places.'
-  d6f0cd95c04e2e5d9ff7: "&fItems : &7"
-  0f31f2c62c302532c8f9: '&fRandom'
-  626dac44b693731ff986: '&fRead the rules before grinding'
-  6a3a8b61162496a03895: "&fRecords : &7"
-  03360defbf7b08318552: '&fReturn to spawn when you need'
-  41e6014fe4afbf0fa3b4: '&fReward'
-  e45b1de68389faa8f3de: '&fBuy useful items, blocks,'
-  41f17b8b293f125f0991: '&fShops, safety, or a reset.'
-  68b8627b8a1ec8bc97a1: '&fSell blocks, ores, and drops with'
-  9afe9077dad3a2a97a12: '&fSetting'
-  95e48af0b2df37ee3ced: "&fState : &7"
-  86f8811e552b4b960e6f: '&fAnd starter gear.'
-  f96c2d8931900a9f242f: '&fAnd manage team permissions.'
-  463fa30dbd3aefb64806: '&fAlerts and menu preferences.'
-  0101b5674b2b1ad9abd6: "&fActive bounties : &7"
-  cf39719ffd8da6fcba65: '&fAdjust'
-  8bde56b9bd7489edcfb4: '&fCheck who is leading in'
-  8d8ac323c96648d6d808: "&fCurrently : &7"
-  2f4316a1569427f75aff: '&fDying is punishing because'
-  e855a741dcd592ec0096: "&fEntries : &7"
-  c9492f3e640a99b86d5a: '&fKeepinventory is turned off.'
-  965a1516c9958e662611: '&fMedia rank requirements.'
-  e71c3bb628196260d981: '&fMoney, kills, and more.'
-  ad0ac654718ac677173c: '&fOr you need fresh land.'
-  cfcc33b55850f5547968: '&fOr trading with players.'
-  c72bffadf964afc7ad50: '&fOpen server links and check'
-  63666e5de458a96286c4: '&fPlay with friends, share a base,'
-  59b68f16bb2de26d57a4: '&fPage'
-  75df65db30fa937ce622: '&fPeople you trust.'
-  f4e9cacc2d36b500dcc7: "&fType : &7"
-  4873e4e62c9035afb323: '&fToggle'
-  b08d3c3fada1ac1e6692: '&fToggle personal options like'
-  4ffb4ac111cdb7592e75: '&fTool'
-  192891bf66e7b7a38271: '&fTurn farmed or mined items'
-  94f371a03446398eb96b: '&fUntil you are geared.'
-  3dfd19d70e92d90cdd4a: '&fUse &b/sethome <name> &fto save'
-  83168e11263ec1066d6f: '&fUse &b/tpa <player> &for'
-  860de4268604cfffa720: '&fUse rtp when spawn feels crowded'
-  d7e549a7f9fc2b01d1e5: '&l'
-  f33ae22aa6c9add1be07: '&r'
-  3243ec39eaf4e7ba59f8: "{money_color}{money_name_plural} : &f%money_formatted%"
-  19cc37298cec4ee00ebd: "{shards_color}{shards_name_plural} : &f%shards_formatted%"
-  efe932379b53b1a38b2c: "You received %amount_formatted% &7(&ax%multiplier%&7) &7(total :
-    %total_formatted%&7)"
-  14e9d13ee37df698116c: "You received %amount_formatted% &7(&ax%multiplier%&7) &8[partout]
-    &7(total : %total_formatted%&7)"
-  356276dd7b506bb02ec5: "You received %amount_formatted% &7(total : %total_formatted%&7)"
-  23d6007c51d950a18c48: "You received %amount_formatted% &8[partout] &7(total : %total_formatted%&7)"
-  56d883250427ad469055: Mb&8/&f
+  fb7cc1603be496ce10fd: "&b/discord &7- discord link"
+  265163f985c02189f2a1: "&e/ffastats [Joueur]"
+  c583a7634aa7cf6e7804: "&b/home &7- teleport to your home"
+  1847af930b1eb0f869f4: "&b/leaderboard &7- view top players"
+  de8f9f5b008a622bcf3b: "&e/leave"
+  c38d764846cb64a151ff: "&b/media &7- view media rank requirements"
+  5501bab66a41059651f6: "&e/pvp create <name>"
+  d7050cfa4dbfaeb1d137: "&e/pvp history <player>"
+  b6f57483810997e9bc56: "&e/pvp stats <player>"
+  4262392464d8750d64d0: "&b/ranks &7- view rank perks"
+  ba94917de4eb91d39c07: "&b/rtp &7- land somewhere random"
+  fb48cce0080960a4c967: "&b/rules &7- view server rules"
+  433631c4fa27dbae2157: "&b/sell &7- sell your items"
+  9237a7fc06bf246f07e8: "&b/Sell &for list items in &b/auctionhouse&f."
+  95261532cefa4f6f56dd: "&b/settings &7- player settings"
+  6c93d9b3345272d1cb87: "&b/shop &7- open the shop"
+  8c9aabab9d8bee07ac4c: "&b/spawn &7- teleport to spawn"
+  a58930f82e39acb57540: "&b/stats &7- view your stats"
+  b8b8e81e2908ae2855e2: "&b/team &7- manage your team"
+  a844e3b28eff28b0f38b: "&b/tpa &7- request teleport to a player"
+  19399f12b326a7031b9e: "&b/tpahere <player>&f."
+  c1d5b365de0f32e2a059: "&c/uds2a opens a dialog, so run it as a player. You can still edit the yaml files, then use /uds reload."
+  a3cec047a2d406fdb927: "&71. &fNo cheating or hacking"
+  0bebdb12ec4fde24eb92: "&f1. Use &b/rtp &fto leave spawn."
+  c24cbd9dda35510c15e2: "&72. &fBe respectful to other players"
+  a537ec6091d4ec4c3902: "&f2. Gather wood, food, and iron."
+  32995f7c376c4e46d3b9: "&f3. Build a safe base."
+  7d41f4aa0a5964d09439: "&73. &fNo griefing at spawn"
+  2b59960c6ab3b3277793: "&74. &fNo use of exploits or duplication"
+  62439565b20074882a1f: "&f4. Save it with &b/sethome&f."
+  fd3cb181008abde626d0: "&75. &fHave fun !"
+  3710af2c05b4f076f190: "&f<total_player> players"
+  89871fbbb5904b804c4f: "&a> Currently Selected"
+  c1d866c68a0d8ac3e5b8: "&7[BALANCED REVENUE]"
+  6488cd567b848b1a034f: "&8[&bCrates&8] &7Click a reward slot with no selected template to remove the item reward from that slot."
+  29de066e64dc586f92fd: "&8[&bCrates&8] &7Click an item in your inventory to select it as a template, then click a crate slot to place or replace it."
+  c25c10b48fc26d168d96: "&c&l[HIGH REVENUE - RECOMMENDED TO NERF PRICE]"
+  893a2a8bbe8edb7cf314: "&e[MEDIUM REVENUE - MONITOR CLOSELY]"
+  682835f3b19fabedbac8: " &c[NERF RECOMMENDED]"
+  85b8b730765358cf09e7: "&a[RTP Queue] &fAdversaire trouvé ! Téléportation vers la même zone..."
+  7f7964402e0269b75a70: "&c[RTP Queue] &fAucun endroit sûr n'a été trouvé pour la rencontre, tu retournes dans la file."
+  00e62ebe7ee9e3759a17: "&c[RTP Queue] &fLes autres joueurs sont partis avant le début, tu retournes dans la file."
+  e11dcedb32f184e60ad4: "&e[RTP Queue] &fTu as quitté la file."
+  91fe68b285e29056bfda: "&a&l[Sell Stats Site] &fHTML web dashboard generated at: &eplugins/UltimateDonutSmp2/sell-stats.html"
+  a66ff2401ea08fb7a280: "&c&l[Sell Stats Web] &fThe web server could not claim a port. Check the console, then set a free &eSHOP-GUI.WEB-SERVER.PORT &fin &eshop.yml&f."
+  018f04625a6df84fd3d9: "&c&l[Sell Stats Web] &fThe web server is switched off. Set &eSHOP-GUI.WEB-SERVER.ENABLED &fto &etrue &fin &eshop.yml&f, then run &e/uds reload&f."
+  de7578731e38d29acf5e: "&a&l[Sell Stats] &fExport complete! Report saved to &eplugins/UltimateDonutSmp2/sell-stats-report.txt"
+  7312ae0396aad6db5471: "&c[Sell Stats] Failed to export report file. Check console."
+  3cce57f468e1c3aeb8e5: "&a[Shop Analytics] All shop analytics, purchases, and sales data have been reset!"
+  a246480e117484bede36: "&e[Timer] &ftime limit reached ! match ended as a &edraw &f- streaks unchanged."
+  ebcc39c16c857ad7096c: "&c[UltimateDonutSmp2] Please download the latest version from: https://github.com/BeestoXd/UltimateDonutSMP-V2"
+  fbe76fc8687515d7ff7b: "&4A blacklist does not run out."
+  a14637808bef6c1ebc7b: "&cA player wipe is already running."
+  e72365f07e117d6080de: "&cA player wipe or restore is already running."
+  00606d73cf8fe3184c2f: "&c&lA staff member froze you"
+  b5e342534e1a119eb6ef: "&7ABORTED"
+  faa2d5af413c703d7a38: "&aActive"
+  42fb12bfe582026ef151: "&fAdd line"
+  f25b2100870f01602f60: "&bAdd scoreboard line"
+  107d33ebd5a682be723e: "&7Adds one entry to this list.\n&8Example: &fDIAMOND"
+  2ec8b2cdebc6a6157468: "&7AFK area."
+  fd7303e95109222bd4de: "&cAFK command is currently disabled."
+  28d8fff58147115ed7f0: "&cAFK location is not set."
+  3ecf46dcd820e43d4fdd: "&fAlerts and menu preferences."
+  5b51755da559caed3994: "&aAll configuration files have been reloaded."
+  3e124516069e21311cf8: "&cAll interactions are blocked."
+  b37d85b99a4bf96cc282: "&cAll interactions remain blocked."
+  b33b9d013c37f20ddd53: "&7Already in the queue."
+  f07c647be6b790a59740: "&#9B59B6&lAmethyst bucket"
+  ab752fbe8f3852c3ba0e: "&#9B59B6&lAmethyst drill"
+  fc4c17dcf300b715555b: "&#9B59B6&lAmethyst Sell Axe"
+  cae3280f2e4265e2858e: "&#9B59B6&lAmethyst shovel"
+  a3c848eb00880580daa9: "&#9B59B6&lAmethyst Tree Chopper"
+  1b63240f88a2616c9f3e: "&camount must be a number."
+  f19a7e2b81800aa44d23: "&cAmount must be a positive integer."
+  0ffee95a721e46d9b9be: "&camount must be a positive number."
+  f3bc2387ca9a49de1c58: "&cAmount must be a valid positive number."
+  d0da0994d3db7e3b8df7: "&camount must be an integer."
+  1b5027c924f41a4b4253: "&cLe montant doit être supérieur à zéro."
+  93cac066b83ae5f58194: "&cAmount must be zero or a positive integer."
+  24d8c3db20f6f44a07f0: "&cAn error occurred while giving the safety book."
+  e03ab58529e06db58cf4: "&cAn error occurred while opening the safety book."
+  cfb3e14ab22dd667ae10: "&cAn error occurred: bookmeta is null."
+  74214f430a5caa92b723: "&7An offline copy is still saved to &eplugins/UltimateDonutSmp2/sell-stats.html&7."
+  7293289a6839e3c48765: "&fAnd manage team permissions."
+  5e3b98228965520cea4f: "&fAnd starter gear."
+  f06ce3d82bf6b0917905: "&eAnother staff member is already editing this inventory. Opened in read-only mode."
+  5261739a3d1cfe82bcfc: "&aAnyone"
+  70269d2ea886a294fad2: "&7Apply the search box.\n&8Example: &fprice"
+  42a616d946e249a8b5b8: "&7Are you sure you want"
+  6d565b7d3576395572a3: "&aArena boundary saved."
+  b16ac78b14b97495d8ff: "&aArena lobby set to where you are standing."
+  9163d58cdeae17f118d4: "&aArena spawn set to where you are standing."
+  0776ae92c6a337418d74: "&fArmour and offhand"
+  b3e1e77ce6cd56cabc48: "&cAuction house could not load your listing settings."
+  d56aadd0e72633b52d5e: "&cAuction house is currently disabled."
+  74c5fe0a14bea9d353ba: "&aAuction house settings reloaded."
+  9ca7d1fc18a75c353a66: "&bBack"
+  7fb7b00451148bd51ed9: "&cRetour"
+  0586430438ebb071f5b0: "&cRetour"
+  860a03c98f0c0a1292ea: "&fBack"
+  788d65542b9f2a0f47f6: "&bBack to board"
+  39ebe3c4ffcb60c547b5: "&bBack to orders"
+  2451c5956841ff747c4c: "&eBind mode is active. left-click the target chest to finish binding, or use &f/crate annulation de liaison&e."
+  1f0d703d6cf5534ca97c: "&7boots, leggings, chestplate, helmet."
+  7d30f45caa7558686fdc: "&cBoth players have to be online."
+  151039329d33f5fdb6c8: "&7Breaking chat rules can lead to punishments."
+  aec7fc053d33f57f2f3d: "&fBreaks 9 Blocks at Once"
+  72f6576a33007786c007: "&fBreaks Full Tree"
+  b324825f4c774e702cf4: "&7Parcourir les membres de l'équipe."
+  42a0d5e6bee082f98d9f: "&o&7buy most often"
+  c1104a9713148dca26c5: "&fBuy useful items, blocks,"
+  c34ef5a5db9940c29a41: "&#FC0000Cancel"
+  449f9602e1e20de70af6: "&cAnnuler"
+  0b9ee4a0cd17fdd4c3c1: "&cAnnuler"
+  3fb683aa851cce47bb00: "&fCancel"
+  045972f975adb96ea214: "&cCancelled."
+  2cc687d349cf19ca6e45: "&fcannot add this enchantment"
+  b42f72dc75273a5c4cd5: "&cCannot deliver"
+  3b6eb916627c1104ceb9: "&8Category filter"
+  a8a3291ff0b831b4eff7: "&7Changes are saved instantly."
+  61c95813b0aa24a073b2: "&b&lGestion du chat"
+  943ded55577c7e7bf8c8: "&8Chat Log"
+  6d6624ff64cb68b0285b: "&echeck"
+  7c4840cc10c0038da9a7: "&fCheck who is leading in"
+  06acb6301832554d57fa: "&7checking skin data..."
+  468e1305f9698209f63d: "&8choose 1 reward"
+  9a65e9edfe8b400167fe: "&7Choose a configured name and skin."
+  feb3c363a2c9e6bdf6f1: "&8Choose Enchantments"
+  ca9b052ff39c3ff783e5: "&bChoose from inventory"
+  e8bb5e903501705c5d49: "&7Choose this reward."
+  ec6d097a46311a3714ee: "&eClaims are collected automatically."
+  8520a03721bb29c1b784: "&cClear filter"
+  0b4df06b84b70d3afbbd: "&7Clear the search and show every option."
+  e93feee77de1421abbb3: "&7Clears the prefix from that group. The group itself stays."
+  1085e71cbdac31da0dd3: "&7Click an item in your inventory to use it as the order template."
+  94a39451fe1826f15634: "&7Click an item in your inventory."
+  098bd428ea06bc3f5a24: "&eClick &7for the next player online."
+  985ef2ec56ed65dd2190: "&7Click for the stats of this player"
+  20a7ffab82716747dad3: "&eClick to accept"
+  dd019333370577a93543: "&eCliquez pour accepter."
+  dc96c19aecd3ee749eea: "&eClick to activate."
+  6747b0f96215766d6b92: "&eClick to adjust the quantity"
+  fa389c7b660873548333: "&7click to autofill the create command."
+  b40e20cb2c8dea006140: "&7Click to cancel an item and return"
+  5377ba50adc42f6c2299: "&7Click to cancel and live."
+  cbeb35c6a16942174942: "&7Click to cancel and return"
+  349e6c1b5b25ddbba4f6: "&7&oClick to cancel order"
+  1fc9fd673fdb31ab3b12: "&o&7Click to cancel the sale"
+  b3431a82313900a50ea1: "&eClick to cancel this listing."
+  f84038ee247bd93eb46f: "&7&oClick to cancel this order"
+  e434d0c99cb2fe1b0d6a: "&7Click to change sorting."
+  142abb32864ee1c66807: "&7Click to close this chat log."
+  12a29c63697e1d53d476: "&7Click to close this editor."
+  c748f037bdf8ef77240f: "&7Click to close this log view."
+  f4d2e98dc8f7d1cde06a: "&7Click to close this menu."
+  8f20a2fb431926abc667: "&eClick to collect"
+  40e1df09f4b5441f3f67: "&7&oClick to collect items"
+  373d630762f5a6529c1b: "&aClick to confirm &7(locks budget in escrow)"
+  f7f87a9bc5a007b7f5a6: "&7Click to confirm suicide."
+  5643ae016c393f0d144f: "&7Click to confirm these enchantments"
+  93e2f96d6dd2bfe63537: "&fClick to create new order"
+  e14ace54a8ab5eaee7a9: "&7Click to cycle category"
+  7645ffd1f9a86bdca5e2: "&7&oClick to drop all loot on the page"
+  997c9f3260e9a2382bda: "&eClick to export report file"
+  9bc4046a8f51df028e27: "&7Click to go back to the lobby."
+  a1ea3d15da5c69483743: "&7Click to join the queue."
+  a96c3354da0f115b10bb: "&7Click to leave the queue."
+  4922b11e31389a2d48d6: "&eClick to list"
+  1fc623ea8c8fa7c8f300: "&aClick to open and choose 1 reward."
+  511e84a91d3a385cda51: "&eClick &7to pick the next one."
+  c1c94d00b1af23e0df81: "&7Click to proceed to price input"
+  8c02c5a692a8cc4b3abe: "&7Click to refresh this view."
+  9cb7eb98f27bcfbfab1e: "&7Clique pour répondre"
+  9f284e1aefc7edc8321b: "&7Click to return without saving"
+  04f17e77880ddc2feb73: "&eClick to s..."
+  76c7a1585e6324a1f926: "&7Click to select"
+  9a16845fa569e074c3ec: "&fclick to select"
+  44cbbac83a3dfaa5b82e: "&7Click to select the item you want to order."
+  7be128d47dfd598614e0: "&eClick to select this item"
+  2dcd257d0d86cefffd5d: "&7Click to select this kit."
+  cbaeed081da522e50d6e: "&eClick to select this skin."
+  86b3218d4be33e6e13db: "&eCliquez pour sélectionner."
+  4fdbf4d5f451523bf0af: "&o&7Click to sell"
+  463fdb236949cb06bc8e: "&7&oClick to sell all loot"
+  b4f6b6624ba8240a2f2a: "&eClick to set price"
+  a20f25b854bf286a074c: "&eClick to set quantity"
+  50e2d3116228bb53edb4: "&fCliquer pour trier (Montant)"
+  7fc14e699e5b2633e964: "&fCliquer pour trier (Récemment ajouté)"
+  092c5596cdd0988ca5fc: "&7Click to spectate"
+  cc6d8e29fad54efdfc27: "&7Click to start the match."
+  0b6f50832ed1813d966e: "&7Click to take this kit."
+  ae0023afb9b1e057e3a1: "&eClick to teleport to this spawner"
+  69816747f13e762dcd57: "&7Click to toggle a-z / z-a"
+  155d8f67124991b74678: "&fClique pour activer le chat vocal"
+  bca0f2fc2b8b537a4dc9: "&eClick to view recent logs"
+  5e0ab1dbe4cb1615429f: "&eClick to view top revenue"
+  09d728ac5de91f0a9837: "&eClick to view top sellers"
+  d505f4916a5bb643c4a3: "&eClick to view top volume"
+  9d166df987fb1d1ed3f6: "&cFermer"
+  a04fb9142e9abeb3fe0a: "&cFermer"
+  ae4d2b557e59c245fe48: "&fClose"
+  4cca97473cf9d15c09bf: "&cClose Editor"
+  fe3fea1ac97c5a4e5d20: "&cClose Menu"
+  3e90f989cef266cfe258: "&7Close the menu to save."
+  4ebd037be0d7951f1197: "&7Close this history menu."
+  770ac7020598c27d4389: "&7Close this home list."
+  14be4a127682a034adf6: "&7Fermer ce menu"
+  5811583a71b8747ebead: "&7Close this menu to return."
+  da70b37165d8a3750800: "&7Close this menu."
+  35256c47c8b0198523aa: "&7Close this popup."
+  1ca73132ead32ca1cef4: "&7Close this screen. Unsaved edits stay until you leave."
+  3d65088d87295b1b2a8b: "&fCollect"
+  3e1ad7037bd7feb9edbf: "&fCollect every claim shown on this page"
+  f9478b1dbe24f913c886: "&aCollect page"
+  5baed54d41b109d4e88f: "&ecombat ended. wait while the arena resets."
+  60e95ec2506bef40e32e: "&#00A4FCCombat tips"
+  cb4768881f74d49376a8: "&7revenez plus tard"
+  f56a1f0b46f05a581124: "&7Command reward"
+  7b5e0f06ea7a5e724ee2: "&fCommand reward"
+  b055b0e59716e34974d0: "&#00A4FCCommand: &f/leaderboards"
+  33b4f2bd05bcd8074873: "&#00A4FCCommand : &f/media"
+  036fa853e64b64952eb0: "&#00A4FCCommand: &f/rtp"
+  1685da7815542777bcc2: "&#00A4FCCommand: &f/rules"
+  4492388fa358a7d8e6cf: "&#00A4FCCommand : &f/sell"
+  b9e2485d7bc062a07e9a: "&#00A4FCCommand: &f/settings"
+  87cca00a57fbdddba631: "&#00A4FCCommand : &f/shop"
+  4c200df3f53d1851bba7: "&#00A4FCCommand : &f/spawn"
+  7c1dcea3605d59776a4a: "&7configure arenas or enable random biomes."
+  c061e979c1ac153cd977: "&7Configure guide-menu first."
+  6c29e1113f81288c9e4c: "&7Configure queue arenas or enable random biomes."
+  933ee8aa1a50bd1d2ede: "&7configure queue arenas or enable random biomes."
+  87c549c51eb531af504d: "&7Configure servers-menu and network.yml first."
+  35000280c666eafbc2db: "&7Configured types:"
+  ac58e3f2d1b1886cf4b6: "&#00FC00Confirm"
+  dd9fe0ddf298237b1752: "&aConfirmer"
+  525dba86c7796681fb8c: "&aConfirmer"
+  30106d6b363d08bcfc93: "&fConfirm"
+  abae403a8b5653abb2e9: "&aConfirm Delete"
+  22a058c0ab0e4bff6808: "&aConfirm listing"
+  49c0e17bd18bd6e8a0e5: "&aConfirm order"
+  9a806ec7bdee2ecbdb07: "&8Confirm Reward"
+  8ffc73eed7b7be06b94e: "&8confirm reward"
+  a0aa1724f4f3c711635c: "&fContinue"
+  94b9a2420535f27aa6c1: "&7Continue to the amount"
+  cd5ce1e52cd4f994a267: "&cCoordinates must be valid numbers."
+  6ce47c4f93c6572974a3: "&7Coords : &funavailable"
+  c8497aba799a899a2cee: "&ccould not create that duel arena."
+  0634876bc4b0eccb7c25: "&cCould not create that FFA arena."
+  4e4d6d146262be98eb3e: "&ccould not delete that duel arena."
+  e87d489d509d04ba2ea6: "&cImpossible de supprimer cette revendication de duel pour le moment."
+  431c1a71bc9d371f2e33: "&cCould not delete that FFA arena."
+  50c8613e95458082b4c7: "&cCould not delete the LuckPerms groups. Check the console."
+  1bf65a484b8b16e4ea1e: "&ccould not disable that duel arena."
+  3dcff43b78e7464dc47e: "&cCould not disable that FFA arena."
+  4a09e430a6aa8cd559a7: "&cCould not edit the scoreboard. Check the console."
+  3b04d2723111ea8d45cd: "&ccould not enable that duel arena."
+  db18b7503ab48280e995: "&cCould not enable that FFA arena."
+  4a39335265d9651c59e9: "&cCould not enter FFA right now."
+  57786b6f9d08b03727e8: "&cCould not give that rank. Check the console."
+  ddfe73d294065788084f: "&cCould not open the config editor."
+  d3e6c8d856a2ef348898: "&cCould not remove that rank. Check the console."
+  0ba98f64d62a5755c344: "&cCould not restart FFA right now."
+  5f442989d1442a6f4e69: "&cCould not set FFA region for that arena."
+  d7c12d51bbe6cbc1a6fc: "&ccould not set pos 1 for that arena."
+  9063eed7936780e2f23f: "&ccould not set pos 2 for that arena."
+  a9dfe6fbe1d9caf5466f: "&ccould not set return location for that arena."
+  0a61101619ba999187c8: "&cCould not start FFA right now."
+  3cec39d5653820c97776: "&ccould not start the duel right now."
+  000441f7d8252be975e1: "&cCould not update LuckPerms. Check the console."
+  4a642522aa72c21b8487: "&ccould not update queue status for that arena."
+  7bfa82a5a34c26eccb07: "&ccould not update that arena display name."
+  0aecb0175a2346a38526: "&cCould not update that FFA arena display name."
+  c20d2fe1c52a9a9967f1: "&cCould not update that FFA arena setting."
+  bda479bdddf71214606f: "&cCould not update that group. Check the console."
+  1962cb41cbafecd36695: "&aCrate bind mode cancelled."
+  2e4cf1c9b0c5f48e5d8e: "&cCrate commands are currently disabled."
+  439b78d3f29e6ecebea0: "&ccrate id may only contain lowercase letters, numbers, '-' and '_'."
+  7303c8098abd7987c519: "&aCrate settings reloaded."
+  c73ef578b1b65f5e5699: "&8crates"
+  76c71d0a3909cab80786: "&7Create a kit before assigning a match."
+  a0bc1b40c07b530e1c22: "&eCreate a ticket in Discord to apply for media rank."
+  e97f8cf00863faefc2f1: "&7Creates +, ++, and +++ in LuckPerms so the rank shows in the tab and scoreboard."
+  7ee2bdc8fd6af28474da: "&7Creates the three groups and their permissions only. The tab already draws +, ++, and +++."
+  cbe8470eb6f03bc79a51: "&ccritical"
+  029a5d00e28c829027ec: "&cLe duel entre serveurs n'a pas pu démarrer car aucune arène n'est disponible."
+  299c0f440dadf72486ae: "&aDuel entre serveurs trouvé. préparation du match..."
+  1b9b26658a40db0ba86c: "&aDuel entre serveurs trouvé. transfert vers le serveur de correspondance..."
+  77e4a42e0c66f7cc4851: "&cCross-server mode is off here, so there are no other servers to reach."
+  4c1345fa558017c9c149: "&6cuboid wand"
+  261d39f0e8c8a74c94f9: "&bCurrent location"
+  b83c4e349edcd8df8d17: "&cCurrent location"
+  d3c9c677cf8207753ce0: "&7Current : &fnone"
+  8f50915dc9ce78360204: "&cActuellement en maintenance"
+  7c550bfbcccb78f83e2b: "&fCustom group"
+  6a3a4edf2f79683e42a8: "&7Custom names, lore, enchantments,"
+  fb05d1b57153d821b882: "&cDatabase is not connected; yaml will still import."
+  b2ac52fc21da06e2858d: "&cRefuser"
+  fbf081c04515de937b7e: "&7Decrease by 1"
+  017365e6fc79065bca25: "&7Decrease by 10"
+  5087a5f1ae659d018f33: "&7defeat your opponent"
+  7a2f93101644db17e422: "&c&lDefeat !"
+  c7fa500579b904420bd4: "&c&lDefeat !"
+  a5179d14f6d7ac72dada: "&7Deletes donutplus, donutplusplus, and donutplusplusplus from LuckPerms. Their + badges stay built into the tab."
+  963c990228d0d7e97f90: "&7Delivered items and refunds will appear here."
+  dc09302d6d247cf8bc0d: "&7Disable storing all drops."
+  d6911dde44664d1e88ee: "&cDésactivé"
+  2c445a9fe28bb1b0d2ea: "&cDisabled &7(Not Storing)"
+  05000f249b6e8bbb1418: "&cDisabled storing for all drops on this spawner."
+  d3d16592680ab9602ad3: "&cDiscard"
+  e0dde5b84d16533a7400: "&eDisguise"
+  f1a1e8014696f1fac751: "&eDone"
+  c53cd1aa75b9e7ffd14a: "&e&lDonut+ &r"
+  a251ac6b5d8eba525d8c: "&eDRAW"
+  41f5edaecc8eeac90776: "&e&ldraw!"
+  890dd731471ccd6b1d63: "&eDrop"
+  dfe7c6d0c330fca2aaaa: "&eTout déposer"
+  e1a1c5a83eeb1c939b56: "&fDrop every pending item claim where you're looking"
+  73229c84cadb21512210: "&fDrop item claims where you're looking"
+  5fc7f689949928b1e816: "&7&oDrop items where you're looking"
+  69e14a4f085fff79c641: "&eDrop page"
+  31f93e8177027d8a4fec: "&eDuel arenas :"
+  ff89ffe35730c2fa9df4: "&cDuel annulé car un joueur n'est plus disponible."
+  4262bc1d0f3006e74be5: "&cDuel annulé car un joueur a quitté la préparation."
+  7c92bed7961267bb44f6: "&7duel starts soon"
+  b7e0c9d9ac4b71f71485: "&cLes duels sont actuellement désactivés."
+  5385d919e245ed488b00: "&aduels config reloaded."
+  08386608cf45dd842474: "&fDying is punishing because"
+  37185a46cf0b4f03901c: "&7Efficiency V"
+  5eac8a04786cc90744e7: "&7Enable storing all drops."
+  03d9e67bede80dda2e02: "&aActivé"
+  c5b314c279541cb43260: "&aEnabled &7(Storing)"
+  df8794b344bd24963d9a: "&aEnabled storing for all drops on this spawner."
+  f7471c7df12f1db4b898: "&fEven more orders come with &bDonut++&f"
+  af1abcc1487f5b12811e: "&fEven more slots come with Donut&b++"
+  bafb5255f3721229e63e: "&eExact item matching"
+  ad3f5895fa7b11bebdbc: "&7Existing v2 database rows stay put (insert-ignore). Permission nodes &fultimatedonutsmp.&7 become &fultimatedonutsmp2.&7."
+  b4640479743b2705d0c1: "&cexpired"
+  135523a4ca21cdd27d2c: "&cLes objets d'améthyste expirés ne peuvent pas être utilisés comme récompenses de caisse."
+  80da9bf7e32d346e6044: "&cExpired."
+  69addd4d295b7bbd9578: "&b&lExport Sell Report"
+  0e4040e368529f1ed4f6: "&7Exporting sell statistics report..."
+  20357819b17543b09be7: "&cFailed to apply setup preset. Check console for details."
+  8dc1875ef05d61934473: "&cFailed to bind that crate chest."
+  10177fc539147dd132ba: "&cFailed to cancel listing."
+  5d65d8b74664736b695e: "&cFailed to create split spawner item."
+  0b00caa9703e49ef61fd: "&cfailed to create the spawner item."
+  3e9b6981c5d661dea4ab: "&cFailed to generate HTML stats site file. Check console."
+  636d4b51f6a70c61df29: "&cfailed to pay out the spawner loot sale."
+  2e974e8db8fb4bc3ac05: "&cFailed to reload configuration. Check console for details."
+  3468256c4a958999160a: "&cFailed to rename home."
+  b4e22355679e7e4691c7: "&cÉchec de l'enregistrement de config.yml."
+  5f46be8b171de2e0fd3c: "&cfailed to save crates.yml while adding that reward."
+  075f14c66670491b3ef7: "&cfailed to save crates.yml while creating that crate."
+  e1fe50e57ea7bef348ce: "&cfailed to save crates.yml while deleting that crate."
+  9d3e4eea641edc54c0a5: "&cfailed to save crates.yml while removing that reward."
+  70acf92a69320427c2e0: "&cfailed to save crates.yml while updating crate type."
+  0442ed10def0d3ce6bb3: "&cfailed to save crates.yml while updating that reward."
+  594c8728353b298f3f20: "&cfailed to save that spawner. please try again."
+  67345b7a07e37a9b4ffc: "&cÉchec de la sérialisation de cet objet pour la récompense de la caisse."
+  2bba36236c2a8ce51b05: "&cFailed to unbind that crate chest (or it was not bound)."
+  df0814e642b8f764a1e4: "&cFailed to unbind that crate chest."
+  d8aca92dde2e4e881c6e: "&cfalse"
+  45a08d4f5ef66d3bce62: "&8Favorite shop items"
+  a1eaccd612fa6e4ab312: "&cffa arena is resetting right now. try again in a moment."
+  b05713d663bbdcb0e6d8: "&eFfa arenas :"
+  6183c8fe9fc57589f9c8: "&aFFA config reloaded."
+  13a7fce0b2ac94075593: "&7FFA currently does not use a victory, defeat, draw, or streak system."
+  2f6033eef325ce5b0ec0: "&cFFA is switched off right now."
+  9a5c2310828fc9f346f7: "&affa restarted against &f"
+  b8072158fca6b70dc579: "&affa resumed against &f"
+  66d95c63a70e2f4834a6: "&a&lFight !"
+  5abc57b1d79df1b1349b: "&aFight !"
+  9dca2cfdfb834e82dfea: "&fFilter"
+  84be7813d1de673a6356: "&8Filter Settings"
+  12700954a6e09bd6a7c5: "&cTermine la téléportation déjà en cours avant de rejoindre la file RTP."
+  4925a4be4c6f61746388: "&cfinish your current duel first."
+  6e1a492505b5ab8d01ed: "&7Fix rule-pages-menu.buttons to use the GUI."
+  d02910d79786bf14847c: "&7Fix servers-menu.servers first."
+  fc6ffd25669cf7f53034: "&7Fix this help page or use the legacy chat fallback."
+  4c58498f69f34e6ba83e: "&7Fortune III"
+  227425ed3d9fed500153: "&cLes duels entre amis ne peuvent cibler que les membres de votre équipe."
+  6364433c994f58a42d9f: "&cLes duels entre amis nécessitent que les deux joueurs soient dans la même équipe."
+  b2947564016c159b805d: "&eFriends/Followed"
+  9510ffa5ee1977e28fdf: "&8Frozen players"
+  35dac7ef4e32bdc2e0a5: "&7frozen snapshot"
+  c27fe921873d3a952dd4: "&cGamemode commands are currently disabled."
+  bc89023c83bc1021b635: "&7Generate a complete sales report file"
+  0c6286377e498aff5217: "&7Generate a stable random identity."
+  b1ef74d43ebcdb473bd4: "&8Getting started"
+  a1dc789bf2350a964674: "&fGive or remove a rank"
+  6a1b1e9d6d8738da678d: "&7&oGo back"
+  fe8ea7f3bb8cde4f002f: "&7Go back one section."
+  b810b4aa86a7be85dd09: "&7Go back to previous menu"
+  99421fc23342183d1d7f: "&7Go back to the options you were editing."
+  7822335ebb642700022e: "&cGod mode disabled."
+  b4f4dd4da391cea22684: "&aGod mode enabled."
+  bce3992b45d2fce586d1: "&eGood to know:"
+  f12466740ea2315fe741: "&fGroup &8— &7Example: &fadmin"
+  ebd70a2a3017496d485d: "&7GUI editor only supports item rewards."
+  e1d734f7149b5e695537: "&fHave a look"
+  fa264f59cde09e05759a: "&cHelp command is currently disabled."
+  2fed00c91a2377073017: "&cHidden players"
+  7ba429accacaef76e3d2: "&bHide status"
+  21dd0b2f31f9a4c263eb: "&chold a managed spawner item to stack."
+  3358d0cc039a966ef7c8: "&cHold an item to check its worth."
+  4c6d850c6a78f60f9d29: "&cHold the item you want to list."
+  e709fc78f43a485cee0f: "&chold the item you want to save in your main hand first."
+  4110f0233f99d3500c8e: "&#00A4FCHomes"
+  44236b79596965616184: "&8How many do you want?"
+  0d54f8706f8a789ecaa8: "&bhttps://github.com/BeestoXd/UltimateDonutSMP-V2"
+  17808059d4eeecd1f940: "&cImport failed. Check console for details."
+  dc083866ba3ec34dada5: "&fImportant places."
+  bc6676793affd6f24a8c: "&cIn-game config needs Paper with dialogs. Edit the yaml files, then use /uds reload."
+  3c9bed65935296adb42a: "&cInactive"
+  061bdf1192db25f8bde3: "&7Increase by 1"
+  2b770d7d61719311a663: "&7Increase by 10"
+  e58abc167d2641504dad: "&7Inspect and manage active hide states."
+  46fb9563b2812b1f2e92: "&aInstall groups"
+  a7922dc236f879a768c6: "&aInstalled the &f+&a, &f++&a, and &f+++&a groups with their permissions. No extra prefix was added."
+  1e8dc784b6e16b9ef597: "&cInvalid block. Left-click a chest, trapped chest, barrel, ender chest, or shulker box."
+  1fd999a401fa17cbc05d: "&cInvalid coordinates. usage: /crate unbind <world> <x> <y> <z>"
+  70fc1bbc59ab008c6129: "&cInvalid gamemode. Use survival, creative, adventure, or spectator."
+  d71040fea36b42818b75: "&cInvalid item."
+  791aef4af08f8be739cd: "&cInvalid listing ID."
+  d76c7f06f00fd3015a28: "&cInvalid money amount in template display name. Use '[MONEY] 10.5'."
+  9ac9d2ca4a0a002706cc: "&cInvalid price."
+  b57a4abc4a908dbd52b9: "&cInvalid shards amount in template display name. Use '[SHARDS] 100'."
+  1a72388b7b1979980dd7: "&cInvalid split amount."
+  af7103e1056344263970: "&7Inventory and will write changes back"
+  c874beb958480fb70e6e: "&7Inventory while they remain online."
+  fb58753462a6b6f2b57b: "&7Its old spawn point was outside the new corners, so it has been cleared."
+  c20bd851c887ad5d2354: "&ajoined the casual duel queue."
+  5d36159644de26ee44a2: "&7Keep chat respectful and report serious issues in the Discord."
+  45332c9f2180484f32f1: "&fKeepinventory is turned off."
+  5cdd3b9a65e9e1eedcc9: "&7Kit for this match."
+  b4e01aea8168c115f716: "&6Chef"
+  337d127e928291fe1c14: "&#00A4FCLeaderboards"
+  c80c3b3b2096b04c551b: "&cLeaderboards are currently disabled."
+  95d055ce70c566f30616: "&fNe rien changer"
+  4800012800c3d405ccdb: "&cLeave the arena"
+  174bcdc6de6d492ce15d: "&7Left click a block to set corner &f1"
+  e37337512fa0c15a300f: "&aLeft click for corner 1, right click for corner 2, then run &f/pvp setboundary&a."
+  05a28e87834b74a757c4: "&7Left click : &fnext sort"
+  b8573052752a380b5fd6: "&7Left-click a chest, trapped chest, barrel, ender chest, or shulker box to bind it."
+  0c9eed6734307da0d2ab: "&aLeft-click takes you there."
+  53e75510e01fc871317a: "&7Left-click to change search."
+  6593a93d5d17817ba9db: "&aClic gauche pour rechercher un joueur"
+  dc23f59424fe473931ff: "&7Left-click to type a search."
+  faca0914306c0a3aa9cb: "&aClic gauche pour voir l'historique complet"
+  291ace4df99a52e217c4: "&7Left-click unavailable."
+  3c752f06f3d2d5d8a063: "&7Level: &8none"
+  f8ff83f96924399357de: "&6Listing summary"
+  5df39433398a9f6d9fae: "&6live edit"
+  67e09f1f0cc560076078: "&alive sync"
+  cc500f5f48648634bb90: "&fRecharger la liste"
+  13a2a2c90f6842f52bb0: "&eLoading..."
+  bf93e0106fe2776c07ad: "&#6BF18DLocation"
+  a428c7ffba06fc6dbc92: "&cLocation not set"
+  f2c2be60ad51e14da3b0: "&cLook at a bound crate chest first."
+  b55c76ba8a04b2e455d8: "&cLook at a crate chest first."
+  2834468b53f9d3c67b88: "&cLook at a managed spawner to inspect it."
+  89b1a474761c90e9e55a: "&cLook at a managed spawner to remove it."
+  c22e33aba1edc604f7de: "&cLOSS"
+  a6774956614b0d7c9c56: "&cMaintenance manager is not available."
+  98b5c47e18fdc2c1efca: "&aMaintenance mode has been disabled. Reconnect signal sent."
+  9f5fec17fe3d2bf60b5a: "&aMaintenance mode has been enabled. Players are being redirected."
+  a13e9ae4a63cb84d1d20: "&eMaintenance mode is already active."
+  4f30b1d0f7d321c79a5c: "&eMaintenance mode is not active."
+  3e278336338d7120d1ae: "&e&lMaintenance status:"
+  63636b51c70b8af047f0: "&cmake room in your inventory before claiming that loot."
+  e4ada84bb798dfc13b06: "&cFais d'abord de la place dans ton inventaire."
+  87c58ca6e8dffc57c9ea: "&7Make sure you understand these rules before continuing."
+  ea0381f752078e9e256a: "&aAdversaire trouvé ! Téléportation..."
+  3e9a3e2118415eca91b2: "&fMedia rank requirements."
+  dc43704d88fcaf4817cd: "&7Mending"
+  cd75c565d92e1efd4a26: "&7Message:"
+  8d244c2fadca95ffcede: "&cObjet manquant"
+  d01e1c9202fb93c7c5cd: "&cMissing message:"
+  2869bf9ba46c8f95045b: "&7Money reward"
+  3ffd1641bc11a0be171c: "&fMoney reward"
+  77f72cf10a07923c054d: "More homes come with Donut&#00A4FC+"
+  76326ae3736655f928c5: "More homes come with Donut&#00A4FC++"
+  19b632b38ffc67bda89d: "More homes come with Donut&#00A4FC+++"
+  4b72b28a0a13b2abfa22: "&fMore orders come with Donut&b+&f"
+  42994ffc3b57ce564ae7: "&fMore slots come with Donut&b+"
+  9ebc7b5a84e702fc6ff7: "&bMy orders"
+  33800c900a2c1ec3dafa: "&7NBT, and shulker contents must match."
+  8e476969209d9256565c: "&cNetwork server status is currently disabled."
+  d77930eafcba7c563cac: "&7Laisse tomber"
+  4befb958f4c1af11c681: "&aNew Order"
+  e9d1fbc11e94e7fececf: "&bNew search"
+  75174d4111ade392aba7: "&fNext"
+  30e148e1bd8e6e3a8ccb: "&eNext Category ►"
+  0aeab133bee90c8c9bb2: "&7Next option"
+  f2fdb970e5e637950185: "&aOption suivante"
+  29c4c6eb6e5eb9afc165: "&eNext option"
+  d47ad38d2d97ce0ce895: "&o&7Option suivante"
+  03b984131ed7f5cb4162: "&aPage suivante"
+  7b2775c182abd82b6b2a: "&aPage suivante"
+  3a8d8a52daf71af26583: "&bNext page"
+  132518f3901b31c8e8b2: "&eNext page"
+  f02eb7cae80e4302e063: "&fPage suivante"
+  c8933b71f7f5370f4437: "&7Next page of options."
+  69653e8bfc7e679531af: "&7Night vision &cdisabled&7."
+  1ec2a902d5a898111249: "&7Night vision &aenabled&7."
+  d4cc44c0f5c01438f523: "&cNo"
+  9f3315a366dc6d53488b: "&cno"
+  a35d484503da944df7f8: "&cNo active stash found."
+  b9d05d28d4118051d88b: "&cNo AFK area is set up yet"
+  dc746a157692ad1a1c94: "&cNo available items"
+  493326f78ad36f8b01dd: "&cNo chat messages"
+  dde2bd1b5c273871b624: "&cno command provided. usage: /crate add <crate> <slot> command <console command...>"
+  71624ef0100204b0b98f: "&cAucune caisse"
+  3ea58ae991ece63ae125: "&7no crates are available right now."
+  b2db4a2133e4e1cc16fb: "&cNo crates are currently bound."
+  df3aacd15cd376c1029d: "&7No cuboids have been created yet."
+  f2224d3938f2e0f36a7c: "&7Aucune donnée pour cette catégorie."
+  3e61449e67dd2ef418e9: "&7No deliverable items are available."
+  d6eff66605a80155f174: "&cno duel arena is available right now."
+  9fbeaab8d3f4b1af03f2: "&cno duel arenas configured."
+  0c122cdf5d2b8e77c804: "&cAucune arène de biome de duel n'est disponible pour le moment."
+  51949c3edc0b26f637b8: "&cNo FFA arenas configured."
+  0c83cce862899136f4e5: "&cNo kit"
+  fcc9d4b3548435c626ee: "&cNo kits"
+  6c8deb792dccdfec172a: "&cAucune donnée"
+  91013027ff691db317d2: "&cNo matches"
+  79a15835a048356f8c6b: "&cNo members found"
+  695b2b50909bcb9f6070: "&7no one won this duel"
+  380fe997d2a4a6acd0ff: "&7No orderable items exist in this category."
+  a543e0b3321c3b448b7c: "&cNo other players online."
+  8693689f14093d088adf: "&cNo permission"
+  53962bf273fa4c596325: "&cNo permission."
+  6ae2b1b08a1421fb8845: "&cAucun joueur de ce nom n'a été trouvé."
+  17244b461acf3e155362: "&7Personne n'a encore de données ici."
+  0724d302bed11d89cea2: "&7Aucune sanction ne correspond aux filtres actuels."
+  c30361469c6a77254698: "&cno ready ffa arenas are configured yet."
+  ecc4fe8527516a748c02: "&cNo results"
+  86783743eb2a08383678: "&cNo RTP destinations"
+  53b42a41e23d283312e1: "&7No sell transaction history recorded yet."
+  c8758f33320ed508ab2f: "&cNo server info pages"
+  594184b8c420d2a4e1e6: "&cNo servers are configured for the servers menu."
+  9add4e6430ff7f979114: "&cNo servers configured"
+  4038adf01161259091a3: "&cNo spawn area is set up yet"
+  fcf2813bdb8cc3a1200b: "&cNo Spawner Here"
+  82961760374a40ad082d: "&cNo usable help buttons"
+  b71ad7d8146c877e6d2f: "&cNo usable rank buttons"
+  9d3e3a041c2df5295235: "&cNo usable rules buttons"
+  cb37913c8a1449061be5: "&cNo usable server buttons"
+  a171e483371dc575d71a: "&cNo valid area is available right now."
+  d2a6638c9885d526f2e6: "&7No valid RTP destinations in config."
+  a88e6555cbc49592d79a: "&7Nobody has fought in the arena yet."
+  f6bfb3a8caaa9ba2d2d5: "&7Nobody has said anything in public chat yet."
+  c01692fe10804015ef46: "&7Nobody selected."
+  9589d3423cffbd97e77a: "&7none, so players without the bypass permission cannot connect"
+  66b381ceab68075ca8b7: "&anormal"
+  3b56c66d7895e2c020eb: "&7Nothing installed yet from this screen."
+  9b1b87a904d707e82585: "&7nothing scheduled, it stays on until &f/maintenance off"
+  dc005451f7c639578dc4: "&cNothing to collect"
+  5ef0bfa173f6688ce54a: "&cOFF"
+  61494bc330a955fcefea: "&cOff"
+  6b047bf4dd44103c95e1: "&cOffline"
+  a746df9c4c25a1212976: "&aok"
+  f7a4644b58fb20338165: "&aON"
+  0456d131e6ff3a3ec29b: "&aOn"
+  2450025a3fbef3137d6f: "&cone of your duel requests is still open."
+  881ed6d5fc12f3b42950: "&7&oOne page back"
+  e4157c811760ceae0730: "&f&oOne page back"
+  e3a7b84833f1c9418b13: "&o&7Une page en arrière"
+  8c08cd13a39dcdabecaf: "&7&oOne page forward"
+  3471a6bb1419e9ce40ae: "&f&oOne page forward"
+  c46022ab93ed6723d0bf: "&o&7Une page plus loin"
+  267de928bce27ae47671: "&aOnline"
+  273de60f606105e324b3: "&8Online staff"
+  c07134c5758bc076ee0e: "&cOnly a player can edit a kit."
+  222c6c583001a95cf2f7: "&cOnly a player can run that."
+  9c387eba91608ae8ebe3: "&cOnly players can bind crate chests."
+  1fffc6574b33b2f750a6: "&cOnly players can inspect crate chests."
+  e17a351928ab3176dc8a: "&cOnly players can open crates."
+  0f93b654f06016a878d0: "&cOnly players can open the crates menu."
+  0d8356ab4a18a4140206: "&cOnly players can save setup locations."
+  cb1e8c47d5381e97af72: "&cOnly players can unbind crate chests by looking at them. use: /crate unbind <world> <x> <y> <z>"
+  8fb267ee3ff6efe27b08: "&cSeuls les joueurs peuvent utiliser cette commande."
+  cff57d6a608daa4b7f34: "&cOnly players can use this command."
+  0e74ad10fb7aaefe99ba: "&cOnly players can view crate keys."
+  ab5c40615fa505a7d377: "&cSeule la console du serveur peut exécuter cette action destructrice."
+  2abfb6490decd903f6de: "&7Open it"
+  b55b05df9668bff293b4: "&7Ouvre-la d'un clic droit"
+  90c9170a0f296e15ed95: "&fOpen server links and check"
+  069ff8568787895becc9: "&copen type is invalid."
+  67c38a9b4acabccb514c: "&#00A4FCOpen : &f/home"
+  7660bd59fafa9c042f77: "&#00A4FCOpen : &f/team"
+  e6b11344a7473f895e72: "&cOptimization manager is not available."
+  fc3ccdbafe6524800eb0: "&aOptimization runtime counters reset."
+  d45a74d8cf5e91d2a79f: "&aOptimization settings reloaded."
+  bf5a578d21d3477f1c8b: "&fOr trading with players."
+  3e70034deb9900c849a8: "&fOr you need fresh land."
+  113be31b27e0e9db4daf: "&bOrder quantity"
+  689cd3213553bd0761f7: "&cOrder unavailable"
+  ea61f3b2133ef44b1fa2: "&fOrders"
+  399c0286f6b52d2ba14e: "&8Commandes -> choisir un objet"
+  180de891beab7b25384d: "&8Orders -> collect"
+  d594b2c5f0c424cc97e6: "&8Orders -> deliver"
+  41b0434089597872dc47: "&8Commandes -> nouvelle commande"
+  cd18be1a905094efe57b: "&8Commandes -> rechercher"
+  91b122c7e498227f113d: "&8Commandes -> choisir un objet"
+  848647a8950c553a7834: "&cOrders could not complete that claim right now."
+  fdc19abcc13406214868: "&cOrders could not save your order right now. Try again."
+  cda0799715d9ffcb9df2: "&cOrders could not update that order right now."
+  6db09f27efb0ed345379: "&cOrders is still processing your previous action."
+  279d68a48a8e8c6858bd: "&7Other players don't hear you."
+  2a1cb9b6ff592dd74a23: "&7Other players don't see what you write."
+  987fc2d67ff3f2491d8a: "&fPeople you trust."
+  20cc638d7e64377840f6: "&8Pick an Item"
+  de17a1bb78f65b6de6b0: "&bPick an item"
+  626bac61591a2114599b: "&ePick another item"
+  6d8b1033b2c7ce300afd: "&8pick enchantments"
+  0d46101fdb95bcfdd634: "&cpick somebody else to duel."
+  94d30aad4ea18314fb89: "&cChoisis quelqu'un d'autre que toi."
+  90807984c4b73333deae: "&7Pick two different players and a kit first."
+  751135d432cfc1b9c050: "&o&7Pick what you"
+  78a3955fe3511cf90ad9: "&apicked up &f"
+  2fed40f51f6aa7d08fc7: "&7Pin the item with no enchants"
+  7a683b5513806949543e: "&ePlace to create or stack this spawner."
+  334a86ee07a429708cef: "&fPlay with friends, share a base,"
+  d2af0cb7d3d16c4d6941: "&#00FC00Player"
+  02c2b3dc105bcf3e6218: "&7Player commands : &f/crates &7and &f/keys"
+  966ff1fe287496149722: "&cPlayer is not editable."
+  b4d04ebe5ca9e902ad34: "&aPlayer one"
+  4a85fd7299ccdb18fbd0: "&cPlayer profile not found."
+  92919006c12698482820: "&aPlayer two"
+  f46b2141c7ed8946fb0c: "&fPlayer &8— &7Example: &fSteve"
+  b14523a236c912d0ba6d: "&cPlease download the update from the official repository:"
+  67f6592c62d9d22360e9: "&cPlease set item, quantity, and price first."
+  9c0d523dde6bd0b85314: "&cPlease wait until the roll finishes."
+  4e6cf499120f6ee73dc7: "&fPrefix &8— &7Example: &cAdmin"
+  584d913f3906e4e1822b: "&ePréparation de l'arène du biome duel..."
+  209be414cd3954487841: "&bPreview"
+  026d8b414b9c54b20fec: "&fPrevious"
+  56f4379acb1105ac98cb: "&aPage précédente"
+  11205d371144a19e8866: "&aPage précédente"
+  f4a51c0356e011dea15f: "&bPrevious page"
+  a937539e9c09b9088a63: "&ePrevious page"
+  2efb94027861ab0fd7e7: "&fPage précédente"
+  fde96f5999bc962c5b1d: "&7Previous page of options."
+  dca940e605d42ca78187: "&bPrice each"
+  50292a3601d7ac5acd11: "&cProfile not found"
+  634133235150dcf1bd4f: "&cProtocolLib is required for /fakeplayer. Install ProtocolLib and restart the server."
+  2f3b62eba150234c4e2d: "&cprotocollib is required for /fakeplayer. install protocollib and restart the server."
+  f804bbccfd1d1f681014: "&7Punishments, IP history and their placed spawners are kept."
+  765ed03efb9fc1d28a90: "&cL'achat a échoué car la récompense n'a pas pu être livrée."
+  21ba6d32d4c6cd7c9901: "&aPut in Quick Buy"
+  9ad9afaa0d682ad51456: "&fPut in Quick Buy"
+  b98dd3ccf04a199dc0e4: "&7Puts a player in + / ++ / +++, or takes those ranks away. Example: Steve"
+  761ef6d68f62a86ebcf7: "&cPvP Arena Wand"
+  4b2ada9d69f0d1c1453d: "&8PvP kit"
+  4b842ba051968fb481eb: "&ePvP kits:"
+  5b28d34cd572fc4ce1df: "&8Achat Rapide"
+  48b194990c95534af178: "&cLa téléportation aléatoire est coupée pour le moment."
+  66147e74a417392120f2: "&bRank setup"
+  189ea1a47c7a8aedae2c: "&cRank setup needs Paper dialogs, PlaceholderAPI, and LuckPerms."
+  64a96f772b4cc31fa945: "&fRanks"
+  9b639eb085837384e5d4: "&cRanks command is currently disabled."
+  7d25441b9e82e777f52c: "&7Read the full server rules carefully before playing."
+  b1fbf9362b85a9d941c9: "&fRead the rules before grinding"
+  8bc205310ada7c8e3bcf: "&7Read this before you choose."
+  9503416c2aa2fbf7b37e: "&7Lecture de la table des sanctions."
+  02aba5cb5e836f8268e3: "&eActualiser"
+  5d94755d2a6875227c1d: "&eActualiser"
+  2a35279446f471dad27c: "&#6BF18DRegion"
+  ae863e5b1473261baa95: "&7Reload the punishment list."
+  2966d837a93855a16412: "&7Reload this player's homes."
+  80e0fb7f85aafac064fc: "&7Reload this player's profile."
+  b664ebd20c01fc507637: "&7Reload this player's punishment history."
+  076b3becc9aac9e8ba6d: "&7Reload your collect queue"
+  5e503c4ee217bf581a89: "&areloaded duel arenas and config."
+  31cb9e09386dc062f3d5: "&aReloaded FFA arenas and config."
+  a4641746cba812e907c2: "&aReloaded pvp.yml."
+  54a9527e55bdddd8447e: "&cRemove groups"
+  d56df84f3a2def352108: "&cRemove hide"
+  d319122d840698a85da1: "&cRemove prefix"
+  334b92209e2c74cf9801: "&cRemove rank"
+  b22fbb727bb8ccba95d3: "&cRemove scoreboard line"
+  0b19c573b312ee425956: "&aremoved &f"
+  feda6a43c1b054575e69: "&aRemoved the &f+&a, &f++&a, and &f+++&a groups from LuckPerms."
+  559c52369fce06717e85: "&aRemoved the rank line from the scoreboard."
+  b0926c6c08c01a99a761: "&7Removes the rank line this setup added."
+  8b4546e83da5f9a718b9: "&7Request and deliver items"
+  5d4b723a0cb7d4e566bb: "&cLe demandeur n'est plus en ligne."
+  ffff66fa41a744c8ecad: "&7Les requêtes envoyées alors que ce paramètre était désactivé apparaîtront ici."
+  a5b395191707ea79039e: "&eRestart the server before going live so storage changes are fully applied."
+  2de9059989cc84e582d8: "&7Restore your real identity."
+  a72d7b843ee7fa044a7e: "&7Return"
+  bb0fc1575533ae8e03b2: "&7Return the item without listing"
+  47a4fd1d556e209cae6a: "&7Return to active orders"
+  99e01c322d3ffb9cce21: "&7Return to Item Selection"
+  2663ce1b513eb14789e2: "&7Return to items"
+  4ae04daa8917017bdbae: "&7Retour aux classements."
+  0dd518c56dc098a79ff6: "&7Return to Quick Buy"
+  aaaefd6c037ee318b458: "&7Return to rank setup."
+  86b0ff94589fcdbaf47b: "&fReturn to spawn when you need"
+  9b101b2a22ad28387b77: "&7Return to storage menu."
+  365a225351fcf8a07ca8: "&7Return to the config list."
+  d128ff357922365f35ea: "&7Return to the crate list."
+  1607fdd57c18be22d00c: "&7Return to the main profile viewer."
+  4d1fad19b7a23e5c68bf: "&7Return to the order board"
+  b83f0479a7d6592f087e: "&7Return to the profile viewer."
+  459bddf320c8d169020d: "&7Return to the reward list."
+  5b0bb5516217012972fd: "&7Return to world list."
+  6ef3c8996808ae4c1ee3: "&fReturn without delivering"
+  c9b819d4ee3410821e0a: "&freward"
+  1b0e0592d0ff652090b4: "&7Right click a block to set corner &f2"
+  504a1baed048886493d4: "&7Right click : &fprevious sort"
+  97498e06dc57de546f3d: "&cRight-click deletes this area"
+  ecc4026f35142a7c58b9: "&cRight-click takes the disguise off."
+  dc451bb5914d5e5ccf2d: "&8Clic droit pour effacer"
+  8bad6a861db8f935576a: "&cClic droit pour effacer"
+  9b63a8bb2652a267da5c: "&7Right-click to clear search."
+  4d3908f2cf52299e7c6e: "&8Rolling reward"
+  84a52d2cd0f810e6f355: "&7Row below: armour and offhand."
+  3501a2c852ef5aaf417c: "&7Rows above: the kit inventory."
+  305387b7d915adf48f1b: "&#00A4FCRTP guide"
+  2577fc09ab18dd21e5b8: "&#00A4FCRules"
+  8277d8a72867ec1f4413: "&cRules command is currently disabled."
+  f6900d6340043f1c2c3d: "&aRunning the arena reset."
+  79bbca77bee102ea580a: "&aSave changes"
+  a376e6cb71b41fd8c571: "&7saved to &fplugins/UltimateDonutSmp2/sell-stats-report.txt"
+  65bf79eaa54ac7f1b31b: "&aSchematic paste location set to where you are standing."
+  35e68dfad880839bc5b2: "&bScramble"
+  0b68e504c5a61e49a766: "&aRechercher"
+  c269114f4589754e48e4: "&bSearch"
+  ee57be9c4b1498796b51: "&eSearch"
+  8127e493c720fce333cc: "&fRechercher"
+  60c9bdc8ffcf063964c5: "&7Search another item or category"
+  4a695e4c83b015a4b886: "&7Search for an item"
+  c656b819800e12158886: "&8Lance une recherche vide pour effacer"
+  00beef79576ef35bf11d: "&7Search item names and categories"
+  57f2624167766098bdcb: "&cSearch query cannot be empty."
+  5cc51917bf06f66e9ad5: "&aSecond ranked match spawn set to where you are standing."
+  09acb9609b6bf66b112e: "&cSelect an item from your inventory first."
+  e34cb426de18e99cf947: "&cSelect both corners with &f/pvp wand &cfirst."
+  5765a09ee731cd32cac5: "&cSelect both positions first using &f/cuboid baguette&c."
+  048bebf564ebf0aa33ac: "&aSelected"
+  6a7d02f7d1bc2a4acaa1: "&aselected"
+  07bd9c4475f5244facbe: "&aSelection complete. &7Cuboid wand removed from your inventory."
+  e5a0b67eca557cdab8ff: "&#00A4FCSell"
+  596020ed53d55b5bb97b: "&fSell blocks, ores, and drops with"
+  50bde5b9ab8353a5d9f0: "&7Sell everything in here"
+  8af389e28542ad32562f: "&fSell Full Chests"
+  4b9dd8fa751c360ae8a0: "&8Sell item"
+  0e73075d876c4d7d77a7: "&cSell multipliers are currently disabled."
+  aa04c73c777653e45dea: "&8Sell statistics &7(admin)"
+  094274387dd9581aea4d: "&8Server Guide"
+  8f2929db061025549858: "&6Aperçu de l'effacement du serveur"
+  d0e8f4ab79fb4d4655a4: "&cServers menu is currently disabled."
+  ae14f1f338dc3a5557f0: "&7Set or remove the prefix of your own LuckPerms group. Example: admin, &cAdmin. Not for donutplus."
+  ffc0bc61c8c074ed1d06: "&aSet prefix"
+  ee26529e0fefd8924e46: "&#00A4FCSettings"
+  73a780c26b4daa16b61d: "&cSettings command is currently disabled."
+  0bd8c660b43915af5c7c: "&#9B59B6&lShard Axe"
+  b40227f6e61d6162aff5: "&#A303F9Shard Axe"
+  69720052d96ab0b45da8: "&#9B59B6&lShard booster"
+  d1ebd64c18b89dce4a57: "&#9B59B6&lShard Pickaxe"
+  92a853bfbca035d5eb71: "&#A303F9Shard Pickaxe"
+  29847784271eb238c0b7: "&#A303F9Shard Potion of Haste"
+  043dd4e17b22d7a583e7: "&#9B59B6&lShard Sell Axe"
+  9ed4274c0afbd239e11c: "&#A303F9Shard Selling Axe"
+  8da8d7a9ab461ced5c59: "&fShard Shop"
+  280a41773e4e1bf7eb9a: "&#9B59B6&lShard Shovel"
+  f25b2e1746f062778619: "&#A303F9Shard Shovel"
+  d6f185d8599e7112e692: "&cshards are disabled in this world"
+  7cda3e4cdda9de84de48: "&7Shards reward"
+  f942d110aaa1c0994dbe: "&fShards reward"
+  72c29da2495707725ca7: "&eShift click &7to clear."
+  b771b876a57cbeda9287: "&cMaj + clic droit pour supprimer cet enregistrement"
+  d1ebbd54e9a72ab5af2a: "&#00A4FCShop"
+  2b637462e564e65a5d43: "&8Shop"
+  b065053591644153c27f: "&fShops, safety, or a reset."
+  255775888822bfa0733f: "&fShow all"
+  5387c0165edef6382bb6: "&7Show all listings"
+  6dcff5c321013e54f13c: "&aAfficher la liste"
+  8b5a679533d3eb062750: "&eShow the list"
+  4f9b9d2c05a2757dc3c2: "&7Shows color codes on the label without saving.\n&8Example: &aHello &for &#A303F9Shard"
+  a78c8f5bf9b90e6f1a44: "&7Silk Touch"
+  60cc72aa6882e8fbc143: "&cSingle paper preset was applied in memory, but one or more files failed to save. Check console."
+  e59308c1890a07ef683e: "&aSingle paper setup preset applied."
+  6c27f7259c668f3edc0e: "&eSkip"
+  67e525e5ddfa3235fd3d: "&cSlot must be a valid number, for example &f10&c."
+  cc7a827035fa3955a4c0: "&cPatientez un instant."
+  03e33b3594d6126a6e5f: "&7Sneak to go back to creative"
+  d85ad8e08e669187eadf: "&#00A4FCSocial & media"
+  d8f83560bb48e144fd02: "&cSocial commands are currently disabled."
+  930c5f428754fde004cf: "&aSold to another player."
+  3d9fe95847229ddb206e: "&aSort"
+  607c82ba03b271b77372: "&eSort"
+  424c9a75554322d59bc1: "&#00A4FCSpawn"
+  307b5f41d42c1c61d8a9: "&7spawn area."
+  78cc1170baf80c3ebfeb: "&cSpawn location is not set."
+  ed73a1308178d7b46082: "&8Spawner"
+  989c4101a36e4223400e: "&espawner"
+  7749f0128babbb71a4e9: "&8Spawner Missing"
+  a8bb32d25c2023041acf: "&aspawner removed."
+  d2bdf30bc8a7633f336f: "&aSpawner settings reloaded."
+  6dd28fb4f9cc606d35bc: "&cspawner system is currently disabled."
+  0b91b2f34c913c8d01bf: "&8Spawners"
+  356788a5a219360fbad7: "&aSpawnstash settings reloaded."
+  1b568f797467016a0836: "&cSplit amount must be greater than zero."
+  d83d68a2ef68f7364a40: "&7SQLite: &cskipped &7(v1 database.yml is not SQLITE)"
+  40dcdb732a154de0d33c: "&c&lMode staff &7» &cseuls les admins peuvent le changer pour d'autres."
+  adc0d95b1ac9baa2e298: "&c&lMode staff &7» &cle changement a échoué."
+  4ac5bddc312decefbb58: "&7Lancer une recherche"
+  2f8089b8457dabb29757: "&#00A4FCStart here"
+  f504c7a2b453dae1f77d: "&eState filter"
+  12efa91d23231e9cd444: "&7Status: &cinactive"
+  994f25d945201d6a6068: "&fStay"
+  c1ff4e58046cc8770b5b: "&7Step 1 : left click a block to set &aposition 1"
+  4af167d6ed511ed3aa19: "&7Step 2 : right click a block to set &bposition 2"
+  34b81cc584471e6f23f8: "&eStep 3/3 &7type"
+  f5af485e19e2e5d2b7d8: "&7Step 3 : use &f/cuboid créer <name> &7to save"
+  752d545253213ae1a551: "&7Stored item data is unavailable."
+  d0cbbe14bf62f0313d4a: "&aSuccess"
+  f10fb07126165eaa2254: "&eActive ou désactive."
+  8f5d967bef2ec007d2d8: "&eSwitch &7this filter on or off"
+  27502003f0dd936db343: "&eTake the disguise off."
+  0adc7b4c41487c64b9d1: "&eTake this name."
+  9c5c83e2146486b59c21: "&7Takes +, ++, and +++ off the player you typed."
+  f8a906b7422fee1e16aa: "&7Takes you to this"
+  91fd29e3892cfec4f2d6: "&7Target is offline."
+  dcf7826b085ee16161a2: "&cTarget player must be online for shards everywhere checks."
+  b0a583e325fba73d41a6: "&ctarget player must be online."
+  1c71722cbc6dcc0ae711: "&7Team member search cancelled."
+  341b2600bc3f0c3f8310: "&7Team member search cleared."
+  5d59112fefa632d068c0: "&cTeam name must be 3-5 alphanumeric characters."
+  fdf65c361360f0a1ddf6: "&#00A4FCTeams"
+  bb488e4799b7ccae8372: "&cTeams are currently disabled."
+  7d59796b02afb1ecc2ca: "&#00A4FCTeleport requests"
+  6fc0cfa3a41308c42e4d: "&ctemporary spawner needs a player and block."
+  450f51df70005cd0a4ba: "&atemporary spawner registered."
+  6f4d20f49f6753659c5c: "&atemporary spawner removed."
+  310348958c3a5ab069fa: "&ctemporary spawners cannot be stacked."
+  6e0bb42f3fdbf8538d96: "&cThat action is unavailable right now."
+  9991c06e4fe0e6fdf686: "&cCet objet d'améthyste a des métadonnées non valides et ne peut pas être utilisé comme récompense de caisse."
+  eca07c1dd9a51dde40b1: "&cthat arena is not available."
+  0305a6e9786c7217837b: "&cthat block is already a managed spawner."
+  b4518ec3875584e81b60: "&cThat block is not bound to any crate."
+  0df65c28896ad106b2ce: "&cthat challenger is no longer online."
+  3aa20920979c0010f4d4: "&cThat command has to wait until you are out of combat."
+  ae0239bdd1676d95efd8: "&cThat crate chest is bound and cannot be broken until it is unbound."
+  fc4b8511f17a7c9d6f88: "&cthat crate does not have any rewards configured."
+  d9b544be0a104b6c71b9: "&cThat crate has no valid rewards configured."
+  e913c707fbf9665d5887: "&cThat crate no longer exists."
+  0f11482a4e9ad8f7ac66: "&cCette revendication de duel n'existe plus."
+  e0832196f88b9acbc887: "&cCette carte de duel n'est pas disponible."
+  1c49f3e634f20c050ee8: "&cthat duel request is no longer valid."
+  93dc09fbd1698ff31108: "&cthat duel request was cancelled."
+  00eaa39fc93eee8ee995: "&cThat FFA arena does not exist."
+  1877db7c15e2a9d58159: "&cThat frozen player is currently offline."
+  1ebcfd6f1967d4ddd9a7: "&cthat is not a managed spawner item."
+  93f0b288185f207c73e6: "&cthat is not a managed spawner."
+  fa1fa224c174849a6e6c: "&cthat loot entry is empty."
+  c4a2a076872928f34295: "&cthat player has duel requests turned off."
+  89271c59a0fb76215e7d: "&cThat player is in a fight right now."
+  044ee6e634b3b3689a78: "&cThat player is no longer online."
+  7c74f1bc0796a68d7d30: "&cthat player is offline right now."
+  1527d1d0e17b6afba1b9: "&cCe joueur est hors ligne."
+  23d70a25e03cc4823235: "&cthat player must be online."
+  bf8807676f7b114b792e: "&cThat player was not found."
+  02c55e5cced4f07cbf80: "&cCette requête en file d'attente n'est plus disponible."
+  53595d388f7b39ad6a09: "&cThat server is not configured in network.yml."
+  30c92700acfa6fbc80ef: "&cthat slot contains a non-item reward and cannot be edited from the gui."
+  08dcf9d55914eb8e49db: "&cThat slot contains a non-item reward. Edit it in crates.yml if needed."
+  2223258de0b1e4f1dd8e: "&cthat spawner item has an invalid amount."
+  0d8c1e8286eaf7134aec: "&cThat spawner's world is not currently loaded."
+  2a99d2c7bb766673bb94: "&cThat staff member is no longer online."
+  9db3429b09a94f1bcddb: "&7That wipe found nothing to remove, so there is nothing to put back."
+  f9eef71d390541c14df2: "&cLe duel n'a pas pu commencer car votre adversaire possède des données d'objet dangereuses."
+  8857cb593fc86ed0d512: "&7The four slots to the left are"
+  50f05cee8d85e3c76bbc: "&7The item is cloned as the order template."
+  07012be2bee085af3198: "&cThe listing could not be cancelled."
+  5a07b1c95f867fd2f0ac: "&cThe number of spawners has to be above zero."
+  deb1aee14f38f0120e49: "&cThe PvP arena is not available."
+  2c8d85ea2dbdd21f08e6: "&eThe rank line is not on the scoreboard."
+  9f327e228af5e98e4489: "&cThe ranks menu has no usable buttons configured."
+  03ffaa729ffb7286c56b: "&7The rest is hidden on spawners you cannot access."
+  5a32fcba0f6565c97f5e: "&cLa file d'attente RTP est actuellement désactivée."
+  d5147ac5e844b6ec87c3: "&cLa file d'attente RTP n'est pas disponible pour le moment."
+  834ea16350797988c8dc: "&eThe scoreboard already shows a rank prefix."
+  8cff35e637315412b623: "&cThe selected quantity is not allowed for this item."
+  93203d1f622f9060eda0: "&cThe setting has been changed. Please rejoin."
+  c1d19b36913ba33a64ee: "&7The slot to the right is the offhand."
+  6ed587cf3c3f2fcd66e6: "&7The target went offline."
+  323a268a84491c4f5dd2: "&8The wand disappears after both positions are set"
+  606844c8a9e9cb6ff77f: "&7Then run &f/pvp setboundary"
+  0b1db09f32cf833e3e4c: "&cthere are no duel arenas ready yet."
+  eb43c75628a8a94cee8d: "&7There are no PvP kits to choose from yet."
+  6e3610a76458c307e81c: "&cThere are no PvP kits yet."
+  8c0399103c6a30b12a4b: "&cIl n'y a aucune demande en file d'attente à accepter."
+  495b49635a3e91f6267e: "&cthere are no sellable items stored in that spawner."
+  efd13f19a3566ed4f7c2: "&7There are no valid cuboid-based AFK areas yet."
+  8d92de17dedb339383d4: "&7There are no valid cuboid-based spawn areas yet."
+  79ad0e5553c3abecc292: "&cIl n'y a aucune donnée sur ce joueur."
+  c0260ff2fc56cea150f0: "&cthere is no loot stored on this page."
+  bd454c11b14f59194039: "&cThere is no spawner here."
+  0b205dfda4b0ac2df618: "&cthere is no XP stored in that spawner."
+  9bbfefcbbf4b23b163e9: "&cthere was no space to collect your spawner loot."
+  3eaf92df5aca4d73a66d: "&7Think this is a mistake? &fdiscord.gg/yourserver"
+  f6f3295f4d4e0a66dcfa: "&7This button is informational only."
+  bd060d111f2ffaf3ccaa: "&cThis crate chest is bound to an invalid crate."
+  eadd9b4d036790747728: "&cThis crate has no valid rewards configured."
+  5f0bf96076910afa0605: "&cthis crate has no valid rewards configured."
+  370dbbfb8deea3edc522: "&cThis crate is currently disabled."
+  1b64ded7712ec197b3c2: "&cthis crate is currently disabled."
+  fd15958578dcddb1a3ed: "&cThis FFA arena does not have a safe combat spot and has been disabled."
+  a766f9e93fde89a0a21f: "&cthis ffa arena no longer has a second safe combat spot."
+  10566e8268f1ac2458cc: "&cThis FFA arena no longer has two safe combat spots and has been disabled."
+  bae0e315176d38264642: "&cthis ffa arena no longer has two safe combat spots."
+  4917131c56517cb502fe: "&7This GUI now shows the last synced state."
+  11ad24fa657a44e592b8: "&7This home points to an unavailable world."
+  f31d343d3998adfde0bc: "&eThis inventory is now a frozen snapshot because the target logged out."
+  a4ffba71d83ffacc4b7d: "&7This is you."
+  3d4377cfeff5536f825d: "&cThis item cannot be purchased right now."
+  c4518c5c329caeb2ffa5: "&cThis menu button is missing a command."
+  3877d3b22ef47106aa2a: "&7This player has no homes saved."
+  30e26b2fdca2def30cf3: "&7This player has no punishment records."
+  5818b4485b6e32ae9240: "&7This player has no recorded stats."
+  230cf49e57673ef9ddd6: "&7This player has not fought a ranked match yet."
+  b83e3b8deb053430c939: "&7This player is offline right now."
+  9e12f2b71cae50c90c7e: "&7This player no longer has profile data."
+  d23cc68d79056eee226d: "&7This plugin has nothing stored for them."
+  bda454d13fa96503946b: "&7This slot uses a non-item reward."
+  26972dc928afce1f3c90: "&cThis spawner item cannot be split (amount is 1)."
+  2e5f8343aac9a84b12d5: "&cthis spawner item has an invalid amount."
+  8e7bc26ddc9a19c02632: "&cThis stash is protected."
+  647db4c61a3ea6b6df04: "&cThis subcommand requires a player sender."
+  b8ecf77178c1fef4d4bd: "&cthis subcommand requires a player sender."
+  8785cdef4f0e52663e4d: "&7This view is mirroring the target's"
+  651ae57bc9799f8f9d90: "&eThose rank groups were not in LuckPerms."
+  adf2199ad93b59f3457f: "&7Throw away the edits that were not saved."
+  9373b8fd6eb1db02a234: "&ftime's up - no winner."
+  7a37e42160ad45e9bdec: "&#00A4FCTip : &favoid risky fights"
+  a4aaa48f6f2dd979e40c: "&#00A4FCTip : &fkeep rare loot to trade."
+  56523e99b664977f287a: "&#00A4FCTip : &fonly teleport to"
+  837547a1a242c1f79e86: "&7To end your life?"
+  702e3dd0a17ce1f46e6f: "&7Pour mettre une prime :"
+  b471903ff0380cfdd1c6: "&cToggle must be &ftrue &cor &ffalse&c."
+  68ffb18fe52586f220f3: "&fToggle personal options like"
+  1412227822bc979445ea: "&7Demande tpa refusée."
+  5be5c2ea4cd345869ff3: "&cTpahere l'acceptation automatique&7 a été désactivée."
+  3b386f86305e76902805: "&fTransactions only last 90d"
+  78194267a45e470a061b: "&aS'y rendre"
+  e112423969096b098cc9: "&eTravel there"
+  586d3ab96d1b04d5ab90: "&atrue"
+  e164d809073e13f1e432: "&fTurn farmed or mined items"
+  facb66d52758040e93b0: "&7Type a team member name in chat to search. Type &ccancel &7to abort or &cclear &7to reset the filter."
+  5b90feded5222496a6da: "&7Type a team member name in chat to search. Type &ccancel &7to abort."
+  58f518f40e12d098a6c2: "&7Type a team member name or &ccancel&7."
+  544c3d9203b1f99abcc2: "&eType filter"
+  9bb46b174990bd375990: "&ctype must be &fchoose_one &c(or &fchoose-one&c) or &fgacha&c."
+  79d8e8c40f1fb9e9f9c6: "&aUltimateDonutSMP2 configuration reloaded."
+  b6a18e5ae73f9325e6de: "&9&lUltimateDonutSmp2 &7» &c&lA new update is available!"
+  9a855f87cdf7a5886b96: "&cUnable to save hide state."
+  a74491cce2f077213462: "&cUnable to save quick auction purchase setting."
+  71698d96326d250b8b6a: "&cUnable to save quick auction sell setting."
+  bb40ba51cbe04eeff842: "&cUnavailable"
+  4784096056a249f0cc9d: "&7Unbreaking III"
+  29fba0b8b42f53056e7f: "&7unknown"
+  d0a3049c399a692691e0: "&cunknown arena subcommand."
+  a2984c3d0b61ebf5a498: "&cUnknown command. Type \"/help\" for help."
+  8b5c6cab6440387555ba: "&cUnknown ffa arena setting. use : nohunger, noweather, alwaysmorning, nofalldamage"
+  1a0edb5b69f8ec38454b: "&cUnknown FFA arena subcommand."
+  9256918a3da4ffd78579: "&cUnknown role."
+  cb948e4d435396a641f5: "&cUnknown role. Use &fspawn&c, &fshard&c, &frtp-zone&c, or &frtp-queue&c."
+  1161b4adfe4be95ba25e: "&cCommande d'administration de partition inconnue."
+  9c1c14dee3c04e29cd9a: "&fUntil you are geared."
+  64eac1fbd23f3bd90216: "&cUsage : /addmoney <player> <amount>"
+  55699d5f6f985fe9ebca: "&cUsage: /ah cancel <listingId>"
+  ba826283143ef3683d0a: "&cUsage: /ah search <item>"
+  6fc2c9eeb753de261d52: "&cUsage : /ah vend <price>"
+  4df455e9e0fdea10e2bd: "&cUsage : /arena file d'attente <id> <true|false>"
+  684a74fbff4f8cd7b3bd: "&cUsage : /arena setdisplay <id> <name>"
+  b71cfbaf8894759e9de8: "&cUsage : /ban <player> [reason]"
+  03c16f16f7c4287fafe8: "&cUsage : /blacklist <player> [reason]"
+  2f67325c49902fb8cf85: "&cUsage : /bounty <add|info|list> [joueur] [montant]"
+  fc28e71a906cf177176c: "&cUsage : /bounty ajouter <player> <amount>"
+  84cdd85638e68877009f: "&cUsage : /bounty informations <player>"
+  b6f0484bede9d4af4a58: "&cUsage: /chatlog [player]"
+  6bae74a5f8fa72684749: "&cUsage: /crate add <crate> <slot> command <console command...>"
+  fd880a2435850c479c2c: "&cUsage: /crate add <crate> <slot> money <amount>"
+  ccf8ca99a72df73ff8b9: "&cUsage: /crate add <crate> <slot> shards <amount>"
+  6b0854844e50018b723b: "&cUtilisation : /create amis <player> [carte]"
+  70afe233746f5d9cd85f: "&cUtilisation : /create inviter <player> [map]"
+  98c3c9f9cdcafd0a9a70: "&cUsage: /cuboid <wand|create <name>|delete <name>|list|setspawn <name>|delspawn <name>|bind <cuboid> <spawn|shard|rtp-zone|rtp-queue> <true|false>|reload>"
+  6c0ab1c453a0fd850d51: "&cUsage: /cuboid bind <cuboid> <spawn|shard|rtp-zone|rtp-queue> <true|false>"
+  fadb221f4855e3fbee27: "&cUsage : /cuboid créer <name>"
+  ca52637404c3e2f9119b: "&cUsage : /cuboid supprimer <name>"
+  3b578242656e77095057: "&cUsage: /cuboid delspawn <name>"
+  9c24f1af90360f29d6ee: "&cUsage: /cuboid setspawn <name>"
+  7bd94c70d75abcff99ab: "&cUsage : /delhome <name>"
+  434a42b5466b28cb8a9f: "&cUsage : /findplayer <player>"
+  29966111e20f4dfb301e: "&cUsage: /hide [status|scramble|remove|check <player>|list]"
+  59faf8c4e9a9cf321005: "&cUsage: /hide check <player>"
+  6219f52e7febf8f93954: "&cUsage: /hide remove <player>"
+  7f94dd4d0a18a41bb675: "&cUsage : /kick <player> [reason]"
+  d2409903bffdbb88c147: "&cUsage: /logs <player>"
+  267bfa32a11d31f55771: "&cUsage : /mute <player> [reason]"
+  180608defd5e4fba4d37: "&cUsage: /offend <player> <reason> [time] [wipe]"
+  76957492acf3b95a0eb4: "&cUsage : /pardon <player> [reason]"
+  db65322010a0924cdd6d: "&cUsage : /pay <player> <amount>"
+  7f0a1f0d83b62dc8aff4: "&cUsage : /removemoney <player> <amount>"
+  46fa801c18a8920164a7: "&cUsage : /renamehome <old> <new>"
+  a486fba686f4de6fec32: "&cUsage: /sellhand [amount]"
+  7777dacfd5ec7947be00: "&cUsage : /setmoney <player> <amount>"
+  0dbe0389ef7c30ef26d2: "&cUsage : /shardpay <player> <amount>"
+  755be710df4e4b670ecc: "&cUsage : /spawner donner <player> <type> [montant]"
+  c0c69bb606e9ac5946fa: "&cUsage: /spawner split <amount>"
+  acdcc520c72794c664c5: "&cUsage : /team créer <name>"
+  f508d48becb489ae0832: "&cUsage: /team info <team>"
+  fa26d2e770ed234b440c: "&cUsage : /team inviter <player>"
+  a7a2ffe4f664f7f89f2d: "&cUsage : /team rejoindre <team>"
+  4b6d329f74ae29d68e78: "&cUsage : /team coup de pied <player>"
+  2247b588c7b4a6b7e2a5: "&cUsage : /tempban <player> <time> [reason] &7(time : 30s, 15m, 2h, 5d, or 5d 15m 30s)"
+  544e63e52e1b61690ba5: "&cUsage : /tempmute <player> <time> [reason] &7(time : 30s, 15m, 2h, 5d, or 5d 15m 30s)"
+  a04a2f37b68fa3ce3788: "&cUsage : /tpall"
+  756b3bb4eabef33fabd5: "&cUsage : /tphere <player>"
+  ab810962573608f245a7: "&cUsage : /unban <player> [reason]"
+  a7eb5a9acd3e52b220a7: "&cUsage : /unblacklist <player> [reason]"
+  f9eb72788a18130c5f71: "&cUsage : /unmute <player> [reason]"
+  f09f1d2d3d29bf5aa6da: "&cUsage : /vcmute <player> [reason]"
+  11da1195f9d42ab1282b: "&cUsage : /vcunmute <player> [reason]"
+  65c636d841d920377291: "&cUsage : /warn <player> [reason]"
+  952560a2cdb35f2d60ff: "&cUsage: /worth [amount] <item> or /worth hand"
+  f2669e2410571f2b9358: "&cUse '/topsell reset confirm' to wipe all shop analytics data from console."
+  8a9be00ac8f4125cee83: "&7Use &f/crates &7to open crates and &f/keys &7to view your keys."
+  33de2446d2b0776d5c56: "&7Use &f/leave &7to leave the arena."
+  a8e3bc58165e00868350: "&7Use &f/leave &7to surrender."
+  6e5a2f5cdbe1b5a29158: "&fUse &b/sethome <name> &fto save"
+  232a6d06849f68a19765: "&fUse &b/tpa <player> &for"
+  6a90cd4468ca5ee1cc0a: "&fUse RTP when spawn feels crowded"
+  29c53b90673939edbc9c: "&7Use search again or right-click search to clear."
+  18fb3e45a1ccbd57e32e: "&7Use this to &cnerf over-rewarding items&7!"
+  ba53d66a5359840eeb7c: "&8Useful commands"
+  4cd2ab7345bb3843b719: "&aValidation réussie. la console peut exécuter la préparation /serverwipe."
+  e011ebcf545434da2325: "&cValue must be &fon &cor &foff&c."
+  e61ea0175f4dcceb059c: "&cvanish disabled."
+  0c7d052ad441ecba57e1: "&avanish enabled."
+  b84895f16270f9785ce0: "&e&lVictory !"
+  01b163639616dbd274f3: "&e&lVictory !"
+  7c4b2e0bb556fc89921c: "&7View and navigate through this player's homes."
+  c1927c7639309de6484c: "&7View items generating the most money."
+  31ec4f40275b27fb77a2: "&7View items sold in largest quantities."
+  a566e4d77ef3f3d24073: "&7View live global sales transaction log."
+  4ae4b1f64a81de1fad22: "&7View this player's punishment history."
+  95775788232dde97bf54: "&7View top players making money from /sell."
+  1db374293b27542ad944: "&7View your orders"
+  46ce05034b59e04d2504: "&7Violating server rules may result in punishments."
+  7a1d3a9bb2aa01eaa670: "&fVisit our website to purchase shards"
+  e1720394fca8ce607f74: "&aLe chat vocal est maintenant activé pour toi."
+  5aa41858ed2ebc6bf14e: "&bPolitique du chat vocal"
+  b67a2ecbcad09ce5e4a9: "&fLe chat vocal restera désactivé"
+  5a5ce38b62b3f30b6343: "&cLe chat vocal restera désactivé."
+  3d5023fe483edd45cc6a: "&ewarning"
+  ce21dedb44e5feb57949: "&8La valeur des objets"
+  2a00e391451cca3f96fd: "&7While the target remains online."
+  81bef46c18ae806ebe55: "&aWIN"
+  aa74f44319704bc89adb: "&7Winning slot"
+  adf51800259fcf71b0d7: "&cWipes the player when it bans"
+  50898441e556ba9c231a: "&cWorld not found."
+  e6e56275d95d20866969: "&bWorth browser"
+  376b5d6eafc4b584e1e1: "&7Write the file and reload, then leave this page."
+  ba4fdf76391fe006a1cb: "&7Writes the prefix onto that group so the tab and scoreboard can show it."
+  394970a6735d3e4df523: "&7Writes this file and reloads the plugin.\n&8Example: &fchange a price, then click here."
+  6c9fb8ad222b65a1c92e: "&cXP collection is disabled on this server."
+  eb9f760f2a1f633d0cd3: "&7Yaml: matching keys from v1 overlay onto v2. Extra crates and shard regions are added. database.yml is left alone."
+  9323a3581c4dae40eafa: "&aYes"
+  b48a1df9150c2e7d1554: "&ayes"
+  1540f27057c747932ab9: "&fOui, vas-y"
+  b44b0f14aca54c7ba4c4: "&cYou already joined FFA."
+  6652facdf5e548a3b7b6: "&eyou already requested a draw."
+  8343d3d58b779c310be5: "&cyou are afk. move to resume shard gain"
+  5376100a8804c5bed22f: "&eyou are already in the casual duel queue."
+  b2ff319774dd7e8c4d80: "&cyou are already in the queue."
+  e942cb71c7d43d778240: "&cYou are already inside an FFA arena."
+  4b9a5aa26cf24f9c468c: "&cyou are already opening a crate."
+  76b5168d0416d6cd6e56: "&7You are already viewing yourself."
+  70cf49d86986d04e82d8: "&7You are free to join again."
+  057f65d23c783562b1ff: "&7You are no longer in a team."
+  95dd217c8fcf51be88eb: "&cTu n'as pas le droit de faire ça."
+  506ce7fcbfbf84d17b0b: "&cYou are not allowed to look into this crate."
+  063d7e795a6024e2a17e: "&cYou are not allowed to open this crate."
+  736bff761d1c6221bbab: "&cyou are not in a duel or ffa arena/match."
+  a02a02141dd6cd55406e: "&cyou are not in a duel or queue."
+  d64f57f5e919fe446b5b: "&cTu n'es pas dans la file RTP."
+  ce32d4fc5df654b9e9f8: "&cYou are not inside an FFA arena or match."
+  2839e2baa75a01498ddb: "&eyou are out of the casual duel queue."
+  6bc6f2f2a5452dcaf45d: "&cYou are still finishing your previous FFA session."
+  a85344182a0f36969e03: "&cyou can only request a draw during an active duel."
+  4121e5b4ae9f89903217: "&cyou can only stack the same spawner type onto this block."
+  33a7f1b35af7c9f1d547: "&cYou cannot join FFA while another teleport is pending."
+  c40872bdb61d06fb5206: "&cYou cannot join FFA while combat tagged."
+  603af193d685a71e60cd: "&cYou cannot join FFA while using the duel system."
+  64c6a67dc138a3eb57d7: "&cYou cannot reload auction house settings."
+  891985855cdf4cc7560d: "&cYou cannot RTP in this world."
+  66dc06357a6a357670f2: "&cYou cannot set a home inside a duel arena or duel world."
+  0f652e8da366e909d398: "&cYou cannot set a home inside an FFA arena."
+  6ddc0b41f60175786406: "&cyou cannot use duels while inside the ffa system."
+  df62ce9389776187823c: "&cYou cannot use that auction house action."
+  24b7bcc29d5a7f619447: "&cYou cannot use that command during FFA."
+  ed2f82e36837b672ec31: "&cYou cannot use that fast-action setting."
+  a3e5b9288e9c0ee6d144: "&cyou cannot use TPA during a duel."
+  cb98072e9a4a1c899594: "&cYou do not have access to that spawner."
+  77642655c35c6a3f89ab: "&cyou do not have access to that spawner."
+  e7f3854522858d55bf83: "&cYou do not have permission to bind crate chests."
+  1684411a8ed67dea6649: "&cyou do not have permission to break that spawner."
+  74a03800ca59e0794fec: "&cYou do not have permission to buy this item."
+  2e27c47203bd9cf50048: "&cYou do not have permission to change crate types."
+  e83e6f457bf4b1f64a20: "&cYou do not have permission to change other players' gamemode."
+  dfe1507680bf43c6cd41: "&cYou do not have permission to create crates."
+  d92564b339c498f1bb79: "&cYou do not have permission to delete crates."
+  d5ef7441a3968ab4a9dc: "&cYou do not have permission to edit the config in game."
+  0669e8e82a06a423aa83: "&cYou do not have permission to give spawners."
+  65f04ba00cb18b56bf03: "&cYou do not have permission to import UltimateDonutSMP v1 data."
+  da381f4bc242ea0a93b4: "&cYou do not have permission to inspect crate chests."
+  924fe3ce777c5cd594d1: "&cVous n'êtes pas autorisé à inspecter les nettoyages du serveur."
+  ad8d1b7bf3214b340ba8: "&cYou do not have permission to inspect shards everywhere."
+  bc56f878baabb9adf294: "&cYou do not have permission to list bound crates."
+  5432482bc6533153ba1b: "&cyou do not have permission to manage duel arenas."
+  83e82849656c934ed939: "&cYou do not have permission to manage FFA arenas."
+  f6a9e02e4d6a903128d8: "&cYou do not have permission to manage maintenance mode."
+  b58d95e8a9a913f7b061: "&cYou do not have permission to manage the PvP arena."
+  4c2df4ac634c21fdba4e: "&cYou do not have permission to modify crate keys."
+  67a54b55615701211d17: "&cYou do not have permission to modify crate rewards."
+  010177e01accc9d0c38a: "&cYou do not have permission to open the spawner admin panel."
+  ccf027296aa4371cfd5b: "&cYou do not have permission to open the spawner panel."
+  b52358f093d12c9ef36e: "&cYou do not have permission to reload crate settings."
+  f54cbbdc0ca1d4c11c09: "&cyou do not have permission to reload duels."
+  31478b07e36483fc4aea: "&cYou do not have permission to reload FFA."
+  40853a35df5b369657ed: "&cYou do not have permission to reload plugin settings."
+  70c2a34a34e5f0ef5917: "&cYou do not have permission to reload spawners."
+  f33d86a81b5b4cf9482a: "&cYou do not have permission to remove spawners."
+  72c098dcd3815455d29f: "&cYou do not have permission to restore player data."
+  aa70fb35cdbe79e1c099: "&cYou do not have permission to run crate key-all."
+  4f91a31ea2694a70f75e: "&cYou do not have permission to set AFK."
+  1403afa1dfc25f678060: "&cYou do not have permission to set spawn."
+  f587ccf05f624251ce51: "&cYou do not have permission to unbind crate chests."
+  7fe54b9eacd8101e88b6: "&cYou do not have permission to use /crates."
+  02871a83b10efeda983b: "&cYou do not have permission to use /servers."
+  4adfa77d31eda12b5457: "&cYou do not have permission to use optimization tools."
+  55fcbe23543f04ce93db: "&cYou do not have permission to use setup tools."
+  6ed5a7ed99bcf7d42d15: "&cYou do not have permission to use this command."
+  e3823c2526f4ab38d9fa: "&cYou do not have permission to view admin sell statistics."
+  3e9b36948de5ed3985ae: "&cYou do not have permission to view other players' homes."
+  3eadc7233cb5cd14ebe5: "&cYou do not have permission to view player profiles."
+  97a59560c80db32ee2d8: "&cYou do not have permission to wipe player data."
+  d1100950fccb21711f32: "&cyou do not own that spawner."
+  ad468a3a7b453e04f072: "&cYou don't belong to this team."
+  cef3bded2a8e7f746e75: "&cYou have no home with that name."
+  1ee8b7a104ec637ab35b: "&cyou have no pending duel request."
+  4677dc806bfb50919693: "&fYou have tpauto on."
+  e8ca2131ddb38130287b: "&eyou left the ffa arena."
+  e89cfc4da7ae05da5da6: "&cYou must be holding a managed spawner item."
+  f90cb87034edb308327b: "&cYou must be in staff mode to use /vanish."
+  85657ed3e1bee47e69d6: "&cYou must specify an arena ID."
+  a820ea0955542875169e: "&cyou must specify an arena id."
+  af5d3fca49fd4128c661: "&cYou need Silk Touch to break this spawner!"
+  957a483ea983b7fef5e9: "&7You only need to meet &fone&7 of the listed requirements."
+  349833d059d2de4faf09: "&eYou qualify with one of these:"
+  2d159bdc5fd8b87353b0: "&aYou received the &6cuboid wand&a. &7Set both positions to continue."
+  452f87233281f67d1ecc: "&eyou remain in the ffa arena."
+  0bb096cf7de1fac07012: "&cTu as retiré ton consentement au chat vocal. Le chat vocal est de nouveau désactivé."
+  6c79d6ef2966a5c68dc1: "&cYou've reached your home limit or the home already exists at this name."
+  28050eb4267d94ddf353: "&cyour draw request expired."
+  bff0c42ffb8fa086a946: "&cVotre arène de duel se prépare."
+  adb5f32eb77898f535dd: "&cyour duel request could not start because no arena is available."
+  e5acd003c1d7c429e13c: "&cyour duel request was cleared."
+  ce612f3085bcc15318b7: "&eYour FFA session is already ending."
+  32e811fdee8c33e3da47: "&eYour FFA state was restored after reconnecting."
+  0f73c010f77e0e7b5c97: "&eYour inventory is being viewed by staff."
+  bbe9f22817ff45a16c93: "&cyour opponent is no longer online."
+  859c7d2692ea82d3f2f5: "&fYour Orders"
+  1c2111ae375b4960efb2: "&7Your original item stays in your inventory."
+  1289e561314acae2f43e: "&eyour outgoing duel request was cancelled."
+  0103f5a769f2f03a751d: "&cYour own rights can't be changed here."
+  e44143037309b01c8c2a: "&eyour pending duel request was cleared."
+  35598183a104a9db88ab: "&cVos données de joueur n'ont pas pu être chargées."
+  d5a608502c23ddbdaa34: "&cYour player data could not be loaded. Try again."
+  640b23f51102da733262: "&eVotre duel en préparation a été annulé."
+  1b51edc857c978c41b44: "&eTon rang"
+  54906c3f40c874950d97: "&eyour report was delivered locally, but redis is unavailable for cross-server delivery."
+  8efbea2629092c8b82a9: "&eyour request was delivered locally, but redis is unavailable for cross-server delivery."
+  45abf4f0e49712d78a15: "&cYour RTP is already in progress."
+  639842d4b658c61d370f: "&#00A4FC&lYour Server"
+  de5dc1b188c21517b558: "&7Your team has no members to display."
+  2d9d972dfab8790e3929: "&cYour team role does not allow that."
+  95ecda145eebcf5e7a2e: "&7Votre demande de téléportation a été refusée."
+  9f6b92f0601b601e3cb2: " &8| &a/draw To accept"
+  d2284e0aaedcffdb474c: "&e• &f20 viewers on average while you are live"
+  f816632c1efb5b0bbbb5: "&e• &fA Short with 30,000 plays"
+  c49e51a98d83b45cf806: "&e• &fA TikTok that reached 20,000 people"
+  eb52febcaa4b00be629c: "&e• &fA YouTube video that 3,000 people watched"
+  9be769aec3351637eb1c: "&8• &7Only videos from this season count"
+  ade2bfd5ddcb6df51327: "&8• &7Open a ticket on our Discord to apply"
+  a27a2969c61d578279d9: "&8• &7The server address has to be visible"
+  a224453fc00d59ef7746: "&8• &7You keep the rank for 60 days"
+  7e0c89289611a5b0dbec: "&e► Click to view items in this category"
+  bbe897d3e3d00915b317: "&e◄ Previous Category"
+  ff93846edf0ebcf2c1c8: "&a✈ &7Tu peux &avoler maintenant"
+  163b23eb7a8bf54dd340: "&c✖ &7Personne d'autre n'est connecté"
+  393d9aa16f6455c17b08: "&c✗ &7Te voilà &cde retour au sol"
 QUICK_BUY:
   BEDROCK:
     CATALOGUE_TITLE: 'Choisis un objet'

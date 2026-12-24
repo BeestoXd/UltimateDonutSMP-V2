@@ -109,6 +109,34 @@ GUI:
         NAME: '&fNext page'
         LORE:
           - '&7Go to page &f{page}'
+  # The question before an item is bought
+  CONFIRM_PURCHASE:
+    TITLE: '&8Confirm purchase'
+    ITEM:
+      SLOT: 13
+    PREVIEW_LORE: '&8Click to look inside'
+    CONFIRM:
+      SLOT: 15
+      MATERIAL: LIME_STAINED_GLASS_PANE
+      NAME: '&aConfirm purchase'
+      LORE:
+        - '&7Price: {price}'
+        - '&eClick to purchase'
+    CANCEL:
+      SLOT: 11
+      MATERIAL: RED_STAINED_GLASS_PANE
+      NAME: '&cCancel'
+      LORE:
+        - '&7Return to auction house'
+  # A look into a shulker box
+  SHULKER_PREVIEW:
+    TITLE: '&8Preview: {item}'
+    BACK:
+      SLOT: 49
+      MATERIAL: ARROW
+      NAME: '&fBack to auction'
+      LORE:
+        - '&7Return to the auction browser'
   MY_LISTINGS:
     TITLE: 'Auction -> My Listings'
     SIZE: 54

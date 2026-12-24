@@ -1069,6 +1069,12 @@ QUICK-BUY:
       MATERIAL: HOPPER
       NAME: '&fFilter'
       LORE: '&o&7Next option'
+      # The names of the options below the lore
+      OPTIONS:
+        DEFAULT: 'Default'
+        CHEAPEST: 'Cheapest'
+        MOST_EXPENSIVE: 'Most Expensive'
+        NAME: 'Name'
     REFRESH:
       SLOT: 48
       MATERIAL: ENDER_CHEST
@@ -1181,6 +1187,12 @@ YOUR-ITEMS:
       NAME: '&fFilter'
       LORE:
       - '&o&7Next option'
+      # The names of the options below the lore
+      OPTIONS:
+        DEFAULT: 'Default'
+        LOWEST_PRICE: 'Lowest Price'
+        HIGHEST_PRICE: 'Highest Price'
+        RECENTLY_LISTED: 'Recently Listed'
     QUICK-BUY:
       SLOT: 48
       MATERIAL: ENDER_CHEST
