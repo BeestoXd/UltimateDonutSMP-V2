@@ -18,7 +18,7 @@ class PvpMatchTest {
     private static final UUID STRANGER = UUID.fromString("00000000-0000-0000-0000-0000000000c3");
 
     private static PvpMatch match() {
-        return new PvpMatch(1L, FIRST, "SamirSpider", SECOND, "Nexf", "warrior", 1_000L);
+        return new PvpMatch(1L, FIRST, "Alice", SECOND, "Bob", "warrior", 1_000L);
     }
 
     @Test

@@ -62,8 +62,8 @@ function seedDatabase(file) {
   `);
 
   const now = Date.now();
-  database.prepare('INSERT INTO players (uuid, username) VALUES (?,?)').run(ALICE, 'SamirSpider');
-  database.prepare('INSERT INTO players (uuid, username) VALUES (?,?)').run(BOB, 'Nexf');
+  database.prepare('INSERT INTO players (uuid, username) VALUES (?,?)').run(ALICE, 'Alice');
+  database.prepare('INSERT INTO players (uuid, username) VALUES (?,?)').run(BOB, 'Bob');
   const insertStats = database.prepare(`
     INSERT INTO pvp_stats (player_uuid, elo, pvp_level, kills, deaths, streak, best_streak, arena_joins, updated_at)
     VALUES (?,?,?,?,?,?,?,?,?)
@@ -75,22 +75,22 @@ function seedDatabase(file) {
       winner_uuid, result, started_at, ended_at, one_hits, two_hits, one_crystals, two_crystals,
       one_elo_before, two_elo_before, one_elo_delta, two_elo_delta, one_final_health, two_final_health, max_health)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-  `).run(ALICE, 'SamirSpider', BOB, 'Nexf', 'warrior', BOB, 'DECIDED', 1000, 9000,
+  `).run(ALICE, 'Alice', BOB, 'Bob', 'warrior', BOB, 'DECIDED', 1000, 9000,
     0, 5, 0, 0, 985, 1020, -15, 20, 0, 7, 20);
   database.prepare(`
     INSERT INTO pvp_sync_codes (code, player_uuid, player_name, created_at, expires_at)
     VALUES (?,?,?,?,?)
-  `).run('ouw5rp', BOB, 'Nexf', now, now + 600_000);
+  `).run('ouw5rp', BOB, 'Bob', now, now + 600_000);
   database.close();
 }
 
 test('stats resolve by username and by uuid', async () => {
-  const byName = await pvp.findStats('nexf');
-  assert.equal(byName.username, 'Nexf');
+  const byName = await pvp.findStats('bob');
+  assert.equal(byName.username, 'Bob');
   assert.equal(byName.elo, 1040);
   assert.equal(byName.level, 7);
 
-  assert.equal((await pvp.findStats(ALICE)).username, 'SamirSpider');
+  assert.equal((await pvp.findStats(ALICE)).username, 'Alice');
   assert.equal(await pvp.findStats('nobody'), null);
 });
 
@@ -110,9 +110,9 @@ test('every leaderboard type runs against the real schema', async () => {
 });
 
 test('leaderboards are ordered and name the right player', async () => {
-  assert.equal((await pvp.getTierLeaderboard('elo', 10))[0].username, 'Nexf');
-  assert.equal((await pvp.getTierLeaderboard('wins', 10))[0].username, 'Nexf');
-  assert.equal((await pvp.getTierLeaderboard('losses', 10))[0].username, 'SamirSpider');
+  assert.equal((await pvp.getTierLeaderboard('elo', 10))[0].username, 'Bob');
+  assert.equal((await pvp.getTierLeaderboard('wins', 10))[0].username, 'Bob');
+  assert.equal((await pvp.getTierLeaderboard('losses', 10))[0].username, 'Alice');
 });
 
 test('the match watcher reads forward from an id and stops', async () => {
@@ -136,7 +136,7 @@ test('a match row keeps both sides apart', async () => {
 test('sync codes are looked up without case mattering', async () => {
   const entry = await pvp.findSyncCode('OUW5RP');
   assert.equal(entry.uuid, BOB);
-  assert.equal(entry.name, 'Nexf');
+  assert.equal(entry.name, 'Bob');
   assert.ok(entry.expiresAt > Date.now());
 
   assert.equal(await pvp.findSyncCode('zzzzzz'), null);
@@ -157,12 +157,12 @@ test('a rank is the highest one the elo reaches', () => {
 test('links are one per Discord user and one per account', () => {
   assert.equal(links.getLink('discord-1'), null);
 
-  links.link('discord-1', BOB, 'Nexf', 'ouw5rp');
+  links.link('discord-1', BOB, 'Bob', 'ouw5rp');
   assert.equal(links.getLink('discord-1').player_uuid, BOB);
   assert.equal(links.isCodeUsed('OUW5RP'), true, 'a spent code cannot be claimed again');
   assert.equal(links.isCodeUsed('abc123'), false);
 
-  links.link('discord-2', BOB, 'Nexf', 'newcode');
+  links.link('discord-2', BOB, 'Bob', 'newcode');
   assert.equal(links.getLink('discord-1'), null, 'relinking moves the account rather than duplicating it');
   assert.equal(links.getLink('discord-2').player_uuid, BOB);
 
@@ -176,23 +176,23 @@ test('watcher state survives a read back', () => {
   assert.equal(links.getState('never_set', '0'), '0');
 });
 
-test('the embeds carry what the screenshots show', async () => {
-  const stats = await pvp.findStats('nexf');
+test('the embeds show the players, their ranks and the result', async () => {
+  const stats = await pvp.findStats('bob');
   const record = await pvp.getRecord(BOB);
   const [match] = await pvp.getMatchesAfter(0, 10);
   const board = await pvp.getTierLeaderboard('elo', 10);
 
-  const statsEmbed = modules.embeds.createCompetitiveStatsEmbed(stats, record, 'Hugster').toJSON();
-  assert.equal(statsEmbed.title, "Nexf's Stats");
+  const statsEmbed = modules.embeds.createCompetitiveStatsEmbed(stats, record, 'Viewer').toJSON();
+  assert.equal(statsEmbed.title, "Bob's Stats");
   assert.match(JSON.stringify(statsEmbed.fields), /HT3/);
 
-  const boardEmbed = modules.embeds.createTierLeaderboardEmbed('elo', board, 'Hugster').toJSON();
-  assert.match(boardEmbed.description, /Nexf/);
-  assert.match(boardEmbed.description, /SamirSpider/);
+  const boardEmbed = modules.embeds.createTierLeaderboardEmbed('elo', board, 'Viewer').toJSON();
+  assert.match(boardEmbed.description, /Bob/);
+  assert.match(boardEmbed.description, /Alice/);
 
   const matchEmbed = modules.embeds.createMatchResultEmbed(match).toJSON();
-  assert.match(matchEmbed.title, /SamirSpider vs Nexf/);
-  assert.match(matchEmbed.fields[0].value, /Nexf/);
+  assert.match(matchEmbed.title, /Alice vs Bob/);
+  assert.match(matchEmbed.fields[0].value, /Bob/);
   assert.match(matchEmbed.fields[1].value, /8s/);
   assert.match(JSON.stringify(matchEmbed.fields), /7\.0 \/ 20\.0/);
   assert.match(JSON.stringify(matchEmbed.fields), /\(\+20\)/);

@@ -651,7 +651,7 @@ public final class FriendsDialog extends PlayerListDialog {
         return name != null ? name : input(response, "query");
     }
 
-    /** Braces instead of percent signs, matching the counters in the reference config. */
+    /** The counters in the title are written in braces, as {@code {friends}} and {@code {following}}. */
     private static String applyBraces(String text, Map<String, String> tokens) {
         if (text == null) {
             return null;
