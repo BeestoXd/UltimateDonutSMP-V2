@@ -549,8 +549,8 @@ blacklist in `shop.yml` does not; put an order block in `orders.yml` if that is 
 menus is built from the categories in [filter.yml](Config-filter.yml) — `Blocks`, `Tools`, `Food`,
 `Combat`, `Potions`, `Books`, `Ingredients` and `Utilities` — which is the same list the rest of the
 plugin uses for item categorisation. `CATEGORY_FILTERS` in `orders.yml` is only consulted if
-`filter.yml` produces nothing usable, and a single hardcoded `BLOCKS` category is the last resort. If
-you want to change what the category buttons show, edit `filter.yml`.
+`filter.yml` produces nothing usable. If you want to change what the category buttons show, edit
+`filter.yml`. An item in no category can still be ordered: it is in the whole list and in the search.
 
 Bedrock players with Floodgate and `BEDROCK.ENABLED` get native forms for browsing, creating, and editing orders. Amounts and prices take the same shorthand as everywhere else (`1k`, `1.5M`). When something is wrong, the form comes back with the reason and with what was typed. Java players get the chest menus. Bedrock players without Floodgate get those chests too. On that chest, quantity, price, and the item search are a sign for Java. Bedrock gets a form with a text field, or a question in chat when the server has no Floodgate. `64` and `30k` fill in the draft. Closing the form, or `cancel` in chat, leaves the draft where it was. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so those prompts never use the sign. `SEARCH_SIGN`, `AMOUNT_SIGN`, and `PRICE_SIGN` are only the Java sign text.
 
