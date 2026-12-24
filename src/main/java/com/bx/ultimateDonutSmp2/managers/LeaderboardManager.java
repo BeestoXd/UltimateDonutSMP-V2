@@ -92,7 +92,7 @@ public class LeaderboardManager {
 
     public String getDisplayName(LeaderboardType type) {
         String configured = plugin.getConfigManager().getMenus()
-                .getString("LEADERBOARDS-MENU.TYPE-NAMES." + type.getConfigKey(), prettify(type));
+                .getString("TOP-PLAYERS-MENU.TYPE-LABELS." + type.getConfigKey(), prettify(type));
         return plugin.getCurrencyManager().applyStaticPlaceholders(configured);
     }
 

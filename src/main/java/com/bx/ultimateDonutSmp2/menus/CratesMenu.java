@@ -54,7 +54,7 @@ public class CratesMenu extends BaseMenu {
     @Override
     public void handleClick(int slot, Player player) {
         if (slot == closeSlot) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             player.closeInventory();
             return;
         }
@@ -64,7 +64,7 @@ public class CratesMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         CrateManager.CrateDefinition definition = plugin.getCrateManager().getCrate(crateId);
         boolean gacha = definition != null && definition.openType() == CrateManager.OpenType.GACHA;
         CrateManager.OpenResult result = plugin.getCrateManager().startOpening(player, crateId, gacha);

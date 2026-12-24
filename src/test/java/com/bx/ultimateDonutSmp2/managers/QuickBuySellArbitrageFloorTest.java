@@ -116,11 +116,11 @@ class QuickBuySellArbitrageFloorTest {
         serverField.set(null, server);
 
         YamlConfiguration worthConfig = new YamlConfiguration();
-        worthConfig.set("TYPE.ORES.NETHERITE_BLOCK", 225_000.0);
+        worthConfig.set("PRICES.ORES.NETHERITE_BLOCK", 225_000.0);
 
         YamlConfiguration menus = new YamlConfiguration();
-        menus.set("PROGRESS-MENU.ENABLED", true);
-        menus.set("PROGRESS-MENU.LEVEL", List.of(
+        menus.set("SELL-PROGRESS-MENU.ENABLED", true);
+        menus.set("SELL-PROGRESS-MENU.LEVEL", List.of(
                 25_000L, 150_000L, 500_000L, 1_000_000L, 5_000_000L, 25_000_000L
         ));
 

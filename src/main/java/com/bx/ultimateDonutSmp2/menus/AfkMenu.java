@@ -8,8 +8,8 @@ public class AfkMenu extends TeleportAreaMenu {
     public AfkMenu(UltimateDonutSmp2 plugin) {
         super(
                 plugin,
-                plugin.getConfigManager().getMenus().getString("AFK-MENU.TITLE", "&8AFK areas"),
-                plugin.getConfigManager().getMenus().getInt("AFK-MENU.SIZE", 54)
+                plugin.getConfigManager().getMenus().getString("AFK-PICKER-MENU.TITLE", "&8Pick an AFK Area"),
+                plugin.getConfigManager().getMenus().getInt("AFK-PICKER-MENU.SIZE", 54)
         );
     }
 
@@ -20,7 +20,7 @@ public class AfkMenu extends TeleportAreaMenu {
 
     @Override
     protected String getMenuPath() {
-        return "AFK-MENU";
+        return "AFK-PICKER-MENU";
     }
 
     @Override
@@ -30,7 +30,7 @@ public class AfkMenu extends TeleportAreaMenu {
 
     @Override
     protected String getEmptyTitle() {
-        return "&cNo AFK areas";
+        return "&cNo AFK area is set up yet";
     }
 
     @Override

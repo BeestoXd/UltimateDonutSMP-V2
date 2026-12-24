@@ -88,20 +88,20 @@ class MenuPlaceholderMaterialTest {
 
         List<String> targetMenus = List.of(
                 "SELLALL-CONFIRM-MENU",
-                "TPA-CONFIRM-MENU",
-                "WORTH-MENU",
-                "SELL-HISTORY-MENU",
-                "PURCHASE-SHOP-MENU",
-                "SERVER-INFO-MENU",
-                "MEDIA-MENU",
-                "RULES-MENU",
+                "TPA-PROMPT-MENU",
+                "PRICE-LIST-MENU",
+                "SALES-LOG-MENU",
+                "CHECKOUT-MENU",
+                "GUIDE-MENU",
+                "MEDIA-RANK-MENU",
+                "RULE-PAGES-MENU",
                 "CONFIRM-KILL-MENU"
         );
 
         for (String menuKey : targetMenus) {
             assertTrue(menus.contains(menuKey), "menus.yml must contain " + menuKey);
-            String rawMat = menus.getString(menuKey + ".PLACEHOLDER-MATERIAL");
-            assertNotNull(rawMat, menuKey + " must define PLACEHOLDER-MATERIAL");
+            String rawMat = menus.getString(menuKey + ".FILLER-MATERIAL");
+            assertNotNull(rawMat, menuKey + " must define FILLER-MATERIAL");
             assertFalse(rawMat.isBlank(), menuKey + ".PLACEHOLDER-MATERIAL must not be blank");
             Material parsed = ItemUtils.parseMaterial(rawMat, null);
             assertNotNull(parsed, menuKey + ".PLACEHOLDER-MATERIAL (" + rawMat + ") must be a valid Bukkit Material");

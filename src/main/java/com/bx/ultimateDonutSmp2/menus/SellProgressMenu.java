@@ -31,7 +31,7 @@ public class SellProgressMenu extends BaseMenu {
 
     public SellProgressMenu(UltimateDonutSmp2 plugin, SellCategory category) {
         super(plugin, plugin.getConfigManager().getMenus().getString(
-                "PROGRESS-MENU.TITLE." + category.getConfigKey(),
+                "SELL-PROGRESS-MENU.TITLE." + category.getConfigKey(),
                 "&8Sell progress"
         ), SIZE);
         this.category = category;
@@ -52,13 +52,13 @@ public class SellProgressMenu extends BaseMenu {
     @Override
     public void handleClick(int slot, Player player) {
         if (slot == TYPE_BUTTON_SLOT) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             new WorthMenu(plugin, 1, WorthMenu.SortMode.CATEGORY, category, this).open(player);
             return;
         }
 
         if (slot == PREVIOUS_BUTTON_SLOT || slot == NEXT_BUTTON_SLOT) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             new SellProgressMenu(plugin, neighbour(slot == NEXT_BUTTON_SLOT ? 1 : -1)).open(player);
             return;
         }
@@ -67,12 +67,12 @@ public class SellProgressMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         new SellMenu(plugin).open(player);
     }
 
     private void buildTypeButton(FileConfiguration menus) {
-        String path = "PROGRESS-MENU.TYPE-BUTTON";
+        String path = "SELL-PROGRESS-MENU.TYPE-ICON";
         Material material = ItemUtils.parseMaterial(
                 menus.getString(path + ".MATERIAL." + category.getConfigKey(), "STONE")
         );
@@ -90,19 +90,19 @@ public class SellProgressMenu extends BaseMenu {
     private void buildProgressButtons(Player player, FileConfiguration menus) {
         Map<SellCategory, Double> progress = plugin.getShopManager().getSellProgress(player.getUniqueId());
         ShopManager.SellProgressInfo info = plugin.getShopManager().getSellProgressInfo(progress, category);
-        List<Long> levels = menus.getLongList("PROGRESS-MENU.LEVEL");
+        List<Long> levels = menus.getLongList("SELL-PROGRESS-MENU.LEVEL");
 
         for (int index = 0; index < Math.min(levels.size(), PROGRESS_SLOTS.size()); index++) {
             int slot = PROGRESS_SLOTS.get(index);
             long targetGoal = levels.get(index);
 
             if (index < info.completedLevels()) {
-                String title = menus.getString("PROGRESS-MENU.COMPLETED-BUTTON.TITLE", "&aCompleted");
+                String title = menus.getString("SELL-PROGRESS-MENU.FINISHED-TIER-BUTTON.TITLE", "&aCompleted");
                 Material material = ItemUtils.parseMaterial(
-                        menus.getString("PROGRESS-MENU.COMPLETED-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE")
+                        menus.getString("SELL-PROGRESS-MENU.FINISHED-TIER-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE")
                 );
                 List<String> lore = applyProgressPlaceholders(
-                        menus.getStringList("PROGRESS-MENU.COMPLETED-BUTTON.LORE"),
+                        menus.getStringList("SELL-PROGRESS-MENU.FINISHED-TIER-BUTTON.LORE"),
                         getTierMultiplier(index),
                         100,
                         targetGoal,
@@ -114,12 +114,12 @@ public class SellProgressMenu extends BaseMenu {
             }
 
             if (index == info.completedLevels() && !info.maxed()) {
-                String title = menus.getString("PROGRESS-MENU.WORKING-BUTTON.TITLE", "&eWorking");
+                String title = menus.getString("SELL-PROGRESS-MENU.CURRENT-TIER-BUTTON.TITLE", "&eWorking");
                 Material material = ItemUtils.parseMaterial(
-                        menus.getString("PROGRESS-MENU.WORKING-BUTTON.MATERIAL", "YELLOW_STAINED_GLASS_PANE")
+                        menus.getString("SELL-PROGRESS-MENU.CURRENT-TIER-BUTTON.MATERIAL", "YELLOW_STAINED_GLASS_PANE")
                 );
                 List<String> lore = applyProgressPlaceholders(
-                        menus.getStringList("PROGRESS-MENU.WORKING-BUTTON.LORE"),
+                        menus.getStringList("SELL-PROGRESS-MENU.CURRENT-TIER-BUTTON.LORE"),
                         info.nextMultiplierDisplay(),
                         info.percentage(),
                         info.earned(),
@@ -133,11 +133,11 @@ public class SellProgressMenu extends BaseMenu {
 
     private void buildBackButton(FileConfiguration menus) {
         Material material = ItemUtils.parseMaterial(
-                menus.getString("PROGRESS-MENU.BACK-BUTTON.MATERIAL",
-                menus.getString("GLOBAL.PAGE-MENU.MATERIAL", "BARRIER"))
+                menus.getString("SELL-PROGRESS-MENU.RETURN-BUTTON.MATERIAL",
+                menus.getString("GLOBAL.PAGING.MATERIAL", "BARRIER"))
         );
-        String title = menus.getString("GLOBAL.PAGE-MENU.BACK-BUTTON", "&cBack");
-        List<String> lore = menus.getStringList("GLOBAL.PAGE-MENU.BACK-LORE");
+        String title = menus.getString("GLOBAL.PAGING.RETURN-BUTTON", "&cBack");
+        List<String> lore = menus.getStringList("GLOBAL.PAGING.RETURN-LORE");
         set(BACK_BUTTON_SLOT, ItemUtils.createItem(material, title, lore));
     }
 
@@ -149,15 +149,15 @@ public class SellProgressMenu extends BaseMenu {
 
     private void buildCategoryButtons(FileConfiguration menus) {
         setCategoryButton(menus, PREVIOUS_BUTTON_SLOT, "PREVIOUS-BUTTON", "&e◄ Previous Category", neighbour(-1));
-        setCategoryButton(menus, NEXT_BUTTON_SLOT, "NEXT-BUTTON", "&eNext Category ►", neighbour(1));
+        setCategoryButton(menus, NEXT_BUTTON_SLOT, "FORWARD-BUTTON", "&eNext Category ►", neighbour(1));
     }
 
     private void setCategoryButton(FileConfiguration menus, int slot, String key, String defaultTitle, SellCategory target) {
-        String path = "PROGRESS-MENU." + key;
+        String path = "SELL-PROGRESS-MENU." + key;
         Material material = ItemUtils.parseMaterial(menus.getString(path + ".MATERIAL", "ARROW"));
         String title = menus.getString(path + ".TITLE", defaultTitle);
         String targetName = menus.getString(
-                "PROGRESS-MENU.TYPE-BUTTON.TITLE." + target.getConfigKey(), target.name());
+                "SELL-PROGRESS-MENU.TYPE-ICON.TITLE." + target.getConfigKey(), target.name());
         List<String> lore = menus.getStringList(path + ".LORE").stream()
                 .map(line -> line.replace("{category}", targetName))
                 .toList();
@@ -190,7 +190,7 @@ public class SellProgressMenu extends BaseMenu {
     }
 
     private String buildCompletedBar(FileConfiguration menus) {
-        String symbol = menus.getString("PROGRESS-MENU.PROGRESS-BAR", "\u25A0");
+        String symbol = menus.getString("SELL-PROGRESS-MENU.BAR", "\u25A0");
         return "&#6BF18D" + symbol.repeat(10);
     }
 }

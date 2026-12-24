@@ -29,7 +29,7 @@ public class RenameCommand implements CommandExecutor {
         }
 
         if (!PermissionUtils.has(player, PERMISSION)) {
-            player.sendMessage(ColorUtils.toComponent("&cYou do not have permission."));
+            player.sendMessage(ColorUtils.toComponent("&cYou are not allowed to do that."));
             return true;
         }
 
@@ -41,7 +41,7 @@ public class RenameCommand implements CommandExecutor {
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item == null || item.getType().isAir()) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessageOrDefault("RENAME.NO_ITEM", "&cYou must hold an item to rename it")
+                    plugin.getConfigManager().getMessageOrDefault("RENAME.EMPTY_HAND", "&c✖ &7Hold the item you want to rename")
             ));
             return true;
         }
@@ -49,7 +49,7 @@ public class RenameCommand implements CommandExecutor {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessageOrDefault("RENAME.META_ERROR", "&cThis item cannot be renamed")
+                    plugin.getConfigManager().getMessageOrDefault("RENAME.ITEM_REFUSED", "&c⚠ &7This item can't carry a name")
             ));
             return true;
         }

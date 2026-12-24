@@ -47,7 +47,7 @@ Once both corners are set the wand is removed from your inventory automatically 
 | --- | --- | --- |
 | `spawn` | `CUBOID-BINDS.SPAWN`, a list | Regions treated as spawn. Multiple regions can be bound |
 | `shard` | `SHARDS.CUBOIDS.REGIONS.<name>` | Enables shard rewards for that region and marks it bound |
-| `rtp-zone` | `RTP-ZONE.CUBOID`, a single value | The region that triggers the RTP countdown |
+| `rtp-zone` | `GROUP-RTP.CUBOID`, a single value | The region that triggers the RTP countdown |
 | `rtp-queue` | `QUEUE.CUBOID` in [rtp.yml](Config-rtp.yml) | The region used for RTP queue matchmaking |
 
 `CUBOID-BINDS` also carries an `AFK` list, which is not settable through `/cuboid bind`. Use `/ultimatedonutsmp2 setup setafk` or edit `config.yml` directly.
@@ -61,7 +61,7 @@ Being inside a bound spawn or AFK region changes several unrelated behaviours, s
 - `PREVENT-ITEM-DROP.SPAWN` and `PREVENT-ITEM-DROP.AFK` in `config.yml` stop items being dropped inside those areas. `ultimatedonutsmp2.preventdrop.bypass` exempts a player.
 - `AFKManager` uses the spawn cuboid to decide whether a player counts as at spawn.
 - Non-staff flight requires `FLY-SYSTEM.PLAYER-FLY-PERMISSION` and only works inside spawn or a cuboid; `FLY-SYSTEM.AUTO-DISABLE-OUTSIDE` turns it off again on leaving.
-- Shard regions under `SHARDS.CUBOIDS.REGIONS.<name>` each have their own reward interval, `EXCLUDED-WORLDS`, and anti-idle rules such as `MIN-MOVEMENT-BLOCKS` and `RECENT-MOVEMENT-WINDOW`. The top-level `SHARDS` keys are only a fallback used when no region is configured.
+- Shard regions under `SHARDS.CUBOIDS.REGIONS.<name>` each have their own reward interval, `SKIPPED-WORLDS`, and anti-idle rules such as `MIN-MOVEMENT-BLOCKS` and `RECENT-MOVEMENT-WINDOW`. The top-level `SHARDS` keys are only a fallback used when no region is configured.
 
 ---
 

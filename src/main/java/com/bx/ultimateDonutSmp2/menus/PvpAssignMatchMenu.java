@@ -104,14 +104,14 @@ public class PvpAssignMatchMenu extends BaseMenu {
             } else {
                 secondUuid = nextPlayer(secondUuid, firstUuid);
             }
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
 
         if (slot == KIT_SLOT) {
             kitId = nextKit();
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
@@ -127,7 +127,7 @@ public class PvpAssignMatchMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
         plugin.getPvpMatchManager().startMatch(first, second, kitId, player);
     }

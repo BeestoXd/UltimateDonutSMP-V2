@@ -47,8 +47,8 @@ class WorthManagerTest {
         setupMockServer();
 
         org.bukkit.configuration.file.YamlConfiguration worthConfig = new org.bukkit.configuration.file.YamlConfiguration();
-        worthConfig.set("TYPE.ARMOR_AND_TOOLS.DIAMOND_SWORD", 50.0);
-        worthConfig.set("TYPE.BOOK.ENCHANTED_BOOK:SHARPNESS:5", 1500.0);
+        worthConfig.set("PRICES.GEAR.DIAMOND_SWORD", 50.0);
+        worthConfig.set("PRICES.BOOK.ENCHANTED_BOOK:SHARPNESS:5", 1500.0);
 
         UltimateDonutSmp2 plugin = createMockPlugin(worthConfig);
         WorthManager worthManager = new WorthManager(plugin);
@@ -68,8 +68,8 @@ class WorthManagerTest {
         setupMockServer();
 
         org.bukkit.configuration.file.YamlConfiguration worthConfig = new org.bukkit.configuration.file.YamlConfiguration();
-        worthConfig.set("TYPE.ARMOR_AND_TOOLS.DIAMOND_SWORD", 50.0);
-        worthConfig.set("TYPE.BOOK.ENCHANTED_BOOK:SHARPNESS:5", 1500.0);
+        worthConfig.set("PRICES.GEAR.DIAMOND_SWORD", 50.0);
+        worthConfig.set("PRICES.BOOK.ENCHANTED_BOOK:SHARPNESS:5", 1500.0);
 
         UltimateDonutSmp2 plugin = createMockPlugin(worthConfig);
         WorthManager worthManager = new WorthManager(plugin);
@@ -87,7 +87,7 @@ class WorthManagerTest {
     @Test
     void findMaterialResolvesSnakeCaseAndPrettifiedNames() throws Exception {
         org.bukkit.configuration.file.YamlConfiguration worthConfig = new org.bukkit.configuration.file.YamlConfiguration();
-        worthConfig.set("TYPE.BLOCKS.ACACIA_PRESSURE_PLATE", 25.0);
+        worthConfig.set("PRICES.BLOCKS.ACACIA_PRESSURE_PLATE", 25.0);
         worthConfig.set("TYPE.MISC.DRAGON_EGG", 6400000000.0);
 
         UltimateDonutSmp2 plugin = createMockPlugin(worthConfig);
@@ -147,7 +147,7 @@ class WorthManagerTest {
 
         org.bukkit.configuration.file.YamlConfiguration worthConfig = new org.bukkit.configuration.file.YamlConfiguration();
         worthConfig.set("CONTAINER.ENABLED", false);
-        worthConfig.set("TYPE.ORES.DIAMOND", 100.0);
+        worthConfig.set("PRICES.ORES.DIAMOND", 100.0);
 
         WorthManager worthManager = new WorthManager(createMockPlugin(worthConfig));
         WorthResult result = worthManager.resolveWorth(
@@ -233,11 +233,11 @@ class WorthManagerTest {
         org.bukkit.configuration.file.YamlConfiguration config = new org.bukkit.configuration.file.YamlConfiguration();
         config.load(java.nio.file.Path.of("src/main/resources", "config.yml").toFile());
 
-        assertTrue(config.isConfigurationSection("WORTH-LORE"));
-        assertTrue(config.getBoolean("WORTH-LORE.ENABLED"));
-        assertEquals("&#00FC00$ &f%price%", config.getString("WORTH-LORE.FORMAT"));
-        assertFalse(config.getString("WORTH-LORE.FORMAT").contains("~"));
-        assertFalse(config.getString("WORTH-LORE.FORMAT").toLowerCase(java.util.Locale.ROOT).contains("worth:"));
+        assertTrue(config.isConfigurationSection("PRICE-TAG"));
+        assertTrue(config.getBoolean("PRICE-TAG.ENABLED"));
+        assertEquals("&#00FC00$ &f%price%", config.getString("PRICE-TAG.FORMAT"));
+        assertFalse(config.getString("PRICE-TAG.FORMAT").contains("~"));
+        assertFalse(config.getString("PRICE-TAG.FORMAT").toLowerCase(java.util.Locale.ROOT).contains("worth:"));
     }
 
     @Test
@@ -255,11 +255,11 @@ class WorthManagerTest {
         setupMockServer();
 
         org.bukkit.configuration.file.YamlConfiguration worthConfig = new org.bukkit.configuration.file.YamlConfiguration();
-        worthConfig.set("TYPE.BLOCKS.CRAFTING_TABLE", 55.0);
+        worthConfig.set("PRICES.BLOCKS.CRAFTING_TABLE", 55.0);
 
         org.bukkit.configuration.file.YamlConfiguration mainConfig = new org.bukkit.configuration.file.YamlConfiguration();
-        mainConfig.set("WORTH-LORE.ENABLED", true);
-        mainConfig.set("WORTH-LORE.FORMAT", "&#00FC00$ &f%price%");
+        mainConfig.set("PRICE-TAG.ENABLED", true);
+        mainConfig.set("PRICE-TAG.FORMAT", "&#00FC00$ &f%price%");
 
         UltimateDonutSmp2 plugin = createMockPlugin(worthConfig, mainConfig);
         attachCurrencyManager(plugin);
@@ -300,10 +300,10 @@ class WorthManagerTest {
     @Test
     void anUntouchedLegacyWorthFormatBecomesTheCurrencyIconLine() throws Exception {
         org.bukkit.configuration.file.YamlConfiguration mainConfig = new org.bukkit.configuration.file.YamlConfiguration();
-        mainConfig.set("WORTH-LORE.FORMAT", "&7Worth: &a$%price%");
+        mainConfig.set("PRICE-TAG.FORMAT", "&7Worth: &a$%price%");
 
         org.bukkit.configuration.file.YamlConfiguration worthConfig = new org.bukkit.configuration.file.YamlConfiguration();
-        worthConfig.set("TYPE.BLOCKS.CRAFTING_TABLE", 55.0);
+        worthConfig.set("PRICES.BLOCKS.CRAFTING_TABLE", 55.0);
 
         setupMockServer();
         UltimateDonutSmp2 plugin = createMockPlugin(worthConfig, mainConfig);
@@ -327,7 +327,7 @@ class WorthManagerTest {
     @Test
     void turningTheWorthLoreSwitchOffHidesTheLineFromEveryone() throws Exception {
         org.bukkit.configuration.file.YamlConfiguration mainConfig = new org.bukkit.configuration.file.YamlConfiguration();
-        mainConfig.set("WORTH-LORE.ENABLED", false);
+        mainConfig.set("PRICE-TAG.ENABLED", false);
 
         UltimateDonutSmp2 plugin = createMockPlugin(new org.bukkit.configuration.file.YamlConfiguration(), mainConfig);
         WorthManager worthManager = new WorthManager(plugin);

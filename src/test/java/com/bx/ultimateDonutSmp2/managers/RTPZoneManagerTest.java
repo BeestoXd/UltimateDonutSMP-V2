@@ -16,7 +16,7 @@ class RTPZoneManagerTest {
     void bundledConfigDefinesDefaultTitleFadeOut() {
         var file = new java.io.File("src/main/resources/config.yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-        assertEquals(10, config.getInt("RTP-ZONE.TITLE-FADE-OUT-TICKS"));
+        assertEquals(10, config.getInt("GROUP-RTP.TITLE-FADE-OUT-TICKS"));
     }
 
     @Test

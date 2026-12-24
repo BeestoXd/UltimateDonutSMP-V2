@@ -54,7 +54,7 @@ public class CreateCommand implements CommandExecutor {
 
         Player target = Bukkit.getPlayerExact(args[targetIndex]);
         if (target == null) {
-            plugin.getDuelManager().sendMessage(player, "PLAYER_NOT_ONLINE", "&cthat player is not online.");
+            plugin.getDuelManager().sendMessage(player, "PLAYER_NOT_ONLINE", "&cthat player is offline right now.");
             return true;
         }
 

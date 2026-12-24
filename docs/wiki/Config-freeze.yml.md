@@ -47,11 +47,11 @@ UltimateDonutSMP2 - Freeze System Configuration
 | `FREEZE.EXEMPT-PERMISSION` | `string` | Any text | `ultimatedonutsmp2.staff.freeze.exempt` | Permission node granting exemption from being frozen |
 | `FREEZE.ADMIN-PERMISSION` | `string` | Any text | `ultimatedonutsmp2.admin.freeze` | Permission node to reload/administer freeze system |
 | `FREEZE.ALLOWED-COMMANDS` | `list` | A list of values | _list of 5 items_ | Commands allowed for frozen players (e.g., messaging staff or discord) |
-| `FREEZE.STATUS_ON` | `string` | Any text | `&a&lON` | Display tag for active freeze status |
-| `FREEZE.STATUS_OFF` | `string` | Any text | `&c&lOFF` | Display tag for inactive freeze status |
-| `FREEZE.MESSAGE` | `string` | Any text | `&bFreeze &a%player% &7is now %status%` | Toggle feedback message sent to staff (%player% and %status% placeholders) |
+| `FREEZE.STATE-FROZEN` | `string` | Any text | `&a&lON` | Display tag for active freeze status |
+| `FREEZE.STATE-FREE` | `string` | Any text | `&c&lOFF` | Display tag for inactive freeze status |
+| `FREEZE.MESSAGE` | `string` | Any text | `&bFreeze &8» &a%player%&7: %status%` | Toggle feedback message sent to staff (%player% and %status% placeholders) |
 | `FREEZE.ALERT` | `list` | A list of values | _list of 8 items_ | Periodic notification screen broadcast to frozen players |
-| `FREEZE.QUIT_MESSAGE` | `string` | Any text | `&c[Freeze] &4%player% &cleft while frozen on &4%server%` | Alert broadcast to staff when a frozen player leaves the server |
+| `FREEZE.LOGOUT-MESSAGE` | `string` | Any text | `&c[Freeze] &4%player% &clogged out on &4%server% &cwhile …` | Alert broadcast to staff when a frozen player leaves the server |
 
 <details>
 <summary>Default contents of <code>FREEZE.ALLOWED-COMMANDS</code> (5 items)</summary>
@@ -73,12 +73,12 @@ ALLOWED-COMMANDS:
 ```yaml
 ALERT:
   - ''
-  - '&c&lYou''re currently frozen!'
+  - '&c&lA staff member froze you'
   - ''
-  - '&7- You cannot move or interact'
-  - '&7- Staff members are reviewing your actions'
-  - '&7- Join our Discord for support:'
-  - '&6&ohttps://discord.com'
+  - '&7- Moving and using items is switched off'
+  - '&7- Somebody from the team wants to talk to you'
+  - '&7- Questions? Our Discord:'
+  - '&6&odiscord.gg/yourserver'
   - ''
 ```
 
@@ -131,10 +131,10 @@ FREEZE:
     - /helpop
 
   # Display tag for active freeze status
-  STATUS_ON: '&a&lON'
+  STATE-FROZEN: '&a&lON'
 
   # Display tag for inactive freeze status
-  STATUS_OFF: '&c&lOFF'
+  STATE-FREE: '&c&lOFF'
 
 # ... section continues, see the file on disk for the full block
 ```
@@ -151,9 +151,9 @@ System and user feedback messages
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cYou do not have permission.` | Permission node. Leave empty to allow everyone. |
+| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cYou are not allowed to do that.` | Permission node. Leave empty to allow everyone. |
 | `MESSAGES.FEATURE-DISABLED` | `string` | Any text | `&cThe Freeze system is disabled.` | Feature disabled. |
-| `MESSAGES.PLAYER-NOT-FOUND` | `string` | Any text | `&cPlayer not found.` | Player not found. |
+| `MESSAGES.PLAYER-NOT-FOUND` | `string` | Any text | `&cNo player with that name was found.` | Player not found. |
 | `MESSAGES.TARGET-OFFLINE` | `string` | Any text | `&cThat player must be online.` | Target offline. |
 | `MESSAGES.TARGET-EXEMPT` | `string` | Any text | `&cYou cannot freeze that player.` | Target exempt. |
 | `MESSAGES.SELF-TARGET` | `string` | Any text | `&cYou cannot freeze yourself.` | Self target. |
@@ -168,9 +168,9 @@ System and user feedback messages
 ```yaml
 # System and user feedback messages
 MESSAGES:
-  NO-PERMISSION: '&cYou do not have permission.'
+  NO-PERMISSION: '&cYou are not allowed to do that.'
   FEATURE-DISABLED: '&cThe Freeze system is disabled.'
-  PLAYER-NOT-FOUND: '&cPlayer not found.'
+  PLAYER-NOT-FOUND: '&cNo player with that name was found.'
   TARGET-OFFLINE: '&cThat player must be online.'
   TARGET-EXEMPT: '&cYou cannot freeze that player.'
   SELF-TARGET: '&cYou cannot freeze yourself.'

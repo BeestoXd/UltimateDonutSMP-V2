@@ -278,7 +278,7 @@ from other plugins and resolve to nothing if that plugin is absent.
 | `%vault_prefix%` | Vault | Prefix fallback |
 | `%prefix%` | Any provider | Generic prefix fallback |
 
-`%prefix%` / `%luckperms_prefix%` in **this** plugin apply to `CHAT.FORMAT` and
+`%prefix%` / `%luckperms_prefix%` in **this** plugin apply to `CHAT.LINE-FORMAT` and
 `TABLIST.NAME-FORMAT` only. They do **not** change the floating nametag above a player in the
 world; that requires a separate nametag plugin (for example TAB) reading the same placeholders.
 **Money Nametags** (`MONEY-NAMETAGS`) draw balance text on the line **under** the username, not a

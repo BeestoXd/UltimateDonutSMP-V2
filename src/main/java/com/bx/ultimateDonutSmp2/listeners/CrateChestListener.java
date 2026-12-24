@@ -112,7 +112,7 @@ public class CrateChestListener implements Listener {
         }
 
         if (!plugin.getCrateManager().hasAccess(player, crate)) {
-            player.sendMessage(ColorUtils.toComponent("&cYou do not have permission to view this crate."));
+            player.sendMessage(ColorUtils.toComponent("&cYou are not allowed to look into this crate."));
             return;
         }
 

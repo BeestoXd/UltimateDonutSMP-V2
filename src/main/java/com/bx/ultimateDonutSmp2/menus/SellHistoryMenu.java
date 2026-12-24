@@ -31,18 +31,18 @@ public class SellHistoryMenu extends BaseMenu {
     public SellHistoryMenu(UltimateDonutSmp2 plugin) {
         super(
                 plugin,
-                plugin.getConfigManager().getMenus().getString("SELL-HISTORY-MENU.TITLE", "&8Sell history"),
-                plugin.getConfigManager().getMenus().getInt("SELL-HISTORY-MENU.SIZE", 54)
+                plugin.getConfigManager().getMenus().getString("SALES-LOG-MENU.TITLE", "&8Your Sales"),
+                plugin.getConfigManager().getMenus().getInt("SALES-LOG-MENU.SIZE", 54)
         );
     }
 
     @Override
     public void build(Player player) {
         clear();
-        fill("SELL-HISTORY-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        fill("SALES-LOG-MENU", Material.GRAY_STAINED_GLASS_PANE);
 
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        int maxItems = menus.getInt("SELL-HISTORY-MENU.MAX-ITEMS-PER-PAGE", 45);
+        int maxItems = menus.getInt("SALES-LOG-MENU.ENTRIES-PER-PAGE", 45);
         totalItems = plugin.getDatabaseManager().countSellHistory(player.getUniqueId());
         totalPages = Math.max(1, (int) Math.ceil(totalItems / (double) maxItems));
         if (page >= totalPages) {
@@ -67,45 +67,45 @@ public class SellHistoryMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player) {
-        int sortSlot = plugin.getConfigManager().getMenus().getInt("SELL-HISTORY-MENU.BUTTONS.SORT.SLOT", 49);
+        int sortSlot = plugin.getConfigManager().getMenus().getInt("SALES-LOG-MENU.BUTTONS.SORT.SLOT", 49);
         if (slot == sortSlot) {
             sortByPrice = !sortByPrice;
             page = 0;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
 
         if (slot == FIRST_PAGE_SLOT && hasPreviousPage) {
             page = 0;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == PREVIOUS_PAGE_SLOT && hasPreviousPage) {
             page--;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == NEXT_PAGE_SLOT && hasNextPage) {
             page++;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == LAST_PAGE_SLOT && hasNextPage) {
             page = totalPages - 1;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
         }
     }
 
     private void buildSortButton(FileConfiguration menus) {
-        String path = "SELL-HISTORY-MENU.BUTTONS.SORT";
+        String path = "SALES-LOG-MENU.BUTTONS.SORT";
         Material material = ItemUtils.parseMaterial(menus.getString(path + ".MATERIAL", "ANVIL"));
         String name = menus.getString(path + ".NAME", "&aSort");
         String sortState = sortByPrice ? "Highest price" : "Newest";
@@ -116,18 +116,18 @@ public class SellHistoryMenu extends BaseMenu {
     }
 
     private void buildPageButtons(FileConfiguration menus) {
-        Material material = ItemUtils.parseMaterial(menus.getString("GLOBAL.PAGE-MENU.MATERIAL", "ARROW"));
+        Material material = ItemUtils.parseMaterial(menus.getString("GLOBAL.PAGING.MATERIAL", "ARROW"));
 
         if (hasPreviousPage) {
             set(FIRST_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus.getString("GLOBAL.PAGE-MENU.FIRST-PAGE-BUTTON", "&aFirst page"),
-                    menus.getStringList("GLOBAL.PAGE-MENU.FIRST-PAGE-LORE")
+                    menus.getString("GLOBAL.PAGING.START-BUTTON", "&aFirst page"),
+                    menus.getStringList("GLOBAL.PAGING.START-LORE")
             ));
             set(PREVIOUS_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus.getString("GLOBAL.PAGE-MENU.BACK-BUTTON", "&cBack"),
-                    menus.getStringList("GLOBAL.PAGE-MENU.BACK-LORE")
+                    menus.getString("GLOBAL.PAGING.RETURN-BUTTON", "&cBack"),
+                    menus.getStringList("GLOBAL.PAGING.RETURN-LORE")
             ));
         }
 
@@ -143,13 +143,13 @@ public class SellHistoryMenu extends BaseMenu {
         if (hasNextPage) {
             set(NEXT_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus.getString("GLOBAL.PAGE-MENU.NEXT-BUTTON", "&aNext"),
-                    menus.getStringList("GLOBAL.PAGE-MENU.NEXT-LORE")
+                    menus.getString("GLOBAL.PAGING.FORWARD-BUTTON", "&aNext"),
+                    menus.getStringList("GLOBAL.PAGING.FORWARD-LORE")
             ));
             set(LAST_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus.getString("GLOBAL.PAGE-MENU.LAST-PAGE-BUTTON", "&aLast page"),
-                    menus.getStringList("GLOBAL.PAGE-MENU.LAST-PAGE-LORE")
+                    menus.getString("GLOBAL.PAGING.END-BUTTON", "&aLast page"),
+                    menus.getStringList("GLOBAL.PAGING.END-LORE")
             ));
         }
     }
@@ -160,7 +160,7 @@ public class SellHistoryMenu extends BaseMenu {
     ) {
         Material material = ItemUtils.parseMaterial(entry.itemName());
         String displayName = "&f" + toDisplayName(entry.itemName());
-        List<String> lore = menus.getStringList("SELL-HISTORY-MENU.BUTTONS.MATERIAL-ITEM.LORE").stream()
+        List<String> lore = menus.getStringList("SALES-LOG-MENU.BUTTONS.MATERIAL-ENTRY.LORE").stream()
                 .map(line -> line
                         .replace("{price}", plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, entry.price()))
                         .replace("{price_formatted}", plugin.getCurrencyManager().formatMoney(entry.price()))

@@ -89,7 +89,7 @@ public class EnderChestManager {
         return plugin.getFeatureManager().isEnabled(FeatureManager.Feature.ENDER_CHEST)
                 && getConfig().getBoolean(
                 "ENDER-CHEST.ENABLED",
-                plugin.getConfigManager().getConfig().getBoolean("ENDER-CHEST.SIX-ROW", false)
+                plugin.getConfigManager().getConfig().getBoolean("ENDER-CHEST.START-WITH-SIX-ROWS", false)
         );
     }
 
@@ -903,8 +903,8 @@ public class EnderChestManager {
             if (ecConfig.contains("ENDER-CHEST.SIX-ROWS")) {
                 return ecConfig.getBoolean("ENDER-CHEST.SIX-ROWS", true) ? 6 : 1;
             }
-            if (ecConfig.contains("ENDER-CHEST.SIX-ROW")) {
-                return ecConfig.getBoolean("ENDER-CHEST.SIX-ROW", true) ? 6 : 1;
+            if (ecConfig.contains("ENDER-CHEST.START-WITH-SIX-ROWS")) {
+                return ecConfig.getBoolean("ENDER-CHEST.START-WITH-SIX-ROWS", true) ? 6 : 1;
             }
         }
         FileConfiguration mainConfig = plugin != null && plugin.getConfigManager() != null ? plugin.getConfigManager().getConfig() : null;
@@ -918,8 +918,8 @@ public class EnderChestManager {
             if (mainConfig.contains("ENDER-CHEST.SIX-ROWS")) {
                 return mainConfig.getBoolean("ENDER-CHEST.SIX-ROWS", true) ? 6 : 1;
             }
-            if (mainConfig.contains("ENDER-CHEST.SIX-ROW")) {
-                return mainConfig.getBoolean("ENDER-CHEST.SIX-ROW", true) ? 6 : 1;
+            if (mainConfig.contains("ENDER-CHEST.START-WITH-SIX-ROWS")) {
+                return mainConfig.getBoolean("ENDER-CHEST.START-WITH-SIX-ROWS", true) ? 6 : 1;
             }
         }
         return 6;

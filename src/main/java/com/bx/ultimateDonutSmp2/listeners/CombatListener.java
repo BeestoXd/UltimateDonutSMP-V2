@@ -168,8 +168,8 @@ public class CombatListener implements Listener {
         if (plugin.getCombatManager().isBlockedCommand(cmd)) {
             event.setCancelled(true);
             String msg = plugin.getConfigManager().getConfig()
-                    .getString("COMBAT-MANAGER.BLOCK-MESSAGE",
-                            "&cyou can't use this command in your current status.");
+                    .getString("COMBAT-TAG.DENY-MESSAGE",
+                            "&cThat command has to wait until you are out of combat.");
             player.sendMessage(ColorUtils.toComponent(msg));
         }
     }

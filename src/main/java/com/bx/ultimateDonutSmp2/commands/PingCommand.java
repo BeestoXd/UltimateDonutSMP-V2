@@ -31,7 +31,7 @@ public class PingCommand implements CommandExecutor {
             player.sendMessage(ColorUtils.toComponent(
                     plugin.getConfigManager().getMessageOrDefault(
                             "PING.SELF",
-                            "&7Your ping is &b%ping%ms",
+                            "&7Ping: &b%ping%ms",
                             "%ping%",
                             String.valueOf(plugin.getPingManager().getPing(player))
                     ),
@@ -42,14 +42,14 @@ public class PingCommand implements CommandExecutor {
 
         Player target = plugin.getHideManager().findOnlinePlayer(sender, args[0]);
         if (target == null) {
-            sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+            sender.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
             return true;
         }
 
         sender.sendMessage(ColorUtils.toComponent(
                 plugin.getConfigManager().getMessageOrDefault(
                         "PING.OTHER",
-                        "&e%player%'s &7ping is &b%ping%ms",
+                        "&7Ping of &e%player%&7: &b%ping%ms",
                         "%player%",
                         plugin.getHideManager().publicName(target),
                         "%ping%",

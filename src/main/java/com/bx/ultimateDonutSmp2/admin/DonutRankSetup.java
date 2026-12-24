@@ -13,8 +13,8 @@ public final class DonutRankSetup {
     public static final String SCOREBOARD_LINE = "&#00A4FC★ &fRank %luckperms_prefix%";
 
     public static final List<String> SCOREBOARD_LINE_PATHS = List.of(
-            "SCOREBOARD.MODERN.LINES",
-            "SCOREBOARD.LEGACY.LINES",
+            "SCOREBOARD.LABELED.LINES",
+            "SCOREBOARD.COMPACT.LINES",
             "SCOREBOARD.LINES"
     );
 

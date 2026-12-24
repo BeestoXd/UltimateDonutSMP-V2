@@ -38,11 +38,11 @@ public class ExplosionDamageListener implements Listener {
         FileConfiguration config = plugin.getConfigManager().getConfig();
 
         if (event.getDamager() instanceof EnderCrystal) {
-            boolean enabled = config.getBoolean("END-CRYSTAL.ENABLED", false);
+            boolean enabled = config.getBoolean("CRYSTAL-BLAST.ENABLED", false);
             if (!enabled) {
                 return;
             }
-            double multiplier = config.getDouble("END-CRYSTAL.DAMAGE", 2.0D);
+            double multiplier = config.getDouble("CRYSTAL-BLAST.MULTIPLIER", 2.0D);
             event.setDamage(event.getDamage() * multiplier);
             return;
         }
@@ -95,11 +95,11 @@ public class ExplosionDamageListener implements Listener {
         FileConfiguration config = plugin.getConfigManager().getConfig();
 
         if (isRespawnAnchorDamage(event)) {
-            boolean enabled = config.getBoolean("RESPAWN-ANCHOR.ENABLED", false);
+            boolean enabled = config.getBoolean("ANCHOR-BLAST.ENABLED", false);
             if (!enabled) {
                 return;
             }
-            double multiplier = config.getDouble("RESPAWN-ANCHOR.DAMAGE", 2.0D);
+            double multiplier = config.getDouble("ANCHOR-BLAST.MULTIPLIER", 2.0D);
             event.setDamage(event.getDamage() * multiplier);
             return;
         }

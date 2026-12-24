@@ -200,13 +200,13 @@ class LanguageManagerTest {
         int added = 0;
         added += mergeAll(target, "DEATH_MESSAGES", "death-messages.yml");
         added += mergeText(target, "MENUS", "menus.yml", true, List.of(
-                "MEDIA-MENU", "RULES-MENU", "SERVER-INFO-MENU", "SERVERS-MENU",
-                "SPAWN-MENU.AREAS", "AFK-MENU.AREAS"
+                "MEDIA-RANK-MENU", "RULE-PAGES-MENU", "GUIDE-MENU", "SERVERS-MENU",
+                "SPAWN-PICKER-MENU.AREAS", "AFK-PICKER-MENU.AREAS"
         ));
         added += mergeText(target, "CONFIG.RTP", "rtp.yml", false,
-                List.of("DENIED-WORLDS", "WORLD-SETTINGS", "LOBBY-WORLDS"));
+                List.of("BLOCKED-WORLDS", "WORLD-RANGES", "LOBBY-WORLDS"));
         added += mergeText(target, "CONFIG.AMETHYST_TOOLS", "amethyst-tools.yml", false,
-                List.of("AMETHYST-TOOLS.DRILL.DISABLED-BLOCKS"));
+                List.of("AMETHYST-GEAR.DRILL.DISABLED-BLOCKS"));
         added += mergeText(target, "CONFIG.ENDER_CHEST", "ender-chest.yml", false, List.of());
         added += mergeText(target, "CONFIG.INVSEE", "invsee.yml", false, List.of());
         added += mergeText(target, "CONFIG.FREEZE", "freeze.yml", false,
@@ -226,7 +226,7 @@ class LanguageManagerTest {
         ));
         added += mergeText(target, "CONFIG.STAFF_MODE", "staff-mode.yml", false, List.of("CUSTOM-ITEMS"));
         added += mergeText(target, "CONFIG.SERVER_WIPE", "server-wipe.yml", false, List.of());
-        added += mergeText(target, "CONFIG.WORTH", "worth.yml", false, List.of("BLOCK-ITEMS"));
+        added += mergeText(target, "CONFIG.WORTH", "worth.yml", false, List.of("UNSELLABLE-ITEMS"));
         added += LanguageManager.mergeShopText(target, loadResource("shop.yml"));
         added += mergeText(target, "CONFIG.HIDE", "hide.yml", false,
                 List.of("ALIASES", "SKINS", "STAFF-MARKER"));
@@ -396,6 +396,32 @@ class LanguageManagerTest {
                 "&fJoin the Donut discord",
                 manager.localize("MESSAGES", legacy).getString("SOCIAL.DISCORD")
         );
+    }
+
+    @Test
+    void aDefaultFromAnEarlierVersionDoesNotCountAsTheOwnersText() throws Exception {
+        String path = "MAINTENANCE.SERVER_LIST.VERSION_LABEL";
+        YamlConfiguration bundledEnglish = language("CONFIG.NETWORK." + path, "&cUnder Maintenance");
+        YamlConfiguration bundledGerman = language("CONFIG.NETWORK." + path, "&cWartung");
+        Map<String, YamlConfiguration> bundled = Map.of("en_us", bundledEnglish, "de_de", bundledGerman);
+
+        // network.yml was created before the default was rewritten and nobody touched it since.
+        YamlConfiguration config = language(path, "&cMaintenance");
+
+        LanguageManager german = new LanguageManager(null);
+        useLanguages(german, "de_DE", "en_US", Map.of("en_US", bundledEnglish, "de_DE", bundledGerman), bundled);
+        assertEquals("&cWartung", german.localize("CONFIG.NETWORK", config).getString(path));
+
+        // The owner changed the wording in languages/en_US.yml, which has to keep working too.
+        LanguageManager english = new LanguageManager(null);
+        useLanguages(english, "en_US", "en_US",
+                Map.of("en_US", language("CONFIG.NETWORK." + path, "&cBack at 8 pm")), bundled);
+        assertEquals("&cBack at 8 pm", english.localize("CONFIG.NETWORK", config).getString(path));
+
+        // A text the owner did write in network.yml still wins over both.
+        YamlConfiguration own = language(path, "&cClosed for today");
+        assertEquals("&cClosed for today", german.localize("CONFIG.NETWORK", own).getString(path));
+        assertEquals("&cClosed for today", english.localize("CONFIG.NETWORK", own).getString(path));
     }
 
     @Test

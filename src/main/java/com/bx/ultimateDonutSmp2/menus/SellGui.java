@@ -52,7 +52,7 @@ public final class SellGui extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill("SELL-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        fill("SELL-CHEST-MENU", Material.GRAY_STAINED_GLASS_PANE);
         List<Integer> durations = plugin.getAuctionHouseManager().getAllowedDurations();
 
         set(AuctionHouseMenuSupport.slot(plugin, "GUI.SELL.ITEM", 4), escrowItem.clone());

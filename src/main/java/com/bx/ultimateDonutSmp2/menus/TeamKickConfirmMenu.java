@@ -15,7 +15,7 @@ import java.util.*;
 
 public class TeamKickConfirmMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "TEAM-MENUS.TEAM-KICK-MEMBER";
+    private static final String MENU_PATH = "TEAM-SCREENS.REMOVE-PROMPT";
 
     private final UUID targetUuid;
     private final int returnPage;
@@ -33,13 +33,13 @@ public class TeamKickConfirmMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        if (menus().getBoolean(MENU_PATH + ".PLACEHOLDER", true)) {
+        if (menus().getBoolean(MENU_PATH + ".FILL-GAPS", true)) {
             fill("TEAM-KICK-CONFIRM-MENU", Material.BLACK_STAINED_GLASS_PANE);
         }
 
         String targetName = resolveTargetName();
 
-        String cancelPath = MENU_PATH + ".CANCEL-BUTTON";
+        String cancelPath = MENU_PATH + ".DECLINE-BUTTON";
         set(
                 menus().getInt(cancelPath + ".SLOT", 11),
                 ItemUtils.createItem(
@@ -49,7 +49,7 @@ public class TeamKickConfirmMenu extends BaseMenu {
                 )
         );
 
-        String confirmPath = MENU_PATH + ".CONFIRM-BUTTON";
+        String confirmPath = MENU_PATH + ".ACCEPT-BUTTON";
         set(
                 menus().getInt(confirmPath + ".SLOT", 15),
                 ItemUtils.createItem(
@@ -62,10 +62,10 @@ public class TeamKickConfirmMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
 
-        int cancelSlot = menus().getInt(MENU_PATH + ".CANCEL-BUTTON.SLOT", 11);
-        int confirmSlot = menus().getInt(MENU_PATH + ".CONFIRM-BUTTON.SLOT", 15);
+        int cancelSlot = menus().getInt(MENU_PATH + ".DECLINE-BUTTON.SLOT", 11);
+        int confirmSlot = menus().getInt(MENU_PATH + ".ACCEPT-BUTTON.SLOT", 15);
 
         if (slot == cancelSlot) {
             new TeamEditMenu(plugin, targetUuid, returnPage, returnSortMode, returnSearchQuery).open(player);
@@ -77,7 +77,7 @@ public class TeamKickConfirmMenu extends BaseMenu {
 
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null || !team.isLeader(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent("&cYou don't have permissions to do this."));
+            player.sendMessage(ColorUtils.toComponent("&cYour team role does not allow that."));
             player.closeInventory();
             return;
         }
@@ -85,8 +85,8 @@ public class TeamKickConfirmMenu extends BaseMenu {
         String targetName = resolveTargetName();
         boolean kicked = plugin.getTeamManager().kickMember(team, targetUuid);
         player.sendMessage(ColorUtils.toComponent(kicked
-                ? plugin.getConfigManager().getMessage("TEAM.KICK-SUCCESS", "{player}", targetName)
-                : plugin.getConfigManager().getMessage("TEAM.PLAYER-NOT-IN-TEAM", "{player}", targetName)));
+                ? plugin.getConfigManager().getMessage("TEAM.MEMBER-REMOVED", "{player}", targetName)
+                : plugin.getConfigManager().getMessage("TEAM.TARGET-NOT-A-MEMBER", "{player}", targetName)));
         new TeamMenu(plugin).withState(returnPage, returnSortMode, returnSearchQuery).open(player);
     }
 
@@ -131,7 +131,7 @@ public class TeamKickConfirmMenu extends BaseMenu {
             name = plugin.getHideManager().publicName(targetUuid, name);
         }
         return plugin.getConfigManager().getMenus()
-                .getString(MENU_PATH + ".TITLE", "&8Confirm kicking {player}")
+                .getString(MENU_PATH + ".TITLE", "&8Remove {player}?")
                 .replace("{player}", name);
     }
 

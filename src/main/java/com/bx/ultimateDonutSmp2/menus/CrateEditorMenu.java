@@ -85,7 +85,7 @@ public class CrateEditorMenu extends BaseMenu {
             event.setCancelled(true);
 
             if (rawSlot == crate.menuSettings().backSlot()) {
-                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
                 player.closeInventory();
                 return;
             }
@@ -110,7 +110,7 @@ public class CrateEditorMenu extends BaseMenu {
                     CrateManager.ActionResult result = plugin.getCrateManager().addCommandReward(crateId, rawSlot, List.of(consoleCommand));
                     player.sendMessage(ColorUtils.toComponent(result.message()));
                     if (result.success()) {
-                        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+                        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
                         build(player);
                     }
                     return;
@@ -130,7 +130,7 @@ public class CrateEditorMenu extends BaseMenu {
                     CrateManager.ActionResult result = plugin.getCrateManager().addMoneyReward(crateId, rawSlot, parsed);
                     player.sendMessage(ColorUtils.toComponent(result.message()));
                     if (result.success()) {
-                        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+                        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
                         build(player);
                     }
                     return;
@@ -147,7 +147,7 @@ public class CrateEditorMenu extends BaseMenu {
                     CrateManager.ActionResult result = plugin.getCrateManager().addShardsReward(crateId, rawSlot, parsed);
                     player.sendMessage(ColorUtils.toComponent(result.message()));
                     if (result.success()) {
-                        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+                        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
                         build(player);
                     }
                     return;
@@ -156,7 +156,7 @@ public class CrateEditorMenu extends BaseMenu {
                 CrateManager.ActionResult result = plugin.getCrateManager().upsertItemReward(crateId, rawSlot, selectedTemplate);
                 player.sendMessage(ColorUtils.toComponent(result.message()));
                 if (result.success()) {
-                    SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+                    SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
                     build(player);
                 }
                 return;
@@ -170,7 +170,7 @@ public class CrateEditorMenu extends BaseMenu {
             CrateManager.ActionResult result = plugin.getCrateManager().removeReward(crateId, rawSlot);
             player.sendMessage(ColorUtils.toComponent(result.message()));
             if (result.success()) {
-                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
                 build(player);
             }
             return;
@@ -184,7 +184,7 @@ public class CrateEditorMenu extends BaseMenu {
         event.setCancelled(true);
         selectedTemplate = event.getCurrentItem().clone();
         player.sendMessage(ColorUtils.toComponent("&aSelected &f" + readableItemName(selectedTemplate) + "&a. Click a crate slot to place it."));
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
     }
 
     public void handleInventoryDrag(InventoryDragEvent event) {

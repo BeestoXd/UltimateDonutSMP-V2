@@ -49,7 +49,7 @@ public class SpawnCommand implements CommandExecutor {
 
         if (plugin.getCombatManager().isInCombat(player.getUniqueId())) {
             player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getConfig()
-                    .getString("COMBAT-MANAGER.BLOCK-MESSAGE", "&cYou can't use this command in combat.")));
+                    .getString("COMBAT-TAG.DENY-MESSAGE", "&cThat command has to wait until you are out of combat.")));
             return true;
         }
 

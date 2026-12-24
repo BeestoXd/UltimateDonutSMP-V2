@@ -31,7 +31,7 @@ public class FastCrystalManager {
 
     public boolean isExcludedWorld(String worldName) {
         for (String excluded : plugin.getConfigManager().getConfig()
-                .getStringList("FAST-CRYSTALS.EXCLUDED-WORLDS")) {
+                .getStringList("FAST-CRYSTALS.SKIPPED-WORLDS")) {
             if (excluded.equalsIgnoreCase(worldName)) {
                 return true;
             }

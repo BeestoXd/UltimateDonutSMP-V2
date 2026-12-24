@@ -57,7 +57,7 @@ public class SpawnerSellConfirmMenu extends BaseMenu {
         if (instance == null) {
             inventory = Bukkit.createInventory(this, 27, ColorUtils.toComponent("&8Spawner Missing"));
             clear();
-            set(13, ItemUtils.createItem(Material.BARRIER, "&cSpawner Not Found"));
+            set(13, ItemUtils.createItem(Material.BARRIER, "&cNo Spawner Here"));
             return;
         }
 
@@ -73,13 +73,13 @@ public class SpawnerSellConfirmMenu extends BaseMenu {
         String formattedPrice = plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, preview.totalPayout());
 
         // 1. Cancel Button (Slot 11) - Red Stained Glass Pane
-        int cancelSlot = config.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.CANCEL-BUTTON.SLOT", 11);
-        String cancelMatName = config.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.CANCEL-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE");
+        int cancelSlot = config.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.SLOT", 11);
+        String cancelMatName = config.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE");
         Material cancelMat = Material.matchMaterial(cancelMatName);
         if (cancelMat == null) cancelMat = Material.RED_STAINED_GLASS_PANE;
-        String cancelTitle = config.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.CANCEL-BUTTON.TITLE", "&cCancel");
+        String cancelTitle = config.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.TITLE", "&cCancel");
 
-        List<String> cancelLore = config.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.CANCEL-BUTTON.LORE");
+        List<String> cancelLore = config.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.LORE");
         if (cancelLore.isEmpty()) {
             cancelLore = List.of("&7Click to cancel");
         }
@@ -90,15 +90,15 @@ public class SpawnerSellConfirmMenu extends BaseMenu {
         set(infoSlot, SpawnerStorageMenu.createSpawnerMobHead(plugin, instance));
 
         // 3. Confirm Button (Slot 15) - Lime Stained Glass Pane
-        int confirmSlot = config.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.CONFIRM-BUTTON.SLOT", 15);
-        String confirmMatName = config.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.CONFIRM-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE");
+        int confirmSlot = config.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.SLOT", 15);
+        String confirmMatName = config.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE");
         Material confirmMat = Material.matchMaterial(confirmMatName);
         if (confirmMat == null) confirmMat = Material.LIME_STAINED_GLASS_PANE;
 
-        String confirmTitleFormat = config.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.CONFIRM-BUTTON.TITLE", "&a$ &f{price}");
+        String confirmTitleFormat = config.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.TITLE", "&a$ &f{price}");
         String confirmTitle = confirmTitleFormat.replace("{price}", formattedPrice);
 
-        List<String> rawConfirmLore = config.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.CONFIRM-BUTTON.LORE");
+        List<String> rawConfirmLore = config.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.LORE");
         List<String> confirmLore = new ArrayList<>();
         if (rawConfirmLore.isEmpty()) {
             confirmLore.add("&7Click to sell items");
@@ -119,8 +119,8 @@ public class SpawnerSellConfirmMenu extends BaseMenu {
         }
 
         FileConfiguration config = plugin.getConfigManager().getMenus();
-        int cancelSlot = config.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.CANCEL-BUTTON.SLOT", 11);
-        int confirmSlot = config.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.CONFIRM-BUTTON.SLOT", 15);
+        int cancelSlot = config.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.SLOT", 11);
+        int confirmSlot = config.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.SLOT", 15);
 
         if (slot == cancelSlot) {
             plugin.getSpawnerManager().playSellCancelSound(player);

@@ -53,7 +53,7 @@ public class StaffListMenu extends BaseMenu {
     public void handleClick(int slot, Player player, ClickType clickType) {
         int refreshSlot = plugin.getStaffModeManager().getMenuRefreshSlot(MENU_KEY);
         if (slot == refreshSlot) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             render(player);
             return;
         }
@@ -70,7 +70,7 @@ public class StaffListMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
         if (player.getUniqueId().equals(target.getUniqueId())) {
             player.sendMessage(ColorUtils.toComponent("&7You are already viewing yourself."));
@@ -129,10 +129,10 @@ public class StaffListMenu extends BaseMenu {
                 "&7World: &f" + staff.getWorld().getName(),
                 "&7Server: &f" + plugin.getStaffModeManager().getLocalServerDisplayName(),
                 "&7Vanished: " + (plugin.getStaffModeManager().isVanished(staff.getUniqueId()) ? "&aYes" : "&cNo"),
-                "&7Better view: " + (plugin.getStaffModeManager().isBetterViewEnabled(staff.getUniqueId()) ? "&aOn" : "&cOff"),
+                "&7Clear view: " + (plugin.getStaffModeManager().isBetterViewEnabled(staff.getUniqueId()) ? "&aOn" : "&cOff"),
                 viewer.getUniqueId().equals(staff.getUniqueId())
                         ? "&7This is you."
-                        : "&eClick to teleport"
+                        : "&eTravel there"
         );
         return ItemUtils.createPlayerHead(staff, "&e" + staff.getName(), lore);
     }

@@ -31,9 +31,9 @@ public class StatsWipeConfirmMenu extends BaseMenu {
         clear();
 
         Material placeholderMaterial = ItemUtils.parseMaterial(
-                menus().getString(MENU_PATH + ".PLACEHOLDER-MATERIAL", "BLACK_STAINED_GLASS_PANE")
+                menus().getString(MENU_PATH + ".FILLER-MATERIAL", "BLACK_STAINED_GLASS_PANE")
         );
-        if (menus().getBoolean(MENU_PATH + ".PLACEHOLDER", true)) {
+        if (menus().getBoolean(MENU_PATH + ".FILL-GAPS", true)) {
             fill(placeholderMaterial);
         }
 
@@ -43,7 +43,7 @@ public class StatsWipeConfirmMenu extends BaseMenu {
         String infoPath = MENU_PATH + ".BUTTONS.TARGET";
         set(menus().getInt(infoPath + ".SLOT", 13), ItemUtils.createItem(
                 ItemUtils.parseMaterial(menus().getString(infoPath + ".MATERIAL", "PAPER")),
-                replace(menus().getString(infoPath + ".DISPLAY-NAME", "&cConfirm {target}"), placeholders),
+                replace(menus().getString(infoPath + ".DISPLAY-NAME", "&cReset {target}?"), placeholders),
                 replace(menus().getStringList(infoPath + ".LORE"), placeholders)
         ));
 
@@ -64,7 +64,7 @@ public class StatsWipeConfirmMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
 
         int cancelSlot = menus().getInt(MENU_PATH + ".BUTTONS.CANCEL.SLOT", 11);
         int confirmSlot = menus().getInt(MENU_PATH + ".BUTTONS.CONFIRM.SLOT", 15);
@@ -132,7 +132,7 @@ public class StatsWipeConfirmMenu extends BaseMenu {
     }
 
     private static String configuredTitle(UltimateDonutSmp2 plugin, StatsWipeManager.WipeTarget target) {
-        String template = plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Confirm {target}");
+        String template = plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Reset {target}?");
         return template.replace("{target}", target.getDisplayName());
     }
 

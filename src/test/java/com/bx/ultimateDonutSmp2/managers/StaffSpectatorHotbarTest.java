@@ -17,9 +17,9 @@ class StaffSpectatorHotbarTest {
 
         assertEquals(6, staff.getInt("STAFF-MODE.HOTBAR-SLOTS.SPECTATOR"));
         assertEquals("ultimatedonutsmp2.staff.mode.spectator", staff.getString("STAFF-MODE.SPECTATOR-PERMISSION"));
-        assertEquals("ENDER_EYE", staff.getString("ITEMS.SPECTATOR.DISABLED.MATERIAL"));
-        assertEquals("&7Click to spectate", staff.getStringList("ITEMS.SPECTATOR.DISABLED.LORE").get(0));
-        assertEquals("&7Sneak to go back to creative", staff.getStringList("ITEMS.SPECTATOR.ENABLED.LORE").get(0));
+        assertEquals("ENDER_EYE", staff.getString("TOOLS.SPECTATOR.DISABLED.MATERIAL"));
+        assertEquals("&7Click to spectate", staff.getStringList("TOOLS.SPECTATOR.DISABLED.LORE").get(0));
+        assertEquals("&7Sneak to go back to creative", staff.getStringList("TOOLS.SPECTATOR.ENABLED.LORE").get(0));
         assertTrue(plugin.getBoolean("permissions.ultimatedonutsmp2.staff.mode.children.ultimatedonutsmp2.staff.mode.spectator"));
     }
 }

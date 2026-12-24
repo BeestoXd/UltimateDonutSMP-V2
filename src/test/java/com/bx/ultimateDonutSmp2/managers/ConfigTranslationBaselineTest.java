@@ -117,7 +117,7 @@ class ConfigTranslationBaselineTest {
         // Material names and a proxy server id are not text. They were translated anyway
         // (DIRT became Schmutz, and the server id became Lokal), so they are excluded from the
         // catalogue rather than kept in step with it.
-        assertFalse(catalogue("AMETHYST_TOOLS").contains("AMETHYST-TOOLS.DRILL.DISABLED-BLOCKS"),
+        assertFalse(catalogue("AMETHYST_TOOLS").contains("AMETHYST-GEAR.DRILL.DISABLED-BLOCKS"),
                 "material names must not be translatable");
         assertFalse(catalogue("DUELS").contains("CROSS_SERVER.PROXY_SERVER_NAME"),
                 "the cross-server proxy id must not be translatable");

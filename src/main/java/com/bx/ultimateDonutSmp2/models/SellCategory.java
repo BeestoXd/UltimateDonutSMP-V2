@@ -8,7 +8,7 @@ public enum SellCategory {
     ORES("ORES", "ORES"),
     MOBS("MOBS", "MOBS"),
     NATURAL("NATURAL", "NATURAL"),
-    ARMOR_AND_TOOLS("ARMOR_AND_TOOLS", "ARMOR_AND_TOOLS"),
+    ARMOR_AND_TOOLS("GEAR", "GEAR"),
     FISH("FISH", "FISH"),
     BOOK("BOOK", "BOOK"),
     POTIONS("POTIONS", "POTION"),

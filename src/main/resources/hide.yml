@@ -84,7 +84,7 @@ MESSAGES:
   # The text or value for Player Only. Available options: Any valid string text
   PLAYER-ONLY: '&conly players can use this command.'
   # The text or value for No Permission. Available options: Any valid string text
-  NO-PERMISSION: '&cyou do not have permission.'
+  NO-PERMISSION: '&cYou are not allowed to do that.'
   # The text or value for Dependency Missing. Available options: Any valid string text
   DEPENDENCY-MISSING: '&chide requires protocollib to be installed and enabled.'
   # The text or value for Disabled. Available options: Any valid string text
@@ -98,7 +98,7 @@ MESSAGES:
   # The text or value for Not Hidden. Available options: Any valid string text
   NOT-HIDDEN: '&cthat player is not hidden.'
   # The text or value for Player Not Found. Available options: Any valid string text
-  PLAYER-NOT-FOUND: '&cplayer not found.'
+  PLAYER-NOT-FOUND: '&cNo player with that name was found.'
   # The text or value for Invalid Alias. Available options: Any valid string text
   INVALID-ALIAS: '&cthat disguise alias is not configured or is invalid.'
   # The text or value for Invalid Skin. Available options: Any valid string text

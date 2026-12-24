@@ -23,7 +23,7 @@ import java.util.Map;
  */
 public final class ShardShopMenu extends BaseMenu {
 
-    public static final String MENU_SECTION = "SHARD-MENU";
+    public static final String MENU_SECTION = "SHARD-STORE";
 
     private final Map<Integer, ShopManager.ShopItem> slotItems = new HashMap<>();
     private int balanceSlot = 49;
@@ -195,7 +195,7 @@ public final class ShardShopMenu extends BaseMenu {
     }
 
     private void click(Player player) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
     }
 
     @Override

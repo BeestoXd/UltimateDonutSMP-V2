@@ -31,7 +31,7 @@ public class SafetyCommand implements CommandExecutor {
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!PermissionUtils.has(sender, "safety.reload")) {
                 sender.sendMessage(ColorUtils.toComponent(
-                        plugin.getLanguageManager().text("MESSAGES.SAFETY.NO-PERMISSION", "&cYou do not have permission.")
+                        plugin.getLanguageManager().text("MESSAGES.SAFETY.NO-PERMISSION", "&cYou are not allowed to do that.")
                 ));
                 return true;
             }
@@ -52,7 +52,7 @@ public class SafetyCommand implements CommandExecutor {
         if (args.length > 0 && (args[0].equalsIgnoreCase("add") || args[0].equalsIgnoreCase("give"))) {
             if (!PermissionUtils.has(sender, "safety.add")) {
                 sender.sendMessage(ColorUtils.toComponent(
-                        plugin.getLanguageManager().text("MESSAGES.SAFETY.NO-PERMISSION", "&cYou do not have permission.")
+                        plugin.getLanguageManager().text("MESSAGES.SAFETY.NO-PERMISSION", "&cYou are not allowed to do that.")
                 ));
                 return true;
             }
@@ -62,7 +62,7 @@ public class SafetyCommand implements CommandExecutor {
                 target = Bukkit.getPlayer(args[1]);
                 if (target == null) {
                     sender.sendMessage(ColorUtils.toComponent(
-                            plugin.getLanguageManager().text("MESSAGES.SAFETY.PLAYER-NOT-FOUND", "&cPlayer not found.")
+                            plugin.getLanguageManager().text("MESSAGES.SAFETY.PLAYER-NOT-FOUND", "&cNo player with that name was found.")
                     ));
                     return true;
                 }
@@ -90,7 +90,7 @@ public class SafetyCommand implements CommandExecutor {
         // Check view permission
         if (!PermissionUtils.has(player, "safety.use")) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getLanguageManager().text("MESSAGES.SAFETY.NO-PERMISSION", "&cYou do not have permission.")
+                    plugin.getLanguageManager().text("MESSAGES.SAFETY.NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return true;
         }

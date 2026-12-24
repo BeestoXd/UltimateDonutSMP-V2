@@ -17,13 +17,13 @@ import java.util.Map;
 
 public class ServerInfoMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "SERVER-INFO-MENU";
+    private static final String MENU_PATH = "GUIDE-MENU";
     private static final String BUTTONS_PATH = MENU_PATH + ".BUTTONS";
     private static final String PAGES_PATH = MENU_PATH + ".PAGES";
     private static final String NAVIGATION_PATH = MENU_PATH + ".NAVIGATION";
-    private static final String GLOBAL_PAGE_PATH = "GLOBAL.PAGE-MENU";
-    private static final String CLICK_SOUND_PATH = "MENUS.BUTTON-CLICK";
-    private static final String PAGE_SOUND_PATH = "MENUS.PAGE-TURN";
+    private static final String GLOBAL_PAGE_PATH = "GLOBAL.PAGING";
+    private static final String CLICK_SOUND_PATH = "MENUS.CLICK";
+    private static final String PAGE_SOUND_PATH = "MENUS.PAGE-FLIP";
 
     private final int page;
     private final List<PageDefinition> pages;
@@ -54,14 +54,14 @@ public class ServerInfoMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill("SERVER-INFO-MENU", Material.BLACK_STAINED_GLASS_PANE);
+        fill("GUIDE-MENU", Material.BLACK_STAINED_GLASS_PANE);
         slotActions.clear();
         backSlot = -1;
         nextSlot = -1;
 
         PageDefinition pageDefinition = getCurrentPage();
         if (pageDefinition == null) {
-            setFallbackItem("&cNo server info pages", "&7Configure server-info-menu first.");
+            setFallbackItem("&cNo server info pages", "&7Configure guide-menu first.");
             return;
         }
 
@@ -202,8 +202,8 @@ public class ServerInfoMenu extends BaseMenu {
             backSlot = reservedBack;
             set(backSlot, ItemUtils.createItem(
                     navMaterial,
-                    plugin.getConfigManager().getMenus().getString(GLOBAL_PAGE_PATH + ".BACK-BUTTON", "&aBack"),
-                    plugin.getConfigManager().getMenus().getStringList(GLOBAL_PAGE_PATH + ".BACK-LORE")
+                    plugin.getConfigManager().getMenus().getString(GLOBAL_PAGE_PATH + ".RETURN-BUTTON", "&aBack"),
+                    plugin.getConfigManager().getMenus().getStringList(GLOBAL_PAGE_PATH + ".RETURN-LORE")
             ));
         }
 
@@ -220,8 +220,8 @@ public class ServerInfoMenu extends BaseMenu {
             nextSlot = reservedNext;
             set(nextSlot, ItemUtils.createItem(
                     navMaterial,
-                    plugin.getConfigManager().getMenus().getString(GLOBAL_PAGE_PATH + ".NEXT-BUTTON", "&aNext"),
-                    plugin.getConfigManager().getMenus().getStringList(GLOBAL_PAGE_PATH + ".NEXT-LORE")
+                    plugin.getConfigManager().getMenus().getString(GLOBAL_PAGE_PATH + ".FORWARD-BUTTON", "&aNext"),
+                    plugin.getConfigManager().getMenus().getStringList(GLOBAL_PAGE_PATH + ".FORWARD-LORE")
             ));
         }
     }
@@ -261,7 +261,7 @@ public class ServerInfoMenu extends BaseMenu {
                 if (!buttons.isEmpty()) {
             loadedPages.add(new PageDefinition(
                     pageKey,
-                    pageSection.getString("TITLE", plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Server info")),
+                    pageSection.getString("TITLE", plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Server Guide")),
                     normalizeSize(pageSection.getInt("SIZE", plugin.getConfigManager().getMenus().getInt(MENU_PATH + ".SIZE", 27))),
                     buttons
             ));
@@ -281,7 +281,7 @@ public class ServerInfoMenu extends BaseMenu {
         if (!legacyButtons.isEmpty()) {
             loadedPages.add(new PageDefinition(
                     "1",
-                    plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Server info"),
+                    plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Server Guide"),
                     normalizeSize(plugin.getConfigManager().getMenus().getInt(MENU_PATH + ".SIZE", 27)),
                     legacyButtons
             ));
@@ -393,7 +393,7 @@ public class ServerInfoMenu extends BaseMenu {
             return loadedPages.get(safePage - 1).title();
         }
 
-        return plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Server info");
+        return plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Server Guide");
     }
 
     private static int configuredSize(UltimateDonutSmp2 plugin, int requestedPage, List<PageDefinition> loadedPages) {

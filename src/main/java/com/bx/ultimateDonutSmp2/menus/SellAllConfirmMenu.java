@@ -28,7 +28,7 @@ public class SellAllConfirmMenu extends BaseMenu {
 
         FileConfiguration menus = plugin.getConfigManager().getMenus();
 
-        String cancelPath = MENU_PATH + ".CANCEL-BUTTON";
+        String cancelPath = MENU_PATH + ".DECLINE-BUTTON";
         set(
                 menus.getInt(cancelPath + ".SLOT", 11),
                 ItemUtils.createItem(
@@ -48,7 +48,7 @@ public class SellAllConfirmMenu extends BaseMenu {
                 )
         );
 
-        String confirmPath = MENU_PATH + ".CONFIRM-BUTTON";
+        String confirmPath = MENU_PATH + ".ACCEPT-BUTTON";
         set(
                 menus.getInt(confirmPath + ".SLOT", 15),
                 ItemUtils.createItem(
@@ -62,21 +62,21 @@ public class SellAllConfirmMenu extends BaseMenu {
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        int cancelSlot = menus.getInt(MENU_PATH + ".CANCEL-BUTTON.SLOT", 11);
-        int confirmSlot = menus.getInt(MENU_PATH + ".CONFIRM-BUTTON.SLOT", 15);
+        int cancelSlot = menus.getInt(MENU_PATH + ".DECLINE-BUTTON.SLOT", 11);
+        int confirmSlot = menus.getInt(MENU_PATH + ".ACCEPT-BUTTON.SLOT", 15);
 
         if (slot != cancelSlot && slot != confirmSlot) {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
 
         if (slot == confirmSlot) {
             double total = plugin.getShopManager().sellInventory(player, false);
             if (total <= 0) {
                 player.sendMessage(ColorUtils.toComponent(
-                        plugin.getConfigManager().getMessage("WORTH.NO-SELLABLE", "&cThis item is not sellable.")));
+                        plugin.getConfigManager().getMessage("WORTH.NOTHING-TO-SELL", "&cNobody buys this item.")));
             }
         }
     }

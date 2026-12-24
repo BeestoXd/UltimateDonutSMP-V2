@@ -197,7 +197,7 @@ class ConfigManagerTest {
     @Test
     void mergeBundledDefaultsKeepsRanksMenuButtonsAdminsRenamed() throws Exception {
         List<String> currentLines = lines(
-                "RANKS-MENU:",
+                "RANK-STORE-MENU:",
                 "  TITLE: '&8Ranks'",
                 "  SIZE: 27",
                 "  BUTTONS:",
@@ -209,7 +209,7 @@ class ConfigManagerTest {
                 "      SLOT: 13"
         );
         List<String> bundledLines = lines(
-                "RANKS-MENU:",
+                "RANK-STORE-MENU:",
                 "  TITLE: '&8Ranks'",
                 "  SIZE: 27",
                 "  BUTTONS:",
@@ -240,7 +240,7 @@ class ConfigManagerTest {
         List<String> bundledLines = lines(
                 "GLOBAL:",
                 "  ENABLED: true",
-                "RANKS-MENU:",
+                "RANK-STORE-MENU:",
                 "  TITLE: '&8Ranks'",
                 "  BUTTONS:",
                 "    DEFAULT:",
@@ -250,7 +250,7 @@ class ConfigManagerTest {
         int changes = mergeBundledDefaults("menus.yml", currentLines, bundledLines);
 
         assertTrue(changes > 0);
-        assertTrue(currentLines.contains("RANKS-MENU:"));
+        assertTrue(currentLines.contains("RANK-STORE-MENU:"));
         assertTrue(currentLines.contains("    DEFAULT:"),
                 "the first install of the ranks menu still needs its bundled buttons");
     }
@@ -258,7 +258,7 @@ class ConfigManagerTest {
     @Test
     void mergeBundledDefaultsKeepsRulesButtonsAdminsRenamed() throws Exception {
         List<String> currentLines = lines(
-                "RULES-MENU:",
+                "RULE-PAGES-MENU:",
                 "  TITLE: '&8Rules'",
                 "  SIZE: 27",
                 "  BUTTONS:",
@@ -267,7 +267,7 @@ class ConfigManagerTest {
                 "      SLOT: 12"
         );
         List<String> bundledLines = lines(
-                "RULES-MENU:",
+                "RULE-PAGES-MENU:",
                 "  TITLE: '&8Rules'",
                 "  SIZE: 27",
                 "  BUTTONS:",
@@ -325,7 +325,7 @@ class ConfigManagerTest {
         List<String> bundledLines = lines(
                 "GLOBAL:",
                 "  ENABLED: true",
-                "RULES-MENU:",
+                "RULE-PAGES-MENU:",
                 "  BUTTONS:",
                 "    RULE_1:",
                 "      SLOT: 12",
@@ -399,7 +399,7 @@ class ConfigManagerTest {
     @Test
     void mergeBundledDefaultsWithSameLevelLists() throws Exception {
         List<String> currentLines = lines(
-                "KEY-ALL:",
+                "KEY-GIVEAWAY:",
                 "  ENABLED: true",
                 "  EVERY: 60",
                 "  COMMANDS:",
@@ -407,7 +407,7 @@ class ConfigManagerTest {
                 "  TYPE: \"RANDOM\""
         );
         List<String> bundledLines = lines(
-                "KEY-ALL:",
+                "KEY-GIVEAWAY:",
                 "  ENABLED: true",
                 "  EVERY: 60",
                 "  COMMANDS:",
@@ -430,8 +430,8 @@ class ConfigManagerTest {
         assertTrue(randomCmdsIndex < typeIndex);
 
         YamlConfiguration parsed = yaml(currentLines);
-        assertFalse(parsed.getBoolean("KEY-ALL.RANDOM-COMMANDS"));
-        assertEquals("RANDOM", parsed.getString("KEY-ALL.TYPE"));
+        assertFalse(parsed.getBoolean("KEY-GIVEAWAY.RANDOM-COMMANDS"));
+        assertEquals("RANDOM", parsed.getString("KEY-GIVEAWAY.TYPE"));
     }
 
     @Test
@@ -493,7 +493,7 @@ class ConfigManagerTest {
     @Test
     void mergeBundledDefaultsKeepsDeletedKeyAllCratesDeleted() throws Exception {
         List<String> currentLines = lines(
-                "KEY-ALL:",
+                "KEY-GIVEAWAY:",
                 "  ENABLED: true",
                 "  RANDOM:",
                 "    KEYS:",
@@ -502,7 +502,7 @@ class ConfigManagerTest {
                 "      gold: 10"
         );
         List<String> bundledLines = lines(
-                "KEY-ALL:",
+                "KEY-GIVEAWAY:",
                 "  ENABLED: true",
                 "  RANDOM:",
                 "    KEYS:",
@@ -526,11 +526,11 @@ class ConfigManagerTest {
     @Test
     void mergeBundledDefaultsStillAddsMissingKeyAllRandomSection() throws Exception {
         List<String> currentLines = lines(
-                "KEY-ALL:",
+                "KEY-GIVEAWAY:",
                 "  ENABLED: true"
         );
         List<String> bundledLines = lines(
-                "KEY-ALL:",
+                "KEY-GIVEAWAY:",
                 "  ENABLED: true",
                 "  RANDOM:",
                 "    KEYS:",
@@ -602,13 +602,13 @@ class ConfigManagerTest {
     @Test
     void repairsMiscasedPlaceholdersLeftInExistingMenus() throws Exception {
         List<String> currentLines = lines(
-                "SELL-MENU:",
+                "SELL-CHEST-MENU:",
                 "  ORES-BUTTON:",
                 "    LORE:",
                 "    - '&7Progress to &f{neXt_multiplier}'",
                 "    - '{porcentage_level} &#6BF18D{porcentage}%'",
-                "PROGRESS-MENU:",
-                "  WORKING-BUTTON:",
+                "SELL-PROGRESS-MENU:",
+                "  CURRENT-TIER-BUTTON:",
                 "    LORE:",
                 "    - '&7{current_earned}/{neXt_goal}'",
                 "SPAWNER-STORAGE-MENU:",
@@ -624,11 +624,11 @@ class ConfigManagerTest {
         assertEquals(4, repaired);
         assertEquals(
                 List.of("&7Progress to &f{next_multiplier}", "{porcentage_level} &#6BF18D{porcentage}%"),
-                merged.getStringList("SELL-MENU.ORES-BUTTON.LORE")
+                merged.getStringList("SELL-CHEST-MENU.ORES-BUTTON.LORE")
         );
         assertEquals(
                 List.of("&7{current_earned}/{next_goal}"),
-                merged.getStringList("PROGRESS-MENU.WORKING-BUTTON.LORE")
+                merged.getStringList("SELL-PROGRESS-MENU.CURRENT-TIER-BUTTON.LORE")
         );
         assertEquals(
                 List.of("&7Go to page &f{next_page}&7.", "&7Location: &f{world} ({x}, {y}, {z})"),
@@ -641,7 +641,7 @@ class ConfigManagerTest {
     void repairsMiscasedPlaceholdersInGeneratedLanguageFiles() throws Exception {
         List<String> currentLines = lines(
                 "MENUS:",
-                "  SELL-MENU:",
+                "  SELL-CHEST-MENU:",
                 "    ORES-BUTTON:",
                 "      LORE:",
                 "      - '&7Progress to &f{neXt_multiplier}'"
@@ -652,14 +652,14 @@ class ConfigManagerTest {
         assertEquals(1, repaired);
         assertEquals(
                 List.of("&7Progress to &f{next_multiplier}"),
-                yaml(currentLines).getStringList("MENUS.SELL-MENU.ORES-BUTTON.LORE")
+                yaml(currentLines).getStringList("MENUS.SELL-CHEST-MENU.ORES-BUTTON.LORE")
         );
     }
 
     @Test
     void repairMiscasedPlaceholdersLeavesCleanFilesAndOtherConfigsAlone() throws Exception {
         List<String> cleanMenus = lines(
-                "SELL-MENU:",
+                "SELL-CHEST-MENU:",
                 "  ORES-BUTTON:",
                 "    LORE:",
                 "    - '&7Progress to &f{next_multiplier}'"
@@ -712,11 +712,11 @@ class ConfigManagerTest {
     @Test
     void theScatteredSettingsMenuIsRegenerated() throws Exception {
         YamlConfiguration scattered = yaml(lines(
-                "SETTINGS-MENU:",
+                "PREFERENCES-MENU:",
                 "  BUTTONS:",
-                "    JOIN_LEAVE_MESSAGES:",
+                "    JOIN_QUIT_NOTICES:",
                 "      SLOT: 31",
-                "    PAY_ALERTS:",
+                "    PAYMENT_NOTICES:",
                 "      SLOT: 32",
                 "    MONEY_NAMETAGS:",
                 "      SLOT: 33"
@@ -729,11 +729,11 @@ class ConfigManagerTest {
     void theFirstGroupedSettingsMenuIsRegeneratedToo() throws Exception {
         // Servers that picked up the interim layout would otherwise keep it forever.
         YamlConfiguration interim = yaml(lines(
-                "SETTINGS-MENU:",
+                "PREFERENCES-MENU:",
                 "  BUTTONS:",
                 "    NOTIFICATION_SOUNDS:",
                 "      SLOT: 16",
-                "    TPA_CONFIRM_MENUS:",
+                "    TPA_PROMPTS:",
                 "      SLOT: 36"
         ));
 
@@ -743,7 +743,7 @@ class ConfigManagerTest {
     @Test
     void theLayoutThatStillHadLunarTeammatesAtTwentyTwoIsRegeneratedToo() throws Exception {
         YamlConfiguration previous = yaml(lines(
-                "SETTINGS-MENU:",
+                "PREFERENCES-MENU:",
                 "  BUTTONS:",
                 "    LUNAR_TEAMMATES:",
                 "      SLOT: 22"

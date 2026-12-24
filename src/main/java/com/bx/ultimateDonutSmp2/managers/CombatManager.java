@@ -88,7 +88,7 @@ public class CombatManager {
             }
             long remaining = getRemainingSeconds(uuid);
             String format = plugin.getConfigManager().getConfig()
-                    .getString("COMBAT-MANAGER.ACTION-BAR", "&fcombat: &b${time}s")
+                    .getString("COMBAT-TAG.ACTIONBAR-TEXT", "&fIn combat, &b${time}s &fleft")
                     .replace("${time}", String.valueOf(remaining))
                     .replace("{time}", String.valueOf(remaining));
             PlayerSettingUtils.sendActionBar(plugin, p, ColorUtils.toComponent(format));
@@ -150,42 +150,42 @@ public class CombatManager {
     public boolean isEnabled() {
         return plugin.getFeatureManager().isEnabled(FeatureManager.Feature.COMBAT)
                 && plugin.getConfigManager().getConfig()
-                .getBoolean("COMBAT-MANAGER.ENABLED", true);
+                .getBoolean("COMBAT-TAG.ENABLED", true);
     }
 
     public int getCooldownSeconds() {
         return plugin.getConfigManager().getConfig()
-                .getInt("COMBAT-MANAGER.COOLDOWN", 16);
+                .getInt("COMBAT-TAG.SECONDS", 16);
     }
 
     public boolean isKillOnLogoutEnabled() {
         return plugin.getConfigManager().getConfig()
-                .getBoolean("COMBAT-MANAGER.KILL-ON-LOGOUT", false);
+                .getBoolean("COMBAT-TAG.KILL-ON-LOGOUT", false);
     }
 
     public boolean isMobCombatEnabled() {
         return plugin.getConfigManager().getConfig()
-                .getBoolean("COMBAT-MANAGER.MOBS", false);
+                .getBoolean("COMBAT-TAG.TAG-FROM-MOBS", false);
     }
 
     public boolean isEnderCrystalCombatEnabled() {
         return plugin.getConfigManager().getConfig()
-                .getBoolean("COMBAT-MANAGER.ENDER-CRYSTAL", true);
+                .getBoolean("COMBAT-TAG.TAG-FROM-CRYSTAL", true);
     }
 
     public boolean isEnderPearlCombatEnabled() {
         return plugin.getConfigManager().getConfig()
-                .getBoolean("COMBAT-MANAGER.ENDER-PEARL", true);
+                .getBoolean("COMBAT-TAG.TAG-FROM-PEARL", true);
     }
 
     public boolean isRespawnAnchorCombatEnabled() {
         return plugin.getConfigManager().getConfig()
-                .getBoolean("COMBAT-MANAGER.RESPAWN-ANCHOR", true);
+                .getBoolean("COMBAT-TAG.TAG-FROM-ANCHOR", true);
     }
 
     public boolean isBlockedCommand(String command) {
         return isBlockedCommand(command, plugin.getConfigManager().getConfig()
-                .getStringList("COMBAT-MANAGER.BLOCK-COMMANDS"));
+                .getStringList("COMBAT-TAG.BLOCKED-COMMANDS"));
     }
 
     /**
@@ -236,13 +236,13 @@ public class CombatManager {
 
     public boolean isExcludedWorld(String worldName) {
         return plugin.getConfigManager().getConfig()
-                .getStringList("COMBAT-MANAGER.EXCLUDED-WORLDS")
+                .getStringList("COMBAT-TAG.SKIPPED-WORLDS")
                 .contains(worldName);
     }
 
     public String getBlockMessage() {
         return plugin.getConfigManager().getConfig()
-                .getString("COMBAT-MANAGER.BLOCK-MESSAGE",
-                        "&cyou can't use this command in your current status.");
+                .getString("COMBAT-TAG.DENY-MESSAGE",
+                        "&cThat command has to wait until you are out of combat.");
     }
 }

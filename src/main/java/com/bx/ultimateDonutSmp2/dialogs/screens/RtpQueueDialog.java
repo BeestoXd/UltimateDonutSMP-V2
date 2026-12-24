@@ -15,7 +15,7 @@ import java.util.Map;
 /** The yes/no prompt in front of the shared random-teleport queue. */
 public final class RtpQueueDialog extends DialogScreen {
 
-    private static final String PATH = "RTP_QUEUE_DIALOG";
+    private static final String PATH = "RTP-QUEUE-SCREEN";
 
     public RtpQueueDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
         super(plugin, config, sessions);
@@ -33,7 +33,7 @@ public final class RtpQueueDialog extends DialogScreen {
                 .afterAction(config.string(PATH + ".AFTER-ACTION", "NONE"))
                 .text(
                         config.string(
-                                PATH + ".QUESTION",
+                                PATH + ".PROMPT-TEXT",
                                 "Are you sure you want to randomly teleport with another player?",
                                 tokens
                         ),
@@ -41,22 +41,22 @@ public final class RtpQueueDialog extends DialogScreen {
                 );
 
         DialogConfig.ButtonSpec yes = new DialogConfig.ButtonSpec(
-                config.string(PATH + ".YES-LABEL", "&#00FC00Yes", tokens),
+                config.string(PATH + ".ACCEPT-LABEL", "&#00FC00Yes", tokens),
                 null,
                 width,
                 config.string(
-                        PATH + ".YES-ACTION",
+                        PATH + ".ACCEPT-ACTION",
                         DialogActions.NAMESPACE + ':' + DialogActions.RTP_QUEUE_ACCEPT,
                         tokens
                 ),
                 null
         );
         DialogConfig.ButtonSpec no = new DialogConfig.ButtonSpec(
-                config.string(PATH + ".NO-LABEL", "&cNo", tokens),
+                config.string(PATH + ".DECLINE-LABEL", "&cNo", tokens),
                 null,
                 width,
                 config.string(
-                        PATH + ".NO-ACTION",
+                        PATH + ".DECLINE-ACTION",
                         DialogActions.NAMESPACE + ':' + DialogActions.RTP_QUEUE_DENY,
                         tokens
                 ),

@@ -883,11 +883,11 @@ public class RTPManager {
             return null;
         }
 
-        int minRadius = worldSettings.getInt("MIN-RADIUS", 500);
-        int maxRadius = worldSettings.getInt("MAX-RADIUS", 5000);
+        int minRadius = worldSettings.getInt("INNER-RADIUS", 500);
+        int maxRadius = worldSettings.getInt("OUTER-RADIUS", 5000);
         int centerX = worldSettings.getInt("CENTER-X", 0);
         int centerZ = worldSettings.getInt("CENTER-Z", 0);
-        int maxAttempts = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-ATTEMPTS", DEFAULT_MAX_ATTEMPTS);
+        int maxAttempts = plugin.getConfigManager().getRtp().getInt("SETTINGS.SEARCH-TRIES", DEFAULT_MAX_ATTEMPTS);
         int maxChunkSamples = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-CHUNK-SAMPLES", DEFAULT_MAX_CHUNK_SAMPLES);
         int attemptIntervalTicks = plugin.getConfigManager().getRtp().getInt("SETTINGS.ATTEMPT-INTERVAL-TICKS", DEFAULT_ATTEMPT_INTERVAL_TICKS);
 
@@ -904,15 +904,15 @@ public class RTPManager {
     }
 
     public SearchSettings getZoneSearchSettings() {
-        int minRadius = plugin.getConfigManager().getConfig().getInt("RTP-ZONE.WORLD.MIN-RADIUS", 500);
-        int maxRadius = plugin.getConfigManager().getConfig().getInt("RTP-ZONE.WORLD.MAX-RADIUS", 2000);
-        int centerX = plugin.getConfigManager().getConfig().getInt("RTP-ZONE.WORLD.CENTER-X", 0);
-        int centerZ = plugin.getConfigManager().getConfig().getInt("RTP-ZONE.WORLD.CENTER-Z", 0);
-        int maxAttempts = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-ATTEMPTS", DEFAULT_MAX_ATTEMPTS);
+        int minRadius = plugin.getConfigManager().getConfig().getInt("GROUP-RTP.WORLD.INNER-RADIUS", 500);
+        int maxRadius = plugin.getConfigManager().getConfig().getInt("GROUP-RTP.WORLD.OUTER-RADIUS", 2000);
+        int centerX = plugin.getConfigManager().getConfig().getInt("GROUP-RTP.WORLD.CENTER-X", 0);
+        int centerZ = plugin.getConfigManager().getConfig().getInt("GROUP-RTP.WORLD.CENTER-Z", 0);
+        int maxAttempts = plugin.getConfigManager().getRtp().getInt("SETTINGS.SEARCH-TRIES", DEFAULT_MAX_ATTEMPTS);
         int maxChunkSamples = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-CHUNK-SAMPLES", DEFAULT_MAX_CHUNK_SAMPLES);
         int attemptIntervalTicks = plugin.getConfigManager().getRtp().getInt("SETTINGS.ATTEMPT-INTERVAL-TICKS", DEFAULT_ATTEMPT_INTERVAL_TICKS);
         String worldName = normalizeConfiguredWorldName(
-                plugin.getConfigManager().getConfig().getString("RTP-ZONE.WORLD.NAME", "world")
+                plugin.getConfigManager().getConfig().getString("GROUP-RTP.WORLD.NAME", "world")
         );
 
         return new SearchSettings(
@@ -928,11 +928,11 @@ public class RTPManager {
     }
 
     public SearchSettings getFirstJoinSearchSettings(String fallbackWorldName) {
-        int minRadius = plugin.getConfigManager().getConfig().getInt("FIRST-JOIN-RTP.WORLD.MIN-RADIUS", 500);
-        int maxRadius = plugin.getConfigManager().getConfig().getInt("FIRST-JOIN-RTP.WORLD.MAX-RADIUS", 5000);
+        int minRadius = plugin.getConfigManager().getConfig().getInt("FIRST-JOIN-RTP.WORLD.INNER-RADIUS", 500);
+        int maxRadius = plugin.getConfigManager().getConfig().getInt("FIRST-JOIN-RTP.WORLD.OUTER-RADIUS", 5000);
         int centerX = plugin.getConfigManager().getConfig().getInt("FIRST-JOIN-RTP.WORLD.CENTER-X", 0);
         int centerZ = plugin.getConfigManager().getConfig().getInt("FIRST-JOIN-RTP.WORLD.CENTER-Z", 0);
-        int maxAttempts = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-ATTEMPTS", DEFAULT_MAX_ATTEMPTS);
+        int maxAttempts = plugin.getConfigManager().getRtp().getInt("SETTINGS.SEARCH-TRIES", DEFAULT_MAX_ATTEMPTS);
         int maxChunkSamples = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-CHUNK-SAMPLES", DEFAULT_MAX_CHUNK_SAMPLES);
         int attemptIntervalTicks = plugin.getConfigManager().getRtp().getInt("SETTINGS.ATTEMPT-INTERVAL-TICKS", DEFAULT_ATTEMPT_INTERVAL_TICKS);
         String configuredWorld = plugin.getConfigManager().getConfig().getString("FIRST-JOIN-RTP.WORLD.NAME", "");
@@ -973,11 +973,11 @@ public class RTPManager {
             }
         }
 
-        int minRadius = plugin.getConfigManager().getConfig().getInt("RESPAWN-RTP.WORLD.MIN-RADIUS", 500);
-        int maxRadius = plugin.getConfigManager().getConfig().getInt("RESPAWN-RTP.WORLD.MAX-RADIUS", 5000);
+        int minRadius = plugin.getConfigManager().getConfig().getInt("RESPAWN-RTP.WORLD.INNER-RADIUS", 500);
+        int maxRadius = plugin.getConfigManager().getConfig().getInt("RESPAWN-RTP.WORLD.OUTER-RADIUS", 5000);
         int centerX = plugin.getConfigManager().getConfig().getInt("RESPAWN-RTP.WORLD.CENTER-X", 0);
         int centerZ = plugin.getConfigManager().getConfig().getInt("RESPAWN-RTP.WORLD.CENTER-Z", 0);
-        int maxAttempts = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-ATTEMPTS", DEFAULT_MAX_ATTEMPTS);
+        int maxAttempts = plugin.getConfigManager().getRtp().getInt("SETTINGS.SEARCH-TRIES", DEFAULT_MAX_ATTEMPTS);
         int maxChunkSamples = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-CHUNK-SAMPLES", DEFAULT_MAX_CHUNK_SAMPLES);
         int attemptIntervalTicks = plugin.getConfigManager().getRtp().getInt("SETTINGS.ATTEMPT-INTERVAL-TICKS", DEFAULT_ATTEMPT_INTERVAL_TICKS);
 
@@ -1043,7 +1043,7 @@ public class RTPManager {
         String worldName = resolveWorldSelector(selector);
         if (worldName == null || worldName.isBlank()) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getRtp().getString("MESSAGES.WORLD-NOT-EXIST", "&cWorld not found.")
+                    plugin.getConfigManager().getRtp().getString("MESSAGES.WORLD-MISSING", "&cWorld not found.")
             ));
             return false;
         }
@@ -1400,7 +1400,7 @@ public class RTPManager {
         if (isConfiguredDestinationDisabled(worldName)) {
             player.sendMessage(ColorUtils.toComponent(
                     plugin.getConfigManager().getRtp()
-                            .getString("MESSAGES.DESTINATION-DISABLED", "&cThis destination is currently disabled.")
+                            .getString("MESSAGES.DESTINATION-CLOSED", "&cThat world is closed for random teleports.")
             ));
             return false;
         }
@@ -1408,7 +1408,7 @@ public class RTPManager {
         World world = resolveWorld(worldName);
         if (world == null) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getRtp().getString("MESSAGES.WORLD-NOT-EXIST", "&cWorld not found.")
+                    plugin.getConfigManager().getRtp().getString("MESSAGES.WORLD-MISSING", "&cWorld not found.")
             ));
             return false;
         }
@@ -1417,7 +1417,7 @@ public class RTPManager {
         if (settings == null) {
             player.sendMessage(ColorUtils.toComponent(
                     plugin.getConfigManager().getRtp()
-                            .getString("MESSAGES.DESTINATION-DISABLED", "&cThis destination is currently disabled.")
+                            .getString("MESSAGES.DESTINATION-CLOSED", "&cThat world is closed for random teleports.")
             ));
             return false;
         }
@@ -1440,7 +1440,7 @@ public class RTPManager {
         if (cooldownRemaining > 0L) {
             long remainingSeconds = Math.max(1L, (long) Math.ceil(cooldownRemaining / 1000.0D));
             String message = plugin.getConfigManager().getRtp()
-                    .getString("MESSAGES.COOLDOWN", "&cYou can't RTP for another {remaining}s.");
+                    .getString("MESSAGES.COOLDOWN", "&cWait {remaining}s before your next random teleport.");
             message = message.replace("{remaining}", String.valueOf(remainingSeconds))
                     .replace("%remaining%", String.valueOf(remainingSeconds));
             player.sendMessage(ColorUtils.toComponent(message));
@@ -1464,7 +1464,7 @@ public class RTPManager {
             } else {
                 player.sendMessage(ColorUtils.toComponent(
                         plugin.getConfigManager().getRtp()
-                                .getString("MESSAGES.MAX-PLAYERS", "&cToo many players are using RTP right now. Please try again later.")
+                                .getString("MESSAGES.SEARCHES-FULL", "&cAll search slots are taken. Try again in a moment.")
                 ));
                 return false;
             }
@@ -1695,7 +1695,7 @@ public class RTPManager {
                 displaySearchCount(progress.chunkSamplesUsed, progress.settings.maxChunkSamples()));
         String maxSamples = formatSearchLimit(progress.settings.maxChunkSamples());
         String maxAttemptsMessage = plugin.getConfigManager().getRtp()
-                .getString("MESSAGES.MAX-ATTEMPTS", "&cCould not find a safe location after %attempts% attempts.")
+                .getString("MESSAGES.NOTHING-FOUND", "&cNo safe ground after %attempts% tries. Give it another go.")
                 .replace("%attempts%", attempts)
                 .replace("{attempts}", attempts)
                 .replace("%max_attempts%", maxAttempts)
@@ -2383,7 +2383,7 @@ public class RTPManager {
 
     private List<RTPDestination> loadConfiguredDestinations() {
         FileConfiguration rtp = plugin.getConfigManager().getRtp();
-        ConfigurationSection buttons = rtp.getConfigurationSection("RTP-MENU.BUTTONS");
+        ConfigurationSection buttons = rtp.getConfigurationSection("RTP-PICKER-MENU.BUTTONS");
         if (buttons == null) {
             return List.of();
         }
@@ -2397,7 +2397,7 @@ public class RTPManager {
 
             String worldName = button.getString("WORLD", "").trim();
             if (worldName.isBlank()) {
-                warn("RTP-MENU.BUTTONS." + key + " is missing world.");
+                warn("RTP-PICKER-MENU.BUTTONS." + key + " is missing world.");
                 continue;
             }
 
@@ -2417,7 +2417,7 @@ public class RTPManager {
 
     private List<RTPDestination> buildMenuDestinations(List<RTPDestination> configured) {
         FileConfiguration rtp = plugin.getConfigManager().getRtp();
-        int menuSize = normalizeSize(rtp.getInt("RTP-MENU.SIZE", 27));
+        int menuSize = normalizeSize(rtp.getInt("RTP-PICKER-MENU.SIZE", 27));
         Set<Integer> usedSlots = new HashSet<>();
         List<RTPDestination> visible = new ArrayList<>();
 
@@ -2440,7 +2440,7 @@ public class RTPManager {
 
             if (!hasWorldSearchSettings(destination.worldName())) {
                 warn("rtp destination '" + destination.id() + "' points to world '" + destination.worldName()
-                        + "' without world-settings.");
+                        + "' without world-ranges.");
                 continue;
             }
 
@@ -2490,7 +2490,7 @@ public class RTPManager {
     }
 
     private boolean isDeniedWorld(String worldName) {
-        for (String deniedWorld : plugin.getConfigManager().getRtp().getStringList("DENIED-WORLDS")) {
+        for (String deniedWorld : plugin.getConfigManager().getRtp().getStringList("BLOCKED-WORLDS")) {
             if (deniedWorld.equalsIgnoreCase(worldName)) {
                 return true;
             }
@@ -2505,7 +2505,7 @@ public class RTPManager {
         if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getRtp() == null) {
             return false;
         }
-        ConfigurationSection worlds = plugin.getConfigManager().getRtp().getConfigurationSection("WORLD-SETTINGS");
+        ConfigurationSection worlds = plugin.getConfigManager().getRtp().getConfigurationSection("WORLD-RANGES");
         if (worlds == null) {
             return false;
         }
@@ -2555,7 +2555,7 @@ public class RTPManager {
             return null;
         }
 
-        ConfigurationSection worlds = plugin.getConfigManager().getRtp().getConfigurationSection("WORLD-SETTINGS");
+        ConfigurationSection worlds = plugin.getConfigManager().getRtp().getConfigurationSection("WORLD-RANGES");
         if (worlds == null) {
             return null;
         }
@@ -2872,7 +2872,7 @@ public class RTPManager {
 
     private int getMaxConcurrentRtp() {
         int configured = plugin.getConfigManager().getRtp()
-                .getInt("SETTINGS.PLAYERS-IN-RTP", DEFAULT_MAX_CONCURRENT_RTP);
+                .getInt("SETTINGS.CONCURRENT-SEARCHES", DEFAULT_MAX_CONCURRENT_RTP);
         return configured <= 0 ? DEFAULT_MAX_CONCURRENT_RTP : configured;
     }
 

@@ -72,7 +72,7 @@ public class TeleportAreaDeleteConfirmMenu extends BaseMenu {
     public void handleClick(int slot, Player player, ClickType clickType) {
         Runnable action = slotActions.get(slot);
         if (action != null) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             action.run();
         }
     }

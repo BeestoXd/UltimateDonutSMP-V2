@@ -75,8 +75,8 @@ public class MobSpawnListener implements Listener {
         if (current == cachedConfig || current == null) {
             return;
         }
-        mobSpawnRadius = Math.max(0.0D, current.getDouble("SETTINGS.MOB-SPAWN-RADIUS", 50));
-        phantomSpawnRadius = Math.max(0.0D, current.getDouble("SETTINGS.PHANTOM-SPAWN-RADIUS", 40));
+        mobSpawnRadius = Math.max(0.0D, current.getDouble("SETTINGS.MOB-FREE-RADIUS", 50));
+        phantomSpawnRadius = Math.max(0.0D, current.getDouble("SETTINGS.PHANTOM-FREE-RADIUS", 40));
         trialSpawnersBlocked = current.getBoolean("SETTINGS.MOB-SPAWN-TOGGLE-BLOCKS-TRIAL-SPAWNERS", false);
         cachedConfig = current;
     }

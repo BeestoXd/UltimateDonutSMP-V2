@@ -24,7 +24,7 @@ public class PrivateMessageToggleCommand implements CommandExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!plugin.getConfigManager().isCommandEnabled("MESSAGE")) {
             send(sender, message("MESSAGES.DISABLED", "PRIVATE-MESSAGE.DISABLED",
-                    "&cPrivate messages are currently disabled."));
+                    "&cPrivate messages are switched off on this server."));
             return true;
         }
 
@@ -35,7 +35,7 @@ public class PrivateMessageToggleCommand implements CommandExecutor {
 
         if (!PermissionUtils.has(player, PERMISSION)) {
             send(player, message("MESSAGES.NO_PERMISSION", "PRIVATE-MESSAGE.NO-PERMISSION",
-                    "&cYou do not have permission."));
+                    "&cYou are not allowed to do that."));
             return true;
         }
 
@@ -49,9 +49,9 @@ public class PrivateMessageToggleCommand implements CommandExecutor {
         plugin.getDatabaseManager().savePlayer(data);
 
         send(player, message(
-                enabled ? "PRIVATE_MESSAGES.PM_ENABLED" : "PRIVATE_MESSAGES.PM_DISABLED",
+                enabled ? "DM-TOGGLE.RECEIVING_ON" : "DM-TOGGLE.RECEIVING_OFF",
                 enabled ? "PRIVATE-MESSAGE.PM-ENABLED" : "PRIVATE-MESSAGE.PM-DISABLED",
-                enabled ? "&aPrivate messages are now enabled" : "&cPrivate messages are now disabled"
+                enabled ? "&aPlayers can message you again." : "&cNobody can message you now."
         ));
         return true;
     }

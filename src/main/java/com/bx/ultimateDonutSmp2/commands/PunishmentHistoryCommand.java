@@ -46,7 +46,7 @@ public class PunishmentHistoryCommand implements CommandExecutor {
         if (targetUuid == null) {
             player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                     "PUNISHMENTS.NOT-FOUND",
-                    "&cPlayer not found."
+                    "&cNo player with that name was found."
             )));
             return true;
         }

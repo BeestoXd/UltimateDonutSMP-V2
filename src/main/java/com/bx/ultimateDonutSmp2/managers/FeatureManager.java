@@ -283,8 +283,8 @@ public class FeatureManager {
         }
 
         String legacyKey = feature.legacyCommandKey();
-        if (legacyKey != null && config.contains("COMMANDS." + legacyKey)) {
-            return config.getBoolean("COMMANDS." + legacyKey, true);
+        if (legacyKey != null && config.contains("COMMAND-TOGGLES." + legacyKey)) {
+            return config.getBoolean("COMMAND-TOGGLES." + legacyKey, true);
         }
 
         return true;
@@ -295,7 +295,7 @@ public class FeatureManager {
         if (feature != null) {
             return isEnabled(config, feature);
         }
-        return config == null || config.getBoolean("COMMANDS." + commandKey, true);
+        return config == null || config.getBoolean("COMMAND-TOGGLES." + commandKey, true);
     }
 
     public boolean setEnabled(Feature feature, boolean enabled) {

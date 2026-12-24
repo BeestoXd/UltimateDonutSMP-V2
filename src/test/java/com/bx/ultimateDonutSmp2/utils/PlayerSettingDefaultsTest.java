@@ -50,12 +50,12 @@ class PlayerSettingDefaultsTest {
     void configuredDefaultsApplyToBooleanAndChoiceSettings() {
         ConfigurationSection buttons = buttons();
         buttons.set("ADVANCEMENT_MESSAGES.DEFAULT", "OFF");
-        buttons.set("JOIN_LEAVE_MESSAGES.DEFAULT", false);
+        buttons.set("JOIN_QUIT_NOTICES.DEFAULT", false);
         buttons.set("PRIVATE_MESSAGES.DEFAULT", "FRIENDS_FOLLOWED");
-        buttons.set("DEATH_MESSAGES.DEFAULT", "off");
+        buttons.set("DEATH_NOTICES.DEFAULT", "off");
         buttons.set("PUBLIC_CHAT.DEFAULT", false);
         buttons.set("NIGHT_VISION.DEFAULT", "on");
-        buttons.set("SCOREBOARD_STYLE.DEFAULT", "MODERN");
+        buttons.set("SCOREBOARD_STYLE.DEFAULT", "LABELED");
 
         PlayerData data = newPlayer();
         PlayerSettingDefaults.applyDefaults(buttons, data);
@@ -72,8 +72,8 @@ class PlayerSettingDefaultsTest {
     @Test
     void spawnPreventionDefaultsFollowTheButtonLabel() {
         ConfigurationSection buttons = buttons();
-        buttons.set("DISABLE_MOB_SPAWN.DEFAULT", true);
-        buttons.set("DISABLE_PHANTOM_SPAWN.DEFAULT", true);
+        buttons.set("MOB_FREE_ZONE.DEFAULT", true);
+        buttons.set("PHANTOM_FREE_ZONE.DEFAULT", true);
 
         PlayerData data = newPlayer();
         PlayerSettingDefaults.applyDefaults(buttons, data);

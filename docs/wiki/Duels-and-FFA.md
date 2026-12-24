@@ -63,7 +63,7 @@ leaves them where they are.
 `MAP_SOURCES` decides how arena worlds are produced. `ARENA_SETTINGS` ships empty and is filled as
 you create arenas in-game.
 
-In [cross-server mode](Config-database.yml#section-cross-server) an arena belongs to the server it was
+In [cross-server mode](Config-database.yml#section-network-sync) an arena belongs to the server it was
 created on, and its name can't be used again on another one. Arenas made before that mode are claimed
 by the server with `LEGACY-DATA-OWNER: true`.
 
@@ -122,7 +122,7 @@ feed the survival leaderboards or pay money/shards unless you turn them on.
 # config.yml
 FAST-CRYSTALS:
   ENABLED: true
-  EXCLUDED-WORLDS:
+  SKIPPED-WORLDS:
     - duels
   PLACE:
     ENABLED-COOLDOWN-TICKS: 0

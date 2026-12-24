@@ -129,7 +129,7 @@ public class HoverStatsManager {
                 "&6Deaths: &f%deaths%",
                 "{shards_color}{shards_name_plural}: &f%shards_formatted%",
                 "&7&m----------",
-                "&7Click to view stats"
+                "&7Click for the stats of this player"
         );
     }
 
@@ -208,7 +208,7 @@ public class HoverStatsManager {
 
     private String resolveApplyTo() {
         FileConfiguration config = plugin.getConfigManager().getConfig();
-        if (config.contains("CHAT.CLICKABLE-NAME.ENABLED")) {
+        if (config.contains("CHAT.HOVER-STATS.ENABLED")) {
             return "NAME";
         }
         return config.getString("CHAT-FORMAT.HOVER-STATS.APPLY-TO", "NAME");

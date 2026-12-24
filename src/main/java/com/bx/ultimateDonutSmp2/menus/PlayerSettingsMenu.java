@@ -25,21 +25,21 @@ import java.util.UUID;
 
 public final class PlayerSettingsMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "SETTINGS-MENU";
+    private static final String MENU_PATH = "PREFERENCES-MENU";
 
     private static final Set<String> VALID_SETTINGS = Set.of(
             "PUBLIC_CHAT", "PRIVATE_MESSAGES", "SERVER_BROADCASTS", "TEAM_CHAT_VISIBILITY",
-            "TPA_CONFIRM_MENUS", "QUICK_AUCTION_PURCHASE", "DESTROY_PEARL_ON_DEATH",
-            "PAY_CONFIRM_MENUS", "AUTO_CONFIRM_TPAS", "HOTBAR_MESSAGES", "NOTIFICATION_SOUNDS",
+            "TPA_PROMPTS", "QUICK_AUCTION_PURCHASE", "REMOVE_PEARLS_ON_DEATH",
+            "PAY_PROMPTS", "AUTO_CONFIRM_TPAS", "ACTIONBAR_NOTICES", "NOTIFICATION_SOUNDS",
             "FOLLOW_ALERT_SETTINGS", "DISPLAY_DONUT_PLUS", "EXPLOSION_PARTICLES",
-            "EXPLOSION_SOUNDS", "TELEPORT_ALERTS", "RTP_COORDINATES", "FAST_CRYSTALS", "RANDOMIZED_COORDS",
-            "TOTEM_PARTICLES", "HIDE_ALL_PLAYERS", "QUIET_SPAWN", "DUEL_MUSIC", "TEAM_INVITES",
-            "CLEAR_ENTITIES_MESSAGES",
-            "TPA_REQUESTS", "TPA_HERE_REQUESTS", "PAYMENTS", "WORTH_DISPLAY", "MONEY_NAMETAGS",
-            "JOIN_LEAVE_MESSAGES", "PAY_ALERTS", "ADVANCEMENT_MESSAGES", "AUCTION_NOTIFICATIONS",
-            "AMETHYST_BREAK_MESSAGES", "DUEL_REQUESTS", "DEATH_MESSAGES", "KEY_ALL_NOTIFICATIONS",
-            "QUICK_AUCTION_SELL", "ORDER_NOTIFICATIONS", "DISABLE_MOB_SPAWN", "DISABLE_PHANTOM_SPAWN",
-            "NIGHT_VISION", "BOUNTY_ALERTS", "SCOREBOARD_VISIBILITY", "SHOW_MONEY", "SHOW_SHARDS",
+            "EXPLOSION_SOUNDS", "TELEPORT_ALERTS", "RTP_COORDINATES", "CRYSTAL_SPEED", "RANDOMIZED_COORDS",
+            "TOTEM_EFFECTS", "HIDE_ALL_PLAYERS", "QUIET_SPAWN", "DUEL_MUSIC", "ACCEPT_TEAM_INVITES",
+            "ENTITY_SWEEP_NOTICES",
+            "ACCEPT_TPA", "ACCEPT_TPAHERE", "ACCEPT_PAYMENTS", "PRICE_TAGS", "MONEY_NAMETAGS",
+            "JOIN_QUIT_NOTICES", "PAYMENT_NOTICES", "ADVANCEMENT_MESSAGES", "AUCTION_NOTIFICATIONS",
+            "AMETHYST_BREAK_MESSAGES", "DUEL_REQUESTS", "DEATH_NOTICES", "KEY_ALL_NOTIFICATIONS",
+            "QUICK_AUCTION_SELL", "ORDER_NOTIFICATIONS", "MOB_FREE_ZONE", "PHANTOM_FREE_ZONE",
+            "NIGHT_VISION", "BOUNTY_NOTICES", "SHOW_SCOREBOARD", "SHOW_MONEY", "SHOW_SHARDS",
             "SHOW_KILLS", "SHOW_DEATHS", "SHOW_PLAYTIME", "SCOREBOARD_STYLE", "COMBAT_TIMER"
     );
 
@@ -103,7 +103,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
 
         if (section != null && section.contains("COMMAND")) {
             String commandStr = section.getString("COMMAND");
@@ -138,26 +138,26 @@ public final class PlayerSettingsMenu extends BaseMenu {
             }
             case "SERVER_BROADCASTS" -> toggle(player, "Server Broadcasts",
                     !data.isServerBroadcastsEnabled(), data::setServerBroadcastsEnabled);
-            case "HOTBAR_MESSAGES" -> toggle(player, "Hotbar Notifications",
+            case "ACTIONBAR_NOTICES" -> toggle(player, "Hotbar Notifications",
                     !data.isHotbarMessagesEnabled(), data::setHotbarMessagesEnabled);
-            case "PAY_ALERTS" -> toggle(player, "Pay Alerts",
+            case "PAYMENT_NOTICES" -> toggle(player, "Payment Notices",
                     !data.isPayAlertsEnabled(), data::setPayAlertsEnabled);
-            case "BOUNTY_ALERTS" -> toggle(player, "Bounty Alerts",
+            case "BOUNTY_NOTICES" -> toggle(player, "Bounty Notices",
                     !data.isBountyAlertsEnabled(), data::setBountyAlertsEnabled);
             case "AUCTION_NOTIFICATIONS" -> toggle(player, "Auction Notifications",
                     !data.isAuctionNotificationsEnabled(), data::setAuctionNotificationsEnabled);
-            case "FAST_CRYSTALS" -> {
+            case "CRYSTAL_SPEED" -> {
                 data.setFastCrystalsEnabled(!data.isFastCrystalsEnabled());
                 plugin.getFastCrystalManager().applyCrystalCooldown(player);
                 sendToggleMessage(player, "Fast Crystals", data.isFastCrystalsEnabled());
             }
-            case "TOTEM_PARTICLES" -> toggle(player, "Totem Particles",
+            case "TOTEM_EFFECTS" -> toggle(player, "Totem Effects",
                     !data.isTotemParticlesEnabled(), data::setTotemParticlesEnabled);
             case "EXPLOSION_PARTICLES" -> toggle(player, "Explosion Particles",
                     !data.isExplosionParticlesEnabled(), data::setExplosionParticlesEnabled);
             case "QUICK_AUCTION_PURCHASE" -> toggleQuickBuy(player);
             case "QUICK_AUCTION_SELL" -> toggleQuickSell(player);
-            case "DISABLE_MOB_SPAWN" -> {
+            case "MOB_FREE_ZONE" -> {
                 data.setMobSpawnEnabled(!data.isMobSpawnEnabled());
                 if (!data.isMobSpawnEnabled()) {
                     long limitSeconds = plugin.getConfigManager().getConfig().getLong("SETTINGS.DISABLE-MOB-SPAWN-LIMIT-SECONDS", -1L);
@@ -169,14 +169,14 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 } else {
                     data.setMobSpawnDisabledUntil(0L);
                 }
-                sendToggleMessage(player, "Nearby Mob Spawn Prevention", !data.isMobSpawnEnabled());
+                sendToggleMessage(player, "No Mobs Nearby", !data.isMobSpawnEnabled());
             }
             case "HIDE_ALL_PLAYERS" -> {
                 data.setHideAllPlayersEnabled(!data.isHideAllPlayersEnabled());
                 plugin.getPlayerVisibilityManager().applyViewerPreference(player);
                 sendToggleMessage(player, "Hide All Players", data.isHideAllPlayersEnabled());
             }
-            case "SCOREBOARD_VISIBILITY" -> {
+            case "SHOW_SCOREBOARD" -> {
                 data.setScoreboardVisible(!data.isScoreboardVisible());
                 plugin.getScoreboardManager().applyVisibility(player);
                 sendToggleMessage(player, "Scoreboard Visibility", data.isScoreboardVisible());
@@ -215,26 +215,26 @@ public final class PlayerSettingsMenu extends BaseMenu {
                     !data.isOrderNotificationsEnabled(), data::setOrderNotificationsEnabled);
             case "DUEL_REQUESTS" -> toggle(player, "Duel Requests",
                     !data.isDuelRequestsEnabled(), data::setDuelRequestsEnabled);
-            case "TPA_REQUESTS" -> {
+            case "ACCEPT_TPA" -> {
                 data.setTpaRequestsChoice(nextThreeChoice(data.getTpaRequestsChoice()));
                 sendChoiceMessage(player, "TPA Requests", formatThreeChoice(data.getTpaRequestsChoice()));
             }
-            case "TEAM_INVITES" -> toggle(player, "Team Invites",
+            case "ACCEPT_TEAM_INVITES" -> toggle(player, "Team Invites",
                     !data.isTeamInvitesEnabled(), data::setTeamInvitesEnabled);
-            case "PAYMENTS" -> {
+            case "ACCEPT_PAYMENTS" -> {
                 data.setPaymentsChoice(nextThreeChoice(data.getPaymentsChoice()));
                 sendChoiceMessage(player, "Payments", formatThreeChoice(data.getPaymentsChoice()));
             }
             case "TEAM_CHAT_VISIBILITY" -> toggle(player, "Team Chat Visibility",
                     !data.isTeamChatVisible(), data::setTeamChatVisible);
-            case "WORTH_DISPLAY" -> {
+            case "PRICE_TAGS" -> {
                 data.setWorthDisplayEnabled(!data.isWorthDisplayEnabled());
                 if (data.isWorthDisplayEnabled()) {
                     plugin.getWorthManager().syncWorthDisplay(player);
                 } else {
                     plugin.getWorthManager().clearWorthDisplay(player);
                 }
-                sendToggleMessage(player, "Worth Display", data.isWorthDisplayEnabled());
+                sendToggleMessage(player, "Price Tags", data.isWorthDisplayEnabled());
             }
             case "MONEY_NAMETAGS" -> {
                 data.setMoneyNametagsEnabled(!data.isMoneyNametagsEnabled());
@@ -245,19 +245,19 @@ public final class PlayerSettingsMenu extends BaseMenu {
                     !data.isDuelMusicEnabled(), data::setDuelMusicEnabled);
             case "QUIET_SPAWN" -> toggle(player, "Quiet Spawn Teleportation",
                     !data.isQuietSpawnEnabled(), data::setQuietSpawnEnabled);
-            case "CLEAR_ENTITIES_MESSAGES" -> toggle(player, "Clear Entities Messages",
+            case "ENTITY_SWEEP_NOTICES" -> toggle(player, "Entity Sweep Notices",
                     !data.isClearEntitiesMessagesEnabled(), data::setClearEntitiesMessagesEnabled);
             case "AMETHYST_BREAK_MESSAGES" -> toggle(player, "Amethyst Break Messages",
                     !data.isAmethystBreakMessagesEnabled(), data::setAmethystBreakMessagesEnabled);
             case "KEY_ALL_NOTIFICATIONS" -> toggle(player, "Key-All Notifications",
                     !data.isKeyAllNotificationsEnabled(), data::setKeyAllNotificationsEnabled);
-            case "TPA_CONFIRM_MENUS" -> toggle(player, "TPA Confirmation Menus",
+            case "TPA_PROMPTS" -> toggle(player, "Ask Before Tpa",
                     !data.isTpaConfirmMenuEnabled(), data::setTpaConfirmMenuEnabled);
-            case "TPA_HERE_REQUESTS" -> {
+            case "ACCEPT_TPAHERE" -> {
                 data.setTpaHereRequestsChoice(nextThreeChoice(data.getTpaHereRequestsChoice()));
-                sendChoiceMessage(player, "TPA Here Requests", formatThreeChoice(data.getTpaHereRequestsChoice()));
+                sendChoiceMessage(player, "Tpahere Invites", formatThreeChoice(data.getTpaHereRequestsChoice()));
             }
-            case "DISABLE_PHANTOM_SPAWN" -> {
+            case "PHANTOM_FREE_ZONE" -> {
                 data.setPhantomEnabled(!data.isPhantomEnabled());
                 if (!data.isPhantomEnabled()) {
                     long limitSeconds = plugin.getConfigManager().getConfig().getLong("SETTINGS.DISABLE-PHANTOM-SPAWN-LIMIT-SECONDS", -1L);
@@ -269,11 +269,11 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 } else {
                     data.setPhantomDisabledUntil(0L);
                 }
-                sendToggleMessage(player, "Phantom Spawn Prevention", !data.isPhantomEnabled());
+                sendToggleMessage(player, "No Phantoms Nearby", !data.isPhantomEnabled());
             }
-            case "PAY_CONFIRM_MENUS" -> toggle(player, "Pay Confirmation Menus",
+            case "PAY_PROMPTS" -> toggle(player, "Ask Before Paying",
                     !data.isPayConfirmMenuEnabled(), data::setPayConfirmMenuEnabled);
-            case "DESTROY_PEARL_ON_DEATH" -> toggle(player, "Destroy Pearl on Death",
+            case "REMOVE_PEARLS_ON_DEATH" -> toggle(player, "Remove Pearls on Death",
                     !data.isDestroyPearlOnDeath(), data::setDestroyPearlOnDeath);
             case "RANDOMIZED_COORDS" -> {
                 boolean nextVal = !data.isRandomizedCoords();
@@ -281,19 +281,19 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 plugin.getDatabaseManager().savePlayer(data);
                 player.kickPlayer(ColorUtils.colorize("&cThe setting has been changed. Please rejoin."));
             }
-            case "DEATH_MESSAGES" -> {
+            case "DEATH_NOTICES" -> {
                 data.setDeathMessagesChoice(nextTwoChoice(data.getDeathMessagesChoice()));
-                sendToggleMessage(player, "Death Messages", data.isDeathMessagesEnabled());
+                sendToggleMessage(player, "Death Notices", data.isDeathMessagesEnabled());
             }
             case "ADVANCEMENT_MESSAGES" -> toggle(player, "Advancement Messages",
                     !data.isAdvancementMessagesEnabled(), data::setAdvancementMessagesEnabled);
-            case "JOIN_LEAVE_MESSAGES" -> {
+            case "JOIN_QUIT_NOTICES" -> {
                 data.setJoinLeaveMessagesChoice(nextTwoChoice(data.getJoinLeaveMessagesChoice()));
-                sendToggleMessage(player, "Join/Leave Messages", data.isJoinLeaveMessagesEnabled());
+                sendToggleMessage(player, "Arrivals and Departures", data.isJoinLeaveMessagesEnabled());
             }
             case "TELEPORT_ALERTS" -> toggle(player, "Teleport Alerts",
                     !data.isTeleportAlertsEnabled(), data::setTeleportAlertsEnabled);
-            case "FOLLOW_ALERT_SETTINGS" -> toggle(player, "Follow Alerts",
+            case "FOLLOW_ALERT_SETTINGS" -> toggle(player, "New Follower Notices",
                     !data.isFollowAlertsEnabled(), data::setFollowAlertsEnabled);
             case "EXPLOSION_SOUNDS" -> toggle(player, "Explosion Sounds",
                     !data.isExplosionSoundsEnabled(), data::setExplosionSoundsEnabled);
@@ -387,16 +387,16 @@ public final class PlayerSettingsMenu extends BaseMenu {
             case "PUBLIC_CHAT" -> state(data.isPublicChatEnabled());
             case "PRIVATE_MESSAGES" -> new ButtonState(formatThreeChoice(data.getPrivateMessagesChoice()), true);
             case "SERVER_BROADCASTS" -> state(data.isServerBroadcastsEnabled());
-            case "HOTBAR_MESSAGES" -> state(data.isHotbarMessagesEnabled());
-            case "PAY_ALERTS" -> state(data.isPayAlertsEnabled());
-            case "BOUNTY_ALERTS" -> state(data.isBountyAlertsEnabled());
+            case "ACTIONBAR_NOTICES" -> state(data.isHotbarMessagesEnabled());
+            case "PAYMENT_NOTICES" -> state(data.isPayAlertsEnabled());
+            case "BOUNTY_NOTICES" -> state(data.isBountyAlertsEnabled());
             case "AUCTION_NOTIFICATIONS" -> state(data.isAuctionNotificationsEnabled());
-            case "FAST_CRYSTALS" -> state(data.isFastCrystalsEnabled());
-            case "TOTEM_PARTICLES" -> state(data.isTotemParticlesEnabled());
+            case "CRYSTAL_SPEED" -> state(data.isFastCrystalsEnabled());
+            case "TOTEM_EFFECTS" -> state(data.isTotemParticlesEnabled());
             case "EXPLOSION_PARTICLES" -> explosionState(data);
             case "QUICK_AUCTION_PURCHASE" -> quickBuyState(player);
             case "QUICK_AUCTION_SELL" -> quickSellState(player);
-            case "DISABLE_MOB_SPAWN" -> {
+            case "MOB_FREE_ZONE" -> {
                 boolean disabled = !data.isMobSpawnEnabled();
                 if (disabled && data.getMobSpawnDisabledUntil() > 0) {
                     long remainingSecs = (data.getMobSpawnDisabledUntil() - System.currentTimeMillis()) / 1000L;
@@ -407,7 +407,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 yield state(disabled);
             }
             case "HIDE_ALL_PLAYERS" -> state(data.isHideAllPlayersEnabled());
-            case "SCOREBOARD_VISIBILITY" -> state(data.isScoreboardVisible());
+            case "SHOW_SCOREBOARD" -> state(data.isScoreboardVisible());
             case "SHOW_MONEY" -> state(data.isShowMoneyLine());
             case "SHOW_SHARDS" -> state(data.isShowShardsLine());
             case "SHOW_KILLS" -> state(data.isShowKillsLine());
@@ -420,20 +420,20 @@ public final class PlayerSettingsMenu extends BaseMenu {
             case "RTP_COORDINATES" -> state(data.isRtpCoordinatesEnabled());
             case "ORDER_NOTIFICATIONS" -> state(data.isOrderNotificationsEnabled());
             case "DUEL_REQUESTS" -> state(data.isDuelRequestsEnabled());
-            case "TPA_REQUESTS" -> new ButtonState(formatThreeChoice(data.getTpaRequestsChoice()), true);
-            case "TEAM_INVITES" -> state(data.isTeamInvitesEnabled());
-            case "PAYMENTS" -> new ButtonState(formatThreeChoice(data.getPaymentsChoice()), true);
+            case "ACCEPT_TPA" -> new ButtonState(formatThreeChoice(data.getTpaRequestsChoice()), true);
+            case "ACCEPT_TEAM_INVITES" -> state(data.isTeamInvitesEnabled());
+            case "ACCEPT_PAYMENTS" -> new ButtonState(formatThreeChoice(data.getPaymentsChoice()), true);
             case "TEAM_CHAT_VISIBILITY" -> state(data.isTeamChatVisible());
-            case "WORTH_DISPLAY" -> state(data.isWorthDisplayEnabled());
+            case "PRICE_TAGS" -> state(data.isWorthDisplayEnabled());
             case "MONEY_NAMETAGS" -> state(data.isMoneyNametagsEnabled());
             case "DUEL_MUSIC" -> state(data.isDuelMusicEnabled());
             case "QUIET_SPAWN" -> state(data.isQuietSpawnEnabled());
-            case "CLEAR_ENTITIES_MESSAGES" -> state(data.isClearEntitiesMessagesEnabled());
+            case "ENTITY_SWEEP_NOTICES" -> state(data.isClearEntitiesMessagesEnabled());
             case "AMETHYST_BREAK_MESSAGES" -> state(data.isAmethystBreakMessagesEnabled());
             case "KEY_ALL_NOTIFICATIONS" -> state(data.isKeyAllNotificationsEnabled());
-            case "TPA_CONFIRM_MENUS" -> state(data.isTpaConfirmMenuEnabled());
-            case "TPA_HERE_REQUESTS" -> new ButtonState(formatThreeChoice(data.getTpaHereRequestsChoice()), true);
-            case "DISABLE_PHANTOM_SPAWN" -> {
+            case "TPA_PROMPTS" -> state(data.isTpaConfirmMenuEnabled());
+            case "ACCEPT_TPAHERE" -> new ButtonState(formatThreeChoice(data.getTpaHereRequestsChoice()), true);
+            case "PHANTOM_FREE_ZONE" -> {
                 boolean disabled = !data.isPhantomEnabled();
                 if (disabled && data.getPhantomDisabledUntil() > 0) {
                     long remainingSecs = (data.getPhantomDisabledUntil() - System.currentTimeMillis()) / 1000L;
@@ -443,12 +443,12 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 }
                 yield state(disabled);
             }
-            case "PAY_CONFIRM_MENUS" -> state(data.isPayConfirmMenuEnabled());
-            case "DESTROY_PEARL_ON_DEATH" -> state(data.isDestroyPearlOnDeath());
+            case "PAY_PROMPTS" -> state(data.isPayConfirmMenuEnabled());
+            case "REMOVE_PEARLS_ON_DEATH" -> state(data.isDestroyPearlOnDeath());
             case "RANDOMIZED_COORDS" -> state(data.isRandomizedCoords());
-            case "DEATH_MESSAGES" -> state(data.isDeathMessagesEnabled());
+            case "DEATH_NOTICES" -> state(data.isDeathMessagesEnabled());
             case "ADVANCEMENT_MESSAGES" -> state(data.isAdvancementMessagesEnabled());
-            case "JOIN_LEAVE_MESSAGES" -> state(data.isJoinLeaveMessagesEnabled());
+            case "JOIN_QUIT_NOTICES" -> state(data.isJoinLeaveMessagesEnabled());
             case "TELEPORT_ALERTS" -> state(data.isTeleportAlertsEnabled());
             case "FOLLOW_ALERT_SETTINGS" -> state(data.isFollowAlertsEnabled());
             case "EXPLOSION_SOUNDS" -> state(data.isExplosionSoundsEnabled());

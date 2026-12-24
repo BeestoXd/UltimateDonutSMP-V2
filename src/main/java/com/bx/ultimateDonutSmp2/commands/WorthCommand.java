@@ -120,7 +120,7 @@ public class WorthCommand implements CommandExecutor {
     private void sendWorthMessage(CommandSender sender, ItemStack item, int displayAmount) {
         WorthResult worthResult = plugin.getWorthManager().resolveWorth(item);
         if (!worthResult.sellable()) {
-            sendMessage(sender, plugin.getConfigManager().getMessage("WORTH.NO-SELLABLE"));
+            sendMessage(sender, plugin.getConfigManager().getMessage("WORTH.NOTHING-TO-SELL"));
             return;
         }
 
@@ -130,7 +130,7 @@ public class WorthCommand implements CommandExecutor {
                     "{item}", name,
                     "{price}", NumberUtils.format(worthResult.totalWorth()),
                     "{price_formatted}", plugin.getCurrencyManager().formatMoney(worthResult.totalWorth()))
-                : plugin.getConfigManager().getMessage("WORTH.HAND-ITEM",
+                : plugin.getConfigManager().getMessage("WORTH.HELD-ITEM",
                     "{amount}", String.valueOf(displayAmount),
                     "{item}", name,
                     "{total}", NumberUtils.format(worthResult.totalWorth()),

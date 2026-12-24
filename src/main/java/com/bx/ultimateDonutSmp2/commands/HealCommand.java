@@ -27,7 +27,7 @@ public class HealCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (sender instanceof Player player && !PermissionUtils.has(player, PERMISSION)) {
-            player.sendMessage(ColorUtils.toComponent("&cYou do not have permission."));
+            player.sendMessage(ColorUtils.toComponent("&cYou are not allowed to do that."));
             return true;
         }
 
@@ -46,7 +46,7 @@ public class HealCommand implements CommandExecutor {
         } else {
             target = findOnlinePlayer(args[0]);
             if (target == null) {
-                sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+                sender.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
                 return true;
             }
         }
@@ -54,7 +54,7 @@ public class HealCommand implements CommandExecutor {
         heal(target);
         if (sender instanceof Player player && player.getUniqueId().equals(target.getUniqueId())) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessageOrDefault("HEAL.SELF", "&aYour health has been restored!")
+                    plugin.getConfigManager().getMessageOrDefault("HEAL.SELF", "&a♡ &7You are at full health again.")
             ));
             return true;
         }
@@ -64,7 +64,7 @@ public class HealCommand implements CommandExecutor {
                 plugin.getConfigManager().getMessageOrDefault("HEAL.OTHER", "&7You healed &e%player%", "%player%", target.getName())
         ));
         target.sendMessage(ColorUtils.toComponent(
-                plugin.getConfigManager().getMessageOrDefault("HEAL.NOTIFY", "&e%sender% &7restored your health", "%sender%", senderName)
+                plugin.getConfigManager().getMessageOrDefault("HEAL.NOTIFY", "&7Patched up by &e%sender%", "%sender%", senderName)
         ));
         return true;
     }

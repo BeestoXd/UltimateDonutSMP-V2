@@ -57,7 +57,7 @@ public class SellCommand implements CommandExecutor, TabCompleter {
             case "sellhand"    -> {
                 double total = plugin.getShopManager().sellInventory(player, true);
                 if (total <= 0) player.sendMessage(ColorUtils.toComponent(
-                        plugin.getConfigManager().getMessage("WORTH.NO-SELLABLE")));
+                        plugin.getConfigManager().getMessage("WORTH.NOTHING-TO-SELL")));
             }
             case "sellall"     -> new SellAllConfirmMenu(plugin).open(player);
             case "sellhistory" -> {

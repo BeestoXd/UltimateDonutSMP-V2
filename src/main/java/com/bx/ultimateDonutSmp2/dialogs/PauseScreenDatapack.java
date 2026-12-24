@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.dialogs;
 
+import com.bx.ultimateDonutSmp2.migration.SettingRenames;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -14,6 +15,7 @@ import io.papermc.paper.datapack.Datapack;
 import io.papermc.paper.datapack.DatapackManager;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
@@ -59,7 +61,7 @@ public final class PauseScreenDatapack {
     /** Only consulted by a loader that ignores supported_formats. */
     static final int DEFAULT_PACK_FORMAT = 80;
 
-    private static final String DIALOG_PATH = "DONUT_SMP_DIALOG";
+    private static final String DIALOG_PATH = "MAIN-SCREEN";
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.builder()
             .character(LegacyComponentSerializer.SECTION_CHAR)
             .hexColors()
@@ -93,7 +95,12 @@ public final class PauseScreenDatapack {
     private static FileConfiguration earlyConfig(Plugin plugin) {
         File onDisk = new File(plugin.getDataFolder(), "dialog.yml");
         if (onDisk.isFile()) {
-            return YamlConfiguration.loadConfiguration(onDisk);
+            try {
+                // On the first start after an update this file still has the old setting names.
+                return SettingRenames.bundled().read("dialog.yml", onDisk.toPath());
+            } catch (IOException | InvalidConfigurationException exception) {
+                return YamlConfiguration.loadConfiguration(onDisk);
+            }
         }
         try (InputStream stream = plugin.getResource("dialog.yml")) {
             if (stream == null) {
@@ -385,7 +392,7 @@ public final class PauseScreenDatapack {
 
     private static JsonArray actions(FileConfiguration dialogConfig) {
         JsonArray actions = new JsonArray();
-        int defaultWidth = DialogConfig.clampWidth(dialogConfig.getInt(DIALOG_PATH + ".BUTTON-WIDTH", 150));
+        int defaultWidth = DialogConfig.clampWidth(dialogConfig.getInt(DIALOG_PATH + ".CELL-WIDTH", 150));
         List<Map<?, ?>> buttons = dialogConfig.getMapList(DIALOG_PATH + ".BUTTONS");
 
         for (int index = 0; index < buttons.size(); index++) {

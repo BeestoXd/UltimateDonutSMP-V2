@@ -55,7 +55,7 @@ public class OrdersNewMenu extends BaseMenu {
                             "",
                             "&7Category: &f" + manager.prettifyCategory(session.getCategoryKey()),
                             "",
-                            "&eClick to change item"
+                            "&ePick another item"
                     )
             );
         }

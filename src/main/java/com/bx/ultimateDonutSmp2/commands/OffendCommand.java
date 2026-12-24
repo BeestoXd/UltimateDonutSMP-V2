@@ -49,13 +49,13 @@ public class OffendCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1 && sender instanceof Player staff) {
             ResolvedTarget menuTarget = resolveTarget(args[0]);
             if (menuTarget == null || menuTarget.uuid() == null) {
-                sendMessage(sender, plugin.getConfigManager().getMessageOrDefault("PUNISHMENTS.NOT-FOUND", "&cPlayer not found."));
+                sendMessage(sender, plugin.getConfigManager().getMessageOrDefault("PUNISHMENTS.NOT-FOUND", "&cNo player with that name was found."));
                 return true;
             }
             if (!PunishmentExemptPolicy.canPunish(sender, Bukkit.getPlayer(menuTarget.uuid()))) {
                 sendMessage(sender, plugin.getConfigManager().getMessageOrDefault(
                         "PUNISHMENTS.TARGET-EXEMPT",
-                        "&cYou cannot punish that player."
+                        "&cThat player can't be punished."
                 ));
                 return true;
             }
@@ -75,7 +75,7 @@ public class OffendCommand implements CommandExecutor, TabCompleter {
         // Resolve Target Player
         ResolvedTarget target = resolveTarget(targetInput);
         if (target == null || target.uuid() == null) {
-            sendMessage(sender, plugin.getConfigManager().getMessageOrDefault("PUNISHMENTS.NOT-FOUND", "&cPlayer not found."));
+            sendMessage(sender, plugin.getConfigManager().getMessageOrDefault("PUNISHMENTS.NOT-FOUND", "&cNo player with that name was found."));
             return true;
         }
 
@@ -83,7 +83,7 @@ public class OffendCommand implements CommandExecutor, TabCompleter {
         if (!PunishmentExemptPolicy.canPunish(sender, onlineTarget)) {
             sendMessage(sender, plugin.getConfigManager().getMessageOrDefault(
                     "PUNISHMENTS.TARGET-EXEMPT",
-                    "&cYou cannot punish that player."
+                    "&cThat player can't be punished."
             ));
             return true;
         }

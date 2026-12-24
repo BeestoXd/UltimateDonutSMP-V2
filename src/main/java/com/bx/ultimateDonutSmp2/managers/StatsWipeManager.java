@@ -271,7 +271,7 @@ public class StatsWipeManager {
         }
 
         int count = 0;
-        double defaultMoney = plugin.getConfigManager().getConfig().getDouble("SETTINGS.MONEY-PER-DEFAULT", 1000.0);
+        double defaultMoney = plugin.getConfigManager().getConfig().getDouble("SETTINGS.STARTING-BALANCE", 1000.0);
         for (PlayerData data : merged.values()) {
             if (money) {
                 if (Double.compare(data.getMoney(), defaultMoney) != 0) {
@@ -288,7 +288,7 @@ public class StatsWipeManager {
 
     private int wipeMoney() {
         int affectedPlayers = countEconomyTargets(true);
-        double defaultMoney = plugin.getConfigManager().getConfig().getDouble("SETTINGS.MONEY-PER-DEFAULT", 1000.0);
+        double defaultMoney = plugin.getConfigManager().getConfig().getDouble("SETTINGS.STARTING-BALANCE", 1000.0);
         
         for (PlayerData data : plugin.getPlayerDataManager().getAll()) {
             data.setMoney(defaultMoney);

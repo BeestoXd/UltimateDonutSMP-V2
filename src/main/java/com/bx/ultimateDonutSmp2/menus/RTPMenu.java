@@ -16,15 +16,15 @@ public class RTPMenu extends BaseMenu {
 
     public RTPMenu(UltimateDonutSmp2 plugin) {
         super(plugin,
-                plugin.getConfigManager().getRtp().getString("RTP-MENU.TITLE", "&8RTP menu"),
-                normalizeSize(plugin.getConfigManager().getRtp().getInt("RTP-MENU.SIZE", 27)));
+                plugin.getConfigManager().getRtp().getString("RTP-PICKER-MENU.TITLE", "&8RTP menu"),
+                normalizeSize(plugin.getConfigManager().getRtp().getInt("RTP-PICKER-MENU.SIZE", 27)));
     }
 
     @Override
     public void build(Player player) {
         clear();
-        if (plugin.getConfigManager().getRtp().getBoolean("RTP-MENU.PLACEHOLDER", true)) {
-            fill("RTP-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        if (plugin.getConfigManager().getRtp().getBoolean("RTP-PICKER-MENU.FILL-GAPS", true)) {
+            fill("RTP-PICKER-MENU", Material.GRAY_STAINED_GLASS_PANE);
         }
 
         List<RTPManager.RTPDestination> destinations = plugin.getRtpManager().getMenuDestinations();
@@ -61,7 +61,7 @@ public class RTPMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         close(player);
         plugin.getRtpManager().queueMenuTeleport(player, destination);
     }

@@ -20,15 +20,15 @@ class CrateConfirmCancelSlotProofTest {
     void confirmMenuMustReadAdvertisedCancelButtonSlot() throws Exception {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(CRATES.toFile());
         assertTrue(
-                config.contains("SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.SLOT"),
-                "crates.yml must define SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.SLOT"
+                config.contains("SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.SLOT"),
+                "crates.yml must define SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.SLOT"
         );
-        assertEquals(11, config.getInt("SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.SLOT"));
+        assertEquals(11, config.getInt("SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.SLOT"));
 
         String wiki = Files.readString(WIKI);
         assertTrue(
-                wiki.contains("SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.SLOT"),
-                "Config-crates.yml.md tables SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.SLOT as live"
+                wiki.contains("SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.SLOT"),
+                "Config-crates.yml.md tables SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.SLOT as live"
         );
 
         String managerSource = Files.readString(MANAGER);
@@ -39,29 +39,29 @@ class CrateConfirmCancelSlotProofTest {
         String methodBody = managerSource.substring(methodStart, methodEnd);
 
         assertTrue(
-                methodBody.contains("CANCEL-BUTTON.SLOT"),
-                "loadConfirmMenuSettings must read CANCEL-BUTTON.SLOT as advertised in crates.yml and the wiki"
+                methodBody.contains("DECLINE-BUTTON.SLOT"),
+                "loadConfirmMenuSettings must read DECLINE-BUTTON.SLOT as advertised in crates.yml and the wiki"
         );
     }
 
     @Test
     void confirmMenuCancelSlotFallbackLogic() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("SETTINGS.CONFIRM-MENU.CANCEL-BUTTON.SLOT", 18);
+        config.set("SETTINGS.CONFIRM-MENU.DECLINE-BUTTON.SLOT", 18);
         var section = config.getConfigurationSection("SETTINGS.CONFIRM-MENU");
-        int cancelSlot = section.getInt("CANCEL-BUTTON.SLOT", section.getInt("CANCEL-SLOT", 11));
+        int cancelSlot = section.getInt("DECLINE-BUTTON.SLOT", section.getInt("CANCEL-SLOT", 11));
         assertEquals(18, cancelSlot);
 
         YamlConfiguration fallbackConfig = new YamlConfiguration();
         fallbackConfig.set("SETTINGS.CONFIRM-MENU.CANCEL-SLOT", 20);
         var fallbackSection = fallbackConfig.getConfigurationSection("SETTINGS.CONFIRM-MENU");
-        int fallbackCancelSlot = fallbackSection.getInt("CANCEL-BUTTON.SLOT", fallbackSection.getInt("CANCEL-SLOT", 11));
+        int fallbackCancelSlot = fallbackSection.getInt("DECLINE-BUTTON.SLOT", fallbackSection.getInt("CANCEL-SLOT", 11));
         assertEquals(20, fallbackCancelSlot);
 
         YamlConfiguration emptyConfig = new YamlConfiguration();
         emptyConfig.createSection("SETTINGS.CONFIRM-MENU");
         var emptySection = emptyConfig.getConfigurationSection("SETTINGS.CONFIRM-MENU");
-        int defaultCancelSlot = emptySection.getInt("CANCEL-BUTTON.SLOT", emptySection.getInt("CANCEL-SLOT", 11));
+        int defaultCancelSlot = emptySection.getInt("DECLINE-BUTTON.SLOT", emptySection.getInt("CANCEL-SLOT", 11));
         assertEquals(11, defaultCancelSlot);
     }
 }

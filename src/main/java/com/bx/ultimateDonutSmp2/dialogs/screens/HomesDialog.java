@@ -30,12 +30,12 @@ import java.util.Map;
  */
 public final class HomesDialog extends DialogScreen {
 
-    private static final String LIST = "HOMES_DIALOG";
-    private static final String CREATE = "CREATE_HOME_DIALOG";
-    private static final String MANAGE = "HOME_MANAGE_DIALOG";
-    private static final String ICON = "CHANGE_HOME_ICON_DIALOG";
-    private static final String RENAME = "RENAME_HOME_DIALOG";
-    private static final String DELETE = "DELETE_HOME_CONFIRM_DIALOG";
+    private static final String LIST = "HOMES-SCREEN";
+    private static final String CREATE = "HOME-NEW-SCREEN";
+    private static final String MANAGE = "HOME-OPTIONS-SCREEN";
+    private static final String ICON = "HOME-ICON-SCREEN";
+    private static final String RENAME = "HOME-RENAME-SCREEN";
+    private static final String DELETE = "HOME-DELETE-SCREEN";
     private static final String TEAM_SLOT = "team";
     /** Hundreds of buttons in one form freeze a Bedrock client. It still has the search. */
     private static final int MAX_BEDROCK_ICONS = 50;
@@ -88,15 +88,15 @@ public final class HomesDialog extends DialogScreen {
                 : null;
         if (team != null) {
             screen.button(
-                    config.string(LIST + ".TEAM-HOME-LABEL", "Team Home"),
+                    config.string(LIST + ".TEAM-LABEL", "Team Home"),
                     null,
                     width,
                     DialogActions.HOME_TEAM
             );
         }
 
-        String entryFormat = config.string(LIST + ".ENTRY-FORMAT", "%icon% %name%");
-        String plainFormat = config.string(LIST + ".ENTRY-FORMAT-NO-ICON", "%name%");
+        String entryFormat = config.string(LIST + ".ROW-FORMAT", "%icon% %name%");
+        String plainFormat = config.string(LIST + ".ROW-FORMAT-NO-ICON", "%name%");
         String tooltip = config.string(LIST + ".HOME-TOOLTIP", "%name%\nClick to manage");
         String otherServer = config.string("OTHER-SERVER", " &7(%server%)");
         for (int index = 0; index < shown; index++) {
@@ -120,14 +120,14 @@ public final class HomesDialog extends DialogScreen {
                 );
             } else if (index < maxHomes) {
                 screen.button(
-                        config.string(LIST + ".NEW-HOME-LABEL", "New Home"),
-                        config.string(LIST + ".NEW-HOME-TOOLTIP", "Click to set new home"),
+                        config.string(LIST + ".FREE-SLOT-LABEL", "New Home"),
+                        config.string(LIST + ".FREE-SLOT-TOOLTIP", "Click to set new home"),
                         width,
                         DialogActions.HOME_CREATE_PROMPT
                 );
             } else {
                 screen.inertButton(
-                        config.string(LIST + ".LOCKED-LABEL", "&cLocked"),
+                        config.string(LIST + ".LOCKED-SLOT-LABEL", "&cLocked"),
                         lockedTooltip(index, tiers, tokens),
                         width
                 );
@@ -136,7 +136,7 @@ public final class HomesDialog extends DialogScreen {
 
         if (shown < totalSlots && tierIndex < tiers.length - 1) {
             screen.button(
-                    config.string(LIST + ".SHOW-MORE-LABEL", "Show More"),
+                    config.string(LIST + ".EXPAND-LABEL", "Show More"),
                     null,
                     width,
                     DialogActions.HOMES_PAGE + (tierIndex + 1)
@@ -165,23 +165,23 @@ public final class HomesDialog extends DialogScreen {
     String lockedTooltip(int index, int[] tiers, Map<String, String> tokens) {
         if (tiers != null && tiers.length >= 4) {
             if (index < tiers[1]) {
-                return config.string(LIST + ".LOCKED-TOOLTIP-PLUS",
-                        config.string(LIST + ".LOCKED-TOOLTIP", defaultLockedTooltipForSlot(index, tiers), tokens),
+                return config.string(LIST + ".LOCKED-SLOT-TOOLTIP-PLUS",
+                        config.string(LIST + ".LOCKED-SLOT-TOOLTIP", defaultLockedTooltipForSlot(index, tiers), tokens),
                         tokens);
             } else if (index < tiers[2]) {
-                return config.string(LIST + ".LOCKED-TOOLTIP-PLUS-PLUS",
+                return config.string(LIST + ".LOCKED-SLOT-TOOLTIP-PLUS-PLUS",
                         defaultLockedTooltipForSlot(index, tiers), tokens);
             } else {
-                return config.string(LIST + ".LOCKED-TOOLTIP-PLUS-PLUS-PLUS",
+                return config.string(LIST + ".LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS",
                         defaultLockedTooltipForSlot(index, tiers), tokens);
             }
         }
         if (tiers != null && tiers.length >= 3 && index >= tiers[1]) {
-            return config.string(LIST + ".LOCKED-TOOLTIP-PLUS-PLUS",
+            return config.string(LIST + ".LOCKED-SLOT-TOOLTIP-PLUS-PLUS",
                     defaultLockedTooltipForSlot(index, tiers), tokens);
         }
-        return config.string(LIST + ".LOCKED-TOOLTIP-PLUS",
-                config.string(LIST + ".LOCKED-TOOLTIP", defaultLockedTooltipForSlot(index, tiers), tokens),
+        return config.string(LIST + ".LOCKED-SLOT-TOOLTIP-PLUS",
+                config.string(LIST + ".LOCKED-SLOT-TOOLTIP", defaultLockedTooltipForSlot(index, tiers), tokens),
                 tokens);
     }
 
@@ -262,7 +262,7 @@ public final class HomesDialog extends DialogScreen {
                 .item(iconOf(home))
                 .input(new DialogConfig.InputSpec(
                         "icon_query",
-                        config.string(ICON + ".INPUT-LABEL", "Search"),
+                        config.string(ICON + ".QUERY-LABEL", "Search"),
                         200,
                         32,
                         query,
@@ -271,11 +271,11 @@ public final class HomesDialog extends DialogScreen {
 
         // The three controls lead the grid rather than sitting under it: the results scroll, and an
         // exit action is pinned outside that scroll area where it would never be seen.
-        screen.button(config.string(ICON + ".SEARCH-LABEL", "Search"), null, width,
+        screen.button(config.string(ICON + ".LOOKUP-LABEL", "Search"), null, width,
                 DialogActions.HOME_ICON_SEARCH + index);
-        screen.button(config.string(ICON + ".DEFAULT-LABEL", "Default"), null, width,
+        screen.button(config.string(ICON + ".RESET-LABEL", "Default"), null, width,
                 DialogActions.HOME_ICON_DEFAULT + index);
-        screen.button(config.string(ICON + ".BACK-LABEL", "Back"), null, width,
+        screen.button(config.string(ICON + ".RETURN-LABEL", "Back"), null, width,
                 DialogActions.HOME_MANAGE + index);
 
         int resultWidth = config.integer(ICON + ".RESULT-WIDTH", 128);
@@ -317,7 +317,7 @@ public final class HomesDialog extends DialogScreen {
 
         String page = DialogActions.argument(action, DialogActions.HOMES_PAGE);
         if (page != null) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             open(player, parseIndex(page, 0));
             return true;
         }
@@ -401,7 +401,7 @@ public final class HomesDialog extends DialogScreen {
             return;
         }
         if (plugin.getHomeManager().getHome(player.getUniqueId(), name) != null) {
-            message(player, plugin.getConfigManager().getMessage("HOME.ALREADY-EXISTS"));
+            message(player, plugin.getConfigManager().getMessage("HOME.NAME-TAKEN"));
             openCreate(player);
             return;
         }
@@ -433,11 +433,11 @@ public final class HomesDialog extends DialogScreen {
             return;
         }
         if (!plugin.getHomeManager().renameHome(player.getUniqueId(), home.getName(), newName)) {
-            message(player, plugin.getConfigManager().getMessage("HOME.ALREADY-EXISTS"));
+            message(player, plugin.getConfigManager().getMessage("HOME.NAME-TAKEN"));
             openRename(player, index);
             return;
         }
-        message(player, plugin.getConfigManager().getMessage("HOME.RENAME-SUCCESS", "{name}", newName));
+        message(player, plugin.getConfigManager().getMessage("HOME.NAME-CHANGED", "{name}", newName));
         open(player);
     }
 

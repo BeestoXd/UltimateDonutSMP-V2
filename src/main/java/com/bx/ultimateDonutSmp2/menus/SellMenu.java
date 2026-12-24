@@ -35,8 +35,8 @@ public class SellMenu extends BaseMenu {
 
     public SellMenu(UltimateDonutSmp2 plugin) {
         super(plugin, plugin.getConfigManager().getMenus().getString(
-                "SELL-MENU.TITLE",
-                "&8Place items in here to sell"
+                "SELL-CHEST-MENU.TITLE",
+                "&8Put in what you want to sell"
         ), SIZE);
         this.sellButtonSlot = resolveSellButtonSlot(plugin);
     }
@@ -53,11 +53,11 @@ public class SellMenu extends BaseMenu {
         double worth = plugin.getShopManager().previewSellWorth(player, inventory, 0, sellButtonSlot);
 
         Material material = ItemUtils.parseMaterial(
-                menus.getString("SELL-MENU.SELL-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE"));
-        String title = applyWorth(menus.getString("SELL-MENU.SELL-BUTTON.TITLE", "&#00FC00$ &f{worth}"), worth);
-        List<String> lore = menus.getStringList("SELL-MENU.SELL-BUTTON.LORE");
+                menus.getString("SELL-CHEST-MENU.SELL-NOW-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE"));
+        String title = applyWorth(menus.getString("SELL-CHEST-MENU.SELL-NOW-BUTTON.TITLE", "&#00FC00$ &f{worth}"), worth);
+        List<String> lore = menus.getStringList("SELL-CHEST-MENU.SELL-NOW-BUTTON.LORE");
         if (lore.isEmpty()) {
-            lore = List.of("&7Click to sell items");
+            lore = List.of("&7Sell everything in here");
         }
         lore = lore.stream().map(line -> applyWorth(line, worth)).toList();
 
@@ -82,12 +82,12 @@ public class SellMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         ShopManager.SellResult result = plugin.getShopManager()
                 .sellInventoryContents(player, inventory, 0, sellButtonSlot);
         if (result.status() == ShopManager.SellStatus.NO_SELLABLE_ITEMS) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessageOrDefault("WORTH.NO-SELLABLE", "&cThis item is not sellable.")
+                    plugin.getConfigManager().getMessageOrDefault("WORTH.NOTHING-TO-SELL", "&cNobody buys this item.")
             ));
         }
         refreshSellButton(player);
@@ -142,9 +142,9 @@ public class SellMenu extends BaseMenu {
 
     @Override
     public void onClose(Player player) {
-        // SELL-MENU.SELL-ON-CLOSE (#277): closing the menu sells the grid like the button does.
+        // SELL-CHEST-MENU.SELL-ON-CLOSE (#277): closing the menu sells the grid like the button does.
         // Whatever is not sellable is still handed back below.
-        if (plugin.getConfigManager().getMenus().getBoolean("SELL-MENU.SELL-ON-CLOSE", false)
+        if (plugin.getConfigManager().getMenus().getBoolean("SELL-CHEST-MENU.SELL-ON-CLOSE", false)
                 && plugin.getShopManager().previewSellWorth(player, inventory, 0, sellButtonSlot) > 0D) {
             plugin.getShopManager().sellInventoryContents(player, inventory, 0, sellButtonSlot);
         }
@@ -192,7 +192,7 @@ public class SellMenu extends BaseMenu {
     /** Everything before the button is sellable, so the slot doubles as the grid size. */
     static int resolveSellButtonSlot(UltimateDonutSmp2 plugin) {
         int configured = plugin.getConfigManager().getMenus()
-                .getInt("SELL-MENU.SELL-BUTTON.SLOT", DEFAULT_SELL_BUTTON_SLOT);
+                .getInt("SELL-CHEST-MENU.SELL-NOW-BUTTON.SLOT", DEFAULT_SELL_BUTTON_SLOT);
         return clampSellButtonSlot(configured);
     }
 

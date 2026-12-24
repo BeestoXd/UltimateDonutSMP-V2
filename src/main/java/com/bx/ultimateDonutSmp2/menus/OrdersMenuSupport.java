@@ -404,7 +404,7 @@ final class OrdersMenuSupport {
     }
 
     static void pageTurn(Player player, UltimateDonutSmp2 plugin) {
-        play(player, plugin, "ORDERS.PAGE-TURN");
+        play(player, plugin, "ORDERS.PAGE-FLIP");
     }
 
     static void play(Player player, UltimateDonutSmp2 plugin, String path) {

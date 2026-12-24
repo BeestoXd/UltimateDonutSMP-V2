@@ -377,7 +377,7 @@ public class ShopMenu extends BaseMenu {
     }
 
     private void buildBackButton() {
-        ConfigurationSection backButton = config().getConfigurationSection("BACK-BUTTON");
+        ConfigurationSection backButton = config().getConfigurationSection("RETURN-BUTTON");
         if (backButton == null) {
             return;
         }
@@ -390,18 +390,18 @@ public class ShopMenu extends BaseMenu {
 
     private void buildPageButtons(int totalItems) {
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        Material arrowMaterial = ItemUtils.parseMaterial(menus.getString("GLOBAL.PAGE-MENU.MATERIAL", "ARROW"));
+        Material arrowMaterial = ItemUtils.parseMaterial(menus.getString("GLOBAL.PAGING.MATERIAL", "ARROW"));
 
         if (hasPreviousPage) {
             set(getFirstPageSlot(), ItemUtils.createItem(
                     arrowMaterial,
-                    menus.getString("GLOBAL.PAGE-MENU.FIRST-PAGE-BUTTON", "&aFirst page"),
-                    menus.getStringList("GLOBAL.PAGE-MENU.FIRST-PAGE-LORE")
+                    menus.getString("GLOBAL.PAGING.START-BUTTON", "&aFirst page"),
+                    menus.getStringList("GLOBAL.PAGING.START-LORE")
             ));
             set(getPreviousPageSlot(), ItemUtils.createItem(
                     arrowMaterial,
-                    menus.getString("GLOBAL.PAGE-MENU.BACK-BUTTON", "&aBack"),
-                    menus.getStringList("GLOBAL.PAGE-MENU.BACK-LORE")
+                    menus.getString("GLOBAL.PAGING.RETURN-BUTTON", "&aBack"),
+                    menus.getStringList("GLOBAL.PAGING.RETURN-LORE")
             ));
         }
 
@@ -417,13 +417,13 @@ public class ShopMenu extends BaseMenu {
         if (hasNextPage) {
             set(getNextPageSlot(), ItemUtils.createItem(
                     arrowMaterial,
-                    menus.getString("GLOBAL.PAGE-MENU.NEXT-BUTTON", "&aNext"),
-                    menus.getStringList("GLOBAL.PAGE-MENU.NEXT-LORE")
+                    menus.getString("GLOBAL.PAGING.FORWARD-BUTTON", "&aNext"),
+                    menus.getStringList("GLOBAL.PAGING.FORWARD-LORE")
             ));
             set(getLastPageSlot(), ItemUtils.createItem(
                     arrowMaterial,
-                    menus.getString("GLOBAL.PAGE-MENU.LAST-PAGE-BUTTON", "&aLast page"),
-                    menus.getStringList("GLOBAL.PAGE-MENU.LAST-PAGE-LORE")
+                    menus.getString("GLOBAL.PAGING.END-BUTTON", "&aLast page"),
+                    menus.getStringList("GLOBAL.PAGING.END-LORE")
             ));
         }
     }
@@ -471,7 +471,7 @@ public class ShopMenu extends BaseMenu {
     }
 
     private int getBackSlot() {
-        return config().getInt(menuPath() + ".BACK-BUTTON-SLOT", inventory.getSize() - 9);
+        return config().getInt(menuPath() + ".RETURN-BUTTON-SLOT", inventory.getSize() - 9);
     }
 
     private int getFirstPageSlot() {
@@ -503,7 +503,7 @@ public class ShopMenu extends BaseMenu {
     }
 
     private void click(Player player) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
     }
 
     private String itemName(ShopManager.ShopItem item) {
@@ -556,7 +556,7 @@ public class ShopMenu extends BaseMenu {
             return config.getString("SHOP-GUI.FAVORITES.MENU.TITLE", "&8Favorite shop items");
         }
         if (menuSection == null) {
-            return config.getString("CATEGORIES.MENU-TITLE", "&8Shop");
+            return config.getString("CATEGORIES.HUB-TITLE", "&8Shop");
         }
         return config.getString(menuSection + ".TITLE", "&8Shop");
     }
@@ -569,7 +569,7 @@ public class ShopMenu extends BaseMenu {
         int configured = favoritesMenu
                 ? config.getInt("SHOP-GUI.FAVORITES.MENU.SIZE", 54)
                 : menuSection == null
-                ? config.getInt("CATEGORIES.MENU-SIZE", 27)
+                ? config.getInt("CATEGORIES.HUB-SIZE", 27)
                 : config.getInt(menuSection + ".SIZE", 27);
         return normalizeSize(configured);
     }

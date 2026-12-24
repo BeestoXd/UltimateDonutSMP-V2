@@ -277,7 +277,7 @@ public class DuelManager {
 
     public String getCreateTitle(Player target) {
         String name = target == null ? "Player" : publicName(target);
-        return config().getString("GUI.CREATE.TITLE", "&8create duel -> {player}")
+        return config().getString("GUI.CREATE.TITLE", "&8Duel against {player}")
                 .replace("{player}", name);
     }
 
@@ -995,14 +995,14 @@ public class DuelManager {
             return false;
         }
         if (challenger.getUniqueId().equals(target.getUniqueId())) {
-            sendMessage(challenger, "CANNOT_DUEL_SELF", "&cyou cannot duel yourself.");
+            sendMessage(challenger, "CANNOT_DUEL_SELF", "&cpick somebody else to duel.");
             return false;
         }
         if (!canEnterDuel(challenger, true) || !canEnterDuel(target, false)) {
             return false;
         }
         if (!isAcceptingDuelRequests(target)) {
-            sendMessage(challenger, "TARGET_NOT_ACCEPTING", "&cthat player is not accepting duel requests.");
+            sendMessage(challenger, "TARGET_NOT_ACCEPTING", "&cthat player has duel requests turned off.");
             return false;
         }
 
@@ -1052,8 +1052,8 @@ public class DuelManager {
         sendMessage(challenger, "REQUEST_SENT", "&asent a duel request to &f{player}&a.", "{player}", publicName(target));
         sendMessage(target, "CHALLENGE_RECEIVED", "&e{player} &fhas challenged you to a duel.", "{player}", publicName(challenger));
         sendMessage(target, "CHALLENGE_INSTRUCTION", "&7use &f/duel accept {player} &7or &f/duel deny {player}&7.", "{player}", publicName(challenger));
-        play(challenger, "DUELS.REQUEST-SENT");
-        play(target, "DUELS.REQUEST-RECEIVED");
+        play(challenger, "DUELS.REQUEST-OUT");
+        play(target, "DUELS.REQUEST-IN");
         return true;
     }
 
@@ -1065,7 +1065,7 @@ public class DuelManager {
         }
         if (request.isExpired(System.currentTimeMillis())) {
             requestsByTarget.remove(target.getUniqueId());
-            sendMessage(target, "REQUEST_EXPIRED", "&cthat duel request has expired.");
+            sendMessage(target, "REQUEST_EXPIRED", "&cthat duel request is no longer valid.");
             return false;
         }
         if (!matchesIdentity(target, request.challengerUuid(), request.challengerName(), challengerName)) {
@@ -1114,7 +1114,7 @@ public class DuelManager {
         requestsByTarget.remove(target.getUniqueId());
         Player challenger = Bukkit.getPlayer(request.challengerUuid());
         if (challenger != null) {
-            sendMessage(challenger, "REQUEST_DENIED_TARGET", "&c{player} denied your duel request.", "{player}", publicName(target));
+            sendMessage(challenger, "REQUEST_DENIED_TARGET", "&c{player} turned down your duel.", "{player}", publicName(target));
         }
         sendMessage(target, "REQUEST_DENIED_SENDER", "&edenied duel request from &f{player}&e.", "{player}", request.challengerName());
         return true;
@@ -1170,7 +1170,7 @@ public class DuelManager {
         if (queue.remove(uuid)) {
             queueSelections.remove(uuid);
             removeCrossServerQueueEntry(uuid);
-            sendMessage(player, "QUEUE_LEFT", "&eyou left the casual duel queue.");
+            sendMessage(player, "QUEUE_LEFT", "&eyou are out of the casual duel queue.");
             return true;
         }
 
@@ -1214,13 +1214,13 @@ public class DuelManager {
         if (match.getDrawRequester() == null) {
             match.setDrawRequester(requester);
             match.setDrawRequestExpiresAt(System.currentTimeMillis() + (getDrawTimeoutSeconds() * 1000L));
-            sendMessage(player, "DRAW_SENT", "&edraw request sent to &f{player}&e.", "{player}", publicName(opponent));
+            sendMessage(player, "DRAW_SENT", "&eyou offered &f{player} &ea draw.", "{player}", publicName(opponent));
             sendMessage(opponent, "DRAW_RECEIVED", "&e{player} &fhas requested a draw. use &f/draw &fto accept.", "{player}", publicName(player));
             return true;
         }
 
         if (requester.equals(match.getDrawRequester())) {
-            sendMessage(player, "DRAW_ALREADY_REQUESTED", "&eyou already requested a draw.");
+            sendMessage(player, "DRAW_STILL_PENDING", "&eyou already requested a draw.");
             return false;
         }
 
@@ -2496,7 +2496,7 @@ public class DuelManager {
         UUID uuid = player.getUniqueId();
         if (isInDuel(uuid)) {
             if (selfFeedback) {
-                sendMessage(player, "ALREADY_IN_DUEL", "&cyou are already in a duel.");
+                sendMessage(player, "ALREADY_IN_DUEL", "&cfinish your current duel first.");
             }
             return false;
         }
@@ -2514,7 +2514,7 @@ public class DuelManager {
         }
         if (requestsByTarget.containsKey(uuid)) {
             if (selfFeedback) {
-                sendMessage(player, "ALREADY_HAVE_REQUEST", "&cyou already have a pending duel request.");
+                sendMessage(player, "ALREADY_HAVE_REQUEST", "&cone of your duel requests is still open.");
             }
             return false;
         }
@@ -3237,10 +3237,10 @@ public class DuelManager {
             Player challenger = Bukkit.getPlayer(request.challengerUuid());
             Player target = Bukkit.getPlayer(targetUuid);
             if (challenger != null) {
-                sendMessage(challenger, "REQUEST_EXPIRED_TO", "&cyour duel request to &f{player} &cexpired.", "{player}", request.targetName());
+                sendMessage(challenger, "REQUEST_EXPIRED_TO", "&cno answer from &f{player} &cto your duel request.", "{player}", request.targetName());
             }
             if (target != null) {
-                sendMessage(target, "REQUEST_EXPIRED_FROM", "&cyour duel request from &f{player} &cexpired.", "{player}", request.challengerName());
+                sendMessage(target, "REQUEST_EXPIRED_FROM", "&cthe duel request from &f{player} &cran out of time.", "{player}", request.challengerName());
             }
         }
     }

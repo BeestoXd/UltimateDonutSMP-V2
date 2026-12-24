@@ -1,80 +1,79 @@
 GLOBAL:
   ESC-BACK-TO-MENU: true
-  PAGE-MENU:
+  PAGING:
     MATERIAL: ARROW
-    NEXT-BUTTON: '&aNEXT'
-    BACK-BUTTON: '&aBACK'
-    FIRST-PAGE-BUTTON: '&aFIRST PAGE'
-    LAST-PAGE-BUTTON: '&aLAST PAGE'
-    NEXT-LORE:
-    - '&fClick to go to the next page'
-    BACK-LORE:
-    - '&fClick to go to the previous page'
-    FIRST-PAGE-LORE:
-    - '&fJump to the first page'
-    LAST-PAGE-LORE:
-    - '&fJump to the last page'
-TEAM-MENUS:
-  TEAM:
+    FORWARD-BUTTON: '&aNext'
+    RETURN-BUTTON: '&aBack'
+    START-BUTTON: '&aFirst page'
+    END-BUTTON: '&aLast page'
+    FORWARD-LORE:
+    - '&fOne page forward'
+    RETURN-LORE:
+    - '&fOne page back'
+    START-LORE:
+    - '&fBack to page one'
+    END-LORE:
+    - '&fStraight to the end'
+TEAM-SCREENS:
+  ROSTER:
     TITLE: '&8Team'
     SIZE: 54
-    MAX-ITEMS-PER-PAGE: 45
-    PLAYER-BUTTON:
-      ONLINE-SYMBOL: "&a■"
-      OFFLINE-SYMBOL: "&4■"
-      LORE: '&fClick to edit'
-    SEARCH-BUTTON:
+    ENTRIES-PER-PAGE: 45
+    PLAYER-HEAD:
+      ONLINE-DOT: "&a■"
+      OFFLINE-DOT: "&4■"
+      LORE: '&fSet what this member may do'
+    FIND-BUTTON:
       TITLE: '&#6BF18DSearch'
       MATERIAL: OAK_SIGN
       SLOT: 45
       LORE:
-      - '&fSearch for team members'
-      - '&cIn development.'
-    SORT-BUTTON:
+      - '&fFind a member by name'
+    ORDER-BUTTON:
       TITLE: '&aSort'
       MATERIAL: HOPPER
       SLOT: 46
-      SELECTED-PREFIX: '&a'
-      UNSELECTED-PREFIX: '&f'
-      SYMBOL: "▪"
-    REFRESH-BUTTON:
+      ACTIVE-MARK: '&a'
+      INACTIVE-MARK: '&f'
+      BULLET: "▪"
+    RELOAD-BUTTON:
       TITLE: '&#6BF18DTeam {team_name}'
       MATERIAL: IRON_HELMET
       SLOT: 49
       LORE:
-      - '&fClick to refresh'
-      - '&7Add up to {max_members} members'
-    HOME-BUTTON:
+      - '&fLoad the list again'
+      - '&7Room for {max_members} members'
+    TEAM-HOME-BUTTON:
       TITLE: '&#6BF18DTeam Home'
       MATERIAL: WHITE_BANNER
       SLOT: 52
-      HOME-LORE: '&fClick to teleport to your team''s home'
-      NO-HOME-LORE: '&fSet the team home with /home'
-    PVP-BUTTON:
+      LORE-WITH-HOME: '&fTravel to the team home'
+      LORE-WITHOUT-HOME: '&fNo team home yet, set one with /home'
+    FRIENDLY-FIRE-BUTTON:
       TITLE: '&#6BF18DPVP'
       MATERIAL: IRON_SWORD
       SLOT: 53
-      ON-STATE: '&a&lON'
-      OFF-STATE: '&c&lOFF'
-      LORE: '&fCurrently: {state}'
+      STATE-ON: '&a&lON'
+      STATE-OFF: '&c&lOFF'
+      LORE: '&fNow: {state}'
     MESSAGES:
-      NOT-IN-TEAM: '&cYou are not part of the team.'
-      NO-PERMISSION: '&cYou don''t have permissions to do this.'
-      CANT-EDIT-SELF: '&cYou can''t do this yourself!'
+      NOT-A-MEMBER: '&cYou don''t belong to this team.'
+      NO-PERMISSION: '&cYour team role does not allow that.'
+      SELF-EDIT-BLOCKED: '&cYour own rights can''t be changed here.'
   TEAM-INFO:
     TITLE: '&8Team {team_name}'
     SIZE: 54
-    MAX-ITEMS-PER-PAGE: 45
-    PLAYER-BUTTON:
-      ONLINE-SYMBOL: "&a■"
-      OFFLINE-SYMBOL: "&4■"
+    ENTRIES-PER-PAGE: 45
+    PLAYER-HEAD:
+      ONLINE-DOT: "&a■"
+      OFFLINE-DOT: "&4■"
       LEADER-LORE: '&6Leader'
     SUMMARY-BUTTON:
       TITLE: '&#6BF18DTeam {team_name}'
       MATERIAL: IRON_HELMET
       SLOT: 49
-      ON-STATE: '&a&lON'
-      OFF-STATE: '&c&lOFF'
+      STATE-ON: '&a&lON'
+      STATE-OFF: '&c&lOFF'
       LORE:
       - '&7Leader: &f{leader}'
       - '&7Members: &f{members}&7/&f{max_members}'
@@ -85,122 +84,122 @@ TEAM-MENUS:
       SLOT: 50
       LORE:
       - '&7Browse team members.'
-  TEAM-EDIT-MEMBER:
-    TITLE: '&8Edit {player}'
+  MEMBER-RIGHTS:
+    TITLE: '&8Rights of {player}'
     SIZE: 27
-    PLACEHOLDER: false
-    PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
-    EDIT-HOME-BUTTON:
-      TITLE: '&#6BF18DEdit Home'
+    FILL-GAPS: false
+    FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
+    SET-HOME-BUTTON:
+      TITLE: '&#6BF18DChange Team Home'
       MATERIAL: WHITE_BANNER
       SLOT: 10
-      ON-STATE: '&a&lON'
-      OFF-STATE: '&c&lOFF'
+      STATE-ON: '&a&lON'
+      STATE-OFF: '&c&lOFF'
       LORE:
-      - '&fLet {player} set and remove the team home'
-      - '&fCurrently: {state}'
-    KICK-BUTTON:
-      TITLE: '&#6BF18DKick'
+      - '&f{player} may move or delete the team home'
+      - '&fNow: {state}'
+    REMOVE-BUTTON:
+      TITLE: '&#6BF18DRemove Member'
       MATERIAL: OAK_DOOR
       SLOT: 11
       LORE:
-      - '&fClick to kick {player}'
-    MANAGE-TEAMMATES-BUTTON:
-      TITLE: '&#6BF18DManage Teammates'
+      - '&fRemove {player} from the team'
+    MANAGE-MEMBERS-BUTTON:
+      TITLE: '&#6BF18DManage Members'
       MATERIAL: IRON_HELMET
       SLOT: 12
-      ON-STATE: '&a&lON'
-      OFF-STATE: '&c&lOFF'
+      STATE-ON: '&a&lON'
+      STATE-OFF: '&c&lOFF'
       LORE:
-      - '&fLet {player} invite and kick teammates'
-      - '&fCurrently: {state}'
-    PVP-BUTTON:
+      - '&f{player} may invite and remove members'
+      - '&fNow: {state}'
+    FRIENDLY-FIRE-BUTTON:
       TITLE: '&#6BF18DPVP'
       MATERIAL: IRON_SWORD
       SLOT: 13
-      ON-STATE: '&a&lON'
-      OFF-STATE: '&c&lOFF'
+      STATE-ON: '&a&lON'
+      STATE-OFF: '&c&lOFF'
       LORE:
-      - '&fLet {player} turn on and off team pvp'
-      - '&fCurrently: {state}'
-    VISIT-HOME-BUTTON:
-      TITLE: '&#6BF18DVisit Team Home'
+      - '&f{player} may switch friendly fire on and off'
+      - '&fNow: {state}'
+    USE-HOME-BUTTON:
+      TITLE: '&#6BF18DUse Team Home'
       MATERIAL: ENDER_PEARL
       SLOT: 14
-      ON-STATE: '&a&lON'
-      OFF-STATE: '&c&lOFF'
+      STATE-ON: '&a&lON'
+      STATE-OFF: '&c&lOFF'
       LORE:
-      - '&fLet {player} go to team home'
-      - '&fCurrently: {state}'
-    TEAM-CHAT-BUTTON:
-      TITLE: '&#6BF18DTeam Chat'
+      - '&f{player} may travel to the team home'
+      - '&fNow: {state}'
+    CHAT-BUTTON:
+      TITLE: '&#6BF18DWrite in Team Chat'
       MATERIAL: FEATHER
       SLOT: 15
-      ON-STATE: '&a&lON'
-      OFF-STATE: '&c&lOFF'
+      STATE-ON: '&a&lON'
+      STATE-OFF: '&c&lOFF'
       LORE:
-      - '&fLet {player} speak in chat'
-      - '&fCurrently: {state}'
-    BACK-BUTTON:
+      - '&f{player} may write in team chat'
+      - '&fNow: {state}'
+    RETURN-BUTTON:
       TITLE: '&cBack'
       MATERIAL: RED_STAINED_GLASS_PANE
       SLOT: 18
       LORE:
-      - '&fClick to return'
-  TEAM-KICK-MEMBER:
-    PLACEHOLDER: true
-    TITLE: '&8Confirm Kicking {player}'
+      - '&fGo back'
+  REMOVE-PROMPT:
+    FILL-GAPS: true
+    TITLE: '&8Remove {player}?'
     SIZE: 27
-    CANCEL-BUTTON:
+    DECLINE-BUTTON:
       TITLE: '&#FC0000Cancel'
       MATERIAL: RED_STAINED_GLASS_PANE
       SLOT: 11
       LORE:
-      - '&fClick to cancel'
-    CONFIRM-BUTTON:
+      - '&fLeave everything as it is'
+    ACCEPT-BUTTON:
       TITLE: '&#00FC00Confirm'
       MATERIAL: LIME_STAINED_GLASS_PANE
       SLOT: 15
       LORE:
-      - '&fClick to kick {player}'
-  TEAM-DISBAND:
-    PLACEHOLDER: true
-    TITLE: '&8Confirm Disbanding Team'
+      - '&fRemove {player} from the team'
+  DISBAND-PROMPT:
+    FILL-GAPS: true
+    TITLE: '&8Disband this team?'
     SIZE: 27
-    CANCEL-BUTTON:
+    DECLINE-BUTTON:
       TITLE: '&#FC0000Cancel'
       MATERIAL: RED_STAINED_GLASS_PANE
       SLOT: 11
       LORE:
-      - '&fClick to cancel'
-    CONFIRM-BUTTON:
+      - '&fLeave everything as it is'
+    ACCEPT-BUTTON:
       TITLE: '&#00FC00Confirm'
       MATERIAL: LIME_STAINED_GLASS_PANE
       SLOT: 15
       LORE:
-      - '&fClick to confirm'
-MEDIA-MENU:
-  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
+      - '&fYes, go ahead'
+MEDIA-RANK-MENU:
+  FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
   TITLE: '&8Media Rank'
   SIZE: 27
-  MEDIA-BUTTON:
-    DISPLAY-NAME: '&eMedia Rank'
+  REQUIREMENTS-BUTTON:
+    DISPLAY-NAME: '&eApply for the Media Rank'
     MATERIAL: PINK_DYE
     SLOT: 13
     LORE:
-    - '&eReQuirements: (only one needed)'
-    - '&e- &f25 average viewers on Stream'
-    - '&e- &f5k views on a YouTube Video'
-    - '&e- &f25k views on a TikTok'
-    - '&e- &f50k views on YouTube Short'
+    - '&eYou qualify with one of these:'
+    - '&e• &f20 viewers on average while you are live'
+    - '&e• &fA YouTube video that 3,000 people watched'
+    - '&e• &fA TikTok that reached 20,000 people'
+    - '&e• &fA Short with 30,000 plays'
     - ''
-    - '&eReminders:'
-    - '&8- &7Must have the IP on screen'
-    - '&8- &7Must be from the new season'
-    - '&8- &7Create ticket in discord for the rank'
-    - '&8- &7It lasts 90 days and has all top ranks perks'
+    - '&eGood to know:'
+    - '&8• &7The server address has to be visible'
+    - '&8• &7Only videos from this season count'
+    - '&8• &7Open a ticket on our Discord to apply'
+    - '&8• &7You keep the rank for 60 days'
     - ''
-RANKS-MENU:
+RANK-STORE-MENU:
   TITLE: '&8Ranks'
   SIZE: 27
   # Every button takes an optional HEAD-TEXTURE, used when its MATERIAL is PLAYER_HEAD. It accepts a
@@ -247,7 +246,7 @@ RANKS-MENU:
       - '&790 Order Slots'
       # HEAD-TEXTURE: 'https://textures.minecraft.net/texture/<texture id>'
       COMMAND: ''
-STATS-MENU:
+PLAYER-STATS-MENU:
   TITLE: '&8{username} Stats'
   SIZE: 36
   # Eight icons only — Design/Dialog API/Stats/View Full Profile. Extra keys are ignored.
@@ -282,19 +281,19 @@ STATS-MENU:
       SLOT: 14
       LORE:
       - '&7{value}'
-    BLOCKS_PLACED:
+    PLACED:
       DISPLAY-NAME: '&#00FC88Blocks Placed'
       MATERIAL: STONE
       SLOT: 15
       LORE:
       - '&7{value}'
-    BLOCKS_BROKEN:
+    MINED:
       DISPLAY-NAME: '&#00FC88Blocks Broken'
       MATERIAL: COBBLESTONE
       SLOT: 16
       LORE:
       - '&7{value}'
-    MOBS_KILLED:
+    MOB_KILLS:
       DISPLAY-NAME: '&#00FC88Mobs Killed'
       MATERIAL: ZOMBIE_HEAD
       SLOT: 19
@@ -306,7 +305,7 @@ STATS-MENU:
     DISPLAY-NAME: '&cBack'
     LORE:
     - '&fClick to return'
-SETTINGS-MENU:
+PREFERENCES-MENU:
   TITLE: '&8Settings'
   SIZE: 54
   BUTTONS:
@@ -316,9 +315,9 @@ SETTINGS-MENU:
     # Every setting below accepts two optional keys:
     #   DEFAULT: <value>  Starting value for players who never touched the setting.
     #                     On/off buttons take true or false. The privacy buttons
-    #                     (PRIVATE_MESSAGES, TPA_REQUESTS, TPA_HERE_REQUESTS, PAYMENTS)
-    #                     take ANYONE, FRIENDS_FOLLOWED or OFF. DEATH_MESSAGES,
-    #                     JOIN_LEAVE_MESSAGES and ADVANCEMENT_MESSAGES take OFF or
+    #                     (PRIVATE_MESSAGES, ACCEPT_TPA, ACCEPT_TPAHERE, ACCEPT_PAYMENTS)
+    #                     take ANYONE, FRIENDS_FOLLOWED or OFF. DEATH_NOTICES,
+    #                     JOIN_QUIT_NOTICES and ADVANCEMENT_MESSAGES take OFF or
     #                     FRIENDS_FOLLOWED (true/false also work as shortcuts).
     #   ENABLED: false    Removes the option from /settings and pins every player to the
     #                     DEFAULT above. Use this instead of deleting the block - deleted
@@ -344,305 +343,305 @@ SETTINGS-MENU:
       SLOT: 0
       LORE:
       - '&7Receive public chat messages'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     PRIVATE_MESSAGES:
       DISPLAY-NAME: '&#6BF18DPrivate Messages'
       MATERIAL: DARK_OAK_SIGN
       SLOT: 1
       LORE:
       - '&7Private messages privacy settings'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     SERVER_BROADCASTS:
       DISPLAY-NAME: '&#6BF18DServer Broadcasts'
       MATERIAL: WARPED_SIGN
       SLOT: 2
       LORE:
       - '&7Receive server broadcasts'
-      - '&fCurrently: {status}'
-    HOTBAR_MESSAGES:
+      - '&fNow: {status}'
+    ACTIONBAR_NOTICES:
       DISPLAY-NAME: '&#6BF18DHotbar Messages'
       MATERIAL: CRIMSON_SIGN
       SLOT: 3
       LORE:
       - '&7Show action bar status notifications'
-      - '&fCurrently: {status}'
-    DEATH_MESSAGES:
-      DISPLAY-NAME: '&#6BF18DDeath Messages'
+      - '&fNow: {status}'
+    DEATH_NOTICES:
+      DISPLAY-NAME: '&#6BF18DDeath Notices'
       MATERIAL: SPRUCE_SIGN
       SLOT: 4
       LORE:
       - '&7Show death message notifications'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     ADVANCEMENT_MESSAGES:
       DISPLAY-NAME: '&#6BF18DAdvancement Messages'
       MATERIAL: BIRCH_SIGN
       SLOT: 5
       LORE:
       - '&7Show advancement achievement notifications'
-      - '&fCurrently: {status}'
-    JOIN_LEAVE_MESSAGES:
-      DISPLAY-NAME: '&#6BF18DJoin/Leave Messages'
+      - '&fNow: {status}'
+    JOIN_QUIT_NOTICES:
+      DISPLAY-NAME: '&#6BF18DArrivals and Departures'
       MATERIAL: JUNGLE_SIGN
       SLOT: 6
       LORE:
       - '&7Show join and leave notifications'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     TEAM_CHAT_VISIBILITY:
       DISPLAY-NAME: '&#6BF18DTeam Chat Visibility'
       MATERIAL: MANGROVE_SIGN
       SLOT: 7
       LORE:
       - '&7Show team chat in main chat'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     AMETHYST_BREAK_MESSAGES:
       DISPLAY-NAME: '&#6BF18DAmethyst Break Messages'
       MATERIAL: CHERRY_SIGN
       SLOT: 8
       LORE:
       - '&7Show message when amethyst cluster breaks'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     # Row 2 - alerts
-    PAY_ALERTS:
-      DISPLAY-NAME: '&#6BF18DPay Alerts'
+    PAYMENT_NOTICES:
+      DISPLAY-NAME: '&#6BF18DPayment Notices'
       MATERIAL: GOLD_NUGGET
       SLOT: 9
       LORE:
       - '&7Receive pay alerts'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     TELEPORT_ALERTS:
       DISPLAY-NAME: '&#6BF18DTeleport Alerts'
       MATERIAL: ENDER_PEARL
       SLOT: 10
       LORE:
       - '&7Sound and message alerts for TPA'
-      - '&fCurrently: {status}'
-    BOUNTY_ALERTS:
-      DISPLAY-NAME: '&#6BF18DBounty Alerts'
+      - '&fNow: {status}'
+    BOUNTY_NOTICES:
+      DISPLAY-NAME: '&#6BF18DBounty Notices'
       MATERIAL: BAMBOO_SIGN
       SLOT: 11
       LORE:
       - '&7Notify when bounties are set/claimed'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     AUCTION_NOTIFICATIONS:
       DISPLAY-NAME: '&#6BF18DAuction Alerts'
       MATERIAL: ACACIA_SIGN
       SLOT: 12
       LORE:
       - '&7Notify when items are bought/sold'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     ORDER_NOTIFICATIONS:
       DISPLAY-NAME: '&#6BF18DOrder Alerts'
       MATERIAL: MAP
       SLOT: 13
       LORE:
       - '&7Notify when order transactions occur'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     NOTIFICATION_SOUNDS:
       DISPLAY-NAME: '&#6BF18DNotification Sounds'
       MATERIAL: NOTE_BLOCK
       SLOT: 14
       LORE:
       - '&7Play notification sounds'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     FOLLOW_ALERT_SETTINGS:
-      DISPLAY-NAME: '&#6BF18DFollow Alerts'
+      DISPLAY-NAME: '&#6BF18DNew Follower Notices'
       MATERIAL: PLAYER_HEAD
       SLOT: 15
       LORE:
       - '&7Notify when players follow you'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     KEY_ALL_NOTIFICATIONS:
       DISPLAY-NAME: '&#6BF18DKey All Notifications'
       MATERIAL: TRIPWIRE_HOOK
       SLOT: 16
       LORE:
       - '&7Show key-all event notifications'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     RTP_COORDINATES:
       DISPLAY-NAME: '&#6BF18DRTP Coordinates'
       MATERIAL: COMPASS
       SLOT: 17
       LORE:
       - '&7Show the coordinates /rtp drops you at'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     # Row 3 - gameplay and display
-    FAST_CRYSTALS:
+    CRYSTAL_SPEED:
       DISPLAY-NAME: '&#6BF18DFast Crystals'
       MATERIAL: END_CRYSTAL
       SLOT: 18
       LORE:
       - '&7Faster end crystal placement speed'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     EXPLOSION_PARTICLES:
       DISPLAY-NAME: '&#6BF18DExplosion Particles'
       MATERIAL: TNT
       SLOT: 19
       LORE:
-      - '&7Show explosion particles'
-      - '&fCurrently: {status}'
+      - '&7Draw the particles of explosions'
+      - '&fNow: {status}'
     EXPLOSION_SOUNDS:
       DISPLAY-NAME: '&#6BF18DExplosion Sounds'
       MATERIAL: GOAT_HORN
       SLOT: 20
       LORE:
       - '&7Play explosion sound effects'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     COMBAT_TIMER:
       DISPLAY-NAME: '&#6BF18DCombat Timer'
       MATERIAL: DIAMOND_SWORD
       SLOT: 21
       LORE:
       - '&7Show the combat countdown on your action bar'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     DISPLAY_DONUT_PLUS:
       DISPLAY-NAME: '&#6BF18DDisplay Donut+'
       MATERIAL: FEATHER
       SLOT: 22
       LORE:
       - '&7Display your premium Donut+ status'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     MONEY_NAMETAGS:
       DISPLAY-NAME: '&#6BF18DMoney Nametags'
       MATERIAL: NAME_TAG
       SLOT: 23
       LORE:
       - '&7Show player balances under their names'
-      - '&fCurrently: {status}'
-    WORTH_DISPLAY:
-      DISPLAY-NAME: '&#6BF18DWorth Display'
+      - '&fNow: {status}'
+    PRICE_TAGS:
+      DISPLAY-NAME: '&#6BF18DPrice Tags'
       MATERIAL: DIAMOND
       SLOT: 24
       LORE:
       - '&7Show item worth values in item lore'
-      - '&fCurrently: {status}'
-    TPA_CONFIRM_MENUS:
-      DISPLAY-NAME: '&#6BF18DTpa Confirm Menus'
+      - '&fNow: {status}'
+    TPA_PROMPTS:
+      DISPLAY-NAME: '&#6BF18DAsk Before Tpa'
       MATERIAL: COMPASS
       SLOT: 25
       LORE:
       - '&7Show confirmation GUI for TPA'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     # Row 4 - who may reach you
-    TPA_REQUESTS:
+    ACCEPT_TPA:
       DISPLAY-NAME: '&#6BF18DTpa Requests'
       MATERIAL: ENDER_PEARL
       SLOT: 27
       LORE:
       - '&7Teleport requests privacy settings'
-      - '&fCurrently: {status}'
-    TPA_HERE_REQUESTS:
-      DISPLAY-NAME: '&#6BF18DTpa Here Requests'
+      - '&fNow: {status}'
+    ACCEPT_TPAHERE:
+      DISPLAY-NAME: '&#6BF18DTpahere Invites'
       MATERIAL: ENDER_EYE
       SLOT: 28
       LORE:
       - '&7Teleport-here requests privacy settings'
-      - '&fCurrently: {status}'
-    PAYMENTS:
+      - '&fNow: {status}'
+    ACCEPT_PAYMENTS:
       DISPLAY-NAME: '&#6BF18DPayments'
       MATERIAL: EMERALD
       SLOT: 29
       LORE:
       - '&7Incoming payments privacy settings'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     RANDOMIZED_COORDS:
       DISPLAY-NAME: '&#6BF18DRandomized Coords'
       MATERIAL: NETHERITE_INGOT
       SLOT: 30
       LORE:
       - '&7Show randomized coords on HUD (Kick on toggle)'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     DUEL_REQUESTS:
       DISPLAY-NAME: '&#6BF18DDuel Requests'
       MATERIAL: IRON_SWORD
       SLOT: 31
       LORE:
       - '&7Receive incoming duel requests'
-      - '&fCurrently: {status}'
-    PAY_CONFIRM_MENUS:
-      DISPLAY-NAME: '&#6BF18DPay Confirm Menus'
+      - '&fNow: {status}'
+    PAY_PROMPTS:
+      DISPLAY-NAME: '&#6BF18DAsk Before Paying'
       MATERIAL: PAPER
       SLOT: 32
       LORE:
       - '&7Show confirmation GUI for payments'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     AUTO_CONFIRM_TPAS:
       DISPLAY-NAME: '&#6BF18DAuto-Confirm Tpas'
       MATERIAL: CLOCK
       SLOT: 33
       LORE:
       - '&7Auto-confirm teleport requests'
-      - '&fCurrently: {status}'
-    TEAM_INVITES:
+      - '&fNow: {status}'
+    ACCEPT_TEAM_INVITES:
       DISPLAY-NAME: '&#6BF18DTeam Invites'
       MATERIAL: SHIELD
       SLOT: 34
       LORE:
       - '&7Receive team invitations'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     DUEL_MUSIC:
       DISPLAY-NAME: '&#6BF18DDuel Music'
       MATERIAL: JUKEBOX
       SLOT: 35
       LORE:
       - '&7Play music and sounds during duels'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     # Row 5 - the scoreboard and the lines on it
-    SCOREBOARD_VISIBILITY:
+    SHOW_SCOREBOARD:
       DISPLAY-NAME: '&#6BF18DShow Scoreboard'
       MATERIAL: LECTERN
       SLOT: 36
       LORE:
       - '&7Show the sidebar scoreboard'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     SHOW_MONEY:
       DISPLAY-NAME: '&#6BF18DShow Money'
       MATERIAL: GOLD_INGOT
       SLOT: 37
       LORE:
       - '&7Show the money line on the scoreboard'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     SHOW_SHARDS:
       DISPLAY-NAME: '&#6BF18DShow Shards'
       MATERIAL: AMETHYST_SHARD
       SLOT: 38
       LORE:
       - '&7Show the shards line on the scoreboard'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     SHOW_KILLS:
       DISPLAY-NAME: '&#6BF18DShow Kills'
       MATERIAL: IRON_SWORD
       SLOT: 39
       LORE:
       - '&7Show the kills line on the scoreboard'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     SHOW_DEATHS:
       DISPLAY-NAME: '&#6BF18DShow Deaths'
       MATERIAL: SKELETON_SKULL
       SLOT: 40
       LORE:
       - '&7Show the deaths line on the scoreboard'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     SHOW_PLAYTIME:
       DISPLAY-NAME: '&#6BF18DShow Playtime'
       MATERIAL: CLOCK
       SLOT: 41
       LORE:
       - '&7Show the playtime line on the scoreboard'
-      - '&fCurrently: {status}'
-    CLEAR_ENTITIES_MESSAGES:
-      DISPLAY-NAME: '&#6BF18DClear Entities Messages'
+      - '&fNow: {status}'
+    ENTITY_SWEEP_NOTICES:
+      DISPLAY-NAME: '&#6BF18DEntity Sweep Notices'
       MATERIAL: HOPPER
       SLOT: 42
       LORE:
       - '&7Show the entity clear countdown'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     SCOREBOARD_STYLE:
       DISPLAY-NAME: '&#6BF18DScoreboard Style'
       MATERIAL: PAINTING
       SLOT: 43
       LORE:
       - '&7Switch between Modern and Legacy layouts'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     # Row 6 - the world around you
     QUICK_AUCTION_PURCHASE:
       DISPLAY-NAME: '&#6BF18DQuick Auction Purchase'
@@ -650,268 +649,262 @@ SETTINGS-MENU:
       SLOT: 45
       LORE:
       - '&7Fast buy auction items directly'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     QUICK_AUCTION_SELL:
       DISPLAY-NAME: '&#6BF18DQuick Auction Sell'
       MATERIAL: GOLD_BLOCK
       SLOT: 46
       LORE:
       - '&7Fast sell items to auction house'
-      - '&fCurrently: {status}'
-    DISABLE_MOB_SPAWN:
-      DISPLAY-NAME: '&#6BF18DDisable Mob Spawns'
+      - '&fNow: {status}'
+    MOB_FREE_ZONE:
+      DISPLAY-NAME: '&#6BF18DNo Mobs Nearby'
       MATERIAL: ZOMBIE_HEAD
       SLOT: 47
       LORE:
       - '&7Prevent mobs spawning around you'
-      - '&fCurrently: {status}'
-    DISABLE_PHANTOM_SPAWN:
-      DISPLAY-NAME: '&#6BF18DDisable Phantom Spawn'
+      - '&fNow: {status}'
+    PHANTOM_FREE_ZONE:
+      DISPLAY-NAME: '&#6BF18DNo Phantoms Nearby'
       MATERIAL: PHANTOM_MEMBRANE
       SLOT: 48
       LORE:
       - '&7Prevent phantoms spawning above you'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     NIGHT_VISION:
       DISPLAY-NAME: '&#6BF18DNight Vision'
       MATERIAL: GOLDEN_CARROT
       SLOT: 49
       LORE:
       - '&7Permanent night vision effect'
-      - '&fCurrently: {status}'
-    DESTROY_PEARL_ON_DEATH:
-      DISPLAY-NAME: '&#6BF18DDestroy Pearl on Death'
+      - '&fNow: {status}'
+    REMOVE_PEARLS_ON_DEATH:
+      DISPLAY-NAME: '&#6BF18DRemove Pearls on Death'
       MATERIAL: PAPER
       SLOT: 50
       LORE:
       - '&7Destroy thrown ender pearls when you die'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     HIDE_ALL_PLAYERS:
       DISPLAY-NAME: '&#6BF18DHide All Players'
       MATERIAL: PLAYER_HEAD
       SLOT: 51
       LORE:
       - '&7Hide every other player from view'
-      - '&fCurrently: {status}'
-    TOTEM_PARTICLES:
-      DISPLAY-NAME: '&#6BF18DTotem Particles'
+      - '&fNow: {status}'
+    TOTEM_EFFECTS:
+      DISPLAY-NAME: '&#6BF18DTotem Effects'
       MATERIAL: TOTEM_OF_UNDYING
       SLOT: 52
       LORE:
       - '&7Show totem particles on use'
-      - '&fCurrently: {status}'
+      - '&fNow: {status}'
     QUIET_SPAWN:
       DISPLAY-NAME: '&#6BF18DQuiet Spawn Teleportation'
       MATERIAL: RESPAWN_ANCHOR
       SLOT: 53
       LORE:
       - '&7Silence the spawn teleport effects'
-      - '&fCurrently: {status}'
-LEADERBOARDS-MENU:
+      - '&fNow: {status}'
+TOP-PLAYERS-MENU:
   TITLE: '&8Leaderboards'
   SIZE: 36
-  TYPE-MENU:
+  TYPE-RANKING:
     TITLE: '&8{type}'
     SIZE: 54
     BUTTON:
       MATERIAL: PLAYER_HEAD
       DISPLAY-NAME: '&#6BF18D{player}'
       LORE: '&f{type}: &7{value} &#6BF18D(#{position})'
-  TYPE-NAMES:
+  TYPE-LABELS:
     money: Money
     moneySpent: Money Spent
-    moneyMade: Money Made
+    moneyMade: Money Earned
     kills: Kills
     deaths: Deaths
     playtime: Playtime
     blocksPlaced: Blocks Placed
-    blocksBroken: Blocks Broken
-    mobsKilled: Mobs Killed
+    blocksBroken: Blocks Mined
+    mobsKilled: Mob Kills
     killStreak: Kill Streak
-    highestKillStreak: Highest Kill Streak
+    highestKillStreak: 'Best Streak Ever'
     shards: Shards
     bounties: Bounties
   BUTTONS:
     MONEY:
       TYPE: money
-      DISPLAY-NAME: '&#6BF18DMoney Leaderboard'
+      DISPLAY-NAME: '&#6BF18DRichest Players'
       MATERIAL: EMERALD
       SLOT: 10
       LORE:
-      - '&fClick to view MONEY leaderboard'
+      - '&fThe richest players'
     SHARDS:
       TYPE: shards
-      DISPLAY-NAME: '&#6BF18DShards Leaderboard'
+      DISPLAY-NAME: '&#6BF18DShard Collectors'
       MATERIAL: AMETHYST_SHARD
       SLOT: 11
       LORE:
-      - '&fClick to view SHARDS leaderboard'
+      - '&fWho owns the most shards'
     KILLS:
       TYPE: kills
-      DISPLAY-NAME: '&#6BF18DKills Leaderboard'
+      DISPLAY-NAME: '&#6BF18DTop Fighters'
       MATERIAL: DIAMOND_SWORD
       SLOT: 12
       LORE:
-      - '&fClick to view KILLS leaderboard'
+      - '&fWho won the most fights'
     DEATHS:
       TYPE: deaths
-      DISPLAY-NAME: '&#6BF18DDeaths Leaderboard'
+      DISPLAY-NAME: '&#6BF18DMost Deaths'
       MATERIAL: SKELETON_SKULL
       SLOT: 13
       LORE:
-      - '&fClick to view DEATHS leaderboard'
+      - '&fWho died the most'
     PLAYTIME:
       TYPE: playtime
-      DISPLAY-NAME: '&#6BF18DPlaytime Leaderboard'
+      DISPLAY-NAME: '&#6BF18DMost Active'
       MATERIAL: CLOCK
       SLOT: 14
       LORE:
-      - '&fClick to view PLAYTIME leaderboard'
-    BLOCKS_PLACED:
+      - '&fWho spent the most time here'
+    PLACED:
       TYPE: blocksPlaced
-      DISPLAY-NAME: '&#6BF18DBlocks Placed Leaderboard'
+      DISPLAY-NAME: '&#6BF18DTop Builders'
       MATERIAL: STONE
       SLOT: 15
       LORE:
-      - '&fClick to view BLOCKS PLACED leaderboard'
-    BLOCKS_BROKEN:
+      - '&fWho placed the most blocks'
+    MINED:
       TYPE: blocksBroken
-      DISPLAY-NAME: '&#6BF18DBlocks Broken Leaderboard'
+      DISPLAY-NAME: '&#6BF18DTop Miners'
       MATERIAL: COBBLESTONE
       SLOT: 16
       LORE:
-      - '&fClick to view BLOCKS BROKEN leaderboard'
-    MOBS_KILLED:
+      - '&fWho broke the most blocks'
+    MOB_KILLS:
       TYPE: mobsKilled
-      DISPLAY-NAME: '&#6BF18DMobs Killed Leaderboard'
+      DISPLAY-NAME: '&#6BF18DTop Mob Hunters'
       MATERIAL: ZOMBIE_HEAD
       SLOT: 19
       LORE:
-      - '&fClick to view MOBS KILLED leaderboard'
-    KILL_STREAK:
+      - '&fWho killed the most mobs'
+    STREAK:
       TYPE: killStreak
-      DISPLAY-NAME: '&#6BF18DKill Streak Leaderboard'
+      DISPLAY-NAME: '&#6BF18DCurrent Streaks'
       MATERIAL: DIAMOND_AXE
       SLOT: 20
       LORE:
-      - '&fClick to view KILL STREAK leaderboard'
-    HIGHEST_KILL_STREAK:
+      - '&fThe longest streaks running right now'
+    BEST_STREAK:
       TYPE: highestKillStreak
-      DISPLAY-NAME: '&#6BF18DHighest Kill Streak Leaderboard'
+      DISPLAY-NAME: '&#6BF18DRecord Streaks'
       MATERIAL: NETHERITE_SWORD
       SLOT: 21
       LORE:
-      - '&fClick to view HIGHEST KILL STREAK leaderboard'
-    MONEY_SPENT:
+      - '&fThe longest streaks ever reached'
+    SPENT:
       TYPE: moneySpent
-      DISPLAY-NAME: '&#6BF18DMoney Spent On Shop'
+      DISPLAY-NAME: '&#6BF18DBiggest Spenders'
       MATERIAL: GOLD_NUGGET
       SLOT: 22
       LORE:
-      - '&fClick to view MONEY SPENT ON SHOP leaderboard'
-    MONEY_MADE:
+      - '&fWho spent the most money in the shop'
+    EARNED:
       TYPE: moneyMade
-      DISPLAY-NAME: '&#6BF18DMoney Made On /Sell'
+      DISPLAY-NAME: '&#6BF18DTop Sellers'
       MATERIAL: IRON_NUGGET
       SLOT: 23
       LORE:
-      - '&fClick to view MONEY MADE ON /SELL leaderboard'
+      - '&fWho earned the most money with /sell'
     BOUNTIES:
       TYPE: bounties
-      DISPLAY-NAME: '&#6BF18DBounties Leaderboard'
+      DISPLAY-NAME: '&#6BF18DMost Wanted'
       MATERIAL: WITHER_SKELETON_SKULL
       SLOT: 24
       LORE:
-      - '&fClick to view BOUNTIES leaderboard'
-PROGRESS-MENU:
+      - '&fWho has the highest price on their head'
+SELL-PROGRESS-MENU:
   ENABLED: true
-  PROGRESS-BAR: "■"
+  BAR: "■"
   LEVEL:
-  - 25000
-  - 150000
+  - 20000
+  - 75000
+  - 200000
   - 500000
-  - 1000000
-  - 5000000
-  - 25000000
-  - 250000000
-  - 550000000
-  - 850000000
-  - 1000000000
-  - 2000000000
-  - 4000000000
-  - 8000000000
-  - 10000000000
-  - 20000000000
-  - 40000000000
-  - 80000000000
-  - 160000000000
-  - 320000000000
-  - 640000000000
+  - 1200000
+  - 3000000
+  - 7000000
+  - 16000000
+  - 36000000
+  - 80000000
+  - 170000000
+  - 350000000
+  - 700000000
+  - 1400000000
   TITLE:
-    CROPS: '&8CROPS PROGRESS'
-    ORES: '&8ORE PROGRESS'
-    MOBS: '&8MOB DROPS PROGRESS'
-    NATURAL: '&8NATURAL ITEMS PROGRESS'
-    ARMOR_AND_TOOLS: '&8ARMOR AND TOOLS PROGRESS'
-    FISH: '&8FISH PROGRESS'
-    BOOK: '&8ENCHANTED BOOK PROGRESS'
-    POTIONS: '&8POTIONS PROGRESS'
-    BLOCKS: '&8BLOCKS PROGRESS'
-  TYPE-BUTTON:
+    CROPS: '&8Crop Sales'
+    ORES: '&8Ore Sales'
+    MOBS: '&8Mob Drop Sales'
+    NATURAL: '&8Nature Sales'
+    GEAR: '&8Gear Sales'
+    FISH: '&8Fish Sales'
+    BOOK: '&8Book Sales'
+    POTIONS: '&8Potion Sales'
+    BLOCKS: '&8Block Sales'
+  TYPE-ICON:
     TITLE:
-      CROPS: '&#6BF18DCROPS'
-      ORES: '&#6BF18DORE'
-      MOBS: '&#6BF18DMOB'
-      NATURAL: '&#6BF18DNATURAL ITEMS'
-      ARMOR_AND_TOOLS: '&#6BF18DARMOR AND TOOLS'
-      FISH: '&#6BF18DFISH'
-      BOOK: '&#6BF18DENCHANTED BOOK'
-      POTIONS: '&#6BF18DPOTIONS'
-      BLOCKS: '&#6BF18DBLOCKS'
+      CROPS: '&#6BF18DCrops'
+      ORES: '&#6BF18DOres'
+      MOBS: '&#6BF18DMob Drops'
+      NATURAL: '&#6BF18DNature'
+      GEAR: '&#6BF18DGear'
+      FISH: '&#6BF18DFish'
+      BOOK: '&#6BF18DBooks'
+      POTIONS: '&#6BF18DPotions'
+      BLOCKS: '&#6BF18DBlocks'
     LORE:
       CROPS:
-      - '&7Sell crops and farming materials to'
-      - '&7upgrade your sell multiplier!'
+      - '&7Everything you harvest and sell'
+      - '&7raises what you earn in this category.'
       - ''
       - '&e► Click to view items in this category'
       ORES:
-      - '&7Sell ores and mining materials to'
-      - '&7upgrade your sell multiplier!'
+      - '&7Everything you mine and sell'
+      - '&7raises what you earn in this category.'
       - ''
       - '&e► Click to view items in this category'
       MOBS:
-      - '&7Sell mob drops and combat materials to'
-      - '&7upgrade your sell multiplier!'
+      - '&7Every mob drop you sell'
+      - '&7raises what you earn in this category.'
       - ''
       - '&e► Click to view items in this category'
       NATURAL:
-      - '&7Sell natural materials and trees to'
-      - '&7upgrade your sell multiplier!'
+      - '&7Every log, plant and flower you sell'
+      - '&7raises what you earn in this category.'
       - ''
       - '&e► Click to view items in this category'
-      ARMOR_AND_TOOLS:
-      - '&7Sell armor and tools to'
-      - '&7upgrade your sell multiplier!'
+      GEAR:
+      - '&7Every piece of gear you sell'
+      - '&7raises what you earn in this category.'
       - ''
       - '&e► Click to view items in this category'
       FISH:
-      - '&7Sell fish and other fishing loot to'
-      - '&7upgrade your sell multiplier!'
+      - '&7Every catch you sell'
+      - '&7raises what you earn in this category.'
       - ''
       - '&e► Click to view items in this category'
       BOOK:
-      - '&7Sell books and enchanted books to'
-      - '&7upgrade your sell multiplier!'
+      - '&7Every book you sell'
+      - '&7raises what you earn in this category.'
       - ''
       - '&e► Click to view items in this category'
       POTIONS:
-      - '&7Sell potions and brewing materials to'
-      - '&7upgrade your sell multiplier!'
+      - '&7Every potion you sell'
+      - '&7raises what you earn in this category.'
       - ''
       - '&e► Click to view items in this category'
       BLOCKS:
-      - '&7Sell blocks and placeable items to'
-      - '&7upgrade your sell multiplier!'
+      - '&7Every block you sell'
+      - '&7raises what you earn in this category.'
       - ''
       - '&e► Click to view items in this category'
     MATERIAL:
@@ -919,7 +912,7 @@ PROGRESS-MENU:
       ORES: DIAMOND
       MOBS: BONE
       NATURAL: OAK_LEAVES
-      ARMOR_AND_TOOLS: NETHERITE_HELMET
+      GEAR: NETHERITE_HELMET
       FISH: TROPICAL_FISH
       BOOK: BOOK
       POTIONS: BREWING_STAND
@@ -929,59 +922,59 @@ PROGRESS-MENU:
     TITLE: '&e◄ Previous Category'
     LORE:
       - '&7Go to: {category}'
-  NEXT-BUTTON:
+  FORWARD-BUTTON:
     MATERIAL: ARROW
     TITLE: '&eNext Category ►'
     LORE:
       - '&7Go to: {category}'
-  WORKING-BUTTON:
-    TITLE: '&eWorking'
+  CURRENT-TIER-BUTTON:
+    TITLE: '&eIn Progress'
     MATERIAL: YELLOW_STAINED_GLASS_PANE
     LORE:
     - '{porcentage_level} &f{next_multiplier} {porcentage}%'
     - '&7{current_earned}/{next_goal}'
-  COMPLETED-BUTTON:
-    TITLE: '&aCompleted'
+  FINISHED-TIER-BUTTON:
+    TITLE: '&aReached'
     MATERIAL: LIME_STAINED_GLASS_PANE
     LORE:
     - '{porcentage_level} &f{next_multiplier} {porcentage}%'
     - '&7{current_earned}/{next_goal}'
-SELL-MENU:
-  TITLE: '&8Place Items In Here To Sell'
+SELL-CHEST-MENU:
+  TITLE: '&8Put in what you want to sell'
   # By default selling is confirmed: items sit in the grid until the player clicks the sell
   # button, and closing the menu hands them straight back. Everything before SLOT is the
   # sellable grid, so lowering SLOT shrinks the menu.
   # Set SELL-ON-CLOSE to true to also sell the grid when the menu is closed; items that can't
   # be sold are still returned. Available options: true, false
   SELL-ON-CLOSE: false
-  SELL-BUTTON:
+  SELL-NOW-BUTTON:
     MATERIAL: 'LIME_STAINED_GLASS_PANE'
     SLOT: 53
     TITLE: '&#00FC00$ &f{worth}'
     LORE:
-    - '&7Click to sell items'
-WORTH-MENU:
-  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
-  TITLE: '&8Item Prices'
+    - '&7Sell everything in here'
+PRICE-LIST-MENU:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  TITLE: '&8What Items Are Worth'
   FORMAT: '&7Worth: &a${price}'
-  SORT-BUTTON:
+  ORDER-BUTTON:
     TITLE: '&aSort'
     MATERIAL: CAULDRON
-TPA-CONFIRM-MENU:
-  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
-  TITLE: '&8Confirm TPA {here}'
+TPA-PROMPT-MENU:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  TITLE: '&8Accept this Tpa{here}?'
   SIZE: 27
   BUTTONS:
     CANCEL:
       MATERIAL: RED_STAINED_GLASS_PANE
       NAME: '&cCancel'
       LORE:
-      - '&fCLICK TO CANCEL'
+      - '&fLeave everything as it is'
     CONFIRM:
       MATERIAL: LIME_STAINED_GLASS_PANE
       NAME: '&aConfirm'
       LORE:
-      - '&fCLICK TO CONFIRM'
+      - '&fYes, go ahead'
     PLAYER:
       MATERIAL: PLAYER_HEAD
       NAME: '&#00FC00Player'
@@ -996,12 +989,12 @@ TPA-CONFIRM-MENU:
       NAME: '&#6BF18DRegion'
       MATERIAL: FEATHER
       LORE:
-      - '&7NA East (&#0069D6${ping}ms&7)'
-BOUNTIES-MENU:
+      - '&7Connection: &#0069D6${ping}ms'
+BOUNTY-BOARD-MENU:
   TITLE: '&8Bounties (Page {page})'
   SIZE: 54
-  MAX-ITEMS-PER-PAGE: 45
-  BOUNTY-BUTTON:
+  ENTRIES-PER-PAGE: 45
+  TARGET-BUTTON:
     MATERIAL: PLAYER_HEAD
     NAME: '&#00fc88{player}'
     LORE:
@@ -1012,7 +1005,7 @@ BOUNTIES-MENU:
     NAME: '&fPrevious page'
     LORE:
     - '&o&7Click to view previous page'
-  SORT-BUTTON:
+  ORDER-BUTTON:
     SLOT: 48
     MATERIAL: HOPPER
     NAME: '&fSort'
@@ -1020,7 +1013,7 @@ BOUNTIES-MENU:
     - '&fClick to sort (Amount)'
     LORE-RECENT:
     - '&fClick to sort (Recently Set)'
-  REFRESH-BUTTON:
+  RELOAD-BUTTON:
     SLOT: 49
     MATERIAL: SKELETON_SKULL
     NAME: '&fBounties'
@@ -1029,7 +1022,7 @@ BOUNTIES-MENU:
     - ''
     - '&7Set a bounty using this:'
     - '&7/bounty add (player) (amount)'
-  SEARCH-BUTTON:
+  FIND-BUTTON:
     SLOT: 50
     MATERIAL: OAK_SIGN
     NAME: '&fSearch'
@@ -1041,149 +1034,149 @@ BOUNTIES-MENU:
     NAME: '&fNext page'
     LORE:
     - '&o&7Click to view next page'
-BOUNTY-CONFIRM-MENU:
-  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
-  TITLE: '&8Confirm Bounty'
+BOUNTY-PROMPT-MENU:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  TITLE: '&8Place this bounty?'
   SIZE: 27
-  CANCEL-BUTTON:
+  DECLINE-BUTTON:
     MATERIAL: RED_STAINED_GLASS_PANE
     NAME: '&#FC0000Cancel'
     LORE:
-    - '&7Click to cancel the bounty adding!'
-  PLAYER-BUTTON:
+    - '&7Keep your money'
+  PLAYER-HEAD:
     MATERIAL: PLAYER_HEAD
     NAME: '&#00FC00{player}'
     LORE:
-    - '&fYou''re going to set &#00FC00{amount}'
-  CONFIRM-BUTTON:
+    - '&fThis bounty costs you &#00FC00{amount}'
+  ACCEPT-BUTTON:
     MATERIAL: LIME_STAINED_GLASS_PANE
     NAME: '&#00FC00Confirm'
     LORE:
-    - '&7Click to confirm to add {amount} bounty!'
-SELL-HISTORY-MENU:
-  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
-  TITLE: '&8Sell History'
+    - '&7Put {amount} on their head'
+SALES-LOG-MENU:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  TITLE: '&8Your Sales'
   SIZE: 54
-  MAX-ITEMS-PER-PAGE: 45
+  ENTRIES-PER-PAGE: 45
   BUTTONS:
     SORT:
       MATERIAL: ANVIL
       NAME: '&aSort'
       LORE:
-      - '&fClick to sort'
+      - '&fChange the order'
       - ''
       - '&7({sort_state})'
       SLOT: 49
-    MATERIAL-ITEM:
+    MATERIAL-ENTRY:
       LORE:
-      - '&fTotal price: &a{price}'
-      - '&fTotal amount: {amount}'
-PURCHASE-SHOP-MENU:
-  PLACEHOLDER-MATERIAL: AIR
-  TITLE: '&8Confirmation Menu'
+      - '&fEarned: &a{price}'
+      - '&fSold: {amount}'
+CHECKOUT-MENU:
+  FILLER-MATERIAL: AIR
+  TITLE: '&8Checkout'
   SIZE: 27
   BUTTONS:
     MAIN:
       SLOT: 13
       LORE:
-        MONEY: '&fBUY PRICE: &a${price}'
-        SHARD: '&fBUY PRICE: &#A303F9{price_formatted}'
-        DEFAULT: '&fBUY PRICE: &a${price}'
+        MONEY: '&fCost: &a${price}'
+        SHARD: '&fCost: &#A303F9{price_formatted}'
+        DEFAULT: '&fCost: &a${price}'
     CANCEL:
       SLOT: 11
       MATERIAL: RED_STAINED_GLASS_PANE
       NAME: '&cCancel'
-      LORE: '&fCLICK TO CANCEL'
+      LORE: '&fLeave everything as it is'
     CONFIRM:
       SLOT: 15
       MATERIAL: LIME_STAINED_GLASS_PANE
       NAME: '&aConfirm'
-      LORE: '&fCLICK TO BUY'
-    QUANTITY_ADJUST:
+      LORE: '&fPay and take it'
+    AMOUNT-BUTTONS:
       ADD:
         MATERIAL: LIME_STAINED_GLASS_PANE
-        ADD_1:
+        PLUS-1:
           SLOT: 24
-          NAME: '&aAdd 1'
-          INCREMENT: 1
-        ADD_10:
+          NAME: '&a+1'
+          STEP: 1
+        PLUS-10:
           SLOT: 25
-          NAME: '&aAdd 10'
-          INCREMENT: 10
-        SET_64:
+          NAME: '&a+10'
+          STEP: 10
+        FILL-64:
           SLOT: 26
-          NAME: '&aSet To 64'
-          INCREMENT: 64
+          NAME: '&aFull Stack (64)'
+          STEP: 64
       REMOVE:
         MATERIAL: RED_STAINED_GLASS_PANE
-        REMOVE_1:
+        MINUS-1:
           SLOT: 20
-          NAME: '&cRemove 1'
-          DECREMENT: 1
-        REMOVE_10:
+          NAME: '&c-1'
+          STEP: 1
+        MINUS-10:
           SLOT: 19
-          NAME: '&cRemove 10'
-          DECREMENT: 10
-        REMOVE_64:
+          NAME: '&c-10'
+          STEP: 10
+        MINUS-64:
           SLOT: 18
-          NAME: '&cRemove 64'
-          DECREMENT: 64
-  RESTRICTIONS:
+          NAME: '&c-64'
+          STEP: 64
+  AMOUNT-LIMITS:
     TOTEM_OF_UNDYING:
-      MAX_QUANTITY: 1
-      MIN_QUANTITY: 1
-      HIDE_QUANTITY_BUTTONS: true
+      MAXIMUM: 1
+      MINIMUM: 1
+      HIDE-AMOUNT-BUTTONS: true
     ENDER_PEARL:
-      MAX_QUANTITY: 16
-      MIN_QUANTITY: 1
+      MAXIMUM: 16
+      MINIMUM: 1
     DEFAULT:
-      MAX_QUANTITY: 64
-      MIN_QUANTITY: 1
+      MAXIMUM: 64
+      MINIMUM: 1
   MESSAGES:
     SUCCESS:
-      MONEY: '&7You bought &e{Quantity} {item-name}&7 for &a${amount}'
-      SHARDS: '&7You bought {item-name}&7 for &5{amount} shards'
+      MONEY: '&7Yours: &e{Quantity} {item-name}&7, paid with &a${amount}'
+      SHARDS: '&7Yours: {item-name}&7, paid with &5{amount} shards'
     ERROR:
-      NO_MONEY: '&cYOU DON''T HAVE ENOUGH MONEY.'
-      NO_SHARDS: '&cYOU DON''T HAVE ENOUGH SHARDS.'
-      FULL_INVENTORY: '&cYOUR INVENTORY IS FULL.'
+      MONEY-SHORT: '&cYou can''t afford that yet.'
+      SHARDS-SHORT: '&cThat costs more shards than you have.'
+      INVENTORY-FULL: '&cMake some room in your inventory first.'
   SOUNDS:
     SUCCESS: ENTITY_EXPERIENCE_ORB_PICKUP
     ERROR: ENTITY_VILLAGER_NO
-PAY-CONFIRM-MENU:
-  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
-  TITLE: '&8Confirm Payment'
+PAY-PROMPT-MENU:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  TITLE: '&8Send this payment?'
   SIZE: 27
-  CONFIRM-BUTTON:
+  ACCEPT-BUTTON:
     TITLE: '&#00FC00Confirm'
     MATERIAL: LIME_STAINED_GLASS_PANE
     LORE:
-    - '&7Click to confirm to pay {amount}!'
-  CANCEL-BUTTON:
+    - '&7Send {amount} now'
+  DECLINE-BUTTON:
     TITLE: '&#FC0000Cancel'
     MATERIAL: RED_STAINED_GLASS_PANE
     LORE:
-    - '&7Click to cancel'
-  PLAYER-BUTTON:
+    - '&7Never mind'
+  PLAYER-HEAD:
     TITLE: '&#00FC00{player}'
     MATERIAL: PLAYER_HEAD
 SELLALL-CONFIRM-MENU:
-  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Confirm Sell All'
   SIZE: 27
-  CONFIRM-BUTTON:
+  ACCEPT-BUTTON:
     TITLE: '&#00FC00Confirm'
     MATERIAL: LIME_STAINED_GLASS_PANE
     SLOT: 15
     LORE:
     - '&7Click to confirm to sell all'
     - '&7sellable items in your inventory.'
-  CANCEL-BUTTON:
+  DECLINE-BUTTON:
     TITLE: '&#FC0000Cancel'
     MATERIAL: RED_STAINED_GLASS_PANE
     SLOT: 11
     LORE:
-    - '&7Click to cancel'
+    - '&7Never mind'
   INFO-BUTTON:
     TITLE: '&#E69F00Sell All Items'
     MATERIAL: CHEST
@@ -1191,80 +1184,76 @@ SELLALL-CONFIRM-MENU:
     LORE:
     - '&7This will sell all sellable'
     - '&7items in your inventory.'
-SERVER-INFO-MENU:
-  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
-  TITLE: '&8Server Info'
+GUIDE-MENU:
+  FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
+  TITLE: '&8Server Guide'
   SIZE: 27
   BUTTONS:
     SERVER:
       MATERIAL: LANTERN
       SLOT: 10
-      NAME: '&#00A4FCDonutSMP'
+      NAME: '&#00A4FCYour Server'
       LORE:
-      - '&fBuild a base, fight players,'
-      - '&fand become the richest.'
+      - '&fA survival world with its own economy.'
+      - '&fSettle down and make your name.'
       - ''
-      - '&#00A4FCPVP: &cEnabled'
-      - '&#00A4FCDifficulty: &cHard'
-      - '&#00A4FCkeepInventory: &cFalse'
+      - '&7Fighting: &callowed'
+      - '&7Difficulty: &chard'
+      - '&7Items on death: &cdropped'
     ECONOMY:
       MATERIAL: GOLD_INGOT
       SLOT: 11
-      NAME: '&#00A4FCEconomy'
+      NAME: '&#00A4FCEarning Money'
       LORE:
-      - '&fYou can earn server money by selling items in game.'
-      - '&fThis allows you to buy better things like armor and pvp gear.'
+      - '&fTurn crops, ores and mob drops into money.'
+      - '&fSpend it on gear, or on what others sell.'
       - ''
-      - '&#00A4FCCommands: &f/sell and /auction'
+      - '&7Type &f/sell &7or &f/auctionhouse'
     RULES:
       MATERIAL: KNOWLEDGE_BOOK
       SLOT: 12
       NAME: '&#00A4FCRules'
       LORE:
-      - '&fTo keep the community safe, everyone must'
-      - '&ffollow the rules or be subject to punishment.'
+      - '&fA short list that keeps things fair.'
+      - '&fBreaking it can get you banned.'
       - ''
-      - '&#00A4FCCommand: &f/rules'
+      - '&7Type &f/rules'
     LEADERBOARDS:
       MATERIAL: CLOCK
       SLOT: 13
-      NAME: '&#00A4FCLeaderboards'
+      NAME: '&#00A4FCTop Players'
       LORE:
-      - '&fLook at the top players and'
-      - '&fcompete for the top spots.'
+      - '&fWho is the richest, who fights best?'
+      - '&fSee where you stand.'
       - ''
-      - '&#00A4FCCommand: &f/leaderboards'
+      - '&7Type &f/leaderboards'
     SHARDS:
       MATERIAL: AMETHYST_SHARD
       SLOT: 14
-      NAME: '&#00A4FCAFK Shards'
+      NAME: '&#00A4FCShards'
       LORE:
-      - '&fYou can earn shards by sitting idle, then'
-      - '&fbuy things like spawners, keys, and more.'
+      - '&fStay in the AFK area and shards come in.'
+      - '&fThe shard shop trades them for its goods.'
       - ''
-      - '&#00A4FCCommand: &f/afk'
+      - '&7Type &f/afk'
     SETTINGS:
       MATERIAL: GRAY_DYE
       SLOT: 15
       NAME: '&#00A4FCSettings'
       LORE:
-      - '&fYou can change certain settings'
-      - '&fbased on your preferences.'
+      - '&fSwitch chat, notices and requests'
+      - '&fon or off, just for yourself.'
       - ''
-      - '&#00A4FCCommand: &f/settings'
+      - '&7Type &f/settings'
     RTP:
       MATERIAL: OAK_SAPLING
       SLOT: 16
       NAME: '&#00A4FCRandom Teleport'
       LORE:
-      - '&fUse the random teleport to'
-      - '&fget far away from spawn.'
+      - '&fLand somewhere wild, in the overworld,'
+      - '&fthe nether or the end.'
       - ''
-      - '&#00A4FCOverworld: &f175k X 175k'
-      - '&#00A4FCNether: &f7.5k X 7.5k'
-      - '&#00A4FCEnd: &f225k X 225k'
-      - ''
-      - '&#00A4FCCommand: &f/rtp'
+      - '&7Type &f/rtp'
   NAVIGATION:
     BACK-SLOT: 18
     PAGE-INFO-SLOT: 22
@@ -1273,82 +1262,78 @@ SERVER-INFO-MENU:
     PAGE-INFO-NAME: '&#00A4FCHelp Pages'
   PAGES:
     '1':
-      TITLE: '&8Server Info'
+      TITLE: '&8Server Guide'
       SIZE: 27
       BUTTONS:
         SERVER:
           MATERIAL: LANTERN
           SLOT: 10
-          NAME: '&#00A4FCDonutSMP'
+          NAME: '&#00A4FCYour Server'
           LORE:
-          - '&fBuild a base, fight players,'
-          - '&fand become the richest.'
+          - '&fA survival world with its own economy.'
+          - '&fSettle down and make your name.'
           - ''
-          - '&#00A4FCPVP: &cEnabled'
-          - '&#00A4FCDifficulty: &cHard'
-          - '&#00A4FCkeepInventory: &cFalse'
+          - '&7Fighting: &callowed'
+          - '&7Difficulty: &chard'
+          - '&7Items on death: &cdropped'
         ECONOMY:
           MATERIAL: GOLD_INGOT
           SLOT: 11
-          NAME: '&#00A4FCEconomy'
+          NAME: '&#00A4FCEarning Money'
           LORE:
-          - '&fYou can earn server money by selling items in game.'
-          - '&fThis allows you to buy better things like armor and pvp gear.'
+          - '&fTurn crops, ores and mob drops into money.'
+          - '&fSpend it on gear, or on what others sell.'
           - ''
-          - '&#00A4FCCommands: &f/sell and /auctionhouse'
+          - '&7Type &f/sell &7or &f/auctionhouse'
         RULES:
           MATERIAL: KNOWLEDGE_BOOK
           SLOT: 12
           NAME: '&#00A4FCRules'
           LORE:
-          - '&fTo keep the community safe, everyone must'
-          - '&ffollow the rules or be subject to punishment.'
+          - '&fA short list that keeps things fair.'
+          - '&fBreaking it can get you banned.'
           - ''
-          - '&#00A4FCCommand: &f/rules'
+          - '&7Type &f/rules'
           COMMAND: rules
         LEADERBOARDS:
           MATERIAL: CLOCK
           SLOT: 13
-          NAME: '&#00A4FCLeaderboards'
+          NAME: '&#00A4FCTop Players'
           LORE:
-          - '&fLook at the top players and'
-          - '&fcompete for the top spots.'
+          - '&fWho is the richest, who fights best?'
+          - '&fSee where you stand.'
           - ''
-          - '&#00A4FCCommand: &f/leaderboards'
+          - '&7Type &f/leaderboards'
           COMMAND: leaderboards
         SHARDS:
           MATERIAL: AMETHYST_SHARD
           SLOT: 14
-          NAME: '&#00A4FCAFK Shards'
+          NAME: '&#00A4FCShards'
           LORE:
-          - '&fYou can earn shards by sitting idle, then'
-          - '&fbuy things like spawners, keys, and more.'
+          - '&fStay in the AFK area and shards come in.'
+          - '&fThe shard shop trades them for its goods.'
           - ''
-          - '&#00A4FCCommand: &f/afk'
+          - '&7Type &f/afk'
           COMMAND: afk
         SETTINGS:
           MATERIAL: GRAY_DYE
           SLOT: 15
           NAME: '&#00A4FCSettings'
           LORE:
-          - '&fYou can change certain settings'
-          - '&fbased on your preferences.'
+          - '&fSwitch chat, notices and requests'
+          - '&fon or off, just for yourself.'
           - ''
-          - '&#00A4FCCommand: &f/settings'
+          - '&7Type &f/settings'
           COMMAND: settings
         RTP:
           MATERIAL: OAK_SAPLING
           SLOT: 16
           NAME: '&#00A4FCRandom Teleport'
           LORE:
-          - '&fUse the random teleport to'
-          - '&fget far away from spawn.'
+          - '&fLand somewhere wild, in the overworld,'
+          - '&fthe nether or the end.'
           - ''
-          - '&#00A4FCOverworld: &f175k X 175k'
-          - '&#00A4FCNether: &f7.5k X 7.5k'
-          - '&#00A4FCEnd: &f225k X 225k'
-          - ''
-          - '&#00A4FCCommand: &f/rtp'
+          - '&7Type &f/rtp'
           COMMAND: rtp
     '2':
       TITLE: '&8Getting Started'
@@ -1385,7 +1370,7 @@ SERVER-INFO-MENU:
           - '&fUse &b/sethome <name> &fto save'
           - '&fimportant places.'
           - ''
-          - '&#00A4FCOpen: &f/home'
+          - '&7Type &f/home'
           COMMAND: home
         TEAMS:
           MATERIAL: IRON_HELMET
@@ -1395,7 +1380,7 @@ SERVER-INFO-MENU:
           - '&fPlay with friends, share a base,'
           - '&fand manage team permissions.'
           - ''
-          - '&#00A4FCOpen: &f/team'
+          - '&7Type &f/team'
           COMMAND: team
         COMBAT:
           MATERIAL: DIAMOND_SWORD
@@ -1418,7 +1403,7 @@ SERVER-INFO-MENU:
           - '&fReturn to spawn when you need'
           - '&fshops, safety, or a reset.'
           - ''
-          - '&#00A4FCCommand: &f/spawn'
+          - '&7Type &f/spawn'
           COMMAND: spawn
         RTP_GUIDE:
           MATERIAL: OAK_SAPLING
@@ -1428,7 +1413,7 @@ SERVER-INFO-MENU:
           - '&fUse RTP when spawn feels crowded'
           - '&for you need fresh land.'
           - ''
-          - '&#00A4FCCommand: &f/rtp'
+          - '&7Type &f/rtp'
           COMMAND: rtp
     '3':
       TITLE: '&8Useful Commands'
@@ -1442,7 +1427,7 @@ SERVER-INFO-MENU:
           - '&fBuy useful items, blocks,'
           - '&fand starter gear.'
           - ''
-          - '&#00A4FCCommand: &f/shop'
+          - '&7Type &f/shop'
           COMMAND: shop
         SELL:
           MATERIAL: CHEST
@@ -1450,14 +1435,14 @@ SERVER-INFO-MENU:
           NAME: '&#00A4FCSell'
           LORE:
           - '&fTurn farmed or mined items'
-          - '&finto Quick money.'
+          - '&finto quick money.'
           - ''
-          - '&#00A4FCCommand: &f/sell'
+          - '&7Type &f/sell'
           COMMAND: sell
         TPA:
           MATERIAL: ENDER_PEARL
           SLOT: 12
-          NAME: '&#00A4FCTeleport ReQuests'
+          NAME: '&#00A4FCTeleport Requests'
           LORE:
           - '&fUse &b/tpa <player> &for'
           - '&b/tpahere <player>&f.'
@@ -1465,7 +1450,7 @@ SERVER-INFO-MENU:
           - '&#00A4FCTip: &fOnly teleport to'
           - '&fpeople you trust.'
           CLICK-MESSAGE:
-          - '&7Use &f/tpa <player> &7to reQuest teleporting to them.'
+          - '&7Use &f/tpa <player> &7to ask for a teleport to them.'
           - '&7Use &f/tpahere <player> &7if you want them to come to you.'
         LEADERBOARDS_GUIDE:
           MATERIAL: CLOCK
@@ -1475,7 +1460,7 @@ SERVER-INFO-MENU:
           - '&fCheck who is leading in'
           - '&fmoney, kills, and more.'
           - ''
-          - '&#00A4FCCommand: &f/leaderboards'
+          - '&7Type &f/leaderboards'
           COMMAND: leaderboards
         SETTINGS_GUIDE:
           MATERIAL: GRAY_DYE
@@ -1485,7 +1470,7 @@ SERVER-INFO-MENU:
           - '&fToggle personal options like'
           - '&falerts and menu preferences.'
           - ''
-          - '&#00A4FCCommand: &f/settings'
+          - '&7Type &f/settings'
           COMMAND: settings
         RULES_GUIDE:
           MATERIAL: KNOWLEDGE_BOOK
@@ -1495,7 +1480,7 @@ SERVER-INFO-MENU:
           - '&fRead the rules before grinding'
           - '&for trading with players.'
           - ''
-          - '&#00A4FCCommand: &f/rules'
+          - '&7Type &f/rules'
           COMMAND: rules
         SOCIAL_GUIDE:
           MATERIAL: PINK_DYE
@@ -1503,67 +1488,51 @@ SERVER-INFO-MENU:
           NAME: '&#00A4FCSocial & Media'
           LORE:
           - '&fOpen server links and check'
-          - '&fmedia rank reQuirements.'
+          - '&fmedia rank requirements.'
           - ''
-          - '&#00A4FCCommand: &f/media'
+          - '&7Type &f/media'
           COMMAND: media
-RULES-MENU:
-  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
+RULE-PAGES-MENU:
+  FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
   TITLE: '&8Rules'
   SIZE: 27
   BUTTONS:
     RULE_1:
       MATERIAL: KNOWLEDGE_BOOK
       SLOT: 12
-      NAME: '&#00A4FCServer Rules'
+      NAME: '&#00A4FCPlaying Fair'
       LORE:
-      - "&#00A4FC● &fNo Hacked Clients"
-      - "&#00A4FC● &fNo Movement Mods"
-      - "&#00A4FC● &fNo Inventory Mods"
-      - "&#00A4FC● &fNo Health Indicators"
-      - "&#00A4FC● &fNo Radar"
-      - "&#00A4FC● &fNo Freecam"
-      - "&#00A4FC● &fNo Auto Place"
-      - "&#00A4FC● &fNo Easy Place"
-      - "&#00A4FC● &fNo Macros or Scripts"
-      - "&#00A4FC● &fNo Abusing bugs"
-      - "&#00A4FC● &fNo Using dupe methods"
-      - "&#00A4FC● &fNo Irl trading"
-      - "&#00A4FC● &fNo Invite Rewards"
-      - "&#00A4FC● &fNo Cross Server Trading"
-      - "&#00A4FC● &fNo Finding or Using the seed"
-      - "&#00A4FC● &fNo Using More Than 5 Accounts"
-      - "&#00A4FC● &fNo Mouse Tweaks / Scrollers"
-      - "&#00A4FC● &fNo Nitro Boost Rewards"
-      - "&#00A4FC● &fNo Crafting Modifications"
-      - "&#00A4FC● &fNo Staff Impersonation"
-      - "&#00A4FC● &fNo EXternal Gambling"
+      - "&#00A4FC● &fPlay without cheats or hacked clients"
+      - "&#00A4FC● &fNo mods that show ores, players or health"
+      - "&#00A4FC● &fNo macros and no auto-clickers"
+      - "&#00A4FC● &fFound a bug? Report it, don't use it"
+      - "&#00A4FC● &fNo duplicated items"
+      - "&#00A4FC● &fNo sales for real money"
+      - "&#00A4FC● &fDon't look up the world seed"
+      - "&#00A4FC● &fOne person, one account"
     RULE_2:
       MATERIAL: KNOWLEDGE_BOOK
       SLOT: 14
-      NAME: '&#00A4FC&lChat Rules'
+      NAME: '&#00A4FCGetting Along'
       LORE:
-      - ''
-      - "&#00A4FC● &fNo Spamming or getting others to spam"
-      - "&#00A4FC● &fNo Harassing"
-      - "&#00A4FC● &fNo Advertising or Promotion"
-      - "&#00A4FC● &fNo Discrimination or Hate Speech"
-      - "&#00A4FC● &fNo Death Threats"
-      - "&#00A4FC● &fNo Sharing Others Private Information"
-      - "&#00A4FC● &fNo Pretending to be someone else"
-      - "&#00A4FC● &fNo Ban Evasion"
-      - "&#00A4FC● &fNo Lying to Staff Members"
-      - "&#00A4FC● &fReport All Bugs, Glitches, and Cheaters"
-      - '  &fin the discord &&#F97603(discord.gg/donutsmp)'
-AFK-MENU:
-  TITLE: '&8AFK Areas'
+      - "&#00A4FC● &fBe kind, no insults and no hate"
+      - "&#00A4FC● &fNo threats, not even as a joke"
+      - "&#00A4FC● &fDon't flood the chat"
+      - "&#00A4FC● &fNo ads for other servers"
+      - "&#00A4FC● &fKeep private details of others private"
+      - "&#00A4FC● &fDon't pose as staff"
+      - "&#00A4FC● &fBanned? Appeal, don't switch accounts"
+      - "&#00A4FC● &fSaw a cheater? Tell us on Discord:"
+      - '  &#F97603discord.gg/yourserver'
+AFK-PICKER-MENU:
+  TITLE: '&8Pick an AFK Area'
   SIZE: 54
-  RANDOM-BUTTON:
+  ANY-AREA-BUTTON:
     SLOT: 49
     MATERIAL: AMETHYST_BLOCK
     DISPLAY-NAME: '&#A303F9AFK'
     LORE:
-    - '&fClick to teleport to a random afk area'
+    - '&fPicks any AFK area for you'
   AREAS:
     '1':
       SLOT: 0
@@ -1571,8 +1540,8 @@ AFK-MENU:
       DISPLAY-NAME: '&#A303F9AFK #1'
       LORE:
       - '&8{players}/200'
-      - '&7Click to go to this'
-      - '&7AFK zone area.'
+      - '&7Takes you to this'
+      - '&7AFK area.'
       CUBOID: afk1
       LOCATION: 1
     '2':
@@ -1581,19 +1550,19 @@ AFK-MENU:
       DISPLAY-NAME: '&#A303F9AFK #2'
       LORE:
       - '&8{players}/200'
-      - '&7Click to go to this'
-      - '&7AFK zone area.'
+      - '&7Takes you to this'
+      - '&7AFK area.'
       CUBOID: afk2
       LOCATION: 2
-SPAWN-MENU:
-  TITLE: '&8Spawn Areas'
+SPAWN-PICKER-MENU:
+  TITLE: '&8Pick a Spawn Area'
   SIZE: 54
-  RANDOM-BUTTON:
+  ANY-AREA-BUTTON:
     SLOT: 49
     MATERIAL: LIGHT_BLUE_GLAZED_TERRACOTTA
     DISPLAY-NAME: '&#00A4FCSpawn'
     LORE:
-    - '&fClick to teleport to a random spawn area'
+    - '&fPicks any spawn area for you'
   AREAS:
     '1':
       SLOT: 0
@@ -1601,8 +1570,8 @@ SPAWN-MENU:
       DISPLAY-NAME: '&#00A4FCSpawn #1'
       LORE:
       - '&8{players}/200'
-      - '&7Click to go to this'
-      - '&7Spawn area.'
+      - '&7Takes you to this'
+      - '&7spawn area.'
       CUBOID: spawn1
       LOCATION: 1
     '2':
@@ -1611,12 +1580,12 @@ SPAWN-MENU:
       DISPLAY-NAME: '&#00A4FCSpawn #2'
       LORE:
       - '&8{players}/200'
-      - '&7Click to go to this'
-      - '&7Spawn area.'
+      - '&7Takes you to this'
+      - '&7spawn area.'
       CUBOID: spawn2
       LOCATION: 2
 PROFILE-VIEWER-MENU:
-  TITLE: '&8{username}''s Profile'
+  TITLE: '&8Profile of {username}'
   SIZE: 54
   BUTTONS:
     SUMMARY:
@@ -1636,7 +1605,7 @@ PROFILE-VIEWER-MENU:
       LORE:
       - '&7View and navigate through this player''s homes'
       - '&7Homes saved: &f{homes}'
-      - '&aClick to open'
+      - '&aShow the list'
     CURRENT-LOCATION:
       SLOT: 41
       MATERIAL: COMPASS
@@ -1644,7 +1613,7 @@ PROFILE-VIEWER-MENU:
       DISPLAY-NAME-OFFLINE: '&cCurrent Location'
       LORE:
       - '&7{world} ({x}, {y}, {z})'
-      - '&aClick to teleport'
+      - '&aTravel there'
       LORE-OFFLINE:
       - '&7This player is offline right now.'
     PUNISHMENTS:
@@ -1653,7 +1622,7 @@ PROFILE-VIEWER-MENU:
       DISPLAY-NAME: '&#6BF18DPunishments'
       LORE:
       - '&7View this player''s punishment history'
-      - '&aClick to open'
+      - '&aShow the list'
     REFRESH:
       SLOT: 49
       MATERIAL: CLOCK
@@ -1663,14 +1632,14 @@ PROFILE-VIEWER-MENU:
 PROFILE-VIEWER-HOMES-MENU:
   TITLE: '&8{username}''s Homes'
   SIZE: 54
-  MAX-ITEMS-PER-PAGE: 45
+  ENTRIES-PER-PAGE: 45
   HOME-BUTTON:
     MATERIAL: LIGHT_BLUE_BED
     DISPLAY-NAME: '&b{name}'
     LORE:
     - '&7World: &f{world}'
     - '&7X: &f{x} &7Y: &f{y} &7Z: &f{z}'
-    - '&aClick to teleport'
+    - '&aTravel there'
   INVALID-HOME-BUTTON:
     MATERIAL: BARRIER
     DISPLAY-NAME: '&c{name}'
@@ -1681,7 +1650,7 @@ PROFILE-VIEWER-HOMES-MENU:
     DISPLAY-NAME: '&cNo Homes'
     LORE:
     - '&7This player has no homes saved.'
-  BACK-BUTTON:
+  RETURN-BUTTON:
     MATERIAL: RED_STAINED_GLASS_PANE
     DISPLAY-NAME: '&cBack'
     LORE:
@@ -1691,33 +1660,33 @@ PROFILE-VIEWER-HOMES-MENU:
     DISPLAY-NAME: '&cClose'
     LORE:
     - '&7Close this home list'
-  REFRESH-BUTTON:
+  RELOAD-BUTTON:
     MATERIAL: CLOCK
     DISPLAY-NAME: '&#6BF18DRefresh'
     LORE:
     - '&7Reload this player''s homes'
 PUNISHMENT-HISTORY-MENU:
-  TITLE: '&8Punishments ({player})'
+  TITLE: '&8Record of {player}'
   SIZE: 54
-  MAX-ITEMS-PER-PAGE: 45
+  ENTRIES-PER-PAGE: 45
   BUTTONS:
     BACK:
       MATERIAL: ARROW
       DISPLAY-NAME: '&cBack'
       LORE:
-      - '&7Return to the previous menu'
+      - '&7Back to where you came from'
     FILTER-STATE:
       MATERIAL: HOPPER
       DISPLAY-NAME: '&#6BF18DState Filter'
       LORE:
       - '&7Current: &f{state_filter}'
-      - '&aClick to change'
+      - '&aNext option'
     FILTER-TYPE:
       MATERIAL: BOOK
       DISPLAY-NAME: '&#6BF18DType Filter'
       LORE:
       - '&7Current: &f{type_filter}'
-      - '&aClick to change'
+      - '&aNext option'
     REFRESH:
       MATERIAL: CLOCK
       DISPLAY-NAME: '&#6BF18DRefresh'
@@ -1734,25 +1703,25 @@ PUNISHMENT-HISTORY-MENU:
     DISPLAY-NAME: '{status_color}{type}'
     LORE:
     - '&7Reason: &f{reason}'
-    - '&7Issued by: &f{issuer}'
+    - '&7Given by: &f{issuer}'
     - '&7Date: &f{issued_at}'
-    - '&7Expires: &f{expires_at}'
+    - '&7Ends: &f{expires_at}'
     - '&7Status: {status_color}{status}'
-    - '&7Removed by: &f{removed_by}'
-    - '&7Removal reason: &f{removal_reason}'
-    - '&7Removed at: &f{removed_at}'
+    - '&7Lifted by: &f{removed_by}'
+    - '&7Lifted because: &f{removal_reason}'
+    - '&7Lifted on: &f{removed_at}'
     - '&7ID: &f#{id}'
     - ''
     - '&cShift-right-click to delete this record'
   EMPTY-BUTTON:
     MATERIAL: BARRIER
-    DISPLAY-NAME: '&cNo Punishment History'
+    DISPLAY-NAME: '&cA clean record'
     LORE:
     - '&7This player has no punishment records.'
 PUNISHMENTS-LIST-MENU:
   TITLE: '&8All Punishments'
   SIZE: 54
-  MAX-ITEMS-PER-PAGE: 45
+  ENTRIES-PER-PAGE: 45
   BUTTONS:
     BACK:
       MATERIAL: ARROW
@@ -1764,19 +1733,19 @@ PUNISHMENTS-LIST-MENU:
       DISPLAY-NAME: '&#6BF18DState Filter'
       LORE:
       - '&7Current: &f{state_filter}'
-      - '&aClick to change'
+      - '&aNext option'
     FILTER-TYPE:
       MATERIAL: BOOK
       DISPLAY-NAME: '&#6BF18DType Filter'
       LORE:
       - '&7Current: &f{type_filter}'
-      - '&aClick to change'
+      - '&aNext option'
     SORT:
       MATERIAL: COMPARATOR
       DISPLAY-NAME: '&#6BF18DSort Order'
       LORE:
       - '&7Current: &f{sort_order}'
-      - '&aClick to change'
+      - '&aNext option'
     SEARCH:
       MATERIAL: NAME_TAG
       DISPLAY-NAME: '&#6BF18DSearch'
@@ -1807,9 +1776,9 @@ PUNISHMENTS-LIST-MENU:
     DISPLAY-NAME: '{status_color}{player} &8- &f{type}'
     LORE:
     - '&7Reason: &f{reason}'
-    - '&7Issued by: &f{issuer}'
+    - '&7Given by: &f{issuer}'
     - '&7Date: &f{issued_at}'
-    - '&7Expires: &f{expires_at}'
+    - '&7Ends: &f{expires_at}'
     - '&7Status: {status_color}{status}'
     - '&7ID: &f#{id}'
     - ''
@@ -1828,8 +1797,8 @@ PUNISHMENTS-LIST-MENU:
 STATS-WIPE-MENU:
   TITLE: '&8Stats Wipe'
   SIZE: 27
-  PLACEHOLDER: true
-  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
+  FILL-GAPS: true
+  FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
   STATUS:
     SLOT: 13
     MATERIAL: BARRIER
@@ -1902,10 +1871,10 @@ STATS-WIPE-MENU:
       LORE:
       - '&7Close this menu.'
 STATS-WIPE-CONFIRM-MENU:
-  TITLE: '&8Confirm {target}'
+  TITLE: '&8Reset {target}?'
   SIZE: 27
-  PLACEHOLDER: true
-  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
+  FILL-GAPS: true
+  FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
   BUTTONS:
     TARGET:
       SLOT: 13
@@ -1929,20 +1898,20 @@ STATS-WIPE-CONFIRM-MENU:
       - '&7Run wipe for &f{target}&7.'
       - '&7Affected records: &f{count}'
 SERVERS-MENU:
-  TITLE: '&8Ongoing Servers'
+  TITLE: '&8Our Servers'
   SIZE: 27
   REFRESH-TICKS: 40
-  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
+  FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
   SERVER_STATUS:
-    TITLE: '&8Ongoing Servers'
+    TITLE: '&8Our Servers'
     SERVER_NAME: '&b%server%'
     LORE:
-    - '&8&m---------------------'
-    - '&bStatus: %status%'
-    - '&aPlayers: &a%players% online'
-    - '&eSoftware: &a%software%'
-    - '&6Performance: %performance%'
-    - '&8&m---------------------'
+    - ''
+    - '&7State: %status%'
+    - '&7Players: &a%players%'
+    - '&7Runs on: &f%software%'
+    - '&7Performance: %performance%'
+    - ''
     MATERIALS:
       ONLINE: LIME_CONCRETE
       OFFLINE: RED_CONCRETE
@@ -2002,7 +1971,7 @@ SPAWNER-MENUS:
       - '&eClick &7to toggle filter'
       FILTER-ENABLED: '&aEnabled &7(Storing)'
       FILTER-DISABLED: '&cDisabled &7(Not Storing)'
-    BACK-BUTTON:
+    RETURN-BUTTON:
       SLOT: 18
       MATERIAL: BARRIER
       TITLE: '&cBACK'
@@ -2023,7 +1992,7 @@ SPAWNER-MENUS:
   SELL-CONFIRM-MENU:
     TITLE: 'Confirm Sell'
     SIZE: 27
-    CANCEL-BUTTON:
+    DECLINE-BUTTON:
       SLOT: 11
       MATERIAL: RED_STAINED_GLASS_PANE
       TITLE: '&cCancel'
@@ -2031,7 +2000,7 @@ SPAWNER-MENUS:
       - '&7Click to cancel'
     INFO-ICON:
       SLOT: 13
-    CONFIRM-BUTTON:
+    ACCEPT-BUTTON:
       SLOT: 15
       MATERIAL: LIME_STAINED_GLASS_PANE
       TITLE: '&a$ &f{price}'
@@ -2064,7 +2033,7 @@ VOICE-CHAT-CONSENT-MENU:
     - ''
     - '&7Changed your mind later? Run'
     - '&f/voicechatconsent revoke'
-  CONFIRM-BUTTON:
+  ACCEPT-BUTTON:
     DISPLAY-NAME: '&aConfirm'
     MATERIAL: LIME_STAINED_GLASS_PANE
     SLOT: 11
@@ -2080,19 +2049,19 @@ VOICE-CHAT-CONSENT-MENU:
 CONFIRM-KILL-MENU:
   TITLE: '&8Confirm kill'
   SIZE: 27
-  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
-  CANCEL-BUTTON:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  DECLINE-BUTTON:
     TITLE: '&cCancel'
     MATERIAL: RED_STAINED_GLASS_PANE
     SLOT: 11
     LORE:
     - '&7Click to cancel and live.'
-  CONFIRM-BUTTON:
+  ACCEPT-BUTTON:
     TITLE: '&aConfirm'
     MATERIAL: LIME_STAINED_GLASS_PANE
     SLOT: 15
     LORE:
-    - '&7Click to confirm kill.'
+    - '&7Yes, respawn me'
   SKULL-BUTTON:
     TITLE: '&cKill yourself'
     MATERIAL: SKELETON_SKULL

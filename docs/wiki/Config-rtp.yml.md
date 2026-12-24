@@ -4,7 +4,7 @@ Random teleport. The interesting part is that destinations are found ahead of ti
 than on demand: `RTPCacheTask` pre-scans and caches safe locations so `/rtp` can hand one
 out instantly instead of freezing the server while it looks for solid ground.
 
-`WORLD-SETTINGS` sets the search area and rules per world, `DENIED-WORLDS` blocks the rest,
+`WORLD-RANGES` sets the search area and rules per world, `BLOCKED-WORLDS` blocks the rest,
 and `QUEUE` handles the case where several players ask at once. Two permission families
 modify behaviour per rank: `ultimatedonutsmp2.rtp.cooldown.<seconds>` shortens the wait and
 `ultimatedonutsmp2.rtp.priority.<N>` moves a player up the queue.
@@ -29,11 +29,11 @@ UltimateDonutSMP2 - Random Teleport (RTP) Configuration
 | [`ENABLED`](#section-enabled) | boolean | `true` |
 | [`SETTINGS`](#section-settings) | section | 26 keys |
 | [`QUEUE`](#section-queue) | section | 6 keys |
-| [`MESSAGES`](#section-messages) | section | 18 keys |
-| [`DENIED-WORLDS`](#section-denied-worlds) | list | 1 entries |
+| [`MESSAGES`](#section-messages) | section | 16 keys |
+| [`BLOCKED-WORLDS`](#section-blocked-worlds) | list | 1 entries |
 | [`LOBBY-WORLDS`](#section-lobby-worlds) | list | 3 entries |
-| [`WORLD-SETTINGS`](#section-world-settings) | section | 3 keys |
-| [`RTP-MENU`](#section-rtp-menu) | section | 5 keys |
+| [`WORLD-RANGES`](#section-world-ranges) | section | 3 keys |
+| [`RTP-PICKER-MENU`](#section-rtp-picker-menu) | section | 5 keys |
 
 ---
 
@@ -65,12 +65,12 @@ General RTP settings
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SETTINGS.PLAYERS-IN-RTP` | `integer` | Any integer | `3` | Maximum number of players allowed to perform RTP simultaneously |
-| `SETTINGS.MAX-ATTEMPTS` | `integer` | Any integer | `64` | Maximum safe location search attempts per RTP request |
+| `SETTINGS.CONCURRENT-SEARCHES` | `integer` | Any integer | `3` | Maximum number of players allowed to perform RTP simultaneously |
+| `SETTINGS.SEARCH-TRIES` | `integer` | Any integer | `64` | Maximum safe location search attempts per RTP request |
 | `SETTINGS.MAX-CHUNK-SAMPLES` | `integer` | Any integer | `128` | Maximum chunk samples to inspect while looking for a valid location |
 | `SETTINGS.ATTEMPT-INTERVAL-TICKS` | `integer` | Any integer | `1` | Ticks between chunk samples |
 | `SETTINGS.SEARCH-ATTEMPTS-PER-TICK` | `integer` | Any integer | `4` | Number of location attempts evaluated in parallel per sample interval |
-| `SETTINGS.MIN-PLAYER-DISTANCE` | `integer` | Any integer | `2000` | Minimum horizontal blocks between the player and the RTP landing spot, in the same world. Radius below is measured from CENTER-X/Z, so without this a player already inside the ring can land a few hundred blocks away. 0 turns the check off. Per-world MIN-PLAYER-DISTANCE overrides this, and the value is capped at that world's MAX-RADIUS |
+| `SETTINGS.MIN-PLAYER-DISTANCE` | `integer` | Any integer | `2000` | Minimum horizontal blocks between the player and the RTP landing spot, in the same world. Radius below is measured from CENTER-X/Z, so without this a player already inside the ring can land a few hundred blocks away. 0 turns the check off. Per-world MIN-PLAYER-DISTANCE overrides this, and the value is capped at that world's OUTER-RADIUS |
 | `SETTINGS.SEARCH-DISPLAY-MIN-TICKS` | `integer` | Any integer | `0` | Ticks the searching display is held for before the teleport starts. Lower it to teleport sooner once a spot is found, 0 teleports the moment the search succeeds |
 | `SETTINGS.FOUND-DISPLAY-TICKS` | `integer` | Any integer | `0` | Ticks the found location display is held for before the teleport is queued. This one is paid on every RTP, including one served from LOCATION-CACHE below. 0 teleports immediately |
 | `SETTINGS.GENERATE-CHUNKS` | `boolean` | `true`, `false` | `false` | Generate new chunks while searching. Keep false for pregenerated RTP worlds to protect TPS |
@@ -154,9 +154,9 @@ Per-rank RTP cooldown overrides resolved from permissions
 # General RTP settings
 SETTINGS:
   # Maximum number of players allowed to perform RTP simultaneously
-  PLAYERS-IN-RTP: 3
+  CONCURRENT-SEARCHES: 3
   # Maximum safe location search attempts per RTP request
-  MAX-ATTEMPTS: 64
+  SEARCH-TRIES: 64
   # Maximum chunk samples to inspect while looking for a valid location
   MAX-CHUNK-SAMPLES: 128
   # Ticks between chunk samples
@@ -166,7 +166,7 @@ SETTINGS:
   # Minimum horizontal blocks between the player and the RTP landing spot, in the same world.
   # Radius below is measured from CENTER-X/Z, so without this a player already inside the ring
   # can land a few hundred blocks away. 0 turns the check off. Per-world MIN-PLAYER-DISTANCE
-  # overrides this, and the value is capped at that world's MAX-RADIUS
+  # overrides this, and the value is capped at that world's OUTER-RADIUS
   MIN-PLAYER-DISTANCE: 2000
   # Ticks the searching display is held for before the teleport starts. Lower it to teleport
   # sooner once a spot is found, 0 teleports the moment the search succeeds
@@ -294,19 +294,17 @@ User feedback and status messages
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `MESSAGES.DISABLED` | `string` | Any text | `&cRTP is currently disabled.` | Disabled. |
-| `MESSAGES.COOLDOWN` | `string` | Any text | `&cYou can't rtp for another {remaining}s.` | Wait time before the action can run again. |
-| `MESSAGES.MAX-PLAYERS` | `string` | Any text | `&cToo many players are using RTP right now. Please try ag…` | Max players. |
-| `MESSAGES.WORLD-NOT-EXIST` | `string` | Any text | `&cThe world does not exist.` | World not exist. |
-| `MESSAGES.SEARCHING` | `string` | Any text | `&aSearching for a safe location in {world}...` | Searching. |
+| `MESSAGES.DISABLED` | `string` | Any text | `&cRandom teleport is switched off right now.` | Disabled. |
+| `MESSAGES.COOLDOWN` | `string` | Any text | `&cWait {remaining}s before your next random teleport.` | Wait time before the action can run again. |
+| `MESSAGES.SEARCHES-FULL` | `string` | Any text | `&cAll search slots are taken. Try again in a moment.` | Searches full. |
+| `MESSAGES.WORLD-MISSING` | `string` | Any text | `&cThere is no world with that name.` | World missing. |
+| `MESSAGES.SEARCHING` | `string` | Any text | `&aLooking for safe ground in {world}...` | Searching. |
 | `MESSAGES.TP-WARNING` | `string` | Any text | `&eDo not move for &b{countdown}&e seconds or the teleport…` | Tp warning. |
 | `MESSAGES.SEARCH-ACTIONBAR` | `string` | Any text | `&7Searching {world}... &b{elapsed}s &8(&f{attempts}/{max_…` | Search actionbar. |
 | `MESSAGES.SEARCH-FOUND-ACTIONBAR` | `string` | Any text | `&aSafe location found in {world}! &7Preparing teleport...` | Search found actionbar. |
-| `MESSAGES.SAFE-LOCATION-FOUND` | `string` | Any text | `&aSafe location found at: X:{x} Y:{y} Z:{z}` | Safe location found. |
-| `MESSAGES.MAX-ATTEMPTS` | `string` | Any text | `&cCould not find a safe location after %attempts% attempt…` | Max attempts. |
-| `MESSAGES.DESTINATION-DISABLED` | `string` | Any text | `&cThis RTP destination is currently disabled.` | Destination disabled. |
+| `MESSAGES.NOTHING-FOUND` | `string` | Any text | `&cNo safe ground after %attempts% tries. Give it another …` | Nothing found. |
+| `MESSAGES.DESTINATION-CLOSED` | `string` | Any text | `&cThat world is closed for random teleports.` | Destination closed. |
 | `MESSAGES.PLAYTIME-REQUIRED` | `string` | Any text | `&cYou need at least {required} hours of playtime to RTP t…` | Playtime required. |
-| `MESSAGES.UNSAFE-LOCATION` | `string` | Any text | `&cThe location at X:{x} Y:{y} Z:{z} was rejected: {reason}` | Unsafe location. |
 | `MESSAGES.SAFE-LOCATION-FOUND-HIDDEN` | `string` | Any text | `&aSafe location found! Teleporting you blindly...` | Safe location found hidden. |
 | `MESSAGES.SEARCH-FOUND-ACTIONBAR-HIDDEN` | `string` | Any text | `&aFound safe location` | Search found actionbar hidden. |
 | `MESSAGES.QUEUE-JOINED` | `string` | Any text | `&eRTP slots are full. You are in queue at position &#4B72…` | Queue joined. |
@@ -319,19 +317,17 @@ User feedback and status messages
 ```yaml
 # User feedback and status messages
 MESSAGES:
-  DISABLED: '&cRTP is currently disabled.'
-  COOLDOWN: '&cYou can''t rtp for another {remaining}s.'
-  MAX-PLAYERS: '&cToo many players are using RTP right now. Please try again later.'
-  WORLD-NOT-EXIST: '&cThe world does not exist.'
-  SEARCHING: '&aSearching for a safe location in {world}...'
+  DISABLED: '&cRandom teleport is switched off right now.'
+  COOLDOWN: '&cWait {remaining}s before your next random teleport.'
+  SEARCHES-FULL: '&cAll search slots are taken. Try again in a moment.'
+  WORLD-MISSING: '&cThere is no world with that name.'
+  SEARCHING: '&aLooking for safe ground in {world}...'
   TP-WARNING: '&eDo not move for &b{countdown}&e seconds or the teleport will be canceled.'
   SEARCH-ACTIONBAR: '&7Searching {world}... &b{elapsed}s &8(&f{attempts}/{max_attempts}&8)'
   SEARCH-FOUND-ACTIONBAR: '&aSafe location found in {world}! &7Preparing teleport...'
-  SAFE-LOCATION-FOUND: '&aSafe location found at: X:{x} Y:{y} Z:{z}'
-  MAX-ATTEMPTS: '&cCould not find a safe location after %attempts% attempts.'
-  DESTINATION-DISABLED: '&cThis RTP destination is currently disabled.'
+  NOTHING-FOUND: '&cNo safe ground after %attempts% tries. Give it another go.'
+  DESTINATION-CLOSED: '&cThat world is closed for random teleports.'
   PLAYTIME-REQUIRED: '&cYou need at least {required} hours of playtime to RTP to {world}. &7(Current: {current}h)'
-  UNSAFE-LOCATION: '&cThe location at X:{x} Y:{y} Z:{z} was rejected: {reason}'
   SAFE-LOCATION-FOUND-HIDDEN: '&aSafe location found! Teleporting you blindly...'
   SEARCH-FOUND-ACTIONBAR-HIDDEN: '&aFound safe location'
   QUEUE-JOINED: '&eRTP slots are full. You are in queue at position &#4B72FF#{position}&e (Priority: &f{priority}&e).'
@@ -343,23 +339,23 @@ MESSAGES:
 
 ---
 
-## Section: `DENIED-WORLDS`
+## Section: `BLOCKED-WORLDS`
 
 List of world names where RTP execution is denied
 
 A list of 1 values:
 
 ```yaml
-DENIED-WORLDS:
+BLOCKED-WORLDS:
   - afk
 ```
 
 <details>
-<summary>Default <code>DENIED-WORLDS</code> block as shipped</summary>
+<summary>Default <code>BLOCKED-WORLDS</code> block as shipped</summary>
 
 ```yaml
 # List of world names where RTP execution is denied
-DENIED-WORLDS:
+BLOCKED-WORLDS:
   - afk
 ```
 
@@ -395,11 +391,11 @@ LOBBY-WORLDS:
 
 ---
 
-## Section: `WORLD-SETTINGS`
+## Section: `WORLD-RANGES`
 
 Per-world RTP boundary and cooldown settings
 
-### `WORLD-SETTINGS.world`
+### `WORLD-RANGES.world`
 
 Overworld configuration
 
@@ -407,14 +403,14 @@ Overworld configuration
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `WORLD-SETTINGS.world.MAX-RADIUS` | `integer` | Any integer | `5000` | Max radius. Blocks. |
-| `WORLD-SETTINGS.world.MIN-RADIUS` | `integer` | Any integer | `500` | Min radius. Blocks. |
-| `WORLD-SETTINGS.world.CENTER-X` | `integer` | Any integer | `0` | Center x. |
-| `WORLD-SETTINGS.world.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
-| `WORLD-SETTINGS.world.MIN-PLAYER-DISTANCE` | `integer` | Any integer | `2000` | Minimum blocks from the player's current position. Keeps /rtp from dropping someone nearby |
-| `WORLD-SETTINGS.world.COOLDOWN` | `integer` | Any integer | `30` | Wait time before the action can run again. |
+| `WORLD-RANGES.world.OUTER-RADIUS` | `integer` | Any integer | `5000` | Outer radius. Blocks. |
+| `WORLD-RANGES.world.INNER-RADIUS` | `integer` | Any integer | `500` | Inner radius. Blocks. |
+| `WORLD-RANGES.world.CENTER-X` | `integer` | Any integer | `0` | Center x. |
+| `WORLD-RANGES.world.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
+| `WORLD-RANGES.world.MIN-PLAYER-DISTANCE` | `integer` | Any integer | `2000` | Minimum blocks from the player's current position. Keeps /rtp from dropping someone nearby |
+| `WORLD-RANGES.world.COOLDOWN` | `integer` | Any integer | `30` | Wait time before the action can run again. |
 
-### `WORLD-SETTINGS.world_nether`
+### `WORLD-RANGES.world_nether`
 
 Nether configuration
 
@@ -422,15 +418,15 @@ Nether configuration
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `WORLD-SETTINGS.world_nether.MAX-RADIUS` | `integer` | Any integer | `500` | Max radius. Blocks. |
-| `WORLD-SETTINGS.world_nether.MIN-RADIUS` | `integer` | Any integer | `50` | Min radius. Blocks. |
-| `WORLD-SETTINGS.world_nether.CENTER-X` | `integer` | Any integer | `0` | Center x. |
-| `WORLD-SETTINGS.world_nether.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
-| `WORLD-SETTINGS.world_nether.MIN-PLAYER-DISTANCE` | `integer` | Any integer | `200` | Min player distance. |
-| `WORLD-SETTINGS.world_nether.COOLDOWN` | `integer` | Any integer | `30` | Wait time before the action can run again. |
-| `WORLD-SETTINGS.world_nether.REQUIRED-PLAYTIME-HOURS` | `decimal` | Any decimal number | `5.0` | Required playtime in hours to use RTP in the Nether (0.0 = no requirement) |
+| `WORLD-RANGES.world_nether.OUTER-RADIUS` | `integer` | Any integer | `500` | Outer radius. Blocks. |
+| `WORLD-RANGES.world_nether.INNER-RADIUS` | `integer` | Any integer | `50` | Inner radius. Blocks. |
+| `WORLD-RANGES.world_nether.CENTER-X` | `integer` | Any integer | `0` | Center x. |
+| `WORLD-RANGES.world_nether.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
+| `WORLD-RANGES.world_nether.MIN-PLAYER-DISTANCE` | `integer` | Any integer | `200` | Min player distance. |
+| `WORLD-RANGES.world_nether.COOLDOWN` | `integer` | Any integer | `30` | Wait time before the action can run again. |
+| `WORLD-RANGES.world_nether.REQUIRED-PLAYTIME-HOURS` | `decimal` | Any decimal number | `5.0` | Required playtime in hours to use RTP in the Nether (0.0 = no requirement) |
 
-### `WORLD-SETTINGS.world_the_end`
+### `WORLD-RANGES.world_the_end`
 
 The End configuration
 
@@ -438,24 +434,24 @@ The End configuration
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `WORLD-SETTINGS.world_the_end.MAX-RADIUS` | `integer` | Any integer | `2000` | Max radius. Blocks. |
-| `WORLD-SETTINGS.world_the_end.MIN-RADIUS` | `integer` | Any integer | `150` | Min radius. Blocks. |
-| `WORLD-SETTINGS.world_the_end.CENTER-X` | `integer` | Any integer | `0` | Center x. |
-| `WORLD-SETTINGS.world_the_end.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
-| `WORLD-SETTINGS.world_the_end.MIN-PLAYER-DISTANCE` | `integer` | Any integer | `750` | Min player distance. |
-| `WORLD-SETTINGS.world_the_end.COOLDOWN` | `integer` | Any integer | `30` | Wait time before the action can run again. |
-| `WORLD-SETTINGS.world_the_end.REQUIRED-PLAYTIME-HOURS` | `decimal` | Any decimal number | `10.0` | Required playtime in hours to use RTP in The End (0.0 = no requirement) |
+| `WORLD-RANGES.world_the_end.OUTER-RADIUS` | `integer` | Any integer | `2000` | Outer radius. Blocks. |
+| `WORLD-RANGES.world_the_end.INNER-RADIUS` | `integer` | Any integer | `150` | Inner radius. Blocks. |
+| `WORLD-RANGES.world_the_end.CENTER-X` | `integer` | Any integer | `0` | Center x. |
+| `WORLD-RANGES.world_the_end.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
+| `WORLD-RANGES.world_the_end.MIN-PLAYER-DISTANCE` | `integer` | Any integer | `750` | Min player distance. |
+| `WORLD-RANGES.world_the_end.COOLDOWN` | `integer` | Any integer | `30` | Wait time before the action can run again. |
+| `WORLD-RANGES.world_the_end.REQUIRED-PLAYTIME-HOURS` | `decimal` | Any decimal number | `10.0` | Required playtime in hours to use RTP in The End (0.0 = no requirement) |
 
 <details>
-<summary>Default <code>WORLD-SETTINGS</code> block as shipped</summary>
+<summary>Default <code>WORLD-RANGES</code> block as shipped</summary>
 
 ```yaml
 # Per-world RTP boundary and cooldown settings
-WORLD-SETTINGS:
+WORLD-RANGES:
   # Overworld configuration
   world:
-    MAX-RADIUS: 5000
-    MIN-RADIUS: 500
+    OUTER-RADIUS: 5000
+    INNER-RADIUS: 500
     CENTER-X: 0
     CENTER-Z: 0
     # Minimum blocks from the player's current position. Keeps /rtp from dropping someone nearby
@@ -464,8 +460,8 @@ WORLD-SETTINGS:
 
   # Nether configuration
   world_nether:
-    MAX-RADIUS: 500
-    MIN-RADIUS: 50
+    OUTER-RADIUS: 500
+    INNER-RADIUS: 50
     CENTER-X: 0
     CENTER-Z: 0
     MIN-PLAYER-DISTANCE: 200
@@ -475,8 +471,8 @@ WORLD-SETTINGS:
 
   # The End configuration
   world_the_end:
-    MAX-RADIUS: 2000
-    MIN-RADIUS: 150
+    OUTER-RADIUS: 2000
+    INNER-RADIUS: 150
     CENTER-X: 0
     CENTER-Z: 0
     MIN-PLAYER-DISTANCE: 750
@@ -489,7 +485,7 @@ WORLD-SETTINGS:
 
 ---
 
-## Section: `RTP-MENU`
+## Section: `RTP-PICKER-MENU`
 
 RTP GUI Menu configuration
 
@@ -497,32 +493,32 @@ RTP GUI Menu configuration
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RTP-MENU.ENABLED` | `boolean` | `true`, `false` | `true` | When true, `/rtp` without arguments opens the RTP menu. When false, it teleports immediately. |
-| `RTP-MENU.TITLE` | `string` | Any text | `&8RTP Menu` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `RTP-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `RTP-MENU.PLACEHOLDER` | `boolean` | `true`, `false` | `true` | Enable background glass filler item in GUI (true / false) |
+| `RTP-PICKER-MENU.ENABLED` | `boolean` | `true`, `false` | `true` | When true, `/rtp` without arguments opens the RTP menu. When false, it teleports immediately. |
+| `RTP-PICKER-MENU.TITLE` | `string` | Any text | `&8RTP Menu` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `RTP-PICKER-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `RTP-PICKER-MENU.FILL-GAPS` | `boolean` | `true`, `false` | `true` | Enable background glass filler item in GUI (true / false) |
 
-### `RTP-MENU.BUTTONS`
+### `RTP-PICKER-MENU.BUTTONS`
 
-#### `RTP-MENU.BUTTONS.OVERWORLD`
+#### `RTP-PICKER-MENU.BUTTONS.OVERWORLD`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RTP-MENU.BUTTONS.OVERWORLD.DISPLAY-NAME` | `string` | Any text | `&#4B72FFOverworld` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `RTP-MENU.BUTTONS.OVERWORLD.MATERIAL` | `string` | Any text | `GRASS_BLOCK` | Bukkit `Material` name for the icon. |
-| `RTP-MENU.BUTTONS.OVERWORLD.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
-| `RTP-MENU.BUTTONS.OVERWORLD.WORLD` | `string` | Any text | `world` | World name, as shown in `/minecraft:worlds` / Multiverse. |
-| `RTP-MENU.BUTTONS.OVERWORLD.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `OVERWORLD` section on or off. |
-| `RTP-MENU.BUTTONS.OVERWORLD.LORE` | `list` | A list of values | _list of 5 items_ | Tooltip lines under the item name. |
+| `RTP-PICKER-MENU.BUTTONS.OVERWORLD.DISPLAY-NAME` | `string` | Any text | `&#4B72FFOverworld` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `RTP-PICKER-MENU.BUTTONS.OVERWORLD.MATERIAL` | `string` | Any text | `GRASS_BLOCK` | Bukkit `Material` name for the icon. |
+| `RTP-PICKER-MENU.BUTTONS.OVERWORLD.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
+| `RTP-PICKER-MENU.BUTTONS.OVERWORLD.WORLD` | `string` | Any text | `world` | World name, as shown in `/minecraft:worlds` / Multiverse. |
+| `RTP-PICKER-MENU.BUTTONS.OVERWORLD.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `OVERWORLD` section on or off. |
+| `RTP-PICKER-MENU.BUTTONS.OVERWORLD.LORE` | `list` | A list of values | _list of 5 items_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>RTP-MENU.BUTTONS.OVERWORLD.LORE</code> (5 items)</summary>
+<summary>Default contents of <code>RTP-PICKER-MENU.BUTTONS.OVERWORLD.LORE</code> (5 items)</summary>
 
 ```yaml
 LORE:
-  - '&fClick to randomly teleport'
+  - '&fLand somewhere in this world'
   - ''
   - '&7Players: &b{players}'
   - '&7Range: &b{min_radius}-{max_radius}'
@@ -531,53 +527,25 @@ LORE:
 
 </details>
 
-#### `RTP-MENU.BUTTONS.NETHER`
+#### `RTP-PICKER-MENU.BUTTONS.NETHER`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RTP-MENU.BUTTONS.NETHER.DISPLAY-NAME` | `string` | Any text | `&#FF4B4BNether` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `RTP-MENU.BUTTONS.NETHER.MATERIAL` | `string` | Any text | `NETHERRACK` | Bukkit `Material` name for the icon. |
-| `RTP-MENU.BUTTONS.NETHER.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
-| `RTP-MENU.BUTTONS.NETHER.WORLD` | `string` | Any text | `world_nether` | World name, as shown in `/minecraft:worlds` / Multiverse. |
-| `RTP-MENU.BUTTONS.NETHER.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `NETHER` section on or off. |
-| `RTP-MENU.BUTTONS.NETHER.LORE` | `list` | A list of values | _list of 6 items_ | Tooltip lines under the item name. |
+| `RTP-PICKER-MENU.BUTTONS.NETHER.DISPLAY-NAME` | `string` | Any text | `&#FF4B4BNether` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `RTP-PICKER-MENU.BUTTONS.NETHER.MATERIAL` | `string` | Any text | `NETHERRACK` | Bukkit `Material` name for the icon. |
+| `RTP-PICKER-MENU.BUTTONS.NETHER.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
+| `RTP-PICKER-MENU.BUTTONS.NETHER.WORLD` | `string` | Any text | `world_nether` | World name, as shown in `/minecraft:worlds` / Multiverse. |
+| `RTP-PICKER-MENU.BUTTONS.NETHER.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `NETHER` section on or off. |
+| `RTP-PICKER-MENU.BUTTONS.NETHER.LORE` | `list` | A list of values | _list of 6 items_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>RTP-MENU.BUTTONS.NETHER.LORE</code> (6 items)</summary>
+<summary>Default contents of <code>RTP-PICKER-MENU.BUTTONS.NETHER.LORE</code> (6 items)</summary>
 
 ```yaml
 LORE:
-  - '&fClick to randomly teleport'
-  - ''
-  - '&7Players: &b{players}'
-  - '&7Range: &b{min_radius}-{max_radius}'
-  - '&7Cooldown: &b{cooldown}s'
-  - '&7Required playtime: &b{required_playtime}'
-```
-
-</details>
-
-#### `RTP-MENU.BUTTONS.THE_END`
-
-##### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `RTP-MENU.BUTTONS.THE_END.DISPLAY-NAME` | `string` | Any text | `&#A84BFFThe End` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `RTP-MENU.BUTTONS.THE_END.MATERIAL` | `string` | Any text | `END_STONE` | Bukkit `Material` name for the icon. |
-| `RTP-MENU.BUTTONS.THE_END.SLOT` | `integer` | Any integer | `15` | Inventory slot, `0` is the top-left cell. |
-| `RTP-MENU.BUTTONS.THE_END.WORLD` | `string` | Any text | `world_the_end` | World name, as shown in `/minecraft:worlds` / Multiverse. |
-| `RTP-MENU.BUTTONS.THE_END.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `THE_END` section on or off. |
-| `RTP-MENU.BUTTONS.THE_END.LORE` | `list` | A list of values | _list of 6 items_ | Tooltip lines under the item name. |
-
-<details>
-<summary>Default contents of <code>RTP-MENU.BUTTONS.THE_END.LORE</code> (6 items)</summary>
-
-```yaml
-LORE:
-  - '&fClick to randomly teleport'
+  - '&fLand somewhere in this world'
   - ''
   - '&7Players: &b{players}'
   - '&7Range: &b{min_radius}-{max_radius}'
@@ -587,18 +555,46 @@ LORE:
 
 </details>
 
+#### `RTP-PICKER-MENU.BUTTONS.THE_END`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `RTP-PICKER-MENU.BUTTONS.THE_END.DISPLAY-NAME` | `string` | Any text | `&#A84BFFThe End` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `RTP-PICKER-MENU.BUTTONS.THE_END.MATERIAL` | `string` | Any text | `END_STONE` | Bukkit `Material` name for the icon. |
+| `RTP-PICKER-MENU.BUTTONS.THE_END.SLOT` | `integer` | Any integer | `15` | Inventory slot, `0` is the top-left cell. |
+| `RTP-PICKER-MENU.BUTTONS.THE_END.WORLD` | `string` | Any text | `world_the_end` | World name, as shown in `/minecraft:worlds` / Multiverse. |
+| `RTP-PICKER-MENU.BUTTONS.THE_END.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `THE_END` section on or off. |
+| `RTP-PICKER-MENU.BUTTONS.THE_END.LORE` | `list` | A list of values | _list of 6 items_ | Tooltip lines under the item name. |
+
 <details>
-<summary>Default <code>RTP-MENU</code> block as shipped</summary>
+<summary>Default contents of <code>RTP-PICKER-MENU.BUTTONS.THE_END.LORE</code> (6 items)</summary>
+
+```yaml
+LORE:
+  - '&fLand somewhere in this world'
+  - ''
+  - '&7Players: &b{players}'
+  - '&7Range: &b{min_radius}-{max_radius}'
+  - '&7Cooldown: &b{cooldown}s'
+  - '&7Required playtime: &b{required_playtime}'
+```
+
+</details>
+
+<details>
+<summary>Default <code>RTP-PICKER-MENU</code> block as shipped</summary>
 
 ```yaml
 # RTP GUI Menu configuration
-RTP-MENU:
+RTP-PICKER-MENU:
   # Enable GUI menu when /rtp is run without arguments (true / false)
   ENABLED: true
   TITLE: '&8RTP Menu'
   SIZE: 27
   # Enable background glass filler item in GUI (true / false)
-  PLACEHOLDER: true
+  FILL-GAPS: true
   BUTTONS:
     OVERWORLD:
       DISPLAY-NAME: '&#4B72FFOverworld'
@@ -607,7 +603,7 @@ RTP-MENU:
       WORLD: world
       ENABLED: true
       LORE:
-      - '&fClick to randomly teleport'
+      - '&fLand somewhere in this world'
       - ''
       - '&7Players: &b{players}'
       - '&7Range: &b{min_radius}-{max_radius}'
@@ -619,7 +615,7 @@ RTP-MENU:
       WORLD: world_nether
       ENABLED: true
       LORE:
-      - '&fClick to randomly teleport'
+      - '&fLand somewhere in this world'
       - ''
       - '&7Players: &b{players}'
       - '&7Range: &b{min_radius}-{max_radius}'
@@ -632,7 +628,7 @@ RTP-MENU:
       WORLD: world_the_end
       ENABLED: true
       LORE:
-      - '&fClick to randomly teleport'
+      - '&fLand somewhere in this world'
       - ''
       - '&7Players: &b{players}'
       - '&7Range: &b{min_radius}-{max_radius}'

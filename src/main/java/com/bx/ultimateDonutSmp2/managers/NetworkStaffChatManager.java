@@ -271,7 +271,7 @@ public class NetworkStaffChatManager {
 
     private void broadcastStaffChat(StaffChatPayload payload) {
         String format = getNetworkConfig().getString(
-                "NETWORK.STAFF_CHAT",
+                "NETWORK.STAFF_CHAT_LINE",
                 plugin.getConfigManager().getMessageOrDefault(
                         "STAFFCHAT.FORMAT",
                         "&8[&6Staffchat&8] &e%player%&7: %message%"
@@ -285,18 +285,18 @@ public class NetworkStaffChatManager {
     private void broadcastNotice(StaffChatPayload payload) {
         String formatPath;
         if (StaffChatPayload.TYPE_STAFF_JOIN.equals(payload.type())) {
-            formatPath = "NETWORK.STAFF_JOIN";
+            formatPath = "NETWORK.STAFF_JOIN_LINE";
         } else if (StaffChatPayload.TYPE_STAFF_LEAVE.equals(payload.type())) {
-            formatPath = "NETWORK.STAFF_LEAVE";
+            formatPath = "NETWORK.STAFF_LEAVE_LINE";
         } else if (StaffChatPayload.TYPE_SERVER_STATUS.equals(payload.type())) {
-            formatPath = "NETWORK.SERVER_STATUS";
+            formatPath = "NETWORK.SERVER_STATUS_LINE";
         } else {
             return;
         }
 
         String fallback = switch (payload.type()) {
-            case StaffChatPayload.TYPE_STAFF_JOIN -> "&8[&a+&8] &a%player% &7joined &b%server%";
-            case StaffChatPayload.TYPE_STAFF_LEAVE -> "&8[&c-&8] &a%player% &7left &b%server%";
+            case StaffChatPayload.TYPE_STAFF_JOIN -> "&8[&eStaff&8] &a%player% &7is now on &b%server%";
+            case StaffChatPayload.TYPE_STAFF_LEAVE -> "&8[&eStaff&8] &c%player% &7went off &b%server%";
             case StaffChatPayload.TYPE_SERVER_STATUS -> "&6%server% &eis now %status%&e.";
             default -> "";
         };

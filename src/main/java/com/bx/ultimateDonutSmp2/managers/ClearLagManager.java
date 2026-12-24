@@ -21,51 +21,51 @@ public class ClearLagManager {
 
     public boolean isEnabled() {
         return plugin.getFeatureManager().isEnabled(FeatureManager.Feature.CLEAR_LAG)
-                && plugin.getConfigManager().getConfig().getBoolean("CLEAR-LAG.ENABLED", true);
+                && plugin.getConfigManager().getConfig().getBoolean("ENTITY-SWEEP.ENABLED", true);
     }
 
     public int getIntervalMinutes() {
-        return Math.max(1, plugin.getConfigManager().getConfig().getInt("CLEAR-LAG.EVERY", 5));
+        return Math.max(1, plugin.getConfigManager().getConfig().getInt("ENTITY-SWEEP.INTERVAL-MINUTES", 5));
     }
 
     public boolean clearAnimals() {
-        return plugin.getConfigManager().getConfig().getBoolean("CLEAR-LAG.ANIMALS", false);
+        return plugin.getConfigManager().getConfig().getBoolean("ENTITY-SWEEP.ANIMALS", false);
     }
 
     public boolean clearMonsters() {
-        return plugin.getConfigManager().getConfig().getBoolean("CLEAR-LAG.MONSTERS", false);
+        return plugin.getConfigManager().getConfig().getBoolean("ENTITY-SWEEP.MONSTERS", false);
     }
 
     public boolean clearDroppedItems() {
-        return plugin.getConfigManager().getConfig().getBoolean("CLEAR-LAG.DROPPED-ITEMS", true);
+        return plugin.getConfigManager().getConfig().getBoolean("ENTITY-SWEEP.GROUND-ITEMS", true);
     }
 
     public int getMinItemAgeSeconds() {
-        return Math.max(0, plugin.getConfigManager().getConfig().getInt("CLEAR-LAG.MIN-ITEM-AGE-SECONDS", 60));
+        return Math.max(0, plugin.getConfigManager().getConfig().getInt("ENTITY-SWEEP.MIN-ITEM-AGE-SECONDS", 60));
     }
 
     public List<String> getExcludedWorlds() {
-        return plugin.getConfigManager().getConfig().getStringList("CLEAR-LAG.EXCLUDED-WORLDS");
+        return plugin.getConfigManager().getConfig().getStringList("ENTITY-SWEEP.SKIPPED-WORLDS");
     }
 
     public boolean excludeNamed() {
-        return plugin.getConfigManager().getConfig().getBoolean("CLEAR-LAG.EXCLUDE-NAMED", true);
+        return plugin.getConfigManager().getConfig().getBoolean("ENTITY-SWEEP.EXCLUDE-NAMED", true);
     }
 
     public boolean excludeTamed() {
-        return plugin.getConfigManager().getConfig().getBoolean("CLEAR-LAG.EXCLUDE-TAMED", true);
+        return plugin.getConfigManager().getConfig().getBoolean("ENTITY-SWEEP.EXCLUDE-TAMED", true);
     }
 
     public boolean excludeVillagers() {
-        return plugin.getConfigManager().getConfig().getBoolean("CLEAR-LAG.EXCLUDE-VILLAGERS", true);
+        return plugin.getConfigManager().getConfig().getBoolean("ENTITY-SWEEP.EXCLUDE-VILLAGERS", true);
     }
 
     public List<String> getExcludedEntityTypes() {
-        return plugin.getConfigManager().getConfig().getStringList("CLEAR-LAG.EXCLUDED-ENTITY-TYPES");
+        return plugin.getConfigManager().getConfig().getStringList("ENTITY-SWEEP.EXCLUDED-ENTITY-TYPES");
     }
 
     public List<String> getExcludedItemMaterials() {
-        return plugin.getConfigManager().getConfig().getStringList("CLEAR-LAG.EXCLUDED-ITEM-MATERIALS");
+        return plugin.getConfigManager().getConfig().getStringList("ENTITY-SWEEP.EXCLUDED-ITEM-MATERIALS");
     }
 
     public int clearEntities() {
@@ -212,13 +212,13 @@ public class ClearLagManager {
     }
 
     public void broadcastCountdown(int seconds) {
-        String msg = plugin.getConfigManager().getMessage("CLEAR-LAG.COUNTDOWN",
+        String msg = plugin.getConfigManager().getMessage("ENTITY-SWEEP.COUNTDOWN",
                 "{seconds}", String.valueOf(seconds));
         broadcastToSubscribedPlayers(msg);
     }
 
     public void broadcastSuccess(int total) {
-        String msg = plugin.getConfigManager().getMessage("CLEAR-LAG.SUCCESS",
+        String msg = plugin.getConfigManager().getMessage("ENTITY-SWEEP.SUCCESS",
                 "{total}", String.valueOf(total));
         broadcastToSubscribedPlayers(msg);
     }

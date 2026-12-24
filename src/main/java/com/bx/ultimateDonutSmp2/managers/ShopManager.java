@@ -49,12 +49,12 @@ import java.util.logging.Level;
 
 public class ShopManager {
 
-    private static final Set<String> CATEGORY_META_KEYS = Set.of("MENU-TITLE", "MENU-SIZE", "ORDER");
+    private static final Set<String> CATEGORY_META_KEYS = Set.of("HUB-TITLE", "HUB-SIZE", "ORDER");
     private static final Set<String> MENU_META_KEYS = Set.of(
             "TITLE",
             "SIZE",
             "CURRENCY",
-            "BACK-BUTTON-SLOT",
+            "RETURN-BUTTON-SLOT",
             "FIRST-PAGE-SLOT",
             "PREVIOUS-PAGE-SLOT",
             "PAGE-INFO-SLOT",
@@ -964,20 +964,20 @@ public class ShopManager {
         if (!shouldDropItemsIfFull()) {
             if (!canFitQuickBuyStack(buyer.getInventory().getStorageContents(), stack, stack.getMaxStackSize())) {
                 return CompletableFuture.completedFuture(new QuickBuyExecutionResult(false,
-                        plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.INVENTORY_FULL", "&cYour inventory is full!"), 0, 0));
+                        plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.INVENTORY_FULL", "&cMake some room in your inventory first."), 0, 0));
             }
         }
 
         double price = pricePaidFor(quote);
         if (!plugin.getEconomyManager().has(buyer, price)) {
             return CompletableFuture.completedFuture(new QuickBuyExecutionResult(false,
-                    plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.NO_MONEY", "&cYou do not have enough money!"), 0, 0));
+                    plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.NO_MONEY", "&cYou can't afford that yet."), 0, 0));
         }
 
         var withdraw = plugin.getEconomyManager().withdraw(buyer, price, EconomyReason.SHOP_PURCHASE);
         if (!withdraw.success()) {
             return CompletableFuture.completedFuture(new QuickBuyExecutionResult(false,
-                    plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.NO_MONEY", "&cYou do not have enough money!"), 0, 0));
+                    plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.NO_MONEY", "&cYou can't afford that yet."), 0, 0));
         }
 
         Map<Integer, ItemStack> leftovers = buyer.getInventory().addItem(stack);
@@ -1138,7 +1138,7 @@ public class ShopManager {
 
             categories.add(new ShopCategory(
                     key,
-                    normalizeMenuSection(section.getString("OPEN-MENU"), key),
+                    normalizeMenuSection(section.getString("OPENS-PAGE"), key),
                     ItemUtils.parseMaterial(section.getString("MATERIAL", "STONE")),
                     section.getString("DISPLAY-NAME", key),
                     section.getStringList("LORE"),
@@ -1197,10 +1197,10 @@ public class ShopManager {
                     itemSec.getString("DISPLAY-NAME", key),
                     itemSec.getStringList("LORE"),
                     itemSec.getInt("SLOT", 0),
-                    itemSec.getDouble("PRICE-PER-UNIT", 0),
+                    itemSec.getDouble("UNIT-PRICE", 0),
                     parseCurrency(itemSec.getString("CURRENCY", defaultCurrency.name())),
                     itemSec.getString("COMMAND", ""),
-                    itemSec.getBoolean("GIVE-ITEM", true),
+                    itemSec.getBoolean("HAND-OVER-ITEM", true),
                     itemSec.getString("PERMISSION", ""),
                     itemSec.contains("MIN-QUANTITY") ? itemSec.getInt("MIN-QUANTITY") : -1,
                     itemSec.contains("MAX-QUANTITY") ? itemSec.getInt("MAX-QUANTITY") : -1,
@@ -1214,7 +1214,7 @@ public class ShopManager {
             ));
         }
 
-        if ("SHARD-MENU".equalsIgnoreCase(menuSection)) {
+        if ("SHARD-STORE".equalsIgnoreCase(menuSection)) {
             items.addAll(loadAmethystShardShopItems(menuSection));
         }
 
@@ -1242,7 +1242,7 @@ public class ShopManager {
                     toolSection.getLong("DURATION", 86400L)
             );
             long duration = Math.max(1L, configuredDuration);
-            double price = shopSection.getDouble("PRICE-PER-UNIT", 0D);
+            double price = shopSection.getDouble("UNIT-PRICE", 0D);
             if (!Double.isFinite(price) || price <= 0D) {
                 continue;
             }
@@ -1275,7 +1275,7 @@ public class ShopManager {
 
     public ShopRestriction getPurchaseRestriction(ShopItem item) {
         ConfigurationSection restrictions = plugin.getConfigManager().getMenus()
-                .getConfigurationSection("PURCHASE-SHOP-MENU.RESTRICTIONS");
+                .getConfigurationSection("CHECKOUT-MENU.AMOUNT-LIMITS");
 
         int minQuantity = 1;
         int maxQuantity = 64;
@@ -1285,19 +1285,19 @@ public class ShopManager {
         if (restrictions != null) {
             ConfigurationSection defaultSection = restrictions.getConfigurationSection("DEFAULT");
             if (defaultSection != null) {
-                minQuantity = defaultSection.getInt("MIN_QUANTITY", minQuantity);
-                maxQuantity = defaultSection.getInt("MAX_QUANTITY", maxQuantity);
+                minQuantity = defaultSection.getInt("MINIMUM", minQuantity);
+                maxQuantity = defaultSection.getInt("MAXIMUM", maxQuantity);
                 defaultQuantity = defaultSection.getInt("DEFAULT_QUANTITY", defaultQuantity);
-                hideQuantityButtons = defaultSection.getBoolean("HIDE_QUANTITY_BUTTONS", hideQuantityButtons);
+                hideQuantityButtons = defaultSection.getBoolean("HIDE-AMOUNT-BUTTONS", hideQuantityButtons);
             }
 
             if (item != null) {
                 ConfigurationSection materialSection = restrictions.getConfigurationSection(item.material().name());
                 if (materialSection != null) {
-                    minQuantity = materialSection.getInt("MIN_QUANTITY", minQuantity);
-                    maxQuantity = materialSection.getInt("MAX_QUANTITY", maxQuantity);
+                    minQuantity = materialSection.getInt("MINIMUM", minQuantity);
+                    maxQuantity = materialSection.getInt("MAXIMUM", maxQuantity);
                     defaultQuantity = materialSection.getInt("DEFAULT_QUANTITY", defaultQuantity);
-                    hideQuantityButtons = materialSection.getBoolean("HIDE_QUANTITY_BUTTONS", hideQuantityButtons);
+                    hideQuantityButtons = materialSection.getBoolean("HIDE-AMOUNT-BUTTONS", hideQuantityButtons);
                 }
             }
         }
@@ -1615,11 +1615,13 @@ public class ShopManager {
                 : Currency.MONEY;
     }
 
-    private String normalizeMenuSection(String rawMenuSection, String fallbackKey) {
+    static String normalizeMenuSection(String rawMenuSection, String fallbackKey) {
         String raw = rawMenuSection == null || rawMenuSection.isBlank()
                 ? fallbackKey + "-MENU"
                 : rawMenuSection;
-        return raw.replace("{", "").replace("}", "").trim().toUpperCase(Locale.US);
+        String section = raw.replace("{", "").replace("}", "").trim().toUpperCase(Locale.US);
+        // Shops from an older install still point their shard category at the page's old name.
+        return "SHARD-MENU".equals(section) ? "SHARD-STORE" : section;
     }
 
     private ItemStack createPurchasedItem(ShopItem item, int amount) {
@@ -1781,7 +1783,7 @@ public class ShopManager {
             for (ShopItem item : loadMenuItems(category.menuSection())) {
                 if (item.pricePerUnit() < 0) {
                     plugin.getLogger().warning("Shop item " + item.key() + " in " + category.menuSection()
-                            + " has a negative price-per-unit.");
+                            + " has a negative unit-price.");
                 }
 
                 if (item.slot() >= 0 && !usedItemSlots.add(item.slot())) {
@@ -1813,10 +1815,10 @@ public class ShopManager {
             if (shopSection == null || !shopSection.getBoolean("ENABLED", false)) {
                 continue;
             }
-            double price = shopSection.getDouble("PRICE-PER-UNIT", 0D);
+            double price = shopSection.getDouble("UNIT-PRICE", 0D);
             if (!Double.isFinite(price) || price <= 0D) {
                 plugin.getLogger().warning("Amethyst tool " + type.name()
-                        + " is enabled for /shardshop but price-per-unit is not greater than zero.");
+                        + " is enabled for /shardshop but unit-price is not greater than zero.");
             }
         }
     }
@@ -1966,7 +1968,7 @@ public class ShopManager {
         if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getMenus() == null) {
             return true;
         }
-        return plugin.getConfigManager().getMenus().getBoolean("PROGRESS-MENU.ENABLED", true);
+        return plugin.getConfigManager().getMenus().getBoolean("SELL-PROGRESS-MENU.ENABLED", true);
     }
 
     public SellProgressInfo getSellProgressInfo(Map<SellCategory, Double> progress, SellCategory category) {
@@ -2231,7 +2233,7 @@ public class ShopManager {
             SoundUtils.play(player, plugin.getConfigManager().getSound("SELL.SUCCESS"));
         }
         if (!leveledUpCategories.isEmpty()) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("SELL.LEVEL-UP"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("SELL.TIER-UP"));
         }
 
         return new SellResult(
@@ -2243,7 +2245,7 @@ public class ShopManager {
 
     private void sendSellFeedback(Player player, double totalPayout) {
         String sellMsg = applySellPricePlaceholders(
-                plugin.getConfigManager().getConfig().getString("SETTINGS.SELL-MESSAGE", "&a+{price_formatted}"),
+                plugin.getConfigManager().getConfig().getString("SETTINGS.SALE-MESSAGE", "&a+{price_formatted}"),
                 plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, totalPayout),
                 plugin.getCurrencyManager().formatMoney(totalPayout)
         );
@@ -2277,7 +2279,7 @@ public class ShopManager {
                     "&fYou bought {amount} {item} for &5{price} Shards"
             );
         } else {
-            template = plugin.getConfigManager().getShop().getString("QUICK-BUY.ACTION-BAR");
+            template = plugin.getConfigManager().getShop().getString("QUICK-BUY.ACTIONBAR-TEXT");
             if (template == null || template.isBlank()) {
                 template = plugin.getConfigManager().getMessageOrDefault(
                         "QUICK_BUY.ACTION_BAR",
@@ -2345,12 +2347,12 @@ public class ShopManager {
     }
 
     private List<Long> getSellProgressLevels() {
-        List<Long> levels = plugin.getConfigManager().getMenus().getLongList("PROGRESS-MENU.LEVEL");
+        List<Long> levels = plugin.getConfigManager().getMenus().getLongList("SELL-PROGRESS-MENU.LEVEL");
         if (!levels.isEmpty()) {
             return levels;
         }
 
-        return List.of(25_000L, 150_000L, 500_000L, 1_000_000L);
+        return List.of(20_000L, 75_000L, 200_000L, 500_000L);
     }
 
     private int getCompletedLevels(double earned, List<Long> levels) {
@@ -2380,7 +2382,7 @@ public class ShopManager {
 
     private String buildProgressBar(int percentage) {
         String symbol = plugin.getConfigManager().getMenus()
-                .getString("PROGRESS-MENU.PROGRESS-BAR", "\u25A0");
+                .getString("SELL-PROGRESS-MENU.BAR", "\u25A0");
         int filledSegments = (int) Math.round((percentage / 100.0) * MAX_MULTIPLIER_BAR_SEGMENTS);
         filledSegments = Math.max(0, Math.min(MAX_MULTIPLIER_BAR_SEGMENTS, filledSegments));
 

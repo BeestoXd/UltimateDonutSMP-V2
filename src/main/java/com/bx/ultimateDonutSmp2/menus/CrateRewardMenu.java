@@ -70,7 +70,7 @@ public class CrateRewardMenu extends BaseMenu {
         }
 
         if (openContext.showBackButton() && slot == crate.menuSettings().backSlot()) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             plugin.getCrateManager().clearSession(player.getUniqueId());
             new CratesMenu(plugin).open(player);
             return;
@@ -87,7 +87,7 @@ public class CrateRewardMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         if (!plugin.getCrateManager().selectReward(player, rewardId)) {
             player.sendMessage(ColorUtils.toComponent(
                     plugin.getConfigManager().getMessageOrDefault(

@@ -405,7 +405,7 @@ public class PlayerJoinQuitListener implements Listener {
         Location spawn = plugin.getSpawnManager() == null ? null : plugin.getSpawnManager().getSpawnLocation();
         if (spawn == null) {
             plugin.getLogger().warning("SETTINGS.TELEPORT-SPAWN-ON-FIRST-JOIN is on but there is no spawn to send "
-                    + name + " to. Run /setspawn, or check that the world named in LOCATIONS.SPAWN-LOCATION is loaded.");
+                    + name + " to. Run /setspawn, or check that the world named in SAVED-LOCATIONS.SPAWN-POINT is loaded.");
             return;
         }
 
@@ -603,8 +603,8 @@ public class PlayerJoinQuitListener implements Listener {
         return plugin.getConfigManager().getMessageOrDefault(
                 record.getType() == PunishmentType.BLACKLIST ? "PUNISHMENTS.BLACKLIST" : "PUNISHMENTS.BAN",
                 record.getType() == PunishmentType.BLACKLIST
-                        ? "&4&lYou have been blacklisted!\n&8&m----------------------------\n&7Reason: &f%reason%\n&7Blacklisted by: &f%issuer%\n&8&m----------------------------\n&4You cannot join the server"
-                        : "&c&lYou have been banned!\n&8&m----------------------------\n&7Reason: &f%reason%\n&7Expires: &f%nicest_expiration%\n&7Banned by: &f%issuer%\n&8&m----------------------------\n&7Appeal at: &fDiscord.example.space",
+                        ? "&4&lYou are blacklisted on this server\n\n&7Why: &f%reason%\n&7Decided by: &f%issuer%\n\n&4A blacklist does not run out."
+                        : "&c&lYou are banned from this server\n\n&7Why: &f%reason%\n&7Ends: &f%nicest_expiration%\n&7Decided by: &f%issuer%\n\n&7Think this is a mistake? &fdiscord.gg/yourserver",
                 punishmentPlaceholders(record)
         );
     }

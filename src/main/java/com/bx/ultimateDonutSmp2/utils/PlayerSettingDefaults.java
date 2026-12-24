@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 
 /**
  * Reads the optional {@code DEFAULT} and {@code ENABLED} keys admins may place under each
- * {@code SETTINGS-MENU.BUTTONS} entry in menus.yml.
+ * {@code PREFERENCES-MENU.BUTTONS} entry in menus.yml.
  *
  * <p>{@code DEFAULT} decides what a setting looks like for players who have never touched it,
  * {@code ENABLED: false} removes the option from /settings entirely and pins every player to the
@@ -22,7 +22,7 @@ import java.util.function.Consumer;
  */
 public final class PlayerSettingDefaults {
 
-    public static final String BUTTONS_PATH = "SETTINGS-MENU.BUTTONS";
+    public static final String BUTTONS_PATH = "PREFERENCES-MENU.BUTTONS";
 
     private static final String DEFAULT_KEY = "DEFAULT";
     private static final String ENABLED_KEY = "ENABLED";
@@ -168,21 +168,21 @@ public final class PlayerSettingDefaults {
     private static boolean applySetting(Setting setting, PlayerData data, String raw) {
         return switch (setting) {
             case AUTO_CONFIRM_TPAS -> applyAutoConfirmTpas(data, raw);
-            case DISABLE_MOB_SPAWN -> applyDisableMobSpawn(data, raw);
-            case DISABLE_PHANTOM_SPAWN -> applyDisablePhantomSpawn(data, raw);
+            case MOB_FREE_ZONE -> applyDisableMobSpawn(data, raw);
+            case PHANTOM_FREE_ZONE -> applyDisablePhantomSpawn(data, raw);
             case SCOREBOARD_STYLE -> applyScoreboardStyle(data, raw);
-            case PRIVATE_MESSAGES, TPA_REQUESTS, TPA_HERE_REQUESTS, PAYMENTS
+            case PRIVATE_MESSAGES, ACCEPT_TPA, ACCEPT_TPAHERE, ACCEPT_PAYMENTS
                     -> applyThreeChoice(setting, data, raw);
-            case JOIN_LEAVE_MESSAGES, ADVANCEMENT_MESSAGES, DEATH_MESSAGES
+            case JOIN_QUIT_NOTICES, ADVANCEMENT_MESSAGES, DEATH_NOTICES
                     -> applyTwoChoice(setting, data, raw);
-            case PUBLIC_CHAT, SERVER_BROADCASTS, TEAM_CHAT_VISIBILITY, TPA_CONFIRM_MENUS,
-                 DESTROY_PEARL_ON_DEATH, PAY_CONFIRM_MENUS, HOTBAR_MESSAGES, NOTIFICATION_SOUNDS,
+            case PUBLIC_CHAT, SERVER_BROADCASTS, TEAM_CHAT_VISIBILITY, TPA_PROMPTS,
+                 REMOVE_PEARLS_ON_DEATH, PAY_PROMPTS, ACTIONBAR_NOTICES, NOTIFICATION_SOUNDS,
                  FOLLOW_ALERT_SETTINGS, DISPLAY_DONUT_PLUS, EXPLOSION_PARTICLES,
-                 EXPLOSION_SOUNDS, TELEPORT_ALERTS, RTP_COORDINATES, FAST_CRYSTALS, TOTEM_PARTICLES,
-                 HIDE_ALL_PLAYERS, QUIET_SPAWN, DUEL_MUSIC, TEAM_INVITES, CLEAR_ENTITIES_MESSAGES,
-                 RANDOMIZED_COORDS, WORTH_DISPLAY, MONEY_NAMETAGS, PAY_ALERTS, AUCTION_NOTIFICATIONS,
+                 EXPLOSION_SOUNDS, TELEPORT_ALERTS, RTP_COORDINATES, CRYSTAL_SPEED, TOTEM_EFFECTS,
+                 HIDE_ALL_PLAYERS, QUIET_SPAWN, DUEL_MUSIC, ACCEPT_TEAM_INVITES, ENTITY_SWEEP_NOTICES,
+                 RANDOMIZED_COORDS, PRICE_TAGS, MONEY_NAMETAGS, PAYMENT_NOTICES, AUCTION_NOTIFICATIONS,
                  AMETHYST_BREAK_MESSAGES, DUEL_REQUESTS, KEY_ALL_NOTIFICATIONS, ORDER_NOTIFICATIONS,
-                 NIGHT_VISION, BOUNTY_ALERTS, SCOREBOARD_VISIBILITY, SHOW_MONEY, SHOW_SHARDS,
+                 NIGHT_VISION, BOUNTY_NOTICES, SHOW_SCOREBOARD, SHOW_MONEY, SHOW_SHARDS,
                  SHOW_KILLS, SHOW_DEATHS, SHOW_PLAYTIME, COMBAT_TIMER
                     -> applyBoolean(setting, data, raw);
         };
@@ -194,14 +194,14 @@ public final class PlayerSettingDefaults {
             case PRIVATE_MESSAGES -> target.setPrivateMessagesChoice(source.getPrivateMessagesChoice());
             case SERVER_BROADCASTS -> target.setServerBroadcastsEnabled(source.isServerBroadcastsEnabled());
             case TEAM_CHAT_VISIBILITY -> target.setTeamChatVisible(source.isTeamChatVisible());
-            case TPA_CONFIRM_MENUS -> target.setTpaConfirmMenuEnabled(source.isTpaConfirmMenuEnabled());
-            case DESTROY_PEARL_ON_DEATH -> target.setDestroyPearlOnDeath(source.isDestroyPearlOnDeath());
-            case PAY_CONFIRM_MENUS -> target.setPayConfirmMenuEnabled(source.isPayConfirmMenuEnabled());
+            case TPA_PROMPTS -> target.setTpaConfirmMenuEnabled(source.isTpaConfirmMenuEnabled());
+            case REMOVE_PEARLS_ON_DEATH -> target.setDestroyPearlOnDeath(source.isDestroyPearlOnDeath());
+            case PAY_PROMPTS -> target.setPayConfirmMenuEnabled(source.isPayConfirmMenuEnabled());
             case AUTO_CONFIRM_TPAS -> {
                 target.setTpauto(source.isTpauto());
                 target.setAutoTpaHereEnabled(source.isAutoTpaHereEnabled());
             }
-            case HOTBAR_MESSAGES -> target.setHotbarMessagesEnabled(source.isHotbarMessagesEnabled());
+            case ACTIONBAR_NOTICES -> target.setHotbarMessagesEnabled(source.isHotbarMessagesEnabled());
             case NOTIFICATION_SOUNDS -> target.setNotificationSoundsEnabled(source.isNotificationSoundsEnabled());
             case FOLLOW_ALERT_SETTINGS -> target.setFollowAlertsEnabled(source.isFollowAlertsEnabled());
             case DISPLAY_DONUT_PLUS -> target.setDisplayDonutPlusEnabled(source.isDisplayDonutPlusEnabled());
@@ -209,41 +209,41 @@ public final class PlayerSettingDefaults {
             case EXPLOSION_SOUNDS -> target.setExplosionSoundsEnabled(source.isExplosionSoundsEnabled());
             case TELEPORT_ALERTS -> target.setTeleportAlertsEnabled(source.isTeleportAlertsEnabled());
             case RTP_COORDINATES -> target.setRtpCoordinatesEnabled(source.isRtpCoordinatesEnabled());
-            case FAST_CRYSTALS -> target.setFastCrystalsEnabled(source.isFastCrystalsEnabled());
-            case TOTEM_PARTICLES -> target.setTotemParticlesEnabled(source.isTotemParticlesEnabled());
+            case CRYSTAL_SPEED -> target.setFastCrystalsEnabled(source.isFastCrystalsEnabled());
+            case TOTEM_EFFECTS -> target.setTotemParticlesEnabled(source.isTotemParticlesEnabled());
             case HIDE_ALL_PLAYERS -> target.setHideAllPlayersEnabled(source.isHideAllPlayersEnabled());
             case QUIET_SPAWN -> target.setQuietSpawnEnabled(source.isQuietSpawnEnabled());
             case DUEL_MUSIC -> target.setDuelMusicEnabled(source.isDuelMusicEnabled());
-            case TEAM_INVITES -> target.setTeamInvitesEnabled(source.isTeamInvitesEnabled());
-            case CLEAR_ENTITIES_MESSAGES ->
+            case ACCEPT_TEAM_INVITES -> target.setTeamInvitesEnabled(source.isTeamInvitesEnabled());
+            case ENTITY_SWEEP_NOTICES ->
                     target.setClearEntitiesMessagesEnabled(source.isClearEntitiesMessagesEnabled());
             case RANDOMIZED_COORDS -> target.setRandomizedCoords(source.isRandomizedCoords());
-            case TPA_REQUESTS -> target.setTpaRequestsChoice(source.getTpaRequestsChoice());
-            case TPA_HERE_REQUESTS -> target.setTpaHereRequestsChoice(source.getTpaHereRequestsChoice());
-            case PAYMENTS -> target.setPaymentsChoice(source.getPaymentsChoice());
-            case WORTH_DISPLAY -> target.setWorthDisplayEnabled(source.isWorthDisplayEnabled());
+            case ACCEPT_TPA -> target.setTpaRequestsChoice(source.getTpaRequestsChoice());
+            case ACCEPT_TPAHERE -> target.setTpaHereRequestsChoice(source.getTpaHereRequestsChoice());
+            case ACCEPT_PAYMENTS -> target.setPaymentsChoice(source.getPaymentsChoice());
+            case PRICE_TAGS -> target.setWorthDisplayEnabled(source.isWorthDisplayEnabled());
             case MONEY_NAMETAGS -> target.setMoneyNametagsEnabled(source.isMoneyNametagsEnabled());
-            case JOIN_LEAVE_MESSAGES -> target.setJoinLeaveMessagesChoice(source.getJoinLeaveMessagesChoice());
-            case PAY_ALERTS -> target.setPayAlertsEnabled(source.isPayAlertsEnabled());
+            case JOIN_QUIT_NOTICES -> target.setJoinLeaveMessagesChoice(source.getJoinLeaveMessagesChoice());
+            case PAYMENT_NOTICES -> target.setPayAlertsEnabled(source.isPayAlertsEnabled());
             case ADVANCEMENT_MESSAGES -> target.setAdvancementMessagesChoice(source.getAdvancementMessagesChoice());
             case AUCTION_NOTIFICATIONS -> target.setAuctionNotificationsEnabled(source.isAuctionNotificationsEnabled());
             case AMETHYST_BREAK_MESSAGES ->
                     target.setAmethystBreakMessagesEnabled(source.isAmethystBreakMessagesEnabled());
             case DUEL_REQUESTS -> target.setDuelRequestsEnabled(source.isDuelRequestsEnabled());
-            case DEATH_MESSAGES -> target.setDeathMessagesChoice(source.getDeathMessagesChoice());
+            case DEATH_NOTICES -> target.setDeathMessagesChoice(source.getDeathMessagesChoice());
             case KEY_ALL_NOTIFICATIONS -> target.setKeyAllNotificationsEnabled(source.isKeyAllNotificationsEnabled());
             case ORDER_NOTIFICATIONS -> target.setOrderNotificationsEnabled(source.isOrderNotificationsEnabled());
-            case DISABLE_MOB_SPAWN -> {
+            case MOB_FREE_ZONE -> {
                 target.setMobSpawnEnabled(source.isMobSpawnEnabled());
                 target.setMobSpawnDisabledUntil(source.getMobSpawnDisabledUntil());
             }
-            case DISABLE_PHANTOM_SPAWN -> {
+            case PHANTOM_FREE_ZONE -> {
                 target.setPhantomEnabled(source.isPhantomEnabled());
                 target.setPhantomDisabledUntil(source.getPhantomDisabledUntil());
             }
             case NIGHT_VISION -> target.setNightVisionEnabled(source.isNightVisionEnabled());
-            case BOUNTY_ALERTS -> target.setBountyAlertsEnabled(source.isBountyAlertsEnabled());
-            case SCOREBOARD_VISIBILITY -> target.setScoreboardVisible(source.isScoreboardVisible());
+            case BOUNTY_NOTICES -> target.setBountyAlertsEnabled(source.isBountyAlertsEnabled());
+            case SHOW_SCOREBOARD -> target.setScoreboardVisible(source.isScoreboardVisible());
             case SHOW_MONEY -> target.setShowMoneyLine(source.isShowMoneyLine());
             case SHOW_SHARDS -> target.setShowShardsLine(source.isShowShardsLine());
             case SHOW_KILLS -> target.setShowKillsLine(source.isShowKillsLine());
@@ -263,10 +263,10 @@ public final class PlayerSettingDefaults {
             case PUBLIC_CHAT -> data.setPublicChatEnabled(value);
             case SERVER_BROADCASTS -> data.setServerBroadcastsEnabled(value);
             case TEAM_CHAT_VISIBILITY -> data.setTeamChatVisible(value);
-            case TPA_CONFIRM_MENUS -> data.setTpaConfirmMenuEnabled(value);
-            case DESTROY_PEARL_ON_DEATH -> data.setDestroyPearlOnDeath(value);
-            case PAY_CONFIRM_MENUS -> data.setPayConfirmMenuEnabled(value);
-            case HOTBAR_MESSAGES -> data.setHotbarMessagesEnabled(value);
+            case TPA_PROMPTS -> data.setTpaConfirmMenuEnabled(value);
+            case REMOVE_PEARLS_ON_DEATH -> data.setDestroyPearlOnDeath(value);
+            case PAY_PROMPTS -> data.setPayConfirmMenuEnabled(value);
+            case ACTIONBAR_NOTICES -> data.setHotbarMessagesEnabled(value);
             case NOTIFICATION_SOUNDS -> data.setNotificationSoundsEnabled(value);
             case FOLLOW_ALERT_SETTINGS -> data.setFollowAlertsEnabled(value);
             case DISPLAY_DONUT_PLUS -> data.setDisplayDonutPlusEnabled(value);
@@ -274,25 +274,25 @@ public final class PlayerSettingDefaults {
             case EXPLOSION_SOUNDS -> data.setExplosionSoundsEnabled(value);
             case TELEPORT_ALERTS -> data.setTeleportAlertsEnabled(value);
             case RTP_COORDINATES -> data.setRtpCoordinatesEnabled(value);
-            case FAST_CRYSTALS -> data.setFastCrystalsEnabled(value);
-            case TOTEM_PARTICLES -> data.setTotemParticlesEnabled(value);
+            case CRYSTAL_SPEED -> data.setFastCrystalsEnabled(value);
+            case TOTEM_EFFECTS -> data.setTotemParticlesEnabled(value);
             case HIDE_ALL_PLAYERS -> data.setHideAllPlayersEnabled(value);
             case QUIET_SPAWN -> data.setQuietSpawnEnabled(value);
             case DUEL_MUSIC -> data.setDuelMusicEnabled(value);
-            case TEAM_INVITES -> data.setTeamInvitesEnabled(value);
-            case CLEAR_ENTITIES_MESSAGES -> data.setClearEntitiesMessagesEnabled(value);
+            case ACCEPT_TEAM_INVITES -> data.setTeamInvitesEnabled(value);
+            case ENTITY_SWEEP_NOTICES -> data.setClearEntitiesMessagesEnabled(value);
             case RANDOMIZED_COORDS -> data.setRandomizedCoords(value);
-            case WORTH_DISPLAY -> data.setWorthDisplayEnabled(value);
+            case PRICE_TAGS -> data.setWorthDisplayEnabled(value);
             case MONEY_NAMETAGS -> data.setMoneyNametagsEnabled(value);
-            case PAY_ALERTS -> data.setPayAlertsEnabled(value);
+            case PAYMENT_NOTICES -> data.setPayAlertsEnabled(value);
             case AUCTION_NOTIFICATIONS -> data.setAuctionNotificationsEnabled(value);
             case AMETHYST_BREAK_MESSAGES -> data.setAmethystBreakMessagesEnabled(value);
             case DUEL_REQUESTS -> data.setDuelRequestsEnabled(value);
             case KEY_ALL_NOTIFICATIONS -> data.setKeyAllNotificationsEnabled(value);
             case ORDER_NOTIFICATIONS -> data.setOrderNotificationsEnabled(value);
             case NIGHT_VISION -> data.setNightVisionEnabled(value);
-            case BOUNTY_ALERTS -> data.setBountyAlertsEnabled(value);
-            case SCOREBOARD_VISIBILITY -> data.setScoreboardVisible(value);
+            case BOUNTY_NOTICES -> data.setBountyAlertsEnabled(value);
+            case SHOW_SCOREBOARD -> data.setScoreboardVisible(value);
             case SHOW_MONEY -> data.setShowMoneyLine(value);
             case SHOW_SHARDS -> data.setShowShardsLine(value);
             case SHOW_KILLS -> data.setShowKillsLine(value);
@@ -311,9 +311,9 @@ public final class PlayerSettingDefaults {
         }
         switch (setting) {
             case PRIVATE_MESSAGES -> data.setPrivateMessagesChoice(value);
-            case TPA_REQUESTS -> data.setTpaRequestsChoice(value);
-            case TPA_HERE_REQUESTS -> data.setTpaHereRequestsChoice(value);
-            case PAYMENTS -> data.setPaymentsChoice(value);
+            case ACCEPT_TPA -> data.setTpaRequestsChoice(value);
+            case ACCEPT_TPAHERE -> data.setTpaHereRequestsChoice(value);
+            case ACCEPT_PAYMENTS -> data.setPaymentsChoice(value);
             default -> throw new IllegalStateException("Not a three-choice setting: " + setting);
         }
         return true;
@@ -325,9 +325,9 @@ public final class PlayerSettingDefaults {
             return false;
         }
         switch (setting) {
-            case JOIN_LEAVE_MESSAGES -> data.setJoinLeaveMessagesChoice(value);
+            case JOIN_QUIT_NOTICES -> data.setJoinLeaveMessagesChoice(value);
             case ADVANCEMENT_MESSAGES -> data.setAdvancementMessagesChoice(value);
-            case DEATH_MESSAGES -> data.setDeathMessagesChoice(value);
+            case DEATH_NOTICES -> data.setDeathMessagesChoice(value);
             default -> throw new IllegalStateException("Not a two-choice setting: " + setting);
         }
         return true;
@@ -416,11 +416,11 @@ public final class PlayerSettingDefaults {
         PRIVATE_MESSAGES,
         SERVER_BROADCASTS,
         TEAM_CHAT_VISIBILITY,
-        TPA_CONFIRM_MENUS,
-        DESTROY_PEARL_ON_DEATH,
-        PAY_CONFIRM_MENUS,
+        TPA_PROMPTS,
+        REMOVE_PEARLS_ON_DEATH,
+        PAY_PROMPTS,
         AUTO_CONFIRM_TPAS,
-        HOTBAR_MESSAGES,
+        ACTIONBAR_NOTICES,
         NOTIFICATION_SOUNDS,
         FOLLOW_ALERT_SETTINGS,
         DISPLAY_DONUT_PLUS,
@@ -428,33 +428,33 @@ public final class PlayerSettingDefaults {
         EXPLOSION_SOUNDS,
         TELEPORT_ALERTS,
         RTP_COORDINATES,
-        FAST_CRYSTALS,
-        TOTEM_PARTICLES,
+        CRYSTAL_SPEED,
+        TOTEM_EFFECTS,
         HIDE_ALL_PLAYERS,
         QUIET_SPAWN,
         DUEL_MUSIC,
-        TEAM_INVITES,
-        CLEAR_ENTITIES_MESSAGES,
+        ACCEPT_TEAM_INVITES,
+        ENTITY_SWEEP_NOTICES,
         RANDOMIZED_COORDS,
-        TPA_REQUESTS,
-        TPA_HERE_REQUESTS,
-        PAYMENTS,
-        WORTH_DISPLAY,
+        ACCEPT_TPA,
+        ACCEPT_TPAHERE,
+        ACCEPT_PAYMENTS,
+        PRICE_TAGS,
         MONEY_NAMETAGS,
-        JOIN_LEAVE_MESSAGES,
-        PAY_ALERTS,
+        JOIN_QUIT_NOTICES,
+        PAYMENT_NOTICES,
         ADVANCEMENT_MESSAGES,
         AUCTION_NOTIFICATIONS,
         AMETHYST_BREAK_MESSAGES,
         DUEL_REQUESTS,
-        DEATH_MESSAGES,
+        DEATH_NOTICES,
         KEY_ALL_NOTIFICATIONS,
         ORDER_NOTIFICATIONS,
-        DISABLE_MOB_SPAWN,
-        DISABLE_PHANTOM_SPAWN,
+        MOB_FREE_ZONE,
+        PHANTOM_FREE_ZONE,
         NIGHT_VISION,
-        BOUNTY_ALERTS,
-        SCOREBOARD_VISIBILITY,
+        BOUNTY_NOTICES,
+        SHOW_SCOREBOARD,
         SHOW_MONEY,
         SHOW_SHARDS,
         SHOW_KILLS,

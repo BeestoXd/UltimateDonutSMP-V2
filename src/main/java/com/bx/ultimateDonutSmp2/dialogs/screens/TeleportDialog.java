@@ -20,9 +20,9 @@ import java.util.UUID;
  */
 public final class TeleportDialog extends PlayerListDialog {
 
-    private static final String LIST = "TELEPORT_DIALOG";
-    private static final String ADD = "ADD_TELEPORT_PLAYER_DIALOG";
-    private static final String CONFIRM = "TELEPORT_CONFIRM_DIALOG";
+    private static final String LIST = "TELEPORT-SCREEN";
+    private static final String ADD = "TELEPORT-FIND-SCREEN";
+    private static final String CONFIRM = "TELEPORT-CHOICE-SCREEN";
 
     public TeleportDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
         super(plugin, config, sessions);
@@ -50,17 +50,17 @@ public final class TeleportDialog extends PlayerListDialog {
                     DialogActions.TPA_TARGET + shortcut.uuid());
         }
         screen.button(
-                config.string(LIST + ".ADD-BUTTON-LABEL", "&7+ Add Player to List"),
-                config.string(LIST + ".ADD-BUTTON-TOOLTIP", "Type a player name to add"),
-                config.integer(LIST + ".ADD-BUTTON-WIDTH", 200),
+                config.string(LIST + ".FIND-LABEL", "&7+ Add Player to List"),
+                config.string(LIST + ".FIND-TOOLTIP", "Type a player name to add"),
+                config.integer(LIST + ".FIND-WIDTH", 200),
                 DialogActions.TPA_ADD_PROMPT
         );
-        String backLabel = config.string(LIST + ".BACK-LABEL", null);
+        String backLabel = config.string(LIST + ".RETURN-LABEL", null);
         if (backLabel != null && !backLabel.isBlank()) {
             screen.exit(
                     backLabel,
-                    config.string(LIST + ".BACK-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU),
-                    config.integer(LIST + ".ADD-BUTTON-WIDTH", 200)
+                    config.string(LIST + ".RETURN-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU),
+                    config.integer(LIST + ".FIND-WIDTH", 200)
             );
         }
         return show(player, screen.build());
@@ -107,7 +107,7 @@ public final class TeleportDialog extends PlayerListDialog {
                 DialogActions.TPA_HERE + name
         );
         screen.button(
-                config.string(CONFIRM + ".BACK-LABEL", "Back"),
+                config.string(CONFIRM + ".RETURN-LABEL", "Back"),
                 null,
                 width,
                 backActionId(player, DialogActions.TPA)

@@ -165,7 +165,7 @@ class QuickBuyConfigurationAndLogicTest {
 
         // YOUR-ITEMS must be present
         assertTrue(config.contains("YOUR-ITEMS.TITLE"));
-        assertTrue(config.contains("YOUR-ITEMS.SELL-BUTTON.SLOT"));
+        assertTrue(config.contains("YOUR-ITEMS.SELL-NOW-BUTTON.SLOT"));
         assertTrue(config.contains("YOUR-ITEMS.LOCKED-SLOT.MATERIAL"));
         assertTrue(config.contains("YOUR-ITEMS.LOCKED-PLUS-SLOT.MATERIAL"));
         assertTrue(config.contains("YOUR-ITEMS.ACTIVE-ITEM.PRICE-FORMAT"));
@@ -176,13 +176,13 @@ class QuickBuyConfigurationAndLogicTest {
 
         // INSERT-ITEM must be present
         assertTrue(config.contains("INSERT-ITEM.TITLE"));
-        assertTrue(config.contains("INSERT-ITEM.CANCEL-BUTTON.SLOT"));
-        assertTrue(config.contains("INSERT-ITEM.CONFIRM-BUTTON.SLOT"));
+        assertTrue(config.contains("INSERT-ITEM.DECLINE-BUTTON.SLOT"));
+        assertTrue(config.contains("INSERT-ITEM.ACCEPT-BUTTON.SLOT"));
 
         // CONFIRM-LISTING must be present
         assertTrue(config.contains("CONFIRM-LISTING.TITLE"));
-        assertTrue(config.contains("CONFIRM-LISTING.CANCEL-BUTTON.SLOT"));
-        assertTrue(config.contains("CONFIRM-LISTING.CONFIRM-BUTTON.SLOT"));
+        assertTrue(config.contains("CONFIRM-LISTING.DECLINE-BUTTON.SLOT"));
+        assertTrue(config.contains("CONFIRM-LISTING.ACCEPT-BUTTON.SLOT"));
         assertTrue(config.contains("CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-1"));
 
         // TRANSACTIONS must be present

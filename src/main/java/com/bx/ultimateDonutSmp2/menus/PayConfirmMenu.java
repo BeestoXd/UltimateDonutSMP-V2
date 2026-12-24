@@ -28,8 +28,8 @@ public class PayConfirmMenu extends BaseMenu {
     public PayConfirmMenu(UltimateDonutSmp2 plugin, String targetName, double amount) {
         super(
                 plugin,
-                plugin.getConfigManager().getMenus().getString("PAY-CONFIRM-MENU.TITLE", "&8Confirm payment"),
-                plugin.getConfigManager().getMenus().getInt("PAY-CONFIRM-MENU.SIZE", 27)
+                plugin.getConfigManager().getMenus().getString("PAY-PROMPT-MENU.TITLE", "&8Send this payment?"),
+                plugin.getConfigManager().getMenus().getInt("PAY-PROMPT-MENU.SIZE", 27)
         );
         this.targetName = targetName;
         this.paymentType = PaymentType.MONEY;
@@ -40,8 +40,8 @@ public class PayConfirmMenu extends BaseMenu {
     public PayConfirmMenu(UltimateDonutSmp2 plugin, String targetName, long amount) {
         super(
                 plugin,
-                plugin.getConfigManager().getMenus().getString("PAY-CONFIRM-MENU.TITLE", "&8Confirm payment"),
-                plugin.getConfigManager().getMenus().getInt("PAY-CONFIRM-MENU.SIZE", 27)
+                plugin.getConfigManager().getMenus().getString("PAY-PROMPT-MENU.TITLE", "&8Send this payment?"),
+                plugin.getConfigManager().getMenus().getInt("PAY-PROMPT-MENU.SIZE", 27)
         );
         this.targetName = targetName;
         this.paymentType = PaymentType.SHARDS;
@@ -50,15 +50,15 @@ public class PayConfirmMenu extends BaseMenu {
     }
 
     public int getCancelSlot() {
-        return getMenus() != null ? getMenus().getInt("PAY-CONFIRM-MENU.CANCEL-BUTTON.SLOT", 11) : 11;
+        return getMenus() != null ? getMenus().getInt("PAY-PROMPT-MENU.DECLINE-BUTTON.SLOT", 11) : 11;
     }
 
     public int getConfirmSlot() {
-        return getMenus() != null ? getMenus().getInt("PAY-CONFIRM-MENU.CONFIRM-BUTTON.SLOT", 15) : 15;
+        return getMenus() != null ? getMenus().getInt("PAY-PROMPT-MENU.ACCEPT-BUTTON.SLOT", 15) : 15;
     }
 
     public int getPlayerSlot() {
-        return getMenus() != null ? getMenus().getInt("PAY-CONFIRM-MENU.PLAYER-BUTTON.SLOT", 13) : 13;
+        return getMenus() != null ? getMenus().getInt("PAY-PROMPT-MENU.PLAYER-HEAD.SLOT", 13) : 13;
     }
 
     private org.bukkit.configuration.file.FileConfiguration getMenus() {
@@ -68,7 +68,7 @@ public class PayConfirmMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill("PAY-CONFIRM-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        fill("PAY-PROMPT-MENU", Material.GRAY_STAINED_GLASS_PANE);
 
         org.bukkit.configuration.file.FileConfiguration menus = getMenus();
 
@@ -81,43 +81,43 @@ public class PayConfirmMenu extends BaseMenu {
                         : String.format("%,d shards", shardAmount));
 
         String cancelTitle = menus != null
-                ? menus.getString("PAY-CONFIRM-MENU.CANCEL-BUTTON.TITLE", "&#FC0000Cancel")
+                ? menus.getString("PAY-PROMPT-MENU.DECLINE-BUTTON.TITLE", "&#FC0000Cancel")
                 : "&#FC0000Cancel";
         String cancelMatStr = menus != null
-                ? menus.getString("PAY-CONFIRM-MENU.CANCEL-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE")
+                ? menus.getString("PAY-PROMPT-MENU.DECLINE-BUTTON.MATERIAL", "RED_STAINED_GLASS_PANE")
                 : "RED_STAINED_GLASS_PANE";
         Material cancelMaterial = ItemUtils.parseMaterial(cancelMatStr);
         if (cancelMaterial == null) cancelMaterial = Material.RED_STAINED_GLASS_PANE;
         List<String> cancelLore = menus != null
-                ? ItemUtils.readLore(menus, "PAY-CONFIRM-MENU.CANCEL-BUTTON.LORE", List.of("&7Click to cancel"))
-                : List.of("&7Click to cancel");
+                ? ItemUtils.readLore(menus, "PAY-PROMPT-MENU.DECLINE-BUTTON.LORE", List.of("&7Never mind"))
+                : List.of("&7Never mind");
 
         String confirmTitle = menus != null
-                ? menus.getString("PAY-CONFIRM-MENU.CONFIRM-BUTTON.TITLE", "&#00FC00Confirm")
+                ? menus.getString("PAY-PROMPT-MENU.ACCEPT-BUTTON.TITLE", "&#00FC00Confirm")
                 : "&#00FC00Confirm";
         String confirmMatStr = menus != null
-                ? menus.getString("PAY-CONFIRM-MENU.CONFIRM-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE")
+                ? menus.getString("PAY-PROMPT-MENU.ACCEPT-BUTTON.MATERIAL", "LIME_STAINED_GLASS_PANE")
                 : "LIME_STAINED_GLASS_PANE";
         Material confirmMaterial = ItemUtils.parseMaterial(confirmMatStr);
         if (confirmMaterial == null) confirmMaterial = Material.LIME_STAINED_GLASS_PANE;
         List<String> confirmLore = menus != null
-                ? ItemUtils.readLore(menus, "PAY-CONFIRM-MENU.CONFIRM-BUTTON.LORE", List.of("&7Click to confirm to pay {amount}!"))
-                : List.of("&7Click to confirm to pay {amount}!");
+                ? ItemUtils.readLore(menus, "PAY-PROMPT-MENU.ACCEPT-BUTTON.LORE", List.of("&7Send {amount} now"))
+                : List.of("&7Send {amount} now");
 
         String playerTitle = menus != null
-                ? menus.getString("PAY-CONFIRM-MENU.PLAYER-BUTTON.TITLE", "&#00FC00{player}")
+                ? menus.getString("PAY-PROMPT-MENU.PLAYER-HEAD.TITLE", "&#00FC00{player}")
                 : "&#00FC00{player}";
         String playerMatStr = menus != null
-                ? menus.getString("PAY-CONFIRM-MENU.PLAYER-BUTTON.MATERIAL", "PLAYER_HEAD")
+                ? menus.getString("PAY-PROMPT-MENU.PLAYER-HEAD.MATERIAL", "PLAYER_HEAD")
                 : "PLAYER_HEAD";
         Material playerMaterial = ItemUtils.parseMaterial(playerMatStr);
         if (playerMaterial == null) playerMaterial = Material.PLAYER_HEAD;
         List<String> defaultPlayerLore = List.of(
-                "&7Target: &f{player}",
+                "&7To: &f{player}",
                 "&7Amount: {amount}"
         );
         List<String> playerLore = menus != null
-                ? ItemUtils.readLore(menus, "PAY-CONFIRM-MENU.PLAYER-BUTTON.LORE", defaultPlayerLore)
+                ? ItemUtils.readLore(menus, "PAY-PROMPT-MENU.PLAYER-HEAD.LORE", defaultPlayerLore)
                 : defaultPlayerLore;
 
         set(getCancelSlot(), ItemUtils.createItem(
@@ -146,7 +146,7 @@ public class PayConfirmMenu extends BaseMenu {
 
         if (slot != cancelSlot && slot != confirmSlot) return;
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
 
         if (slot == cancelSlot) {

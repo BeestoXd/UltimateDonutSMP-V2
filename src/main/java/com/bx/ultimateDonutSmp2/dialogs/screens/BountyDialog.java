@@ -37,19 +37,19 @@ public final class BountyDialog extends DialogScreen {
         searchStates.put(player.getUniqueId(), new BountySearchState(query, sortByRecent, page));
         String current = query == null ? "" : query;
         DialogFactory.Screen screen = screen(player)
-                .title(text("MENUS.BOUNTIES-MENU.DIALOG.SEARCH.TITLE", "Search Bounties"))
+                .title(text("MENUS.BOUNTY-BOARD-MENU.DIALOG.SEARCH.TITLE", "Search Bounties"))
                 .item(new ItemStack(Material.OAK_SIGN))
                 .columns(2)
                 .input(new DialogConfig.InputSpec(
                         "query",
-                        text("MENUS.BOUNTIES-MENU.DIALOG.SEARCH.INPUT", "Search"),
+                        text("MENUS.BOUNTY-BOARD-MENU.DIALOG.SEARCH.INPUT", "Search"),
                         300,
                         32,
                         current,
                         List.of()
                 ))
-                .button(text("MENUS.BOUNTIES-MENU.DIALOG.SEARCH.CANCEL", "&cCancel!"), null, BUTTON_WIDTH, DialogActions.BOUNTY_SEARCH_CAN)
-                .button(text("MENUS.BOUNTIES-MENU.DIALOG.SEARCH.SUBMIT", "&aSearch"), null, BUTTON_WIDTH, DialogActions.BOUNTY_SEARCH_GO);
+                .button(text("MENUS.BOUNTY-BOARD-MENU.DIALOG.SEARCH.CANCEL", "&cCancel!"), null, BUTTON_WIDTH, DialogActions.BOUNTY_SEARCH_CAN)
+                .button(text("MENUS.BOUNTY-BOARD-MENU.DIALOG.SEARCH.SUBMIT", "&aSearch"), null, BUTTON_WIDTH, DialogActions.BOUNTY_SEARCH_GO);
 
         return show(player, screen.build());
     }

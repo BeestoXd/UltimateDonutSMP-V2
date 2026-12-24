@@ -54,7 +54,7 @@ public class CrateConfirmMenu extends BaseMenu {
         CrateManager.ConfirmMenuSettings settings = plugin.getCrateManager().getConfirmMenuSettings();
 
         if (slot == settings.cancelSlot()) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             new CrateRewardMenu(plugin, crate, openContext).open(player);
             return;
         }
@@ -63,7 +63,7 @@ public class CrateConfirmMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         CrateManager.ClaimResult result = plugin.getCrateManager().claimSelectedReward(player);
         player.sendMessage(ColorUtils.toComponent(result.message()));
 

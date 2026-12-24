@@ -1,7 +1,7 @@
-# Configuration section for Amethyst Tools.
-AMETHYST-TOOLS:
-  # Configuration section for Excluded Worlds.
-  EXCLUDED-WORLDS:
+# Configuration section for Amethyst Gear.
+AMETHYST-GEAR:
+  # Configuration section for Skipped Worlds.
+  SKIPPED-WORLDS:
   - duels
   # Freeze a tool's self-destruct timer while it is listed in the built-in Auction House.
   # The remaining time starts again once the tool is back in a player's inventory (bought,
@@ -93,8 +93,8 @@ AMETHYST-TOOLS:
       ENABLED: false
       # The currency this tool is sold for. Available options: SHARD, MONEY
       CURRENCY: SHARD
-      # The decimal value for Price Per Unit. Available options: Any decimal number
-      PRICE-PER-UNIT: 750.0
+      # The decimal value for Unit Price. Available options: Any decimal number
+      UNIT-PRICE: 750.0
       SLOT: 18
       # The numerical value for Min Quantity. Available options: Any valid integer
       MIN-QUANTITY: 1
@@ -107,7 +107,7 @@ AMETHYST-TOOLS:
   # Configuration section for Chopper.
   CHOPPER:
     MATERIAL: NETHERITE_AXE
-    NAME: '&#9B59B6&lAmethyst Tree Chopper'
+    NAME: '&#9B59B6&lAmethyst Felling Axe'
     LORE:
     - '&#BDC3C7Chops entire trees &einstantly'
     - '&#BDC3C7Vein-style breaking'
@@ -150,8 +150,8 @@ AMETHYST-TOOLS:
       ENABLED: false
       # The currency this tool is sold for. Available options: SHARD, MONEY
       CURRENCY: SHARD
-      # The decimal value for Price Per Unit. Available options: Any decimal number
-      PRICE-PER-UNIT: 600.0
+      # The decimal value for Unit Price. Available options: Any decimal number
+      UNIT-PRICE: 600.0
       SLOT: 19
       # The numerical value for Min Quantity. Available options: Any valid integer
       MIN-QUANTITY: 1
@@ -164,9 +164,9 @@ AMETHYST-TOOLS:
   # Configuration section for Sell Axe.
   SELL-AXE:
     MATERIAL: NETHERITE_AXE
-    NAME: '&#9B59B6&lAmethyst Sell Axe'
+    NAME: '&#9B59B6&lAmethyst Selling Axe'
     LORE:
-    - '&#BDC3C7Instantly sells all items in a chest'
+    - '&#BDC3C7Sells the contents of a chest in one go'
     - '&#BDC3C7Right-click a chest to sell'
     - ''
     - '&#9B59B6✦ Self Destruct'
@@ -183,8 +183,8 @@ AMETHYST-TOOLS:
       ENABLED: false
       # The currency this tool is sold for. Available options: SHARD, MONEY
       CURRENCY: SHARD
-      # The decimal value for Price Per Unit. Available options: Any decimal number
-      PRICE-PER-UNIT: 900.0
+      # The decimal value for Unit Price. Available options: Any decimal number
+      UNIT-PRICE: 900.0
       SLOT: 20
       # The numerical value for Min Quantity. Available options: Any valid integer
       MIN-QUANTITY: 1
@@ -211,8 +211,8 @@ AMETHYST-TOOLS:
     - fortune:3
     # The numerical value for Radius. Available options: Any valid integer
     RADIUS: 1
-    # Configuration section for Allowed Blocks.
-    ALLOWED-BLOCKS:
+    # Configuration section for Diggable Blocks.
+    DIGGABLE-BLOCKS:
     - DIRT
     - GRASS_BLOCK
     - COARSE_DIRT
@@ -238,8 +238,8 @@ AMETHYST-TOOLS:
       ENABLED: false
       # The currency this tool is sold for. Available options: SHARD, MONEY
       CURRENCY: SHARD
-      # The decimal value for Price Per Unit. Available options: Any decimal number
-      PRICE-PER-UNIT: 500.0
+      # The decimal value for Unit Price. Available options: Any decimal number
+      UNIT-PRICE: 500.0
       SLOT: 21
       # The numerical value for Min Quantity. Available options: Any valid integer
       MIN-QUANTITY: 1
@@ -254,7 +254,7 @@ AMETHYST-TOOLS:
     MATERIAL: BUCKET
     NAME: '&#9B59B6&lAmethyst Bucket'
     LORE:
-    - '&#BDC3C7Drains &e27 water blocks &7at once'
+    - '&#BDC3C7Soaks up &e27 water blocks &7per use'
     - '&#BDC3C7Right-click water to drain'
     - ''
     - '&#9B59B6✦ Self Destruct'
@@ -271,8 +271,8 @@ AMETHYST-TOOLS:
       ENABLED: false
       # The currency this tool is sold for. Available options: SHARD, MONEY
       CURRENCY: SHARD
-      # The decimal value for Price Per Unit. Available options: Any decimal number
-      PRICE-PER-UNIT: 400.0
+      # The decimal value for Unit Price. Available options: Any decimal number
+      UNIT-PRICE: 400.0
       SLOT: 22
       # The numerical value for Min Quantity. Available options: Any valid integer
       MIN-QUANTITY: 1
@@ -304,8 +304,8 @@ AMETHYST-TOOLS:
       ENABLED: false
       # The currency this tool is sold for. Available options: SHARD, MONEY
       CURRENCY: SHARD
-      # The decimal value for Price Per Unit. Available options: Any decimal number
-      PRICE-PER-UNIT: 1500.0
+      # The decimal value for Unit Price. Available options: Any decimal number
+      UNIT-PRICE: 1500.0
       SLOT: 23
       # The numerical value for Min Quantity. Available options: Any valid integer
       MIN-QUANTITY: 1
@@ -329,8 +329,8 @@ AMETHYST-TOOLS:
       ENABLED: false
       # The currency this tool is sold for. Available options: SHARD, MONEY
       CURRENCY: SHARD
-      # The decimal value for Price Per Unit. Available options: Any decimal number
-      PRICE-PER-UNIT: 250.0
+      # The decimal value for Unit Price. Available options: Any decimal number
+      UNIT-PRICE: 250.0
       SLOT: 24
       # The numerical value for Min Quantity. Available options: Any valid integer
       MIN-QUANTITY: 1
@@ -351,7 +351,7 @@ AMETHYST-MESSAGES:
   # The text or value for Drill Break. Available options: Any valid string text
   DRILL-BREAK: '{prefix}&#BDC3C7&eAmethyst Drill &7broke &e{count} &7blocks.'
   # The text or value for Chop Break. Available options: Any valid string text
-  CHOP-BREAK: '{prefix}&#BDC3C7&eAmethyst Tree Chopper &7chopped &e{count} &7logs.'
+  CHOP-BREAK: '{prefix}&#BDC3C7&eAmethyst Felling Axe &7chopped &e{count} &7logs.'
   # The text or value for Sell Success. Available options: Any valid string text
   SELL-SUCCESS: '{prefix}&#BDC3C7Sold all chest contents for &a${amount}&7.'
   # The text or value for Sell Empty. Available options: Any valid string text
@@ -368,7 +368,7 @@ AMETHYST-MESSAGES:
   BOOSTER-ACTIVATED: '{prefix}&#BDC3C7&eShard Booster &7activated! &e4x &7shards for
     &e60 minutes&7.'
   # The text or value for Booster Already. Available options: Any valid string text
-  BOOSTER-ALREADY: '{prefix}&#BDC3C7You already have an active shard booster!'
+  BOOSTER-ALREADY: '{prefix}&#BDC3C7One shard booster is already running.'
   # The text or value for No Permission. Available options: Any valid string text
   NO-PERMISSION: '{prefix}&#BDC3C7You do not have permission to use this item.'
   # The text or value for Wrong Owner. Available options: Any valid string text
@@ -384,10 +384,10 @@ AMETHYST-MESSAGES:
   GIVE-FAILED: '{prefix}&#BDC3C7Failed to create &e{type}&7. Check the amethyst-tools config.'
   # The text or value for Give Player Not Found. Available options: Any valid string text
   # Placeholders: {prefix} {player}
-  GIVE-PLAYER-NOT-FOUND: '{prefix}&#BDC3C7Player not found: &e{player}'
+  GIVE-PLAYER-NOT-FOUND: '{prefix}&#BDC3C7No player named &e{player} &7was found.'
   # The text or value for Received. Available options: Any valid string text
   # Placeholders: {prefix} {type} {time} {player}
-  RECEIVED: '{prefix}&#BDC3C7You received &e{type} &7for &e{time}&7.'
+  RECEIVED: '{prefix}&#BDC3C7Enjoy your &e{type}&7, it lasts &e{time}&7.'
   # The text or value for Player Online. Available options: Any valid string text
   # Placeholders: {status} {player}
   PLAYER-ONLINE: '&aOnline'

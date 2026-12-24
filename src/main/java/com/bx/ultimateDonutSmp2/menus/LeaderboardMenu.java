@@ -14,7 +14,7 @@ import java.util.Map;
 
 public class LeaderboardMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "LEADERBOARDS-MENU";
+    private static final String MENU_PATH = "TOP-PLAYERS-MENU";
 
     private final Map<Integer, LeaderboardManager.LeaderboardType> clickableTypes = new HashMap<>();
 
@@ -30,7 +30,7 @@ public class LeaderboardMenu extends BaseMenu {
     public void build(Player player) {
         clear();
         clickableTypes.clear();
-        fill("LEADERBOARDS-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        fill("TOP-PLAYERS-MENU", Material.GRAY_STAINED_GLASS_PANE);
 
         ConfigurationSection buttons = plugin.getConfigManager().getMenus().getConfigurationSection(MENU_PATH + ".BUTTONS");
         if (buttons == null) {
@@ -72,7 +72,7 @@ public class LeaderboardMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         new LeaderboardTypeMenu(plugin, type).open(player);
     }
 

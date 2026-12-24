@@ -25,7 +25,7 @@ public class ServersMenu extends BaseMenu {
     private static final String MENU_PATH = "SERVERS-MENU";
     private static final String TEMPLATE_PATH = MENU_PATH + ".SERVER_STATUS";
     private static final String SERVERS_PATH = MENU_PATH + ".SERVERS";
-    private static final String CLICK_SOUND_PATH = "MENUS.BUTTON-CLICK";
+    private static final String CLICK_SOUND_PATH = "MENUS.CLICK";
 
     private final Map<Integer, String> slotServerIds = new HashMap<>();
     private BukkitTask refreshTask;
@@ -236,7 +236,7 @@ public class ServersMenu extends BaseMenu {
     }
 
     private Material configuredPlaceholderMaterial() {
-        String raw = menus().getString(MENU_PATH + ".PLACEHOLDER-MATERIAL", "BLACK_STAINED_GLASS_PANE");
+        String raw = menus().getString(MENU_PATH + ".FILLER-MATERIAL", "BLACK_STAINED_GLASS_PANE");
         Material material = Material.matchMaterial(raw == null ? "" : raw.trim().toUpperCase(Locale.ROOT));
         return material == null ? Material.BLACK_STAINED_GLASS_PANE : material;
     }
@@ -274,10 +274,10 @@ public class ServersMenu extends BaseMenu {
 
         return List.of(
                 "&8&m---------------------",
-                "&bStatus: %status%",
-                "&aPlayers: &a%players% online",
-                "&eSoftware: &a%software%",
-                "&6Performance: %performance%",
+                "&7State: %status%",
+                "&7Players: &a%players%",
+                "&7Runs on: &f%software%",
+                "&7Performance: %performance%",
                 "&8&m---------------------"
         );
     }
@@ -288,7 +288,7 @@ public class ServersMenu extends BaseMenu {
 
     private static String configuredTitle(UltimateDonutSmp2 plugin) {
         return plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE",
-                plugin.getConfigManager().getMenus().getString(TEMPLATE_PATH + ".TITLE", "&8Ongoing servers"));
+                plugin.getConfigManager().getMenus().getString(TEMPLATE_PATH + ".TITLE", "&8Our Servers"));
     }
 
     private static int configuredSize(UltimateDonutSmp2 plugin) {

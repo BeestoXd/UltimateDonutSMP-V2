@@ -198,19 +198,19 @@ DISPLAY:
     CANCELLED: Dibatalkan
 MENUS:
   GLOBAL:
-    PAGE-MENU:
-      NEXT-BUTTON: "&aBerikutnya"
-      BACK-BUTTON: "&aKembali"
-      FIRST-PAGE-BUTTON: "&aHalaman pertama"
-      LAST-PAGE-BUTTON: "&aHalaman terakhir"
-      NEXT-LORE:
-      - "&fClick to go to the next page"
-      BACK-LORE:
-      - "&fClick to go to the previous page"
-      FIRST-PAGE-LORE:
-      - "&fJump to the first page"
-      LAST-PAGE-LORE:
-      - "&fJump to the last page"
+    PAGING:
+      FORWARD-BUTTON: "&aBerikutnya"
+      RETURN-BUTTON: "&aKembali"
+      START-BUTTON: "&aHalaman pertama"
+      END-BUTTON: "&aHalaman terakhir"
+      FORWARD-LORE:
+      - "&fMaju satu halaman"
+      RETURN-LORE:
+      - "&fMundur satu halaman"
+      START-LORE:
+      - "&fKembali ke halaman satu"
+      END-LORE:
+      - "&fLangsung ke halaman akhir"
   COMMON:
     PREVIOUS:
       NAME: "&aHalaman sebelumnya"
@@ -256,105 +256,104 @@ MENUS:
       MISSING_NAME: "&cItem hilang"
       MISSING_LORE:
       - "&7Entri ini tidak memiliki data item."
-  TEAM-MENUS:
-    TEAM:
+  TEAM-SCREENS:
+    ROSTER:
       TITLE: "&8Team"
-      PLAYER-BUTTON:
-        LORE: "&fClick to edit"
-      SEARCH-BUTTON:
+      PLAYER-HEAD:
+        LORE: "&fAtur hak anggota ini"
+      FIND-BUTTON:
         TITLE: "&#6BF18DSearch"
         LORE:
-        - "&fSearch for team members"
-        - "&cIn development."
-      SORT-BUTTON:
+        - "&fCari anggota lewat nama"
+      ORDER-BUTTON:
         TITLE: "&aSort"
-      REFRESH-BUTTON:
+      RELOAD-BUTTON:
         TITLE: "&#6BF18DTeam {team_name}"
         LORE:
-        - "&fClick to refresh"
-        - "&7Add up to {max_members} members"
-      HOME-BUTTON:
+        - "&fMuat ulang daftar"
+        - "&7Muat untuk {max_members} anggota"
+      TEAM-HOME-BUTTON:
         TITLE: "&#6BF18DTeam home"
-        HOME-LORE: "&fClick to teleport to your team's home"
-        NO-HOME-LORE: "&fSet the team home with /home"
-      PVP-BUTTON:
+        LORE-WITH-HOME: "&fPergi ke rumah tim"
+        LORE-WITHOUT-HOME: "&fBelum ada rumah tim, buat lewat /home"
+      FRIENDLY-FIRE-BUTTON:
         TITLE: "&#6BF18DPvp"
-        ON-STATE: "&a&lOn"
-        OFF-STATE: "&c&lOff"
-        LORE: "&fCurrently: {state}"
-    TEAM-EDIT-MEMBER:
-      TITLE: "&8Edit {player}"
-      EDIT-HOME-BUTTON:
-        TITLE: "&#6BF18DEdit home"
-        ON-STATE: "&a&lOn"
-        OFF-STATE: "&c&lOff"
+        STATE-ON: "&a&lOn"
+        STATE-OFF: "&c&lOff"
+        LORE: "&fSekarang: {state}"
+    MEMBER-RIGHTS:
+      TITLE: "&8Hak {player}"
+      SET-HOME-BUTTON:
+        TITLE: "&#6BF18DUbah Rumah Tim"
+        STATE-ON: "&a&lOn"
+        STATE-OFF: "&c&lOff"
         LORE:
-        - "&fLet {player} set and remove the team home"
-        - "&fCurrently: {state}"
-      KICK-BUTTON:
-        TITLE: "&#6BF18DKick"
+        - "&f{player} boleh memindah atau menghapus rumah tim"
+        - "&fSekarang: {state}"
+      REMOVE-BUTTON:
+        TITLE: "&#6BF18DKeluarkan Anggota"
         LORE:
-        - "&fClick to kick {player}"
-      MANAGE-TEAMMATES-BUTTON:
-        TITLE: "&#6BF18DManage teammates"
-        ON-STATE: "&a&lOn"
-        OFF-STATE: "&c&lOff"
+        - "&fKeluarkan {player} dari tim"
+      MANAGE-MEMBERS-BUTTON:
+        TITLE: "&#6BF18DKelola Anggota"
+        STATE-ON: "&a&lOn"
+        STATE-OFF: "&c&lOff"
         LORE:
-        - "&fLet {player} dan seterusnya"
-        - "&fCurrently: {state}"
-      PVP-BUTTON:
+        - "&f{player} boleh mengundang dan mengeluarkan anggota"
+        - "&fSekarang: {state}"
+      FRIENDLY-FIRE-BUTTON:
         TITLE: "&#6BF18DPvp"
-        ON-STATE: "&a&lOn"
-        OFF-STATE: "&c&lOff"
+        STATE-ON: "&a&lOn"
+        STATE-OFF: "&c&lOff"
         LORE:
-        - "&fLet {player} turn on and off team pvp"
-        - "&fCurrently: {state}"
-      VISIT-HOME-BUTTON:
-        TITLE: "&#6BF18DVisit team home"
-        ON-STATE: "&a&lOn"
-        OFF-STATE: "&c&lOff"
+        - "&f{player} boleh menyalakan dan mematikan serangan antaranggota"
+        - "&fSekarang: {state}"
+      USE-HOME-BUTTON:
+        TITLE: "&#6BF18DPakai Rumah Tim"
+        STATE-ON: "&a&lOn"
+        STATE-OFF: "&c&lOff"
         LORE:
-        - "&fLet {player} go to team home"
-        - "&fCurrently: {state}"
-      TEAM-CHAT-BUTTON:
-        TITLE: "&#6BF18DTeam chat"
-        ON-STATE: "&a&lOn"
-        OFF-STATE: "&c&lOff"
+        - "&f{player} boleh pergi ke rumah tim"
+        - "&fSekarang: {state}"
+      CHAT-BUTTON:
+        TITLE: "&#6BF18DTulis di Obrolan Tim"
+        STATE-ON: "&a&lOn"
+        STATE-OFF: "&c&lOff"
         LORE:
-        - "&fLet {player} speak in chat"
-        - "&fCurrently: {state}"
-      BACK-BUTTON:
+        - "&f{player} boleh menulis di obrolan tim"
+        - "&fSekarang: {state}"
+      RETURN-BUTTON:
         TITLE: "&cBack"
         LORE:
-        - "&fClick to return"
-    TEAM-KICK-MEMBER:
-      TITLE: "&8Confirm kicking {player}"
-      CANCEL-BUTTON:
+        - "&fKembali"
+    REMOVE-PROMPT:
+      TITLE: "&8Keluarkan {player}?"
+      DECLINE-BUTTON:
         TITLE: "&#FC0000Cancel"
         LORE:
-        - "&fClick to cancel"
-      CONFIRM-BUTTON:
+        - "&fBiarkan seperti semula"
+      ACCEPT-BUTTON:
         TITLE: "&#00FC00Confirm"
         LORE:
-        - "&fClick to kick {player}"
-    TEAM-DISBAND:
-      TITLE: "&8Confirm disbanding team"
-      CANCEL-BUTTON:
+        - "&fKeluarkan {player} dari tim"
+    DISBAND-PROMPT:
+      TITLE: "&8Bubarkan tim ini?"
+      DECLINE-BUTTON:
         TITLE: "&#FC0000Cancel"
         LORE:
-        - "&fClick to cancel"
-      CONFIRM-BUTTON:
+        - "&fBiarkan seperti semula"
+      ACCEPT-BUTTON:
         TITLE: "&#00FC00Confirm"
         LORE:
-        - "&fClick to confirm"
+        - "&fYa, lanjutkan"
     TEAM-INFO:
       TITLE: "&8Tim {team_name}"
-      PLAYER-BUTTON:
+      PLAYER-HEAD:
         LEADER-LORE: "&6Ketua"
       SUMMARY-BUTTON:
         TITLE: "&#6BF18DTim {team_name}"
-        ON-STATE: "&a&lAKTIF"
-        OFF-STATE: "&c&lMATI"
+        STATE-ON: "&a&lAKTIF"
+        STATE-OFF: "&c&lMATI"
         LORE:
         - "&7Ketua: &f{leader}"
         - "&7Anggota: &f{members}&7/&f{max_members}"
@@ -363,7 +362,7 @@ MENUS:
         TITLE: "&fHalaman {page}&7/&f{total_pages}"
         LORE:
         - "&7Lihat anggota tim."
-  STATS-MENU:
+  PLAYER-STATS-MENU:
     TITLE: "&8{username} Stats"
     BUTTONS:
       MONEY:
@@ -386,15 +385,15 @@ MENUS:
         DISPLAY-NAME: "&#00FC88Playtime"
         LORE:
         - '&7{value}'
-      BLOCKS_PLACED:
+      PLACED:
         DISPLAY-NAME: "&#00FC88Blocks Placed"
         LORE:
         - '&7{value}'
-      BLOCKS_BROKEN:
+      MINED:
         DISPLAY-NAME: "&#00FC88Blocks Broken"
         LORE:
         - '&7{value}'
-      MOBS_KILLED:
+      MOB_KILLS:
         DISPLAY-NAME: "&#00FC88Mobs Killed"
         LORE:
         - '&7{value}'
@@ -402,399 +401,323 @@ MENUS:
       DISPLAY-NAME: '&cKembali'
       LORE:
       - '&fKlik untuk kembali'
-  SETTINGS-MENU:
+  PREFERENCES-MENU:
     TITLE: '&8Settings'
     BUTTONS:
       PUBLIC_CHAT:
         DISPLAY-NAME: '&#6BF18DPublic chat'
         LORE:
         - '&7Receive public chat messages'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       PRIVATE_MESSAGES:
         DISPLAY-NAME: '&#6BF18DPrivate messages'
         LORE:
         - '&7Private messages privacy settings'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       SERVER_BROADCASTS:
         DISPLAY-NAME: '&#6BF18DServer broadcasts'
         LORE:
         - '&7Receive server broadcasts'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       TEAM_CHAT_VISIBILITY:
         DISPLAY-NAME: '&#6BF18DTeam chat visibility'
         LORE:
         - '&7Show team chat in main chat'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       LUNAR_TEAMMATES:
         DISPLAY-NAME: '&#6BF18DLunar teammates'
         LORE:
         - '&7Show teammates on lunar client'
-        - '&fCurrently: {status}'
-      TPA_CONFIRM_MENUS:
-        DISPLAY-NAME: '&#6BF18DTpa confirm menus'
+        - '&fSekarang: {status}'
+      TPA_PROMPTS:
+        DISPLAY-NAME: '&#6BF18DTanya Sebelum Tpa'
         LORE:
         - '&7Show confirmation gui for tpa'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       QUICK_AUCTION_PURCHASE:
         DISPLAY-NAME: '&#6BF18DQuick auction purchase'
         LORE:
         - '&7Fast buy auction items directly'
-        - '&fCurrently: {status}'
-      DESTROY_PEARL_ON_DEATH:
-        DISPLAY-NAME: '&#6BF18DDestroy pearl on death'
+        - '&fSekarang: {status}'
+      REMOVE_PEARLS_ON_DEATH:
+        DISPLAY-NAME: '&#6BF18DHapus Pearl Saat Mati'
         LORE:
         - '&7Destroy thrown ender pearls when you die'
-        - '&fCurrently: {status}'
-      PAY_CONFIRM_MENUS:
-        DISPLAY-NAME: '&#6BF18DPay confirm menus'
+        - '&fSekarang: {status}'
+      PAY_PROMPTS:
+        DISPLAY-NAME: '&#6BF18DTanya Sebelum Membayar'
         LORE:
         - '&7Show confirmation gui for payments'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       AUTO_CONFIRM_TPAS:
         DISPLAY-NAME: '&bTp auto'
         LORE:
         - '&7Auto-confirm teleport requests'
-        - '&fCurrently: {status}'
-      HOTBAR_MESSAGES:
+        - '&fSekarang: {status}'
+      ACTIONBAR_NOTICES:
         DISPLAY-NAME: '&#6BF18DHotbar messages'
         LORE:
         - '&7Show action bar status notifications'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       NOTIFICATION_SOUNDS:
         DISPLAY-NAME: '&#6BF18DNotification sounds'
         LORE:
         - '&7Play notification sounds'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       FOLLOW_ALERT_SETTINGS:
-        DISPLAY-NAME: '&#6BF18DFollow alerts'
+        DISPLAY-NAME: '&#6BF18DInfo Pengikut Baru'
         LORE:
         - '&7Notify when players follow you'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       DISPLAY_DONUT_PLUS:
         DISPLAY-NAME: '&#6BF18DDisplay donut+'
         LORE:
         - '&7Display your premium donut+ status'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       EXPLOSION_PARTICLES:
         DISPLAY-NAME: '&#6BF18DExplosion particles'
         LORE:
-        - '&7Show explosion particles'
-        - '&fCurrently: {status}'
+        - '&7Tampilkan partikel ledakan'
+        - '&fSekarang: {status}'
       EXPLOSION_SOUNDS:
         DISPLAY-NAME: '&#6BF18DExplosion sounds'
         LORE:
         - '&7Play explosion sound effects'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       TELEPORT_ALERTS:
         DISPLAY-NAME: '&#6BF18DTeleport alerts'
         LORE:
         - '&7Sound and message alerts for tpa'
-        - '&fCurrently: {status}'
-      FAST_CRYSTALS:
+        - '&fSekarang: {status}'
+      CRYSTAL_SPEED:
         DISPLAY-NAME: '&#6BF18DFast crystals'
         LORE:
         - '&7Faster end crystal placement speed'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       RANDOMIZED_COORDS:
         DISPLAY-NAME: '&#6BF18DRandomized coords'
         LORE:
         - '&7Show randomized coords on hud (kick on toggle)'
-        - '&fCurrently: {status}'
-      TPA_REQUESTS:
+        - '&fSekarang: {status}'
+      ACCEPT_TPA:
         DISPLAY-NAME: '&#6BF18DTpa requests'
         LORE:
         - '&7Teleport requests privacy settings'
-        - '&fCurrently: {status}'
-      TPA_HERE_REQUESTS:
-        DISPLAY-NAME: '&#6BF18DTpa here requests'
+        - '&fSekarang: {status}'
+      ACCEPT_TPAHERE:
+        DISPLAY-NAME: '&#6BF18DUndangan Tpahere'
         LORE:
         - '&7Teleport-here requests privacy settings'
-        - '&fCurrently: {status}'
-      PAYMENTS:
+        - '&fSekarang: {status}'
+      ACCEPT_PAYMENTS:
         DISPLAY-NAME: '&#6BF18DPayments'
         LORE:
         - '&7Incoming payments privacy settings'
-        - '&fCurrently: {status}'
-      WORTH_DISPLAY:
-        DISPLAY-NAME: '&#6BF18DWorth display'
+        - '&fSekarang: {status}'
+      PRICE_TAGS:
+        DISPLAY-NAME: '&#6BF18DLabel Harga'
         LORE:
         - '&7Show item worth values in item lore'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       MONEY_NAMETAGS:
         DISPLAY-NAME: '&#6BF18DMoney nametags'
         LORE:
         - '&7Show player balances under their names'
-        - '&fCurrently: {status}'
-      JOIN_LEAVE_MESSAGES:
-        DISPLAY-NAME: '&#6BF18DJoin/Leave messages'
+        - '&fSekarang: {status}'
+      JOIN_QUIT_NOTICES:
+        DISPLAY-NAME: '&#6BF18DPemain Masuk dan Keluar'
         LORE:
         - '&7Show join and leave notifications'
-        - '&fCurrently: {status}'
-      PAY_ALERTS:
-        DISPLAY-NAME: '&#6BF18DPay alerts'
+        - '&fSekarang: {status}'
+      PAYMENT_NOTICES:
+        DISPLAY-NAME: '&#6BF18DInfo Pembayaran'
         LORE:
         - '&7Receive pay alerts'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       ADVANCEMENT_MESSAGES:
         DISPLAY-NAME: '&#6BF18DAdvancement messages'
         LORE:
         - '&7Show advancement achievement notifications'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       AUCTION_NOTIFICATIONS:
         DISPLAY-NAME: '&#6BF18DAuction alerts'
         LORE:
         - '&7Notify when items are bought/sold'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       AMETHYST_BREAK_MESSAGES:
         DISPLAY-NAME: '&#6BF18DAmethyst break messages'
         LORE:
         - '&7Show message when amethyst cluster breaks'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       DUEL_REQUESTS:
         DISPLAY-NAME: '&#6BF18DDuel requests'
         LORE:
         - '&7Receive incoming duel requests'
-        - '&fCurrently: {status}'
-      DEATH_MESSAGES:
-        DISPLAY-NAME: '&#6BF18DDeath messages'
+        - '&fSekarang: {status}'
+      DEATH_NOTICES:
+        DISPLAY-NAME: '&#6BF18DInfo Kematian'
         LORE:
         - '&7Show death message notifications'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       KEY_ALL_NOTIFICATIONS:
         DISPLAY-NAME: '&#6BF18DKey all notifications'
         LORE:
         - '&7Show key-all event notifications'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       QUICK_AUCTION_SELL:
         DISPLAY-NAME: '&#6BF18DQuick auction sell'
         LORE:
         - '&7Fast sell items to auction house'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       ORDER_NOTIFICATIONS:
         DISPLAY-NAME: '&#6BF18DOrder alerts'
         LORE:
         - '&7Notify when order transactions occur'
-        - '&fCurrently: {status}'
-      DISABLE_MOB_SPAWN:
-        DISPLAY-NAME: '&#6BF18DDisable mob spawns'
+        - '&fSekarang: {status}'
+      MOB_FREE_ZONE:
+        DISPLAY-NAME: '&#6BF18DTanpa Mob di Sekitar'
         LORE:
         - '&7Prevent mobs spawning around you'
-        - '&fCurrently: {status}'
-      DISABLE_PHANTOM_SPAWN:
-        DISPLAY-NAME: '&#6BF18DDisable phantom spawn'
+        - '&fSekarang: {status}'
+      PHANTOM_FREE_ZONE:
+        DISPLAY-NAME: '&#6BF18DTanpa Phantom di Sekitar'
         LORE:
         - '&7Prevent phantoms spawning above you'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       NIGHT_VISION:
         DISPLAY-NAME: '&#6BF18DNight vision'
         LORE:
         - '&7Permanent night vision effect'
-        - '&fCurrently: {status}'
-      BOUNTY_ALERTS:
-        DISPLAY-NAME: '&#6BF18DBounty alerts'
+        - '&fSekarang: {status}'
+      BOUNTY_NOTICES:
+        DISPLAY-NAME: '&#6BF18DInfo Buronan'
         LORE:
         - '&7Notify when bounties are set/claimed'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       RTP_COORDINATES:
         DISPLAY-NAME: '&#6BF18DRTP Coordinates'
         LORE:
         - '&7Show the coordinates /rtp drops you at'
-        - '&fCurrently: {status}'
-      TEAM_INVITES:
+        - '&fSekarang: {status}'
+      ACCEPT_TEAM_INVITES:
         DISPLAY-NAME: '&#6BF18DTeam Invites'
         LORE:
         - '&7Receive team invitations'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       DUEL_MUSIC:
         DISPLAY-NAME: '&#6BF18DDuel Music'
         LORE:
         - '&7Play music and sounds during duels'
-        - '&fCurrently: {status}'
-      CLEAR_ENTITIES_MESSAGES:
-        DISPLAY-NAME: '&#6BF18DClear Entities Messages'
+        - '&fSekarang: {status}'
+      ENTITY_SWEEP_NOTICES:
+        DISPLAY-NAME: '&#6BF18DInfo Pembersihan Entitas'
         LORE:
         - '&7Show the entity clear countdown'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       HIDE_ALL_PLAYERS:
         DISPLAY-NAME: '&#6BF18DHide All Players'
         LORE:
         - '&7Hide every other player from view'
-        - '&fCurrently: {status}'
-      TOTEM_PARTICLES:
-        DISPLAY-NAME: '&#6BF18DTotem Particles'
+        - '&fSekarang: {status}'
+      TOTEM_EFFECTS:
+        DISPLAY-NAME: '&#6BF18DEfek Totem'
         LORE:
         - '&7Show totem particles on use'
-        - '&fCurrently: {status}'
+        - '&fSekarang: {status}'
       QUIET_SPAWN:
         DISPLAY-NAME: '&#6BF18DQuiet Spawn Teleportation'
         LORE:
         - '&7Silence the spawn teleport effects'
-        - '&fCurrently: {status}'
-  LEADERBOARDS-MENU:
+        - '&fSekarang: {status}'
+  TOP-PLAYERS-MENU:
     TITLE: "&8Leaderboards"
-    TYPE-MENU:
+    TYPE-RANKING:
       TITLE: '&8{type}'
       BUTTON:
         DISPLAY-NAME: '&#6BF18D{player}'
         LORE: '&f{type}: &7{value} &#6BF18D(#{position})'
     BUTTONS:
       MONEY:
-        DISPLAY-NAME: "&#6BF18DMoney leaderboard"
+        DISPLAY-NAME: "&#6BF18DPemain Terkaya"
         LORE:
-        - "&fClick to view money leaderboard"
+        - "&fPemain paling kaya"
       SHARDS:
-        DISPLAY-NAME: "&#6BF18DShards leaderboard"
+        DISPLAY-NAME: "&#6BF18DKolektor Shard"
         LORE:
-        - "&fClick to view shards leaderboard"
+        - "&fSiapa pemilik shard terbanyak"
       KILLS:
-        DISPLAY-NAME: "&#6BF18DKills leaderboard"
+        DISPLAY-NAME: "&#6BF18DPetarung Teratas"
         LORE:
-        - "&fClick to view kills leaderboard"
+        - "&fSiapa yang paling sering menang bertarung"
       DEATHS:
-        DISPLAY-NAME: "&#6BF18DDeaths dan leaderboard"
+        DISPLAY-NAME: "&#6BF18DPaling Sering Mati"
         LORE:
-        - "&fClick to view deaths leaderboard"
+        - "&fSiapa yang paling sering mati"
       PLAYTIME:
-        DISPLAY-NAME: "&#6BF18DPlaytime dan leaderboard"
+        DISPLAY-NAME: "&#6BF18DPaling Aktif"
         LORE:
-        - "&fClick to view playtime leaderboard"
-      BLOCKS_PLACED:
-        DISPLAY-NAME: "&#6BF18DBlocks placed leaderboard"
+        - "&fSiapa yang paling lama bermain"
+      PLACED:
+        DISPLAY-NAME: "&#6BF18DPembangun Teratas"
         LORE:
-        - "&fClick to view blocks placed leaderboard"
-      BLOCKS_BROKEN:
-        DISPLAY-NAME: "&#6BF18DBlocks dan seterusnya"
+        - "&fSiapa yang menaruh blok terbanyak"
+      MINED:
+        DISPLAY-NAME: "&#6BF18DPenambang Teratas"
         LORE:
-        - "&fClick to view blocks broken leaderboard"
-      MOBS_KILLED:
-        DISPLAY-NAME: "&#6BF18DMobs killed leaderboard"
+        - "&fSiapa yang menghancurkan blok terbanyak"
+      MOB_KILLS:
+        DISPLAY-NAME: "&#6BF18DPemburu Mob Teratas"
         LORE:
-        - "&fClick to view mobs killed leaderboard"
-      KILL_STREAK:
-        DISPLAY-NAME: "&#6BF18DKill streak leaderboard"
+        - "&fSiapa yang membunuh mob terbanyak"
+      STREAK:
+        DISPLAY-NAME: "&#6BF18DRentetan Saat Ini"
         LORE:
-        - "&fClick to view kill streak leaderboard"
-      HIGHEST_KILL_STREAK:
-        DISPLAY-NAME: "&#6BF18DHighest kill streak leaderboard"
+        - "&fRentetan terpanjang yang masih berjalan"
+      BEST_STREAK:
+        DISPLAY-NAME: "&#6BF18DRekor Rentetan"
         LORE:
-        - "&fClick to view highest kill streak leaderboard"
-      MONEY_SPENT:
-        DISPLAY-NAME: "&#6BF18DMoney spent on shop"
+        - "&fRentetan terpanjang sepanjang masa"
+      SPENT:
+        DISPLAY-NAME: "&#6BF18DPembelanja Terbesar"
         LORE:
-        - "&fClick to view money spent on shop leaderboard"
-      MONEY_MADE:
-        DISPLAY-NAME: "&#6BF18DMoney made on /sell"
+        - "&fSiapa yang belanja paling banyak di toko"
+      EARNED:
+        DISPLAY-NAME: "&#6BF18DPenjual Teratas"
         LORE:
-        - "&fClick to view money made on /sell leaderboard"
+        - "&fSiapa yang paling untung lewat /sell"
       BOUNTIES:
-        DISPLAY-NAME: "&#6BF18DBounties leaderboard"
+        DISPLAY-NAME: "&#6BF18DPaling Dicari"
         LORE:
-        - "&fClick to view bounties leaderboard"
-  PROGRESS-MENU:
-    WORKING-BUTTON:
-      TITLE: "&eWorking"
+        - "&fSiapa yang harga kepalanya paling tinggi"
+  SELL-PROGRESS-MENU:
+    CURRENT-TIER-BUTTON:
+      TITLE: "&eSedang Berjalan"
       LORE:
       - '{porcentage_level} &f{next_multiplier} {porcentage}%'
       - '&7{current_earned}/{next_goal}'
-    COMPLETED-BUTTON:
-      TITLE: "&aCompleted"
+    FINISHED-TIER-BUTTON:
+      TITLE: "&aTercapai"
       LORE:
       - '{porcentage_level} &f{next_multiplier} {porcentage}%'
       - '&7{current_earned}/{next_goal}'
-  SELL-MENU:
-    TITLE: "&8Place items in here to sell"
-    CONFIRM-BUTTON:
-      TITLE: "&a&lConfirm sell"
-      LORE:
-      - "&7Click to sell all items in the menu."
-    CROPS-BUTTON:
-      TITLE: "&#6BF18DCrops"
-      LORE:
-      - "&7Sell crops and farming materials to"
-      - "&7Upgrade your sell multiplier!"
-      - ''
-      - "&7Progress dan &f{next_multiplier}"
-      - '{porcentage_level} &#6BF18D{porcentage}%'
-    ORES-BUTTON:
-      TITLE: "&#6BF18DOres"
-      LORE:
-      - "&7Sell ores and mining materials to"
-      - "&7Upgrade your sell multiplier!"
-      - ''
-      - "&7Progress dan &f{next_multiplier}"
-      - '{porcentage_level} &#6BF18D{porcentage}%'
-    MOBS-BUTTON:
-      TITLE: "&#6BF18DMobs"
-      LORE:
-      - "&7Sell mob drops and combat materials to"
-      - "&7Upgrade your sell multiplier!"
-      - ''
-      - "&7Progress dan &f{next_multiplier}"
-      - '{porcentage_level} &#6BF18D{porcentage}%'
-    NATURAL-BUTTON:
-      TITLE: "&#6BF18DNatural items"
-      LORE:
-      - "&7Sell natural materials and trees to"
-      - "&7Upgrade your sell multiplier!"
-      - ''
-      - "&7Progress dan &f{next_multiplier}"
-      - '{porcentage_level} &#6BF18D{porcentage}%'
-    ARMOR-AND-TOOLS-BUTTON:
-      TITLE: "&#6BF18DArmor and tools"
-      LORE:
-      - "&7Sell armor and tools to"
-      - "&7Upgrade your sell multiplier!"
-      - ''
-      - "&7Progress dan &f{next_multiplier}"
-      - '{porcentage_level} &#6BF18D{porcentage}%'
-    FISH-BUTTON:
-      TITLE: "&#6BF18DFish"
-      LORE:
-      - "&7Sell fish and other fishing loot to"
-      - "&7Upgrade your sell multiplier!"
-      - ''
-      - "&7Progress dan &f{next_multiplier}"
-      - '{porcentage_level} &#6BF18D{porcentage}%'
-    BOOK-BUTTON:
-      TITLE: "&#6BF18DEnchanted dan book"
-      LORE:
-      - "&7Sell books and enchanted books to"
-      - "&7Upgrade your sell multiplier!"
-      - ''
-      - "&7Progress dan &f{next_multiplier}"
-      - '{porcentage_level} &#6BF18D{porcentage}%'
-    POTIONS-BUTTON:
-      TITLE: "&#6BF18DPotions"
-      LORE:
-      - "&7Sell potions and brewing materials to"
-      - "&7Upgrade your sell multiplier!"
-      - ''
-      - "&7Progress dan &f{next_multiplier}"
-      - '{porcentage_level} &#6BF18D{porcentage}%'
-    BLOCKS-BUTTON:
-      TITLE: "&#6BF18DBlocks"
-      LORE:
-      - "&7Sell blocks and placeable items to"
-      - "&7Upgrade your sell multiplier!"
-      - ''
-      - "&7Progress dan &f{next_multiplier}"
-      - '{porcentage_level} &#6BF18D{porcentage}%'
-  WORTH-MENU:
-    TITLE: "&8Item prices"
+  SELL-CHEST-MENU:
+    TITLE: "&8Masukkan barang yang mau dijual"
+  PRICE-LIST-MENU:
+    TITLE: "&8Harga Tiap Barang"
     FORMAT: "&7Worth: &a${price}"
-    SORT-BUTTON:
+    ORDER-BUTTON:
       TITLE: "&aSort"
-  TPA-CONFIRM-MENU:
-    TITLE: "&8Confirm tpa {here}"
+  TPA-PROMPT-MENU:
+    TITLE: "&8Terima Tpa{here} ini?"
     BUTTONS:
       CANCEL:
         NAME: "&cCancel"
         LORE:
-        - "&fClick to cancel"
+        - "&fBiarkan seperti semula"
       CONFIRM:
         NAME: "&aConfirm"
         LORE:
-        - "&fClick to confirm"
+        - "&fYa, lanjutkan"
       PLAYER:
         NAME: "&#00FC00Player"
         LORE:
@@ -806,10 +729,10 @@ MENUS:
       REGION:
         NAME: "&#6BF18DRegion"
         LORE:
-        - "&7Na east (&#0069D6${ping}ms&7)"
-  BOUNTIES-MENU:
+        - "&7Koneksi: &#0069D6${ping}ms"
+  BOUNTY-BOARD-MENU:
     TITLE: "&8Bounties (Halaman {page})"
-    BOUNTY-BUTTON:
+    TARGET-BUTTON:
       NAME: '&#00fc88{player}'
       LORE:
       - "&fBounty: &7${price}"
@@ -817,20 +740,20 @@ MENUS:
       NAME: "&fHalaman sebelumnya"
       LORE:
       - "&o&7Klik untuk melihat halaman sebelumnya"
-    SORT-BUTTON:
+    ORDER-BUTTON:
       NAME: "&fUrutkan"
       LORE-AMOUNT:
       - "&fKlik untuk mengurutkan (Jumlah)"
       LORE-RECENT:
       - "&fKlik untuk mengurutkan (Baru Ditetapkan)"
-    REFRESH-BUTTON:
+    RELOAD-BUTTON:
       NAME: "&fBounties"
       LORE:
       - "&fKlik untuk menyegarkan"
       - ''
       - "&7Pasang bounty menggunakan ini:"
       - "&7/bounty tambah (pemain) (jumlah)"
-    SEARCH-BUTTON:
+    FIND-BUTTON:
       NAME: "&fCari"
       LORE:
       - "&7Klik untuk mencari"
@@ -851,112 +774,99 @@ MENUS:
         INPUT: "Cari"
         CANCEL: "&cCancel!"
         SUBMIT: "&aCari"
-  BOUNTY-CONFIRM-MENU:
-    TITLE: "&8Confirm bounty"
-    CANCEL-BUTTON:
+  BOUNTY-PROMPT-MENU:
+    TITLE: "&8Pasang hadiah ini?"
+    DECLINE-BUTTON:
       NAME: "&#FC0000Cancel"
       LORE:
-      - "&7Click to cancel the bounty adding!"
-    PLAYER-BUTTON:
+      - "&7Simpan uangmu"
+    PLAYER-HEAD:
       NAME: '&#00FC00{player}'
       LORE:
-      - "&fYou're going to set &#00FC00{amount}"
-    CONFIRM-BUTTON:
+      - "&fHadiah buronan ini seharga &#00FC00{amount}"
+    ACCEPT-BUTTON:
       NAME: "&#00FC00Confirm"
       LORE:
-      - "&7Click to confirm to add {amount} bounty!"
-  SELL-HISTORY-MENU:
-    TITLE: "&8Sell history"
+      - "&7Pasang {amount} untuk kepalanya"
+  SALES-LOG-MENU:
+    TITLE: "&8Penjualanmu"
     BUTTONS:
       SORT:
         NAME: "&aSort"
         LORE:
-        - "&fClick to sort"
+        - "&fUbah urutan"
         - ''
         - '&7({sort_state})'
-      MATERIAL-ITEM:
+      MATERIAL-ENTRY:
         LORE:
-        - "&fTotal price: &a{price}"
-        - "&fTotal amount: {amount}"
-  BILLFORD-MENU:
-    TITLE: "&8Billford"
-    TRADE-BUTTON:
-      MATERIAL:
-        NAME: '&aTrade with billford'
-        LORE:
-        - ''
-    CONFIRM-TRADE-BUTTON:
-      NAME: "&8Trade"
-      LORE:
-      - "&fClick to confirm the trade"
-      - ''
-      - "&7(You need the items in your inventory)"
-  PURCHASE-SHOP-MENU:
-    TITLE: "&8Confirmation menu"
+        - "&fPendapatan: &a{price}"
+        - "&fTerjual: {amount}"
+  CHECKOUT-MENU:
+    TITLE: "&8Pembayaran"
     BUTTONS:
       CANCEL:
         NAME: "&cCancel"
-        LORE: "&fClick to cancel"
+        LORE: "&fBiarkan seperti semula"
       CONFIRM:
         NAME: "&aConfirm"
-        LORE: "&fClick to buy"
-      QUANTITY_ADJUST:
+        LORE: "&fBayar dan ambil"
+      AMOUNT-BUTTONS:
         ADD:
-          ADD_1:
-            NAME: "&aAdd 1"
-          ADD_10:
-            NAME: "&aAdd 10"
-          SET_64:
-            NAME: "&aSet to 64"
+          PLUS-1:
+            NAME: "&a+1"
+          PLUS-10:
+            NAME: "&a+10"
+          FILL-64:
+            NAME: "&aSatu Tumpukan Penuh (64)"
         REMOVE:
-          REMOVE_1:
-            NAME: "&cRemove 1"
-          REMOVE_10:
-            NAME: "&cRemove 10"
-          REMOVE_64:
-            NAME: "&cRemove 64"
-  PAY-CONFIRM-MENU:
-    TITLE: "&8Confirm payment"
-    CONFIRM-BUTTON:
+          MINUS-1:
+            NAME: "&c-1"
+          MINUS-10:
+            NAME: "&c-10"
+          MINUS-64:
+            NAME: "&c-64"
+  PAY-PROMPT-MENU:
+    TITLE: "&8Kirim pembayaran ini?"
+    ACCEPT-BUTTON:
       TITLE: "&#00FC00Confirm"
       LORE:
-      - "&7Click to confirm to pay {amount}!"
-    CANCEL-BUTTON:
+      - "&7Kirim {amount} sekarang"
+    DECLINE-BUTTON:
       TITLE: "&#FC0000Cancel"
       LORE:
-      - "&7Click to cancel"
-    PLAYER-BUTTON:
+      - "&7Tidak jadi"
+    PLAYER-HEAD:
       TITLE: '&#00FC00{player}'
   SELLALL-CONFIRM-MENU:
     TITLE: "&8Konfirmasi jual semua"
-    CONFIRM-BUTTON:
+    ACCEPT-BUTTON:
       TITLE: "&#00FC00Konfirmasi"
       LORE:
       - "&7Klik untuk konfirmasi jual semua"
       - "&7Barang di inventaris anda."
-    CANCEL-BUTTON:
+    DECLINE-BUTTON:
       TITLE: "&#FC0000Batal"
       LORE:
-      - "&7Klik untuk membatalkan"
+      - "&7Tidak jadi"
     INFO-BUTTON:
       TITLE: "&#E69F00Jual semua barang"
       LORE:
       - "&7Ini akan menjual semua barang"
       - "&7Yang dapat dijual di inventaris anda."
-  AFK-MENU:
-    TITLE: "&8Afk areas"
-    RANDOM-BUTTON:
+  AFK-PICKER-MENU:
+    TITLE: "&8Pilih Area AFK"
+    ANY-AREA-BUTTON:
       DISPLAY-NAME: "&#A303F9Afk"
       LORE:
-      - "&fClick to teleport to a random afk area"
-  SPAWN-MENU:
-    TITLE: "&8Spawn areas"
-    RANDOM-BUTTON:
+      - "&fMemilihkan area AFK untukmu"
+  SPAWN-PICKER-MENU:
+    TITLE: "&8Pilih Area Spawn"
+    ANY-AREA-BUTTON:
       DISPLAY-NAME: "&#00A4FCSpawn"
       LORE:
-      - "&fClick to teleport to a random spawn area"
+      - "&fMemilihkan area spawn untukmu"
   PROFILE-VIEWER-MENU:
-    TITLE: "&8{username}'S profile"
+    TITLE: "&8Profil {username}"
     BUTTONS:
       SUMMARY:
         DISPLAY-NAME: '&#6BF18D{username}'
@@ -971,20 +881,20 @@ MENUS:
         LORE:
         - "&7View and navigate through this player's homes"
         - "&7Homes saved: &f{homes}"
-        - "&aClick to open"
+        - "&aLihat daftarnya"
       CURRENT-LOCATION:
         DISPLAY-NAME: "&#6BF18DCurrent location"
         DISPLAY-NAME-OFFLINE: "&cCurrent location"
         LORE:
         - '&7{world} ({x}, {y}, {z})'
-        - "&aClick to teleport"
+        - "&aPergi ke sana"
         LORE-OFFLINE:
         - "&7This player is offline right now."
       PUNISHMENTS:
         DISPLAY-NAME: "&#6BF18DPunishments"
         LORE:
         - "&7View this player's punishment history"
-        - "&aClick to open"
+        - "&aLihat daftarnya"
       REFRESH:
         DISPLAY-NAME: "&#6BF18DRefresh"
         LORE:
@@ -996,7 +906,7 @@ MENUS:
       LORE:
       - "&7World: &f{world}"
       - "&7X: &f{x} &7y: &f{y} &7z: &f{z}"
-      - "&aClick to teleport"
+      - "&aPergi ke sana"
     INVALID-HOME-BUTTON:
       DISPLAY-NAME: '&c{name}'
       LORE:
@@ -1005,7 +915,7 @@ MENUS:
       DISPLAY-NAME: "&cNo homes"
       LORE:
       - "&7This player has no homes saved."
-    BACK-BUTTON:
+    RETURN-BUTTON:
       DISPLAY-NAME: "&cBack"
       LORE:
       - "&7Return to the main profile viewer"
@@ -1013,27 +923,27 @@ MENUS:
       DISPLAY-NAME: "&cTutup"
       LORE:
       - "&7Tutup daftar home ini"
-    REFRESH-BUTTON:
+    RELOAD-BUTTON:
       DISPLAY-NAME: "&#6BF18DRefresh"
       LORE:
       - "&7Reload this player's homes"
   PUNISHMENT-HISTORY-MENU:
-    TITLE: "&8Punishments ({player})"
+    TITLE: "&8Catatan {player}"
     BUTTONS:
       BACK:
         DISPLAY-NAME: "&cBack"
         LORE:
-        - "&7Return to the previous menu"
+        - "&7Kembali ke layar sebelumnya"
       FILTER-STATE:
         DISPLAY-NAME: "&#6BF18DState filter"
         LORE:
         - "&7Current: &f{state_filter}"
-        - "&aClick to change"
+        - "&aPilihan berikutnya"
       FILTER-TYPE:
         DISPLAY-NAME: "&#6BF18DType filter"
         LORE:
         - "&7Current: &f{type_filter}"
-        - "&aClick to change"
+        - "&aPilihan berikutnya"
       REFRESH:
         DISPLAY-NAME: "&#6BF18DRefresh"
         LORE:
@@ -1041,19 +951,19 @@ MENUS:
     PUNISHMENT-ITEM:
       DISPLAY-NAME: '{status_color}{type}'
       LORE:
-      - "&7Reason: &f{reason}"
-      - "&7Issued by: &f{issuer}"
-      - "&7Date: &f{issued_at}"
-      - "&7Expires: &f{expires_at}"
+      - "&7Alasan: &f{reason}"
+      - "&7Diberikan oleh: &f{issuer}"
+      - "&7Tanggal: &f{issued_at}"
+      - "&7Berakhir: &f{expires_at}"
       - "&7Status: {status_color}{status}"
-      - "&7Removed by: &f{removed_by}"
-      - "&7Removal reason: &f{removal_reason}"
-      - "&7Removed at: &f{removed_at}"
-      - "&7Id: &f#{id}"
+      - "&7Dicabut oleh: &f{removed_by}"
+      - "&7Alasan dicabut: &f{removal_reason}"
+      - "&7Dicabut pada: &f{removed_at}"
+      - "&7ID: &f#{id}"
       - ''
-      - "&cShift-klik kanan to delete this record"
+      - "&cShift klik kanan untuk menghapus catatan ini"
     EMPTY-BUTTON:
-      DISPLAY-NAME: "&cNo punishment history"
+      DISPLAY-NAME: "&cCatatan bersih"
       LORE:
       - "&7This player has no punishment records."
   STATS-WIPE-MENU:
@@ -1108,7 +1018,7 @@ MENUS:
       - "&7Status: {state}"
       - "&7Key: &f{feature_key}"
       - ''
-      - "&eClick to toggle."
+      - "&eNyalakan atau matikan."
     BUTTONS:
       PREVIOUS:
         DISPLAY-NAME: "&aPrevious"
@@ -1123,7 +1033,7 @@ MENUS:
         LORE:
         - "&7Go to page &f{next_page}&7."
   STATS-WIPE-CONFIRM-MENU:
-    TITLE: "&8Confirm {target}"
+    TITLE: "&8Reset {target}?"
     BUTTONS:
       TARGET:
         DISPLAY-NAME: '&#6BF18D{target}'
@@ -1142,11 +1052,11 @@ MENUS:
         - "&7Affected records: &f{count}"
   CONFIRM-KILL-MENU:
     TITLE: "&8Confirm kill"
-    CONFIRM-BUTTON:
+    ACCEPT-BUTTON:
       TITLE: "&aConfirm"
       LORE:
-      - "&7Click to confirm suicide."
-    CANCEL-BUTTON:
+      - "&7Ya, bangkitkan aku lagi"
+    DECLINE-BUTTON:
       TITLE: "&cCancel"
       LORE:
       - "&7Click to cancel and live."
@@ -1166,12 +1076,12 @@ MENUS:
         DISPLAY-NAME: "&#6BF18DFilter Status"
         LORE:
         - "&7Saat ini: &f{state_filter}"
-        - "&aKlik untuk mengubah"
+        - "&aPilihan berikutnya"
       SORT:
         DISPLAY-NAME: "&#6BF18DUrutan"
         LORE:
         - "&7Saat ini: &f{sort_order}"
-        - "&aKlik untuk mengubah"
+        - "&aPilihan berikutnya"
       SEARCH:
         DISPLAY-NAME: "&#6BF18DCari"
         LORE:
@@ -1225,7 +1135,7 @@ MENUS:
       - ""
       - "&7Berubah pikiran nanti? Jalankan"
       - "&f/voicechatconsent revoke"
-    CONFIRM-BUTTON:
+    ACCEPT-BUTTON:
       DISPLAY-NAME: "&aKonfirmasi"
       LORE:
       - "&fKlik untuk menyalakan voice chat"
@@ -1286,72 +1196,28 @@ CONFIG:
         TITLE: "Lelang -> Barang Kamu"
       CLAIMS:
         TITLE: "Lelang -> Barang Kamu"
-  BILLFORD:
-    ANNOUNCE_MESSAGE: '&6&l[Billford] &etrade has rotated! &7new trade is live. &bnext
-      change in &f{countdown}&b.'
-    GUI:
-      TITLE: "&8&lBillford &7trade"
-      INPUT_NAME: '&f{item}'
-      INPUT_LORE:
-      - "&7Cost: &f{amount}x &e{item}"
-      - ''
-      - "&8Must already be in your inventory."
-      REWARD_NAME: "&aReward"
-      REWARD_LORE:
-      - "&7Reward: &a{amount}x &f{item}"
-      - '{money_line}'
-      - '{shard_line}'
-      - ''
-      - "&8Granted when the trade succeeds."
-      COUNTDOWN_NAME: '&e{trade_name}'
-      COUNTDOWN_LORE:
-      - "&7Next rotation: &b{countdown}"
-      - ''
-      - "&8Trade &f{trade_id} &8of &f{trade_count}"
-      INFO_NAME: "&6Trade info"
-      INFO_LIMITED_LORE:
-      - "&7Trades: &f{used} &7/ &f{limit}"
-      - '{status_line}'
-      INFO_UNLIMITED_LORE:
-      - "&7Trades done: &f{used}"
-      - "&aUnlimited trades this rotation."
-      CONFIRM_BUTTON:
-        NAME: "&a&lConfirm trade"
-        LORE:
-        - "&7Bring the required items,"
-        - "&7Then click to exchange them."
-        - ''
-        - "&a&lClick to confirm"
-      LIMIT_BUTTON:
-        NAME: "&c&lLimit dan"
-        LORE:
-        - "&cYou already used this deal enough"
-        - "&cFor the current rotation."
-        - "&7Come back after the next refresh."
   RTP:
     MESSAGES:
-      DISABLED: "&cRtp is currently disabled."
+      DISABLED: "&cTeleportasi acak sedang dimatikan."
       PLAYTIME-REQUIRED: "&cAnda membutuhkan setidaknya {required} jam bermain untuk
         rtp ke {world}. &7(sekarang: {current}j)"
-      COOLDOWN: "&cYou can't rtp for another {remaining}s."
-      MAX-PLAYERS: "&cToo many players are using rtp right now. please try again later."
-      WORLD-NOT-EXIST: "&cThe world does not exist."
-      SEARCHING: "&aSearching for a safe location in {world}..."
+      COOLDOWN: "&cTunggu {remaining} detik sebelum teleportasi acak berikutnya."
+      SEARCHES-FULL: "&cSemua slot pencarian terpakai. Coba lagi sebentar lagi."
+      WORLD-MISSING: "&cTidak ada dunia dengan nama itu."
+      SEARCHING: "&aMencari tempat aman di {world}..."
       TP-WARNING: "&eDo not move for &b{countdown}&e seconds or the teleport will
         be canceled."
       SEARCH-ACTIONBAR: "&7Searching {world}... &b{elapsed}s &8(&f{attempts}/{max_attempts}&8)"
       SEARCH-FOUND-ACTIONBAR: "&aSafe location found in {world}! &7preparing teleport..."
-      SAFE-LOCATION-FOUND: "&aSafe location found at: x:{x} y:{y} z:{z}"
-      MAX-ATTEMPTS: "&cTidak menemukan lokasi aman setelah %attempts% percobaan."
-      DESTINATION-DISABLED: "&cThis dan currently disabled."
-      UNSAFE-LOCATION: "&cThe location at x:{x} y:{y} z:{z} was rejected: {reason}"
-    RTP-MENU:
+      NOTHING-FOUND: "&cTidak ada tempat aman setelah %attempts% percobaan. Coba lagi."
+      DESTINATION-CLOSED: "&cDunia itu ditutup untuk teleportasi acak."
+    RTP-PICKER-MENU:
       TITLE: "&8Rtp menu"
       BUTTONS:
         OVERWORLD:
           DISPLAY-NAME: "&#4B72FFOverworld"
           LORE:
-          - "&fClick to randomly teleport"
+          - "&fMendarat di suatu tempat di dunia ini"
           - ''
           - "&7Players: &b{players}"
           - "&7Range: &b{min_radius}-{max_radius}"
@@ -1359,7 +1225,7 @@ CONFIG:
         NETHER:
           DISPLAY-NAME: "&#FF4B4BNether"
           LORE:
-          - "&fClick to randomly teleport"
+          - "&fMendarat di suatu tempat di dunia ini"
           - ''
           - "&7Players: &b{players}"
           - "&7Range: &b{min_radius}-{max_radius}"
@@ -1368,7 +1234,7 @@ CONFIG:
         THE_END:
           DISPLAY-NAME: "&#A84BFFThe End"
           LORE:
-          - "&fClick to randomly teleport"
+          - "&fMendarat di suatu tempat di dunia ini"
           - ''
           - "&7Players: &b{players}"
           - "&7Range: &b{min_radius}-{max_radius}"
@@ -1391,7 +1257,7 @@ CONFIG:
         MATCH-FAILED: "&c[RTP Queue] &fTidak ada lokasi aman untuk pertemuan ini, kamu kembali ke antrean."
         MATCH-ABANDONED: "&c[RTP Queue] &fPemain lain keluar sebelum dimulai, kamu kembali ke antrean."
   AMETHYST_TOOLS:
-    AMETHYST-TOOLS:
+    AMETHYST-GEAR:
       DRILL:
         NAME: '&#9B59B6&lAmethyst drill'
         LORE:
@@ -1401,7 +1267,7 @@ CONFIG:
         - "&#9B59B6✦ Self destruct"
         - '&#BDC3C7{time}'
       CHOPPER:
-        NAME: '&#9B59B6&lAmethyst tree chopper'
+        NAME: '&#9B59B6&lKapak Tebang Amethyst'
         LORE:
         - '&#BDC3C7Chops &einstantly'
         - '&#BDC3C7Vein-style breaking'
@@ -1409,9 +1275,9 @@ CONFIG:
         - "&#9B59B6✦ Self destruct"
         - '&#BDC3C7{time}'
       SELL-AXE:
-        NAME: '&#9B59B6&lAmethyst sell axe'
+        NAME: '&#9B59B6&lKapak Jual Amethyst'
         LORE:
-        - '&#BDC3C7Instantly sells all items in a chest'
+        - '&#BDC3C7Menjual seluruh isi peti sekaligus'
         - '&#BDC3C7Right-click a chest to sell'
         - ''
         - "&#9B59B6✦ Self destruct"
@@ -1427,7 +1293,7 @@ CONFIG:
       BUCKET:
         NAME: '&#9B59B6&lAmethyst bucket'
         LORE:
-        - '&#BDC3C7Drains &e27 water blocks &7at once'
+        - '&#BDC3C7Menyerap &e27 blok air &7sekali pakai'
         - '&#BDC3C7Right-click water to drain'
         - ''
         - "&#9B59B6✦ Self destruct"
@@ -1447,7 +1313,7 @@ CONFIG:
       EXPIRED: "{prefix}&#BDC3C7Your &e{tool} &7has &cexpired &7and self-destructed!"
       EXCLUDED-WORLD: "{prefix}&#BDC3C7Amethyst tools cannot be used in this world."
       DRILL-BREAK: "{prefix}&#BDC3C7&eAmethyst drill &7broke &e{count} &7blocks."
-      CHOP-BREAK: "{prefix}&#BDC3C7&eAmethyst tree chopper &7chopped &e{count} &7logs."
+      CHOP-BREAK: "{prefix}&#BDC3C7&eKapak Tebang Amethyst &7menebang &e{count} &7kayu."
       SELL-SUCCESS: "{prefix}&#BDC3C7Sold all chest contents for &a${amount}&7."
       SELL-EMPTY: "{prefix}&#BDC3C7That chest is empty or has no sellable items."
       SELL-FAILED: "{prefix}&#BDC3C7The sale failed. no items were removed."
@@ -1456,14 +1322,14 @@ CONFIG:
       BUCKET-NO-WATER: "{prefix}&#BDC3C7No water blocks found nearby."
       BOOSTER-ACTIVATED: "{prefix}&#BDC3C7&eShard booster &7activated! &e4x &7shards
         for &e60 minutes&7."
-      BOOSTER-ALREADY: "{prefix}&#BDC3C7You already have an active shard booster!"
+      BOOSTER-ALREADY: "{prefix}&#BDC3C7Masih ada shard booster yang berjalan."
       NO-PERMISSION: '{prefix}&#BDC3C7You do not have permission to use this item.'
       WRONG-OWNER: "{prefix}&#BDC3C7This amethyst tool is bound to another player."
       GIVE-SUCCESS: "{prefix}&#BDC3C7Memberikan &e{type} &7kepada &e{player}&7. &8({time})"
       GIVE-QUEUED: "{prefix}&#BDC3C7Antrian &e{type} &7untuk &e{player}&7. Mereka akan menerimanya selama &e{time} &7saat online."
       GIVE-FAILED: "{prefix}&#BDC3C7Gagal membuat &e{type}&7. Periksa config amethyst-tools."
-      GIVE-PLAYER-NOT-FOUND: "{prefix}&#BDC3C7Player tidak ditemukan: &e{player}"
-      RECEIVED: "{prefix}&#BDC3C7Kamu mendapatkan &e{type} &7selama &e{time}&7."
+      GIVE-PLAYER-NOT-FOUND: "{prefix}&#BDC3C7Tidak ada pemain bernama &e{player}&7."
+      RECEIVED: "{prefix}&#BDC3C7Selamat menikmati &e{type}&7, berlaku &e{time}&7."
       PLAYER-ONLINE: "&aOnline"
       PLAYER-OFFLINE: "&7Offline ({time} last online)"
       DURATION-INVALID: "{prefix}&#BDC3C7Durasi tidak valid. Gunakan &e1h&7, &e5h&7, &e1d&7, atau jumlah detik."
@@ -1488,19 +1354,19 @@ CONFIG:
       ECSEE-DISABLED: "&cThe /ecsee command is disabled."
       ECSEE-NO-PERMISSION: '&cYou do not have permission to use this command.'
       ECSEE-USAGE: "&cUsage: /ecsee <player>"
-      ECSEE-PLAYER-NOT-FOUND: "&cPlayer &f{player} &cwas not found."
+      ECSEE-PLAYER-NOT-FOUND: "&cTidak ada yang bernama &f{player}&c."
       ECSEE-OPEN-FAILED: "&cFailed to open &f{target}'s &cender chest. please try
         again."
       ROWS-DOWNGRADED: "&eEnder chest kamu sekarang {rows} baris. {amount} item yang tidak muat lagi sudah dikembalikan ke kamu."
   INVSEE:
     INVSEE:
-      TITLE: '&8Inventory of {player}'
+      TITLE: '&8Inventaris {player}'
     MESSAGES:
-      NO-PERMISSION: '&cYou do not have permission.'
+      NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
       FEATURE-DISABLED: "&cThe invsee system is disabled."
       PLAYER-NOT-ONLINE: "&cThat player must be online."
-      PLAYER-NOT-FOUND: "&cPlayer not found."
-      SELF-VIEW-DISABLED: "&cYou cannot invsee yourself."
+      PLAYER-NOT-FOUND: "&cTidak ada pemain dengan nama itu."
+      SELF-VIEW-DISABLED: "&cInventarismu sendiri tidak bisa dibuka dengan cara ini."
       EDIT-CONFLICT: "&eAnother staff member is already editing &f{target}&e. opened
         in read-only mode."
       TARGET-LOGGED-OUT: "&eThis inventory is now a frozen snapshot because &f{target}&e
@@ -1510,14 +1376,14 @@ CONFIG:
       RELOAD-SUCCESS: "&aInvsee config reloaded."
   FREEZE:
     FREEZE:
-      STATUS_ON: '&a&lOn'
-      STATUS_OFF: '&c&lOff'
-      MESSAGE: '&bFreeze &a%player% &7is now %status%'
-      QUIT_MESSAGE: '&c[Freeze] &4%player% &cleft while frozen on &4%server%'
+      STATE-FROZEN: '&a&lOn'
+      STATE-FREE: '&c&lOff'
+      MESSAGE: '&bFreeze &8» &a%player%&7: %status%'
+      LOGOUT-MESSAGE: '&c[Freeze] &4%player% &ckeluar dari &4%server% &csaat dibekukan'
     MESSAGES:
-      NO-PERMISSION: '&cYou do not have permission.'
+      NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
       FEATURE-DISABLED: "&cThe freeze system is disabled."
-      PLAYER-NOT-FOUND: "&cPlayer not found."
+      PLAYER-NOT-FOUND: "&cTidak ada pemain dengan nama itu."
       TARGET-OFFLINE: "&cThat player must be online."
       TARGET-EXEMPT: "&cYou cannot freeze that player."
       SELF-TARGET: "&cYou cannot freeze yourself."
@@ -1585,7 +1451,7 @@ CONFIG:
         title: '&c&lDefeat!'
         subtitle: '&c<opponent> &fWon this match!'
       draw:
-        title: '&e&lDraw!'
+        title: '&e&lSERI'
         subtitle: '&fTime''s up - no winner.'
         message: '&e[Timer] &ftime limit reached! match ended as a &edraw &f- streaks
           unchanged.'
@@ -1593,7 +1459,7 @@ CONFIG:
       QUEUE:
         TITLE: "&8Casual queue"
       CREATE:
-        TITLE: "&8Create duel -> {player}"
+        TITLE: "&8Duel melawan {player}"
       CLAIMS:
         TITLE: "&8Duel claims"
   CRATES:
@@ -1609,19 +1475,19 @@ CONFIG:
           LORE:
           - "&7Close this menu."
       CONFIRM-MENU:
-        CONFIRM-BUTTON:
+        ACCEPT-BUTTON:
           DISPLAY-NAME: "&aConfirm"
           LORE:
           - "&7Claim &f{reward}&7 from"
           - '&b{crate}&7.'
-        CANCEL-BUTTON:
+        DECLINE-BUTTON:
           DISPLAY-NAME: "&cCancel"
           LORE:
           - "&7Return to the reward list."
       HOLOGRAM:
         LINES:
         - '{crate}'
-        - '&7Right-click to open'
+        - '&7Buka dengan klik kanan'
       GACHA:
         TITLE: '&8Rolling reward'
   SPAWNERS:
@@ -1649,7 +1515,7 @@ CONFIG:
       RELOADED: "&aSpawnstash settings reloaded."
       DISABLED: "&cSpawnstash dan seterusnya."
       PLAYER-ONLY: "&cOnly players can use this command."
-      NO-PERMISSION: '&cYou do not have permission.'
+      NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
       NO-ACTIVE: "&cNo active stash found."
       BLOCKED-BREAK: "&cThis stash is protected. use &f/spawnstash hapus &cto rollback
         it terdekat."
@@ -1662,10 +1528,10 @@ CONFIG:
       - "&8[&eSpawnstash&8] &f{player} &7triggered &e{reason}&7 on stash &f#{id}&7
         (&f{type}&7)"
       - "&7Location: &f{world} {x}, {y}, {z} &8| &7created by: &f{creator}"
-      ALERT-HOVER: "&eClick to teleport to &f{player}"
+      ALERT-HOVER: "&elompat ke &f{player}"
   NETWORK:
     NETWORK:
-      SERVER_STATUS: '&6%server% &eIs now %status%&e.'
+      SERVER_STATUS_LINE: '&eServer &6%server%&e: %status%'
     MAINTENANCE:
       MESSAGES:
         ENTERING: "&e[Maintenance] &7server is entering maintenance. moving you to
@@ -1692,7 +1558,7 @@ CONFIG:
         MESSAGE: '&aVanished &7>> &fyou are hidden from regular players'
     FAKE-PLAYER:
       MESSAGES:
-        NO-PERMISSION: '&cYou do not have permission.'
+        NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
         PLAYER-ONLY: "&cOnly players can use this command."
         DEPENDENCY-MISSING: "&cProtocollib dan /fakeplayer. install protocollib and
           restart the server."
@@ -1705,34 +1571,34 @@ CONFIG:
         ALERT:
         - "&8[&cFakeplayer&8] &f{player} &7tracked bait &f{fakeplayer}&7 through blocks."
         - "&7Location: &f{world} {x}, {y}, {z} &8| &7created by: &f{creator}"
-        ALERT-HOVER: "&eClick to teleport to &f{player}"
-    ITEMS:
+        ALERT-HOVER: "&eLompat ke &f{player}"
+    TOOLS:
       VANISH:
         ENABLED:
-          NAME: '&aVanished'
+          NAME: '&aKamu Tersembunyi'
           LORE:
-          - '&7Click to disable vanish'
+          - '&7Terlihat lagi oleh pemain'
         DISABLED:
-          NAME: '&7Unvanished'
+          NAME: '&7Kamu Terlihat'
           LORE:
-          - '&7Click to enable vanish'
+          - '&7Sembunyi dari pemain lain'
       FREEZE:
-        NAME: '&bFreeze player'
+        NAME: '&bTahan Pemain'
         LORE:
-        - '&7Right-click a player to freeze them'
-        - '&7Left-click to see frozen players'
-      STAFF_LIST:
-        NAME: '&eStaff list'
+        - '&7Klik kanan seseorang untuk menahannya di tempat'
+        - '&7Klik kiri untuk daftar pemain yang dibekukan'
+      ONLINE_STAFF:
+        NAME: '&eStaf Online'
         LORE:
-        - '&7Click to view online staff members'
-      BETTER_VIEW:
-        NAME: '&eBetter view'
+        - '&7Lihat staf yang sedang online'
+      CLEAR_VIEW:
+        NAME: '&ePandangan Jernih'
         LORE:
-        - '&7Click to toggle better view mode'
-      RANDOM_TELEPORT:
-        NAME: '&eRandom teleport'
+        - '&7Penglihatan malam dan terbang, nyala atau mati'
+      JUMP_TO_PLAYER:
+        NAME: '&eKunjungi Pemain'
         LORE:
-        - '&7Click to teleport to a random player'
+        - '&7Kunjungi pemain secara acak'
       SPECTATOR:
         ENABLED:
           NAME: '&aSpectating'
@@ -1754,7 +1620,7 @@ CONFIG:
         EMPTY-LORE:
         - "&7There are no active frozen players."
     MESSAGES:
-      NO-PERMISSION: '&cYou do not have permission.'
+      NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
       FEATURE-DISABLED: "&cStaff mode currently disabled."
       PLAYER-ONLY: "&cOnly players can use this command."
       ENABLED: "&aStaff mode enabled."
@@ -1770,7 +1636,7 @@ CONFIG:
       SPECTATOR-ON: '&aSpectator enabled.'
       SPECTATOR-OFF: '&cSpectator disabled.'
       RANDOM-TELEPORT-NO-TARGET: "&cNo eligible player found."
-      RANDOM-TELEPORT-SUCCESS: "&eTeleported to &f{player}&e."
+      RANDOM-TELEPORT-SUCCESS: "&eKamu sekarang bersama &f{player}&e."
       RESTORE-FAILED: "&cStaff dan restore failed. contact an admin."
       RECOVERED-AFTER-RESTART: "&eStaff mode was disabled because the server restarted.
         your inventory was restored."
@@ -1785,7 +1651,7 @@ CONFIG:
     DISPLAY:
       FORMAT: '&#00FC00$ &f{price}'
     BROWSER:
-      TITLE: '&8Harga barang'
+      TITLE: '&8Harga Tiap Barang'
       ITEM:
         NAME: '&b{item}'
         LORE:
@@ -1806,14 +1672,14 @@ CONFIG:
         TITLE: "&8Hidden players - {page}/{pages}"
     MESSAGES:
       PLAYER-ONLY: "&cOnly players can use this command."
-      NO-PERMISSION: '&cYou do not have permission.'
+      NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
       DEPENDENCY-MISSING: "&cHide requires protocollib to be installed and enabled."
       DISABLED: "&cThe hide feature is currently disabled."
       IN-COMBAT: "&cYou cannot change your hide state while in combat."
       COOLDOWN: "&cWait &f{seconds}s &cbefore changing hide again."
       ALREADY-HIDDEN: "&cYou are already using that hide identity."
       NOT-HIDDEN: "&cThat player is not hidden."
-      PLAYER-NOT-FOUND: "&cPlayer not found."
+      PLAYER-NOT-FOUND: "&cTidak ada pemain dengan nama itu."
       INVALID-ALIAS: "&cThat disguise alias is not configured or is invalid."
       INVALID-SKIN: "&cUnable to resolve that skin name or url."
       SKIN-SEARCHING: "&7Searching skin for &f{skin}&7..."
@@ -1840,7 +1706,7 @@ CONFIG:
         cancel:
           name: '&#39FF14Cancel'
           lore:
-          - '&fClick to return'
+          - '&fKembali'
         confirm:
           name: '&#39FF14Confirm'
           lore:
@@ -1893,7 +1759,7 @@ MESSAGES:
     LISTING_NOT_ACTIVE: "&cThat dan is no longer active."
     NOT_YOUR_LISTING: "&cThat listing does not belong to you."
     CANNOT_BUY_OWN: "&cYou cannot buy your own listing."
-    NOT_ENOUGH_MONEY: "&cYou do not have enough money."
+    NOT_ENOUGH_MONEY: "&cUangmu belum cukup."
     FULL_INVENTORY: "&cYou need dan inventory space to buy that item."
     ITEM_LISTED: "&fKamu memasang {amount} {item} seharga &a$ &f{price}"
     ITEM_LISTED_ACTION_BAR: "&fKamu memasang {amount} {item} seharga &a$ &f{price}"
@@ -1909,24 +1775,24 @@ MESSAGES:
     SEARCH_PROMPT: "&6&lAuctionhouse &8» &etype an item name in chat to search the
       auction house."
   TEAM:
-    NO-TEAM: "&cYou don't have a team. type /team buat (nama) to create a team."
-    ALREADY-EXISTS: "&cYou cannot create a team with this name, it is already taken."
-    TEAM-CREATED: "&aTeam created."
-    TEAM-DISBANDED: "&7Team disbanded."
-    ALREADY-IN-TEAM: "&cYou are already in a team."
-    NOT-LEADER: "&cYou are not the leader."
-    PLAYER-NO-INVITES: "&cThis player not accept invitations."
-    PLAYER-IN-TEAM: "&c{player} Is already in a team."
-    TEAM-FULL: "&cTeam has reached the maximum members."
-    INVITE-SENT: "&eYou have invited &a{player} &eto join the team."
-    NO-PENDING-INVITES: "&cYou have no pending invites for &6{team}&c."
-    JOIN-SUCCESS: "&aYou have joined to &e{team}&a."
-    CANT-KICK-SELF: "&cYou cannot kick yourself!"
-    KICK-SUCCESS: "&aSuccessfully kicked &7({player})."
-    KICKED-FROM-TEAM: "&aYou dan seterusnya."
-    PLAYER-NOT-IN-TEAM: "&c{player} Is not a member of your team."
-    TEAM-CHAT-ENABLED: "&7You enabled team chat."
-    TEAM-CHAT-DISABLED: "&7You disabled team chat."
+    NOT-A-MEMBER: "&cKamu belum punya tim. Buat dengan /team create (name)."
+    NAME-TAKEN: "&cNama itu sudah dipakai tim lain."
+    CREATED: "&aTimmu sudah siap."
+    DISBANDED: "&7Timmu sudah bubar."
+    ALREADY-A-MEMBER: "&cKeluar dulu dari timmu sekarang."
+    LEADER-ONLY: "&cHanya ketua tim yang bisa melakukannya."
+    TARGET-REFUSES-INVITES: "&cPemain ini mematikan undangan tim."
+    TARGET-HAS-TEAM: "&c{player} sudah punya tim."
+    ROSTER-FULL: "&cTidak ada tempat kosong lagi di tim."
+    INVITE-DELIVERED: "&eUndanganmu sudah dikirim ke &a{player}&e."
+    NO-OPEN-INVITES: "&cTidak ada undangan dari &6{team}&c."
+    JOINED: "&aSelamat datang di &e{team}&a."
+    SELF-KICK-BLOCKED: "&cKalau mau keluar sendiri, pakai /team leave."
+    MEMBER-REMOVED: "&aKamu mengeluarkan &7{player} &adari tim."
+    REMOVED-NOTICE: "&cKamu dikeluarkan dari tim."
+    TARGET-NOT-A-MEMBER: "&c{player} bukan anggota timmu."
+    CHAT-MODE-ON: "&7Pesanmu sekarang masuk ke obrolan tim."
+    CHAT-MODE-OFF: "&7Pesanmu kembali terlihat oleh semua orang."
     NO-MANAGE-PERMISSION: '&cYou don''t dan invite or kick teammates.'
     NO-EDIT-HOME-PERMISSION: '&cYou don''t dan permission to edit the team home.'
     NO-VISIT-HOME-PERMISSION: '&cYou don''t dan visit the team home.'
@@ -1934,31 +1800,31 @@ MESSAGES:
     NO-PVP-PERMISSION: '&cYou don''t dan permission to change team pvp.'
     TEAM-PVP-ENABLED: "&7Team pvp is now &aenabled&7."
     TEAM-PVP-DISABLED: "&7Team pvp dan &cdisabled&7."
-    NO-TEAM-HOME: "&7Your team does not have a home."
-    TEAM-HOME-DELETED: "&7Team home deleted."
-    TEAM-HOME-SET: "&7Team home set"
-    TEAM-NOT-EXIST: "&cUser/team does not exist."
-    INVITED-TO-JOIN: "&7You have been invited to join the &a{team}&7 team!"
-    CLICK-TO-JOIN: "&b[Click to join]"
-    HOVER-JOIN: "&eClick to join the {team} team."
-    OR-TYPE-COMMAND: "&7Atau ketik &f{command}&7 untuk bergabung."
-    JOINED-BROADCAST: "&a{player} &eHas joined the team."
-    CANNOT-INVITE-YOURSELF: "&cYou cannot invite yourself!"
-  CHAT-MANAGER:
+    HOME-MISSING: "&7Timmu belum menentukan rumah."
+    HOME-REMOVED: "&7Rumah tim sudah dihapus."
+    HOME-SAVED: "&7Di sinilah rumah tim sekarang."
+    UNKNOWN-TEAM: "&cTidak ada pemain atau tim dengan nama itu."
+    INVITE-LINE: "&7Tim &a{team}&7 ingin kamu bergabung."
+    INVITE-CLICK-LINE: "&b[Terima]"
+    INVITE-HOVER: "&eJadi anggota {team}"
+    INVITE-COMMAND-LINE: "&7Perintah &f{command}&7 juga bisa dipakai."
+    JOIN-BROADCAST: "&a{player} &esekarang bagian dari tim."
+    SELF-INVITE-BLOCKED: "&cPilih orang selain dirimu."
+  CHAT-CONTROL:
     HELP:
     - ''
-    - "&b&lChat manager &7(commands)"
+    - "&b&lKendali Obrolan"
     - ''
-    - "&f/chat Bisu &7- to mute global chat."
-    - "&f/chat Bersuara &7- to unmute global chat."
-    - "&f/chat Penundaan (waktu) &7- to add delay to global chat."
-    - "&f/chat Jelas &7- to clear global chat."
+    - "&f/chat mute &7- tidak ada yang bisa menulis"
+    - "&f/chat unmute &7- semua bisa menulis lagi"
+    - "&f/chat delay (time) &7- jeda antara dua pesan"
+    - "&f/chat clear &7- mengosongkan obrolan"
     - ''
-    MUTED: "&aGlobal chat is now muted."
-    UNMUTED: "&aGlobal dan is now unmuted."
-    DELAY: "&7Chat is now delayed &a%delay% &7seconds and delay is &a%status%"
-    CLEARED: "&aGlobal chat is cleared."
-    NO-PERMISSION: '&cYou do not have permission.'
+    MUTED: "&aObrolan global ditutup."
+    UNMUTED: "&aObrolan global dibuka lagi."
+    DELAY: "&7Mode lambat &a%status%&7: satu pesan tiap &a%delay% &7detik."
+    CLEARED: "&aObrolan sudah dikosongkan."
+    NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
     DISABLED: "&cChat command is currently disabled."
     INVALID-DELAY: "&cInvalid delay. use a number between 0 and {max}."
     STATUS-ENABLED: "Enabled"
@@ -1966,115 +1832,111 @@ MESSAGES:
     GLOBAL-MUTED-BLOCK: "&cGlobal chat is currently muted."
     GLOBAL-DELAY-BLOCK: "&cYou must wait &f{seconds}s &cbefore chatting again."
   IGNORE:
-    ADDED: "&7%player% &cHas been added to your ignore list."
-    REMOVED: "&7%player% &cHas been removed from your ignore list."
+    ADDED: "&7Kamu tidak lagi melihat pesan dari &c%player%&7."
+    REMOVED: "&7Kamu bisa melihat pesan dari &a%player% &7lagi."
     USAGE: "&cUsage: /ignore <player|list>"
     UNIGNORE-USAGE: "&cUsage: /unignore <player>"
     PLAYER-ONLY: "&cOnly players can use this command."
-    NO-PERMISSION: '&cYou do not have permission.'
+    NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
     DISABLED: "&cIgnore command is currently disabled."
-    CANNOT-IGNORE-SELF: "&cYou cannot ignore yourself."
-    PLAYER-NOT-FOUND: "&cPlayer not found."
+    CANNOT-IGNORE-SELF: "&cNamamu sendiri tidak bisa masuk daftar abaikan."
+    PLAYER-NOT-FOUND: "&cTidak ada pemain dengan nama itu."
     NOT-IGNORED: "&7%player% &cIs not in your ignore list."
     LIST-EMPTY: "&7You are not ignoring anyone."
     LIST-HEADER: "&8&m-------- &cIgnored players &7(%count%) &8&m--------"
     LIST-ENTRY: '&8- &7%player%'
     MESSAGE-BLOCKED-SENDER: "&cYou cannot message %player%."
     ERROR: "&cCould not update your ignore list."
-  PRIVATE_MESSAGES:
-    PM_ENABLED: "&aPrivate messages are now enabled"
-    PM_DISABLED: "&cPrivate messages are now disabled"
+  DM-TOGGLE:
+    RECEIVING_ON: "&aPemain bisa mengirimimu pesan lagi."
+    RECEIVING_OFF: "&cSekarang tidak ada yang bisa mengirimimu pesan."
   MESSAGES:
-    CANNOT_MESSAGE_SELF: "&cYou cannot message yourself!"
-    PLAYER_BLOCKED: "&c%player% Has blocked you."
-    PMS_DISABLED: "&c%player% Dan seterusnya."
-    NO_CONVERSATION: "&cYou are currently not in conversation with anyone or the player
-      is offline."
-    SENDER_FORMAT: "&e(To &a%player%&e) %message%"
-    RECEIVER_FORMAT: "&e(From &a%player%&e) %message%"
+    SELF_DM_BLOCKED: "&cKirim pesan ke orang selain dirimu."
+    TARGET_IGNORES_YOU: "&c%player% mengabaikanmu."
+    TARGET_DMS_OFF: "&c%player% tidak menerima pesan pribadi."
+    NOBODY_TO_REPLY: "&cTidak ada yang bisa dibalas, atau orangnya sudah offline."
+    OUTGOING_FORMAT: "&8[&7saya &8» &a%player%&8] &f%message%"
+    INCOMING_FORMAT: "&8[&a%player% &8» &7saya&8] &f%message%"
     CLICK_TO_REPLY: "&7Klik untuk membalas"
     USAGE: "&cUsage: /msg <player> <message>"
     REPLY_USAGE: "&cUsage: /reply <message>"
-    PLAYER_NOT_ONLINE: "&cPlayer not online."
+    PLAYER_NOT_ONLINE: "&cPemain itu sedang offline."
     PLAYER_ONLY_REPLY: "&cOnly dan /reply."
     PLAYER_ONLY: "&cOnly players can use this command."
-    NO_PERMISSION: '&cYou do not have permission.'
-    DISABLED: "&cPrivate messages are currently disabled."
+    NO_PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
+    DISABLED: "&cPesan pribadi dimatikan di server ini."
   PRIVATE-MESSAGE:
     USAGE: "&cUsage: /msg <player> <message>"
     REPLY-USAGE: "&cUsage: /reply <message>"
     PLAYER-ONLY-REPLY: "&cOnly dan /reply."
-    NO-PERMISSION: '&cYou do not have permission.'
-    DISABLED: "&cPrivate messages are currently disabled."
-    PLAYER-NOT-ONLINE: "&cPlayer not online."
-    CANNOT-MESSAGE-SELF: "&cYou cannot message yourself!"
-    NO-REPLY-TARGET: "&cYou are currently not in conversation with anyone or the player
-      is offline."
-    SENT: "&e(To &a%player%&e) %message%"
-    RECEIVED: "&e(From &a%player%&e) %message%"
-    PM-ENABLED: "&aPrivate messages are now enabled"
-    PM-DISABLED: "&cPrivate messages are now disabled"
+    NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
+    DISABLED: "&cPesan pribadi dimatikan di server ini."
+    PLAYER-NOT-ONLINE: "&cPemain itu sedang offline."
+    CANNOT-MESSAGE-SELF: "&cKirim pesan ke orang selain dirimu."
+    NO-REPLY-TARGET: "&cTidak ada yang bisa dibalas, atau orangnya sudah offline."
+    SENT: "&8[&7saya &8» &a%player%&8] &f%message%"
+    RECEIVED: "&8[&a%player% &8» &7saya&8] &f%message%"
+    PM-ENABLED: "&aPemain bisa mengirimimu pesan lagi."
+    PM-DISABLED: "&cSekarang tidak ada yang bisa mengirimimu pesan."
   TPAUTO:
-    ENABLED: "&7You turned on tpauto."
-    DISABLED: "&7You turned off tpauto."
-    ACTION-BAR: "&fYou have tpauto on."
+    ENABLED: "&7Permintaan teleportasi sekarang diterima otomatis."
+    DISABLED: "&7Kamu kembali memutuskan sendiri permintaan teleportasi."
+    ACTIONBAR-TEXT: "&fYou have tpauto on."
   TPAHEREAUTO:
     ENABLED: "&7You turned on tpahere auto-accept."
     DISABLED: "&7You turned off tpahere auto-accept."
   PHANTOM:
-    ENABLED: "&7You disabled phantoms spawning close to you"
-    DISABLED: "&7You enabled phantoms spawning close to you"
-  CLEAR-LAG:
-    COUNTDOWN: "&7Entities will be removed in &b{seconds} &7seconds."
-    SUCCESS: "&7Total of &b{total} &7entities have been cleared."
+    ENABLED: "&7Phantom sekarang menjauh darimu."
+    DISABLED: "&7Phantom bisa menemukanmu lagi."
+  ENTITY-SWEEP:
+    COUNTDOWN: "&7Barang jatuh dan mob akan hilang dalam &b{seconds} &7detik."
+    SUCCESS: "&7Membersihkan &b{total} &7entitas."
   TELEPORT:
-    SUCCESS: "&7You have been teleported successfully"
-    COUNTDOWN: "&7Teleporting in &b{seconds}&7 seconds"
+    SUCCESS: "&7Kamu sudah sampai."
+    COUNTDOWN: "&7Jangan bergerak, berangkat dalam &b{seconds}&7 detik"
     WARNING: "&eDo not move for &b{seconds}&e seconds. if you move, the teleport will
       be canceled."
-    CANCELED: "&cTeleport canceled because you moved."
-    TO_PLAYER: "&eTeleported &7to %player%"
-    HERE: "&eTeleported &7%player% to your location"
-    HERE_TARGET: "&eYou were teleported to &7%sender%"
-    ALL: "&eTeleported &7all players to your location"
-    ALL_TARGET: "&eYou were teleported to &7%sender%"
-    POSITION: "&7Teleported to: &e%x%,%y%,%z% &7(%world%)"
-    TOP: "&eTeleported &7to the highest position"
-  SHARD-BOOSTER:
-    ACTIVATED: "&aYou have activated your &5shard booster &afor 24h."
-    ALREADY-ACTIVATED: "&cYou active shard booster."
-    EXPIRED: "&cYour shard dan booster has expired."
+    CANCELED: "&cKamu bergerak, jadi teleportasi dibatalkan."
+    MOVED_TO_TARGET: "&eKamu sekarang bersama &7%player%"
+    HERE: "&7%player% &esekarang bersamamu"
+    PULLED_NOTICE: "&7%sender% &emembawamu ke tempatnya"
+    ALL: "&7Semua orang &esekarang bersamamu"
+    EVERYONE_NOTICE: "&7%sender% &emembawamu ke tempatnya"
+    POSITION: "&7Kamu sekarang di &e%x%, %y%, %z% &7di %world%"
+    TOP: "&eKamu sekarang di &7blok tertinggi di sini"
+  BOOSTER:
+    ACTIVATED: "&a&5Shard booster &akamu aktif selama 24 jam."
+    STILL-RUNNING: "&cShard booster kamu masih aktif."
+    EXPIRED: "&cShard booster kamu sudah habis."
   TPA:
-    INVITE-SENT: "&eYou have invited &a{player} &eto teleport."
-    INVITE-HERE-SENT: "&eYou have invited &a{player} &eto teleport to you."
-    ALREADY-SENT: "&cYou have already sent the request to &6{player}."
-    REQUEST-RECEIVED: "&e[&e&lTpa request&e] &eyou have a request from &a&l{player}&e.
-      &a&l(click to accept)"
-    REQUEST-HERE-RECEIVED: "&e[&e&lTpahere request&e] &eyou ' a request from &a&l{player}&e
-      to teleport to them. &a&l(click to accept)"
-    NO-REQUEST: "&cYou have no tpa request from &a{player}."
+    INVITE-DELIVERED: "&eKamu meminta izin &a{player} &euntuk datang."
+    HERE-INVITE-DELIVERED: "&eKamu meminta &a{player} &euntuk datang kepadamu."
+    STILL-WAITING: "&cPermintaanmu ke &6{player} &cmasih menunggu."
+    REQUEST-IN: "&e[&e&lTpa&e] &a&l{player} &eingin datang kepadamu. &a&l(klik untuk mengizinkan)"
+    HERE-REQUEST-IN: "&e[&e&lTpa&e] &a&l{player} &eingin kamu datang. &a&l(klik untuk pergi)"
+    NOTHING-PENDING: "&cTidak ada permintaan dari &a{player}&c."
     NO-REQUESTS: "&cKamu tidak punya permintaan teleport."
-    OR-TYPE-COMMAND: "&7Atau ketik &f{command}&7 untuk menerima."
-    NO-SENT-REQUESTS: "&cThis teleport request doest not exist."
-    CANCELLED-REQUESTS: "&7You canceled your tpa requests."
-    NO-REQUEST-HERE: "&cYou have no tpahere request from &a{player}."
-    ACCEPTED: "&aYou have accepted the tpa request from &a{player}."
-    ACCEPTED-HERE: "&aYou have accepted the tpahere request from &a{player}."
-    YOUR-REQUEST-ACCEPTED: "&a{player} Has accepted your tpa request."
-    YOUR-REQUEST-HERE-ACCEPTED: "&a{player} Has accepted your tpahere request."
-    CANNOT-INVITE-YOURSELF: "&cYou cannot invite yourself!"
-    NOT-ACCEPTING-REQUESTS: "&cThis player dan is not accepting."
+    INVITE-COMMAND-LINE: "&7Atau ketik &f{command}&7 untuk menerima."
+    NOTHING-SENT: "&cPermintaan itu sudah tidak ada."
+    WITHDRAWN: "&7Kamu menarik kembali permintaan teleportasimu."
+    NOTHING-PENDING-HERE: "&cTidak ada undangan dari &a{player}&c."
+    ACCEPTED: "&a{player} boleh datang sekarang."
+    HERE-ACCEPTED: "&aBerangkat ke {player}."
+    TARGET-SAID-YES: "&a{player} mengizinkanmu datang."
+    TARGET-SAID-YES-HERE: "&a{player} sedang menuju tempatmu."
+    SELF-INVITE-BLOCKED: "&cPilih orang selain dirimu."
+    TARGET-REFUSES-REQUESTS: "&cPemain ini mematikan permintaan teleportasi."
   HOME:
     UNAVAILABLE: "&cHomes needs a Paper server running 1.21.6 or newer."
     NAME-PROMPT: "&7Type the home name in chat for &b{name}&7. type &ccancel &7to
       abort."
-    SET: "&7Home set"
-    DELETED: "&7Home deleted"
-    RENAME-PROMPT: "&7Type the new name for &b{name}&7 in chat. type &ccancel &7to
+    SET: "&7Rumah ini tersimpan"
+    DELETED: "&7Rumah itu sudah dihapus"
+    NEW-NAME-PROMPT: "&7Type the new name for &b{name}&7 in chat. type &ccancel &7to
       abort."
-    RENAME-SUCCESS: "&7You rename your home to &b{name}"
+    NAME-CHANGED: "&7Rumah ini sekarang bernama &b{name}"
     INVALID-NAME: "&cInvalid dan name. do not use spaces."
-    ALREADY-EXISTS: "&cA dan name already exists."
+    NAME-TAKEN: "&cA dan name already exists."
     CANCELLED: "&7Home input cancelled."
   WARP:
     PLAYER-ONLY: "&cOnly players can use this warp command."
@@ -2086,7 +1948,7 @@ MESSAGES:
     NOT-FOUND-SUGGESTION: "&7Did you mean: &b{suggestions}"
     CREATED: "&aWarp &b{name} &ahas been created."
     DELETED: "&aWarp &b{name} &ahas been deleted."
-    ALREADY-EXISTS: "&cWarp '&e{name}&c' already exists."
+    NAME-TAKEN: "&cWarp '&e{name}&c' already exists."
     INVALID-NAME: "&cInvalid warp name. use only letters, numbers, dashes, and underscores."
   WARPMANAGER:
     USAGE: "&cUsage: /warpmanager <create|delete|list> [name]"
@@ -2101,7 +1963,7 @@ MESSAGES:
     LIST-EMPTY: "&cNo portals dan seterusnya."
     ENTERED: "&eEntering {portal}&7..."
     INVALID-CUBOID: "&cThis portal is not configured correctly right now."
-    INVALID-DESTINATION: "&cThis portal destination is currently unavailable."
+    INVALID-DESTINATION: "&cPortal ini sedang tidak menuju ke mana pun."
     NO-PERMISSION: '&cYou do not have permission to use this portal.'
     IN-COMBAT: "&cYou cannot use portals while in combat."
     TELEPORT-IN-PROGRESS: "&cYou are already teleporting."
@@ -2127,7 +1989,7 @@ MESSAGES:
     INVALID-DESTINATION: "&cRtp destination '&e{destination}&c' is unavailable."
     INVALID-PRIORITY: "&cPriority must be a whole number."
     NOT-FOUND: "&cPortal '&e{id}&c' not found."
-    ALREADY-EXISTS: "&cPortal '&e{id}&c' already exists."
+    NAME-TAKEN: "&cPortal '&e{id}&c' already exists."
     CREATED: "&aPortal &e{id} &ahas been created."
     UPDATED: "&aPortal &e{id} &ahas been updated."
     HOLOGRAM-UPDATED: "&aPortal &e{id} &ahologram has been moved to your location."
@@ -2146,9 +2008,9 @@ MESSAGES:
     INFO-PERMISSION: '&7Permission: &f{permission}'
     INFO-HOLOGRAM: "&7Hologram: &f{hologram}"
   WORTH:
-    DEFAULT: "&b1 {item} &7Is now &a${price}"
-    HAND-ITEM: "&b{amount} {item} &7Is now &a${total}"
-    NO-SELLABLE: "&cThis item is not sellable."
+    DEFAULT: "&7Satu &b{item} &7laku &a${price}"
+    HELD-ITEM: "&b{amount} {item} &7laku &a${total}"
+    NOTHING-TO-SELL: "&cTidak ada yang membeli barang ini."
     CONTAINER-BREAKDOWN: "&7Base: &f${base} &8| &7contents: &f${contents}"
     RELOADED: "&aWorth config reloaded."
     NO-ADMIN-PERMISSION: '&cYou do not have permission to reload worth settings.'
@@ -2157,40 +2019,25 @@ MESSAGES:
     META-ROTATED: "&b{item} &fadalah meta farming yang baru dengan &a{multiplier}x&f dan sekarang terjual seharga &a{price_formatted}&f. Rotasi berikutnya dalam &e{countdown}&f."
   BOUNTY:
     BEDROCK_SEARCH_PROMPT: "&7Type a player name in chat. Type &ccancel &7to go back."
-    NEW: "&aA new bounty of ${price} dan on {player}!"
-    INCREASED: "&aThe bounty for {player} dan been increased by ${price}!"
-    ALERT: "&aYou have a new dan ​​from {who} dan ${price}"
-    CLAIM-SUCCESS: "&7You received &b${amount}&7 for killing &c{player}&7."
-    PLAYER-NOT-EXIST: "&cThat player does not exist."
-    PLAYER-HAS-BOUNTY: "&b{player} &7Has a bounty of &c${amount}"
-    NO-BOUNTY: "&cThe user does not have a bounty."
-    CANT-SELF-BOUNTY: "&cYou can't do this yourself."
-    MINIMUM-PRICE: "&cMinimum $1,00."
-  BILLFORD:
-    REQUIRED_CONTENTS: "&cYou don't dan items for this trade."
-    FULL-INVENTORY: "&cYour inventory is full! free up a slot before confirming the
-      trade."
-    TRADE-COMPLETED: "&aTrade complete! you received &f{reward}&a. &7shards: &#A303F9{shard_bonus}&7,
-      money: &a${money_bonus}&7. &8next refresh in &f{next_rotation}&8."
-    LIMIT-REACHED: "&cYou've reached the trade limit for this rotation. come back
-      after the next trade change!"
-    CLICK-COOLDOWN: "&cSlow down. billford is still processing your last click."
-    TRADE-CHANGED: "&eBilford rotated to a new offer while you had the menu open.
-      &7next change in &b{countdown}&7."
-    BUSY: "&cBillford is already processing your last click."
-    NOT-CONFIGURED: "&cBillford does not have an active trade configured dan now."
-    NO-PERMISSION: '&cYou need &f{permission} &cto use billford.'
+    NEW: "&aKepala {player} sekarang dihargai ${price}."
+    INCREASED: "&aHarga kepala {player} naik ${price}."
+    ALERT: "&a{who} memasang ${price} untuk kepalamu."
+    COLLECTED: "&7Mengalahkan &c{player}&7 memberimu &b${amount}&7."
+    UNKNOWN-PLAYER: "&cTidak ada pemain dengan nama itu."
+    ALREADY-WANTED: "&b{player} &7berharga &c${amount}"
+    NOT-WANTED: "&cTidak ada hadiah untuk pemain ini."
+    SELF-BOUNTY-BLOCKED: "&cKamu tidak bisa memasang harga untuk dirimu sendiri."
+    BELOW-MINIMUM: "&cHadiah buronan mulai dari $1.00."
   BALANCE:
-    YOUR-BALANCE: "&7You have &a${amount}&7."
-    OTHER-BALANCE: "&b{player} &7Has &a${amount}&7."
-    YOUR-SHARDS: "&7Your shards: &#A303F9{amount}"
-    OTHER-SHARDS: "&7{player}'S shards: &#A303F9{amount}"
+    OWN-MONEY: "&7Saldomu &a${amount}&7."
+    TARGET-MONEY: "&7Saldo &b{player} &7adalah &a${amount}&7."
+    OWN-SHARDS: "&7Kamu punya &#A303F9{amount} &7shard."
+    TARGET-SHARDS: "&7{player} punya &#A303F9{amount} &7shard."
     ADMIN:
-      INVALID-AMOUNT: "&cInvalid amount format. use numbers with optional k, m, or
-        b suffix (e.g.100k, 1,5m, 2b)"
-      MUST-BE-POSITIVE: "&cThe amount must be positive."
-      MUST-BE-NON-NEGATIVE: "&cThe amount must be zero or positive."
-      PLAYER-NOT-FOUND: "&cPlayer not found."
+      BAD-AMOUNT: "&cItu bukan jumlah. Tulis angka seperti 250, 100k, 1.5M, atau 2b."
+      AMOUNT-TOO-LOW: "&cJumlahnya harus lebih dari nol."
+      MUST-BE-NON-NEGATIVE: "&cJumlahnya tidak boleh kurang dari nol."
+      PLAYER-NOT-FOUND: "&cTidak ada pemain dengan nama itu."
       TARGET-NOT-ENOUGH-MONEY: "&c{player} Does not have enough money. jawaban: &f${balance}&c."
       ADD-MONEY-SUCCESS: "&aAdded &f${amount} &ato &b{player}&a. new balance: &f${balance}&a."
       ADD-MONEY-RECEIVED: "&a{admin} Added &f${amount} &ato your balance. new balance:
@@ -2216,37 +2063,34 @@ MESSAGES:
         &#A303F9{previous_balance}&a."
       SET-SHARDS-RECEIVED: "&e{admin} Set your shards to &#A303F9{amount}&e. jawaban: &#A303F9{previous_balance}&e."
     PAY:
-      CANT-PAY-SELF: "&cYou cannot pay yourself."
-      INVALID-AMOUNT: "&cInvalid amount format. use numbers with optional k, m, or
-        b suffix (e.g.100k, 1,5m, 2b)"
-      MUST-BE-POSITIVE: "&cThe amount must be positive."
-      NOT-ENOUGH-MONEY: "&cYou don't dan enough money."
-      TRANSACTION-ERROR: "&cError occurred during transaction. your money has been
-        refunded."
-      PLAYER-NOT-ONLINE: "&cPlayer not online."
-      TARGET-PROFILE-NOT-FOUND: "&cTarget profile not found."
-      SUCCESS-SENDER: "&7You paid &b{player} &a${amount}&7."
-      SUCCESS-RECEIVER: "&7You received &a${amount}&7 from &b{player}&7."
-      TARGET-DISABLED-PAYMENTS: "&cThe target player has the payments disabled."
+      SELF-PAY-BLOCKED: "&cPilih orang lain untuk dibayar."
+      BAD-AMOUNT: "&cItu bukan jumlah. Tulis angka seperti 250, 100k, 1.5M, atau 2b."
+      AMOUNT-TOO-LOW: "&cJumlahnya harus lebih dari nol."
+      MONEY-SHORT: "&cUangmu belum cukup."
+      PAYMENT-FAILED: "&cPembayaran gagal. Uangmu sudah kembali."
+      PLAYER-NOT-ONLINE: "&cPemain itu sedang offline."
+      UNKNOWN-TARGET: "&cTidak ada data untuk pemain itu."
+      SENT: "&7Kamu mengirim &a${amount}&7 ke &b{player}&7."
+      ARRIVED: "&b{player}&7 mengirimimu &a${amount}&7."
+      TARGET-REFUSES-PAYMENTS: "&cPemain itu tidak menerima pembayaran."
   SHARD_PAY:
-    CANT-PAY-SELF: "&cYou cannot pay yourself."
-    INVALID-AMOUNT: "&cInvalid amount format. use numbers with optional k, m, or b
-      suffix (e.g.100k, 1,5m, 2b)"
-    MUST-BE-POSITIVE: "&cThe amount must be positive."
-    NOT-ENOUGH-SHARDS: "&cYou don't have enough shards."
-    TARGET-PROFILE-NOT-FOUND: "&cTarget profile not found."
-    TARGET-DISABLED-PAYMENTS: "&cThe target player has the payments disabled."
-    SUCCESS-SENDER: "&7You paid &b{player} &#A303F9{amount}&7 shards."
-    SUCCESS-RECEIVER: "&7You received &#A303F9{amount}&7 shards from &b{player}&7."
+    SELF-PAY-BLOCKED: "&cPilih orang lain untuk dibayar."
+    BAD-AMOUNT: "&cItu bukan jumlah. Tulis angka seperti 250, 100k, 1.5M, atau 2b."
+    AMOUNT-TOO-LOW: "&cJumlahnya harus lebih dari nol."
+    SHARDS-SHORT: "&cShard kamu tidak sebanyak itu."
+    UNKNOWN-TARGET: "&cTidak ada data untuk pemain itu."
+    TARGET-REFUSES-PAYMENTS: "&cPemain itu tidak menerima pembayaran."
+    SENT: "&7Kamu mengirim &#A303F9{amount}&7 shard ke &b{player}&7."
+    ARRIVED: "&b{player}&7 mengirimimu &#A303F9{amount}&7 shard."
   FINDPLAYER:
     OTHER_SERVER: "&7{player} ada di server &b{server}"
-    AFK: "&7{player}'S in the &#A303F9afk"
-    RTP_ZONE: "&7{player}'S in the &crtpzone"
-    SPAWN: "&7{player}'S in the &bspawn"
-    OVERWORLD: "&7{player}'S in the &boverworld &7(&b{biome}&7)"
-    NETHER: "&7{player}'S in the &bnether &7(&b{biome}&7)"
-    THE_END: "&7{player}'S in the &bthe end &7(&b{biome}&7)"
-    UNKNOWN: '&7{player} &b{world}'
+    AFK: "&7{player} ada di &#A303F9area AFK"
+    RTP_ZONE: "&7{player} ada di &czona teleportasi grup"
+    SPAWN: "&7{player} ada di &bspawn"
+    OVERWORLD: "&7{player} ada di &boverworld&7, bioma &b{biome}"
+    NETHER: "&7{player} ada di &bNether&7, bioma &b{biome}"
+    THE_END: "&7{player} ada di &bEnd&7, bioma &b{biome}"
+    UNKNOWN: '&7{player} ada di &b{world}'
   PUNISHMENTS:
     BEDROCK_SEARCH_PROMPT: "&7Type a player name in chat. Type &ccancel &7to go back."
     PLAYER-ONLY: "&cOnly players can use this command."
@@ -2271,9 +2115,9 @@ MESSAGES:
     USAGE-VCMUTE: "&cUsage: /vcmute <player> [reason]"
     USAGE-VCUNMUTE: "&cUsage: /vcunmute <player> [reason]"
     USAGE-UNBLACKLIST: "&cUsage: /unblacklist <player> [reason]"
-    NOT-FOUND: "&cPlayer not found."
-    TARGET-OFFLINE: "&cThat player dan is not online."
-    TARGET-EXEMPT: "&cYou cannot punish that player."
+    NOT-FOUND: "&cTidak ada pemain dengan nama itu."
+    TARGET-OFFLINE: "&cPemain itu sedang offline."
+    TARGET-EXEMPT: "&cPemain itu tidak bisa dihukum."
     INVALID-DURATION: "&cInvalid time. use values like 30s, 15m, 2h, 5d, or combine:
       5d 15m 30s."
     CREATE-FAILED: "&cFailed to create punishment record."
@@ -2283,39 +2127,62 @@ MESSAGES:
     REMOVED: "&aRemoved active &f{type} &apunishment(s) for &b{player}&a."
     NO-ACTIVE: "&cNo active {type} dan {player}."
     WARN-RECEIVED: "&cWarning: &f{reason}"
-    BAN: "&c&lYou have been banned!\n&8&m----------------------------\n&7Reason: &f%reason%\n\
-      &7Expires: &f%nicest_expiration%\n&7Banned by: &f%issuer%\n&8&m----------------------------\n\
-      &7Appeal at: &fdiscord.eXample.space"
-    KICK: "&c&lYou have been kicked!\n&8&m----------------------------\n&7Reason:
-      &f%reason%\n&7Kicked by: &f%issuer%\n&8&m----------------------------\n&7You
-      may reconnect"
-    MUTE: "&c&lYou have been muted!\n&8&m----------------------------\n&7Reason: &f%reason%\n\
-      &7Expires: &f%nicest_expiration%\n&7Muted by: &f%issuer%\n&8&m----------------------------\n\
-      &7You cannot speak in chat"
-    VOICE-MUTE: "&c&lYou have been voice muted!\n&8&m----------------------------\n&7Reason: &f%reason%\n\
-      &7Expires: &f%nicest_expiration%\n&7Muted by: &f%issuer%\n&8&m----------------------------\n\
-      &7You cannot speak in voice chat"
-    BLACKLIST: "&4&lYou have been blacklisted!\n&8&m----------------------------\n\
-      &7Reason: &f%reason%\n&7Blacklisted by: &f%issuer%\n&8&m----------------------------\n\
-      &4You cannot join the server"
+    BAN: |-
+      &c&lKamu diblokir dari server ini
+
+      &7Alasan: &f%reason%
+      &7Berakhir: &f%nicest_expiration%
+      &7Diputuskan oleh: &f%issuer%
+
+      &7Merasa ini keliru? &fdiscord.gg/yourserver
+    KICK: |-
+      &c&lKamu dikeluarkan dari server
+
+      &7Alasan: &f%reason%
+      &7Diputuskan oleh: &f%issuer%
+
+      &7Kamu boleh masuk lagi.
+    MUTE: |-
+      &c&lObrolanmu dibungkam
+
+      &7Alasan: &f%reason%
+      &7Berakhir: &f%nicest_expiration%
+      &7Diputuskan oleh: &f%issuer%
+
+      &7Pemain lain tidak melihat tulisanmu.
+    VOICE-MUTE: |-
+      &c&lMikrofonmu dibungkam
+
+      &7Alasan: &f%reason%
+      &7Berakhir: &f%nicest_expiration%
+      &7Diputuskan oleh: &f%issuer%
+
+      &7Pemain lain tidak mendengarmu.
+    BLACKLIST: |-
+      &4&lKamu masuk daftar hitam server ini
+
+      &7Alasan: &f%reason%
+      &7Diputuskan oleh: &f%issuer%
+
+      &4Hukuman ini tidak berakhir.
   SOCIAL:
     DISCORD:
     - ''
-    - "&fJoin our discord: &#6BF18Ddiscord.eXample.space"
+    - "&fDiscord: &#6BF18Ddiscord.gg/yourserver"
     - ''
     TWITTER:
     - ''
-    - "&fFollow on x: &#6BF18D@elonmusk"
+    - "&fX: &#6BF18D@yourserver"
     - ''
     STORE:
     - ''
-    - "&fVisit our: &#6BF18Dstore.eXample.space"
+    - "&fToko: &#6BF18Dstore.yourserver.net"
     - ''
   CRASH_PROTECTION:
     ITEM_BLOCKED: "&cItem tersebut tidak dapat digunakan di sini karena datanya terlihat
       tidak aman. &7konteks: &f{context}&7. alasan: &f{reason}"
   ORDERS:
-    DISABLED: "&cOrders is currently disabled."
+    DISABLED: "&cFitur order sedang dimatikan."
     NO_ADMIN_PERMISSION: '&cYou do not have permission to reload orders settings.'
     RELOADED: "&aOrders config reloaded."
     PROMPT_SEARCH: "&7Enter an item or category search in chat. type &ccancel&7 to
@@ -2372,85 +2239,84 @@ MESSAGES:
     FAILED: "&cStats wipe failed: {error}"
     SUCCESS: "&aWipe complete: &f{target}&a. jawaban: &f{count}&a."
   STAFF:
-    NO_PERMISSION_OTHERS: "&c&lError &7» &cyou don't have permission to manage other
-      players' staff mode!"
-    TOGGLE_ERROR: "&c&lError &7» &cfailed to toggle staff bagus sekali!"
-    STATUS_ENABLED: "&aEnabled"
-    STATUS_DISABLED: "&cDisabled"
-    ICON_ENABLED: "&a✓"
-    ICON_DISABLED: "&c✗"
-    STATE_ACTIVE: "&aActive"
-    STATE_INACTIVE: "&cInactive"
-    SELF_TOGGLE: "&6&lStaff mode &7» %status%&7!"
-    SELF_STATUS: "&7Status: %icon% %status%"
-    OTHER_TOGGLE: "&6&lStaff mode &7» %status% &7staff mode for &e%target%&7!"
-    TARGET_NOTIFY: "&6&lStaff mode &7» your staff mode has been %status% &7by &e%staff%&7!"
-    BROADCAST: "&8[&6Staff&8] &e%staff% &7has %status% &7staff mode for &e%target%"
-    ACTIVATION_MESSAGES:
+    OTHERS_DENIED: "&c&lMode staf &7» &chanya admin yang bisa mengubahnya untuk orang lain."
+    SWITCH_FAILED: "&c&lMode staf &7» &cgagal mengganti mode."
+    STATUS_LINE_ON: "&aEnabled"
+    STATUS_LINE_OFF: "&cDisabled"
+    ICON_ON: "&a✓"
+    ICON_OFF: "&c✗"
+    STATE_WORD_ON: "&aActive"
+    STATE_WORD_OFF: "&cInactive"
+    OWN_SWITCH: "&6&lMode staf &7» sekarang %status%&7."
+    OWN_STATUS: "&7Saat ini: %icon% %status%"
+    TARGET_SWITCH: "&6&lMode staf &7» &e%target%&7: %status%"
+    TARGET_NOTICE: "&6&lMode staf &7» %status%&7, diatur oleh &e%staff%"
+    BROADCAST: "&8[&6Staff&8] &e%target% &7mode staf: %status% &7(oleh &e%staff%&7)"
+    WELCOME_MESSAGES:
     - '&7&m------------------------------'
-    - "&6&lStaff mode activated"
-    - "&7• Inventory cleared and saved"
-    - "&7• Game mode set to creative"
-    - "&7• Flight enabled"
-    - "&7• Use &e/vanish &7to become invisible"
+    - "&6&lKamu sedang bertugas"
+    - "&7• Barangmu disimpan dengan aman"
+    - "&7• Kamu dalam mode kreatif"
+    - "&7• Kamu bisa terbang"
+    - "&7• &e/vanish &7menyembunyikanmu dari pemain"
     - '&7&m------------------------------'
   FLY:
-    ENABLED: "&a✈ &7Flight mode &aactivated"
-    DISABLED: "&c✗ &7Flight mode &cdeactivated"
+    ENABLED: "&a✈ &7Kamu bisa &aterbang sekarang"
+    DISABLED: "&c✗ &7Kamu &ckembali ke tanah"
     PLAYER_RESTRICTED: "&c✗ &7You can only use flight in spawn or cuboids."
     PLAYER_IN_COMBAT: "&c✗ &7You cannot fly while in combat."
     PLAYER_DISABLED: "&c✗ &7Flight deactivated because you left the allowed area or entered combat."
   FLYSPEED:
-    SET: "&aFly speed set to &f{speed}&a."
-    INVALID: "&cInvalid speed. please enter a number from 1 to 10."
+    SET: "&aKecepatan terbangmu sekarang &f{speed}&a."
+    INVALID: "&cPilih kecepatan dari 1 sampai 10."
   WALKSPEED:
-    SET: "&aWalk speed set to &f{speed}&a."
-    INVALID: "&cInvalid speed. please enter a number from 1 to 10."
+    SET: "&aKecepatan jalanmu sekarang &f{speed}&a."
+    INVALID: "&cPilih kecepatan dari 1 sampai 10."
   HEAL:
-    SELF: "&a♡ &7Your health has been restored!"
-    OTHER: "&8[&cHeal&8] &7you healed &e%player%"
-    NOTIFY: "&8[&cHeal&8] &e%sender% &7restored your health"
+    SELF: "&a♡ &7Darahmu penuh kembali."
+    OTHER: "&8[&cHeal&8] &e%player% &7sudah sehat penuh"
+    NOTIFY: "&8[&cHeal&8] &7disembuhkan oleh &e%sender%"
   FEED:
-    SELF: "&7Your hunger has been satisfied!"
-    OTHER: "&8[&6Feed&8] &7you fed &e%player%"
-    NOTIFY: "&8[&6Feed&8] &e%sender% &7restored your hunger"
+    SELF: "&7Kamu kenyang."
+    OTHER: "&8[&6Feed&8] &e%player% &7sudah kenyang"
+    NOTIFY: "&8[&6Feed&8] &7makanan dari &e%sender%"
   GOD:
     ENABLED: "&aGod mode enabled."
     DISABLED: "&cGod mode disabled."
     OTHER: "&7God mode for &e%player% &7was %status%&7."
     NOTIFY: "&e%sender% &7Set your god mode to %status%&7."
-    STATUS_ENABLED: "&aEnabled"
-    STATUS_DISABLED: "&cDisabled"
-    NO_PERMISSION: '&cYou do not have permission.'
+    STATUS_LINE_ON: "&aEnabled"
+    STATUS_LINE_OFF: "&cDisabled"
+    NO_PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
     USAGE: "&cUsage: /%label% [player]"
     CONSOLE_USAGE: "&cUsage: /%label% <player>"
-    PLAYER_NOT_ONLINE: "&cPlayer not online."
+    PLAYER_NOT_ONLINE: "&cPemain itu sedang offline."
   GAMEMODE:
-    MESSAGE: "&e%player% &7Is now in &e%mode% mode"
-    TARGET_MESSAGE: "&7Your gamemode has been changed to &e%mode% &7by &e%sender%"
-    NO_PERMISSION: '&cYou do not have permission.'
-    NO_PERMISSION_OTHERS: "&cYou do not have permission to change other players' gamemode."
+    MESSAGE: "&e%player%&7: &emode %mode%"
+    TARGET_NOTICE: "&e%sender% &7mengubah mode kamu ke &e%mode%&7"
+    NO_PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
+    OTHERS_DENIED: "&cYou do not have permission to change other players' gamemode."
     PLAYER_ONLY: "&cOnly players can use this command without a target."
-    PLAYER_NOT_ONLINE: "&cPlayer not online."
+    PLAYER_NOT_ONLINE: "&cPemain itu sedang offline."
     INVALID_MODE: "&cInvalid gamemode. use survival, creative, adventure, or spectator."
     USAGE: "&cUsage: /%label% <survival|creative|adventure|spectator> [player]"
     USAGE_SHORT: "&cUsage: /%label% [player]"
     DISABLED: "&cGamemode commands are curently disabled."
   RANDOMTP:
-    SUCCESS: "&8[&eRtp&8] &7you were teleported to &e%player%"
-    NOTIFY: "&8[&eRtp&8] &e%player% &7appeared near you!"
-    NO_PLAYERS: "&c✖ &7No other players available for random teleport"
+    SUCCESS: "&8[&eRtp&8] &7kamu bersama &e%player%"
+    NOTIFY: "&8[&eRtp&8] &e%player% &7berdiri di sebelahmu"
+    NOBODY_ONLINE: "&c✖ &7Tidak ada pemain lain yang online"
   RENAME:
-    NO_ITEM: "&c✖ &7You must hold an item to rename it"
-    META_ERROR: "&c⚠ &7This item cannot be renamed"
+    EMPTY_HAND: "&c✖ &7Pegang barang yang mau diganti namanya"
+    ITEM_REFUSED: "&c⚠ &7Barang ini tidak bisa diberi nama"
     STAFFMODE_BLOCKED: "&c✖ &7Staff mode items cannot be renamed"
     RESET_SUCCESS: "&8[&aRename&8] &7item name has been reset"
-    SUCCESS: "&8[&aRename&8] &7new name: &f%name%"
+    SUCCESS: "&8[&aRename&8] &7sekarang bernama &f%name%"
   PING:
-    SELF: "&7Your ping is &b%ping%ms"
-    OTHER: "&e%player%'S &7ping is &b%ping%ms"
+    SELF: "&7Ping: &b%ping%ms"
+    OTHER: "&7Ping &e%player%&7: &b%ping%ms"
   PLAYTIME:
-    MESSAGE: "&a%time% &ePlaying on &a%server%"
+    MESSAGE: "&eKamu sudah bermain &a%time% &edi &a%server%"
     OTHER: "&e%player% &7Has played for &a%time% &7on &a%server%"
   STAFFCHAT:
     NO_PERMISSION: '&cYou do not have permission to use staff chat.'
@@ -2464,37 +2330,37 @@ MESSAGES:
     NO_PERMISSION: '&cYou do not have permission to request staff assistance.'
     PLAYER_ONLY: "&cOnly players can use helpop."
     USAGE: "&cUsage: /helpop <message>"
-    DISABLED: "&cHelpop dan seterusnya."
+    DISABLED: "&cHelpop sedang dimatikan."
     MESSAGE_TOO_LONG: "&cYour request is too long. max: %max% characters."
     COOLDOWN: "&cPlease wait %seconds%s before using helpop again."
     REDIS_UNAVAILABLE: "&eYour request was delivered locally, but redis is unavailable
       for cross-server delivery."
     FORMAT:
     - ''
-    - "&9[Request] &7[%server%] &a%player% &bhas requested assistance"
-    - "&9Reason: &b%message%"
+    - "&9[Bantuan] &7[%server%] &a%player% &bbutuh bantuan"
+    - "     &9Pesan: &b%message%"
     - ''
-    CONFIRMATION: "&aYour dan seterusnya members."
+    CONFIRMATION: "&aStaf sudah menerima permintaanmu."
   REPORT:
     NO_PERMISSION: '&cYou do not have permission to report players.'
     PLAYER_ONLY: "&cOnly players can use report."
     USAGE: "&cUsage: /report <player> <reason>"
     DISABLED: "&cReports are currently disabled."
-    PLAYER_NOT_FOUND: "&cPlayer not found."
-    CANNOT_REPORT_SELF: "&cYou can't report yourself!"
+    PLAYER_NOT_FOUND: "&cTidak ada pemain dengan nama itu."
+    SELF_REPORT_BLOCKED: "&cPilih orang lain untuk dilaporkan."
     MESSAGE_TOO_LONG: "&cYour report reason is too long. max: %max% characters."
     COOLDOWN: "&cPlease wait %seconds%s before reporting again."
     REDIS_UNAVAILABLE: "&eYour report was delivered locally, but redis is unavailable
       for cross-server delivery."
     FORMAT:
     - ''
-    - "&9[Report] &7[%server%] &c%reported% &bhas been reported by &a%reporter%"
-    - "&9Reason: &b%reason%"
+    - "&9[Laporan] &7[%server%] &a%reporter% &bmelaporkan &c%reported%"
+    - "     &9Alasan: &b%reason%"
     - ''
-    CONFIRMATION: "&aYour dan has been sent to all staff members."
+    CONFIRMATION: "&aStaf sudah menerima laporanmu."
   ALTS:
     USAGE: "&cUsage: /alts <player>"
-    NOT_FOUND: "&cPlayer not found."
+    NOT_FOUND: "&cTidak ada pemain dengan nama itu."
     NO_DATA: "&cNo ip history found for that player."
     NONE: "&7No alternate accounts found."
     HEADER: "&8[&6Alts&8] &e%player%"
@@ -2503,7 +2369,7 @@ MESSAGES:
   CRATES:
     REWARD-CLAIM-HINT: '&aKlik untuk mengklaim hadiah ini!'
     REWARD-NO-KEY: '&cKamu tidak memiliki kunci {crate}!'
-    CLAIM-SUCCESS: '&7kamu mengklaim &f{reward}&7 dari &b{crate}&7.'
+    COLLECTED: '&7kamu mengklaim &f{reward}&7 dari &b{crate}&7.'
     CLAIM-BROADCAST: '&8[&bcrates&8] &f{player} &7mengklaim &f{reward} &7dari &b{crate}&7.'
     NO-KEYS: '&ckamu tidak lagi memiliki kunci untuk {crate}.'
     INVENTORY-FULL: '&cinventaris kamu penuh. kosongkan ruang sebelum mengklaim hadiah ini.'
@@ -2512,23 +2378,23 @@ MESSAGES:
     INVALID-REWARD: '&chadiah itu sudah tidak valid.'
     REWARD-SELECT-FAILED: '&cHadiah itu tidak dapat dipilih.'
   FRIENDS:
-    NO_PERMISSION: '&cYou do not have permission.'
+    NO_PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
     USAGE: "&cUsage: /friends [list|follow|remove|search|following|followers|friends]"
-    PLAYER_NOT_FOUND: "&cPlayer not found."
+    PLAYER_NOT_FOUND: "&cTidak ada pemain dengan nama itu."
     RELOAD_SUCCESS: "&a[Donutfriends] config reloaded successfully."
     PLAYER_ONLY: "Player online command."
     USAGE_FOLLOW: "&cUsage: /friends follow <player>"
     USAGE_REMOVE: "&cUsage: /friends remove <player>"
     USAGE_SEARCH: "&cUsage: /friends search <query>"
     UNKNOWN_SUBCOMMAND: "&cUnknown subcommand. usage: /friends [list|follow|remove|search|following|followers|friends]"
-    CANNOT_FOLLOW_SELF: "&cYou cannot follow yourself."
+    CANNOT_FOLLOW_SELF: "&cPilih orang lain untuk diikuti."
     ALREADY_FOLLOWING: "&7You are already following &f{player}&7."
-    FOLLOW_SUCCESS: "&7You followed &f{player}&7."
+    FOLLOW_SUCCESS: "&7Kamu sekarang mengikuti &f{player}&7."
     FOLLOW_FAILURE: "&cCould not follow player."
     FOLLOW_ALERT_RECEIVED: "&e&lFollow &7» &b{player} &7is now following you."
     REMOVE_NOT_FOUND: "&cPlayer not found in your follows database."
     NOT_FOLLOWING: "&7You are not following &f{player}&7."
-    UNFOLLOW_SUCCESS: "&7You unfollowed &f{player}&7."
+    UNFOLLOW_SUCCESS: "&7Kamu berhenti mengikuti &f{player}&7."
     UNFOLLOW_FAILURE: "&cCould not unfollow player."
     NO_ONLINE_FOLLOWED: "&a&lFriends &8» &7none of the players you follow are currently
       online."
@@ -2538,7 +2404,7 @@ MESSAGES:
   SAFETY:
     BOOK-TITLE: "Safety guide"
     BOOK-AUTHOR: "Server"
-    NO-PERMISSION: '&cYou do not have permission.'
+    NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
     RELOAD-SUCCESS: "&aSafety config reloaded."
     GIVE-SUCCESS-SENDER: "&aSuccessfully gave safety book to {player}."
     GIVE-SUCCESS-RECEIVER: "&aYou received the safety book."
@@ -2548,10 +2414,10 @@ MESSAGES:
       official\nDiscord can be found\nUsing &1/discord&0.\n\nNever download files\n\
       Or mods from random\nPeople.\n"
   ANVILMOD:
-    NO-PERMISSION: '&cYou do not have permission.'
+    NO-PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
     USAGE: "&cUsage: /amod <add|reload> [word]"
     ADDED: "&aSuccessfully added '&e{word}&a' to banned words."
-    ALREADY-EXISTS: "&cThat word is already in the banned list."
+    NAME-TAKEN: "&cThat word is already in the banned list."
     RELOADED: "&aAnvil moderation config reloaded."
   VOICE-CHAT:
     ACCEPTED: "&aVoice chat sekarang aktif untukmu."
@@ -2564,51 +2430,49 @@ MESSAGES:
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "
-    BLOCK-EXPLOSION: "{player} Dan seterusnya"
-    CONTACT: "{player} Was pricked to death"
+    BLOCK-EXPLOSION: "{player} berdiri terlalu dekat dengan ledakan"
+    CONTACT: "{player} terlalu dekat dengan benda tajam"
     DROWNING:
-      NORMAL: "{player} Drowned!"
-      PVP: '{player} {killer}'
-    ENTITY-ATTACK: "{player} Dan {killer}"
+      ALONE: "{player} kehabisan napas"
+      BY-PLAYER: '{player} kehabisan napas saat dikejar {killer}'
+    ENTITY-ATTACK: "{player} kalah bertarung melawan {killer}"
     FALL:
-      NORMAL: "{player} Dan hit the ground"
-      PVP: "{player} Dan {killer}"
-    FALLING-BLOCK: "{player} Nama produk"
+      ALONE: "{player} salah mengira ketinggian"
+      BY-PLAYER: "{player} dijatuhkan oleh {killer}"
+    FALLING-BLOCK: "{player} telat melihat ke atas"
     FIRE:
-      NORMAL: "{player} Tidak dapat digunakan kembali"
-      PVP: '{player} {killer}'
+      ALONE: "{player} melangkah ke dalam api"
+      BY-PLAYER: '{player} mundur ke dalam api di depan {killer}'
     FIRE-TICK:
-      NORMAL: "{player} Burned to death"
-      PVP: "{player} Dan {killer}"
+      ALONE: "{player} tidak sempat memadamkan api"
+      BY-PLAYER: "{player} masih terbakar saat {killer} menang"
     LAVA:
-      NORMAL: "{player} Tried to swim in lava"
-      PVP: "{player} Tried to swim to escape {killer}"
-    LIGHTNING: "{player} Got lit the hell up by a lightning"
-    POISON: "{player} Was poisoned"
+      ALONE: "{player} berendam di lava"
+      BY-PLAYER: "{player} memilih lava daripada {killer}"
+    LIGHTNING: "{player} jadi sasaran badai petir"
+    POISON: "{player} tidak selamat dari racun"
     PROJECTILE:
-      NORMAL: "{player} Was shot"
-      PVP: "{player} Dan {killer}"
-    STARVATION: "{player} Starved to death"
-    SUFFOCATION: "{player} Suffocated in a wall"
-    SUICIDE: "{player} Took his own ````"
-    THORNS: "{player} Killed themself by trying to kill someone"
+      ALONE: "{player} terkena serangan jarak jauh"
+      BY-PLAYER: "{player} terkena serangan jarak jauh {killer}"
+    STARVATION: "{player} lupa makan"
+    SUFFOCATION: "{player} tidak punya ruang untuk bernapas"
+    SUICIDE: "{player} memilih mulai dari awal"
+    THORNS: "{player} baru tahu gunanya duri"
     VOID:
-      NORMAL: "{player} Fell out of the world"
-      PVP: "{player} Dan {killer}"
-    WITHER: "{player} Withered away"
+      ALONE: "{player} keluar dari dunia lewat bawah"
+      BY-PLAYER: "{killer} menunjukkan jalan ke void kepada {player}"
+    WITHER: "{player} hancur menjadi debu"
     ENTITY-EXPLOSION:
-      NORMAL: "{player} Was blown up"
-      PVP: "{player} Dan {killer}"
-    DEFAULT: "{player} Died"
+      ALONE: "{player} tidak sempat lari dari ledakan"
+      BY-PLAYER: "{player} tidak sempat lari dari ledakan {killer}"
+    DEFAULT: "{player} tidak selamat"
 BUILTIN:
   f644b07bb7d7194c2190: '&7(Upaya: &f'
   39f0408258ee4724d5ba: '&7-> &e'
   87e6bf17dbcf8c2635b6: '&7Setelah: &f'
   a68e9b2d2fcac8f13535: '&7[&b'
   8867bfe2c4f3110916f6: '&7[&b%team_name%&7]'
-  0ce8f9d6123297acb27d: '&7Queue=&f'
   8af63cc508dbd8a10caa: '&7Is worth &a$'
-  9113edf68dc721f077ad: '&7Region=&f'
   77ee13fd7da7ee7a1dd4: '&7Ready=&f'
   ce7ef14aa4c40e279201: '&7Return=&f'
   2ea2efbc38885c6620d0: '&7Rollback=&f'
@@ -2616,21 +2480,16 @@ BUILTIN:
   d4093460b3c783e2d0ab: '&7State=&f'
   03f7d7ba6fe4edd8c46f: '&7Claimed &f'
   8862dc0497985c7d535b: '&7Configured=&f'
-  9e14ddfc3f2acdda844d: '&7Enabled=&f'
   d672b425bdf5dc8a6314: '&7Or &f/duel menyangkal'
   757115b658b2a438f634: '&7Pos1=&f'
   b4971fc2dbf2be237b59: '&7Pos2=&f'
   405eb1a83ba8610d169f: '&7From &b'
-  f541904b910256c3b35c: '&8(&7Scoreboard=&f'
   975ff24dae2d587e2a15: '&8(&f{attempts} Memeriksa&8)'
   a3cec2e64a42efc6b13a: '&8(&f{attempts}/{max_attempts}&8)'
   edcf8c57b87761e907b3: '&8[&b%team_name%&8]'
   56d85cc977e8ec86f5b2: '&8[&e%team_name%&8]'
-  dc1557ddc5b3866681dc: '&8| &7Bounty: &f'
   d2cb483bac7070e294a5: '&8| &7Blok peti: &f'
   921793d84bbc302dbe6c: '&8| &7Peti ender: &f'
-  dd0623f32d0db34b735b: '&8| &7Rumah: &f'
-  9ab56ca32307dfa96bfb: '&8| &7Pesanan: &f'
   d94eebac828ec71881cb: '&8| &7Catatan pvp: &f'
   0e72062d477163f474a1: '&8| &7Tim: &f'
   258d2ea6836917f4f0cf: '&8| &7Radius &f'
@@ -2696,22 +2555,11 @@ BUILTIN:
     &f/auctionhouse&7.
   76a96b56c02df387cfec: ${price}X &lshards
   7ffe6140f6316a2a89ae: '&#00A4FCRtp guide'
-  925060ac7d172cff446c: '&#00A4FCRules'
-  854cff6825829572e612: '&#00A4FCHomes'
-  0605202a1a61c42d27a5: '&#00A4FCLeaderboards'
-  3ac968fb978bc28c3af2: '&#00A4FCShop'
-  cc824fa170a057892235: '&#00A4FCSell'
-  69bf0213567ded65472a: '&#00A4FCSettings'
   ba74da6d17d7212e49c3: '&#00A4FCSocial & media'
-  550037cfede95c94415a: '&#00A4FCSpawn #'
   ca493c24a18dbd83970c: '&#00A4FCStart here'
   d9681c6d3db918f1fc04: '&#00A4FCCombat tips'
-  0e47c84ac4383215dc82: '&#00A4FCCommand: &f/leaderboards'
   7d39d590a0e5a2223695: '&#00A4FCCommand: &f/media'
-  9b0e9aefc1cee7d47b7e: '&#00A4FCCommand: &f/rtp'
-  0f202205711ef4ec995d: '&#00A4FCCommand: &f/rules'
   d1b626e386bf4baf0d0e: '&#00A4FCCommand: &f/sell'
-  d7295eb39db6544d5d0d: '&#00A4FCCommand: &f/settings'
   177255070e1866d9d8d6: '&#00A4FCCommand: &f/shop'
   629a575e8e7aa4882d0b: '&#00A4FCCommand: &f/spawn'
   8a1aa4c9922f002b073b: '&#00A4FCMake'
@@ -2721,15 +2569,11 @@ BUILTIN:
   4e6704a3d63c8439cf80: '&#00A4FCTip: &favoid risky fights'
   3c6be9adbe3e1b172456: '&#00A4FCTip: &fkeep rare loot to trade.'
   410e009dc07b408565ba: '&#00A4FCTip: &fonly teleport to'
-  39bc53dc081ff3c66046: '&#00A4FCTeleport requests'
   4fd8864a677dfbfe2033: '&#00A4FCTeams'
-  5843da02d818bf76f8ad: "&#00A4FC⚑ &fTeam: &#00A4FC"
-  f2b6a3739909328c8728: '&#00FC00$&fMoney: &a$'
   957e3214f13b051b5799: '&#37BFF9+'
   43ebba1c4e738571cf9a: '&#6BF18D'
   699a1771c0efa43a8b37: '&#9B59B6[Kecubung] &r'
   f99c404d59b90caf896c: '&#A303F9'
-  939ae9aa044944599aae: '&#A303F9+{shards} Shard'
   02457852d9cbcd023eea: '&#A303F9You received %amount% shard &7(total: &#A303F9%total%&7)'
   1051ac66a370696ebe38: '&#A303F9You received %amount% shard &8[everywhere] &7(total:
     &#A303F9%total%&7)'
@@ -2740,27 +2584,10 @@ BUILTIN:
   08d5c8b556c394211b78: '&#A303F9Shard reward'
   81de377058d4f63e12d5: '&#A303F9Shards everywhere &7for &b'
   dfe471e38024f31f16ca: '&#A303F9Afk #'
-  699469b0c8983d3c794b: "&#A303F9★ &fShards: &#A303F9"
   a617db830f383d597b93: '&#BDC3C7'
-  7953a3c4b4ebc808dc51: "&#F97603☠ &fDeaths: &#F97603"
-  50fc11cb8ad6e39772a5: "&#FC0000⚔ &fKills: &#FC0000"
-  a4d7259cc01ca0e39896: "&#FCE300⌚ &fPlaytime: &#FCE300"
-  ae6cab948efe6bfcd8de: '&4&lYou have been blacklisted!
-
-    &8&m--------------------------------------------
-
-    &7Reason: &f%reason%
-
-    &7Blacklisted by: &f%issuer%
-
-    &8&m----------------------------
-
-    &4You cannot join the server'
   e4b55377e146954c7e26: '&6&l[Billford] &etrade rotated! &7next change in &b{countdown}&7.'
   8f2929db061025549858: '&6Pratinjau penghapusan server'
   5bb503360e7210800b8a: '&6Inventory of &f'
-  e806d52703527d49b1e9: '&6Deaths: &f%deaths%'
-  aa6b8af173757ad9b9b8: '&6Performance: %performance%'
   e1dda02e3a02571bbd20: '&6Ffa info &7for &f'
   216103560b1af1d60e89: '&7 - &f'
   1007024b5a8dbf864980: '&7 Diaktifkan. &b anda'
@@ -2775,7 +2602,6 @@ BUILTIN:
   be6841e12877b4477a2c: '&7 From &b'
   c6cca3a9c9a15a5eec3b: '&7&m-------- &bHelp &7&m--------'
   2128625bba798274c455: '&7&m----------'
-  7a98eefce328a3ae51c3: '&7&m---------- &bServer rules &7&m----------'
   69b39a601de5e02e4afb: '&7&m------------------'
   1c9d50247a477af8f7c3: '&7&m---------------------'
   e76635728e744d037909: '&7&m-----------------------------------'
@@ -2810,7 +2636,6 @@ BUILTIN:
   2f5404c789c91bc071c7: '&7Duel undangan langsung.'
   182348d0b2458605900d: '&7Pengundian: &f'
   9a63507ff21439b78fe1: '&7Aktifkan vanilla_pool.runtime_generation.'
-  38ffbd2b48062023a771: '&7Kedaluwarsa: &f{expires}'
   3a35a7caccb64a1d9299: '&7Id: &f#'
   01730e5fdeab6c76cc61: '&7Kunci: &f'
   c6bedc48e5f925980f3c: '&7Loot dari kemenangan duel akan muncul di sini.'
@@ -2826,7 +2651,6 @@ BUILTIN:
   ccc0452ee863b195f1b7: '&7Buka paket klaim rampasan duel.'
   2ac84f362949bcb9b626: '&7Pemain yang mengantri: &f'
   8a9cbc62547f0d88c6cd: '&7Pemain: &f'
-  03705cd52fed57070bd1: '&7Privasi: &f'
   6ea63a768ab1574a651b: '&7Antrian: &f#{position}'
   ffff66fa41a744c8ecad: '&7Permintaan yang dikirim saat pengaturan ini dinonaktifkan
     akan muncul di sini.'
@@ -2839,7 +2663,6 @@ BUILTIN:
   1412227822bc979445ea: '&7Permintaan tpa ditolak.'
   1aa60756dbface3c90d0: '&7Tps: &f'
   0753f42fa4d1523b0184: '&7Target: &f'
-  c34b2ef9ef6577f575b6: '&7Pemain ini tidak lagi online.'
   e484dd4a0d12b0b61d26: '&7Menggunakan peta duel khusus yang dikonfigurasi.'
   9cfea04890cf5f7e3d01: '&7Menggunakan arena duel terkonfigurasi yang tersedia.'
   87ca8a08adaa04013613: '&7Menggunakan medan datar ringan yang dihasilkan.'
@@ -2859,7 +2682,6 @@ BUILTIN:
   e867cc546fdb0207ba88: '&7Night vision &aenabled&7.'
   96915ea3773ad7fbec27: '&7Night vision &cdisabled&7.'
   c3b97ff39c0c6cd875ca: '&7Next reward in %time%'
-  677d3d9510269896d1f9: '&7Next shard in &#A303F9%time%'
   6bb9e385da39ba3e0472: '&7Next: use &f/'
   f7be34cbbef097a7543e: '&7New name: &f%name%'
   1109d50d57c0e3acf97b: '&7No orderable items matched &f'
@@ -2870,29 +2692,22 @@ BUILTIN:
   456b6ff8c44a1245dd12: '&7Region {region}'
   89c7791cc4faf6e16289: '&7Remaining after this: &e'
   7b879e9db3bde1ff4fb3: '&7Refreshing status for &f'
-  8b38ebab4c474f45089d: '&7You bought &e{quantity} {item-name}&7 for &5{amount} shards'
-  e09fc0c0ef380a90ec31: '&7You bought &e{quantity} {item-name}&7 for &a${amount}'
-  f695f380bee96b455016: '&7You bought &e{quantity} {item-name}&7 for {price_formatted}'
   0f362d6146a97f5dacaa: '&7You healed &e%player%'
   aa625c3206d3f3b413c1: '&7You claimed &f'
   20d2263722e898b5e04f: '&7You only need to meet &fone&7 of the listed requirements.'
   a0af840c3ada4a330211: '&7You fed &e%player%'
   f210b24b82ae047d8040: '&7Your &b'
-  ea1fc2655f469ccace3c: '&7Your ping is &b%ping%ms'
   6850da5b6aa7cb8bfec1: '&7Base: &f{base_formatted} &8| &7contents: &f{contents_formatted}'
   dfe0b285e29679d9e8d5: '&7Build your base, gear up, and use &f/spawn &7or &f/rtp
     &7to begin exploring.'
   b09bcaf19e36ee280ae6: '&7Homes saved: &f'
-  7a447163567483bcbdbd: '&7Homes: &f'
   51553dd2a494a55857cf: '&7Left click: &fnext sort'
   087dad3db924861d36ab: '&7Left-click a chest, trapped chest, barrel, ender chest,
     or shulker box to bind it.'
-  6498e9d2f4012a661661: '&7Location: &f'
   2baa20d5404dc6377c61: '&7Shard bonus: &#A303F9+'
   1c7d8c708d75d554e9f2: '&7Scoreboard is now &aenabled&7.'
   d04316a360a0bc16e33b: '&7Scoreboard is now &cdisabled&7.'
   7a059d18bf2e703d5f30: '&7Server: &f'
-  fbc8d119747f9c092636: '&7Search: &f'
   1031afd7e6ec7fce4fee: '&7Searching team members for &f'
   89f3eaf2a7ddbe34e8b0: '&7Seconds since movement: &f'
   599614ad9117e53c7815: '&7Set duel arenas first with &f/arena&7.'
@@ -2916,8 +2731,6 @@ BUILTIN:
   31f2d8ea0a0f214d2c72: '&7Active stashes: &f'
   0706a16abe2d871fb7ca: '&7Add entries inside &fbillford.yml &7to enable the system.'
   69e5800cae309aa1a7d4: '&7Add entries inside &fbillford.yml &7to enable the system.'
-  d75632622ac986547856: '&7Amount: &#A303F9'
-  f00b6d0175e989c01901: '&7Amount: &a'
   98bea5941045600a4b32: '&7Auto-accepting &b/tpa&7 request from &f'
   f1a890825e26137bed62: '&7Auto-accepting &b/tpahere&7 request from &f'
   aace0a51ff220635cd0c: '&7Auto-accepting pending &b'
@@ -2958,7 +2771,6 @@ BUILTIN:
     &fpos1 &7and &fpos2&7.'
   3b4a5e4da4541857a8fd: '&7Enable queue with &f/arena queue <id> true&7, then set
     &fpos1 &7and &fpos2&7.'
-  ec8ed3963b00bfe3da12: '&7Enabled: &f'
   1b4c992b8e1f5c068dff: '&7Entries shown: &f'
   93c18f71c8d95a6754bc: '&7Entries: &f'
   dadab7422c9e843ae22c: '&7Earn money with &f/sell &7and trade better gear through
@@ -2974,13 +2786,11 @@ BUILTIN:
   7cde078f9ad94bd0c267: '&7Movement window: &f'
   7afc7dddd465efbc619f: '&7Multiplier: &f'
   7ad9e4a3bae58a0809ac: '&7Order id: &f#'
-  35ece1e3b705ea8b5fa7: '&7Order: &f#'
   fb8dcce4e783df3c6c10: '&7Opens the &f'
   b9a50f18cb6d32a12be7: '&7Owner: &f'
   925b340f65876088f8f1: '&7Preset: &f/'
   26ad3b58db11c2d8aafd: '&7Progress: &e'
   3935f50a8ce0d4690de4: '&7Player commands: &f/crates &7and &f/keys'
-  ba362eebf604078b1746: '&7Player: &f'
   4ed6ae5af73746dbd99f: '&7Page: &f'
   d5b92c6e0a84fdccf4bf: '&7Payments are now &aenabled&7.'
   63ce72cbb98fdad316e7: '&7Payments are now &cdisabled&7.'
@@ -2997,7 +2807,6 @@ BUILTIN:
   45dd2369f85d7a3389bd: '&7This duel loot package no longer exists.'
   09e5e54b0f2d64f5aa60: '&7This order no longer exists.'
   193468491980c6d628ca: '&7Target: &f'
-  9f90528711852f4a1a4d: '&7Team: &f'
   02ba0d8026e1e0a7a941: '&7Tps: &f'
   f518d960bcfb0403155a: '&7Usage: &f/'
   d9c62d7bef70f0c5a5dd: '&7Use &f/arena setpos1 <id> &7and &f/arena setpos2 <id>'
@@ -3010,10 +2819,7 @@ BUILTIN:
   811211b95a29aa0e9b47: '&7Use &f/tpahere <player> &7if you want them to come to you.'
   918161436a1d7bf1eb88: '&7Value: &f'
   cdb8c4089c641c1782d3: '&7World excluded:'
-  be17e38c5224c017543b: '&7World: &f'
   cf4db3278ccab9e7afbe: '&7Worth: &a$'
-  68f3cb6647326bb02284: '&7Worth: &a$%price%'
-  4663dc4f1066b7bf29e2: '&7Worth: &a{price_formatted}'
   134c22be9a9d6f7af327: '&7Fix rules-menu.buttons to use the gui.'
   79429cbdf762e0a05e83: '&7Fix servers-menu.servers first.'
   77c4dd8e8d1b85595418: '&7Fix this help page or use the legacy chat fallback.'
@@ -3029,7 +2835,6 @@ BUILTIN:
   781f67dd51e9f6b80e88: '&8&m---------- &bFeature toggles &8&m----------'
   277d9736db1f2605059a: '&8&m----------- &bSpawner info &8&m-----------'
   00d763da13883ca20b65: '&8&m----------- &bCrate admin &8&m-----------'
-  f086be6752f7d46b5d45: '&8&m----------- &eSpawner &8&m-----------'
   b3489eb10bafc0245a73: '&8&m---------------------'
   55c96d1590a804f1456e: '&8&m-------------------------------'
   586281b883a406807243: '&8&m--------------------------------'
@@ -3039,10 +2844,8 @@ BUILTIN:
   bd00fd97dea21c335881: '&8) &8&m----------'
   68463bb1ffddbcb1faba: '&8, &7Lunar=&f'
   c0798ac51a6e82717bbe: '&8, &7Tablist=&f'
-  4902c6fdf497a0c86629: '&8Lelang #'
   695388b4f9df6d90a2d0: '&8Penghapusan tersedia di dalam pratinjau.'
   b3a74b280812572e62e3: '&8Pilih peta duel'
-  28560369e43ec651f680: '&8[&a+&8] &a%player% &7Joined &b%server%'
   1097cbf293c16a2bfc22: '&8[&b'
   e2821a2d929b0e8272dc: '&8[&bCrates&8] &7click item di inventory kamu untuk memilih
     template, lalu klik slot anda tidak perlu melakukan apa pun.'
@@ -3053,7 +2856,6 @@ BUILTIN:
   9c68362a943e59a4a6d2: '&8[&bCrates&8] &7klik slot reward tanpa template terpi` dari
     slot itu.'
   8f08824e71a6f3ae4e10: '&8[&bCrates&8] &f'
-  180a81d6158a4e5bacd4: '&8[&c-&8] &a%player% &7Left &b%server%'
   f772797820dd75085276: '&8] &7%player%&8: &f%message%'
   1227dbd53010c073f354: '&8{players}/200'
   f7e37d94ca075cfaa6d3: '&8{type} Antrian'
@@ -3096,15 +2898,10 @@ BUILTIN:
     cocok...'
   fe85b54f917869cb0fa1: '&aSaat ini dipilih.'
   325c02ea0fa1faf73833: '&aBergabung dengan antrian santai'
-  7b2775c182abd82b6b2a: '&aHalaman selanjutnya'
-  11205d371144a19e8866: '&aHalaman sebelumnya'
   4cd2ab7345bb3843b719: '&aValidasi berhasil. konsol dapat menjalankan persiapan /serverwipe.'
   0ca91c519b580f620150: '&aPecahan anda diperbarui oleh &f'
-  c5e780c242e48cf7faac: '&a{feature} Dan {state}.'
-  48fa35f34212cda88fe3: '&a{feature} Is now {state}.'
   22a6a1c14d1261867ceb: '&aGranted &f'
   c8a1601b41e0b033d6ce: '&aGave &f'
-  094dfd7451c0246075be: '&aNext page'
   f26cbed5d20a46ec14c4: '&aNew order'
   c7a275c8f7bf66ee00d1: '&aNormal'
   e146c9b4edee609ca78f: '&aReloaded duel arenas and config.'
@@ -3118,7 +2915,6 @@ BUILTIN:
     to continue.'
   aec0179a5e26cbaf4266: '&aYou can trade &f'
   bacd5488b5b285619e68: '&aYou defeated &f'
-  2e5f7b530631b7946592: '&aYour health has been restored!'
   5a965b8c8d07d1d76b2e: '&aBind mode enabled for &f'
   9c9dcc5c8533d6eac2ed: '&aBound crate &f'
   da84794780b0949f477f: '&aLive sync'
@@ -3128,15 +2924,12 @@ BUILTIN:
   fc248a4ce5ef3c8d46b8: '&aSent a duel request to &f'
   b216039e6ea7ad333072: '&aSelection complete. &7cuboid wand removed from your inventory.'
   2af672e007cd89a052f5: '&aSelected &f'
-  3d4ec4b5076bb6d64053: '&aSearch'
-  90681a02ff54da817af5: '&aSearching for safe location in {world}...'
   8f6beb57ef82aa205164: '&aSecond position set at &f'
   f4d4456c52812dbcf443: '&aSet return location for arena &f'
   dd6170ce354a29c8dc65: '&aSet crate &f'
   4e6d3dc09d5587909778: '&aSet pos 1 for arena &f'
   c20978655284627520cc: '&aSet pos 2 for arena &f'
   c3b90e19cc4e7ef8b6d5: '&aSet ffa arena center for &f'
-  f3fabdc237def0c4a714: '&aSort: &f'
   7284c87845948fca00eb: '&aSold &f'
   75ae458b588226bebd3f: '&aSpawn location saved at &f'
   7b59df020fcf77a7bc6d: '&aSpawner removed.'
@@ -3173,21 +2966,14 @@ BUILTIN:
   08e042d97e602d9c3ee6: '&aEnabled ffa arena &f'
   1a2c318bd73816d367bc: '&aEscrow refund'
   b551cd2e234475d53eda: '&aJoined the casual duel queue.'
-  67f98e21df1c581034aa: '&aMoney'
-  1c8285a9fc72c4345f1b: '&aMoney: &f%money%'
   2666d5f3c0709fd7f8da: '&aOn'
-  625c252ae7e02455cf89: '&aOnline'
   7cd33dcd88c4eaab436b: '&aOrder created! &7#{order_id} &ffor &e{quantity} {item}&7
     at {price_each_formatted} &7each. budget locked: {budget_formatted}&7.'
   d60855dfbd27056128f9: '&aOk'
   bf658dc26f39985b9788: '&aOptimization runtime counters reset.'
   cf58e5630e69aa228bcf: '&aOptimization settings reloaded.'
   db69dccea84fce79782e: '&aPicked up &f'
-  859a91922c2192da0f2a: '&aPrevious page'
-  facfa7ced608a88f5ff8: '&aPlayers: &a%players% online'
-  f008b58b955b7353dea7: '&aPlayers: &a%players% online'
   c3477fa8dffab7425093: '&aPlaced &f'
-  9f42aabb60f398160bf5: '&aTrue'
   462605df1c962a91ac52: '&aTeleported to spawner at &f'
   e6eceafdc278cd10cc7e: '&aTeleported to ffa arena &f'
   e7f15ed2a97a97758e98: '&aTemporary spawner registered.'
@@ -3200,7 +2986,6 @@ BUILTIN:
   1b24d2f5054f53e306a2: "&a■"
   455c59b2d066e713ea75: '&aFight!'
   2f2047c39e46fef5eedb: '&aFirst position set at &f'
-  d67f092be5cd3af6d73d: '&aFlight mode activated'
   0702dffb2a82a3c6169e: '&aFfa restarted against &f'
   93d9483d9e9c4d74a03e: '&aFfa resumed against &f'
   9371135ebcf3dc18e79f: '&aFfa started against &f'
@@ -3208,7 +2993,6 @@ BUILTIN:
   dbbe677157314f0569a8: '&aFfa config reloaded.'
   d41449e6263dcb766cf1: '&b'
   ca032482e498e6998856: '&b%server%'
-  6a22bf738894cbbc30b9: '&b&lChat manager &7(perintah)'
   09d79db2608efab316ca: '&b/balance &7- Check your balance'
   7520bc0d8a1ea4b6c10b: '&b/billford &7- Special trade'
   b5304c3ba7e33656aeee: '&b/bounty &7- View bounties'
@@ -3217,7 +3001,6 @@ BUILTIN:
   956c89ba717cce571d58: '&b/home &7- Teleport to your home'
   5d41ac4aa4e5ec722e29: '&b/leaderboard &7- View top players'
   5d4193ea4ed8280ff706: '&b/media &7- View media rank requirements'
-  f65d6c028262eecf8d5e: '&b/rtp &7- Random teleport'
   f7442cc2300c4a554e27: '&b/rules &7- View server rules'
   ead2136806666eca8dcd: '&b/sell &7- Sell your items'
   8de3cb32549259df17ba: '&b/sell &fOr list items in &b/auctionhouse&f.'
@@ -3229,8 +3012,6 @@ BUILTIN:
   40670e75c3657ee2112a: '&b/stats &7- View your stats'
   f40bbfc96ecd808e28c4: '&b/team &7- Manage your team'
   6f85f00bbbd059c41fca: '&b/tpa &7- Request teleport to a player'
-  19399f12b326a7031b9e: '&b/tpahere <player>&f.'
-  76a0bcbe1f238735d8ac: '&bPrivasi: &f'
   6f626b871885901a05b9: '&bPilih peta'
   d059f5759e2be7ffc09a: '&b{feature}'
   20b4d5c5dbb74a854cd1: '&b{player}'
@@ -3242,11 +3023,8 @@ BUILTIN:
   21248fbc0e551bb7a0bd: '&bBack to board'
   c4bd3cecd806681807a8: '&bBack to orders'
   0bc57674ae80cdb0aacf: '&bHelp pages'
-  8ab571b24e9d55685b7b: '&bHomes'
   fa76c9ef45381d632754: '&bLeft-click to update the team home'
-  51fdee5cf703611b0321: '&bSpawn'
   00ac654668eb5f4cad3e: '&bSpawner info'
-  e89e47922b4ccb3da4ad: '&bStatus: %status%'
   c939880cbf4b79b85768: '&bChange item'
   9dd5676393299e1f5408: '&bChoose from inventory'
   d92a6787a3f41dea8bb0: '&bCurrent location'
@@ -3256,54 +3034,9 @@ BUILTIN:
   28e4011bbb925572c580: '&bOrder details'
   3c6ed2b12674777a429c: '&bPunishments'
   50046a4a22370ec2df49: '&bWorth browser'
-  996759a7877cc684af15: '&bFilter: &f'
   ef9d5f1f8123b6c9e371: '&c'
   40b06c81608055b4d503: '&c Is not valid for this crate menu.'
-  89165933bfd462b3a1cc: '&c%player% Has blocked you.'
-  d6537893922149f3be71: '&c%player% Tidak dapat diandalkan.'
-  a543c4b0c49af01ede5f: '&c&lRtp zone'
-  6a8dfc3e1de27f6885c0: '&c&lYou have been banned!
-
-    &8&m--------------------------------------------
-
-    &7Reason: &f%reason%
-
-    &7Expires: &f%nicest_expiration%
-
-    &7Banned by: &f%issuer%
-
-    &8&m----------------------------
-
-    &7Appeal at: &fdiscord.eXample.space'
-  cdb04f0c9929b15a7ab8: '&c&lYou have been kicked!
-
-    &8&m--------------------------------------------
-
-    &7Reason: &f%reason%
-
-    &7Kicked by: &f%issuer%
-
-    &8&m----------------------------
-
-    &7You may reconnect'
-  69e43f973abc074327c0: '&c&lYou have been muted!
-
-    &8&m--------------------------------------------
-
-    &7Reason: &f%reason%
-
-    &7Expires: &f%nicest_expiration%
-
-    &7Muted by: &f%issuer%
-
-    &8&m----------------------------
-
-    &7You cannot speak in chat'
-  753e3ae375cbcb4a752c: '&c&lYou''re currently frozen!'
   e733ec8f4d852f615dbc: '&c&lLimit reached this rotation.'
-  c511c356a9d743468207: '&c&lError &7>> &cyou don''t have permission to manage other
-    players'' staff mode!'
-  f121af0caa3fd4103e19: '&c&lError &7>> &cfailed to toggle staff mode!'
   97b5139e5b6c3ded760e: '&c&lOff'
   8e2e749b69a4d94f06f8: '&c'' Not found.'
   eab66816f78cc809a2b2: '&c'' Already exists.'
@@ -3336,14 +3069,11 @@ BUILTIN:
   fa7b5443635e42014534: '&cTidak ada arena bioma duel yang tersedia saat ini.'
   b9639b80b7012307a2b5: '&cTidak ada peta duel yang tersedia'
   de84b9a17265204a9393: '&cTidak ada klaim yang menunggu keputusan'
-  53962bf273fa4c596325: '&cTidak ada izin.'
   e7fa74a6c79996dbd2c8: '&cTidak ada peta antrian yang tersedia'
   133539422c544a3af4bf: '&cTidak ada permintaan yang antri'
   ab5c40615fa505a7d377: '&cHanya konsol server yang dapat menjalankan tindakan merusak
     ini.'
   b503925d3edcd63d8ff7: '&cData pemain tidak dapat dimuat.'
-  b62943893361686d7a50: '&cPemain tidak ditemukan.'
-  fb6d9d871a67e5be64ad: '&cPemutar tidak online.'
   765ed03efb9fc1d28a90: '&cPembelian gagal karena hadiah tidak dapat dikirimkan.'
   5d4b723a0cb7d4e566bb: '&cPemohon sudah tidak online lagi.'
   639dc6ff765ee67dcf15: '&cTpahdi sini penerimaan otomatis&7 dinonaktifkan.'
@@ -3352,8 +3082,6 @@ BUILTIN:
     dan tidak dapat digunakan sebagai hadiah peti.'
   decd04e0c7d2c1545300: '&cKlaim duel itu sudah tidak ada lagi.'
   3756ca10cdcfd5946942: '&cPeta duel itu tidak tersedia.'
-  6be5364342151f8c96ec: '&cPemain itu tidak menerima permintaan duel.'
-  baa77723b76d97d2312f: '&cPemain itu tidak online.'
   02c55e5cced4f07cbf80: '&cPermintaan antrean tersebut tidak lagi tersedia.'
   3fef3526ed0e3cd03094: '&cDuel tidak dapat dimulai karena lawan memiliki data item
     yang tidak aman.'
@@ -3364,7 +3092,6 @@ BUILTIN:
   f37e8140d698691b1b7b: '&cPenggunaan: /create mengundang <player> [peta]'
   924fe3ce777c5cd594d1: '&cAnda tidak memiliki izin untuk memeriksa penghapusan server.'
   f00038ba65f1f4471ba7: '&cArena duel anda sedang dipersiapkan.'
-  e857a26465083a0c9747: '&c[Bekukan] &4%player% &cleft while frozen on &4%server%'
   668035e73c3259866e10: '&cQueue arenas exist but are not ready yet.'
   8ecacc7ebb703543ad31: '&cInvalid quantity.'
   a697b924138bb97b49ee: '&cInvalid block. left-click a chest, trapped chest, barrel,
@@ -3389,21 +3116,17 @@ BUILTIN:
   5c92fe49029129ee45b7: '&cNo server info pages'
   8466ce315ed7ea93a904: '&cNo servers are configured for the servers menu.'
   992e9642e62222fd785f: '&cNo servers configured'
-  b8a3977a3ed56c6a5f90: '&cNo spawn areas'
   81388caa1d29fca4e388: '&cNo active crate session was found.'
   8c33b3ea62c1aee3c1f4: '&cNo active orders'
   f939e2de5714cc09e0b5: '&cNo available items'
-  e152ba956c04b096311a: '&cNo afk areas'
   901eb35b90d40e076902: '&cNo commands found for category: &f'
   4b310ea92774f48c8daf: '&cNo duel arena is available right now.'
   7f1a4976d9025b4a4eff: '&cNo duel arenas configured.'
   359a99f07aabe5d3dea1: '&cNo members found'
   396aa99d93d3474d4fc4: '&cNo orders yet'
-  581b5c619dd456662901: '&cNo other players available for random teleport'
   22971e1005920e908e83: '&cNo other players online.'
   763acb125fe3d3a3ddfc: '&cNo pending claims'
   6c1a0ea979ed28ddbbea: '&cNo pending order'
-  6ecbd88431abf19fd418: '&cNo permission.'
   35a11d5d0ba73a7b5a6a: '&cNo usable rules buttons'
   c8a4998ee12bd5da601b: '&cNo usable help buttons'
   9de43ab8188d524b6a3f: '&cNo usable server buttons'
@@ -3413,7 +3136,6 @@ BUILTIN:
   d3b71bec24d9bcd7f48c: '&cNothing to collect'
   dd09392b436532c51174: '&cRtp is disabled.'
   f615ce0fcb7407085340: '&cRtp cancelled because you left the zone.'
-  637c335e36831c6f2e91: '&cRtp command is currently disabled.'
   e4828dcea34ad987e1a4: '&cRules command is currently disabled.'
   b6feccaa2aa36324f553: '&cYou no longer have a key for'
   6a9080a8347afc1eb3e4: '&cYou have no pending duel request.'
@@ -3422,37 +3144,26 @@ BUILTIN:
   054b08942830ebf751f1: '&cYou are not in a duel or ffa arena/match.'
   851463bf8dba8c46ba4b: '&cYou are not in a duel or ffa arena/match.'
   a63b7db8929f1cfb9fe9: '&cYou are not inside an ffa arena or match.'
-  37e703765813433ed471: '&cYou are not part of the team.'
   09c8165bfc5bfe09848e: '&cYou are still finishing your previous ffa session.'
-  d4362e3abe9d56923787: '&cYou are already in a duel.'
   c4b15bd483c2bbed5da7: '&cYou are already in the queue.'
-  542763c7e2434f8a3dc9: '&cYou are already in ffa.'
   b16a8eba19e3c78946ec: '&cYou are already inside an ffa arena.'
   8323a38cc0758213867f: '&cYou are afk. move to resume shard gain'
-  a2bbc7c2efceb0d58bce: '&cYou already have a pending duel request.'
   fa08a4885ff8f89ad8f7: '&cYou can only request a draw during an active duel.'
   d063a95395d51eae7c2f: '&cYou can only stack the same spawner type onto this block.'
-  750171d97a9f69dd866c: '&cYou can''t do this yourself!'
   a04c5630ae8486f35ed8: '&cYou can''t use this in combat.'
-  f82395f5111ebc138dc5: '&cYou can''t use this command in your current status.'
-  ed97324156d40c8479cc: '&cYou can''t use this command in combat.'
   19979f2a6e1bfa0580b3: '&cYou cannot rename staff mode items.'
-  52eff623e1b72d32048d: '&cYou cannot repeat the same message!'
   08f1e754cb5edb7176c9: '&cYou cannot rtp in this world.'
   3ac4113a9c6dda85021c: '&cYou cannot create another home right now.'
-  49a292be95bde155a455: '&cYou cannot duel yourself.'
   ca9a4d85f94dc2591269: '&cYou cannot edit the team home.'
   c10505da9c5e13f51c11: '&cYou cannot join ffa while another teleport is pending.'
   b0ae6c0a417c2f3aa6bf: '&cYou cannot join ffa while combat tagged.'
   4115d213c887981b6a8c: '&cYou cannot join ffa while using the duel system.'
-  3b1376795333aa9fe711: '&cYou cannot teleport yourself to yourself.'
   5b5ed6a3545c127f50ef: '&cYou cannot use duels while inside the ffa system.'
   98d1c30468ff978c57d2: '&cYou cannot use that command during a duel.'
   1f21d3e58c987b0f32d9: '&cYou cannot use that command during ffa.'
   4eb58795897d3708685a: '&cYou cannot visit the team home.'
   d445630ea2c37114f8d6: '&cYou do not have any'
   1b1df1d3298e97e21db5: '&cYou do not have access to that spawner.'
-  d5895d3bd5820f050b7c: '&cYou do not have enough'
   54e375d34200cbc8c07b: '&cYou do not have enough money for that change.'
   1e0bbc9e4da72d3e121e: '&cYou do not have permission to give spawners.'
   33e0d6bbe4aa8ead623d: '&cYou do not have permission to inspect shards everywhere.'
@@ -3476,7 +3187,6 @@ BUILTIN:
   eccee69dde46f6a782b3: '&cYou do not have permission to manage ffa arenas.'
   9690388730dec64d4f08: '&cYou do not have permission to modify crate rewards.'
   08c98a1a11e409b63c17: '&cYou do not have permission to modify crate keys.'
-  055e22bf4e19a7b64a85: '&cYou do not have permission to open this crate.'
   17c9beee7209500b0bba: '&cYou do not have permission to open the spawner admin panel.'
   01684165a9f9034038be: '&cYou do not have permission to open the spawner panel.'
   92cc6221517a917dea45: '&cYou do not have permission to unbind crate chests.'
@@ -3484,20 +3194,15 @@ BUILTIN:
   0d2e2643ae8cf12e1612: '&cYou do not have permission to use setup tools.'
   154d54dfbf970a229278: '&cYou do not have permission to use optimization tools.'
   23575a6cc8db9a74747b: '&cYou do not have permission to view player profiles.'
-  cf44ee33044dc4c5ee27: '&cYou do not have permission to view this crate.'
   8336dee80675c334d2a8: '&cYou do not have permission to manage feature toggles.'
   134cc7a6cf0f548ce065: '&cYou do not have permission to use optimization tools.'
   75db2051326204368478: '&cYou do not own that spawner.'
-  707410a0857ac84c59f3: '&cYou don''t have enough'
-  f075e5f5c3a7dcefddd8: '&cYou don''t have permissions to do this.'
   1c3d17a87c7411ccf96e: '&cYou must be in staff mode to use /vanish.'
-  b5b65e10136d179aeae2: '&cYou must hold an item to rename it'
   37245da79ba90f89d4f0: '&cYou must specify an arena id.'
   7031c53729cbe3d65108: '&cYou''ve reached your home limit or the home already exists
     at this name.'
   6ccc41404761259956cb: '&cYou''ve reached the trade limit for this rotation.'
   edf03598e4da3efcca28: '&cYour inventory is too full to receive the reward.'
-  a843225467a5cd998e34: '&cYour inventory is full.'
   25833bc3b300ec1f4f28: '&cYour inventory is full. clear adalah pilihan yang baik.'
   63c8dc3c6cac5397f7a4: '&cYour request is too long. max: %max% characters.'
   3b850b0cccf02702375d: '&cYour report reason is too long. max: %max% characters.'
@@ -3507,10 +3212,6 @@ BUILTIN:
   5045599210b865eb75a1: '&cYour duel request to &f'
   898f0489f337b8118c74: '&cYour duel request was cleared.'
   207d09d93c775c263d6b: '&cYour duel request from &f'
-  1f66ac1d2b969456af9e: '&cYour message is too long! (max: %max%)'
-  ca796baa738358aa76e3: '&cYour message is too short! (min: %min%)'
-  7b357d67b12fe6aed193: '&cYour message contains characters that are not allowed on
-    this server.'
   5801e26feef3715ebb6c: '&cYour opponent is no longer online.'
   171e61a8d6404a151649: '&cYour player data could not be loaded.'
   60f84b7c6c3a2783c018: '&cYour player data could not be loaded. try again in a moment.'
@@ -3524,11 +3225,8 @@ BUILTIN:
   599712f7c6e65439c00a: '&cHold an item to check its worth.'
   100c775048ad1338fda7: '&cHold the item you want to save in your main hand first.'
   bb264bb400fc2886906c: '&cHome ''&e'
-  d8ba5f701c3050e40d0c: '&cHome not found.'
-  49ad70b944928482eae5: '&cLinks are not allowed in the chat!'
   5a08a0997d64a7ab4420: '&cLeaderboards are currently disabled.'
   ab412b365f0a09856157: '&cLocation not set'
-  f56f5526c9fe9e28d945: '&cLocked'
   371d9cd534f4af00319f: '&cLook at a bound crate chest first.'
   3957f0021fa2acb28966: '&cLook at a crate chest first.'
   bb6182c8822c170e4daf: '&cLook at a managed spawner to inspect it.'
@@ -3554,10 +3252,7 @@ BUILTIN:
   5a4b434c437b96c25c4f: '&cSpawn location is not set.'
   9c2458a960836d23f14c: '&cSpawn location could not be saved: &f'
   9dfccd38987c98aabe0c: '&cSpawnstash config is invalid: {reason}.'
-  340f93775fe25e01631e: '&cSpawner not found'
-  e90c1ff30b79f113b2dd: '&cSpawner not found.'
   467a9cfa3485222e34e3: '&cSpawner system is currently disabled.'
-  e403be3c9599daa920ad: '&cSpawner amount must be positive.'
   216971de2978dec36381: '&cStaff chat message is too long. max: %max% characters.'
   8932a683d9ba8a12bf97: '&cA crate with id ''&f'
   da17205fcd5c480bceab: '&cA crate with id ''&f'
@@ -3583,7 +3278,6 @@ BUILTIN:
   40c51d145de11197a3d1: '&cClose editor'
   57a2abcf2550441a1857: '&cCannot deliver'
   205e6927e4e8803e51a6: '&cCancel order'
-  6700383b3a60b2554c5a: '&cConfirm {target}'
   03e547d378b789180688: '&cCoordinates must be valid numbers.'
   a01dde9550a88098e5b0: '&cCould not restart ffa right now.'
   804309b62cb16a1bfc41: '&cCould not set return location for that arena.'
@@ -3609,15 +3303,12 @@ BUILTIN:
   8b2f242c901a64635c07: '&cCould not update that ffa arena setting.'
   07f9fffbea32e93f030a: '&cCould not update that ffa arena display name.'
   5d041d38c59c3a029ac1: '&cCould not find a safe rtp zone location.'
-  d6801acaa15cce77b172: '&cCould not find a safe location after %attempts% attempts.'
   d8f4458c56c1cf44d0fe: '&cCuboid not found: &f'
   b31f6f513db13e78cac4: '&cDelete claim'
   c34f2b756913a0d888c1: '&cDeleted duel loot claim from &f'
   5a3c85f42d17285b3c50: '&cDuels are currently disabled.'
   50ee805faa260dc4602a: '&cExpired'
   3c5d959004afb210d9b0: '&cEdit locked'
-  82d4e7797123b563a1c8: '&cKills: &f%kills%'
-  fad61315aa0b4048ae7e: '&cKick'
   26354186c0a92133de4b: '&cMissing item'
   dce2d12a7a67e315c980: '&cMake room in your inventory before claiming that loot.'
   658280e7f587f5fd0e80: '&cMessage not found'
@@ -3645,15 +3336,12 @@ BUILTIN:
   01c8e5139a9e3541f292: '&cOpen the stats wipe gui in-game, or use /'
   ea85fa91a76fa2127f66: '&cOptimization manager is not available.'
   eab3c57b90578f749bc5: '&cOff'
-  e584d189a568f0a5a9bb: '&cOffline'
   4fcf344cfe8f3b612c26: '&cPrice each must be between &f{min_formatted}&c and &f{max_formatted}&c.'
   2b5bf2b5e9876f450b76: '&cProfile not found'
   ccc3230ec0aee395e467: '&cPlayer ''&f'
   72c4b5e5637929edd899: '&cPlayer is not available.'
   30930f93f78db5c1e2a1: '&cPlayer is not editable.'
-  9ce76ef8b2a94f66d209: '&cPlayer not found:'
   ec91c86b536c55f77e7b: '&cPlayer profile not found.'
-  d6c9f06fc6401c99c049: '&cPlease avoid using too many capital letters.'
   723d21c9bc7df89ba063: '&cPlease wait %seconds%s before reporting again.'
   00a2a43fa2c174ee2ada: '&cPlease wait %seconds%s before using helpop again.'
   52ce79c01045688e71d0: '&cPlease wait until the roll finishes.'
@@ -3661,7 +3349,6 @@ BUILTIN:
   2e317ea8a425c0da5c10: '&cTrade limit reached for this rotation.'
   f199b7fe091a51b14f65: '&cType must be &fchoose_one &cor &fgacha&c.'
   7b81fbb5789bfc928018: '&cThis'
-  49c46e71d76f37f6b774: '&cThis item cannot be renamed'
   64fc656546d2aae967e0: '&cThis item cannot be purchased right now.'
   8db3c98fb1f09887c11b: '&cThis spawner item has an invalid amount.'
   e052286483f3bdec9390: '&cThis stash is protected.'
@@ -3671,7 +3358,6 @@ BUILTIN:
   e4efd50b01a01c791737: '&cThis crate has no valid rewards configured.'
   39dca2fb9a4631ea8a8a: '&cThis crate session is no longer valid.'
   330cfaea8da18efb3c5b: '&cThis crate chest is bound to an invalid crate.'
-  9da2819f2b5df11a9d78: '&cThis destination is currently disabled.'
   9a11f70a86cbd3e90b69: '&cThis menu button is missing a command.'
   4766dd0bb0ab1337d43d: '&cThis ffa arena no longer has a second safe combat spot.'
   ab46792527d8f184ff4b: '&cThis ffa arena no longer has two safe combat spots and
@@ -3710,7 +3396,6 @@ BUILTIN:
     is unbound.'
   ba60f253f601f9699050: '&cThat crate does not have any rewards configured.'
   3f09bc942676b5b3d785: '&cThat challenger is no longer online.'
-  18843b6d914a03fce984: '&cThat duel request has expired.'
   bbbf36fe27f46a97acc2: '&cThat duel request was cancelled.'
   b12e1934c7fbdfa9c43e: '&cThat duel claim no longer exists.'
   52d3936f9101e7832703: '&cThat player is no longer online.'
@@ -3802,7 +3487,6 @@ BUILTIN:
   0353be0926a76d8e7f22: '&cWorld not found.'
   03dedb23814190b99a61: "&c↑"
   57e68d5b3d307179038f: "&c↓"
-  0dd4fc2086e7186df09a: '&cFlight mode deactivated'
   0875dd0c544c70b06467: '&cFailed to grant that reward. your key has been returned.'
   c489af9a9ad89e5f27bb: '&cFailed to rename home.'
   57eb9e77822c8652b8a7: '&cFailed to rename home. try another name.'
@@ -3828,37 +3512,20 @@ BUILTIN:
   ba57cb27448cdc518900: '&cFailed to pay out the spawner loot sale.'
   546af6ae8a5d82937b13: '&cFailed to unbind that crate chest.'
   68ef0324bc05ec38afb4: '&cFailed to update {feature}.'
-  ee0bbbedf13e705ad17f: '&cFalse'
-  4e9244002a46b6acf7a5: '&cFfa is currently disabled.'
   3b5fb52fa7be967af909: '&cFfa arena is resetting right now. try again in a moment.'
   d3b4f60d6db3b5b32fe9: '&cFfa arenas exist but are not ready yet. &7check: &f'
   aed96afb3e552f728e76: '&e'
-  60f0e2c9546b4fd15360: '&e%player% &7Is now in &e%mode% mode'
-  29536a93ba89a6627f39: '&e%sender% &7Restored your health'
-  ff9feace56151dc3ee11: '&e%sender% &7Restored your hunger'
   32c5b234a904c044b026: '&e&lAmethyst tool'
-  729525409175ced29d5e: '&e- &f25 Hari yang lalu'
-  8d3259932a5688c33e60: '&e- &f25K views on a tiktok'
-  99c0bd0256a7d1c53131: '&e- &f50K views on youtube short'
-  93a79515ed2beffe5445: '&e- &f5K views on a youtube video'
   44ab94e200f17068a2e8: '&e<icon_media>'
-  29972167cb96677cb159: '&eRequirements: (hanya dibutuhkan satu)'
-  eb6df999b66d3961df71: '&eRequirements: (only one needed)'
-  bed2e9ebf90206150941: '&eReminders:'
   2303d19167b916a5f839: '&eRefresh'
-  eb6c4cf392df630b8821: '&eShards: &f%shards%'
-  a421c08b5719114ef82e: '&eSpawner'
   abfd541eca8421ce96d8: '&eStash'
   a3cc4aa8f24da6450e2f: '&eState filter'
   6a49d8b22a79869316ad: '&eCreate a ticket in discord to apply for media rank.'
   09e4ca9d238d19a14a2c: '&eCollect'
-  945eca5a4ad0a18c3742: '&eMedia rank'
   ff80b83067676b70bea3: '&eType filter'
-  740854edee574edf00ff: '&eTeleported &7%player% to your location'
   d05e90e591e8aa329314: '&e'
   33ecbc31f0cb9adf189c: '&e Spawners'
   1f972d3479053767e2f5: '&e After reconnecting.'
-  1fef1ef0763d888f6877: '&e%player%''S &7ping is &b%ping%ms'
   ad6313c8d789e781d389: '&e.'
   b4bed9ce127cc96a87e2: '&e.'
   9c6a0fd58536bb93a0cc: '&e/'
@@ -3875,7 +3542,6 @@ BUILTIN:
   151e943c52fb02efb1f1: '&e/arena Setkembali <id>'
   265163f985c02189f2a1: '&e/ffastats [Pemain]'
   de8f9f5b008a622bcf3b: '&e/leave'
-  26e99be48c23d91b6622: '&eKembali'
   dd019333370577a93543: '&eKlik untuk menerima.'
   54e30554d0dd9523dfa3: '&eKlik untuk memilih arena atau bioma.'
   99604ead57fdf198b554: '&eKlik untuk bergabung dalam antrian.'
@@ -3888,12 +3554,10 @@ BUILTIN:
   7332cd7aa362d32e4ecf: '&ePersiapan duel anda telah dibatalkan.'
   c77b14567116b97c2389: '&e[Pengatur waktu] &ftime limit reached! match ended as a
     &edraw &f- streaks unchanged.'
-  02840708f6b53fa3d201: '&eQuery: &f'
   007cf2235227e728f965: '&eRestart the server before going live so storage changes
     are fully applied.'
   ba08b01dd83e2a7a8608: '&eRefresh'
   1b5d2b24041c92614045: '&eYou remain in the ffa arena.'
-  5c947c72a14d6479d867: '&eYou left the casual duel queue.'
   68c0e10ddce7a4fb2888: '&eYou left the ffa arena.'
   8948c12290ab19f451d1: '&eYou are already in the casual duel queue.'
   49d1588157a3820ba2d1: '&eYou already requested a draw.'
@@ -3913,8 +3577,6 @@ BUILTIN:
   571418fae45e1184c00e: '&eLoot from &f'
   c86c7ec675173d6c863f: '&eShift-left &7to collect all of this loot'
   b2fea77a1d7e3db89009: '&eSell all'
-  f9460b490eaed934956b: '&eSort: &f'
-  47d11934f77da22ef5fa: '&eSoftware: &a%software%'
   28384ccc8235949fb914: '&eStep 3/3 &7type'
   f55f79292834288afc37: '&eAnother staff member is already editing this inventory.
     opened in read-only mode.'
@@ -3928,11 +3590,8 @@ BUILTIN:
   24cc7eebd77a18d280d0: '&eClick to create'
   4b5da8a4e91614b0ce6c: '&eClick to choose quantity'
   898846347171a668e8e5: '&eClick to claim'
-  30499e5a46a4c51de3cd: '&eClick to cancel'
   996e8e31ce6ffe7395e9: '&eClick to deliver'
-  40dead3f4e1cbd7594d7: '&eClick to edit'
   47e3473a9913c7f02bea: '&eClick to manage order'
-  f4dd55ddc61fae56b73c: '&eClick to teleport'
   1733b444329e8fb47eab: '&eClick to teleport to this spawner'
   385e0787e373b2a2c6b5: '&eClick to view delivery options'
   ee45dce2804618abe997: '&eClaimed some duel loot from &f'
@@ -3949,7 +3608,6 @@ BUILTIN:
   b1d92d3357b10a6972ef: '&eMove to keep earning shards'
   239ba2f150f1b5cb16da: '&eOpponent: &f'
   e2d325cc9d76ebe78cb0: '&eProgress'
-  e2d844d6d24483b9d89d: '&ePlaytime: &f%playtime%'
   49fc4a3847ba43b32e6f: '&ePlace to create or stack this spawner.'
   d92c6fcc8d0194ced327: '&ePage'
   46a1b8eae4be31682c0d: '&eThis inventory is now a frozen snapshot because the target
@@ -3977,18 +3635,15 @@ BUILTIN:
   213a8cdb5677b178da21: '&fInto quick money.'
   91a44556695b34efa763: '&fImportant places.'
   d6f0cd95c04e2e5d9ff7: '&fItems: &7'
-  12aed6d5269acab7b40c: '&fNext page'
   0f31f2c62c302532c8f9: '&fRandom'
   626dac44b693731ff986: '&fRead the rules before grinding'
   6a3a8b61162496a03895: '&fRecords: &7'
   03360defbf7b08318552: '&fReturn to spawn when you need'
   41e6014fe4afbf0fa3b4: '&fReward'
   e45b1de68389faa8f3de: '&fBuy useful items, blocks,'
-  0f0d7599d07939887cdb: '&fHomes: &7'
   41f17b8b293f125f0991: '&fShops, safety, or a reset.'
   68b8627b8a1ec8bc97a1: '&fSell blocks, ores, and drops with'
   9afe9077dad3a2a97a12: '&fSetting'
-  cd6b36f7bc180c46a3df: '&fSort: &7'
   95e48af0b2df37ee3ced: '&fState: &7'
   86f8811e552b4b960e6f: '&fAnd starter gear.'
   f96c2d8931900a9f242f: '&fAnd manage team permissions.'
@@ -3996,7 +3651,6 @@ BUILTIN:
   0101b5674b2b1ad9abd6: '&fActive bounties: &7'
   cf39719ffd8da6fcba65: '&fAdjust'
   8bde56b9bd7489edcfb4: '&fCheck who is leading in'
-  3a0cd145732a3fb6f1e4: '&fCombat: &b${time}s'
   8d8ac323c96648d6d808: '&fCurrently: &7'
   2f4316a1569427f75aff: '&fDying is punishing because'
   e855a741dcd592ec0096: '&fEntries: &7'
@@ -4006,13 +3660,10 @@ BUILTIN:
   ad0ac654718ac677173c: '&fOr you need fresh land.'
   cfcc33b55850f5547968: '&fOr trading with players.'
   c72bffadf964afc7ad50: '&fOpen server links and check'
-  d7d475a6c06d3ce32a21: '&fPrevious page'
   63666e5de458a96286c4: '&fPlay with friends, share a base,'
   59b68f16bb2de26d57a4: '&fPage'
   75df65db30fa937ce622: '&fPeople you trust.'
   f4e9cacc2d36b500dcc7: '&fType: &7'
-  c30b8b6e859abe423762: '&fTeleporting in %countdown%'
-  fce98be44259b9109f09: '&fTeam home'
   4873e4e62c9035afb323: '&fToggle'
   b08d3c3fada1ac1e6692: '&fToggle personal options like'
   4ffb4ac111cdb7592e75: '&fTool'
@@ -4023,8 +3674,6 @@ BUILTIN:
   860de4268604cfffa720: '&fUse rtp when spawn feels crowded'
   d7e549a7f9fc2b01d1e5: '&l'
   f33ae22aa6c9add1be07: '&r'
-  f45e0052108b575928a1: 
-    usessl=false&allowpublickeyretrieval=true&servertimezone=utc&characterencoding=utf8
   3243ec39eaf4e7ba59f8: '{money_color}{money_name_plural}: &f%money_formatted%'
   19cc37298cec4ee00ebd: '{shards_color}{shards_name_plural}: &f%shards_formatted%'
   efe932379b53b1a38b2c: 'You received %amount_formatted% &7(&ax%multiplier%&7) &7(total:
@@ -4035,8 +3684,6 @@ BUILTIN:
   23d6007c51d950a18c48: 'You received %amount_formatted% &8[di mana-mana] &7(total:
     %total_formatted%&7)'
   56d883250427ad469055: Mb&8/&f
-  d8b9a7616dfdf1cbb574: usessl=false&allowpublickeyretrieval=true 
-    &servertimezone=utc&characterencoding=utf8
 QUICK_BUY:
   TITLE: '&8Quick Buy'
   EMPTY_SLOT_NAME: '&fSlot Kosong'
@@ -4093,7 +3740,7 @@ BEDROCK:
     LIMIT: 'Batas home tercapai'
     LIMIT_REACHED: 'Batas jumlah home kamu sudah tercapai.'
     TEAM: 'Home tim'
-    TEAM_UNSET: 'Home tim (belum diatur)'
+    TEAM_UNSET: 'Rumah tim: belum ada'
     TEAM_SET: 'Atur home tim di sini'
     TEAM_DELETE: 'Hapus home tim'
     TEAM_DELETE_TITLE: 'Hapus home tim?'
@@ -4109,7 +3756,7 @@ BEDROCK:
     DELETE: 'Hapus'
     DELETE_TITLE: 'Hapus {home}?'
     NO_UNDO: 'Ini tidak bisa dibatalkan.'
-    PICK_DELETE_TITLE: 'Hapus home'
+    PICK_DELETE_TITLE: 'Rumah mana yang dihapus?'
     PICK_DELETE_CONTENT: 'Pilih home yang ingin dihapus.'
     NONE: 'Kamu tidak punya home untuk dihapus.'
     NOT_FOUND: 'Home itu sudah tidak ada.'

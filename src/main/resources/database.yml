@@ -59,12 +59,12 @@ REDIS:
   TEST-WHILE-IDLE: false
   # The numerical value for Reconnect Delay Ms. Available options: Any valid integer
   RECONNECT-DELAY-MS: 5000
-# Configuration section for Cross Server.
+# Configuration section for Network Sync.
 # Lets several servers behind one proxy share one database. Every server needs the same
 # MYSQL database (MySQL or MariaDB) above, the same Redis, and its own NETWORK.LOCAL_SERVER_ID
 # in network.yml, matching the proxy's name for it. SQLITE and MONGODB are refused: the
 # console says why and the server keeps running on its own
-CROSS-SERVER:
+NETWORK-SYNC:
   # Turn cross-server mode on. Available options: true, false
   ENABLED: false
   # Redis channel the servers use to tell each other that a balance changed

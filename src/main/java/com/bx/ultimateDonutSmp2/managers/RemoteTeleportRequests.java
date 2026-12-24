@@ -66,7 +66,7 @@ public final class RemoteTeleportRequests {
         outgoing.computeIfAbsent(requester.getUniqueId(), ignored -> new HashSet<>()).add(target.uuid());
         plugin.getSpigotScheduler().runEntityLater(requester, () -> {
             if (unanswered.remove(requester.getUniqueId(), waiting)) {
-                send(requester, "&cPlayer not online.");
+                send(requester, "&cThat player is offline.");
             }
         }, ANSWER_TICKS);
         notice(target.uuid(), CrossServerManager.NOTICE_TPA_REQUEST,
@@ -171,7 +171,7 @@ public final class RemoteTeleportRequests {
             plugin.getTeleportManager().queue(target, request.spot(), "TPAHERE", null);
         }
         send(target, plugin.getConfigManager().getMessage(
-                request.here() ? "TPA.ACCEPTED-HERE" : "TPA.ACCEPTED", "{player}", request.displayName()));
+                request.here() ? "TPA.HERE-ACCEPTED" : "TPA.ACCEPTED", "{player}", request.displayName()));
         play(target, "TPA.CONFIRM");
         notice(request.requester(), CrossServerManager.NOTICE_TPA_ANSWER,
                 target.getUniqueId().toString(), plugin.getHideManager().publicName(target),
@@ -217,10 +217,10 @@ public final class RemoteTeleportRequests {
         switch (answer) {
             case SENT -> {
                 send(requester, plugin.getConfigManager().getMessage(
-                        here ? "TPA.INVITE-HERE-SENT" : "TPA.INVITE-SENT", "{player}", name));
-                play(requester, "TPA.REQUEST-SENT");
+                        here ? "TPA.HERE-INVITE-DELIVERED" : "TPA.INVITE-DELIVERED", "{player}", name));
+                play(requester, "TPA.REQUEST-OUT");
             }
-            case ALREADY_SENT -> send(requester, plugin.getConfigManager().getMessage("TPA.ALREADY-SENT", "{player}", name));
+            case ALREADY_SENT -> send(requester, plugin.getConfigManager().getMessage("TPA.STILL-WAITING", "{player}", name));
             case IN_COMBAT -> send(requester, "&c" + name + " is currently in combat.");
             case IN_DUEL -> send(requester, "&cyou cannot use TPA during a duel.");
             case BLOCKED -> send(requester, "&c" + name + " has disabled teleport requests from you.");
@@ -232,13 +232,13 @@ public final class RemoteTeleportRequests {
                     NetworkRoster.RemotePlayer remote = plugin.getCrossServerManager().roster().byUuid(target);
                     PlayerLocation spot = remote == null ? null : parseSpot(target, remote.serverId(), fields.get(4));
                     if (spot == null) {
-                        send(requester, "&cPlayer not online.");
+                        send(requester, "&cThat player is offline.");
                         return;
                     }
                     plugin.getTeleportManager().queue(requester, spot, "TPA", null);
                 }
                 send(requester, plugin.getConfigManager().getMessage(
-                        here ? "TPA.YOUR-REQUEST-HERE-ACCEPTED" : "TPA.YOUR-REQUEST-ACCEPTED", "{player}", name));
+                        here ? "TPA.TARGET-SAID-YES-HERE" : "TPA.TARGET-SAID-YES", "{player}", name));
                 play(requester, "TPA.CONFIRM");
             }
         }

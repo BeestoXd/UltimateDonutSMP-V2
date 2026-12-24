@@ -190,7 +190,7 @@ public class InventoryClickListener implements Listener {
                 }
                 try {
                     previousMenu.open(player);
-                    SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+                    SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
                 } catch (Throwable error) {
                     plugin.getLogger().warning("Failed to reopen previous menu for " + player.getName() + ": " + error.getMessage());
                     tracker.clear(uuid);

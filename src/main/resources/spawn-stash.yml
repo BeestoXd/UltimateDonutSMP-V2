@@ -47,7 +47,7 @@ MESSAGES:
   # The text or value for Player Only. Available options: Any valid string text
   PLAYER-ONLY: '&conly players can use this command.'
   # The text or value for No Permission. Available options: Any valid string text
-  NO-PERMISSION: '&cyou do not have permission.'
+  NO-PERMISSION: '&cYou are not allowed to do that.'
   # The text or value for No Active. Available options: Any valid string text
   NO-ACTIVE: '&cno active stash found.'
   # The text or value for Blocked Break. Available options: Any valid string text
@@ -67,7 +67,7 @@ MESSAGES:
   - '&8[&espawnstash&8] &f{player} &7triggered &e{reason}&7 on stash &f#{id}&7 (&f{type}&7)'
   - '&7location: &f{world} {x}, {y}, {z} &8| &7created by: &f{creator}'
   # The text or value for Alert Hover. Available options: Any valid string text
-  ALERT-HOVER: '&eclick to teleport to &f{player}'
+  ALERT-HOVER: '&ejump to &f{player}'
 # Configuration section for Types.
 TYPES:
   # Configuration section for '1'.

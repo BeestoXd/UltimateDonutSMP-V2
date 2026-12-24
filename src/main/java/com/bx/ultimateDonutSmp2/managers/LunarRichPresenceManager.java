@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 
 public class LunarRichPresenceManager {
 
-    private static final String PATH = "LUNAR-CLIENT.RICH-PRESENCE";
+    private static final String PATH = "LUNAR.RICH-PRESENCE";
     private static final String SECTION_MARK = String.valueOf((char) 0x00A7);
     private static final Pattern LEGACY_HEX_PATTERN = Pattern.compile(
             "(?i)" + Pattern.quote(SECTION_MARK + "x") + "(" + Pattern.quote(SECTION_MARK) + "[0-9a-f]){6}"
@@ -147,17 +147,17 @@ public class LunarRichPresenceManager {
         int fallbackTeamSize = getTeamSize(player);
         int fallbackTeamMaxSize = Math.max(
                 fallbackTeamSize,
-                plugin.getConfigManager().getConfig().getInt("TEAM.LIMIT-MEMBERS", 10)
+                plugin.getConfigManager().getConfig().getInt("TEAM.MAX-MEMBERS", 10)
         );
         int teamCurrentSize = Math.max(0, resolvePresenceInt(player, "TEAM-CURRENT-SIZE", fallbackTeamSize));
         int teamMaxSize = Math.max(teamCurrentSize, resolvePresenceInt(player, "TEAM-MAX-SIZE", fallbackTeamMaxSize));
 
         return ServerRichPresence.builder()
                 .gameName(resolvePresenceText(player, "GAME-NAME", "SMP"))
-                .gameVariantName(resolvePresenceText(player, "VARIANT", player.getName()))
+                .gameVariantName(resolvePresenceText(player, "GAME-VARIANT-NAME", player.getName()))
                 .gameState(resolvePresenceText(player, "GAME-STATE", "Playing"))
                 .playerState(resolvePresenceText(player, "PLAYER-STATE", "Playing"))
-                .mapName(resolvePresenceText(player, "WORLD-NAME", player.getWorld().getName()))
+                .mapName(resolvePresenceText(player, "MAP-NAME", player.getWorld().getName()))
                 .subServerName(resolvePresenceText(player, "SUB-SERVER-NAME", "SMP"))
                 .teamCurrentSize(teamCurrentSize)
                 .teamMaxSize(teamMaxSize)
@@ -209,7 +209,7 @@ public class LunarRichPresenceManager {
         Team team = plugin.getTeamManager().getTeam(player);
         String teamName = team != null ? team.getName().toUpperCase() : "none";
         int teamSize = getTeamSize(player);
-        int teamMaxSize = Math.max(teamSize, plugin.getConfigManager().getConfig().getInt("TEAM.LIMIT-MEMBERS", 10));
+        int teamMaxSize = Math.max(teamSize, plugin.getConfigManager().getConfig().getInt("TEAM.MAX-MEMBERS", 10));
 
         String money = data != null ? NumberUtils.format(data.getMoney()) : "0";
         String moneyNice = plugin.getCurrencyManager().formatCompactAmount(
@@ -342,7 +342,7 @@ public class LunarRichPresenceManager {
     }
 
     private long getUpdatePeriodTicks() {
-        double minutes = Math.max(0.05D, getConfig().getDouble(PATH + ".UPDATE", 1.0D));
+        double minutes = Math.max(0.05D, getConfig().getDouble(PATH + ".INTERVAL-MINUTES", 1.0D));
         return Math.max(20L, Math.round(minutes * 60.0D * 20.0D));
     }
 

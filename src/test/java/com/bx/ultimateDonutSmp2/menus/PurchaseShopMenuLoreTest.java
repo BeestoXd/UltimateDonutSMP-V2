@@ -31,7 +31,7 @@ class PurchaseShopMenuLoreTest {
     void confirmationKeepsShardShopPickaxeLoreOnce() throws Exception {
         YamlConfiguration shop = new YamlConfiguration();
         shop.load(Path.of("src/main/resources/shop.yml").toFile());
-        List<String> shopLore = shop.getStringList("SHARD-MENU.SHARD-PICKAXE-SILK-ITEM.LORE");
+        List<String> shopLore = shop.getStringList("SHARD-STORE.PICKAXE-SILK.LORE");
 
         List<String> lore = PurchaseShopMenu.previewLore(
                 shopLore,
@@ -55,7 +55,7 @@ class PurchaseShopMenuLoreTest {
     void confirmationKeepsHastePotionShopLore() throws Exception {
         YamlConfiguration shop = new YamlConfiguration();
         shop.load(Path.of("src/main/resources/shop.yml").toFile());
-        List<String> shopLore = shop.getStringList("SHARD-MENU.SHARD-HASTE-POTION-ITEM.LORE");
+        List<String> shopLore = shop.getStringList("SHARD-STORE.POTION-HASTE.LORE");
 
         List<String> lore = PurchaseShopMenu.previewLore(
                 shopLore,
@@ -97,19 +97,19 @@ class PurchaseShopMenuLoreTest {
     void bundledShardPriceLineUsesFormattedPlaceholder() throws Exception {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(Path.of("src/main/resources/menus.yml").toFile());
-        String shardLine = menus.getString("PURCHASE-SHOP-MENU.BUTTONS.MAIN.LORE.SHARD");
+        String shardLine = menus.getString("CHECKOUT-MENU.BUTTONS.MAIN.LORE.SHARD");
         assertTrue(shardLine.contains("{price_formatted}"), shardLine);
         assertFalse(shardLine.contains("${price}X"), shardLine);
     }
 
     @Test
     void successfulPurchaseReturnsToShardShopNotConfirmation() {
-        assertEquals("SHARD-MENU", PurchaseShopMenu.originAfterPurchase("SHARD-MENU", false));
-        assertEquals("SHARD-MENU", PurchaseShopMenu.originAfterPurchase("shard-menu", false));
-        assertEquals("FAVORITES", PurchaseShopMenu.originAfterPurchase("SHARD-MENU", true));
+        assertEquals("SHARD-STORE", PurchaseShopMenu.originAfterPurchase("SHARD-STORE", false));
+        assertEquals("SHARD-STORE", PurchaseShopMenu.originAfterPurchase("shard-store", false));
+        assertEquals("FAVORITES", PurchaseShopMenu.originAfterPurchase("SHARD-STORE", true));
         assertEquals("MONEY-MENU", PurchaseShopMenu.originAfterPurchase("MONEY-MENU", false));
-        assertFalse("PURCHASE-SHOP-MENU".equalsIgnoreCase(
-                PurchaseShopMenu.originAfterPurchase("SHARD-MENU", false)
+        assertFalse("CHECKOUT-MENU".equalsIgnoreCase(
+                PurchaseShopMenu.originAfterPurchase("SHARD-STORE", false)
         ));
     }
 }

@@ -25,7 +25,7 @@ public class AnvilModerationCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!PermissionUtils.has(sender, "anvilmod.admin")) {
             sender.sendMessage(ColorUtils.toComponent(
-                    plugin.getLanguageManager().text("MESSAGES.ANVILMOD.NO-PERMISSION", "&cYou do not have permission.")
+                    plugin.getLanguageManager().text("MESSAGES.ANVILMOD.NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return true;
         }
@@ -50,7 +50,7 @@ public class AnvilModerationCommand implements CommandExecutor, TabCompleter {
                 ));
             } else {
                 sender.sendMessage(ColorUtils.toComponent(
-                        plugin.getLanguageManager().text("MESSAGES.ANVILMOD.ALREADY-EXISTS", "&cThat word is already in the banned list.")
+                        plugin.getLanguageManager().text("MESSAGES.ANVILMOD.NAME-TAKEN", "&cThat word is already in the banned list.")
                 ));
             }
             return true;

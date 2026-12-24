@@ -24,14 +24,14 @@ public class RandomTeleportCommand implements CommandExecutor {
 
         if (!plugin.getStaffModeManager().canUseRandomTeleport(player)) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                    plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return true;
         }
 
         if (plugin.getStaffModeManager().teleportToRandomPlayer(player) == null) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessageOrDefault("RANDOMTP.NO_PLAYERS", "&cNo other players available for random teleport")
+                    plugin.getConfigManager().getMessageOrDefault("RANDOMTP.NOBODY_ONLINE", "&c✖ &7Nobody else is online")
             ));
         }
         return true;

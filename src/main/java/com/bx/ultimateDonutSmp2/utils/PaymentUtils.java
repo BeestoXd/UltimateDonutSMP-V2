@@ -19,38 +19,38 @@ public final class PaymentUtils {
 
     public static boolean transferMoney(UltimateDonutSmp2 plugin, Player sender, String targetName, double amount) {
         if (targetName.equalsIgnoreCase(sender.getName())) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.CANT-PAY-SELF")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.SELF-PAY-BLOCKED")));
             return false;
         }
         if (amount <= 0) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.MUST-BE-POSITIVE")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.AMOUNT-TOO-LOW")));
             return false;
         }
 
         Recipient target = findRecipient(plugin, sender, targetName);
         if (target == null) {
-            sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+            sender.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
             return false;
         }
 
         if (target.uuid().equals(sender.getUniqueId())) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.CANT-PAY-SELF")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.SELF-PAY-BLOCKED")));
             return false;
         }
         PlayerData senderData = plugin.getPlayerDataManager().get(sender);
         if (target.data() == null) {
-            sender.sendMessage(ColorUtils.toComponent("&cTarget profile not found."));
+            sender.sendMessage(ColorUtils.toComponent("&cThere is no data for that player."));
             return false;
         }
-        if (refusesPayment(plugin, sender, target, "BALANCE.PAY.TARGET-DISABLED-PAYMENTS")) {
+        if (refusesPayment(plugin, sender, target, "BALANCE.PAY.TARGET-REFUSES-PAYMENTS")) {
             return false;
         }
         if (senderData == null) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.NOT-ENOUGH-MONEY")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.MONEY-SHORT")));
             return false;
         }
         if (!plugin.getEconomyManager().has(sender, amount)) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.NOT-ENOUGH-MONEY")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.MONEY-SHORT")));
             return false;
         }
 
@@ -63,12 +63,12 @@ public final class PaymentUtils {
                 EconomyReason.PLAYER_PAY
         );
         if (!transferResult.success()) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.TRANSACTION-ERROR")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.PAYMENT-FAILED")));
             return false;
         }
 
         sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
-                "BALANCE.PAY.SUCCESS-SENDER",
+                "BALANCE.PAY.SENT",
                 "{player}", target.publicName(),
                 "{amount}", compactMoneyAmount(plugin, amount),
                 "{amount_full}", fullMoneyAmount(plugin, amount),
@@ -90,7 +90,7 @@ public final class PaymentUtils {
         PlayerData targetData = plugin.getPlayerDataManager().get(target);
         if (targetData != null && targetData.isPayAlertsEnabled()) {
             target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
-                    "BALANCE.PAY.SUCCESS-RECEIVER",
+                    "BALANCE.PAY.ARRIVED",
                     "{player}", senderName,
                     "{amount}", compactMoneyAmount(plugin, amount),
                     "{amount_full}", fullMoneyAmount(plugin, amount),
@@ -102,34 +102,34 @@ public final class PaymentUtils {
 
     public static boolean transferShards(UltimateDonutSmp2 plugin, Player sender, String targetName, long amount) {
         if (targetName.equalsIgnoreCase(sender.getName())) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.CANT-PAY-SELF")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.SELF-PAY-BLOCKED")));
             return false;
         }
         if (amount <= 0) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.MUST-BE-POSITIVE")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.AMOUNT-TOO-LOW")));
             return false;
         }
 
         Recipient target = findRecipient(plugin, sender, targetName);
         if (target == null) {
-            sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+            sender.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
             return false;
         }
 
         if (target.uuid().equals(sender.getUniqueId())) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.CANT-PAY-SELF")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.SELF-PAY-BLOCKED")));
             return false;
         }
         PlayerData senderData = plugin.getPlayerDataManager().get(sender);
         if (target.data() == null) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.TARGET-PROFILE-NOT-FOUND")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.UNKNOWN-TARGET")));
             return false;
         }
-        if (refusesPayment(plugin, sender, target, "SHARD_PAY.TARGET-DISABLED-PAYMENTS")) {
+        if (refusesPayment(plugin, sender, target, "SHARD_PAY.TARGET-REFUSES-PAYMENTS")) {
             return false;
         }
         if (senderData == null || !senderData.hasShards(amount)) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.NOT-ENOUGH-SHARDS")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.SHARDS-SHORT")));
             return false;
         }
 
@@ -143,7 +143,7 @@ public final class PaymentUtils {
         }
 
         sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
-                "SHARD_PAY.SUCCESS-SENDER",
+                "SHARD_PAY.SENT",
                 "{player}", target.publicName(),
                 "{amount}", String.valueOf(amount),
                 "{shards}", plugin.getCurrencyManager().formatShards(amount))));
@@ -163,7 +163,7 @@ public final class PaymentUtils {
         PlayerData targetData = plugin.getPlayerDataManager().get(target);
         if (targetData != null && targetData.isPayAlertsEnabled()) {
             target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
-                    "SHARD_PAY.SUCCESS-RECEIVER",
+                    "SHARD_PAY.ARRIVED",
                     "{player}", senderName,
                     "{amount}", String.valueOf(amount),
                     "{shards}", plugin.getCurrencyManager().formatShards(amount))));

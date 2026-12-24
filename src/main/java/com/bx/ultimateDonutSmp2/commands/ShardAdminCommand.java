@@ -46,7 +46,7 @@ public class ShardAdminCommand implements CommandExecutor {
         try {
             amount = NumberUtils.parseLong(args[1]);
         } catch (NumberFormatException exception) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.ADMIN.INVALID-AMOUNT")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.ADMIN.BAD-AMOUNT")));
             return true;
         }
 
@@ -56,7 +56,7 @@ public class ShardAdminCommand implements CommandExecutor {
                 return true;
             }
         } else if (amount <= 0L) {
-            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.ADMIN.MUST-BE-POSITIVE")));
+            sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.ADMIN.AMOUNT-TOO-LOW")));
             return true;
         }
 

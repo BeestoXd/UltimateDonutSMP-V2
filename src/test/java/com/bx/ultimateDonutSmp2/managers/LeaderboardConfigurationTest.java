@@ -31,21 +31,21 @@ class LeaderboardConfigurationTest {
     @Test
     void everyLeaderboardTypeHasADisplayName() throws Exception {
         ConfigurationSection typeNames = load("menus.yml")
-                .getConfigurationSection("LEADERBOARDS-MENU.TYPE-NAMES");
+                .getConfigurationSection("TOP-PLAYERS-MENU.TYPE-LABELS");
         assertNotNull(typeNames);
 
         for (LeaderboardManager.LeaderboardType type : LeaderboardManager.LeaderboardType.values()) {
             String name = typeNames.getString(type.getConfigKey());
-            assertNotNull(name, "missing TYPE-NAMES entry for " + type.getConfigKey());
-            assertTrue(!name.isBlank(), "blank TYPE-NAMES entry for " + type.getConfigKey());
+            assertNotNull(name, "missing TYPE-LABELS entry for " + type.getConfigKey());
+            assertTrue(!name.isBlank(), "blank TYPE-LABELS entry for " + type.getConfigKey());
         }
     }
 
     @Test
     void everyLeaderboardTypeHasAButtonInAUniqueValidSlot() throws Exception {
         YamlConfiguration menus = load("menus.yml");
-        int size = menus.getInt("LEADERBOARDS-MENU.SIZE");
-        ConfigurationSection buttons = menus.getConfigurationSection("LEADERBOARDS-MENU.BUTTONS");
+        int size = menus.getInt("TOP-PLAYERS-MENU.SIZE");
+        ConfigurationSection buttons = menus.getConfigurationSection("TOP-PLAYERS-MENU.BUTTONS");
         assertNotNull(buttons);
 
         Map<String, String> typesByKey = new HashMap<>();
@@ -62,7 +62,7 @@ class LeaderboardConfigurationTest {
 
         for (LeaderboardManager.LeaderboardType type : LeaderboardManager.LeaderboardType.values()) {
             assertTrue(typesByKey.containsKey(normalize(type.getConfigKey())),
-                    "no LEADERBOARDS-MENU button for " + type.getConfigKey());
+                    "no TOP-PLAYERS-MENU button for " + type.getConfigKey());
         }
     }
 

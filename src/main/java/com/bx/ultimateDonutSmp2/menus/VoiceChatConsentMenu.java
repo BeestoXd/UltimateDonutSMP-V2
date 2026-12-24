@@ -29,7 +29,7 @@ public class VoiceChatConsentMenu extends BaseMenu {
 
         set(slot("INFO-BUTTON", 13), button("INFO-BUTTON", Material.JUKEBOX,
                 "&bVoice Chat Policy", List.of("&7Read this before you choose.")));
-        set(slot("CONFIRM-BUTTON", 11), button("CONFIRM-BUTTON", Material.LIME_STAINED_GLASS_PANE,
+        set(slot("ACCEPT-BUTTON", 11), button("ACCEPT-BUTTON", Material.LIME_STAINED_GLASS_PANE,
                 "&aConfirm", List.of("&fClick to turn voice chat on")));
         set(slot("DECLINE-BUTTON", 15), button("DECLINE-BUTTON", Material.RED_STAINED_GLASS_PANE,
                 "&cDecline", List.of("&fVoice chat will stay disabled")));
@@ -37,14 +37,14 @@ public class VoiceChatConsentMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player) {
-        int confirmSlot = slot("CONFIRM-BUTTON", 11);
+        int confirmSlot = slot("ACCEPT-BUTTON", 11);
         int declineSlot = slot("DECLINE-BUTTON", 15);
 
         if (slot != confirmSlot && slot != declineSlot) {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
 
         if (slot == confirmSlot) {

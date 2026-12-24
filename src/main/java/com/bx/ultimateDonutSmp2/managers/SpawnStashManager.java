@@ -618,7 +618,7 @@ public class SpawnStashManager {
         String command = "/tp " + target.getName();
         String hover = message(
                 "ALERT-HOVER",
-                "&eClick to teleport to &f{player}",
+                "&eJump to &f{player}",
                 "{player}", target.getName()
         );
         for (String line : lines) {

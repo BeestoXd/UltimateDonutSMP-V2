@@ -30,8 +30,8 @@ public class BountyConfirmMenu extends BaseMenu {
     public BountyConfirmMenu(UltimateDonutSmp2 plugin, UUID targetUuid, String targetName, double amount) {
         super(
                 plugin,
-                plugin.getConfigManager().getMenus().getString("BOUNTY-CONFIRM-MENU.TITLE", "&8Confirm bounty"),
-                plugin.getConfigManager().getMenus().getInt("BOUNTY-CONFIRM-MENU.SIZE", 27)
+                plugin.getConfigManager().getMenus().getString("BOUNTY-PROMPT-MENU.TITLE", "&8Place this bounty?"),
+                plugin.getConfigManager().getMenus().getInt("BOUNTY-PROMPT-MENU.SIZE", 27)
         );
         this.targetUuid = targetUuid;
         this.targetName = targetName;
@@ -41,19 +41,19 @@ public class BountyConfirmMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill("BOUNTY-CONFIRM-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        fill("BOUNTY-PROMPT-MENU", Material.GRAY_STAINED_GLASS_PANE);
 
         FileConfiguration menus = plugin.getConfigManager().getMenus();
         set(CANCEL_SLOT, buildConfigItem(
                 menus,
-                "BOUNTY-CONFIRM-MENU.CANCEL-BUTTON",
+                "BOUNTY-PROMPT-MENU.DECLINE-BUTTON",
                 "{player}", targetName,
                 "{amount}", plugin.getCurrencyManager().formatMoney(amount)
         ));
         set(PLAYER_SLOT, createTargetItem(menus));
         set(CONFIRM_SLOT, buildConfigItem(
                 menus,
-                "BOUNTY-CONFIRM-MENU.CONFIRM-BUTTON",
+                "BOUNTY-PROMPT-MENU.ACCEPT-BUTTON",
                 "{player}", targetName,
                 "{amount}", plugin.getCurrencyManager().formatMoney(amount)
         ));
@@ -65,7 +65,7 @@ public class BountyConfirmMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
 
         if (slot == CANCEL_SLOT) {
@@ -74,11 +74,11 @@ public class BountyConfirmMenu extends BaseMenu {
 
         BountyManager.PlacementResult result = plugin.getBountyManager().placeBounty(player, targetUuid, amount);
         if (result == BountyManager.PlacementResult.FAILED_SELF) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.CANT-SELF-BOUNTY")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.SELF-BOUNTY-BLOCKED")));
             return;
         }
         if (result == BountyManager.PlacementResult.FAILED_FUNDS) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.NOT-ENOUGH-MONEY")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.MONEY-SHORT")));
         }
     }
 
@@ -98,7 +98,7 @@ public class BountyConfirmMenu extends BaseMenu {
     private ItemStack createTargetItem(FileConfiguration menus) {
         ItemStack item = buildConfigItem(
                 menus,
-                "BOUNTY-CONFIRM-MENU.PLAYER-BUTTON",
+                "BOUNTY-PROMPT-MENU.PLAYER-HEAD",
                 "{player}", targetName,
                 "{amount}", plugin.getCurrencyManager().formatMoney(amount)
         );
@@ -115,7 +115,7 @@ public class BountyConfirmMenu extends BaseMenu {
             if (texture != null && texture.isValid()) {
                 ItemUtils.applyTextureToSkullMeta(meta, texture.value());
             } else {
-                int slot = menus.getInt("BOUNTY-CONFIRM-MENU.PLAYER-BUTTON.SLOT", 13);
+                int slot = menus.getInt("BOUNTY-PROMPT-MENU.PLAYER-HEAD.SLOT", 13);
                 plugin.getPlayerSkinManager().resolveSkinTextureAsync(targetUuid, targetName, resolved -> {
                     if (resolved != null && resolved.isValid()) {
                         ItemStack current = getInventory().getItem(slot);

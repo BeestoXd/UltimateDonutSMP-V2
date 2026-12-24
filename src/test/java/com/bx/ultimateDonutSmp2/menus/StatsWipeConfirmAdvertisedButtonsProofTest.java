@@ -35,16 +35,16 @@ class StatsWipeConfirmAdvertisedButtonsProofTest {
         assertNotNull(config.getString("STATS-WIPE-MENU.BUTTONS.CLOSE.DISPLAY-NAME"));
         assertNull(config.getString("STATS-WIPE-MENU.buttons.close.DISPLAY-NAME"));
 
-        assertNotNull(config.getString("TEAM-MENUS.TEAM-DISBAND.CANCEL-BUTTON.TITLE"));
-        assertNotNull(config.getString("TEAM-MENUS.TEAM-DISBAND.CONFIRM-BUTTON.TITLE"));
+        assertNotNull(config.getString("TEAM-SCREENS.DISBAND-PROMPT.DECLINE-BUTTON.TITLE"));
+        assertNotNull(config.getString("TEAM-SCREENS.DISBAND-PROMPT.ACCEPT-BUTTON.TITLE"));
 
-        assertNotNull(config.getString("TEAM-MENUS.TEAM-KICK-MEMBER.CANCEL-BUTTON.TITLE"));
-        assertNotNull(config.getString("TEAM-MENUS.TEAM-KICK-MEMBER.CONFIRM-BUTTON.TITLE"));
+        assertNotNull(config.getString("TEAM-SCREENS.REMOVE-PROMPT.DECLINE-BUTTON.TITLE"));
+        assertNotNull(config.getString("TEAM-SCREENS.REMOVE-PROMPT.ACCEPT-BUTTON.TITLE"));
 
-        assertNotNull(config.getString("TEAM-MENUS.TEAM-EDIT-MEMBER.KICK-BUTTON.TITLE"));
-        assertNotNull(config.getString("TEAM-MENUS.TEAM-EDIT-MEMBER.BACK-BUTTON.TITLE"));
+        assertNotNull(config.getString("TEAM-SCREENS.MEMBER-RIGHTS.REMOVE-BUTTON.TITLE"));
+        assertNotNull(config.getString("TEAM-SCREENS.MEMBER-RIGHTS.RETURN-BUTTON.TITLE"));
 
-        assertNotNull(config.getString("TEAM-MENUS.TEAM.HOME-BUTTON.TITLE"));
+        assertNotNull(config.getString("TEAM-SCREENS.ROSTER.TEAM-HOME-BUTTON.TITLE"));
     }
 
     @Test
@@ -66,28 +66,28 @@ class StatsWipeConfirmAdvertisedButtonsProofTest {
                 "StatsWipeMenu must not read lowercase .buttons.close");
 
         String disbandSource = Files.readString(TEAM_DISBAND, StandardCharsets.UTF_8);
-        assertTrue(disbandSource.contains("MENU_PATH + \".CANCEL-BUTTON\""),
-                "TeamDisbandConfirmMenu must read CANCEL-BUTTON");
-        assertTrue(disbandSource.contains("MENU_PATH + \".CONFIRM-BUTTON\""),
-                "TeamDisbandConfirmMenu must read CONFIRM-BUTTON");
-        assertFalse(disbandSource.contains(".cancel-button"),
-                "TeamDisbandConfirmMenu must not read lowercase .cancel-button");
+        assertTrue(disbandSource.contains("MENU_PATH + \".DECLINE-BUTTON\""),
+                "TeamDisbandConfirmMenu must read DECLINE-BUTTON");
+        assertTrue(disbandSource.contains("MENU_PATH + \".ACCEPT-BUTTON\""),
+                "TeamDisbandConfirmMenu must read ACCEPT-BUTTON");
+        assertFalse(disbandSource.contains(".decline-button"),
+                "TeamDisbandConfirmMenu must not read lowercase .decline-button");
 
         String kickSource = Files.readString(TEAM_KICK, StandardCharsets.UTF_8);
-        assertTrue(kickSource.contains("MENU_PATH + \".CANCEL-BUTTON\""),
-                "TeamKickConfirmMenu must read CANCEL-BUTTON");
-        assertTrue(kickSource.contains("MENU_PATH + \".CONFIRM-BUTTON\""),
-                "TeamKickConfirmMenu must read CONFIRM-BUTTON");
-        assertFalse(kickSource.contains(".cancel-button"),
-                "TeamKickConfirmMenu must not read lowercase .cancel-button");
+        assertTrue(kickSource.contains("MENU_PATH + \".DECLINE-BUTTON\""),
+                "TeamKickConfirmMenu must read DECLINE-BUTTON");
+        assertTrue(kickSource.contains("MENU_PATH + \".ACCEPT-BUTTON\""),
+                "TeamKickConfirmMenu must read ACCEPT-BUTTON");
+        assertFalse(kickSource.contains(".decline-button"),
+                "TeamKickConfirmMenu must not read lowercase .decline-button");
 
         String editSource = Files.readString(TEAM_EDIT, StandardCharsets.UTF_8);
-        assertTrue(editSource.contains("MENU_PATH + \".KICK-BUTTON\""),
-                "TeamEditMenu must read KICK-BUTTON");
-        assertTrue(editSource.contains("MENU_PATH + \".BACK-BUTTON\""),
-                "TeamEditMenu must read BACK-BUTTON");
-        assertFalse(editSource.contains(".kick-button"),
-                "TeamEditMenu must not read lowercase .kick-button");
+        assertTrue(editSource.contains("MENU_PATH + \".REMOVE-BUTTON\""),
+                "TeamEditMenu must read REMOVE-BUTTON");
+        assertTrue(editSource.contains("MENU_PATH + \".RETURN-BUTTON\""),
+                "TeamEditMenu must read RETURN-BUTTON");
+        assertFalse(editSource.contains(".remove-button"),
+                "TeamEditMenu must not read lowercase .remove-button");
 
         String teamSource = Files.readString(TEAM_MENU, StandardCharsets.UTF_8);
         assertTrue(teamSource.contains("MENU_PATH + \".HOME-BUTTON\""),

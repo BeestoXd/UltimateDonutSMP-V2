@@ -22,46 +22,46 @@ class TpaConfirmAdvertisedButtonsProofTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(MENUS_YAML.toFile());
 
-        assertEquals("&cCancel", menus.getString("TPA-CONFIRM-MENU.BUTTONS.CANCEL.NAME"));
-        assertEquals("RED_STAINED_GLASS_PANE", menus.getString("TPA-CONFIRM-MENU.BUTTONS.CANCEL.MATERIAL"));
-        assertEquals("&aConfirm", menus.getString("TPA-CONFIRM-MENU.BUTTONS.CONFIRM.NAME"));
-        assertEquals("LIME_STAINED_GLASS_PANE", menus.getString("TPA-CONFIRM-MENU.BUTTONS.CONFIRM.MATERIAL"));
-        assertEquals("&#00FC00Player", menus.getString("TPA-CONFIRM-MENU.BUTTONS.PLAYER.NAME"));
-        assertEquals("PLAYER_HEAD", menus.getString("TPA-CONFIRM-MENU.BUTTONS.PLAYER.MATERIAL"));
-        assertEquals("&#6BF18DLocation", menus.getString("TPA-CONFIRM-MENU.BUTTONS.LOCATION.NAME"));
-        assertEquals("GRASS_BLOCK", menus.getString("TPA-CONFIRM-MENU.BUTTONS.LOCATION.MATERIAL"));
-        assertEquals("&#6BF18DRegion", menus.getString("TPA-CONFIRM-MENU.BUTTONS.REGION.NAME"));
-        assertEquals("FEATHER", menus.getString("TPA-CONFIRM-MENU.BUTTONS.REGION.MATERIAL"));
+        assertEquals("&cCancel", menus.getString("TPA-PROMPT-MENU.BUTTONS.CANCEL.NAME"));
+        assertEquals("RED_STAINED_GLASS_PANE", menus.getString("TPA-PROMPT-MENU.BUTTONS.CANCEL.MATERIAL"));
+        assertEquals("&aConfirm", menus.getString("TPA-PROMPT-MENU.BUTTONS.CONFIRM.NAME"));
+        assertEquals("LIME_STAINED_GLASS_PANE", menus.getString("TPA-PROMPT-MENU.BUTTONS.CONFIRM.MATERIAL"));
+        assertEquals("&#00FC00Player", menus.getString("TPA-PROMPT-MENU.BUTTONS.PLAYER.NAME"));
+        assertEquals("PLAYER_HEAD", menus.getString("TPA-PROMPT-MENU.BUTTONS.PLAYER.MATERIAL"));
+        assertEquals("&#6BF18DLocation", menus.getString("TPA-PROMPT-MENU.BUTTONS.LOCATION.NAME"));
+        assertEquals("GRASS_BLOCK", menus.getString("TPA-PROMPT-MENU.BUTTONS.LOCATION.MATERIAL"));
+        assertEquals("&#6BF18DRegion", menus.getString("TPA-PROMPT-MENU.BUTTONS.REGION.NAME"));
+        assertEquals("FEATHER", menus.getString("TPA-PROMPT-MENU.BUTTONS.REGION.MATERIAL"));
     }
 
     @Test
     void tpaConfirmButtonsMustHaveJavaReaders() throws Exception {
         String wiki = Files.readString(WIKI, StandardCharsets.UTF_8);
         assertTrue(
-                wiki.contains("TPA-CONFIRM-MENU.BUTTONS"),
-                "Config-menus.yml.md tables TPA-CONFIRM-MENU.BUTTONS as live layout"
+                wiki.contains("TPA-PROMPT-MENU.BUTTONS"),
+                "Config-menus.yml.md tables TPA-PROMPT-MENU.BUTTONS as live layout"
         );
 
         String source = Files.readString(MENU_SOURCE, StandardCharsets.UTF_8);
         assertTrue(
-                source.contains("TPA-CONFIRM-MENU.BUTTONS.CANCEL"),
-                "TpaConfirmMenu must read TPA-CONFIRM-MENU.BUTTONS.CANCEL"
+                source.contains("TPA-PROMPT-MENU.BUTTONS.CANCEL"),
+                "TpaConfirmMenu must read TPA-PROMPT-MENU.BUTTONS.CANCEL"
         );
         assertTrue(
-                source.contains("TPA-CONFIRM-MENU.BUTTONS.CONFIRM"),
-                "TpaConfirmMenu must read TPA-CONFIRM-MENU.BUTTONS.CONFIRM"
+                source.contains("TPA-PROMPT-MENU.BUTTONS.CONFIRM"),
+                "TpaConfirmMenu must read TPA-PROMPT-MENU.BUTTONS.CONFIRM"
         );
         assertTrue(
-                source.contains("TPA-CONFIRM-MENU.BUTTONS.PLAYER"),
-                "TpaConfirmMenu must read TPA-CONFIRM-MENU.BUTTONS.PLAYER"
+                source.contains("TPA-PROMPT-MENU.BUTTONS.PLAYER"),
+                "TpaConfirmMenu must read TPA-PROMPT-MENU.BUTTONS.PLAYER"
         );
         assertTrue(
-                source.contains("TPA-CONFIRM-MENU.BUTTONS.LOCATION"),
-                "TpaConfirmMenu must read TPA-CONFIRM-MENU.BUTTONS.LOCATION"
+                source.contains("TPA-PROMPT-MENU.BUTTONS.LOCATION"),
+                "TpaConfirmMenu must read TPA-PROMPT-MENU.BUTTONS.LOCATION"
         );
         assertTrue(
-                source.contains("TPA-CONFIRM-MENU.BUTTONS.REGION"),
-                "TpaConfirmMenu must read TPA-CONFIRM-MENU.BUTTONS.REGION"
+                source.contains("TPA-PROMPT-MENU.BUTTONS.REGION"),
+                "TpaConfirmMenu must read TPA-PROMPT-MENU.BUTTONS.REGION"
         );
 
         assertFalse(

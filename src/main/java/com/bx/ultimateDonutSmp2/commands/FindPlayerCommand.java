@@ -15,13 +15,13 @@ import java.util.Locale;
 
 public class FindPlayerCommand implements CommandExecutor {
 
-    private static final String DEFAULT_AFK = "&7{player}'s in the &#A303F9afk";
+    private static final String DEFAULT_AFK = "&7{player} is in the &#A303F9AFK area";
     private static final String DEFAULT_RTP_ZONE = "&7{player}'s in the &crtpzone";
-    private static final String DEFAULT_SPAWN = "&7{player}'s in the &bspawn";
-    private static final String DEFAULT_OVERWORLD = "&7{player}'s in the &boverworld &7(&b{biome}&7)";
-    private static final String DEFAULT_NETHER = "&7{player}'s in the &bnether &7(&b{biome}&7)";
+    private static final String DEFAULT_SPAWN = "&7{player} is at &bspawn";
+    private static final String DEFAULT_OVERWORLD = "&7{player} is in the &boverworld&7, biome &b{biome}";
+    private static final String DEFAULT_NETHER = "&7{player} is in the &bnether&7, biome &b{biome}";
     private static final String DEFAULT_THE_END = "&7{player}'s in the &bthe end &7(&b{biome}&7)";
-    private static final String DEFAULT_UNKNOWN = "&7{player}'s in the &b{world}";
+    private static final String DEFAULT_UNKNOWN = "&7{player} is in &b{world}";
 
     private final UltimateDonutSmp2 plugin;
 
@@ -40,7 +40,7 @@ public class FindPlayerCommand implements CommandExecutor {
                     ? null
                     : plugin.getCrossServerManager().findRemotePlayer(player, args[0]);
             player.sendMessage(ColorUtils.toComponent(remote == null
-                    ? "&cPlayer not online."
+                    ? "&cThat player is offline."
                     : plugin.getConfigManager().getMessageOrDefault(
                             "FINDPLAYER.OTHER_SERVER",
                             "&7{player} is on server &b{server}",

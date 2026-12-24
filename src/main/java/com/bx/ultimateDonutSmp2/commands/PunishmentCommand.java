@@ -127,7 +127,7 @@ public class PunishmentCommand implements CommandExecutor {
 
         ResolvedTarget target = resolveTarget(args[0]);
         if (target == null || target.uuid() == null) {
-            send(sender, plugin.getConfigManager().getMessageOrDefault("PUNISHMENTS.NOT-FOUND", "&cPlayer not found."));
+            send(sender, plugin.getConfigManager().getMessageOrDefault("PUNISHMENTS.NOT-FOUND", "&cNo player with that name was found."));
             return true;
         }
 
@@ -138,7 +138,7 @@ public class PunishmentCommand implements CommandExecutor {
         if (onlineOnly && onlineTarget == null && remoteTarget == null) {
             send(sender, plugin.getConfigManager().getMessageOrDefault(
                     "PUNISHMENTS.TARGET-OFFLINE",
-                    "&cThat player is not online."
+                    "&cThat player is offline."
             ));
             return true;
         }
@@ -148,7 +148,7 @@ public class PunishmentCommand implements CommandExecutor {
         if (protectedElsewhere || !PunishmentExemptPolicy.canPunish(sender, onlineTarget)) {
             send(sender, plugin.getConfigManager().getMessageOrDefault(
                     "PUNISHMENTS.TARGET-EXEMPT",
-                    "&cYou cannot punish that player."
+                    "&cThat player can't be punished."
             ));
             return true;
         }
@@ -222,7 +222,7 @@ public class PunishmentCommand implements CommandExecutor {
         String targetName = target != null ? target.name() : args[0];
 
         if (targetUuid == null && (targetName == null || targetName.isBlank())) {
-            send(sender, plugin.getConfigManager().getMessageOrDefault("PUNISHMENTS.NOT-FOUND", "&cPlayer not found."));
+            send(sender, plugin.getConfigManager().getMessageOrDefault("PUNISHMENTS.NOT-FOUND", "&cNo player with that name was found."));
             return true;
         }
 

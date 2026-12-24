@@ -591,7 +591,6 @@ Placeholder expansion identifiers supported: `%economy_*%`, `%uds_*%`, `%ultimat
 | `%economy_keyall_countdown%` | Formatted countdown until automatic key-all reward | `05:32` |
 | `%economy_booster_countdown%` | Formatted countdown for active shard booster | `14:20` or `inactive` |
 | `%economy_rtp_countdown%` | Formatted countdown for RTP zone cooldown | `00:45` or `disabled` |
-| `%economy_billford_countdown%` | Formatted countdown for Billford rotation | `02:15:00` or `disabled` |
 | `%economy_shard_cuboid_display%` | Shard cuboid display status indicator | `[Inside Zone]` |
 | `%economy_shard_cuboid_status%` | Shard cuboid status | `inside` or `outside` |
 | `%economy_shard_cuboid_name%` | Name of active shard cuboid region | `MainShardArea` or `none` |

@@ -56,22 +56,22 @@ class CombatListenerTest {
     }
 
     /**
-     * Every path CombatManager and CombatListener read off COMBAT-MANAGER. A key the code reads
+     * Every path CombatManager and CombatListener read off COMBAT-TAG. A key the code reads
      * but the bundled config never ships is invisible to admins and silently keeps its java
      * fallback, so the feature behind it can never be switched on.
      */
     private static final List<String> COMBAT_PATHS = List.of(
-            "COMBAT-MANAGER.ENABLED",
-            "COMBAT-MANAGER.COOLDOWN",
-            "COMBAT-MANAGER.KILL-ON-LOGOUT",
-            "COMBAT-MANAGER.ACTION-BAR",
-            "COMBAT-MANAGER.MOBS",
-            "COMBAT-MANAGER.ENDER-CRYSTAL",
-            "COMBAT-MANAGER.ENDER-PEARL",
-            "COMBAT-MANAGER.RESPAWN-ANCHOR",
-            "COMBAT-MANAGER.BLOCK-MESSAGE",
-            "COMBAT-MANAGER.BLOCK-COMMANDS",
-            "COMBAT-MANAGER.EXCLUDED-WORLDS"
+            "COMBAT-TAG.ENABLED",
+            "COMBAT-TAG.SECONDS",
+            "COMBAT-TAG.KILL-ON-LOGOUT",
+            "COMBAT-TAG.ACTIONBAR-TEXT",
+            "COMBAT-TAG.TAG-FROM-MOBS",
+            "COMBAT-TAG.TAG-FROM-CRYSTAL",
+            "COMBAT-TAG.TAG-FROM-PEARL",
+            "COMBAT-TAG.TAG-FROM-ANCHOR",
+            "COMBAT-TAG.DENY-MESSAGE",
+            "COMBAT-TAG.BLOCKED-COMMANDS",
+            "COMBAT-TAG.SKIPPED-WORLDS"
     );
 
     @Test
@@ -88,15 +88,15 @@ class CombatListenerTest {
     @Test
     void bundledConfigDisablesMobCombatByDefault() {
         YamlConfiguration config = bundledConfig();
-        assertTrue(config.isBoolean("COMBAT-MANAGER.MOBS"));
-        assertFalse(config.getBoolean("COMBAT-MANAGER.MOBS"));
+        assertTrue(config.isBoolean("COMBAT-TAG.TAG-FROM-MOBS"));
+        assertFalse(config.getBoolean("COMBAT-TAG.TAG-FROM-MOBS"));
     }
 
     @Test
     void bundledConfigDisablesKillOnLogoutByDefault() {
         YamlConfiguration config = bundledConfig();
-        assertTrue(config.isBoolean("COMBAT-MANAGER.KILL-ON-LOGOUT"));
-        assertFalse(config.getBoolean("COMBAT-MANAGER.KILL-ON-LOGOUT"));
+        assertTrue(config.isBoolean("COMBAT-TAG.KILL-ON-LOGOUT"));
+        assertFalse(config.getBoolean("COMBAT-TAG.KILL-ON-LOGOUT"));
     }
 
     private static YamlConfiguration bundledConfig() {

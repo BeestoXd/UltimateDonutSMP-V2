@@ -242,10 +242,10 @@ SCOREBOARD:
   TITLE:
   - '&c&lPVP ARENA'
   LINES:
-  - '&fRANK: %pvp_rank%'
-  - '&fLEVEL: &c%pvp_level%'
-  - '&fK/D: &c%pvp_kills%&7/&c%pvp_deaths%'
-  - '&fARENA RESET'
+  - '&7Rank &f%pvp_rank%'
+  - '&7Level &c%pvp_level%'
+  - '&7Kills &c%pvp_kills% &7Deaths &c%pvp_deaths%'
+  - '&7Next arena reset'
   - '&c%pvp_arena_reset%'
   RESET_FORMAT: '{d}D:{h}H:{m}M:{s}S'
 ```

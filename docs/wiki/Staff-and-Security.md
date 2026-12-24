@@ -30,7 +30,7 @@ The hide and fake-player nodes are **not** in `plugin.yml`, so they have no defa
 | Freeze tool | 1 | `ultimatedonutsmp2.staff.freeze` |
 | Spectator toggle | 6 | `ultimatedonutsmp2.staff.mode.spectator` |
 | Staff list | 4 | `ultimatedonutsmp2.staff.mode.stafflist` |
-| Better View | 7 | `ultimatedonutsmp2.staff.mode.betterview` |
+| Clear View | 7 | `ultimatedonutsmp2.staff.mode.betterview` |
 | Random teleport | 8 | `ultimatedonutsmp2.staff.mode.randomtp` |
 
 Entering staff mode itself requires `STAFF-MODE.STAFF-PERMISSION`, which defaults to `ultimatedonutsmp2.staff.mode`. Toggling staff mode for another player requires `STAFF-MODE.OTHERS-PERMISSION` (`ultimatedonutsmp2.staff.mode.others`) or the admin node, and `/staffmode reload` requires `STAFF-MODE.ADMIN-PERMISSION` (`ultimatedonutsmp2.admin.staffmode`).
@@ -83,7 +83,7 @@ Permissions are configurable rather than fixed, and default to:
 | `EXEMPT-PERMISSION` | `ultimatedonutsmp2.staff.freeze.exempt` | Cannot be frozen |
 | `ADMIN-PERMISSION` | `ultimatedonutsmp2.admin.freeze` | `/freeze reload` |
 
-`PERSIST-ON-QUIT` and `PERSIST-ON-RESTART` are both `true`, so logging out does not clear a freeze, and staff are broadcast `QUIT_MESSAGE` when a frozen player disconnects. Full key list: [freeze.yml](Config-freeze.yml).
+`PERSIST-ON-QUIT` and `PERSIST-ON-RESTART` are both `true`, so logging out does not clear a freeze, and staff are broadcast `LOGOUT-MESSAGE` when a frozen player disconnects. Full key list: [freeze.yml](Config-freeze.yml).
 
 ---
 
@@ -169,13 +169,13 @@ Chat moderation is configured under `CHAT` in [config.yml](Config-config.yml):
 
 | Path | Purpose |
 | --- | --- |
-| `CHAT.FILTER.WORDS` | Blocked words; `CHAT.FILTER.ENABLED` is `true` by default |
-| `CHAT.FILTER.LANGUAGE` | Restricts messages to `ALLOWED-ALPHABETS` (off by default) |
-| `CHAT.FILTER.CAPS` | Blocks messages above `PERCENTAGE` capitals past `MIN-LENGTH` (off by default) |
-| `CHAT.FILTER.ANTI-REPEAT` | Blocks repeated identical messages (off by default) |
-| `CHAT.FILTER.ANTI-LINK` | Blocks links except those in `ALLOWED` (off by default) |
-| `CHAT.FILTER.LENGTH` | Minimum and maximum message length (both off by default) |
-| `CHAT.GLOBAL-CHAT-MUTED`, `CHAT.GLOBAL-CHAT-DELAY*` | Global mute and slow mode, driven by `/chat` |
+| `CHAT.FILTER.BANNED-WORDS` | Blocked words; `CHAT.FILTER.ENABLED` is `true` by default |
+| `CHAT.FILTER.SCRIPT-CHECK` | Restricts messages to `ACCEPTED-SCRIPTS` (off by default) |
+| `CHAT.FILTER.SHOUTING` | Blocks messages above `MAX-PERCENT` capitals past `CHECK-FROM-LENGTH` (off by default) |
+| `CHAT.FILTER.DUPLICATES` | Blocks repeated identical messages (off by default) |
+| `CHAT.FILTER.LINKS` | Blocks links except those in `SAFE-DOMAINS` (off by default) |
+| `CHAT.FILTER.MESSAGE-LENGTH` | Minimum and maximum message length (both off by default) |
+| `CHAT.CHAT-LOCKED`, `CHAT.SLOW-MODE*` | Global mute and slow mode, driven by `/chat` |
 
 The filter blocks a message rather than rewriting it; there is no lowercasing of shouted messages in the chat pipeline. Bypass nodes are `ultimatedonutsmp2.staff.chat.bypass.filter`, `.mute` and `.delay`. `/chat` itself is gated by `ultimatedonutsmp2.staff.chat.mute`, `.unmute`, `.delay` and `.clear` per subcommand.
 
@@ -327,7 +327,7 @@ Configuration:
 
 - `RESET-WORLDS` is the list of worlds to regenerate. It ships empty, and `preview` fails validation until you fill it in. A world listed here is wiped even if spawn, warps, crates or the overworld/nether/end live in it.
 - `PROTECTED-WORLDS` is the only denylist. A name there is never reset, even when it also appears in `RESET-WORLDS`.
-- Each reset world also has to appear under `WORLD-SETTINGS` in `rtp.yml`, or as an `RTP-MENU.BUTTONS.*.WORLD` value. Stock `rtp.yml` already lists `world`, `world_nether` and `world_the_end`.
+- Each reset world also has to appear under `WORLD-RANGES` in `rtp.yml`, or as an `RTP-PICKER-MENU.BUTTONS.*.WORLD` value. Stock `rtp.yml` already lists `world`, `world_nether` and `world_the_end`.
 - `TOKEN-TTL-SECONDS` (default 300, floor 30) is how long the token from `prepare` stays valid.
 - `BACKUP-DIRECTORY` (default `server-wipe-backups`) is where the pre-wipe copies are written, relative to the plugin folder unless you give an absolute path.
 - `MESSAGES.MAINTENANCE` and `MESSAGES.KICK` are what players see while the wipe is being prepared and when the sequence starts.

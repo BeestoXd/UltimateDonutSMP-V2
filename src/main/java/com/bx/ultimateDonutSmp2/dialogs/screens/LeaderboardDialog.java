@@ -24,8 +24,8 @@ import java.util.Map;
  */
 public final class LeaderboardDialog extends DialogScreen {
 
-    private static final String MENU = "LEADERBOARD_MENU_DIALOG";
-    private static final String DETAIL = "LEADERBOARD_DETAIL_DIALOG";
+    private static final String MENU = "LEADERBOARDS-SCREEN";
+    private static final String DETAIL = "LEADERBOARD-RANKING-SCREEN";
 
     public LeaderboardDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
         super(plugin, config, sessions);
@@ -61,16 +61,16 @@ public final class LeaderboardDialog extends DialogScreen {
         List<LeaderboardManager.LeaderboardEntry> entries =
                 plugin.getLeaderboardManager().getEntries(type, 0, limit);
         if (entries.isEmpty()) {
-            screen.text(config.string(DETAIL + ".NO-DATA", "&cNo data available."));
+            screen.text(config.string(DETAIL + ".EMPTY-TEXT", "&cNo data available."));
         } else {
-            String format = config.string(DETAIL + ".ENTRY-FORMAT", "&e#%rank% &f%player% &8- &f%value%");
+            String format = config.string(DETAIL + ".ROW-FORMAT", "&e#%rank% &f%player% &8- &f%value%");
             for (LeaderboardManager.LeaderboardEntry entry : entries) {
                 screen.text(renderEntry(player, format, entry, type));
             }
         }
 
         int width = config.buttonWidth(DETAIL, 150);
-        screen.buttons(config.buttons(DETAIL + (full ? ".BUTTONS-100" : ".BUTTONS-10"), tokens, width));
+        screen.buttons(config.buttons(DETAIL + (full ? ".FULL-BUTTONS" : ".SHORT-BUTTONS"), tokens, width));
         return show(player, screen.build());
     }
 

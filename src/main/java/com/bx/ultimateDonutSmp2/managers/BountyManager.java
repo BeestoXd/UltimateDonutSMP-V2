@@ -252,7 +252,7 @@ public class BountyManager {
 
     public boolean isExcludedWorld(String worldName) {
         return plugin.getConfigManager().getConfig()
-                .getStringList("BOUNTY.EXCLUDED-WORLDS")
+                .getStringList("BOUNTY.SKIPPED-WORLDS")
                 .contains(worldName);
     }
 

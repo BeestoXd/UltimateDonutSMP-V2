@@ -129,7 +129,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
         if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
             return 0;
         }
-        return plugin.getConfigManager().getShop().getInt("YOUR-ITEMS.SELL-BUTTON.SLOT", 0);
+        return plugin.getConfigManager().getShop().getInt("YOUR-ITEMS.SELL-NOW-BUTTON.SLOT", 0);
     }
 
     private static String getMenuTitle(UltimateDonutSmp2 plugin) {
@@ -477,8 +477,8 @@ public class AuctionYourItemsMenu extends BaseMenu {
 
     private ItemStack listPane(boolean isSellButton) {
         var shopCfg = plugin.getConfigManager().getShop();
-        String primary = isSellButton ? "YOUR-ITEMS.SELL-BUTTON" : "YOUR-ITEMS.EMPTY-SLOT";
-        String fallback = isSellButton ? "YOUR-ITEMS.EMPTY-SLOT" : "YOUR-ITEMS.SELL-BUTTON";
+        String primary = isSellButton ? "YOUR-ITEMS.SELL-NOW-BUTTON" : "YOUR-ITEMS.EMPTY-SLOT";
+        String fallback = isSellButton ? "YOUR-ITEMS.EMPTY-SLOT" : "YOUR-ITEMS.SELL-NOW-BUTTON";
         String rawEmptyMat = shopCfg.getString(primary + ".MATERIAL",
                 shopCfg.getString(fallback + ".MATERIAL", "GRAY_STAINED_GLASS_PANE"));
         if ("HOPPER".equalsIgnoreCase(rawEmptyMat)) {

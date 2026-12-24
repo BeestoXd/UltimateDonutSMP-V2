@@ -263,7 +263,7 @@ public class StaffModeManager {
             return new StaffModeToggleResult(false, false, getMessage("FEATURE-DISABLED", "&cStaff mode is currently disabled."));
         }
         if (!canUse(player)) {
-            return new StaffModeToggleResult(false, false, getMessage("NO-PERMISSION", "&cYou do not have permission."));
+            return new StaffModeToggleResult(false, false, getMessage("NO-PERMISSION", "&cYou are not allowed to do that."));
         }
         if (isInStaffMode(player.getUniqueId())) {
             return new StaffModeToggleResult(true, true, getMessage("ENABLED", "&aStaff mode enabled."));
@@ -414,7 +414,7 @@ public class StaffModeManager {
         StaffModeSession session = runtimeSessions.computeIfAbsent(viewer.getUniqueId(), StaffModeSession::new);
         session.setLastRandomTeleportTarget(target.getUniqueId());
         String message = formatLegacyMessage(
-                getRandomTeleportMessage("SUCCESS", "&8[&eRTP&8] &7you were teleported to &e%player%"),
+                getRandomTeleportMessage("SUCCESS", "&8[&eRtp&8] &7you are with &e%player%"),
                 target.getName(),
                 null,
                 null,
@@ -438,7 +438,7 @@ public class StaffModeManager {
                     if (target.isOnline()) {
                         target.sendMessage(ColorUtils.toComponent(
                                 formatLegacyMessage(
-                                        getRandomTeleportMessage("NOTIFY", "&8[&eRTP&8] &e%player% &7appeared near you!"),
+                                        getRandomTeleportMessage("NOTIFY", "&8[&eRtp&8] &e%player% &7is standing next to you"),
                                         viewerName,
                                         null,
                                         null,
@@ -463,7 +463,7 @@ public class StaffModeManager {
                 plugin,
                 viewer,
                 message,
-                "&eClick to teleport",
+                "&eTravel there",
                 clicker -> teleportToClickedPlayer(clicker, targetId)
         );
         if (!sent) {
@@ -693,7 +693,7 @@ public class StaffModeManager {
     }
 
     public Material getMenuPlaceholderMaterial(String menuKey, Material fallback) {
-        return parseMaterial(menuSection(menuKey).getString("PLACEHOLDER-MATERIAL", fallback.name()), fallback);
+        return parseMaterial(menuSection(menuKey).getString("FILLER-MATERIAL", fallback.name()), fallback);
     }
 
     public List<Integer> getMenuContentSlots(String menuKey, int inventorySize) {
@@ -728,15 +728,15 @@ public class StaffModeManager {
     }
 
     public String localizeState(boolean active) {
-        return getStaffMessage(active ? "STATE_ACTIVE" : "STATE_INACTIVE", active ? "&aActive" : "&cInactive");
+        return getStaffMessage(active ? "STATE_WORD_ON" : "STATE_WORD_OFF", active ? "&aActive" : "&cInactive");
     }
 
     private String localizeStatus(boolean enabled) {
-        return getStaffMessage(enabled ? "STATUS_ENABLED" : "STATUS_DISABLED", enabled ? "&aEnabled" : "&cDisabled");
+        return getStaffMessage(enabled ? "STATUS_LINE_ON" : "STATUS_LINE_OFF", enabled ? "&aEnabled" : "&cDisabled");
     }
 
     private String localizeIcon(boolean enabled) {
-        return getStaffMessage(enabled ? "ICON_ENABLED" : "ICON_DISABLED", enabled ? "&a✓" : "&c✗");
+        return getStaffMessage(enabled ? "ICON_ON" : "ICON_OFF", enabled ? "&a✓" : "&c✗");
     }
 
     private void sendSelfToggleMessages(Player player, boolean enabled) {
@@ -745,7 +745,7 @@ public class StaffModeManager {
 
         player.sendMessage(ColorUtils.toComponent(
                 formatLegacyMessage(
-                        getStaffMessage("SELF_TOGGLE", "&6&lStaff mode &7» %status%&7!"),
+                        getStaffMessage("OWN_SWITCH", "&6&lStaff mode &7» now %status%&7."),
                         player.getName(),
                         player.getName(),
                         status,
@@ -756,7 +756,7 @@ public class StaffModeManager {
         ));
         player.sendMessage(ColorUtils.toComponent(
                 formatLegacyMessage(
-                        getStaffMessage("SELF_STATUS", "&7Status: %icon% %status%"),
+                        getStaffMessage("OWN_STATUS", "&7Right now: %icon% %status%"),
                         player.getName(),
                         player.getName(),
                         status,
@@ -771,7 +771,7 @@ public class StaffModeManager {
             return;
         }
 
-        List<String> lines = plugin.getConfigManager().getMessages().getStringList("STAFF.ACTIVATION_MESSAGES");
+        List<String> lines = plugin.getConfigManager().getMessages().getStringList("STAFF.WELCOME_MESSAGES");
         for (String line : lines) {
             player.sendMessage(ColorUtils.toComponent(line, player));
         }
@@ -785,7 +785,7 @@ public class StaffModeManager {
         if (actor instanceof Player player) {
             player.sendMessage(ColorUtils.toComponent(
                     formatLegacyMessage(
-                            getStaffMessage("OTHER_TOGGLE", "&6&lStaff mode &7» %status% &7staff mode for &e%target%&7!"),
+                            getStaffMessage("TARGET_SWITCH", "&6&lStaff mode &7» &e%target%&7: %status%"),
                             actorName,
                             target.getName(),
                             status,
@@ -798,7 +798,7 @@ public class StaffModeManager {
 
         target.sendMessage(ColorUtils.toComponent(
                 formatLegacyMessage(
-                        getStaffMessage("TARGET_NOTIFY", "&6&lStaff mode &7» Your staff mode has been %status% &7by &e%staff%&7!"),
+                        getStaffMessage("TARGET_NOTICE", "&6&lStaff mode &7» %status%&7, set by &e%staff%"),
                         actorName,
                         target.getName(),
                         status,
@@ -809,7 +809,7 @@ public class StaffModeManager {
         ));
 
         String broadcast = formatLegacyMessage(
-                getStaffMessage("BROADCAST", "&8[&6Staff&8] &e%staff% &7has %status% &7staff mode for &e%target%"),
+                getStaffMessage("BROADCAST", "&8[&6Staff&8] &e%target% &7staff mode: %status% &7(by &e%staff%&7)"),
                 actorName,
                 target.getName(),
                 status,
@@ -1261,7 +1261,7 @@ public class StaffModeManager {
     }
 
     private ItemStack buildToolItem(Player player, StaffToolType toolType) {
-        String path = "ITEMS." + toolType.getConfigKey();
+        String path = "TOOLS." + toolType.getConfigKey();
         Material material;
         String displayName;
         List<String> lore;
@@ -1368,7 +1368,7 @@ public class StaffModeManager {
 
         if (!canUseCustomItem(staff, customItem)) {
             staff.sendMessage(ColorUtils.toComponent(
-                    getMessage("NO-PERMISSION", "&cYou do not have permission."), staff));
+                    getMessage("NO-PERMISSION", "&cYou are not allowed to do that."), staff));
             return false;
         }
 

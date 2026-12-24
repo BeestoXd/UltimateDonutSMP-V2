@@ -22,7 +22,7 @@ public class BalanceCommand implements CommandExecutor {
 
         if (args.length == 0) {
             double balance = plugin.getEconomyManager().getBalance(player);
-            String msg = plugin.getConfigManager().getMessage("BALANCE.YOUR-BALANCE",
+            String msg = plugin.getConfigManager().getMessage("BALANCE.OWN-MONEY",
                     "{amount}", compactAmount(balance),
                     "{amount_full}", fullAmount(balance),
                     "{money}", plugin.getCurrencyManager().formatMoneyCompact(balance),
@@ -35,7 +35,7 @@ public class BalanceCommand implements CommandExecutor {
                 return true;
             }
             double balance = plugin.getEconomyManager().getBalance(account.uuid());
-            String msg = plugin.getConfigManager().getMessage("BALANCE.OTHER-BALANCE",
+            String msg = plugin.getConfigManager().getMessage("BALANCE.TARGET-MONEY",
                     "{player}", account.displayName(),
                     "{amount}", compactAmount(balance),
                     "{amount_full}", fullAmount(balance),

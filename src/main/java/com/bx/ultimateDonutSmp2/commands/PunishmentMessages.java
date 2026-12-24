@@ -18,7 +18,7 @@ import java.util.UUID;
  * expression: the compiler never checked that the two copies handled the same set of types.
  *
  * <p>The two callers differ in one respect. The direct commands close the message with a line of
- * advice ("appeal at", "you may reconnect"); {@code /offend} leaves it off. That is what
+ * advice (where to appeal, whether to join again); {@code /offend} leaves it off. That is what
  * {@code closingAdvice} selects between.
  *
  * <p>In cross-server mode the target may be online on another server. Then the record goes out over
@@ -97,17 +97,17 @@ public class PunishmentMessages {
 
     String defaultMessage(PunishmentType type) {
         String advice = closingAdvice ? closingAdvice(type) : "";
-        return advice.isEmpty() ? messageBody(type) : messageBody(type) + "\n" + advice;
+        return advice.isEmpty() ? messageBody(type) : messageBody(type) + "\n\n" + advice;
     }
 
     /** The message without the closing line of advice. */
     static String messageBody(PunishmentType type) {
         return switch (type) {
-            case BAN -> "&c&lyou have been banned!\n&8&m----------------------------\n&7reason: &f%reason%\n&7expires: &f%nicest_expiration%\n&7banned by: &f%issuer%\n&8&m----------------------------";
-            case KICK -> "&c&lyou have been kicked!\n&8&m----------------------------\n&7reason: &f%reason%\n&7kicked by: &f%issuer%\n&8&m----------------------------";
-            case VOICE_MUTE -> "&c&lyou have been voice muted!\n&8&m----------------------------\n&7reason: &f%reason%\n&7expires: &f%nicest_expiration%\n&7muted by: &f%issuer%\n&8&m----------------------------";
-            case MUTE -> "&c&lyou have been muted!\n&8&m----------------------------\n&7reason: &f%reason%\n&7expires: &f%nicest_expiration%\n&7muted by: &f%issuer%\n&8&m----------------------------";
-            case BLACKLIST -> "&4&lyou have been blacklisted!\n&8&m----------------------------\n&7reason: &f%reason%\n&7blacklisted by: &f%issuer%\n&8&m----------------------------";
+            case BAN -> "&c&lYou are banned from this server\n\n&7Why: &f%reason%\n&7Ends: &f%nicest_expiration%\n&7Decided by: &f%issuer%";
+            case KICK -> "&c&lYou were kicked from the server\n\n&7Why: &f%reason%\n&7Decided by: &f%issuer%";
+            case VOICE_MUTE -> "&c&lYour microphone is muted\n\n&7Why: &f%reason%\n&7Ends: &f%nicest_expiration%\n&7Decided by: &f%issuer%";
+            case MUTE -> "&c&lYour chat is muted\n\n&7Why: &f%reason%\n&7Ends: &f%nicest_expiration%\n&7Decided by: &f%issuer%";
+            case BLACKLIST -> "&4&lYou are blacklisted on this server\n\n&7Why: &f%reason%\n&7Decided by: &f%issuer%";
             case WARN -> "&cwarning: &f{reason}";
         };
     }
@@ -115,11 +115,11 @@ public class PunishmentMessages {
     /** The closing line the direct commands add. A warning carries none. */
     static String closingAdvice(PunishmentType type) {
         return switch (type) {
-            case BAN -> "&7appeal at: &fdiscord.example.space";
-            case KICK -> "&7you may reconnect";
-            case VOICE_MUTE -> "&7you cannot speak in voice chat";
-            case MUTE -> "&7you cannot speak in chat";
-            case BLACKLIST -> "&4you cannot join the server";
+            case BAN -> "&7Think this is a mistake? &fdiscord.gg/yourserver";
+            case KICK -> "&7You are free to join again.";
+            case VOICE_MUTE -> "&7Other players don't hear you.";
+            case MUTE -> "&7Other players don't see what you write.";
+            case BLACKLIST -> "&4A blacklist does not run out.";
             case WARN -> "";
         };
     }

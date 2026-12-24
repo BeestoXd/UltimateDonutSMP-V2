@@ -38,7 +38,7 @@ public class SpawnerFilterMenu extends BaseMenu {
             inventory = Bukkit.createInventory(this, 27, ColorUtils.toComponent("&8Spawner Missing"));
             clear();
             fill("SPAWNER-FILTER-MENU", Material.GRAY_STAINED_GLASS_PANE);
-            set(13, ItemUtils.createItem(Material.BARRIER, "&cSpawner Not Found"));
+            set(13, ItemUtils.createItem(Material.BARRIER, "&cNo Spawner Here"));
             return;
         }
 
@@ -102,12 +102,12 @@ public class SpawnerFilterMenu extends BaseMenu {
         int lastRow = inventory.getSize() - 9;
 
         // 1. Back Button
-        int backSlot = config.getInt("SPAWNER-MENUS.FILTER-MENU.BACK-BUTTON.SLOT", lastRow);
-        String backMatName = config.getString("SPAWNER-MENUS.FILTER-MENU.BACK-BUTTON.MATERIAL", "BARRIER");
+        int backSlot = config.getInt("SPAWNER-MENUS.FILTER-MENU.RETURN-BUTTON.SLOT", lastRow);
+        String backMatName = config.getString("SPAWNER-MENUS.FILTER-MENU.RETURN-BUTTON.MATERIAL", "BARRIER");
         Material backMat = Material.matchMaterial(backMatName);
         if (backMat == null) backMat = Material.BARRIER;
-        String backTitle = config.getString("SPAWNER-MENUS.FILTER-MENU.BACK-BUTTON.TITLE", "&cBACK");
-        List<String> backLore = config.getStringList("SPAWNER-MENUS.FILTER-MENU.BACK-BUTTON.LORE");
+        String backTitle = config.getString("SPAWNER-MENUS.FILTER-MENU.RETURN-BUTTON.TITLE", "&cBACK");
+        List<String> backLore = config.getStringList("SPAWNER-MENUS.FILTER-MENU.RETURN-BUTTON.LORE");
         if (backLore.isEmpty()) backLore = List.of("&7Return to storage menu.");
         set(backSlot, ItemUtils.createItem(backMat, backTitle, backLore));
 
@@ -142,7 +142,7 @@ public class SpawnerFilterMenu extends BaseMenu {
 
         FileConfiguration config = plugin.getConfigManager().getMenus();
         int lastRow = inventory.getSize() - 9;
-        int backSlot = config.getInt("SPAWNER-MENUS.FILTER-MENU.BACK-BUTTON.SLOT", lastRow);
+        int backSlot = config.getInt("SPAWNER-MENUS.FILTER-MENU.RETURN-BUTTON.SLOT", lastRow);
         int enableAllSlot = config.getInt("SPAWNER-MENUS.FILTER-MENU.ENABLE-ALL-BUTTON.SLOT", lastRow + 7);
         int disableAllSlot = config.getInt("SPAWNER-MENUS.FILTER-MENU.DISABLE-ALL-BUTTON.SLOT", lastRow + 8);
 

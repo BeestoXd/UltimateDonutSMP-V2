@@ -81,7 +81,7 @@ class HomePermissionTest {
 
     private YamlConfiguration baseConfig() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("SETTINGS.HOME-DEFAULT", 3);
+        config.set("SETTINGS.HOME-BASE-LIMIT", 3);
         config.set("SETTINGS.HOME-PERMISSIONS.ENABLED", true);
         config.set("SETTINGS.HOME-PERMISSIONS.PERMISSIONS.ultimatedonutsmp2.homes.vip++", 90);
         config.set("SETTINGS.HOME-PERMISSIONS.PERMISSIONS.ultimatedonutsmp2.homes.vip+", 27);
@@ -192,7 +192,7 @@ class HomePermissionTest {
     @Test
     void defaultHomesNeverDropBelowOne() throws Exception {
         YamlConfiguration config = baseConfig();
-        config.set("SETTINGS.HOME-DEFAULT", 0);
+        config.set("SETTINGS.HOME-BASE-LIMIT", 0);
         HomeManager manager = createManager(config);
 
         assertEquals(1, manager.getMaxHomes(createMockPlayer(Set.of())));
@@ -205,7 +205,7 @@ class HomePermissionTest {
 
         assertTrue(bundled.getBoolean("SETTINGS.HOME-PERMISSIONS.ENABLED"));
         assertTrue(bundled.isConfigurationSection("SETTINGS.HOME-PERMISSIONS.PERMISSIONS"));
-        assertEquals(3, bundled.getInt("SETTINGS.HOME-DEFAULT"));
+        assertEquals(3, bundled.getInt("SETTINGS.HOME-BASE-LIMIT"));
         assertEquals(90, bundled.getInt("SETTINGS.HOME-PERMISSIONS.PERMISSIONS.ultimatedonutsmp2.donutplusplusplus"));
         assertEquals(27, bundled.getInt("SETTINGS.HOME-PERMISSIONS.PERMISSIONS.ultimatedonutsmp2.donutplusplus"));
         assertEquals(9, bundled.getInt("SETTINGS.HOME-PERMISSIONS.PERMISSIONS.ultimatedonutsmp2.donutplus"));

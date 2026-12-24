@@ -41,9 +41,9 @@ import java.util.function.Consumer;
  */
 public final class StatsDialog extends PlayerListDialog {
 
-    private static final String LIST = "STATS_SEARCH_DIALOG";
-    private static final String ADD = "ADD_STATS_PLAYER_DIALOG";
-    private static final String SHEET = "PLAYER_STATS_DIALOG";
+    private static final String LIST = "STATS-PLAYERS-SCREEN";
+    private static final String ADD = "STATS-FIND-SCREEN";
+    private static final String SHEET = "STATS-PROFILE-SCREEN";
 
     private enum Kind {
         YOU, PINNED, REQUEST, FOLLOWING, RECOMMENDED
@@ -75,18 +75,18 @@ public final class StatsDialog extends PlayerListDialog {
             screen.button(playerLabel(player, entry.uuid(), entry.name()), tooltipOf(player, entry), width,
                     DialogActions.STATS_VIEW + entry.uuid());
         }
-        int addWidth = config.integer(LIST + ".ADD-BUTTON-WIDTH", 200);
+        int addWidth = config.integer(LIST + ".FIND-WIDTH", 200);
         screen.button(
-                config.string(LIST + ".ADD-BUTTON-LABEL", "+ Add Player to List"),
+                config.string(LIST + ".FIND-LABEL", "+ Add Player to List"),
                 null,
                 addWidth,
                 DialogActions.STATS_ADD_PROMPT
         );
-        String backLabel = config.string(LIST + ".BACK-LABEL", "");
+        String backLabel = config.string(LIST + ".RETURN-LABEL", "");
         if (backLabel != null && !backLabel.isBlank()) {
             screen.exit(
                     backLabel,
-                    config.string(LIST + ".BACK-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU),
+                    config.string(LIST + ".RETURN-ACTION", DialogActions.NAMESPACE + ':' + DialogActions.MAIN_MENU),
                     addWidth
             );
         }
@@ -153,7 +153,7 @@ public final class StatsDialog extends PlayerListDialog {
                             : config.string(SHEET + ".OFFLINE-ITEM", "GRAY_CONCRETE"));
                 }
             }
-            for (String line : config.stringList(SHEET + ".STATS-FORMAT")) {
+            for (String line : config.stringList(SHEET + ".STAT-LINES")) {
                 screen.text(DialogConfig.apply(line, tokens));
             }
             screen.buttons(withOverlayBack(player, config.buttonsOf(SHEET, tokens), DialogActions.STATS_MENU));

@@ -33,11 +33,11 @@ import java.util.UUID;
  */
 public final class AmethystToolDialog extends DialogScreen {
 
-    private static final String TYPES = "AMETHYST_TYPE_DIALOG";
-    private static final String PLAYERS = "AMETHYST_PLAYER_DIALOG";
-    private static final String SEARCH = "AMETHYST_PLAYER_SEARCH_DIALOG";
-    private static final String TIMES = "AMETHYST_DURATION_DIALOG";
-    private static final String CUSTOM = "AMETHYST_DURATION_CUSTOM_DIALOG";
+    private static final String TYPES = "AMETHYST-TYPE-SCREEN";
+    private static final String PLAYERS = "AMETHYST-PLAYER-SCREEN";
+    private static final String SEARCH = "AMETHYST-PLAYER-LOOKUP-SCREEN";
+    private static final String TIMES = "AMETHYST-DURATION-SCREEN";
+    private static final String CUSTOM = "AMETHYST-DURATION-TYPED-SCREEN";
 
     private static final int DEFAULT_PAGE_SIZE = 21;
 
@@ -59,7 +59,7 @@ public final class AmethystToolDialog extends DialogScreen {
                 .columns(config.columns(TYPES, 2))
                 .text(config.string(TYPES + ".DESCRIPTION", "&7Choose an amethyst tool to give", tokens));
 
-        String labelFormat = config.string(TYPES + ".ENTRY-FORMAT", "%icon% %name%");
+        String labelFormat = config.string(TYPES + ".ROW-FORMAT", "%icon% %name%");
         AmethystToolsManager manager = plugin.getAmethystToolsManager();
         for (ShardToolVariant variant : ShardToolVariant.values()) {
             Material material = manager.getDialogMaterial(variant);
@@ -131,8 +131,8 @@ public final class AmethystToolDialog extends DialogScreen {
         }
 
         screen.button(
-                config.string(PLAYERS + ".SEARCH-LABEL", "&7Search"),
-                config.string(PLAYERS + ".SEARCH-TOOLTIP", "&7Filter by name"),
+                config.string(PLAYERS + ".LOOKUP-LABEL", "&7Search"),
+                config.string(PLAYERS + ".LOOKUP-TOOLTIP", "&7Filter by name"),
                 width,
                 DialogActions.AMETHYST_SEARCH
         );
@@ -153,7 +153,7 @@ public final class AmethystToolDialog extends DialogScreen {
             );
         }
         screen.button(
-                config.string(PLAYERS + ".BACK-LABEL", "&7Back"),
+                config.string(PLAYERS + ".RETURN-LABEL", "&7Back"),
                 null,
                 width,
                 DialogActions.AMETHYST_TYPES
@@ -254,7 +254,7 @@ public final class AmethystToolDialog extends DialogScreen {
         }
         if (!hasBack) {
             screen.button(
-                    config.string(TIMES + ".BACK-LABEL", "&7Back"),
+                    config.string(TIMES + ".RETURN-LABEL", "&7Back"),
                     null,
                     width,
                     DialogActions.AMETHYST_PLAYERS

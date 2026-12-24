@@ -49,7 +49,7 @@ class MenuLoreDefaultsTest {
     void rtpMenuButtonsShipLore() throws Exception {
         YamlConfiguration rtp = load("rtp.yml");
         for (String button : RTP_BUTTONS) {
-            String path = "RTP-MENU.BUTTONS." + button + ".LORE";
+            String path = "RTP-PICKER-MENU.BUTTONS." + button + ".LORE";
             assertFalse(
                     rtp.getStringList(path).isEmpty(),
                     "rtp.yml must ship " + path + " or the button renders with no lore"
@@ -61,7 +61,7 @@ class MenuLoreDefaultsTest {
     void rtpMenuLoreOnlyUsesPlaceholdersTheMenuReplaces() throws Exception {
         YamlConfiguration rtp = load("rtp.yml");
         for (String button : RTP_BUTTONS) {
-            String path = "RTP-MENU.BUTTONS." + button + ".LORE";
+            String path = "RTP-PICKER-MENU.BUTTONS." + button + ".LORE";
             assertPlaceholdersSupported(rtp.getStringList(path), RTP_PLACEHOLDERS, path);
         }
     }

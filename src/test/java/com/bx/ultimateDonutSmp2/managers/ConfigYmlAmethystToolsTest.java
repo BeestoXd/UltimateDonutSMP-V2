@@ -18,24 +18,24 @@ class ConfigYmlAmethystToolsTest {
     @Test
     void configYmlDoesNotContainAmethystToolsSection() {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
-        assertFalse(config.contains("AMETHYST-TOOLS"),
-                "config.yml must not contain AMETHYST-TOOLS; amethyst-tools.yml is the dedicated config file");
+        assertFalse(config.contains("AMETHYST-GEAR"),
+                "config.yml must not contain AMETHYST-GEAR; amethyst-tools.yml is the dedicated config file");
     }
 
     @Test
     void configConfigWikiDoesNotDocumentAmethystTools() throws IOException {
         Path wikiPage = Path.of("docs", "wiki", "Config-config.yml.md");
         String content = Files.readString(wikiPage, StandardCharsets.UTF_8);
-        assertFalse(content.contains("AMETHYST-TOOLS"),
-                "docs/wiki/Config-config.yml.md must not table AMETHYST-TOOLS; it belongs in Config-amethyst-tools.yml.md");
+        assertFalse(content.contains("AMETHYST-GEAR"),
+                "docs/wiki/Config-config.yml.md must not table AMETHYST-GEAR; it belongs in Config-amethyst-tools.yml.md");
     }
 
     @Test
     void amethystToolsFileMaintainsAmethystToolsSection() {
         YamlConfiguration amethystTools = YamlConfiguration.loadConfiguration(new File("src/main/resources/amethyst-tools.yml"));
-        assertTrue(amethystTools.contains("AMETHYST-TOOLS"),
-                "amethyst-tools.yml must be the home of AMETHYST-TOOLS configuration");
-        assertNotNull(amethystTools.getConfigurationSection("AMETHYST-TOOLS.DRILL"),
-                "amethyst-tools.yml must configure DRILL under AMETHYST-TOOLS");
+        assertTrue(amethystTools.contains("AMETHYST-GEAR"),
+                "amethyst-tools.yml must be the home of AMETHYST-GEAR configuration");
+        assertNotNull(amethystTools.getConfigurationSection("AMETHYST-GEAR.DRILL"),
+                "amethyst-tools.yml must configure DRILL under AMETHYST-GEAR");
     }
 }

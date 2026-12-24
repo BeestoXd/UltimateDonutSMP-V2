@@ -100,7 +100,7 @@ public class TablistManager {
     }
 
     public boolean isLuckpermsPriority() {
-        return config().getBoolean("TABLIST.LUCKPERMS-PRIORITY", true);
+        return config().getBoolean("TABLIST.SORT-BY-LUCKPERMS-WEIGHT", true);
     }
 
     public String getIconHeadSkin() {
@@ -615,7 +615,7 @@ public class TablistManager {
 
     private String resolveNameFormat(Player player) {
         String rawTeamName = plugin.getTeamManager().getTeamName(player);
-        boolean showTeam = config().getBoolean("TABLIST.SHOW-TEAM-NAME", true);
+        boolean showTeam = config().getBoolean("TABLIST.APPEND-TEAM-NAME", true);
         String teamName = showTeam ? rawTeamName : null;
         String prefix = resolvePrefix(player);
         String teamSuffix = "";

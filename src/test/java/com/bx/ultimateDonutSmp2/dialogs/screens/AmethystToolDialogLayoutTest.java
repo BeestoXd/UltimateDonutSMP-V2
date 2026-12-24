@@ -49,7 +49,7 @@ class AmethystToolDialogLayoutTest {
     void durationButtonsAreHumanLabelsNotRawSeconds() throws Exception {
         YamlConfiguration dialog = new YamlConfiguration();
         dialog.load(DIALOG.toFile());
-        for (java.util.Map<?, ?> entry : dialog.getMapList("AMETHYST_DURATION_DIALOG.DURATIONS")) {
+        for (java.util.Map<?, ?> entry : dialog.getMapList("AMETHYST-DURATION-SCREEN.DURATIONS")) {
             Object label = entry.get("LABEL");
             if (label == null || "custom".equalsIgnoreCase(String.valueOf(entry.get("ACTION")))) {
                 continue;
@@ -66,7 +66,7 @@ class AmethystToolDialogLayoutTest {
         YamlConfiguration dialog = new YamlConfiguration();
         dialog.load(DIALOG.toFile());
         java.util.Set<String> labels = new java.util.LinkedHashSet<>();
-        for (java.util.Map<?, ?> entry : dialog.getMapList("AMETHYST_DURATION_DIALOG.DURATIONS")) {
+        for (java.util.Map<?, ?> entry : dialog.getMapList("AMETHYST-DURATION-SCREEN.DURATIONS")) {
             labels.add(String.valueOf(entry.get("LABEL")));
         }
         assertTrue(labels.contains("1h"));

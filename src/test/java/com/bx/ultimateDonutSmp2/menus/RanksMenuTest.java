@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class RanksMenuTest {
 
-    private static final String MENU_PATH = "RANKS-MENU";
+    private static final String MENU_PATH = "RANK-STORE-MENU";
     private static final String BUTTONS_PATH = MENU_PATH + ".BUTTONS";
 
     @Test
@@ -119,8 +119,8 @@ class RanksMenuTest {
         YamlConfiguration config = new YamlConfiguration();
         config.options().parseComments(true);
         config.load(Path.of("src/main/resources/config.yml").toFile());
-        assertTrue(config.contains("COMMANDS.RANKS"),
-                "config.yml must ship COMMANDS.RANKS so the feature toggle can disable the menu");
+        assertTrue(config.contains("COMMAND-TOGGLES.RANKS"),
+                "config.yml must ship COMMAND-TOGGLES.RANKS so the feature toggle can disable the menu");
     }
 
     private static YamlConfiguration loadMenus() throws Exception {

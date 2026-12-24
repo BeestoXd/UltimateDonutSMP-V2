@@ -8,9 +8,9 @@ ENABLED: true
 # General RTP settings
 SETTINGS:
   # Maximum number of players allowed to perform RTP simultaneously
-  PLAYERS-IN-RTP: 3
+  CONCURRENT-SEARCHES: 3
   # Maximum safe location search attempts per RTP request
-  MAX-ATTEMPTS: 64
+  SEARCH-TRIES: 64
   # Maximum chunk samples to inspect while looking for a valid location
   MAX-CHUNK-SAMPLES: 128
   # Ticks between chunk samples
@@ -20,7 +20,7 @@ SETTINGS:
   # Minimum horizontal blocks between the player and the RTP landing spot, in the same world.
   # Radius below is measured from CENTER-X/Z, so without this a player already inside the ring
   # can land a few hundred blocks away. 0 turns the check off. Per-world MIN-PLAYER-DISTANCE
-  # overrides this, and the value is capped at that world's MAX-RADIUS
+  # overrides this, and the value is capped at that world's OUTER-RADIUS
   MIN-PLAYER-DISTANCE: 2000
   # Ticks the searching display is held for before the teleport starts. Lower it to teleport
   # sooner once a spot is found, 0 teleports the moment the search succeeds
@@ -145,19 +145,17 @@ QUEUE:
 
 # User feedback and status messages
 MESSAGES:
-  DISABLED: '&cRTP is currently disabled.'
-  COOLDOWN: '&cYou can''t rtp for another {remaining}s.'
-  MAX-PLAYERS: '&cToo many players are using RTP right now. Please try again later.'
-  WORLD-NOT-EXIST: '&cThe world does not exist.'
-  SEARCHING: '&aSearching for a safe location in {world}...'
+  DISABLED: '&cRandom teleport is switched off right now.'
+  COOLDOWN: '&cWait {remaining}s before your next random teleport.'
+  SEARCHES-FULL: '&cAll search slots are taken. Try again in a moment.'
+  WORLD-MISSING: '&cThere is no world with that name.'
+  SEARCHING: '&aLooking for safe ground in {world}...'
   TP-WARNING: '&eDo not move for &b{countdown}&e seconds or the teleport will be canceled.'
   SEARCH-ACTIONBAR: '&7Searching {world}... &b{elapsed}s &8(&f{attempts}/{max_attempts}&8)'
   SEARCH-FOUND-ACTIONBAR: '&aSafe location found in {world}! &7Preparing teleport...'
-  SAFE-LOCATION-FOUND: '&aSafe location found at: X:{x} Y:{y} Z:{z}'
-  MAX-ATTEMPTS: '&cCould not find a safe location after %attempts% attempts.'
-  DESTINATION-DISABLED: '&cThis RTP destination is currently disabled.'
+  NOTHING-FOUND: '&cNo safe ground after %attempts% tries. Give it another go.'
+  DESTINATION-CLOSED: '&cThat world is closed for random teleports.'
   PLAYTIME-REQUIRED: '&cYou need at least {required} hours of playtime to RTP to {world}. &7(Current: {current}h)'
-  UNSAFE-LOCATION: '&cThe location at X:{x} Y:{y} Z:{z} was rejected: {reason}'
   SAFE-LOCATION-FOUND-HIDDEN: '&aSafe location found! Teleporting you blindly...'
   SEARCH-FOUND-ACTIONBAR-HIDDEN: '&aFound safe location'
   QUEUE-JOINED: '&eRTP slots are full. You are in queue at position &#4B72FF#{position}&e (Priority: &f{priority}&e).'
@@ -165,7 +163,7 @@ MESSAGES:
   ALREADY-IN-QUEUE: '&cYou are already in the RTP waiting queue at position #{position}.'
 
 # List of world names where RTP execution is denied
-DENIED-WORLDS:
+BLOCKED-WORLDS:
   - afk
 
 # List of lobby / hub worlds where running /rtp automatically redirects to the survival Overworld
@@ -176,11 +174,11 @@ LOBBY-WORLDS:
 
 
 # Per-world RTP boundary and cooldown settings
-WORLD-SETTINGS:
+WORLD-RANGES:
   # Overworld configuration
   world:
-    MAX-RADIUS: 5000
-    MIN-RADIUS: 500
+    OUTER-RADIUS: 5000
+    INNER-RADIUS: 500
     CENTER-X: 0
     CENTER-Z: 0
     # Minimum blocks from the player's current position. Keeps /rtp from dropping someone nearby
@@ -189,8 +187,8 @@ WORLD-SETTINGS:
 
   # Nether configuration
   world_nether:
-    MAX-RADIUS: 500
-    MIN-RADIUS: 50
+    OUTER-RADIUS: 500
+    INNER-RADIUS: 50
     CENTER-X: 0
     CENTER-Z: 0
     MIN-PLAYER-DISTANCE: 200
@@ -200,8 +198,8 @@ WORLD-SETTINGS:
 
   # The End configuration
   world_the_end:
-    MAX-RADIUS: 2000
-    MIN-RADIUS: 150
+    OUTER-RADIUS: 2000
+    INNER-RADIUS: 150
     CENTER-X: 0
     CENTER-Z: 0
     MIN-PLAYER-DISTANCE: 750
@@ -210,13 +208,13 @@ WORLD-SETTINGS:
     REQUIRED-PLAYTIME-HOURS: 10.0
 
 # RTP GUI Menu configuration
-RTP-MENU:
+RTP-PICKER-MENU:
   # Enable GUI menu when /rtp is run without arguments (true / false)
   ENABLED: true
   TITLE: '&8RTP Menu'
   SIZE: 27
   # Enable background glass filler item in GUI (true / false)
-  PLACEHOLDER: true
+  FILL-GAPS: true
   BUTTONS:
     OVERWORLD:
       DISPLAY-NAME: '&#4B72FFOverworld'
@@ -225,7 +223,7 @@ RTP-MENU:
       WORLD: world
       ENABLED: true
       LORE:
-      - '&fClick to randomly teleport'
+      - '&fLand somewhere in this world'
       - ''
       - '&7Players: &b{players}'
       - '&7Range: &b{min_radius}-{max_radius}'
@@ -237,7 +235,7 @@ RTP-MENU:
       WORLD: world_nether
       ENABLED: true
       LORE:
-      - '&fClick to randomly teleport'
+      - '&fLand somewhere in this world'
       - ''
       - '&7Players: &b{players}'
       - '&7Range: &b{min_radius}-{max_radius}'
@@ -250,7 +248,7 @@ RTP-MENU:
       WORLD: world_the_end
       ENABLED: true
       LORE:
-      - '&fClick to randomly teleport'
+      - '&fLand somewhere in this world'
       - ''
       - '&7Players: &b{players}'
       - '&7Range: &b{min_radius}-{max_radius}'

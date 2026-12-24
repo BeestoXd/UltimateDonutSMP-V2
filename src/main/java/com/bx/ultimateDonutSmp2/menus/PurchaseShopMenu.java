@@ -50,8 +50,8 @@ public class PurchaseShopMenu extends BaseMenu {
     ) {
         super(
                 plugin,
-                plugin.getConfigManager().getMenus().getString("PURCHASE-SHOP-MENU.TITLE", "&8Confirmation menu"),
-                plugin.getConfigManager().getMenus().getInt("PURCHASE-SHOP-MENU.SIZE", 27)
+                plugin.getConfigManager().getMenus().getString("CHECKOUT-MENU.TITLE", "&8Checkout"),
+                plugin.getConfigManager().getMenus().getInt("CHECKOUT-MENU.SIZE", 27)
         );
         this.item = item;
         this.originMenuSection = originMenuSection;
@@ -68,7 +68,7 @@ public class PurchaseShopMenu extends BaseMenu {
             quantity = restriction.defaultQuantity();
         }
         quantity = restriction.clamp(quantity);
-        fill("PURCHASE-SHOP-MENU", Material.AIR);
+        fill("CHECKOUT-MENU", Material.AIR);
 
         buildPreviewItem(restriction);
         buildCancelButton();
@@ -84,7 +84,7 @@ public class PurchaseShopMenu extends BaseMenu {
         ShopManager.ShopRestriction restriction = plugin.getShopManager().getPurchaseRestriction(item);
 
         if (slot == getCancelSlot()) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             returnToOriginMenu(player);
             return;
         }
@@ -106,7 +106,7 @@ public class PurchaseShopMenu extends BaseMenu {
                 playErrorSound(player);
                 player.sendMessage(ColorUtils.toComponent(resolveErrorMessage(result)));
                 quantity = restriction.clamp(quantity);
-        fill("PURCHASE-SHOP-MENU", Material.AIR);
+        fill("CHECKOUT-MENU", Material.AIR);
                 build(player);
             }
             return;
@@ -118,7 +118,7 @@ public class PurchaseShopMenu extends BaseMenu {
         updatedQuantity = restriction.clamp(updatedQuantity);
 
         if (updatedQuantity != quantity) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             quantity = updatedQuantity;
             build(player);
         }
@@ -264,50 +264,50 @@ public class PurchaseShopMenu extends BaseMenu {
 
     private void buildCancelButton() {
         set(getCancelSlot(), ItemUtils.createItem(
-                ItemUtils.parseMaterial(getMenus().getString("PURCHASE-SHOP-MENU.BUTTONS.CANCEL.MATERIAL", "RED_STAINED_GLASS_PANE")),
-                getMenus().getString("PURCHASE-SHOP-MENU.BUTTONS.CANCEL.NAME", "&cCancel"),
-                replaceCommonPlaceholders(readLines("PURCHASE-SHOP-MENU.BUTTONS.CANCEL.LORE"))
+                ItemUtils.parseMaterial(getMenus().getString("CHECKOUT-MENU.BUTTONS.CANCEL.MATERIAL", "RED_STAINED_GLASS_PANE")),
+                getMenus().getString("CHECKOUT-MENU.BUTTONS.CANCEL.NAME", "&cCancel"),
+                replaceCommonPlaceholders(readLines("CHECKOUT-MENU.BUTTONS.CANCEL.LORE"))
         ));
     }
 
     private void buildConfirmButton() {
         set(getConfirmSlot(), ItemUtils.createItem(
-                ItemUtils.parseMaterial(getMenus().getString("PURCHASE-SHOP-MENU.BUTTONS.CONFIRM.MATERIAL", "LIME_STAINED_GLASS_PANE")),
-                replaceCommonPlaceholders(getMenus().getString("PURCHASE-SHOP-MENU.BUTTONS.CONFIRM.NAME", "&aConfirm")),
-                replaceCommonPlaceholders(readLines("PURCHASE-SHOP-MENU.BUTTONS.CONFIRM.LORE"))
+                ItemUtils.parseMaterial(getMenus().getString("CHECKOUT-MENU.BUTTONS.CONFIRM.MATERIAL", "LIME_STAINED_GLASS_PANE")),
+                replaceCommonPlaceholders(getMenus().getString("CHECKOUT-MENU.BUTTONS.CONFIRM.NAME", "&aConfirm")),
+                replaceCommonPlaceholders(readLines("CHECKOUT-MENU.BUTTONS.CONFIRM.LORE"))
         ));
     }
 
     private void buildQuantityButtons() {
         Material addMaterial = ItemUtils.parseMaterial(
-                getMenus().getString("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.MATERIAL", "LIME_STAINED_GLASS_PANE")
+                getMenus().getString("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.MATERIAL", "LIME_STAINED_GLASS_PANE")
         );
         Material removeMaterial = ItemUtils.parseMaterial(
-                getMenus().getString("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.MATERIAL", "RED_STAINED_GLASS_PANE")
+                getMenus().getString("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MATERIAL", "RED_STAINED_GLASS_PANE")
         );
 
         buildQuantityButton(
-                "PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.REMOVE_64",
+                "CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MINUS-64",
                 removeMaterial
         );
         buildQuantityButton(
-                "PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.REMOVE_10",
+                "CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MINUS-10",
                 removeMaterial
         );
         buildQuantityButton(
-                "PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.REMOVE_1",
+                "CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MINUS-1",
                 removeMaterial
         );
         buildQuantityButton(
-                "PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.ADD_1",
+                "CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.PLUS-1",
                 addMaterial
         );
         buildQuantityButton(
-                "PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.ADD_10",
+                "CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.PLUS-10",
                 addMaterial
         );
         buildQuantityButton(
-                "PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.SET_64",
+                "CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.FILL-64",
                 addMaterial
         );
     }
@@ -330,72 +330,72 @@ public class PurchaseShopMenu extends BaseMenu {
     }
 
     private int applyAddButtons(int slot, int currentQuantity) {
-        if (slot == getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.ADD_1.SLOT", -1)) {
-            return currentQuantity + getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.ADD_1.INCREMENT", 1);
+        if (slot == getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.PLUS-1.SLOT", -1)) {
+            return currentQuantity + getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.PLUS-1.STEP", 1);
         }
-        if (slot == getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.ADD_10.SLOT", -1)) {
-            return currentQuantity + getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.ADD_10.INCREMENT", 10);
+        if (slot == getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.PLUS-10.SLOT", -1)) {
+            return currentQuantity + getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.PLUS-10.STEP", 10);
         }
-        if (slot == getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.SET_64.SLOT", -1)) {
-            return getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.ADD.SET_64.INCREMENT", 64);
+        if (slot == getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.FILL-64.SLOT", -1)) {
+            return getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.ADD.FILL-64.STEP", 64);
         }
         return currentQuantity;
     }
 
     private int applyRemoveButtons(int slot, int currentQuantity) {
-        if (slot == getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.REMOVE_1.SLOT", -1)) {
-            return currentQuantity - getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.REMOVE_1.DECREMENT", 1);
+        if (slot == getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MINUS-1.SLOT", -1)) {
+            return currentQuantity - getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MINUS-1.STEP", 1);
         }
-        if (slot == getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.REMOVE_10.SLOT", -1)) {
-            return currentQuantity - getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.REMOVE_10.DECREMENT", 10);
+        if (slot == getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MINUS-10.SLOT", -1)) {
+            return currentQuantity - getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MINUS-10.STEP", 10);
         }
-        if (slot == getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.REMOVE_64.SLOT", -1)) {
-            return currentQuantity - getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.QUANTITY_ADJUST.REMOVE.REMOVE_64.DECREMENT", 64);
+        if (slot == getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MINUS-64.SLOT", -1)) {
+            return currentQuantity - getMenus().getInt("CHECKOUT-MENU.BUTTONS.AMOUNT-BUTTONS.REMOVE.MINUS-64.STEP", 64);
         }
         return currentQuantity;
     }
 
     private String resolveSuccessMessage(ShopManager.PurchaseResult result) {
         String path = result.currency() == ShopManager.Currency.SHARD
-                ? "PURCHASE-SHOP-MENU.MESSAGES.SUCCESS.SHARDS"
-                : "PURCHASE-SHOP-MENU.MESSAGES.SUCCESS.MONEY";
+                ? "CHECKOUT-MENU.MESSAGES.SUCCESS.SHARDS"
+                : "CHECKOUT-MENU.MESSAGES.SUCCESS.MONEY";
         String fallback = result.currency() == ShopManager.Currency.SHARD
-                ? "&7You bought &e{quantity} {item-name}&7 for {price_formatted}"
-                : "&7You bought &e{quantity} {item-name}&7 for {price_formatted}";
+                ? "&7Yours: &e{quantity} {item-name}&7, paid with {price_formatted}"
+                : "&7Yours: &e{quantity} {item-name}&7, paid with {price_formatted}";
         return replaceMessagePlaceholders(getMenus().getString(path, fallback));
     }
 
     private String resolveErrorMessage(ShopManager.PurchaseResult result) {
         return switch (result.reason()) {
             case NO_MONEY -> getMenus().getString(
-                    "PURCHASE-SHOP-MENU.MESSAGES.ERROR.NO_MONEY",
-                    "&cYou don't have enough "
+                    "CHECKOUT-MENU.MESSAGES.ERROR.MONEY-SHORT",
+                    "&cYou are short of "
                             + plugin.getCurrencyManager().plural(CurrencyManager.CurrencyType.MONEY)
                             + "."
             );
             case NO_SHARDS -> getMenus().getString(
-                    "PURCHASE-SHOP-MENU.MESSAGES.ERROR.NO_SHARDS",
-                    "&cYou don't have enough "
+                    "CHECKOUT-MENU.MESSAGES.ERROR.SHARDS-SHORT",
+                    "&cYou are short of "
                             + plugin.getCurrencyManager().plural(CurrencyManager.CurrencyType.SHARDS)
                             + "."
             );
             case INVENTORY_FULL -> getMenus().getString(
-                    "PURCHASE-SHOP-MENU.MESSAGES.ERROR.FULL_INVENTORY",
-                    "&cYour inventory is full."
+                    "CHECKOUT-MENU.MESSAGES.ERROR.INVENTORY-FULL",
+                    "&cMake some room in your inventory first."
             );
             case NO_PERMISSION -> "&cYou do not have permission to buy this item.";
             case INVALID_QUANTITY -> "&cThe selected quantity is not allowed for this item.";
             case INVALID_ITEM -> "&cThis item cannot be purchased right now.";
             case NO_PLAYER_DATA -> "&cYour player data could not be loaded. Try again.";
             case REWARD_FAILED -> getMenus().getString(
-                    "PURCHASE-SHOP-MENU.MESSAGES.ERROR.REWARD_FAILED",
+                    "CHECKOUT-MENU.MESSAGES.ERROR.REWARD_FAILED",
                     "&cPurchase failed because the reward could not be delivered."
             );
         };
     }
 
     private String getCurrencyPreviewLore() {
-        String path = "PURCHASE-SHOP-MENU.BUTTONS.MAIN.LORE.";
+        String path = "CHECKOUT-MENU.BUTTONS.MAIN.LORE.";
         String currencyKey = item.currency() == ShopManager.Currency.SHARD ? "SHARD" : "MONEY";
         return getMenus().getString(path + currencyKey, getMenus().getString(path + "DEFAULT", ""));
     }
@@ -503,30 +503,30 @@ public class PurchaseShopMenu extends BaseMenu {
 
     private void playSuccessSound(Player player) {
         String sound = getMenus().getString(
-                "PURCHASE-SHOP-MENU.SOUNDS.SUCCESS",
-                plugin.getConfigManager().getSound("SHOP.BUY-SUCCESS")
+                "CHECKOUT-MENU.SOUNDS.SUCCESS",
+                plugin.getConfigManager().getSound("SHOP.PURCHASED")
         );
         SoundUtils.play(player, sound);
     }
 
     private void playErrorSound(Player player) {
         String sound = getMenus().getString(
-                "PURCHASE-SHOP-MENU.SOUNDS.ERROR",
-                plugin.getConfigManager().getSound("SHOP.NO-MONEY")
+                "CHECKOUT-MENU.SOUNDS.ERROR",
+                plugin.getConfigManager().getSound("SHOP.TOO-EXPENSIVE")
         );
         SoundUtils.play(player, sound);
     }
 
     private int getPreviewSlot() {
-        return getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.MAIN.SLOT", 13);
+        return getMenus().getInt("CHECKOUT-MENU.BUTTONS.MAIN.SLOT", 13);
     }
 
     private int getCancelSlot() {
-        return getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.CANCEL.SLOT", 11);
+        return getMenus().getInt("CHECKOUT-MENU.BUTTONS.CANCEL.SLOT", 11);
     }
 
     private int getConfirmSlot() {
-        return getMenus().getInt("PURCHASE-SHOP-MENU.BUTTONS.CONFIRM.SLOT", 15);
+        return getMenus().getInt("CHECKOUT-MENU.BUTTONS.CONFIRM.SLOT", 15);
     }
 
     private FileConfiguration getMenus() {

@@ -56,7 +56,7 @@ public class FrozenPlayersMenu extends BaseMenu {
     public void handleClick(int slot, Player player, ClickType clickType) {
         int refreshSlot = plugin.getStaffModeManager().getMenuRefreshSlot(MENU_KEY);
         if (slot == refreshSlot) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             render();
             return;
         }
@@ -73,7 +73,7 @@ public class FrozenPlayersMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         player.closeInventory();
         plugin.getSpigotScheduler().teleport(player, target.getLocation()).thenAccept(success ->
                 plugin.getSpigotScheduler().runEntity(player, () -> {
@@ -132,7 +132,7 @@ public class FrozenPlayersMenu extends BaseMenu {
                 "&7Server: &f" + state.getSourceServer(),
                 online == null
                         ? "&7Target is offline."
-                        : "&eClick to teleport"
+                        : "&eTravel there"
         );
 
         if (player == null) {

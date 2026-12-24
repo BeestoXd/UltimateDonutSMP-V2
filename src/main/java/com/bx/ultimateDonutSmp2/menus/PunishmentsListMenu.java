@@ -120,15 +120,15 @@ public class PunishmentsListMenu extends BaseMenu {
 
         buildButton(BACK_SLOT, "BACK", "ARROW", "&cClose", List.of("&7Close this menu."));
         buildButton(FILTER_STATE_SLOT, "FILTER-STATE", "HOPPER", "&eState filter",
-                List.of("&7Current: &f{state_filter}", "&aClick to change"));
+                List.of("&7Current: &f{state_filter}", "&aNext option"));
         buildButton(FILTER_TYPE_SLOT, "FILTER-TYPE", "BOOK", "&eType filter",
-                List.of("&7Current: &f{type_filter}", "&aClick to change"));
+                List.of("&7Current: &f{type_filter}", "&aNext option"));
         buildButton(REFRESH_SLOT, "REFRESH", "CLOCK", "&eRefresh",
                 List.of("&7Reload the punishment list."));
         buildButton(SEARCH_SLOT, "SEARCH", "NAME_TAG", "&eSearch",
                 List.of("&7Current: &f{search}", "&aLeft-click to search a player", "&cRight-click to clear"));
         buildButton(SORT_SLOT, "SORT", "COMPARATOR", "&eSort",
-                List.of("&7Current: &f{sort_order}", "&aClick to change"));
+                List.of("&7Current: &f{sort_order}", "&aNext option"));
         buildPageButtons();
     }
 
@@ -141,7 +141,7 @@ public class PunishmentsListMenu extends BaseMenu {
         }
 
         if (slot == BACK_SLOT) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             player.closeInventory();
             return;
         }
@@ -187,14 +187,14 @@ public class PunishmentsListMenu extends BaseMenu {
 
         if (slot == PREVIOUS_PAGE_SLOT && hasPreviousPage) {
             page--;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             reload(player);
             return;
         }
 
         if (slot == NEXT_PAGE_SLOT && hasNextPage) {
             page++;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             reload(player);
         }
     }
@@ -254,7 +254,7 @@ public class PunishmentsListMenu extends BaseMenu {
         }
 
         if (clickType.isLeftClick() && record.getTargetUuid() != null) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             new PunishmentHistoryMenu(plugin, record.getTargetUuid(), false).open(player);
         }
     }
@@ -288,7 +288,7 @@ public class PunishmentsListMenu extends BaseMenu {
     }
 
     private void clickFeedback(Player player) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
     }
 
     private void buildLoadingState() {
@@ -323,13 +323,13 @@ public class PunishmentsListMenu extends BaseMenu {
     }
 
     private void buildPageButtons() {
-        Material material = ItemUtils.parseMaterial(menus().getString("GLOBAL.PAGE-MENU.MATERIAL", "ARROW"));
+        Material material = ItemUtils.parseMaterial(menus().getString("GLOBAL.PAGING.MATERIAL", "ARROW"));
 
         if (hasPreviousPage) {
             set(PREVIOUS_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus().getString("GLOBAL.PAGE-MENU.BACK-BUTTON", "&aBack"),
-                    menus().getStringList("GLOBAL.PAGE-MENU.BACK-LORE")
+                    menus().getString("GLOBAL.PAGING.RETURN-BUTTON", "&aBack"),
+                    menus().getStringList("GLOBAL.PAGING.RETURN-LORE")
             ));
         }
 
@@ -348,8 +348,8 @@ public class PunishmentsListMenu extends BaseMenu {
         if (hasNextPage) {
             set(NEXT_PAGE_SLOT, ItemUtils.createItem(
                     material,
-                    menus().getString("GLOBAL.PAGE-MENU.NEXT-BUTTON", "&aNext"),
-                    menus().getStringList("GLOBAL.PAGE-MENU.NEXT-LORE")
+                    menus().getString("GLOBAL.PAGING.FORWARD-BUTTON", "&aNext"),
+                    menus().getStringList("GLOBAL.PAGING.FORWARD-LORE")
             ));
         }
     }
@@ -366,9 +366,9 @@ public class PunishmentsListMenu extends BaseMenu {
                 menus().getStringList(MENU_PATH + ".PUNISHMENT-ITEM.LORE"),
                 List.of(
                         "&7Reason: &f{reason}",
-                        "&7Issued by: &f{issuer}",
+                        "&7Given by: &f{issuer}",
                         "&7Date: &f{issued_at}",
-                        "&7Expires: &f{expires_at}",
+                        "&7Ends: &f{expires_at}",
                         "&7Status: {status_color}{status}",
                         "&7ID: &f#{id}",
                         "",
@@ -432,7 +432,7 @@ public class PunishmentsListMenu extends BaseMenu {
     }
 
     private int maxItemsPerPage() {
-        return Math.max(1, Math.min(45, menus().getInt(MENU_PATH + ".MAX-ITEMS-PER-PAGE", 45)));
+        return Math.max(1, Math.min(45, menus().getInt(MENU_PATH + ".ENTRIES-PER-PAGE", 45)));
     }
 
     private List<String> defaultIfEmpty(List<String> configured, List<String> fallback) {

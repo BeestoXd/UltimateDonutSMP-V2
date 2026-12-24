@@ -25,7 +25,7 @@ public class FeedCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (sender instanceof Player player && !PermissionUtils.has(player, PERMISSION)) {
-            player.sendMessage(ColorUtils.toComponent("&cYou do not have permission."));
+            player.sendMessage(ColorUtils.toComponent("&cYou are not allowed to do that."));
             return true;
         }
 
@@ -44,7 +44,7 @@ public class FeedCommand implements CommandExecutor {
         } else {
             target = findOnlinePlayer(args[0]);
             if (target == null) {
-                sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+                sender.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
                 return true;
             }
         }
@@ -52,7 +52,7 @@ public class FeedCommand implements CommandExecutor {
         feed(target);
         if (sender instanceof Player player && player.getUniqueId().equals(target.getUniqueId())) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessageOrDefault("FEED.SELF", "&7Your hunger has been satisfied!")
+                    plugin.getConfigManager().getMessageOrDefault("FEED.SELF", "&7You are full.")
             ));
             return true;
         }
@@ -62,7 +62,7 @@ public class FeedCommand implements CommandExecutor {
                 plugin.getConfigManager().getMessageOrDefault("FEED.OTHER", "&7You fed &e%player%", "%player%", target.getName())
         ));
         target.sendMessage(ColorUtils.toComponent(
-                plugin.getConfigManager().getMessageOrDefault("FEED.NOTIFY", "&e%sender% &7restored your hunger", "%sender%", senderName)
+                plugin.getConfigManager().getMessageOrDefault("FEED.NOTIFY", "&7A meal from &e%sender%", "%sender%", senderName)
         ));
         return true;
     }

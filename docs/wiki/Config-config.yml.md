@@ -11,7 +11,7 @@ Two sections deserve attention before you change anything else:
   file, `LANGUAGE.FALLBACK` is used for any key the active locale is missing.
 - **`FEATURES`** / **`FEATURES_SETTINGS`** switch whole subsystems on and off.
   `FeatureManager` reads `FEATURES.<KEY>.ENABLED` first and falls back to the older
-  `COMMANDS.<KEY>` boolean, so both styles work. `FEATURES_SETTINGS.DISABLED_COMMAND_ACTION`
+  `COMMAND-TOGGLES.<KEY>` boolean, so both styles work. `FEATURES_SETTINGS.DISABLED_COMMAND_ACTION`
   decides what a disabled command does: send a `MESSAGE`, pretend it is `UNKNOWN`, or
   `UNREGISTER` it from the server entirely.
 
@@ -30,42 +30,42 @@ overwriting it, and drops a copy of the previous version into `config-backups/<t
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`LANGUAGE`](#section-language) | section | 2 keys |
-| [`LOCATIONS`](#section-locations) | section | 2 keys |
+| [`SAVED-LOCATIONS`](#section-saved-locations) | section | 2 keys |
 | [`PORTAL-SYSTEM`](#section-portal-system) | section | 5 keys |
 | [`SETTINGS`](#section-settings) | section | 20 keys |
 | [`FEATURES_SETTINGS`](#section-features_settings) | section | 1 keys |
 | [`CHAT`](#section-chat) | section | 12 keys |
 | [`SERVER-NOTIFICATIONS`](#section-server-notifications) | section | 5 keys |
-| [`AFK-SYSTEM`](#section-afk-system) | section | 5 keys |
+| [`IDLE-CHECK`](#section-idle-check) | section | 5 keys |
 | [`PREVENT-ITEM-DROP`](#section-prevent-item-drop) | section | 4 keys |
 | [`CUBOID-BINDS`](#section-cuboid-binds) | section | 2 keys |
 | [`FLY-SYSTEM`](#section-fly-system) | section | 4 keys |
-| [`WORTH-LORE`](#section-worth-lore) | section | 2 keys |
+| [`PRICE-TAG`](#section-price-tag) | section | 2 keys |
 | [`MONEY-NAMETAGS`](#section-money-nametags) | section | 4 keys |
-| [`END-CRYSTAL`](#section-end-crystal) | section | 2 keys |
+| [`CRYSTAL-BLAST`](#section-crystal-blast) | section | 2 keys |
 | [`FAST-CRYSTALS`](#section-fast-crystals) | section | 5 keys |
-| [`RESPAWN-ANCHOR`](#section-respawn-anchor) | section | 2 keys |
+| [`ANCHOR-BLAST`](#section-anchor-blast) | section | 2 keys |
 | [`BOSS-SOUNDS`](#section-boss-sounds) | section | 4 keys |
 | [`ENDER-CHEST`](#section-ender-chest) | section | 1 keys |
-| [`LUNAR-CLIENT`](#section-lunar-client) | section | 2 keys |
+| [`LUNAR`](#section-lunar) | section | 2 keys |
 | [`SHARDS`](#section-shards) | section | 12 keys |
-| [`KEY-ALL`](#section-key-all) | section | 7 keys |
+| [`KEY-GIVEAWAY`](#section-key-giveaway) | section | 7 keys |
 | [`TEAM`](#section-team) | section | 3 keys |
 | [`TABLIST`](#section-tablist) | section | 13 keys |
 | [`SERVER-LIST`](#section-server-list) | section | 2 keys |
 | [`OPTIMIZATION`](#section-optimization) | section | 9 keys |
 | [`JOIN-WARMUP`](#section-join-warmup) | section | 15 keys |
 | [`ENTITY-PRESSURE`](#section-entity-pressure) | section | 4 keys |
-| [`CLEAR-LAG`](#section-clear-lag) | section | 12 keys |
-| [`COMBAT-MANAGER`](#section-combat-manager) | section | 11 keys |
-| [`RTP-ZONE`](#section-rtp-zone) | section | 10 keys |
+| [`ENTITY-SWEEP`](#section-entity-sweep) | section | 12 keys |
+| [`COMBAT-TAG`](#section-combat-tag) | section | 11 keys |
+| [`GROUP-RTP`](#section-group-rtp) | section | 10 keys |
 | [`FIRST-JOIN-RTP`](#section-first-join-rtp) | section | 6 keys |
 | [`RESPAWN-RTP`](#section-respawn-rtp) | section | 5 keys |
-| [`TELEPORT-COOLDOWN`](#section-teleport-cooldown) | section | 8 keys |
+| [`TELEPORT-WARMUP`](#section-teleport-warmup) | section | 8 keys |
 | [`BOUNTY`](#section-bounty) | section | 1 keys |
 | [`VOICE-CHAT`](#section-voice-chat) | section | 3 keys |
 | [`FEATURES`](#section-features) | section | 1 keys |
-| [`COMMANDS`](#section-commands) | section | 31 keys |
+| [`COMMAND-TOGGLES`](#section-command-toggles) | section | 31 keys |
 
 ---
 
@@ -99,25 +99,25 @@ LANGUAGE:
 
 ---
 
-## Section: `LOCATIONS`
+## Section: `SAVED-LOCATIONS`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `LOCATIONS.SPAWN-LOCATION` | `string` | Any text | `''` | Spawn location. |
-| `LOCATIONS.AFK-LOCATION` | `string` | Any text | `''` | Afk location. |
+| `SAVED-LOCATIONS.SPAWN-POINT` | `string` | Any text | `''` | Spawn point. |
+| `SAVED-LOCATIONS.AFK-POINT` | `string` | Any text | `''` | Afk point. |
 
 <details>
-<summary>Default <code>LOCATIONS</code> block as shipped</summary>
+<summary>Default <code>SAVED-LOCATIONS</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Locations.
-LOCATIONS:
-  # The text or value for Spawn Location. Available options: Any valid string text
-  SPAWN-LOCATION: ''
-  # The text or value for Afk Location. Available options: Any valid string text
-  AFK-LOCATION: ''
+# Configuration section for Saved Locations.
+SAVED-LOCATIONS:
+  # The text or value for Spawn Point. Available options: Any valid string text
+  SPAWN-POINT: ''
+  # The text or value for Afk Point. Available options: Any valid string text
+  AFK-POINT: ''
 ```
 
 </details>
@@ -214,22 +214,21 @@ PORTAL-SYSTEM:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SETTINGS.RESPAWN-ON-BED` | `boolean` | `true`, `false` | `false` | On/off for respawn on bed. |
-| `SETTINGS.HOME-DEFAULT` | `integer` | Any integer | `3` | Homes every player gets when no HOME-PERMISSIONS entry applies to them Raise the HOME-PERMISSIONS entries below to hand out extra homes as a rank perk |
-| `SETTINGS.SHARDS-PER-KILL` | `integer` | Any integer | `1` | Shards per kill. |
-| `SETTINGS.SHARDS-KILL-MESSAGE` | `string` | Any text | `&#A303F9+{shards} Shard` | Shards kill message. |
-| `SETTINGS.SHARDS-KILL-MESSAGE-BOOSTED` | `string` | Any text | `&#A303F9+{shards} Shards &7(&ax{multiplier}&7)` | Shards kill message boosted. |
-| `SETTINGS.SHARDS-KILL-COOLDOWN-SECONDS` | `integer` | Any integer | `600` | Shards kill cooldown seconds. Seconds. |
-| `SETTINGS.SHARDS-KILL-COOLDOWN-MESSAGE` | `string` | Any text | `&cNo Shard &7(killed recently, {time} left)` | Shards kill cooldown message. |
-| `SETTINGS.MONEY-PER-DEFAULT` | `decimal` | Any decimal number | `1000.0` | Money per default. |
-| `SETTINGS.SELL-MESSAGE` | `string` | Any text | `&a+$%price%` | Sell message. |
-| `SETTINGS.SPAWN-MENU` | `boolean` | `true`, `false` | `true` | On/off for spawn menu. |
-| `SETTINGS.AFK-MENU` | `boolean` | `true`, `false` | `true` | On/off for afk menu. |
+| `SETTINGS.USE-BED-SPAWN` | `boolean` | `true`, `false` | `false` | On/off for use bed spawn. |
+| `SETTINGS.HOME-BASE-LIMIT` | `integer` | Any integer | `3` | Homes every player gets when no HOME-PERMISSIONS entry applies to them Raise the HOME-PERMISSIONS entries below to hand out extra homes as a rank perk |
+| `SETTINGS.KILL-SHARD-REWARD` | `integer` | Any integer | `1` | Kill shard reward. |
+| `SETTINGS.KILL-SHARD-MESSAGE` | `string` | Any text | `&7Shards for the kill: &#A303F9+{shards}` | Kill shard message. |
+| `SETTINGS.KILL-SHARD-MESSAGE-BOOSTED` | `string` | Any text | `&7Shards for the kill: &#A303F9+{shards} &7(&ax{multiplie…` | Kill shard message boosted. |
+| `SETTINGS.KILL-SHARD-COOLDOWN-SECONDS` | `integer` | Any integer | `600` | Kill shard cooldown seconds. Seconds. |
+| `SETTINGS.KILL-SHARD-COOLDOWN-MESSAGE` | `string` | Any text | `&cNo Shard &7(killed recently, {time} left)` | Kill shard cooldown message. |
+| `SETTINGS.STARTING-BALANCE` | `decimal` | Any decimal number | `1000.0` | Starting balance. |
+| `SETTINGS.SALE-MESSAGE` | `string` | Any text | `&a+$%price%` | Sale message. |
+| `SETTINGS.SPAWN-PICKER-MENU` | `boolean` | `true`, `false` | `true` | On/off for spawn picker menu. |
+| `SETTINGS.AFK-PICKER-MENU` | `boolean` | `true`, `false` | `true` | On/off for afk picker menu. |
 | `SETTINGS.TELEPORT-SPAWN-ON-FIRST-JOIN` | `boolean` | `true`, `false` | `true` | Determines whether players are teleported to the spawn location the first time they join the server. Ignored while First Join Rtp Enabled is true. |
 | `SETTINGS.FIRST-JOIN-SPAWN-DELAY-TICKS` | `integer` | Any integer | `20` | First join spawn delay ticks. Ticks (20 = 1 second). |
-| `SETTINGS.WORTH-DEFAULT-VALUE` | `decimal` | Any decimal number | `1.0` | Worth default value. |
-| `SETTINGS.MOB-SPAWN-RADIUS` | `integer` | Any integer | `50` | Mob spawn radius. Blocks. |
-| `SETTINGS.PHANTOM-SPAWN-RADIUS` | `integer` | Any integer | `40` | Phantom spawn radius. Blocks. |
+| `SETTINGS.MOB-FREE-RADIUS` | `integer` | Any integer | `50` | Mob free radius. Blocks. |
+| `SETTINGS.PHANTOM-FREE-RADIUS` | `integer` | Any integer | `40` | Phantom free radius. Blocks. |
 | `SETTINGS.DISABLE-MOB-SPAWN-LIMIT-SECONDS` | `integer` | Any integer | `-1` | Disable mob spawn limit seconds. Seconds. |
 | `SETTINGS.DISABLE-PHANTOM-SPAWN-LIMIT-SECONDS` | `integer` | Any integer | `3600` | Disable phantom spawn limit seconds. Seconds. |
 | `SETTINGS.MOB-SPAWN-TOGGLE-BLOCKS-TRIAL-SPAWNERS` | `boolean` | `true`, `false` | `false` | Determines whether the per player mob spawn toggle also stops trial spawners in trial chambers. Leave it false so the chamber still has to be fought. A trial spawner ejects its rewards once the mobs it released are gone, so blocking those spawns hands out the loot for free. |
@@ -269,12 +268,12 @@ Per-rank home limits resolved from permissions
 ```yaml
 # Configuration section for Settings.
 SETTINGS:
-  # Determines whether Respawn On Bed is enabled or disabled. Available options: true, false
-  RESPAWN-ON-BED: false
+  # Determines whether Use Bed Spawn is enabled or disabled. Available options: true, false
+  USE-BED-SPAWN: false
   # Homes every player gets when no HOME-PERMISSIONS entry applies to them
   # Raise the HOME-PERMISSIONS entries below to hand out extra homes as a rank perk
   # Available options: Any valid integer
-  HOME-DEFAULT: 3
+  HOME-BASE-LIMIT: 3
   # Per-rank home limits resolved from permissions
   HOME-PERMISSIONS:
     # Enable or disable permission based home limits
@@ -285,7 +284,7 @@ SETTINGS:
     # hand out whole pages of five at a time
     # Players with Donut+, Donut++, or Donut+++ automatically receive their configured home slots
     # The highest value the player has wins
-    # Players without any of these permissions keep HOME-DEFAULT above
+    # Players without any of these permissions keep HOME-BASE-LIMIT above
     PERMISSIONS:
       "ultimatedonutsmp2.donutplusplusplus": 90
       "donutplusplusplus": 90
@@ -299,22 +298,22 @@ SETTINGS:
       "ultimatedonutsmp2.homes.vip++": 90
       "ultimatedonutsmp2.homes.vip+": 27
       "ultimatedonutsmp2.homes.vip": 9
-  # The numerical value for Shards Per Kill. Available options: Any valid integer
-  SHARDS-PER-KILL: 1
-  # The text or value for Shards Kill Message. Available options: Any valid string text
-  SHARDS-KILL-MESSAGE: '&#A303F9+{shards} Shard'
-  # The text or value for Shards Kill Message Boosted, shown instead of Shards Kill
+  # The numerical value for Kill Shard Reward. Available options: Any valid integer
+  KILL-SHARD-REWARD: 1
+  # The text or value for Kill Shard Message. Available options: Any valid string text
+  KILL-SHARD-MESSAGE: '&7Shards for the kill: &#A303F9+{shards}'
+  # The text or value for Kill Shard Message Boosted, shown instead of Shards Kill
   # Message while a shard booster multiplies the kill reward. Supports {multiplier}.
   # Available options: Any valid string text
-  SHARDS-KILL-MESSAGE-BOOSTED: '&#A303F9+{shards} Shards &7(&ax{multiplier}&7)'
-  # The numerical value for Shards Kill Cooldown Seconds. Blocks repeated kill rewards
+  KILL-SHARD-MESSAGE-BOOSTED: '&7Shards for the kill: &#A303F9+{shards} &7(&ax{multiplier}&7)'
+  # The numerical value for Kill Shard Cooldown Seconds. Blocks repeated kill rewards
   # against the same victim until the cooldown expires. Set to 0 to disable.
   # Available options: Any valid integer
-  SHARDS-KILL-COOLDOWN-SECONDS: 600
-  # The text or value for Shards Kill Cooldown Message, shown when the kill reward is
+  KILL-SHARD-COOLDOWN-SECONDS: 600
+  # The text or value for Kill Shard Cooldown Message, shown when the kill reward is
   # skipped because the same victim was killed recently. Leave empty to stay silent.
   # Available options: Any valid string text
-  SHARDS-KILL-COOLDOWN-MESSAGE: '&cNo Shard &7(killed recently, {time} left)'
+  KILL-SHARD-COOLDOWN-MESSAGE: '&cNo Shard &7(killed recently, {time} left)'
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -354,48 +353,48 @@ FEATURES_SETTINGS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CHAT.FORMAT-ENABLED` | `boolean` | `true`, `false` | `true` | On/off for format enabled. |
-| `CHAT.FORMAT` | `string` | Any text | `&f%prefix%%player%&7: &f%message%` | How the value is printed. Placeholders are listed on the feature page. |
-| `CHAT.GLOBAL-CHAT-MUTED` | `boolean` | `true`, `false` | `false` | On/off for global chat muted. |
+| `CHAT.APPLY-FORMAT` | `boolean` | `true`, `false` | `true` | On/off for apply format. |
+| `CHAT.LINE-FORMAT` | `string` | Any text | `&f%prefix%%player%&7: &f%message%` | Line format. |
+| `CHAT.CHAT-LOCKED` | `boolean` | `true`, `false` | `false` | On/off for chat locked. |
 | `CHAT.MUTE-BLOCKS-PRIVATE-MESSAGES` | `boolean` | `true`, `false` | `true` | Stops muted players from writing to others with `/msg` and `/r`, not only in public chat. |
-| `CHAT.GLOBAL-CHAT-DELAY-ENABLED` | `boolean` | `true`, `false` | `false` | On/off for global chat delay enabled. |
-| `CHAT.GLOBAL-CHAT-DELAY` | `integer` | Any integer | `3` | Global chat delay. |
+| `CHAT.SLOW-MODE` | `boolean` | `true`, `false` | `false` | On/off for slow mode. |
+| `CHAT.SLOW-MODE-SECONDS` | `integer` | Any integer | `3` | Slow mode seconds. Seconds. |
 | `CHAT.MAX-DELAY-SECONDS` | `integer` | Any integer | `30` | Max delay seconds. Seconds. |
 | `CHAT.CLEAR-LINES` | `integer` | Any integer | `150` | Clear lines. |
 
-### `CHAT.MESSAGE-COLORS`
+### `CHAT.COLOR-BY-GROUP`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CHAT.MESSAGE-COLORS.default` | `string` | Any text | `&f` | Default. |
-| `CHAT.MESSAGE-COLORS.owner` | `string` | Any text | `&#0000FF` | Owner. |
+| `CHAT.COLOR-BY-GROUP.default` | `string` | Any text | `&f` | Default. |
+| `CHAT.COLOR-BY-GROUP.owner` | `string` | Any text | `&#0000FF` | Owner. |
 
-### `CHAT.CLICKABLE-NAME`
+### `CHAT.HOVER-STATS`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CHAT.CLICKABLE-NAME.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `CLICKABLE-NAME` section on or off. |
-| `CHAT.CLICKABLE-NAME.HOVER-TEXT` | `list` | A list of values | _list of 9 items_ | The hover text list. |
-| `CHAT.CLICKABLE-NAME.SUGGEST-COMMAND` | `string` | Any text | `/msg &lt;player&gt; ` | Console command, without a leading slash. Empty means none. |
+| `CHAT.HOVER-STATS.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `HOVER-STATS` section on or off. |
+| `CHAT.HOVER-STATS.HOVER-LINES` | `list` | A list of values | _list of 9 items_ | The hover lines list. |
+| `CHAT.HOVER-STATS.TYPED-COMMAND` | `string` | Any text | `/msg &lt;player&gt; ` | Console command, without a leading slash. Empty means none. |
 
 <details>
-<summary>Default contents of <code>CHAT.CLICKABLE-NAME.HOVER-TEXT</code> (9 items)</summary>
+<summary>Default contents of <code>CHAT.HOVER-STATS.HOVER-LINES</code> (9 items)</summary>
 
 ```yaml
-HOVER-TEXT:
+HOVER-LINES:
   - '%luckperms_prefix%%player%'
-  - '&7&m----------'
-  - '&#00FC00&l$ &fmoney &#00FC00%economy_money%'
-  - '&#FC0000⚔ &fkills &#FC0000%economy_kills%'
-  - '&#FCE300⌚ &fplaytime &#FCE300%economy_playtime%'
-  - '&#F97603☠ &fdeaths &#F97603%economy_deaths%'
-  - '&#A303F9★ &fshards &#A303F9%economy_shards%'
-  - '&7&m----------'
-  - '&7click to view stats'
+  - ''
+  - '&7Balance: &#00FC00$%economy_money%'
+  - '&7Shards: &#A303F9%economy_shards%'
+  - '&7Kills: &#FC0000%economy_kills%'
+  - '&7Deaths: &#F97603%economy_deaths%'
+  - '&7Played: &#FCE300%economy_playtime%'
+  - ''
+  - '&8Click to write to this player'
 ```
 
 </details>
@@ -406,7 +405,7 @@ HOVER-TEXT:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CHAT.NETWORK-CHAT.ENABLED` | `boolean` | `true`, `false` | `false` | Shows public chat from the other servers of the network, as long as it is on there too. Needs cross-server mode in `database.yml`, and `CHAT.FORMAT-ENABLED`. Mutes and the filter work where a line is typed; players who ignore the sender or turned public chat off don't see it. |
+| `CHAT.NETWORK-CHAT.ENABLED` | `boolean` | `true`, `false` | `false` | Shows public chat from the other servers of the network, as long as it is on there too. Needs cross-server mode in `database.yml`, and `CHAT.APPLY-FORMAT`. Mutes and the filter work where a line is typed; players who ignore the sender or turned public chat off don't see it. |
 | `CHAT.NETWORK-CHAT.PREFIX` | `string` | Any text | `&8[&7%server%&8] ` | Put in front of a line from another server. `%server%` is its `DISPLAY` name in `network.yml`. |
 
 ### `CHAT.LOGGING`
@@ -426,11 +425,11 @@ HOVER-TEXT:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `CHAT.FILTER.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `FILTER` section on or off. |
-| `CHAT.FILTER.BLOCK-MESSAGE` | `string` | Any text | `&7Please avoid using inappropriate words.` | Block message. |
-| `CHAT.FILTER.WORDS` | `list` | A list of values | _list of 3 items_ | The words list. |
+| `CHAT.FILTER.DENY-MESSAGE` | `string` | Any text | `&7That message holds a blocked word, so it was not sent.` | Deny message. |
+| `CHAT.FILTER.BANNED-WORDS` | `list` | A list of values | _list of 3 items_ | The banned words list. |
 
 <details>
-<summary>Default contents of <code>CHAT.FILTER.WORDS</code> (3 items)</summary>
+<summary>Default contents of <code>CHAT.FILTER.BANNED-WORDS</code> (3 items)</summary>
 
 ```yaml
 WORDS:
@@ -441,21 +440,21 @@ WORDS:
 
 </details>
 
-#### `CHAT.FILTER.LANGUAGE`
+#### `CHAT.FILTER.SCRIPT-CHECK`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CHAT.FILTER.LANGUAGE.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `LANGUAGE` section on or off. |
-| `CHAT.FILTER.LANGUAGE.ALLOWED-ALPHABETS` | `list` | A list of values | _list of 3 items_ | The allowed alphabets list. |
-| `CHAT.FILTER.LANGUAGE.BLOCK-MESSAGE` | `string` | Any text | `&cYour message contains characters that are not allowed o…` | Block message. |
+| `CHAT.FILTER.SCRIPT-CHECK.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `SCRIPT-CHECK` section on or off. |
+| `CHAT.FILTER.SCRIPT-CHECK.ACCEPTED-SCRIPTS` | `list` | A list of values | _list of 3 items_ | The accepted scripts list. |
+| `CHAT.FILTER.SCRIPT-CHECK.DENY-MESSAGE` | `string` | Any text | `&cOnly the writing systems this server accepts can be use…` | Deny message. |
 
 <details>
-<summary>Default contents of <code>CHAT.FILTER.LANGUAGE.ALLOWED-ALPHABETS</code> (3 items)</summary>
+<summary>Default contents of <code>CHAT.FILTER.SCRIPT-CHECK.ACCEPTED-SCRIPTS</code> (3 items)</summary>
 
 ```yaml
-ALLOWED-ALPHABETS:
+ACCEPTED-SCRIPTS:
   - 'LATIN'
   - 'NUMBERS'
   - 'SYMBOLS'
@@ -463,38 +462,38 @@ ALLOWED-ALPHABETS:
 
 </details>
 
-#### `CHAT.FILTER.CAPS`
+#### `CHAT.FILTER.SHOUTING`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CHAT.FILTER.CAPS.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `CAPS` section on or off. |
-| `CHAT.FILTER.CAPS.PERCENTAGE` | `integer` | Any integer | `70` | Percentage. |
-| `CHAT.FILTER.CAPS.MIN-LENGTH` | `integer` | Any integer | `5` | Min length. |
-| `CHAT.FILTER.CAPS.BLOCK-MESSAGE` | `string` | Any text | `&cPlease avoid using too many capital letters.` | Block message. |
+| `CHAT.FILTER.SHOUTING.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `SHOUTING` section on or off. |
+| `CHAT.FILTER.SHOUTING.MAX-PERCENT` | `integer` | Any integer | `70` | Max percent. |
+| `CHAT.FILTER.SHOUTING.CHECK-FROM-LENGTH` | `integer` | Any integer | `5` | Check from length. |
+| `CHAT.FILTER.SHOUTING.DENY-MESSAGE` | `string` | Any text | `&cToo many capitals. Write it in lower case and send it a…` | Deny message. |
 
-#### `CHAT.FILTER.ANTI-REPEAT`
-
-##### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `CHAT.FILTER.ANTI-REPEAT.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `ANTI-REPEAT` section on or off. |
-| `CHAT.FILTER.ANTI-REPEAT.BLOCK-MESSAGE` | `string` | Any text | `&cYou cannot repeat the same message!` | Block message. |
-
-#### `CHAT.FILTER.ANTI-LINK`
+#### `CHAT.FILTER.DUPLICATES`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CHAT.FILTER.ANTI-LINK.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `ANTI-LINK` section on or off. |
-| `CHAT.FILTER.ANTI-LINK.ALLOWED` | `list` | A list of values | _list of 2 items_ | The allowed list. |
-| `CHAT.FILTER.ANTI-LINK.BLOCK-MESSAGE` | `string` | Any text | `&cLinks are not allowed in the chat!` | Block message. |
+| `CHAT.FILTER.DUPLICATES.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `DUPLICATES` section on or off. |
+| `CHAT.FILTER.DUPLICATES.DENY-MESSAGE` | `string` | Any text | `&cYou just said that. Write something new.` | Deny message. |
+
+#### `CHAT.FILTER.LINKS`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CHAT.FILTER.LINKS.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `LINKS` section on or off. |
+| `CHAT.FILTER.LINKS.SAFE-DOMAINS` | `list` | A list of values | _list of 2 items_ | The safe domains list. |
+| `CHAT.FILTER.LINKS.DENY-MESSAGE` | `string` | Any text | `&cThat link is not on the list of allowed sites.` | Deny message. |
 
 <details>
-<summary>Default contents of <code>CHAT.FILTER.ANTI-LINK.ALLOWED</code> (2 items)</summary>
+<summary>Default contents of <code>CHAT.FILTER.LINKS.SAFE-DOMAINS</code> (2 items)</summary>
 
 ```yaml
 ALLOWED:
@@ -504,27 +503,27 @@ ALLOWED:
 
 </details>
 
-#### `CHAT.FILTER.LENGTH`
+#### `CHAT.FILTER.MESSAGE-LENGTH`
 
-##### `CHAT.FILTER.LENGTH.MIN`
-
-###### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `CHAT.FILTER.LENGTH.MIN.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `MIN` section on or off. |
-| `CHAT.FILTER.LENGTH.MIN.VALUE` | `integer` | Any integer | `1` | Value. |
-| `CHAT.FILTER.LENGTH.MIN.BLOCK-MESSAGE` | `string` | Any text | `&cYour message is too short! (Min: %min%)` | Block message. |
-
-##### `CHAT.FILTER.LENGTH.MAX`
+##### `CHAT.FILTER.MESSAGE-LENGTH.SHORTEST`
 
 ###### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CHAT.FILTER.LENGTH.MAX.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `MAX` section on or off. |
-| `CHAT.FILTER.LENGTH.MAX.VALUE` | `integer` | Any integer | `100` | Value. |
-| `CHAT.FILTER.LENGTH.MAX.BLOCK-MESSAGE` | `string` | Any text | `&cYour message is too long! (Max: %max%)` | Block message. |
+| `CHAT.FILTER.MESSAGE-LENGTH.SHORTEST.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `SHORTEST` section on or off. |
+| `CHAT.FILTER.MESSAGE-LENGTH.SHORTEST.CHARACTERS` | `integer` | Any integer | `1` | Characters. |
+| `CHAT.FILTER.MESSAGE-LENGTH.SHORTEST.DENY-MESSAGE` | `string` | Any text | `&cWrite at least %min% characters.` | Deny message. |
+
+##### `CHAT.FILTER.MESSAGE-LENGTH.LONGEST`
+
+###### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CHAT.FILTER.MESSAGE-LENGTH.LONGEST.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `LONGEST` section on or off. |
+| `CHAT.FILTER.MESSAGE-LENGTH.LONGEST.CHARACTERS` | `integer` | Any integer | `100` | Characters. |
+| `CHAT.FILTER.MESSAGE-LENGTH.LONGEST.DENY-MESSAGE` | `string` | Any text | `&cNo more than %max% characters, please.` | Deny message. |
 
 <details>
 <summary>Default <code>CHAT</code> block as shipped</summary>
@@ -532,50 +531,50 @@ ALLOWED:
 ```yaml
 # Configuration section for Chat.
 CHAT:
-  # Determines whether Format Enabled is enabled or disabled. Available options: true, false
-  FORMAT-ENABLED: true
-  # The text or value for Format. Available options: Any valid string text
-  FORMAT: '&f%prefix%%player%&7: &f%message%'
-  # Configuration section for Message Colors.
-  MESSAGE-COLORS:
+  # Determines whether Apply Format is enabled or disabled. Available options: true, false
+  APPLY-FORMAT: true
+  # The text or value for Line Format. Available options: Any valid string text
+  LINE-FORMAT: '&f%prefix%%player%&7: &f%message%'
+  # Configuration section for Color By Group.
+  COLOR-BY-GROUP:
     # The text or value for Default. Available options: Any valid string text
     default: '&f'
     # The text or value for Owner. Available options: Any valid string text
     owner: '&#0000FF'
-  # Configuration section for Clickable Name.
-  CLICKABLE-NAME:
+  # Configuration section for Hover Stats.
+  HOVER-STATS:
     # Determines whether Enabled is enabled or disabled. Available options: true, false
     ENABLED: true
-    # Configuration section for Hover Text.
-    HOVER-TEXT:
+    # Configuration section for Hover Lines.
+    HOVER-LINES:
     - '%luckperms_prefix%%player%'
-    - '&7&m----------'
-    - '&#00FC00&l$ &fmoney &#00FC00%economy_money%'
-    - '&#FC0000⚔ &fkills &#FC0000%economy_kills%'
-    - '&#FCE300⌚ &fplaytime &#FCE300%economy_playtime%'
-    - '&#F97603☠ &fdeaths &#F97603%economy_deaths%'
-    - '&#A303F9★ &fshards &#A303F9%economy_shards%'
-    - '&7&m----------'
-    - '&7click to view stats'
-    # The text or value for Suggest Command. Available options: Any valid string text
-    SUGGEST-COMMAND: '/msg <player> '
+    - ''
+    - '&7Balance: &#00FC00$%economy_money%'
+    - '&7Shards: &#A303F9%economy_shards%'
+    - '&7Kills: &#FC0000%economy_kills%'
+    - '&7Deaths: &#F97603%economy_deaths%'
+    - '&7Played: &#FCE300%economy_playtime%'
+    - ''
+    - '&8Click to write to this player'
+    # The text or value for Click Command. Available options: Any valid string text
+    TYPED-COMMAND: '/msg <player> '
   # Shows public chat from the other servers of the network, as long as it is on there too. Needs
-  # cross-server mode in database.yml, and FORMAT-ENABLED above. Mutes and the filter work where a line is
+  # cross-server mode in database.yml, and APPLY-FORMAT above. Mutes and the filter work where a line is
   # typed; players who ignore the sender or turned public chat off don't see it.
   NETWORK-CHAT:
     # Available options: true, false
     ENABLED: false
     # Put in front of a line from another server. %server% is its DISPLAY name in network.yml
     PREFIX: '&8[&7%server%&8] '
-  # Determines whether Global Chat Muted is enabled or disabled. Available options: true, false
-  GLOBAL-CHAT-MUTED: false
+  # Determines whether Chat Locked is enabled or disabled. Available options: true, false
+  CHAT-LOCKED: false
   # Stops muted players from writing to others with /msg and /r, not only in public chat.
   # /helpop still works, so they can ask staff about the mute. Available options: true, false
   MUTE-BLOCKS-PRIVATE-MESSAGES: true
-  # Determines whether Global Chat Delay Enabled is enabled or disabled. Available options: true, false
-  GLOBAL-CHAT-DELAY-ENABLED: false
-  # The numerical value for Global Chat Delay. Available options: Any valid integer
-  GLOBAL-CHAT-DELAY: 3
+  # Determines whether Slow Mode is enabled or disabled. Available options: true, false
+  SLOW-MODE: false
+  # The numerical value for Slow Mode Seconds. Available options: Any valid integer
+  SLOW-MODE-SECONDS: 3
   # The numerical value for Max Delay Seconds. Available options: Any valid integer
   MAX-DELAY-SECONDS: 30
   # The numerical value for Clear Lines. Available options: Any valid integer
@@ -607,7 +606,7 @@ The line everyone sees when a player connects. While this is off the server's ow
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SERVER-NOTIFICATIONS.JOIN.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `JOIN` section on or off. |
-| `SERVER-NOTIFICATIONS.JOIN.MESSAGE` | `string` | Any text | `&8[&a+&8] &a{player} &7joined the server.` | Message. |
+| `SERVER-NOTIFICATIONS.JOIN.MESSAGE` | `string` | Any text | `&8[&a+&8] &a{player} &7is online.` | Message. |
 
 #### `SERVER-NOTIFICATIONS.JOIN.BY-PERMISSION`
 
@@ -617,9 +616,9 @@ Per-rank wording, resolved from permissions. Supports {player} like MESSAGE abov
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SERVER-NOTIFICATIONS.JOIN.BY-PERMISSION.ultimatedonutsmp2.notifications.join.vip++` | `string` | Any text | `&8[&a+&8] &6{player} &7joined the server.` | Ultimatedonutsmp2.notifications.join.vip++. |
-| `SERVER-NOTIFICATIONS.JOIN.BY-PERMISSION.ultimatedonutsmp2.notifications.join.vip+` | `string` | Any text | `&8[&a+&8] &b{player} &7joined the server.` | Ultimatedonutsmp2.notifications.join.vip+. |
-| `SERVER-NOTIFICATIONS.JOIN.BY-PERMISSION.ultimatedonutsmp2.notifications.join.vip` | `string` | Any text | `&8[&a+&8] &e{player} &7joined the server.` | Ultimatedonutsmp2.notifications.join.vip. |
+| `SERVER-NOTIFICATIONS.JOIN.BY-PERMISSION.ultimatedonutsmp2.notifications.join.vip++` | `string` | Any text | `&8[&a+&8] &6{player} &7is online.` | Ultimatedonutsmp2.notifications.join.vip++. |
+| `SERVER-NOTIFICATIONS.JOIN.BY-PERMISSION.ultimatedonutsmp2.notifications.join.vip+` | `string` | Any text | `&8[&a+&8] &b{player} &7is online.` | Ultimatedonutsmp2.notifications.join.vip+. |
+| `SERVER-NOTIFICATIONS.JOIN.BY-PERMISSION.ultimatedonutsmp2.notifications.join.vip` | `string` | Any text | `&8[&a+&8] &e{player} &7is online.` | Ultimatedonutsmp2.notifications.join.vip. |
 
 ### `SERVER-NOTIFICATIONS.LEAVE`
 
@@ -630,7 +629,7 @@ The line everyone sees when a player disconnects. While this is off the server's
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SERVER-NOTIFICATIONS.LEAVE.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `LEAVE` section on or off. |
-| `SERVER-NOTIFICATIONS.LEAVE.MESSAGE` | `string` | Any text | `&8[&c-&8] &c{player} &7left the server.` | Message. |
+| `SERVER-NOTIFICATIONS.LEAVE.MESSAGE` | `string` | Any text | `&8[&c-&8] &c{player} &7went offline.` | Message. |
 
 #### `SERVER-NOTIFICATIONS.LEAVE.BY-PERMISSION`
 
@@ -640,9 +639,9 @@ Per-rank wording, resolved from permissions. Supports {player} like MESSAGE abov
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SERVER-NOTIFICATIONS.LEAVE.BY-PERMISSION.ultimatedonutsmp2.notifications.leave.vip++` | `string` | Any text | `&8[&c-&8] &6{player} &7left the server.` | Ultimatedonutsmp2.notifications.leave.vip++. |
-| `SERVER-NOTIFICATIONS.LEAVE.BY-PERMISSION.ultimatedonutsmp2.notifications.leave.vip+` | `string` | Any text | `&8[&c-&8] &b{player} &7left the server.` | Ultimatedonutsmp2.notifications.leave.vip+. |
-| `SERVER-NOTIFICATIONS.LEAVE.BY-PERMISSION.ultimatedonutsmp2.notifications.leave.vip` | `string` | Any text | `&8[&c-&8] &e{player} &7left the server.` | Ultimatedonutsmp2.notifications.leave.vip. |
+| `SERVER-NOTIFICATIONS.LEAVE.BY-PERMISSION.ultimatedonutsmp2.notifications.leave.vip++` | `string` | Any text | `&8[&c-&8] &6{player} &7went offline.` | Ultimatedonutsmp2.notifications.leave.vip++. |
+| `SERVER-NOTIFICATIONS.LEAVE.BY-PERMISSION.ultimatedonutsmp2.notifications.leave.vip+` | `string` | Any text | `&8[&c-&8] &b{player} &7went offline.` | Ultimatedonutsmp2.notifications.leave.vip+. |
+| `SERVER-NOTIFICATIONS.LEAVE.BY-PERMISSION.ultimatedonutsmp2.notifications.leave.vip` | `string` | Any text | `&8[&c-&8] &e{player} &7went offline.` | Ultimatedonutsmp2.notifications.leave.vip. |
 
 ### `SERVER-NOTIFICATIONS.FIRST-JOIN`
 
@@ -756,26 +755,26 @@ SERVER-NOTIFICATIONS:
     # Determines whether Join is enabled or disabled. Available options: true, false
     ENABLED: false
     # The text or value for Message. Supports {player}. Available options: Any valid string text
-    MESSAGE: '&8[&a+&8] &a{player} &7joined the server.'
+    MESSAGE: '&8[&a+&8] &a{player} &7is online.'
     # Per-rank wording, resolved from permissions. Supports {player} like MESSAGE above.
     # Delete the examples you do not want; they are never merged back once removed.
     BY-PERMISSION:
-      "ultimatedonutsmp2.notifications.join.vip++": '&8[&a+&8] &6{player} &7joined the server.'
-      "ultimatedonutsmp2.notifications.join.vip+": '&8[&a+&8] &b{player} &7joined the server.'
-      "ultimatedonutsmp2.notifications.join.vip": '&8[&a+&8] &e{player} &7joined the server.'
+      "ultimatedonutsmp2.notifications.join.vip++": '&8[&a+&8] &6{player} &7is online.'
+      "ultimatedonutsmp2.notifications.join.vip+": '&8[&a+&8] &b{player} &7is online.'
+      "ultimatedonutsmp2.notifications.join.vip": '&8[&a+&8] &e{player} &7is online.'
   # The line everyone sees when a player disconnects. While this is off the server's own quit
   # message is relayed instead, exactly as it is today.
   LEAVE:
     # Determines whether Leave is enabled or disabled. Available options: true, false
     ENABLED: false
     # The text or value for Message. Supports {player}. Available options: Any valid string text
-    MESSAGE: '&8[&c-&8] &c{player} &7left the server.'
+    MESSAGE: '&8[&c-&8] &c{player} &7went offline.'
     # Per-rank wording, resolved from permissions. Supports {player} like MESSAGE above.
     # Delete the examples you do not want; they are never merged back once removed.
     BY-PERMISSION:
-      "ultimatedonutsmp2.notifications.leave.vip++": '&8[&c-&8] &6{player} &7left the server.'
-      "ultimatedonutsmp2.notifications.leave.vip+": '&8[&c-&8] &b{player} &7left the server.'
-      "ultimatedonutsmp2.notifications.leave.vip": '&8[&c-&8] &e{player} &7left the server.'
+      "ultimatedonutsmp2.notifications.leave.vip++": '&8[&c-&8] &6{player} &7went offline.'
+      "ultimatedonutsmp2.notifications.leave.vip+": '&8[&c-&8] &b{player} &7went offline.'
+      "ultimatedonutsmp2.notifications.leave.vip": '&8[&c-&8] &e{player} &7went offline.'
   # Sent in place of the join line the very first time a player ever connects. It replaces the
   # join message rather than arriving alongside it, so nobody gets announced twice.
   FIRST-JOIN:
@@ -790,34 +789,34 @@ SERVER-NOTIFICATIONS:
 
 ---
 
-## Section: `AFK-SYSTEM`
+## Section: `IDLE-CHECK`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `AFK-SYSTEM.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `AFK-SYSTEM` section on or off. |
-| `AFK-SYSTEM.TIME` | `integer` | Any integer | `180` | Time. |
-| `AFK-SYSTEM.SPAWN-CUBOID-NAME` | `string` | Any text | `spawn` | Spawn cuboid name. |
-| `AFK-SYSTEM.AFK-CUBOID-NAME` | `string` | Any text | `''` | Afk cuboid name. |
-| `AFK-SYSTEM.MESSAGE` | `string` | Any text | `&7You have been moved to the AFK area for being inactive …` | Message. |
+| `IDLE-CHECK.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `IDLE-CHECK` section on or off. |
+| `IDLE-CHECK.AFTER-SECONDS` | `integer` | Any integer | `180` | After seconds. Seconds. |
+| `IDLE-CHECK.SPAWN-REGION` | `string` | Any text | `spawn` | Spawn region. |
+| `IDLE-CHECK.AFK-REGION` | `string` | Any text | `''` | Afk region. |
+| `IDLE-CHECK.MESSAGE` | `string` | Any text | `&7You stood still at spawn for a while, so you were taken…` | Message. |
 
 <details>
-<summary>Default <code>AFK-SYSTEM</code> block as shipped</summary>
+<summary>Default <code>IDLE-CHECK</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Afk System.
-AFK-SYSTEM:
+# Configuration section for Idle Check.
+IDLE-CHECK:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
-  # The numerical value for Time. Available options: Any valid integer
-  TIME: 180
-  # The text or value for Spawn Cuboid Name. Available options: Any valid string text
-  SPAWN-CUBOID-NAME: spawn
-  # The text or value for Afk Cuboid Name. Available options: Any valid string text
-  AFK-CUBOID-NAME: ''
+  # The numerical value for After Seconds. Available options: Any valid integer
+  AFTER-SECONDS: 180
+  # The text or value for Spawn Region. Available options: Any valid string text
+  SPAWN-REGION: spawn
+  # The text or value for Afk Region. Available options: Any valid string text
+  AFK-REGION: ''
   # The text or value for Message. Available options: Any valid string text
-  MESSAGE: '&7You have been moved to the AFK area for being inactive in the spawn.'
+  MESSAGE: '&7You stood still at spawn for a while, so you were taken to the AFK area.'
 ```
 
 </details>
@@ -911,21 +910,21 @@ FLY-SYSTEM:
 
 ---
 
-## Section: `WORTH-LORE`
+## Section: `PRICE-TAG`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `WORTH-LORE.ENABLED` | `boolean` | `true`, `false` | `true` | Determines whether the worth line is shown at all. Turning this off takes the line away from everyone, whatever players picked under /settings &gt; Worth Display. |
-| `WORTH-LORE.FORMAT` | `string` | Any text | `&#00FC00$ &f%price%` | Tooltip line under the item name: currency icon and compact amount only. Do not prefix this with ~. |
+| `PRICE-TAG.ENABLED` | `boolean` | `true`, `false` | `true` | Determines whether the worth line is shown at all. Turning this off takes the line away from everyone, whatever players picked under /settings &gt; Worth Display. |
+| `PRICE-TAG.FORMAT` | `string` | Any text | `&#00FC00$ &f%price%` | Tooltip line under the item name: currency icon and compact amount only. Do not prefix this with ~. |
 
 <details>
-<summary>Default <code>WORTH-LORE</code> block as shipped</summary>
+<summary>Default <code>PRICE-TAG</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Worth Lore.
-WORTH-LORE:
+# Configuration section for Price Tag.
+PRICE-TAG:
   # Determines whether the worth line is shown at all. Turning this off takes the line away
   # from everyone, whatever players picked under /settings > Worth Display.
   # Available options: true, false
@@ -981,25 +980,25 @@ MONEY-NAMETAGS:
 
 ---
 
-## Section: `END-CRYSTAL`
+## Section: `CRYSTAL-BLAST`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `END-CRYSTAL.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `END-CRYSTAL` section on or off. |
-| `END-CRYSTAL.DAMAGE` | `decimal` | Any decimal number | `2.0` | Damage. |
+| `CRYSTAL-BLAST.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `CRYSTAL-BLAST` section on or off. |
+| `CRYSTAL-BLAST.MULTIPLIER` | `decimal` | Any decimal number | `2.0` | Multiplier. |
 
 <details>
-<summary>Default <code>END-CRYSTAL</code> block as shipped</summary>
+<summary>Default <code>CRYSTAL-BLAST</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for End Crystal.
-END-CRYSTAL:
+# Configuration section for Crystal Blast.
+CRYSTAL-BLAST:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: false
-  # The decimal value for Damage. Available options: Any decimal number
-  DAMAGE: 2.0
+  # The decimal value for Multiplier. Available options: Any decimal number
+  MULTIPLIER: 2.0
 ```
 
 </details>
@@ -1014,13 +1013,13 @@ END-CRYSTAL:
 | :--- | :--- | :--- | :--- | :--- |
 | `FAST-CRYSTALS.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `FAST-CRYSTALS` section on or off. |
 | `FAST-CRYSTALS.DEFAULT-PLAYER-STATE` | `boolean` | `true`, `false` | `true` | On/off for default player state. |
-| `FAST-CRYSTALS.EXCLUDED-WORLDS` | `list` | A list of values | _list of 1 item_ | The excluded worlds list. |
+| `FAST-CRYSTALS.SKIPPED-WORLDS` | `list` | A list of values | _list of 1 item_ | The skipped worlds list. |
 
 <details>
-<summary>Default contents of <code>FAST-CRYSTALS.EXCLUDED-WORLDS</code> (1 item)</summary>
+<summary>Default contents of <code>FAST-CRYSTALS.SKIPPED-WORLDS</code> (1 item)</summary>
 
 ```yaml
-EXCLUDED-WORLDS:
+SKIPPED-WORLDS:
   - 'duels'
 ```
 
@@ -1069,8 +1068,8 @@ FAST-CRYSTALS:
   ENABLED: true
   # Determines whether Default Player State is enabled or disabled. Available options: true, false
   DEFAULT-PLAYER-STATE: true
-  # Configuration section for Excluded Worlds.
-  EXCLUDED-WORLDS:
+  # Configuration section for Skipped Worlds.
+  SKIPPED-WORLDS:
   - duels
   # Configuration section for Place.
   PLACE:
@@ -1100,25 +1099,25 @@ FAST-CRYSTALS:
 
 ---
 
-## Section: `RESPAWN-ANCHOR`
+## Section: `ANCHOR-BLAST`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RESPAWN-ANCHOR.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `RESPAWN-ANCHOR` section on or off. |
-| `RESPAWN-ANCHOR.DAMAGE` | `decimal` | Any decimal number | `2.0` | Damage. |
+| `ANCHOR-BLAST.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `ANCHOR-BLAST` section on or off. |
+| `ANCHOR-BLAST.MULTIPLIER` | `decimal` | Any decimal number | `2.0` | Multiplier. |
 
 <details>
-<summary>Default <code>RESPAWN-ANCHOR</code> block as shipped</summary>
+<summary>Default <code>ANCHOR-BLAST</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Respawn Anchor.
-RESPAWN-ANCHOR:
+# Configuration section for Anchor Blast.
+ANCHOR-BLAST:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: false
-  # The decimal value for Damage. Available options: Any decimal number
-  DAMAGE: 2.0
+  # The decimal value for Multiplier. Available options: Any decimal number
+  MULTIPLIER: 2.0
 ```
 
 </details>
@@ -1168,7 +1167,7 @@ BOSS-SOUNDS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ENDER-CHEST.SIX-ROW` | `boolean` | `true`, `false` | `true` | On/off for six row. |
+| `ENDER-CHEST.START-WITH-SIX-ROWS` | `boolean` | `true`, `false` | `true` | On/off for start with six rows. |
 
 <details>
 <summary>Default <code>ENDER-CHEST</code> block as shipped</summary>
@@ -1176,65 +1175,65 @@ BOSS-SOUNDS:
 ```yaml
 # Configuration section for Ender Chest.
 ENDER-CHEST:
-  # Determines whether Six Row is enabled or disabled. Available options: true, false
-  SIX-ROW: true
+  # Determines whether Start With Six Rows is enabled or disabled. Available options: true, false
+  START-WITH-SIX-ROWS: true
 ```
 
 </details>
 
 ---
 
-## Section: `LUNAR-CLIENT`
+## Section: `LUNAR`
 
-### `LUNAR-CLIENT.RICH-PRESENCE`
-
-#### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LUNAR-CLIENT.RICH-PRESENCE.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `RICH-PRESENCE` section on or off. |
-| `LUNAR-CLIENT.RICH-PRESENCE.UPDATE` | `integer` | Any integer | `1` | Update. |
-| `LUNAR-CLIENT.RICH-PRESENCE.PLAYER-STATE` | `string` | Any text | `Playing` | Player state. |
-| `LUNAR-CLIENT.RICH-PRESENCE.GAME-STATE` | `string` | Any text | `Playing` | Game state. |
-| `LUNAR-CLIENT.RICH-PRESENCE.GAME-NAME` | `string` | Any text | `Economy` | Game name. |
-| `LUNAR-CLIENT.RICH-PRESENCE.VARIANT` | `string` | Any text | `%economy_username% ($%economy_nicestMoney%)` | Variant. |
-| `LUNAR-CLIENT.RICH-PRESENCE.WORLD-NAME` | `string` | Any text | `Economy` | World name. |
-| `LUNAR-CLIENT.RICH-PRESENCE.SUB-SERVER-NAME` | `string` | Any text | `SMP` | Sub server name. |
-| `LUNAR-CLIENT.RICH-PRESENCE.TEAM-CURRENT-SIZE` | `string` | Any text | `{team_size}` | Team current size. |
-| `LUNAR-CLIENT.RICH-PRESENCE.TEAM-MAX-SIZE` | `string` | Any text | `{team_max_size}` | Team max size. |
-| `LUNAR-CLIENT.RICH-PRESENCE.MAX-FIELD-LENGTH` | `integer` | Any integer | `128` | Max field length. |
-
-### `LUNAR-CLIENT.TEAM-VIEW`
+### `LUNAR.RICH-PRESENCE`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `LUNAR-CLIENT.TEAM-VIEW.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `TEAM-VIEW` section on or off. |
-| `LUNAR-CLIENT.TEAM-VIEW.UPDATE` | `integer` | Any integer | `20` | Update. |
+| `LUNAR.RICH-PRESENCE.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `RICH-PRESENCE` section on or off. |
+| `LUNAR.RICH-PRESENCE.INTERVAL-MINUTES` | `integer` | Any integer | `1` | Interval minutes. Minutes. |
+| `LUNAR.RICH-PRESENCE.PLAYER-STATE` | `string` | Any text | `In game` | Player state. |
+| `LUNAR.RICH-PRESENCE.GAME-STATE` | `string` | Any text | `In game` | Game state. |
+| `LUNAR.RICH-PRESENCE.GAME-NAME` | `string` | Any text | `Survival` | Game name. |
+| `LUNAR.RICH-PRESENCE.GAME-VARIANT-NAME` | `string` | Any text | `%economy_username% ($%economy_nicestMoney%)` | Game variant name. |
+| `LUNAR.RICH-PRESENCE.MAP-NAME` | `string` | Any text | `Survival world` | Map name. |
+| `LUNAR.RICH-PRESENCE.SUB-SERVER-NAME` | `string` | Any text | `SMP` | Sub server name. |
+| `LUNAR.RICH-PRESENCE.TEAM-CURRENT-SIZE` | `string` | Any text | `{team_size}` | Team current size. |
+| `LUNAR.RICH-PRESENCE.TEAM-MAX-SIZE` | `string` | Any text | `{team_max_size}` | Team max size. |
+| `LUNAR.RICH-PRESENCE.MAX-FIELD-LENGTH` | `integer` | Any integer | `128` | Max field length. |
+
+### `LUNAR.TEAMMATES`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `LUNAR.TEAMMATES.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `TEAMMATES` section on or off. |
+| `LUNAR.TEAMMATES.INTERVAL-TICKS` | `integer` | Any integer | `20` | Interval ticks. Ticks (20 = 1 second). |
 
 <details>
-<summary>Default <code>LUNAR-CLIENT</code> block as shipped</summary>
+<summary>Default <code>LUNAR</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Lunar Client.
-LUNAR-CLIENT:
+# Configuration section for Lunar.
+LUNAR:
   # Configuration section for Rich Presence.
   RICH-PRESENCE:
     # Determines whether Enabled is enabled or disabled. Available options: true, false
     ENABLED: true
-    # The numerical value for Update. Available options: Any valid integer
-    UPDATE: 1
+    # The numerical value for Interval Minutes. Available options: Any valid integer
+    INTERVAL-MINUTES: 1
     # The text or value for Player State. Available options: Any valid string text
-    PLAYER-STATE: Playing
+    PLAYER-STATE: In game
     # The text or value for Game State. Available options: Any valid string text
-    GAME-STATE: Playing
+    GAME-STATE: In game
     # The text or value for Game Name. Available options: Any valid string text
-    GAME-NAME: Economy
-    # The text or value for Variant. Available options: Any valid string text
-    VARIANT: '%economy_username% ($%economy_nicestMoney%)'
-    # The text or value for World Name. Available options: Any valid string text
-    WORLD-NAME: Economy
+    GAME-NAME: Survival
+    # The text or value for Game Variant Name. Available options: Any valid string text
+    GAME-VARIANT-NAME: '%economy_username% ($%economy_nicestMoney%)'
+    # The text or value for Map Name. Available options: Any valid string text
+    MAP-NAME: Survival world
     # The text or value for Sub Server Name. Available options: Any valid string text
     SUB-SERVER-NAME: SMP
     # The text or value for Team Current Size. Available options: Any valid string text
@@ -1243,12 +1242,12 @@ LUNAR-CLIENT:
     TEAM-MAX-SIZE: '{team_max_size}'
     # The numerical value for Max Field Length. Available options: Any valid integer
     MAX-FIELD-LENGTH: 128
-  # Configuration section for Team View.
-  TEAM-VIEW:
+  # Configuration section for Teammates.
+  TEAMMATES:
     # Determines whether Enabled is enabled or disabled. Available options: true, false
     ENABLED: true
-    # The numerical value for Update. Available options: Any valid integer
-    UPDATE: 20
+    # The numerical value for Interval Ticks. Available options: Any valid integer
+    INTERVAL-TICKS: 20
 ```
 
 </details>
@@ -1261,14 +1260,14 @@ LUNAR-CLIENT:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARDS.EVERY` | `integer` | Any integer | `1` | Every. |
+| `SHARDS.INTERVAL-MINUTES` | `integer` | Any integer | `1` | Interval minutes. Minutes. |
 | `SHARDS.AMOUNT` | `integer` | Any integer | `1` | Shards paid out each time the fallback timer runs down. |
-| `SHARDS.COUNTDOWN` | `string` | Any text | `&7Next shard in &#A303F9%time%` | Countdown shown on the action bar in the fallback zone. %time% is the time remaining, %seconds% the same thing as a plain number. |
-| `SHARDS.RECEIVED` | `string` | Any text | `&#A303F9You received %amount% Shard &7(Total: &#A303F9%to…` | Shown when a fallback reward lands. %amount% is the payout and %total% the new balance. |
-| `SHARDS.RECEIVED-BOOSTED` | `string` | Any text | `&#A303F9You received %amount% Shards &7(&ax%multiplier%&7…` | Replaces RECEIVED while a shard booster is running. %multiplier% is the boost. |
-| `SHARDS.CANCELLED-MESSAGE` | `string` | Any text | `&cShard reward cancelled &7(Left %cuboid% zone)` | Shown when a player leaves the fallback zone before the timer finishes. %cuboid% is the zone name. There is no %total% here, since nothing was paid out. |
+| `SHARDS.COUNTDOWN-MESSAGE` | `string` | Any text | `&7A shard arrives in &#A303F9%time%` | Countdown shown on the action bar in the fallback zone. %time% is the time remaining, %seconds% the same thing as a plain number. |
+| `SHARDS.REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shard &7(Total: &#A303F9%to…` | Shown when a fallback reward lands. %amount% is the payout and %total% the new balance. |
+| `SHARDS.BOOSTED-REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shards &7(&ax%multiplier%&7…` | Replaces RECEIVED while a shard booster is running. %multiplier% is the boost. |
+| `SHARDS.LEAVE-MESSAGE` | `string` | Any text | `&cShard reward cancelled &7(Left %cuboid% zone)` | Shown when a player leaves the fallback zone before the timer finishes. %cuboid% is the zone name. There is no %total% here, since nothing was paid out. |
 | `SHARDS.RESET-ON-LEAVE` | `boolean` | `true`, `false` | `true` | On/off for reset on leave. |
-| `SHARDS.BOOSTER-MULTIPLIER` | `integer` | Any integer | `4` | Booster multiplier. |
+| `SHARDS.BOOSTER-INCOME-MULTIPLIER` | `integer` | Any integer | `4` | Booster income multiplier. |
 | `SHARDS.BOOSTER-APPLIES-TO-KILLS` | `boolean` | `true`, `false` | `true` | Determines whether the shard booster also multiplies player kill rewards. |
 | `SHARDS.BOOSTER-KILL-MULTIPLIER` | `integer` | Any integer | `0` | Booster kill multiplier. |
 
@@ -1290,16 +1289,16 @@ LUNAR-CLIENT:
 | `SHARDS.CUBOIDS.REGIONS.spawn.RADIUS` | `integer` | Any integer | `16` | Radius in blocks for the point-based fallbacks. LOCATION gets a sphere this wide that pays shards alongside CUBOID, and the AFK point gets one that counts as the AFK area when no AFK cuboid is bound. One number covers both. Set 0 to switch the shard sphere off and leave the AFK sphere at its built-in 16. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.INTERVAL` | `integer` | Any integer | `60` | Interval. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.AMOUNT` | `integer` | Any integer | `1` | How many to give or take. |
-| `SHARDS.CUBOIDS.REGIONS.spawn.COUNTDOWN-MESSAGE` | `string` | Any text | `&7Next shard in &#A303F9%time%` | Countdown message. |
+| `SHARDS.CUBOIDS.REGIONS.spawn.COUNTDOWN-MESSAGE` | `string` | Any text | `&7A shard arrives in &#A303F9%time%` | Countdown message. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shard &7(Total: &#A303F9%to…` | Reward message. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.BOOSTED-REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shards &7(&ax%multiplier%&7…` | Boosted reward message. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.LEAVE-MESSAGE` | `string` | Any text | `&cShard reward cancelled &7(Left %cuboid% zone)` | Leave message. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.AFK-TIME` | `integer` | Any integer | `120` | Afk time. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.AFK-CUBOID` | `string` | Any text | `''` | Afk cuboid. |
-| `SHARDS.CUBOIDS.REGIONS.spawn.AFK-LOCATION` | `string` | Any text | `''` | Afk location. |
-| `SHARDS.CUBOIDS.REGIONS.spawn.AFK-MESSAGE` | `string` | Any text | `&7You have been moved to the AFK area for being inactive …` | Afk message. |
+| `SHARDS.CUBOIDS.REGIONS.spawn.AFK-POINT` | `string` | Any text | `''` | Afk point. |
+| `SHARDS.CUBOIDS.REGIONS.spawn.AFK-MESSAGE` | `string` | Any text | `&7You stopped moving in the shard zone, so you were taken…` | Afk message. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.TELEPORT-ON-AFK` | `boolean` | `true`, `false` | `true` | On/off for teleport on afk. |
-| `SHARDS.CUBOIDS.REGIONS.spawn.EXCLUDED-WORLDS` | `list` | A list of values | _list of 1 item_ | The excluded worlds list. |
+| `SHARDS.CUBOIDS.REGIONS.spawn.SKIPPED-WORLDS` | `list` | A list of values | _list of 1 item_ | The skipped worlds list. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.RECENT-MOVEMENT-WINDOW` | `integer` | Any integer | `15` | Recent movement window. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.MIN-MOVEMENT-BLOCKS` | `integer` | Any integer | `5` | Min movement blocks. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.RESET-ON-LEAVE` | `boolean` | `true`, `false` | `true` | On/off for reset on leave. |
@@ -1308,36 +1307,36 @@ LUNAR-CLIENT:
 | `SHARDS.CUBOIDS.REGIONS.spawn.EXCLUDED-WORLD-MESSAGE` | `string` | Any text | `&cShards are disabled in this world` | Excluded world message. |
 
 <details>
-<summary>Default contents of <code>SHARDS.CUBOIDS.REGIONS.spawn.EXCLUDED-WORLDS</code> (1 item)</summary>
+<summary>Default contents of <code>SHARDS.CUBOIDS.REGIONS.spawn.SKIPPED-WORLDS</code> (1 item)</summary>
 
 ```yaml
-EXCLUDED-WORLDS:
+SKIPPED-WORLDS:
   - 'duels'
 ```
 
 </details>
 
-### `SHARDS.EVERYWHERE`
+### `SHARDS.SERVER-WIDE`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARDS.EVERYWHERE.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `EVERYWHERE` section on or off. |
-| `SHARDS.EVERYWHERE.EVERY` | `integer` | Any integer | `3` | Every. |
-| `SHARDS.EVERYWHERE.AMOUNT` | `integer` | Any integer | `1` | How many to give or take. |
-| `SHARDS.EVERYWHERE.REQUIRED-PERMISSION` | `string` | Any text | `ultimatedonutsmp2.shards.everywhere` | Permission node. Leave empty to allow everyone. |
-| `SHARDS.EVERYWHERE.RECENT-MOVEMENT-WINDOW` | `integer` | Any integer | `15` | Recent movement window. |
-| `SHARDS.EVERYWHERE.DISABLE-WHILE-IN-SHARD-CUBOID` | `boolean` | `true`, `false` | `false` | On/off for disable while in shard cuboid. |
-| `SHARDS.EVERYWHERE.RECEIVED` | `string` | Any text | `&#A303F9You received %amount% Shard &8[Everywhere] &7(Tot…` | Received. |
-| `SHARDS.EVERYWHERE.RECEIVED-BOOSTED` | `string` | Any text | `&#A303F9You received %amount% Shards &7(&ax%multiplier%&7…` | Received boosted. |
-| `SHARDS.EVERYWHERE.EXCLUDED-WORLDS` | `list` | A list of values | _list of 1 item_ | The excluded worlds list. |
+| `SHARDS.SERVER-WIDE.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `SERVER-WIDE` section on or off. |
+| `SHARDS.SERVER-WIDE.INTERVAL-MINUTES` | `integer` | Any integer | `3` | Interval minutes. Minutes. |
+| `SHARDS.SERVER-WIDE.AMOUNT` | `integer` | Any integer | `1` | How many to give or take. |
+| `SHARDS.SERVER-WIDE.REQUIRED-PERMISSION` | `string` | Any text | `ultimatedonutsmp2.shards.everywhere` | Permission node. Leave empty to allow everyone. |
+| `SHARDS.SERVER-WIDE.RECENT-MOVEMENT-WINDOW` | `integer` | Any integer | `15` | Recent movement window. |
+| `SHARDS.SERVER-WIDE.DISABLE-WHILE-IN-SHARD-CUBOID` | `boolean` | `true`, `false` | `false` | On/off for disable while in shard cuboid. |
+| `SHARDS.SERVER-WIDE.REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shard &8[Everywhere] &7(Tot…` | Reward message. |
+| `SHARDS.SERVER-WIDE.BOOSTED-REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shards &7(&ax%multiplier%&7…` | Boosted reward message. |
+| `SHARDS.SERVER-WIDE.SKIPPED-WORLDS` | `list` | A list of values | _list of 1 item_ | The skipped worlds list. |
 
 <details>
-<summary>Default contents of <code>SHARDS.EVERYWHERE.EXCLUDED-WORLDS</code> (1 item)</summary>
+<summary>Default contents of <code>SHARDS.SERVER-WIDE.SKIPPED-WORLDS</code> (1 item)</summary>
 
 ```yaml
-EXCLUDED-WORLDS:
+SKIPPED-WORLDS:
   - 'duels'
 ```
 
@@ -1356,20 +1355,20 @@ SHARDS:
   # it stays live as the default for the matching per-region key.
   # Minutes between rewards in the fallback zone. Watch the unit, because the per-region
   # INTERVAL is in seconds and this one is multiplied by 60.
-  EVERY: 1
+  INTERVAL-MINUTES: 1
   # Shards paid out each time the fallback timer runs down.
   AMOUNT: 1
   # Countdown shown on the action bar in the fallback zone. %time% is the time remaining,
   # %seconds% the same thing as a plain number.
-  COUNTDOWN: '&7Next shard in &#A303F9%time%'
+  COUNTDOWN-MESSAGE: '&7A shard arrives in &#A303F9%time%'
   # Shown when a fallback reward lands. %amount% is the payout and %total% the new balance.
-  RECEIVED: '&#A303F9You received %amount% Shard &7(Total: &#A303F9%total%&7)'
+  REWARD-MESSAGE: '&#A303F9You received %amount% Shard &7(Total: &#A303F9%total%&7)'
   # Replaces RECEIVED while a shard booster is running. %multiplier% is the boost.
-  RECEIVED-BOOSTED: '&#A303F9You received %amount% Shards &7(&ax%multiplier%&7) &7(Total:
+  BOOSTED-REWARD-MESSAGE: '&#A303F9You received %amount% Shards &7(&ax%multiplier%&7) &7(Total:
     &#A303F9%total%&7)'
   # Shown when a player leaves the fallback zone before the timer finishes. %cuboid% is the
   # zone name. There is no %total% here, since nothing was paid out.
-  CANCELLED-MESSAGE: '&cShard reward cancelled &7(Left %cuboid% zone)'
+  LEAVE-MESSAGE: '&cShard reward cancelled &7(Left %cuboid% zone)'
   # Determines whether Reset On Leave is enabled or disabled. Available options: true, false
   RESET-ON-LEAVE: true
   # Configuration section for Cuboids.
@@ -1402,58 +1401,58 @@ SHARDS:
 
 ---
 
-## Section: `KEY-ALL`
+## Section: `KEY-GIVEAWAY`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `KEY-ALL.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `KEY-ALL` section on or off. |
-| `KEY-ALL.EVERY` | `integer` | Any integer | `60` | Every. |
-| `KEY-ALL.COMMANDS` | `list` | A list of values | _list of 1 item_ | The commands list. |
-| `KEY-ALL.TYPE` | `string` | Any text | `RANDOM` | Which option this section uses. |
+| `KEY-GIVEAWAY.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `KEY-GIVEAWAY` section on or off. |
+| `KEY-GIVEAWAY.INTERVAL-MINUTES` | `integer` | Any integer | `60` | Interval minutes. Minutes. |
+| `KEY-GIVEAWAY.COMMANDS` | `list` | A list of values | _list of 1 item_ | The commands list. |
+| `KEY-GIVEAWAY.TYPE` | `string` | Any text | `RANDOM` | Which option this section uses. |
 
 <details>
-<summary>Default contents of <code>KEY-ALL.COMMANDS</code> (1 item)</summary>
+<summary>Default contents of <code>KEY-GIVEAWAY.COMMANDS</code> (1 item)</summary>
 
 ```yaml
-COMMANDS:
+COMMAND-TOGGLES:
   - ''
 ```
 
 </details>
 
-### `KEY-ALL.RANDOM`
+### `KEY-GIVEAWAY.RANDOM`
 
-#### `KEY-ALL.RANDOM.KEYS`
+#### `KEY-GIVEAWAY.RANDOM.KEYS`
 
 ##### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `KEY-ALL.RANDOM.KEYS.common` | `integer` | Any integer | `60` | Common. |
-| `KEY-ALL.RANDOM.KEYS.prime` | `integer` | Any integer | `30` | Prime. |
-| `KEY-ALL.RANDOM.KEYS.crimson` | `integer` | Any integer | `10` | Crimson. |
+| `KEY-GIVEAWAY.RANDOM.KEYS.common` | `integer` | Any integer | `60` | Common. |
+| `KEY-GIVEAWAY.RANDOM.KEYS.prime` | `integer` | Any integer | `30` | Prime. |
+| `KEY-GIVEAWAY.RANDOM.KEYS.crimson` | `integer` | Any integer | `10` | Crimson. |
 
-### `KEY-ALL.ONE-KEY-ONLY`
-
-#### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `KEY-ALL.ONE-KEY-ONLY.KEY` | `string` | Any text | `common` | Key. |
-
-### `KEY-ALL.NOTIFICATION`
+### `KEY-GIVEAWAY.ONE-KEY-ONLY`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `KEY-ALL.NOTIFICATION.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `NOTIFICATION` section on or off. |
-| `KEY-ALL.NOTIFICATION.MESSAGE` | `list` | A list of values | _list of 4 items_ | The message list. |
+| `KEY-GIVEAWAY.ONE-KEY-ONLY.KEY` | `string` | Any text | `common` | Key. |
+
+### `KEY-GIVEAWAY.NOTIFICATION`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `KEY-GIVEAWAY.NOTIFICATION.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `NOTIFICATION` section on or off. |
+| `KEY-GIVEAWAY.NOTIFICATION.MESSAGE` | `list` | A list of values | _list of 4 items_ | The message list. |
 
 <details>
-<summary>Default contents of <code>KEY-ALL.NOTIFICATION.MESSAGE</code> (4 items)</summary>
+<summary>Default contents of <code>KEY-GIVEAWAY.NOTIFICATION.MESSAGE</code> (4 items)</summary>
 
 ```yaml
 MESSAGE:
@@ -1466,15 +1465,15 @@ MESSAGE:
 </details>
 
 <details>
-<summary>Default <code>KEY-ALL</code> block as shipped</summary>
+<summary>Default <code>KEY-GIVEAWAY</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Key All.
-KEY-ALL:
+# Configuration section for Key Giveaway.
+KEY-GIVEAWAY:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
-  # The numerical value for Every. Available options: Any valid integer
-  EVERY: 60
+  # The numerical value for Interval Minutes. Available options: Any valid integer
+  INTERVAL-MINUTES: 60
   # Configuration section for Commands.
   COMMANDS:
   - ''
@@ -1515,9 +1514,9 @@ KEY-ALL:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `TEAM.NAME-MIN-LENGTH` | `integer` | Any integer | `3` | Name min length. |
-| `TEAM.NAME-MAX-LENGTH` | `integer` | Any integer | `5` | Name max length. |
-| `TEAM.LIMIT-MEMBERS` | `integer` | Any integer | `10` | Limit members. |
+| `TEAM.SHORTEST-NAME` | `integer` | Any integer | `3` | Shortest name. |
+| `TEAM.LONGEST-NAME` | `integer` | Any integer | `5` | Longest name. |
+| `TEAM.MAX-MEMBERS` | `integer` | Any integer | `10` | Max members. |
 
 <details>
 <summary>Default <code>TEAM</code> block as shipped</summary>
@@ -1525,12 +1524,12 @@ KEY-ALL:
 ```yaml
 # Configuration section for Team.
 TEAM:
-  # The numerical value for Name Min Length. Available options: Any valid integer
-  NAME-MIN-LENGTH: 3
-  # The numerical value for Name Max Length. Available options: Any valid integer
-  NAME-MAX-LENGTH: 5
-  # The numerical value for Limit Members. Available options: Any valid integer
-  LIMIT-MEMBERS: 10
+  # The numerical value for Shortest Name. Available options: Any valid integer
+  SHORTEST-NAME: 3
+  # The numerical value for Longest Name. Available options: Any valid integer
+  LONGEST-NAME: 5
+  # The numerical value for Max Members. Available options: Any valid integer
+  MAX-MEMBERS: 10
 ```
 
 </details>
@@ -1544,8 +1543,8 @@ TEAM:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `TABLIST.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `TABLIST` section on or off. |
-| `TABLIST.LUCKPERMS-PRIORITY` | `boolean` | `true`, `false` | `true` | On/off for luckperms priority. |
-| `TABLIST.SHOW-TEAM-NAME` | `boolean` | `true`, `false` | `false` | On/off for show team name. |
+| `TABLIST.SORT-BY-LUCKPERMS-WEIGHT` | `boolean` | `true`, `false` | `true` | On/off for sort by luckperms weight. |
+| `TABLIST.APPEND-TEAM-NAME` | `boolean` | `true`, `false` | `false` | On/off for append team name. |
 | `TABLIST.ICON-HEAD-SKIN` | `string` | Any text | `&lt;head:%player_name%&gt;` | Icon head skin. |
 | `TABLIST.ICON-MEDIA` | `string` | Any text | `📹` | Icon media. |
 | `TABLIST.MEDIA-BADGE-FORMAT` | `string` | Any text | `&lt;#FF00A6&gt;&lt;icon_media&gt;` | Media badge format. |
@@ -1590,10 +1589,10 @@ FOOTER:
 TABLIST:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
-  # Determines whether Luckperms Priority is enabled or disabled. Available options: true, false
-  LUCKPERMS-PRIORITY: true
-  # Determines whether Show Team Name is enabled or disabled. Available options: true, false
-  SHOW-TEAM-NAME: false
+  # Determines whether Sort By Luckperms Weight is enabled or disabled. Available options: true, false
+  SORT-BY-LUCKPERMS-WEIGHT: true
+  # Determines whether Append Team Name is enabled or disabled. Available options: true, false
+  APPEND-TEAM-NAME: false
   # The text or value for Icon Head Skin. Available options: Any valid string text
   ICON-HEAD-SKIN: <head:%player_name%>
   # The text or value for Icon Media. Available options: Any valid string text
@@ -1868,57 +1867,57 @@ ENTITY-PRESSURE:
 
 ---
 
-## Section: `CLEAR-LAG`
+## Section: `ENTITY-SWEEP`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CLEAR-LAG.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `CLEAR-LAG` section on or off. |
-| `CLEAR-LAG.EVERY` | `integer` | Any integer | `5` | Every. |
-| `CLEAR-LAG.ANIMALS` | `boolean` | `true`, `false` | `false` | On/off for animals. |
-| `CLEAR-LAG.MONSTERS` | `boolean` | `true`, `false` | `false` | On/off for monsters. |
-| `CLEAR-LAG.DROPPED-ITEMS` | `boolean` | `true`, `false` | `true` | On/off for dropped items. |
-| `CLEAR-LAG.MIN-ITEM-AGE-SECONDS` | `integer` | Any integer | `60` | Min item age seconds. Seconds. |
-| `CLEAR-LAG.EXCLUDED-WORLDS` | `list` | A list of values | _list of 1 item_ | The excluded worlds list. |
-| `CLEAR-LAG.EXCLUDE-NAMED` | `boolean` | `true`, `false` | `true` | On/off for exclude named. |
-| `CLEAR-LAG.EXCLUDE-TAMED` | `boolean` | `true`, `false` | `true` | On/off for exclude tamed. |
-| `CLEAR-LAG.EXCLUDE-VILLAGERS` | `boolean` | `true`, `false` | `true` | On/off for exclude villagers. |
-| `CLEAR-LAG.EXCLUDED-ENTITY-TYPES` | `list` | A list of values | _(empty list)_ | The excluded entity types list. |
-| `CLEAR-LAG.EXCLUDED-ITEM-MATERIALS` | `list` | A list of values | _(empty list)_ | The excluded item materials list. |
+| `ENTITY-SWEEP.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `ENTITY-SWEEP` section on or off. |
+| `ENTITY-SWEEP.INTERVAL-MINUTES` | `integer` | Any integer | `5` | Interval minutes. Minutes. |
+| `ENTITY-SWEEP.ANIMALS` | `boolean` | `true`, `false` | `false` | On/off for animals. |
+| `ENTITY-SWEEP.MONSTERS` | `boolean` | `true`, `false` | `false` | On/off for monsters. |
+| `ENTITY-SWEEP.GROUND-ITEMS` | `boolean` | `true`, `false` | `true` | On/off for ground items. |
+| `ENTITY-SWEEP.MIN-ITEM-AGE-SECONDS` | `integer` | Any integer | `60` | Min item age seconds. Seconds. |
+| `ENTITY-SWEEP.SKIPPED-WORLDS` | `list` | A list of values | _list of 1 item_ | The skipped worlds list. |
+| `ENTITY-SWEEP.EXCLUDE-NAMED` | `boolean` | `true`, `false` | `true` | On/off for exclude named. |
+| `ENTITY-SWEEP.EXCLUDE-TAMED` | `boolean` | `true`, `false` | `true` | On/off for exclude tamed. |
+| `ENTITY-SWEEP.EXCLUDE-VILLAGERS` | `boolean` | `true`, `false` | `true` | On/off for exclude villagers. |
+| `ENTITY-SWEEP.EXCLUDED-ENTITY-TYPES` | `list` | A list of values | _(empty list)_ | The excluded entity types list. |
+| `ENTITY-SWEEP.EXCLUDED-ITEM-MATERIALS` | `list` | A list of values | _(empty list)_ | The excluded item materials list. |
 
 <details>
-<summary>Default contents of <code>CLEAR-LAG.EXCLUDED-WORLDS</code> (1 item)</summary>
+<summary>Default contents of <code>ENTITY-SWEEP.SKIPPED-WORLDS</code> (1 item)</summary>
 
 ```yaml
-EXCLUDED-WORLDS:
+SKIPPED-WORLDS:
   - 'duels'
 ```
 
 </details>
 
 <details>
-<summary>Default <code>CLEAR-LAG</code> block as shipped</summary>
+<summary>Default <code>ENTITY-SWEEP</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Clear Lag.
-CLEAR-LAG:
+# Configuration section for Entity Sweep.
+ENTITY-SWEEP:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
-  # The numerical value for Every. Available options: Any valid integer
-  EVERY: 5
+  # The numerical value for Interval Minutes. Available options: Any valid integer
+  INTERVAL-MINUTES: 5
   # Determines whether Animals is enabled or disabled. Available options: true, false
   ANIMALS: false
   # Determines whether Monsters is enabled or disabled. Available options: true, false
   MONSTERS: false
-  # Determines whether Dropped Items is enabled or disabled. Available options: true, false
-  DROPPED-ITEMS: true
+  # Determines whether Ground Items is enabled or disabled. Available options: true, false
+  GROUND-ITEMS: true
   # The numerical value for Min Item Age Seconds. Dropped items younger than this are kept,
   # so items dropped just before a cleanup are not wiped. Set to 0 to disable the delay.
   # Available options: Any valid integer
   MIN-ITEM-AGE-SECONDS: 60
-  # Configuration section for Excluded Worlds.
-  EXCLUDED-WORLDS:
+  # Configuration section for Skipped Worlds.
+  SKIPPED-WORLDS:
   - duels
   EXCLUDE-NAMED: true
   EXCLUDE-TAMED: true
@@ -1935,29 +1934,29 @@ CLEAR-LAG:
 
 ---
 
-## Section: `COMBAT-MANAGER`
+## Section: `COMBAT-TAG`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `COMBAT-MANAGER.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `COMBAT-MANAGER` section on or off. |
-| `COMBAT-MANAGER.COOLDOWN` | `integer` | Any integer | `16` | Wait time before the action can run again. |
-| `COMBAT-MANAGER.KILL-ON-LOGOUT` | `boolean` | `true`, `false` | `false` | Determines whether Kill On Logout is enabled or disabled. When true, a player who disconnects while their combat tag is still running is killed, so logging out mid-fight is not a way to escape a fight. |
-| `COMBAT-MANAGER.ACTION-BAR` | `string` | Any text | `&fCombat: &b${time}s` | Action bar. |
-| `COMBAT-MANAGER.MOBS` | `boolean` | `true`, `false` | `false` | Determines whether Mobs is enabled or disabled. When true, damage from mobs also puts players into combat, not just damage dealt by other players. |
-| `COMBAT-MANAGER.ENDER-CRYSTAL` | `boolean` | `true`, `false` | `true` | On/off for ender crystal. |
-| `COMBAT-MANAGER.ENDER-PEARL` | `boolean` | `true`, `false` | `true` | On/off for ender pearl. |
-| `COMBAT-MANAGER.RESPAWN-ANCHOR` | `boolean` | `true`, `false` | `true` | On/off for respawn anchor. |
-| `COMBAT-MANAGER.BLOCK-MESSAGE` | `string` | Any text | `&cYou can't use this command in your current status.` | Block message. |
-| `COMBAT-MANAGER.BLOCK-COMMANDS` | `list` | A list of values | _list of 5 items_ | The block commands list. |
-| `COMBAT-MANAGER.EXCLUDED-WORLDS` | `list` | A list of values | _list of 1 item_ | The excluded worlds list. |
+| `COMBAT-TAG.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `COMBAT-TAG` section on or off. |
+| `COMBAT-TAG.SECONDS` | `integer` | Any integer | `16` | Seconds. Seconds. |
+| `COMBAT-TAG.KILL-ON-LOGOUT` | `boolean` | `true`, `false` | `false` | Determines whether Kill On Logout is enabled or disabled. When true, a player who disconnects while their combat tag is still running is killed, so logging out mid-fight is not a way to escape a fight. |
+| `COMBAT-TAG.ACTIONBAR-TEXT` | `string` | Any text | `&fIn combat, &b${time}s &fleft` | Actionbar text. |
+| `COMBAT-TAG.TAG-FROM-MOBS` | `boolean` | `true`, `false` | `false` | Determines whether Tag From Mobs is enabled or disabled. When true, damage from mobs also puts players into combat, not just damage dealt by other players. |
+| `COMBAT-TAG.TAG-FROM-CRYSTAL` | `boolean` | `true`, `false` | `true` | On/off for tag from crystal. |
+| `COMBAT-TAG.TAG-FROM-PEARL` | `boolean` | `true`, `false` | `true` | On/off for tag from pearl. |
+| `COMBAT-TAG.TAG-FROM-ANCHOR` | `boolean` | `true`, `false` | `true` | On/off for tag from anchor. |
+| `COMBAT-TAG.DENY-MESSAGE` | `string` | Any text | `&cThat command has to wait until you are out of combat.` | Deny message. |
+| `COMBAT-TAG.BLOCKED-COMMANDS` | `list` | A list of values | _list of 5 items_ | The blocked commands list. |
+| `COMBAT-TAG.SKIPPED-WORLDS` | `list` | A list of values | _list of 1 item_ | The skipped worlds list. |
 
 <details>
-<summary>Default contents of <code>COMBAT-MANAGER.BLOCK-COMMANDS</code> (5 items)</summary>
+<summary>Default contents of <code>COMBAT-TAG.BLOCKED-COMMANDS</code> (5 items)</summary>
 
 ```yaml
-BLOCK-COMMANDS:
+BLOCKED-COMMANDS:
   - '/spawn'
   - '/afk'
   - '/rtp'
@@ -1968,51 +1967,51 @@ BLOCK-COMMANDS:
 </details>
 
 <details>
-<summary>Default contents of <code>COMBAT-MANAGER.EXCLUDED-WORLDS</code> (1 item)</summary>
+<summary>Default contents of <code>COMBAT-TAG.SKIPPED-WORLDS</code> (1 item)</summary>
 
 ```yaml
-EXCLUDED-WORLDS:
+SKIPPED-WORLDS:
   - 'duels'
 ```
 
 </details>
 
 <details>
-<summary>Default <code>COMBAT-MANAGER</code> block as shipped</summary>
+<summary>Default <code>COMBAT-TAG</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Combat Manager.
-COMBAT-MANAGER:
+# Configuration section for Combat Tag.
+COMBAT-TAG:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
-  # The numerical value for Cooldown. Available options: Any valid integer
-  COOLDOWN: 16
+  # The numerical value for Seconds. Available options: Any valid integer
+  SECONDS: 16
   # Determines whether Kill On Logout is enabled or disabled. When true, a player who
   # disconnects while their combat tag is still running is killed, so logging out mid-fight
   # is not a way to escape a fight. Available options: true, false
   KILL-ON-LOGOUT: false
-  # The text or value for Action Bar. Available options: Any valid string text
-  ACTION-BAR: '&fCombat: &b${time}s'
-  # Determines whether Mobs is enabled or disabled. When true, damage from mobs also puts
+  # The text or value for Actionbar Text. Available options: Any valid string text
+  ACTIONBAR-TEXT: '&fIn combat, &b${time}s &fleft'
+  # Determines whether Tag From Mobs is enabled or disabled. When true, damage from mobs also puts
   # players into combat, not just damage dealt by other players. Available options: true, false
-  MOBS: false
-  # Determines whether Ender Crystal is enabled or disabled. Available options: true, false
-  ENDER-CRYSTAL: true
-  # Determines whether Ender Pearl is enabled or disabled. Available options: true, false
-  ENDER-PEARL: true
-  # Determines whether Respawn Anchor is enabled or disabled. Available options: true, false
-  RESPAWN-ANCHOR: true
-  # The text or value for Block Message. Available options: Any valid string text
-  BLOCK-MESSAGE: '&cYou can''t use this command in your current status.'
-  # Configuration section for Block Commands.
-  BLOCK-COMMANDS:
+  TAG-FROM-MOBS: false
+  # Determines whether Tag From Crystal is enabled or disabled. Available options: true, false
+  TAG-FROM-CRYSTAL: true
+  # Determines whether Tag From Pearl is enabled or disabled. Available options: true, false
+  TAG-FROM-PEARL: true
+  # Determines whether Tag From Anchor is enabled or disabled. Available options: true, false
+  TAG-FROM-ANCHOR: true
+  # The text or value for Deny Message. Available options: Any valid string text
+  DENY-MESSAGE: '&cThat command has to wait until you are out of combat.'
+  # Configuration section for Blocked Commands.
+  BLOCKED-COMMANDS:
   - /spawn
   - /afk
   - /rtp
   - /homes
   - /tpa
-  # Configuration section for Excluded Worlds.
-  EXCLUDED-WORLDS:
+  # Configuration section for Skipped Worlds.
+  SKIPPED-WORLDS:
   - duels
 ```
 
@@ -2020,49 +2019,49 @@ COMBAT-MANAGER:
 
 ---
 
-## Section: `RTP-ZONE`
+## Section: `GROUP-RTP`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RTP-ZONE.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `RTP-ZONE` section on or off. |
-| `RTP-ZONE.CUBOID` | `string` | Any text | `''` | Cuboid. |
-| `RTP-ZONE.EVERY` | `integer` | Any integer | `30` | Every. |
-| `RTP-ZONE.TITLE` | `string` | Any text | `&c&lRTP Zone` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `RTP-ZONE.SUB-TITLE` | `string` | Any text | `&fTeleporting in %countdown%` | Sub title. |
-| `RTP-ZONE.CANCELLED-MESSAGE` | `string` | Any text | `&cRTP cancelled because you left the zone.` | Cancelled message. |
-| `RTP-ZONE.FAILED-MESSAGE` | `string` | Any text | `&cCould not find a safe RTP zone location.` | Failed message. |
-| `RTP-ZONE.SUCCESS-MESSAGE` | `string` | Any text | `''` | Success message. |
-| `RTP-ZONE.TITLE-FADE-OUT-TICKS` | `integer` | Any integer | `10` | Title fade out ticks. Ticks (20 = 1 second). |
+| `GROUP-RTP.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `GROUP-RTP` section on or off. |
+| `GROUP-RTP.CUBOID` | `string` | Any text | `''` | Cuboid. |
+| `GROUP-RTP.INTERVAL-SECONDS` | `integer` | Any integer | `30` | Interval seconds. Seconds. |
+| `GROUP-RTP.TITLE` | `string` | Any text | `&c&lGroup Teleport` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GROUP-RTP.SUBTITLE` | `string` | Any text | `&fLeaving in %countdown%` | Subtitle. |
+| `GROUP-RTP.CANCELLED-MESSAGE` | `string` | Any text | `&cRTP cancelled because you left the zone.` | Cancelled message. |
+| `GROUP-RTP.FAILED-MESSAGE` | `string` | Any text | `&cCould not find a safe RTP zone location.` | Failed message. |
+| `GROUP-RTP.SUCCESS-MESSAGE` | `string` | Any text | `''` | Success message. |
+| `GROUP-RTP.TITLE-FADE-OUT-TICKS` | `integer` | Any integer | `10` | Title fade out ticks. Ticks (20 = 1 second). |
 
-### `RTP-ZONE.WORLD`
+### `GROUP-RTP.WORLD`
 
 #### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RTP-ZONE.WORLD.NAME` | `string` | Any text | `world` | Display name shown to players. |
-| `RTP-ZONE.WORLD.CENTER-X` | `integer` | Any integer | `0` | Center x. |
-| `RTP-ZONE.WORLD.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
-| `RTP-ZONE.WORLD.MIN-RADIUS` | `integer` | Any integer | `500` | Min radius. Blocks. |
-| `RTP-ZONE.WORLD.MAX-RADIUS` | `integer` | Any integer | `2000` | Max radius. Blocks. |
+| `GROUP-RTP.WORLD.NAME` | `string` | Any text | `world` | Display name shown to players. |
+| `GROUP-RTP.WORLD.CENTER-X` | `integer` | Any integer | `0` | Center x. |
+| `GROUP-RTP.WORLD.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
+| `GROUP-RTP.WORLD.INNER-RADIUS` | `integer` | Any integer | `500` | Inner radius. Blocks. |
+| `GROUP-RTP.WORLD.OUTER-RADIUS` | `integer` | Any integer | `2000` | Outer radius. Blocks. |
 
 <details>
-<summary>Default <code>RTP-ZONE</code> block as shipped</summary>
+<summary>Default <code>GROUP-RTP</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Rtp Zone.
-RTP-ZONE:
+# Configuration section for Group Rtp.
+GROUP-RTP:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
   # The text or value for Cuboid. Available options: Any valid string text
   CUBOID: ''
-  # The numerical value for Every. Available options: Any valid integer
-  EVERY: 30
-  TITLE: '&c&lRTP Zone'
-  # The text or value for Sub Title. Available options: Any valid string text
-  SUB-TITLE: '&fTeleporting in %countdown%'
+  # The numerical value for Interval Seconds. Available options: Any valid integer
+  INTERVAL-SECONDS: 30
+  TITLE: '&c&lGroup Teleport'
+  # The text or value for Subtitle. Available options: Any valid string text
+  SUBTITLE: '&fLeaving in %countdown%'
   # The text or value for Cancelled Message. Available options: Any valid string text
   CANCELLED-MESSAGE: '&cRTP cancelled because you left the zone.'
   # The text or value for Failed Message. Available options: Any valid string text
@@ -2076,10 +2075,10 @@ RTP-ZONE:
     CENTER-X: 0
     # The numerical value for Center Z. Available options: Any valid integer
     CENTER-Z: 0
-    # The numerical value for Min Radius. Available options: Any valid integer
-    MIN-RADIUS: 500
-    # The numerical value for Max Radius. Available options: Any valid integer
-    MAX-RADIUS: 2000
+    # The numerical value for Inner Radius. Available options: Any valid integer
+    INNER-RADIUS: 500
+    # The numerical value for Outer Radius. Available options: Any valid integer
+    OUTER-RADIUS: 2000
   # The numerical value for Title Fade Out Ticks. Available options: Any valid integer
   TITLE-FADE-OUT-TICKS: 10
 ```
@@ -2109,8 +2108,8 @@ RTP-ZONE:
 | `FIRST-JOIN-RTP.WORLD.NAME` | `string` | Any text | `''` | The world to drop new players in. Leave empty to use the world they join in. |
 | `FIRST-JOIN-RTP.WORLD.CENTER-X` | `integer` | Any integer | `0` | Center x. |
 | `FIRST-JOIN-RTP.WORLD.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
-| `FIRST-JOIN-RTP.WORLD.MIN-RADIUS` | `integer` | Any integer | `500` | Min radius. Blocks. |
-| `FIRST-JOIN-RTP.WORLD.MAX-RADIUS` | `integer` | Any integer | `5000` | Max radius. Blocks. |
+| `FIRST-JOIN-RTP.WORLD.INNER-RADIUS` | `integer` | Any integer | `500` | Inner radius. Blocks. |
+| `FIRST-JOIN-RTP.WORLD.OUTER-RADIUS` | `integer` | Any integer | `5000` | Outer radius. Blocks. |
 
 <details>
 <summary>Default <code>FIRST-JOIN-RTP</code> block as shipped</summary>
@@ -2146,10 +2145,10 @@ FIRST-JOIN-RTP:
     CENTER-X: 0
     # The numerical value for Center Z. Available options: Any valid integer
     CENTER-Z: 0
-    # The numerical value for Min Radius. Available options: Any valid integer
-    MIN-RADIUS: 500
-    # The numerical value for Max Radius. Available options: Any valid integer
-    MAX-RADIUS: 5000
+    # The numerical value for Inner Radius. Available options: Any valid integer
+    INNER-RADIUS: 500
+    # The numerical value for Outer Radius. Available options: Any valid integer
+    OUTER-RADIUS: 5000
 ```
 
 </details>
@@ -2174,11 +2173,11 @@ FIRST-JOIN-RTP:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `RESPAWN-RTP.WORLD.NAME` | `string` | Any text | `''` | The world to drop dead players in. Leave empty to use the world they died in. |
-| `RESPAWN-RTP.WORLD.USE-RTP-BOUNDS` | `boolean` | `true`, `false` | `true` | Determines whether the boundaries from World Settings in rtp.yml are reused for that world. The Center X, Center Z, Min Radius, and Max Radius below are only read when this is false, or when the world has no entry in rtp.yml. |
+| `RESPAWN-RTP.WORLD.USE-RTP-BOUNDS` | `boolean` | `true`, `false` | `true` | Determines whether the boundaries from World Ranges in rtp.yml are reused for that world. The Center X, Center Z, Inner Radius, and Outer Radius below are only read when this is false, or when the world has no entry in rtp.yml. |
 | `RESPAWN-RTP.WORLD.CENTER-X` | `integer` | Any integer | `0` | Center x. |
 | `RESPAWN-RTP.WORLD.CENTER-Z` | `integer` | Any integer | `0` | Center z. |
-| `RESPAWN-RTP.WORLD.MIN-RADIUS` | `integer` | Any integer | `500` | Min radius. Blocks. |
-| `RESPAWN-RTP.WORLD.MAX-RADIUS` | `integer` | Any integer | `5000` | Max radius. Blocks. |
+| `RESPAWN-RTP.WORLD.INNER-RADIUS` | `integer` | Any integer | `500` | Inner radius. Blocks. |
+| `RESPAWN-RTP.WORLD.OUTER-RADIUS` | `integer` | Any integer | `5000` | Outer radius. Blocks. |
 
 <details>
 <summary>Default <code>RESPAWN-RTP</code> block as shipped</summary>
@@ -2216,37 +2215,37 @@ RESPAWN-RTP:
     CENTER-X: 0
     # The numerical value for Center Z. Available options: Any valid integer
     CENTER-Z: 0
-    # The numerical value for Min Radius. Available options: Any valid integer
-    MIN-RADIUS: 500
-    # The numerical value for Max Radius. Available options: Any valid integer
-    MAX-RADIUS: 5000
+    # The numerical value for Inner Radius. Available options: Any valid integer
+    INNER-RADIUS: 500
+    # The numerical value for Outer Radius. Available options: Any valid integer
+    OUTER-RADIUS: 5000
 ```
 
 </details>
 
 ---
 
-## Section: `TELEPORT-COOLDOWN`
+## Section: `TELEPORT-WARMUP`
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `TELEPORT-COOLDOWN.HOME` | `integer` | Any integer | `0` | Home. |
-| `TELEPORT-COOLDOWN.TEAM-HOME` | `integer` | Any integer | `5` | Team home. |
-| `TELEPORT-COOLDOWN.SPAWN` | `integer` | Any integer | `5` | Spawn. |
-| `TELEPORT-COOLDOWN.AFK` | `integer` | Any integer | `5` | Afk. |
-| `TELEPORT-COOLDOWN.TPA` | `integer` | Any integer | `5` | Tpa. |
-| `TELEPORT-COOLDOWN.TPAHERE` | `integer` | Any integer | `5` | Tpahere. |
-| `TELEPORT-COOLDOWN.WARP` | `integer` | Any integer | `5` | Warp. |
-| `TELEPORT-COOLDOWN.RTP` | `integer` | Any integer | `0` | Rtp. |
+| `TELEPORT-WARMUP.HOME` | `integer` | Any integer | `0` | Home. |
+| `TELEPORT-WARMUP.TEAM-HOME` | `integer` | Any integer | `5` | Team home. |
+| `TELEPORT-WARMUP.SPAWN` | `integer` | Any integer | `5` | Spawn. |
+| `TELEPORT-WARMUP.AFK` | `integer` | Any integer | `5` | Afk. |
+| `TELEPORT-WARMUP.TPA` | `integer` | Any integer | `5` | Tpa. |
+| `TELEPORT-WARMUP.TPAHERE` | `integer` | Any integer | `5` | Tpahere. |
+| `TELEPORT-WARMUP.WARP` | `integer` | Any integer | `5` | Warp. |
+| `TELEPORT-WARMUP.RTP` | `integer` | Any integer | `0` | Rtp. |
 
 <details>
-<summary>Default <code>TELEPORT-COOLDOWN</code> block as shipped</summary>
+<summary>Default <code>TELEPORT-WARMUP</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Teleport Cooldown.
-TELEPORT-COOLDOWN:
+# Configuration section for Teleport Warmup.
+TELEPORT-WARMUP:
   # The numerical value for Home. Available options: Any valid integer
   HOME: 0
   # The numerical value for Team Home. Available options: Any valid integer
@@ -2275,13 +2274,13 @@ TELEPORT-COOLDOWN:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `BOUNTY.EXCLUDED-WORLDS` | `list` | A list of values | _list of 1 item_ | The excluded worlds list. |
+| `BOUNTY.SKIPPED-WORLDS` | `list` | A list of values | _list of 1 item_ | The skipped worlds list. |
 
 <details>
-<summary>Default contents of <code>BOUNTY.EXCLUDED-WORLDS</code> (1 item)</summary>
+<summary>Default contents of <code>BOUNTY.SKIPPED-WORLDS</code> (1 item)</summary>
 
 ```yaml
-EXCLUDED-WORLDS:
+SKIPPED-WORLDS:
   - 'duels'
 ```
 
@@ -2293,8 +2292,8 @@ EXCLUDED-WORLDS:
 ```yaml
 # Configuration section for Bounty.
 BOUNTY:
-  # Configuration section for Excluded Worlds.
-  EXCLUDED-WORLDS:
+  # Configuration section for Skipped Worlds.
+  SKIPPED-WORLDS:
   - duels
 ```
 
@@ -2355,7 +2354,7 @@ FEATURES:
 
 ---
 
-## Section: `COMMANDS`
+## Section: `COMMAND-TOGGLES`
 
 ### Values (31 entries)
 
@@ -2374,10 +2373,10 @@ FEATURES:
 | `SERVERS` | `true` |  |  |  |  |
 
 <details>
-<summary>Default <code>COMMANDS</code> block as shipped</summary>
+<summary>Default <code>COMMAND-TOGGLES</code> block as shipped</summary>
 
 ```yaml
-COMMANDS:
+COMMAND-TOGGLES:
   # Determines whether Chat is enabled or disabled. Available options: true, false
   CHAT: true
   # Determines whether Ignore is enabled or disabled. Available options: true, false

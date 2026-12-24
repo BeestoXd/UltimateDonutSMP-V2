@@ -89,7 +89,7 @@ public class PrivateMessageManager {
             plugin.getSpigotScheduler().runEntityLater(player, () -> {
                 if (awaitedMessages.remove(player.getUniqueId(), awaited)) {
                     send(player, configuredMessage(
-                            "MESSAGES.PLAYER_NOT_ONLINE", "PRIVATE-MESSAGE.PLAYER-NOT-ONLINE", "&cPlayer not online."));
+                            "MESSAGES.PLAYER_NOT_ONLINE", "PRIVATE-MESSAGE.PLAYER-NOT-ONLINE", "&cThat player is offline."));
                 }
             }, REMOTE_ANSWER_TICKS);
             plugin.getCrossServerManager().sendNotice(target.uuid(), CrossServerManager.NOTICE_MESSAGE,
@@ -177,10 +177,10 @@ public class PrivateMessageManager {
                 }
             }
             case BLOCKED -> send(sender, applyPlaceholders(configuredMessage(
-                    "MESSAGES.PLAYER_BLOCKED", "IGNORE.MESSAGE-BLOCKED-SENDER", "&c%player% has blocked you."), name, ""));
-            case BLOCKED_FOLLOWER -> send(sender, "&c" + name + " has disabled private messages from you.");
+                    "MESSAGES.TARGET_IGNORES_YOU", "IGNORE.MESSAGE-BLOCKED-SENDER", "&c%player% is ignoring you."), name, ""));
+            case BLOCKED_FOLLOWER -> send(sender, "&c" + name + " is ignoring you.");
             case DISABLED -> send(sender, applyPlaceholders(configuredMessage(
-                    "MESSAGES.PMS_DISABLED", null, "&c%player% has private messages disabled."), name, ""));
+                    "MESSAGES.TARGET_DMS_OFF", null, "&c%player% does not take private messages."), name, ""));
             case FRIENDS_ONLY -> send(sender, applyPlaceholders(configuredMessage(
                     "MESSAGES.PMS_DISABLED_FRIENDS", null,
                     "&c%player% only accepts private messages from friends/followed."), name, ""));
@@ -200,11 +200,11 @@ public class PrivateMessageManager {
     }
 
     private String sentFormat() {
-        return configuredMessage("MESSAGES.SENDER_FORMAT", "PRIVATE-MESSAGE.SENT", "&e(to &a%player%&e) %message%");
+        return configuredMessage("MESSAGES.OUTGOING_FORMAT", "PRIVATE-MESSAGE.SENT", "&e(to &a%player%&e) %message%");
     }
 
     private String receivedFormat() {
-        return configuredMessage("MESSAGES.RECEIVER_FORMAT", "PRIVATE-MESSAGE.RECEIVED", "&e(from &a%player%&e) %message%");
+        return configuredMessage("MESSAGES.INCOMING_FORMAT", "PRIVATE-MESSAGE.RECEIVED", "&e(from &a%player%&e) %message%");
     }
 
     public boolean sendPrivateMessage(CommandSender sender, Player target, String message) {
@@ -225,9 +225,9 @@ public class PrivateMessageManager {
         if (sender instanceof Player player) {
             if (player.getUniqueId().equals(target.getUniqueId())) {
                 send(sender, configuredMessage(
-                        "MESSAGES.CANNOT_MESSAGE_SELF",
+                        "MESSAGES.SELF_DM_BLOCKED",
                         "PRIVATE-MESSAGE.CANNOT-MESSAGE-SELF",
-                        "&cyou cannot message yourself!"
+                        "&cMessage somebody other than yourself."
                 ));
                 return false;
             }
@@ -235,15 +235,15 @@ public class PrivateMessageManager {
             if (plugin.getIgnoreManager().isIgnoring(target.getUniqueId(), player.getUniqueId())
                     && !plugin.getIgnoreManager().canBypassIgnore(sender)) {
                 send(sender, applyPlaceholders(configuredMessage(
-                        "MESSAGES.PLAYER_BLOCKED",
+                        "MESSAGES.TARGET_IGNORES_YOU",
                         "IGNORE.MESSAGE-BLOCKED-SENDER",
-                        "&c%player% has blocked you."
+                        "&c%player% is ignoring you."
                 ), targetName, message));
                 return false;
             }
 
             if (plugin.getFriendsManager() != null && plugin.getFriendsManager().isMessageBlocked(player.getUniqueId(), target.getUniqueId())) {
-                send(sender, ColorUtils.colorize("&c%player% has disabled private messages from you.").replace("%player%", targetName));
+                send(sender, ColorUtils.colorize("&c%player% is ignoring you.").replace("%player%", targetName));
                 return false;
             }
 
@@ -252,9 +252,9 @@ public class PrivateMessageManager {
                 com.bx.ultimateDonutSmp2.models.ThreeChoice choice = targetData.getPrivateMessagesChoice();
                 if (choice == com.bx.ultimateDonutSmp2.models.ThreeChoice.OFF) {
                     send(sender, applyPlaceholders(configuredMessage(
-                            "MESSAGES.PMS_DISABLED",
+                            "MESSAGES.TARGET_DMS_OFF",
                             null,
-                            "&c%player% has private messages disabled."
+                            "&c%player% does not take private messages."
                     ), targetName, message));
                     return false;
                 }
@@ -274,9 +274,9 @@ public class PrivateMessageManager {
 
         if (!targetPrivateMessagesEnabled(target) && !PermissionUtils.has(sender, BYPASS_DISABLED_PERMISSION)) {
             send(sender, applyPlaceholders(configuredMessage(
-                    "MESSAGES.PMS_DISABLED",
+                    "MESSAGES.TARGET_DMS_OFF",
                     null,
-                    "&c%player% has private messages disabled."
+                    "&c%player% does not take private messages."
             ), targetName, message));
             return false;
         }
@@ -443,9 +443,9 @@ public class PrivateMessageManager {
 
     private void sendNoConversation(Player sender) {
         sender.sendMessage(ColorUtils.toComponent(configuredMessage(
-                "MESSAGES.NO_CONVERSATION",
+                "MESSAGES.NOBODY_TO_REPLY",
                 "PRIVATE-MESSAGE.NO-REPLY-TARGET",
-                "&cYou are currently not in conversation with anyone or the player is offline."
+                "&cThere is nobody to reply to, or they went offline."
         ), sender));
     }
 

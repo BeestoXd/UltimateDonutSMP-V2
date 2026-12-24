@@ -134,14 +134,14 @@ public class EnchantSelectMenu extends BaseMenu {
         EnchantmentsManager em = plugin.getEnchantmentsManager();
 
         if (slot == em.getCancelSlot()) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             // Return to item selection or draft builder
             plugin.getOrdersManager().openNewOrderItemSelection(player);
             return;
         }
 
         if (slot == em.getConfirmSlot()) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             // Apply selected enchants to the draft session
             ItemStack draftStack = new ItemStack(material);
             ItemMeta meta = draftStack.getItemMeta();
@@ -167,7 +167,7 @@ public class EnchantSelectMenu extends BaseMenu {
 
         if (slot == em.getPrevSlot()) {
             if (page > 1) {
-                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
                 page--;
                 build(player);
             }
@@ -176,7 +176,7 @@ public class EnchantSelectMenu extends BaseMenu {
 
         if (slot == em.getNextSlot()) {
             if (page < maxPage) {
-                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
                 page++;
                 build(player);
             }
@@ -196,10 +196,10 @@ public class EnchantSelectMenu extends BaseMenu {
         boolean isCurrent = selected.containsKey(opt.ench) && selected.get(opt.ench) == opt.level;
         if (isCurrent) {
             selected.remove(opt.ench);
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         } else if (!conflictsWithCurrent(opt.ench)) {
             selected.put(opt.ench, opt.level);
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         } else {
             // Conflicts
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);

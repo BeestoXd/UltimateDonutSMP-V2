@@ -30,7 +30,7 @@ import java.util.UUID;
 public class ProfileViewerMenu extends BaseMenu {
 
     private static final String MENU_PATH = "PROFILE-VIEWER-MENU";
-    private static final String STATS_PATH = "STATS-MENU.BUTTONS";
+    private static final String STATS_PATH = "PLAYER-STATS-MENU.BUTTONS";
 
     private final UUID targetUuid;
     private final Map<Integer, SlotAction> slotActions = new HashMap<>();
@@ -72,7 +72,7 @@ public class ProfileViewerMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         action.execute(player, clickType);
     }
 
@@ -147,7 +147,7 @@ public class ProfileViewerMenu extends BaseMenu {
             lore = List.of(
                     "&7View and navigate through this player's homes.",
                     "&7Homes saved: &f" + snapshot.getHomeCount(),
-                    "&aClick to open"
+                    "&aShow the list"
             );
         }
 
@@ -171,7 +171,7 @@ public class ProfileViewerMenu extends BaseMenu {
                 : MENU_PATH + ".BUTTONS.CURRENT-LOCATION.LORE-OFFLINE";
         String fallbackName = canTeleport ? "&bCurrent location" : "&cCurrent location";
         List<String> fallbackLore = canTeleport
-                ? List.of("&7" + currentLocationSummary(snapshot), "&aClick to teleport")
+                ? List.of("&7" + currentLocationSummary(snapshot), "&aTravel there")
                 : List.of("&7This player is offline right now.");
 
         List<String> lore = replacePlaceholders(menus().getStringList(lorePath), snapshot);
@@ -205,7 +205,7 @@ public class ProfileViewerMenu extends BaseMenu {
         if (lore.isEmpty()) {
             lore = List.of(
                     "&7View this player's punishment history.",
-                    "&aClick to open"
+                    "&aShow the list"
             );
         }
 
@@ -260,13 +260,13 @@ public class ProfileViewerMenu extends BaseMenu {
             case "KILLS" -> NumberUtils.format(data.getKills());
             case "DEATHS" -> NumberUtils.format(data.getDeaths());
             case "PLAYTIME" -> NumberUtils.formatTimeLong(data.getTotalPlaytimeSeconds());
-            case "BLOCKS_PLACED" -> NumberUtils.format(data.getBlocksPlaced());
-            case "BLOCKS_BROKEN" -> NumberUtils.format(data.getBlocksBroken());
-            case "MOBS_KILLED" -> NumberUtils.format(data.getMobsKilled());
-            case "KILL_STREAK" -> NumberUtils.format(data.getKillStreak());
-            case "HIGHEST_KILL_STREAK" -> NumberUtils.format(data.getHighestKillStreak());
-            case "MONEY_SPENT" -> plugin.getCurrencyManager().formatMoneyCompact(data.getMoneySpent());
-            case "MONEY_MADE" -> plugin.getCurrencyManager().formatMoneyCompact(data.getMoneyMade());
+            case "PLACED" -> NumberUtils.format(data.getBlocksPlaced());
+            case "MINED" -> NumberUtils.format(data.getBlocksBroken());
+            case "MOB_KILLS" -> NumberUtils.format(data.getMobsKilled());
+            case "STREAK" -> NumberUtils.format(data.getKillStreak());
+            case "BEST_STREAK" -> NumberUtils.format(data.getHighestKillStreak());
+            case "SPENT" -> plugin.getCurrencyManager().formatMoneyCompact(data.getMoneySpent());
+            case "EARNED" -> plugin.getCurrencyManager().formatMoneyCompact(data.getMoneyMade());
             default -> "unknown";
         };
     }
@@ -370,7 +370,7 @@ public class ProfileViewerMenu extends BaseMenu {
     }
 
     private static String configuredTitle(UltimateDonutSmp2 plugin, UUID uuid) {
-        String template = plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8{username}'s profile");
+        String template = plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Profile of {username}");
         String username = plugin.getProfileViewerManager().resolveProfile(uuid)
                 .map(ProfileSnapshot::getUsername)
                 .orElse("unknown");

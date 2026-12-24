@@ -44,7 +44,7 @@ public class FlyCommand implements CommandExecutor {
 
             if (!isStaff && !isPlayerFly) {
                 player.sendMessage(ColorUtils.toComponent(
-                        plugin.getConfigManager().getMessageOrDefault("STAFF.NO_PERMISSION_OTHERS", "&cYou do not have permission.")
+                        plugin.getConfigManager().getMessageOrDefault("STAFF.OTHERS_DENIED", "&cYou are not allowed to do that.")
                 ));
                 return true;
             }
@@ -81,21 +81,21 @@ public class FlyCommand implements CommandExecutor {
             // Target player specified - staff only
             if (sender instanceof Player player && !PermissionUtils.has(player, PERMISSION)) {
                 player.sendMessage(ColorUtils.toComponent(
-                        plugin.getConfigManager().getMessageOrDefault("STAFF.NO_PERMISSION_OTHERS", "&cYou do not have permission.")
+                        plugin.getConfigManager().getMessageOrDefault("STAFF.OTHERS_DENIED", "&cYou are not allowed to do that.")
                 ));
                 return true;
             }
 
             target = findOnlinePlayer(args[0]);
             if (target == null) {
-                sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+                sender.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
                 return true;
             }
         }
 
         boolean enabled = toggleFlight(target);
         String path = enabled ? "FLY.ENABLED" : "FLY.DISABLED";
-        String fallback = enabled ? "&aflight mode activated" : "&cflight mode deactivated";
+        String fallback = enabled ? "&a✈ &7You can &afly now" : "&c✗ &7You are &cback on the ground";
         String targetMessage = plugin.getConfigManager().getMessageOrDefault(path, fallback);
         target.sendMessage(ColorUtils.toComponent(targetMessage, target));
 

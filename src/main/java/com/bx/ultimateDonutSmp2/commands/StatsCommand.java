@@ -49,7 +49,7 @@ public class StatsCommand implements CommandExecutor {
             } else {
                 targetUuid = plugin.getHideManager().findKnownPlayerUuid(sender, args[0]);
                 if (targetUuid == null) {
-                    sender.sendMessage(ColorUtils.toComponent("&cPlayer not found."));
+                    sender.sendMessage(ColorUtils.toComponent("&cNo player with that name was found."));
                     return true;
                 }
                 OfflinePlayer offline = Bukkit.getOfflinePlayer(targetUuid);
@@ -70,7 +70,7 @@ public class StatsCommand implements CommandExecutor {
             PlayerData data = plugin.getPlayerDataManager().get(targetUuid);
             if (data == null) data = plugin.getDatabaseManager().loadPlayer(targetUuid);
             if (data == null) {
-                sender.sendMessage(ColorUtils.toComponent("&cPlayer not found."));
+                sender.sendMessage(ColorUtils.toComponent("&cNo player with that name was found."));
                 return true;
             }
             sender.sendMessage(ColorUtils.toComponent("&7&m------------------"));

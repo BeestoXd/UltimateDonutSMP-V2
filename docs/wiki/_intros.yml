@@ -18,14 +18,14 @@ amethyst-tools.yml:
   intro: |
     Amethyst Tools are the timed premium tools sold in the Shard Shop: a drill that breaks a
     3x3 face at once, a chopper that fells a whole tree, and the other variants defined here.
-    Looking down stays that flat square unless `AMETHYST-TOOLS.DRILL.DOWN` is `COLUMN`, which
+    Looking down stays that flat square unless `AMETHYST-GEAR.DRILL.DOWN` is `COLUMN`, which
     breaks a vertical line of `RADIUS * 2 + 1` blocks (3 at the default radius). Sideways
     strikes stay a square, and the shovel ignores `DOWN`.
     Each tool is handed out with a lifetime attached, and `AmethystToolsTask` removes it from
     the player's inventory when that timer runs out — which is why every tool has a `DURATION`
     as well as the usual enchantment and behaviour settings.
 
-    `AMETHYST-TOOLS` defines the tools themselves; `AMETHYST-MESSAGES` holds the chat and
+    `AMETHYST-GEAR` defines the tools themselves; `AMETHYST-MESSAGES` holds the chat and
     action-bar strings the feature sends. Tools are granted by `/amethysttool` or by a Shard
     Shop entry in `shop.yml` that sets `AMETHYST-TOOL` and `AMETHYST-DURATION`.
 
@@ -393,7 +393,7 @@ rtp.yml:
     than on demand: `RTPCacheTask` pre-scans and caches safe locations so `/rtp` can hand one
     out instantly instead of freezing the server while it looks for solid ground.
 
-    `WORLD-SETTINGS` sets the search area and rules per world, `DENIED-WORLDS` blocks the rest,
+    `WORLD-RANGES` sets the search area and rules per world, `BLOCKED-WORLDS` blocks the rest,
     and `QUEUE` handles the case where several players ask at once. Two permission families
     modify behaviour per rank: `ultimatedonutsmp2.rtp.cooldown.<seconds>` shortens the wait and
     `ultimatedonutsmp2.rtp.priority.<N>` moves a player up the queue.
@@ -402,9 +402,9 @@ scoreboard.yml:
   manager: '`ScoreboardManager`, `ScoreboardTask`'
   reload: '`/ultimatedonutsmp2 reload`'
   intro: |
-    The sidebar scoreboard. Two layouts ship side by side — `MODERN`, which labels each
-    statistic, and `LEGACY`, which shows icons and values only — and players pick between them
-    in `/settings`, with the choice saved per player. Cycling past `LEGACY` hides the sidebar
+    The sidebar scoreboard. Two layouts ship side by side — `LABELED`, which labels each
+    statistic, and `COMPACT`, which shows icons and values only — and players pick between them
+    in `/settings`, with the choice saved per player. Cycling past `COMPACT` hides the sidebar
     entirely.
 
     Lines accept `%economy_*%` placeholders (see [Placeholders & Integrations](Placeholders-and-Integrations))
@@ -412,7 +412,7 @@ scoreboard.yml:
     expand to their line or vanish when not applicable, and `{money_icon}`, `{shards_icon}` and
     `{sb_icon:<glyph>}` handle the aligned icon column.
 
-    Leave `TITLE-UPDATE-TICKS` at `20` unless the title itself is an animation. Statistics such
+    Leave `TITLE-FRAME-TICKS` at `20` unless the title itself is an animation. Statistics such
     as ping and playtime do not need to refresh ten times a second, and this task runs for
     every online player.
 
@@ -440,14 +440,14 @@ shop.yml:
   intro: |
     The server shop, in two halves. `SHOP-GUI` and `QUICK-BUY` are the DonutSMP-style quick buy
     flow, which fills orders straight from the Auction House rather than from an infinite admin
-    stock. `SHARD-MENU` is the separate premium shop bought with Shards.
+    stock. `SHARD-STORE` is the separate premium shop bought with Shards.
 
     Shard shop entries can do more than give an item: `COMMAND` runs a console command,
     `AMETHYST-TOOL` together with `AMETHYST-DURATION` grants one of the timed tools from
     `amethyst-tools.yml`, and the quantity keys control how many a player may buy in one go.
     Sell prices are not set here — they come from `worth.yml`.
 
-    A managed spawner is a `SHARD-MENU` entry whose `COMMAND` is
+    A managed spawner is a `SHARD-STORE` entry whose `COMMAND` is
     `spawner give {player} <type> {amount}`. The full list of shipped types and a paste-ready
     block are in [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
 
@@ -460,9 +460,6 @@ sounds.yml:
     particular cue without affecting the rest.
 
     Players can mute the lot for themselves with the `serversounds` toggle in `/settings`.
-
-    One caveat: the `BILLFORD` group is left over from a feature that is not implemented in
-    this build, and nothing reads it. See [FAQ](FAQ) for the details.
 
 spawn-stash.yml:
   manager: '`SpawnStashManager`, `SpawnStashListener`'
@@ -517,10 +514,10 @@ worth.yml:
     The master price list. Every sell command and every worth tooltip in the plugin resolves
     through this file, which makes it the single biggest lever on your economy.
 
-    `TYPE` holds the prices themselves, grouped into the categories the `/worth` browser sorts
+    `PRICES` holds the prices themselves, grouped into the categories the `/worth` browser sorts
     by. `CONTAINER` decides whether a shulker box is valued as the sum of its contents — and
     `MAX-CONTAINER-DEPTH` stops someone nesting containers to inflate a sale. `DISPLAY` and the
-    `WORTH-LORE` section of `config.yml` control the tooltip players see while holding an item;
+    `PRICE-TAG` section of `config.yml` control the tooltip players see while holding an item;
     they can turn that off individually with the `worthdisplay` setting.
 
     `META` drives the rotating farming meta, which temporarily boosts a chosen crop's value;

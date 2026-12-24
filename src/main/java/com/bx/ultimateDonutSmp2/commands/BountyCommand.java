@@ -49,12 +49,12 @@ public class BountyCommand implements CommandExecutor {
 
         UUID targetUuid = plugin.getBountyManager().resolvePlayerUuid(player, args[1]);
         if (targetUuid == null) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.PLAYER-NOT-EXIST")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.UNKNOWN-PLAYER")));
             return;
         }
 
         if (targetUuid.equals(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.CANT-SELF-BOUNTY")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.SELF-BOUNTY-BLOCKED")));
             return;
         }
 
@@ -62,12 +62,12 @@ public class BountyCommand implements CommandExecutor {
         try {
             amount = NumberUtils.parse(args[2]);
         } catch (NumberFormatException e) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.INVALID-AMOUNT")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.BAD-AMOUNT")));
             return;
         }
 
         if (amount < 1) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.MINIMUM-PRICE",
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.BELOW-MINIMUM",
                     "{amount}", NumberUtils.format(1D),
                     "{amount_formatted}", plugin.getCurrencyManager().formatMoney(1D))));
             return;
@@ -89,17 +89,17 @@ public class BountyCommand implements CommandExecutor {
 
         UUID targetUuid = plugin.getBountyManager().resolvePlayerUuid(player, args[1]);
         if (targetUuid == null) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.PLAYER-NOT-EXIST")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.UNKNOWN-PLAYER")));
             return;
         }
 
         Bounty bounty = plugin.getBountyManager().getBounty(targetUuid);
         if (bounty == null) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.NO-BOUNTY")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BOUNTY.NOT-WANTED")));
             return;
         }
 
-        String msg = plugin.getConfigManager().getMessage("BOUNTY.PLAYER-HAS-BOUNTY",
+        String msg = plugin.getConfigManager().getMessage("BOUNTY.ALREADY-WANTED",
                 "{player}", plugin.getBountyManager().getDisplayName(targetUuid),
                 "{amount}", NumberUtils.format(bounty.getAmount()),
                 "{amount_formatted}", plugin.getCurrencyManager().formatMoney(bounty.getAmount()));

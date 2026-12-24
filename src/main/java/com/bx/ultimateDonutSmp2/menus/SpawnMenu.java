@@ -8,8 +8,8 @@ public class SpawnMenu extends TeleportAreaMenu {
     public SpawnMenu(UltimateDonutSmp2 plugin) {
         super(
                 plugin,
-                plugin.getConfigManager().getMenus().getString("SPAWN-MENU.TITLE", "&8Spawn areas"),
-                plugin.getConfigManager().getMenus().getInt("SPAWN-MENU.SIZE", 54)
+                plugin.getConfigManager().getMenus().getString("SPAWN-PICKER-MENU.TITLE", "&8Pick a Spawn Area"),
+                plugin.getConfigManager().getMenus().getInt("SPAWN-PICKER-MENU.SIZE", 54)
         );
     }
 
@@ -20,7 +20,7 @@ public class SpawnMenu extends TeleportAreaMenu {
 
     @Override
     protected String getMenuPath() {
-        return "SPAWN-MENU";
+        return "SPAWN-PICKER-MENU";
     }
 
     @Override
@@ -30,7 +30,7 @@ public class SpawnMenu extends TeleportAreaMenu {
 
     @Override
     protected String getEmptyTitle() {
-        return "&cNo spawn areas";
+        return "&cNo spawn area is set up yet";
     }
 
     @Override

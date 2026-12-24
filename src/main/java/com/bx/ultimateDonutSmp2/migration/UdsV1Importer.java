@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.migration;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -172,7 +173,14 @@ public final class UdsV1Importer {
             if (!Files.isRegularFile(sourceFile)) {
                 continue;
             }
-            YamlConfiguration source = YamlConfiguration.loadConfiguration(sourceFile.toFile());
+            YamlConfiguration source;
+            try {
+                // v1 still uses the old setting names, and only matching names are copied below.
+                source = SettingRenames.bundled().read(relative.toString(), sourceFile);
+            } catch (InvalidConfigurationException e) {
+                notes.add("skipped " + relative + " (invalid yaml)");
+                continue;
+            }
             YamlConfiguration target = YamlConfiguration.loadConfiguration(targetFile.toFile());
             int changed = overlayMatchingKeys(source, target);
             if (changed <= 0) {

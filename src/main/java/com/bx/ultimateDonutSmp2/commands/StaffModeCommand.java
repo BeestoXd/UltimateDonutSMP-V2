@@ -23,7 +23,7 @@ public class StaffModeCommand implements CommandExecutor {
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!manager.canAdmin(sender)) {
                 sender.sendMessage(ColorUtils.toComponent(
-                        manager.getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                        manager.getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
                 ));
                 return true;
             }
@@ -47,8 +47,8 @@ public class StaffModeCommand implements CommandExecutor {
             if (!manager.canManageOthers(sender)) {
                 sender.sendMessage(ColorUtils.toComponent(
                         manager.getStaffMessage(
-                                "NO_PERMISSION_OTHERS",
-                                "&c&lError &7>> &cyou don't have permission to manage other players' staff mode!"
+                                "OTHERS_DENIED",
+                                "&c&lStaff mode &7» &conly admins can switch it for others."
                         )
                 ));
                 return true;
@@ -56,7 +56,7 @@ public class StaffModeCommand implements CommandExecutor {
 
             Player target = plugin.getServer().getPlayerExact(args[0]);
             if (target == null || !target.isOnline()) {
-                sender.sendMessage(ColorUtils.toComponent("&cPlayer not online."));
+                sender.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
                 return true;
             }
 
@@ -69,7 +69,7 @@ public class StaffModeCommand implements CommandExecutor {
                     : manager.enable(target, false);
             if (!result.success()) {
                 sender.sendMessage(ColorUtils.toComponent(
-                        manager.getStaffMessage("TOGGLE_ERROR", "&c&lError &7>> &cfailed to toggle staff mode!")
+                        manager.getStaffMessage("SWITCH_FAILED", "&c&lStaff mode &7» &cthe switch did not work.")
                 ));
                 return true;
             }
@@ -98,7 +98,7 @@ public class StaffModeCommand implements CommandExecutor {
 
         if (!manager.canUse(player)) {
             player.sendMessage(ColorUtils.toComponent(
-                    manager.getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                    manager.getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return true;
         }

@@ -117,10 +117,10 @@ class RespawnRtpManagerTest {
 
     private YamlConfiguration rtpConfigWithOverworldBounds() {
         YamlConfiguration rtpConfig = new YamlConfiguration();
-        rtpConfig.set("WORLD-SETTINGS.world.MIN-RADIUS", 750);
-        rtpConfig.set("WORLD-SETTINGS.world.MAX-RADIUS", 4000);
-        rtpConfig.set("WORLD-SETTINGS.world.CENTER-X", 100);
-        rtpConfig.set("WORLD-SETTINGS.world.CENTER-Z", -200);
+        rtpConfig.set("WORLD-RANGES.world.INNER-RADIUS", 750);
+        rtpConfig.set("WORLD-RANGES.world.OUTER-RADIUS", 4000);
+        rtpConfig.set("WORLD-RANGES.world.CENTER-X", 100);
+        rtpConfig.set("WORLD-RANGES.world.CENTER-Z", -200);
         return rtpConfig;
     }
 
@@ -131,8 +131,8 @@ class RespawnRtpManagerTest {
         assertFalse(config.getBoolean("RESPAWN-RTP.ENABLED"));
         assertEquals("", config.getString("RESPAWN-RTP.WORLD.NAME"));
         assertTrue(config.getBoolean("RESPAWN-RTP.WORLD.USE-RTP-BOUNDS"));
-        assertEquals(500, config.getInt("RESPAWN-RTP.WORLD.MIN-RADIUS"));
-        assertEquals(5000, config.getInt("RESPAWN-RTP.WORLD.MAX-RADIUS"));
+        assertEquals(500, config.getInt("RESPAWN-RTP.WORLD.INNER-RADIUS"));
+        assertEquals(5000, config.getInt("RESPAWN-RTP.WORLD.OUTER-RADIUS"));
     }
 
     @Test
@@ -165,8 +165,8 @@ class RespawnRtpManagerTest {
         createMockWorld("world");
         YamlConfiguration config = new YamlConfiguration();
         config.set("RESPAWN-RTP.WORLD.USE-RTP-BOUNDS", false);
-        config.set("RESPAWN-RTP.WORLD.MIN-RADIUS", 1500);
-        config.set("RESPAWN-RTP.WORLD.MAX-RADIUS", 9000);
+        config.set("RESPAWN-RTP.WORLD.INNER-RADIUS", 1500);
+        config.set("RESPAWN-RTP.WORLD.OUTER-RADIUS", 9000);
         config.set("RESPAWN-RTP.WORLD.CENTER-X", 64);
         config.set("RESPAWN-RTP.WORLD.CENTER-Z", 32);
         UltimateDonutSmp2 plugin = createMockPlugin(config, rtpConfigWithOverworldBounds());
@@ -197,8 +197,8 @@ class RespawnRtpManagerTest {
     void ownBoundsAreUsedWhenRtpHasNoWorldSettingsAtAll() throws Exception {
         createMockWorld("resource");
         YamlConfiguration config = new YamlConfiguration();
-        config.set("RESPAWN-RTP.WORLD.MIN-RADIUS", 200);
-        config.set("RESPAWN-RTP.WORLD.MAX-RADIUS", 800);
+        config.set("RESPAWN-RTP.WORLD.INNER-RADIUS", 200);
+        config.set("RESPAWN-RTP.WORLD.OUTER-RADIUS", 800);
         UltimateDonutSmp2 plugin = createMockPlugin(config, new YamlConfiguration());
 
         RTPManager.SearchSettings settings = new RTPManager(plugin).getRespawnSearchSettings("resource");
@@ -228,7 +228,7 @@ class RespawnRtpManagerTest {
         createMockWorld("world");
         createMockWorld("afk");
         YamlConfiguration rtpConfig = rtpConfigWithOverworldBounds();
-        rtpConfig.set("DENIED-WORLDS", List.of("afk"));
+        rtpConfig.set("BLOCKED-WORLDS", List.of("afk"));
         UltimateDonutSmp2 plugin = createMockPlugin(new YamlConfiguration(), rtpConfig);
         RTPManager rtpManager = new RTPManager(plugin);
 

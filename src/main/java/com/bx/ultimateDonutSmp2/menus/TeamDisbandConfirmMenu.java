@@ -12,7 +12,7 @@ import org.bukkit.event.inventory.ClickType;
 
 public class TeamDisbandConfirmMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "TEAM-MENUS.TEAM-DISBAND";
+    private static final String MENU_PATH = "TEAM-SCREENS.DISBAND-PROMPT";
 
     public TeamDisbandConfirmMenu(UltimateDonutSmp2 plugin) {
         super(plugin, configuredTitle(plugin), configuredSize(plugin));
@@ -21,11 +21,11 @@ public class TeamDisbandConfirmMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        if (menus().getBoolean(MENU_PATH + ".PLACEHOLDER", true)) {
+        if (menus().getBoolean(MENU_PATH + ".FILL-GAPS", true)) {
             fill("TEAM-DISBAND-CONFIRM-MENU", Material.BLACK_STAINED_GLASS_PANE);
         }
 
-        String cancelPath = MENU_PATH + ".CANCEL-BUTTON";
+        String cancelPath = MENU_PATH + ".DECLINE-BUTTON";
         set(
                 menus().getInt(cancelPath + ".SLOT", 11),
                 ItemUtils.createItem(
@@ -35,7 +35,7 @@ public class TeamDisbandConfirmMenu extends BaseMenu {
                 )
         );
 
-        String confirmPath = MENU_PATH + ".CONFIRM-BUTTON";
+        String confirmPath = MENU_PATH + ".ACCEPT-BUTTON";
         set(
                 menus().getInt(confirmPath + ".SLOT", 15),
                 ItemUtils.createItem(
@@ -48,10 +48,10 @@ public class TeamDisbandConfirmMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
 
-        int cancelSlot = menus().getInt(MENU_PATH + ".CANCEL-BUTTON.SLOT", 11);
-        int confirmSlot = menus().getInt(MENU_PATH + ".CONFIRM-BUTTON.SLOT", 15);
+        int cancelSlot = menus().getInt(MENU_PATH + ".DECLINE-BUTTON.SLOT", 11);
+        int confirmSlot = menus().getInt(MENU_PATH + ".ACCEPT-BUTTON.SLOT", 15);
 
         if (slot == cancelSlot) {
             new TeamMenu(plugin).open(player);
@@ -63,12 +63,12 @@ public class TeamDisbandConfirmMenu extends BaseMenu {
 
         Team team = plugin.getTeamManager().getTeam(player);
         if (team == null) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TEAM.NO-TEAM")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TEAM.NOT-A-MEMBER")));
             player.closeInventory();
             return;
         }
         if (!team.isLeader(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TEAM.NOT-LEADER")));
+            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TEAM.LEADER-ONLY")));
             player.closeInventory();
             return;
         }
@@ -86,7 +86,7 @@ public class TeamDisbandConfirmMenu extends BaseMenu {
     }
 
     private static String configuredTitle(UltimateDonutSmp2 plugin) {
-        return plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Confirm disbanding team");
+        return plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Disband this team?");
     }
 
     private static int configuredSize(UltimateDonutSmp2 plugin) {

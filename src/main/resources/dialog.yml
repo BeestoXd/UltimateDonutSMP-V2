@@ -28,7 +28,7 @@ ENABLED: true
 
 # The ESC screen. The vanilla #minecraft:pause_screen_additions tag lives in a
 # frozen registry, so only a datapack can add to it. With this on, the plugin
-# writes a small datapack into the main world folder mirroring DONUT_SMP_DIALOG,
+# writes a small datapack into the main world folder mirroring MAIN-SCREEN,
 # and the button appears after the next restart (or /datapack reload). Turning it
 # off deletes the generated pack again.
 #
@@ -59,7 +59,7 @@ SCREENS:
 # %server% is that server's DISPLAY name in network.yml.
 OTHER-SERVER: " &7(%server%)"
 
-DONUT_SMP_DIALOG:
+MAIN-SCREEN:
   TITLE: "UltimateDonutSmp V2"
   EXTERNAL-TITLE: "UltimateDonutSmp V2"
   CAN-CLOSE-WITH-ESCAPE: true
@@ -70,7 +70,7 @@ DONUT_SMP_DIALOG:
   AFTER-ACTION: NONE
   PAUSE: false
   COLUMNS: 2
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   BUTTONS:
     - LABEL: "Homes"
       ACTION: "ultimatedonutsmp2:homes"
@@ -101,21 +101,21 @@ DONUT_SMP_DIALOG:
     - LABEL: "Settings"
       ACTION: "ultimatedonutsmp2:settings"
 
-SETTINGS_DIALOG:
+SETTINGS-SCREEN:
   TITLE: "Settings"
   TEXT: "Choose a category to change your UltimateDonutSMP V2 settings"
   EXTERNAL-TITLE: "Settings"
   AFTER-ACTION: NONE
   ITEM: ""
   COLUMNS: 1
-  BUTTON-WIDTH: 250
-  CATEGORIES-COLUMNS: 2
-  CATEGORIES-BUTTON-WIDTH: 150
+  CELL-WIDTH: 250
+  OVERVIEW-COLUMNS: 2
+  OVERVIEW-CELL-WIDTH: 150
   CATEGORY-TITLE: "Settings - %category%"
-  BACK-LABEL: ""
-  BACK-ACTION: "ultimatedonutsmp2:main_menu"
-  CATEGORY-BACK-LABEL: "Back"
-  CATEGORY-BACK-ACTION: "ultimatedonutsmp2:settings"
+  RETURN-LABEL: ""
+  RETURN-ACTION: "ultimatedonutsmp2:main_menu"
+  CATEGORY-RETURN-LABEL: "Back"
+  CATEGORY-RETURN-ACTION: "ultimatedonutsmp2:settings"
   CATEGORIES:
     - ID: "chat"
       NAME: "Chat"
@@ -228,7 +228,7 @@ SETTINGS_DIALOG:
         - LABEL: "Destroy Pearl on Death: %ultimatedonutsmp2_setting_destroypearlondeath%"
           ACTION: "ultimatedonutsmp2:toggle_destroypearlondeath"
 
-PAY_DIALOG:
+PAY-SCREEN:
   TITLE: "Pay"
   EXTERNAL-TITLE: "Pay"
   DESCRIPTION: "&7Click a player to pay"
@@ -236,19 +236,19 @@ PAY_DIALOG:
   # on this server first and then on the others of the network.
   LIST-SIZE: 24
   COLUMNS: 2
-  BUTTON-WIDTH: 150
-  ADD-BUTTON-LABEL: "&7+ Add Player to List"
-  ADD-BUTTON-WIDTH: 150
-  BACK-LABEL: ""
-  BACK-ACTION: "ultimatedonutsmp2:main_menu"
+  CELL-WIDTH: 150
+  FIND-LABEL: "&7+ Add Player to List"
+  FIND-WIDTH: 150
+  RETURN-LABEL: ""
+  RETURN-ACTION: "ultimatedonutsmp2:main_menu"
   EMPTY-TEXT: "&7Nobody on your list yet."
 
-ADD_PAY_PLAYER_DIALOG:
+PAY-FIND-SCREEN:
   TITLE: "Add a Player"
   EXTERNAL-TITLE: "Add a Player"
   DESCRIPTION: "&7Type a name to add to your pay list"
   COLUMNS: 1
-  BUTTON-WIDTH: 250
+  CELL-WIDTH: 250
   INPUTS:
     - ID: "player_name"
       LABEL: "Player Name"
@@ -260,15 +260,15 @@ ADD_PAY_PLAYER_DIALOG:
     - LABEL: "&7Back"
       ACTION: "ultimatedonutsmp2:pay_menu"
 
-PAY_AMOUNTS_DIALOG:
+PAY-PRESETS-SCREEN:
   TITLE: "Pay %target%"
   EXTERNAL-TITLE: "Pay %target%"
   DESCRIPTION: "&7Choose an amount to pay"
   COLUMNS: 2
-  BUTTON-WIDTH: 150
-  BACK-LABEL: "&7Back"
-  BACK-ACTION: "ultimatedonutsmp2:pay_menu"
-  AMOUNTS:
+  CELL-WIDTH: 150
+  RETURN-LABEL: "&7Back"
+  RETURN-ACTION: "ultimatedonutsmp2:pay_menu"
+  PRESETS:
     - LABEL: "&#00FC00$ &f100"
       AMOUNT: 100
     - LABEL: "&#00FC00$ &f250"
@@ -284,12 +284,12 @@ PAY_AMOUNTS_DIALOG:
     - LABEL: "Custom"
       ACTION: "custom"
 
-PAY_CUSTOM_DIALOG:
+PAY-TYPED-SCREEN:
   TITLE: "Pay %target%"
   EXTERNAL-TITLE: "Pay %target%"
   DESCRIPTION: "&7Type the amount to pay %target%"
   COLUMNS: 1
-  BUTTON-WIDTH: 250
+  CELL-WIDTH: 250
   INPUTS:
     - ID: "amount"
       LABEL: "Amount"
@@ -301,23 +301,23 @@ PAY_CUSTOM_DIALOG:
     - LABEL: "&7Back"
       ACTION: "ultimatedonutsmp2:pay_target_%target_uuid%"
 
-PAY_CONFIRM_DIALOG:
+PAY-REVIEW-SCREEN:
   TITLE: "Are you sure you want to pay %target%?"
   EXTERNAL-TITLE: "Are you sure you want to pay %target%?"
   COLUMNS: 2
-  BUTTON-WIDTH: 150
-  AMOUNT-LABEL: "&#00FC00$ &f%amount%"
-  NO-LABEL: "&cNo"
-  NO-ACTION: "ultimatedonutsmp2:pay_target_%target_uuid%"
-  YES-LABEL: "&#00FC00Yes"
-  YES-ACTION: "ultimatedonutsmp2:pay_execute_%target_uuid%_%raw_amount%"
+  CELL-WIDTH: 150
+  SUM-LABEL: "&#00FC00$ &f%amount%"
+  DECLINE-LABEL: "&cNo"
+  DECLINE-ACTION: "ultimatedonutsmp2:pay_target_%target_uuid%"
+  ACCEPT-LABEL: "&#00FC00Yes"
+  ACCEPT-ACTION: "ultimatedonutsmp2:pay_execute_%target_uuid%_%raw_amount%"
 
-LEADERBOARD_MENU_DIALOG:
+LEADERBOARDS-SCREEN:
   TITLE: "Leaderboards"
   EXTERNAL-TITLE: "Leaderboards"
   ITEM: ""
   COLUMNS: 3
-  BUTTON-WIDTH: 100
+  CELL-WIDTH: 100
   BUTTONS:
     - LABEL: "Money"
       ACTION: "ultimatedonutsmp2:lb_category_money"
@@ -332,49 +332,49 @@ LEADERBOARD_MENU_DIALOG:
     - LABEL: "Mobs Killed"
       ACTION: "ultimatedonutsmp2:lb_category_mobskilled"
 
-LEADERBOARD_DETAIL_DIALOG:
+LEADERBOARD-RANKING-SCREEN:
   TITLE: "Top %category%"
   EXTERNAL-TITLE: "Top %category%"
-  ENTRY-FORMAT: "%rank_color%#%rank% %skin% &f%player% &7- &#00FC00%value%"
-  NO-DATA: "&cNo data available."
+  ROW-FORMAT: "%rank_color%#%rank% %skin% &f%player% &7- &#00FC00%value%"
+  EMPTY-TEXT: "&cNo data available."
   COLUMNS: 2
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   # Shown on the top 10 view.
-  BUTTONS-10:
+  SHORT-BUTTONS:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:leaderboards_menu"
     - LABEL: "View Full Leaderboard"
       ACTION: "ultimatedonutsmp2:lb_full_%category_lower%"
   # Shown on the expanded view.
-  BUTTONS-100:
+  FULL-BUTTONS:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:lb_category_%category_lower%"
   # How many rows each view shows.
   SHORT-LIMIT: 10
   FULL-LIMIT: 200
 
-HOMES_DIALOG:
+HOMES-SCREEN:
   TITLE: "Homes"
   EXTERNAL-TITLE: "Homes"
   ITEM: "WHITE_BED"
   COLUMNS: 4
   EXPANDED-COLUMNS: 6
-  BUTTON-WIDTH: 65
+  CELL-WIDTH: 65
   # %icon% is the whole icon tag for the home's icon: <item:block/white_wool> for a bed,
   # <head:entity/creeper/creeper> for a creeper head. A material this server no longer knows
-  # leaves it blank, and the entry falls back to ENTRY-FORMAT-NO-ICON.
-  ENTRY-FORMAT: "%icon% %name%"
-  ENTRY-FORMAT-NO-ICON: "%name%"
+  # leaves it blank, and the entry falls back to ROW-FORMAT-NO-ICON.
+  ROW-FORMAT: "%icon% %name%"
+  ROW-FORMAT-NO-ICON: "%name%"
   HOME-TOOLTIP: "%name%\nClick to manage"
-  NEW-HOME-LABEL: "New Home"
-  NEW-HOME-TOOLTIP: "Click to set new home"
-  TEAM-HOME-LABEL: "Team Home"
-  LOCKED-LABEL: "&cLocked"
-  LOCKED-TOOLTIP: "Buy Donut&#00A4FC+ &7for more home slots"
-  LOCKED-TOOLTIP-PLUS: "Buy Donut&#00A4FC+ &7for more home slots"
-  LOCKED-TOOLTIP-PLUS-PLUS: "Buy Donut&#00A4FC++ &7for more home slots"
-  LOCKED-TOOLTIP-PLUS-PLUS-PLUS: "Buy Donut&#00A4FC+++ &7for more home slots"
-  SHOW-MORE-LABEL: "Show More"
+  FREE-SLOT-LABEL: "New Home"
+  FREE-SLOT-TOOLTIP: "Click to set new home"
+  TEAM-LABEL: "Team Home"
+  LOCKED-SLOT-LABEL: "&cLocked"
+  LOCKED-SLOT-TOOLTIP: "Buy Donut&#00A4FC+ &7for more home slots"
+  LOCKED-SLOT-TOOLTIP-PLUS: "Buy Donut&#00A4FC+ &7for more home slots"
+  LOCKED-SLOT-TOOLTIP-PLUS-PLUS: "Buy Donut&#00A4FC++ &7for more home slots"
+  LOCKED-SLOT-TOOLTIP-PLUS-PLUS-PLUS: "Buy Donut&#00A4FC+++ &7for more home slots"
+  EXPAND-LABEL: "Show More"
   TOTAL-SLOTS: 90
   TIERS:
     - 3
@@ -382,7 +382,7 @@ HOMES_DIALOG:
     - 27
     - 90
 
-CREATE_HOME_DIALOG:
+HOME-NEW-SCREEN:
   TITLE: "Create Home"
   EXTERNAL-TITLE: "Create Home"
   ITEM: "WHITE_BED"
@@ -397,11 +397,11 @@ CREATE_HOME_DIALOG:
     - LABEL: "Cancel"
       ACTION: "ultimatedonutsmp2:homes_menu"
 
-HOME_MANAGE_DIALOG:
+HOME-OPTIONS-SCREEN:
   TITLE: "%name%"
   EXTERNAL-TITLE: "%name%"
   COLUMNS: 2
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   BUTTONS:
     - LABEL: "Teleport"
       ACTION: "ultimatedonutsmp2:teleport_home_%slot%"
@@ -414,23 +414,23 @@ HOME_MANAGE_DIALOG:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:homes_menu"
 
-CHANGE_HOME_ICON_DIALOG:
+HOME-ICON-SCREEN:
   TITLE: "Choose Icon"
   EXTERNAL-TITLE: "Choose Icon"
-  INPUT-LABEL: "Search"
-  SEARCH-LABEL: "Search"
-  DEFAULT-LABEL: "Default"
-  BACK-LABEL: "Back"
-  # BUTTON-WIDTH sizes the three controls above the results; the results themselves are wider so
+  QUERY-LABEL: "Search"
+  LOOKUP-LABEL: "Search"
+  RESET-LABEL: "Default"
+  RETURN-LABEL: "Back"
+  # CELL-WIDTH sizes the three controls above the results; the results themselves are wider so
   # the longest item names still fit on one line.
-  BUTTON-WIDTH: 96
+  CELL-WIDTH: 96
   RESULT-WIDTH: 128
   COLUMNS: 4
   # Icon results shown per search. The default lists every item and lets the client scroll.
   # Bedrock players get 50 at most, because a longer list freezes their client.
   MAX-RESULTS: 2000
 
-RENAME_HOME_DIALOG:
+HOME-RENAME-SCREEN:
   TITLE: "Rename"
   EXTERNAL-TITLE: "Rename"
   ITEM: ""
@@ -445,46 +445,46 @@ RENAME_HOME_DIALOG:
     - LABEL: "Cancel"
       ACTION: "ultimatedonutsmp2:manage_home_%slot%"
 
-DELETE_HOME_CONFIRM_DIALOG:
+HOME-DELETE-SCREEN:
   TITLE: "&cDelete %name%?"
   EXTERNAL-TITLE: "&cDelete %name%?"
   ITEM: ""
   COLUMNS: 2
-  BUTTON-WIDTH: 100
+  CELL-WIDTH: 100
   BUTTONS:
     - LABEL: "Cancel"
       ACTION: "ultimatedonutsmp2:manage_home_%slot%"
     - LABEL: "&cDelete"
       ACTION: "ultimatedonutsmp2:execute_delete_home_%slot%"
 
-STATS_SEARCH_DIALOG:
+STATS-PLAYERS-SCREEN:
   TITLE: "Player Stats"
   EXTERNAL-TITLE: "Player Stats"
   DESCRIPTION: "Click a player to view their stats"
   AFTER-ACTION: NONE
   COLUMNS: 2
-  BUTTON-WIDTH: 100
+  CELL-WIDTH: 100
   # Wider than the name cells so "+ Add Player to List" is not clipped. 200 matches
   # two 100-wide columns, so the add row sits full-width under the grid.
-  ADD-BUTTON-WIDTH: 200
+  FIND-WIDTH: 200
   # How many player buttons sit in the grid before the Add button. Self, pinned names,
   # incoming follow requests, people the player follows, then other online players fill it.
   LIST-SIZE: 5
-  ADD-BUTTON-LABEL: "+ Add Player to List"
+  FIND-LABEL: "+ Add Player to List"
   YOU-TOOLTIP: "You"
   RECOMMENDED-TOOLTIP: "Recommended"
   REQUEST-TOOLTIP: "Sent you a request %time% ago"
   # Leave blank: the reference has no Back on this screen. Escape still closes it.
-  BACK-LABEL: ""
-  BACK-ACTION: "ultimatedonutsmp2:main_menu"
+  RETURN-LABEL: ""
+  RETURN-ACTION: "ultimatedonutsmp2:main_menu"
   EMPTY-TEXT: "&7Nobody on your list yet."
 
-ADD_STATS_PLAYER_DIALOG:
+STATS-FIND-SCREEN:
   TITLE: "Add a Player"
   EXTERNAL-TITLE: "Add a Player"
   AFTER-ACTION: NONE
   DESCRIPTION: "Type a name to add to your pay list"
-  BUTTON-WIDTH: 250
+  CELL-WIDTH: 250
   INPUTS:
     - ID: "player_name"
       LABEL: "Player Name"
@@ -496,17 +496,17 @@ ADD_STATS_PLAYER_DIALOG:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:stats_menu"
 
-PLAYER_STATS_DIALOG:
+STATS-PROFILE-SCREEN:
   TITLE: "%player%"
   EXTERNAL-TITLE: "%player%"
   AFTER-ACTION: NONE
   COLUMNS: 1
-  BUTTON-WIDTH: 200
+  CELL-WIDTH: 200
   # The banner is the player's current head (SkinsRestorer included). These materials are
   # only used when that head cannot be built.
   ONLINE-ITEM: "LIME_CONCRETE"
   OFFLINE-ITEM: "GRAY_CONCRETE"
-  STATS-FORMAT:
+  STAT-LINES:
     - "&7Money: &#00FC00$&f %money%"
     - "&7Kills: &f%kills%"
     - "&7Deaths: &f%deaths%"
@@ -517,7 +517,7 @@ PLAYER_STATS_DIALOG:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:stats_menu"
 
-TELEPORT_DIALOG:
+TELEPORT-SCREEN:
   TITLE: "Teleport"
   EXTERNAL-TITLE: "Teleport"
   DESCRIPTION: "Click a player to teleport"
@@ -525,14 +525,14 @@ TELEPORT_DIALOG:
   # on this server first and then on the others of the network.
   LIST-SIZE: 24
   COLUMNS: 2
-  BUTTON-WIDTH: 100
-  ADD-BUTTON-LABEL: "&7+ Add Player to List"
-  ADD-BUTTON-TOOLTIP: "Type a player name to add"
-  ADD-BUTTON-WIDTH: 200
-  BACK-LABEL: ""
+  CELL-WIDTH: 100
+  FIND-LABEL: "&7+ Add Player to List"
+  FIND-TOOLTIP: "Type a player name to add"
+  FIND-WIDTH: 200
+  RETURN-LABEL: ""
   EMPTY-TEXT: "&7Nobody on your list yet."
 
-ADD_TELEPORT_PLAYER_DIALOG:
+TELEPORT-FIND-SCREEN:
   TITLE: "Add a Player"
   EXTERNAL-TITLE: "Add a Player"
   DESCRIPTION: "Type a name to add to your teleport list"
@@ -547,80 +547,57 @@ ADD_TELEPORT_PLAYER_DIALOG:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:tpa"
 
-TELEPORT_CONFIRM_DIALOG:
+TELEPORT-CHOICE-SCREEN:
   TITLE: "Teleport with %target%?"
   EXTERNAL-TITLE: "Teleport with %target%?"
   COLUMNS: 1
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   TELEPORT-TO-LABEL: "Teleport to"
   TELEPORT-HERE-LABEL: "Teleport here"
-  BACK-LABEL: "Back"
+  RETURN-LABEL: "Back"
 
-TELEPORT_REQUEST_DIALOG:
-  TITLE: "Teleport Request"
-  EXTERNAL-TITLE: "Teleport Request"
-  ITEM: "ENDER_PEARL"
-  INPUTS:
-    - ID: "player_name"
-      LABEL: "Player Name"
-      WIDTH: 200
-      MAX-LENGTH: 16
-    - ID: "direction"
-      LABEL: "Direction"
-      WIDTH: 200
-      OPTIONS:
-        - ID: "tpa"
-          LABEL: "Direction: Teleport to player"
-          DEFAULT: true
-        - ID: "tpahere"
-          LABEL: "Direction: Teleport player to me"
-          DEFAULT: false
-  BUTTONS:
-    - LABEL: "&aSend Request"
-      ACTION: "ultimatedonutsmp2:execute_tpa_request"
-
-FRIENDS_MENU_DIALOG:
+FRIENDS-SCREEN:
   TITLE: "Friends {friends} friends / {following} following"
   EXTERNAL-TITLE: "Friends {friends} friends / {following} following"
   AFTER-ACTION: NONE
   COLUMNS: 3
-  FILTER-WIDTH: 100
-  SEARCH-WIDTH: 100
-  FRIEND-WIDTH: 100
+  VIEW-WIDTH: 100
+  LOOKUP-WIDTH: 100
+  ENTRY-WIDTH: 100
   # Wider than a name cell so "+ Follow" sits under Filter + Search on the empty / 1-friend rows.
-  FOLLOW-WIDTH: 200
-  FILTER-LABEL: "Filter"
-  SEARCH-LABEL: "Search"
-  FOLLOW-LABEL: "&#00FC00+ Follow"
-  FOLLOW-TOOLTIP: "&7Search for a player to follow"
+  ADD-FOLLOW-WIDTH: 200
+  VIEW-LABEL: "Filter"
+  LOOKUP-LABEL: "Search"
+  ADD-FOLLOW-LABEL: "&#00FC00+ Follow"
+  ADD-FOLLOW-TOOLTIP: "&7Search for a player to follow"
   # The reference has no Back on this screen. Escape still closes it.
-  BACK-LABEL: ""
-  BACK-ACTION: "ultimatedonutsmp2:main_menu"
+  RETURN-LABEL: ""
+  RETURN-ACTION: "ultimatedonutsmp2:main_menu"
   EMPTY-ALL: "&7No friends or following"
   EMPTY-FRIENDS: "&7No friends"
   EMPTY-FOLLOWING: "&7No following"
   EMPTY-FOLLOWERS: "&7No followers"
   EMPTY-SEARCH: "&7No players matched that name."
-  SEARCH-TOOLTIP: "&7Click to search"
-  SEARCH-ACTIVE-TOOLTIP: "&7Currently: &f%query%\n&7Click to search"
-  FILTER-TOOLTIP-TEMPLATE: "&7Click to change\n%all%\n%friends%\n%following%\n%followers%"
-  ACTIVE-FORMAT: "&f- %label%"
-  INACTIVE-FORMAT: "&7%label%"
-  FILTER-LABELS:
+  LOOKUP-TOOLTIP: "&7Click to search"
+  LOOKUP-ACTIVE-TOOLTIP: "&7Currently: &f%query%\n&7Click to search"
+  VIEW-TOOLTIP: "&7Click to change\n%all%\n%friends%\n%following%\n%followers%"
+  CURRENT-VIEW-FORMAT: "&f- %label%"
+  OTHER-VIEW-FORMAT: "&7%label%"
+  VIEW-NAMES:
     ALL: "All"
     FRIENDS: "Friends"
     FOLLOWING: "Following"
     FOLLOWERS: "Followers"
-  RELATIONSHIP-TOOLTIP:
+  RELATION-HINTS:
     FRIENDS: "&fFriends"
     FOLLOWING: "&fFollowing"
     FOLLOWERS: "&fFollows you"
     ONLINE: "&#00FC00Online"
     OFFLINE: "&7Offline"
-    CLICK-TO-EDIT: "&7Click to edit"
-    CLICK-TO-FOLLOW: "&7Click to follow"
+    EDIT-HINT: "&7Click to edit"
+    FOLLOW-HINT: "&7Click to follow"
 
-FRIENDS_SEARCH_DIALOG:
+FRIENDS-LOOKUP-SCREEN:
   TITLE: "Search Friends"
   EXTERNAL-TITLE: "Search Friends"
   AFTER-ACTION: NONE
@@ -637,7 +614,7 @@ FRIENDS_SEARCH_DIALOG:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:friends"
 
-FOLLOW_PROMPT_DIALOG:
+FOLLOW-FIND-SCREEN:
   TITLE: "Follow Player"
   EXTERNAL-TITLE: "Follow Player"
   AFTER-ACTION: NONE
@@ -654,18 +631,18 @@ FOLLOW_PROMPT_DIALOG:
     - LABEL: "Back"
       ACTION: "ultimatedonutsmp2:friends"
 
-FOLLOW_SEARCH_RESULTS_DIALOG:
+FOLLOW-RESULTS-SCREEN:
   TITLE: "Follow Results"
   EXTERNAL-TITLE: "Follow Results"
   AFTER-ACTION: NONE
   COLUMNS: 2
-  BUTTON-WIDTH: 100
-  BACK-WIDTH: 100
-  BACK-LABEL: "Back"
-  BACK-ACTION: "ultimatedonutsmp2:friends_follow_prompt"
+  CELL-WIDTH: 100
+  RETURN-WIDTH: 100
+  RETURN-LABEL: "Back"
+  RETURN-ACTION: "ultimatedonutsmp2:friends_follow_prompt"
   NO-RESULTS: "&7No players matched that name."
 
-FRIEND_DETAILS_DIALOG:
+FRIEND-PROFILE-SCREEN:
   TITLE: "%name% Following"
   TITLE-FOLLOWING: "%name% Following"
   TITLE-FRIENDS: "%name% Friends"
@@ -673,38 +650,38 @@ FRIEND_DETAILS_DIALOG:
   EXTERNAL-TITLE: "%name% Following"
   AFTER-ACTION: NONE
   COLUMNS: 1
-  BUTTON-WIDTH: 300
-  BACK-WIDTH: 150
-  VIEW-STATS-LABEL: "View Stats"
-  VIEW-STATS-TOOLTIP: "See %name%'s profile"
-  PAY-LABEL: "Pay"
-  PAY-TOOLTIP: "Send money to %name%"
-  TELEPORT-LABEL: "Teleport"
-  TELEPORT-TOOLTIP: "Teleport to or bring %name%"
-  SETTINGS-LABEL: "Settings"
-  SETTINGS-TOOLTIP: "Change settings for %name%"
-  FOLLOW-LABEL: "&#00FC00Follow"
-  UNFOLLOW-LABEL: "&cUnfollow"
-  BACK-LABEL: "Back"
+  CELL-WIDTH: 300
+  RETURN-WIDTH: 150
+  PROFILE-LABEL: "View Stats"
+  PROFILE-TOOLTIP: "See %name%'s profile"
+  SEND-MONEY-LABEL: "Pay"
+  SEND-MONEY-TOOLTIP: "Send money to %name%"
+  TRAVEL-LABEL: "Teleport"
+  TRAVEL-TOOLTIP: "Teleport to or bring %name%"
+  RIGHTS-LABEL: "Settings"
+  RIGHTS-TOOLTIP: "Change settings for %name%"
+  ADD-FOLLOW-LABEL: "&#00FC00Follow"
+  DROP-FOLLOW-LABEL: "&cUnfollow"
+  RETURN-LABEL: "Back"
 
-FRIEND_SETTINGS_DIALOG:
+FRIEND-RIGHTS-SCREEN:
   TITLE: "%name% — Settings"
   EXTERNAL-TITLE: "%name% — Settings"
   AFTER-ACTION: NONE
   COLUMNS: 1
-  BUTTON-WIDTH: 300
-  BACK-WIDTH: 300
-  ACTIVITY-LABEL: "See Activity: %state%"
-  TRANSACTIONS-LABEL: "See Transactions: %state%"
-  MESSAGE-LABEL: "Can Message: %state%"
-  TPA-LABEL: "Can Teleport Request: %state%"
-  AUTO-TPA-LABEL: "Auto Accept TPAs: %state%"
-  PAY-LABEL: "Can Pay You: %state%"
-  BACK-LABEL: "Back"
-  STATE-TRUE: "&aON"
-  STATE-FALSE: "&cOFF"
+  CELL-WIDTH: 300
+  RETURN-WIDTH: 300
+  JOIN-ALERTS-LABEL: "See Activity: %state%"
+  TRADE-ALERTS-LABEL: "See Transactions: %state%"
+  DIRECT-MESSAGE-LABEL: "Can Message: %state%"
+  ASK-TPA-LABEL: "Can Teleport Request: %state%"
+  INSTANT-TPA-LABEL: "Auto Accept TPAs: %state%"
+  SEND-MONEY-LABEL: "Can Pay You: %state%"
+  RETURN-LABEL: "Back"
+  STATE-ON: "&aON"
+  STATE-OFF: "&cOFF"
 
-RTP_QUEUE_DIALOG:
+RTP-QUEUE-SCREEN:
   TITLE: "RTP Queue"
   EXTERNAL-TITLE: "RTP Queue"
   CAN-CLOSE-WITH-ESCAPE: true
@@ -712,42 +689,42 @@ RTP_QUEUE_DIALOG:
   PAUSE: false
   ITEM: ""
   COLUMNS: 2
-  BUTTON-WIDTH: 100
+  CELL-WIDTH: 100
   TEXT-WIDTH: 200
-  QUESTION: "Are you sure you want to randomly teleport with another player?"
-  NO-LABEL: "&cNo"
-  NO-ACTION: "ultimatedonutsmp2:rtp_queue_deny"
-  YES-LABEL: "&#00FC00Yes"
-  YES-ACTION: "ultimatedonutsmp2:rtp_queue_accept"
+  PROMPT-TEXT: "Are you sure you want to randomly teleport with another player?"
+  DECLINE-LABEL: "&cNo"
+  DECLINE-ACTION: "ultimatedonutsmp2:rtp_queue_deny"
+  ACCEPT-LABEL: "&#00FC00Yes"
+  ACCEPT-ACTION: "ultimatedonutsmp2:rtp_queue_accept"
 
-AMETHYST_TYPE_DIALOG:
+AMETHYST-TYPE-SCREEN:
   TITLE: "Amethyst Tools"
   EXTERNAL-TITLE: "Amethyst Tools"
   DESCRIPTION: "&7Choose an amethyst tool to give"
   COLUMNS: 2
-  BUTTON-WIDTH: 200
-  ENTRY-FORMAT: "%icon% %name%"
+  CELL-WIDTH: 200
+  ROW-FORMAT: "%icon% %name%"
 
-AMETHYST_PLAYER_DIALOG:
+AMETHYST-PLAYER-SCREEN:
   TITLE: "Give %type%"
   EXTERNAL-TITLE: "Give %type%"
   DESCRIPTION: "&7Online and last-online players  &8(%page%/%pages%)"
   COLUMNS: 3
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   PAGE-SIZE: 21
-  SEARCH-LABEL: "&7Search"
-  SEARCH-TOOLTIP: "&7Filter by player name"
+  LOOKUP-LABEL: "&7Search"
+  LOOKUP-TOOLTIP: "&7Filter by player name"
   PREV-LABEL: "&7Previous"
   NEXT-LABEL: "&7Next"
-  BACK-LABEL: "&7Back"
+  RETURN-LABEL: "&7Back"
   EMPTY-TEXT: "&7No players matched that name."
 
-AMETHYST_PLAYER_SEARCH_DIALOG:
+AMETHYST-PLAYER-LOOKUP-SCREEN:
   TITLE: "Search players"
   EXTERNAL-TITLE: "Search players"
   DESCRIPTION: "&7Type a name to filter the list"
   COLUMNS: 2
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   INPUTS:
     - ID: "query"
       LABEL: "Player name"
@@ -759,14 +736,14 @@ AMETHYST_PLAYER_SEARCH_DIALOG:
     - LABEL: "&7Back"
       ACTION: "ultimatedonutsmp2:amy_search_can"
 
-AMETHYST_DURATION_DIALOG:
+AMETHYST-DURATION-SCREEN:
   TITLE: "Duration for %target%"
   EXTERNAL-TITLE: "Duration for %target%"
   DESCRIPTION: "&7How long should %type% last?"
   COLUMNS: 2
-  BUTTON-WIDTH: 150
+  CELL-WIDTH: 150
   CUSTOM-LABEL: "Custom"
-  BACK-LABEL: "&7Back"
+  RETURN-LABEL: "&7Back"
   DURATIONS:
     - LABEL: "1h"
       SECONDS: 3600
@@ -781,12 +758,12 @@ AMETHYST_DURATION_DIALOG:
     - LABEL: "Custom"
       ACTION: custom
 
-AMETHYST_DURATION_CUSTOM_DIALOG:
+AMETHYST-DURATION-TYPED-SCREEN:
   TITLE: "Custom duration"
   EXTERNAL-TITLE: "Custom duration"
   DESCRIPTION: "&7Type a duration such as &e1h&7, &e5h&7, &e10h&7, &e1d&7, or &e1d 5h"
   COLUMNS: 1
-  BUTTON-WIDTH: 250
+  CELL-WIDTH: 250
   INPUTS:
     - ID: "duration"
       LABEL: "Duration"

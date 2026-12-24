@@ -82,20 +82,20 @@ public class ChatLogsMenu extends BaseMenu {
     public void handleClick(int slot, Player player) {
         if (slot == PREVIOUS_PAGE_SLOT && page > 0) {
             page--;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
             return;
         }
 
         if (slot == CLOSE_MENU_SLOT) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             player.closeInventory();
             return;
         }
 
         if (slot == NEXT_PAGE_SLOT && (page + 1) * MAX_ITEMS_PER_PAGE < totalItems) {
             page++;
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-TURN"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
             build(player);
         }
     }

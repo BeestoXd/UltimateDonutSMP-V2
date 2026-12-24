@@ -49,10 +49,10 @@ class DonutRankSetupTest {
     void scoreboardGainsAPrefixLineOnce() throws Exception {
         String yaml = """
                 SCOREBOARD:
-                  MODERN:
+                  LABELED:
                     LINES:
                       - '&fMoney'
-                  LEGACY:
+                  COMPACT:
                     LINES:
                       - '&fKills'
                   LINES:

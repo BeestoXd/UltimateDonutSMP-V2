@@ -190,7 +190,7 @@ offenses:
       - "perm"
 
   cheating:
-    name: "Cheating / Unfair Advantage"
+    name: "Cheats and Unfair Play"
     type: BAN
     durations:
       - "14d"

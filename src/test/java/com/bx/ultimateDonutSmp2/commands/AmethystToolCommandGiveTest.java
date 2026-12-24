@@ -140,7 +140,7 @@ class AmethystToolCommandGiveTest {
 
         for (ShardToolVariant variant : ShardToolVariant.values()) {
             if (variant.getShopKey() != null) {
-                String path = "SHARD-MENU." + variant.getShopKey();
+                String path = "SHARD-STORE." + variant.getShopKey();
                 assertTrue(shop.isConfigurationSection(path),
                         "Expected shop section for " + variant + " at " + path);
             }

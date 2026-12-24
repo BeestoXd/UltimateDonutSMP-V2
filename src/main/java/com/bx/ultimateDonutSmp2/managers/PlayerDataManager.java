@@ -37,7 +37,7 @@ public class PlayerDataManager {
             data = new PlayerData(uuid, player.getName());
             PlayerSettingDefaults.applyDefaults(plugin, data);
             double startMoney = plugin.getConfigManager().getConfig()
-                    .getDouble("SETTINGS.MONEY-PER-DEFAULT", 1000.0);
+                    .getDouble("SETTINGS.STARTING-BALANCE", 1000.0);
             data.setMoney(startMoney);
             plugin.getDatabaseManager().savePlayerAsync(data);
         } else {

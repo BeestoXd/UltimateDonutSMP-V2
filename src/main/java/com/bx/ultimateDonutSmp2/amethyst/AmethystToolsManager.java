@@ -78,7 +78,7 @@ public class AmethystToolsManager {
 
     public enum ShardToolVariant {
         PICKAXE_SILK(
-                "SHARD-PICKAXE-SILK-ITEM",
+                "PICKAXE-SILK",
                 "Shard Pickaxe (Silk Touch)",
                 "&#A303F9Shard Pickaxe",
                 AmethystToolType.DRILL,
@@ -97,7 +97,7 @@ public class AmethystToolsManager {
                 86400L
         ),
         PICKAXE_FORTUNE(
-                "SHARD-PICKAXE-FORTUNE-ITEM",
+                "PICKAXE-FORTUNE",
                 "Shard Pickaxe (Fortune III)",
                 "&#A303F9Shard Pickaxe",
                 AmethystToolType.DRILL,
@@ -116,7 +116,7 @@ public class AmethystToolsManager {
                 86400L
         ),
         AXE(
-                "SHARD-AXE-ITEM",
+                "AXE-TREECHOP",
                 "Shard Axe",
                 "&#A303F9Shard Axe",
                 AmethystToolType.CHOPPER,
@@ -134,7 +134,7 @@ public class AmethystToolsManager {
                 86400L
         ),
         SELL_AXE(
-                "SHARD-SELL-AXE-ITEM",
+                "AXE-SELL",
                 "Shard Sell Axe",
                 "&#A303F9Shard Sell Axe",
                 AmethystToolType.SELL_AXE,
@@ -152,7 +152,7 @@ public class AmethystToolsManager {
                 86400L
         ),
         SHOVEL_SILK(
-                "SHARD-SHOVEL-SILK-ITEM",
+                "SHOVEL-SILK",
                 "Shard Shovel (Silk Touch)",
                 "&#A303F9Shard Shovel",
                 AmethystToolType.SHOVEL,
@@ -171,7 +171,7 @@ public class AmethystToolsManager {
                 86400L
         ),
         SHOVEL_FORTUNE(
-                "SHARD-SHOVEL-FORTUNE-ITEM",
+                "SHOVEL-FORTUNE",
                 "Shard Shovel (Fortune III)",
                 "&#A303F9Shard Shovel",
                 AmethystToolType.SHOVEL,
@@ -190,7 +190,7 @@ public class AmethystToolsManager {
                 86400L
         ),
         HASTE_POTION(
-                "SHARD-HASTE-POTION-ITEM",
+                "POTION-HASTE",
                 "Shard Potion of Haste",
                 "&#A303F9Shard Potion of Haste",
                 AmethystToolType.HASTE_POTION,
@@ -321,7 +321,7 @@ public class AmethystToolsManager {
 
         ConfigurationSection shopSec = null;
         if (plugin.getConfigManager() != null && plugin.getConfigManager().getShop() != null) {
-            shopSec = plugin.getConfigManager().getShop().getConfigurationSection("SHARD-MENU." + variant.getShopKey());
+            shopSec = plugin.getConfigManager().getShop().getConfigurationSection("SHARD-STORE." + variant.getShopKey());
         }
 
         String displayName = shopSec != null && shopSec.isString("DISPLAY-NAME")
@@ -504,7 +504,7 @@ public class AmethystToolsManager {
         if (plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
             return null;
         }
-        return plugin.getConfigManager().getShop().getConfigurationSection("SHARD-MENU." + variant.getShopKey());
+        return plugin.getConfigManager().getShop().getConfigurationSection("SHARD-STORE." + variant.getShopKey());
     }
 
     private void deliverTo(Player player, ItemStack item, ShardToolVariant variant, long durationSeconds) {
@@ -668,9 +668,9 @@ public class AmethystToolsManager {
         return getRemainingSeconds(item) <= 0L;
     }
 
-    /** AMETHYST-TOOLS.PAUSE-IN-AUCTION: freeze the self-destruct timer while a tool is listed (#296). */
+    /** AMETHYST-GEAR.PAUSE-IN-AUCTION: freeze the self-destruct timer while a tool is listed (#296). */
     public boolean isPauseInAuctionEnabled() {
-        return plugin.getConfigManager().getAmethystTools().getBoolean("AMETHYST-TOOLS.PAUSE-IN-AUCTION", true);
+        return plugin.getConfigManager().getAmethystTools().getBoolean("AMETHYST-GEAR.PAUSE-IN-AUCTION", true);
     }
 
     public long getPausedRemaining(ItemStack item) {
@@ -1248,7 +1248,7 @@ public class AmethystToolsManager {
 
     public ConfigurationSection getToolSection(AmethystToolType type) {
         ConfigurationSection root = plugin.getConfigManager().getAmethystTools()
-                .getConfigurationSection("AMETHYST-TOOLS");
+                .getConfigurationSection("AMETHYST-GEAR");
         if (root == null) {
             return null;
         }
@@ -1257,11 +1257,11 @@ public class AmethystToolsManager {
 
     public List<String> getExcludedWorlds() {
         ConfigurationSection root = plugin.getConfigManager().getAmethystTools()
-                .getConfigurationSection("AMETHYST-TOOLS");
+                .getConfigurationSection("AMETHYST-GEAR");
         if (root == null) {
             return Collections.emptyList();
         }
-        return root.getStringList("EXCLUDED-WORLDS");
+        return root.getStringList("SKIPPED-WORLDS");
     }
 
     public boolean isExcludedWorld(String worldName) {
@@ -1289,7 +1289,7 @@ public class AmethystToolsManager {
 
     public String getSound(String key) {
         ConfigurationSection root = plugin.getConfigManager().getAmethystTools()
-                .getConfigurationSection("AMETHYST-TOOLS.SOUNDS");
+                .getConfigurationSection("AMETHYST-GEAR.SOUNDS");
         if (root == null) {
             return "";
         }
@@ -1370,7 +1370,7 @@ public class AmethystToolsManager {
     }
 
     public Set<Material> getAllowedBlocks() {
-        return parseMaterialSet(getToolSection(AmethystToolType.SHOVEL), "ALLOWED-BLOCKS");
+        return parseMaterialSet(getToolSection(AmethystToolType.SHOVEL), "DIGGABLE-BLOCKS");
     }
 
     public Set<Material> getLogBlocks() {
@@ -1394,7 +1394,7 @@ public class AmethystToolsManager {
 
     public void spawnAmethystParticles(Location location) {
         ConfigurationSection root = plugin.getConfigManager().getAmethystTools()
-                .getConfigurationSection("AMETHYST-TOOLS.PARTICLES");
+                .getConfigurationSection("AMETHYST-GEAR.PARTICLES");
         if (root == null || !root.getBoolean("ENABLED", true) || location.getWorld() == null) {
             return;
         }
@@ -1438,19 +1438,19 @@ public class AmethystToolsManager {
 
     private ConfigurationSection getSecuritySection() {
         ConfigurationSection root = plugin.getConfigManager().getAmethystTools()
-                .getConfigurationSection("AMETHYST-TOOLS.SECURITY");
+                .getConfigurationSection("AMETHYST-GEAR.SECURITY");
         if (root != null) {
             return root;
         }
-        return plugin.getConfigManager().getAmethystTools().createSection("AMETHYST-TOOLS.SECURITY");
+        return plugin.getConfigManager().getAmethystTools().createSection("AMETHYST-GEAR.SECURITY");
     }
 
     private ConfigurationSection getCountdownSection() {
         ConfigurationSection root = plugin.getConfigManager().getAmethystTools()
-                .getConfigurationSection("AMETHYST-TOOLS.COUNTDOWN");
+                .getConfigurationSection("AMETHYST-GEAR.COUNTDOWN");
         if (root != null) {
             return root;
         }
-        return plugin.getConfigManager().getAmethystTools().createSection("AMETHYST-TOOLS.COUNTDOWN");
+        return plugin.getConfigManager().getAmethystTools().createSection("AMETHYST-GEAR.COUNTDOWN");
     }
 }

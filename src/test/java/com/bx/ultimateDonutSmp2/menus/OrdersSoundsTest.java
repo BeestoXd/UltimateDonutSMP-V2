@@ -16,7 +16,7 @@ class OrdersSoundsTest {
 
     private static final Map<String, String> EXPECTED = Map.ofEntries(
             Map.entry("ORDERS.CLICK", "minecraft:ui.button.click|1.0|1.0"),
-            Map.entry("ORDERS.PAGE-TURN", "minecraft:item.book.page_turn|1.0|1.0"),
+            Map.entry("ORDERS.PAGE-FLIP", "minecraft:item.book.page_turn|1.0|1.0"),
             Map.entry("ORDERS.OPEN", "minecraft:block.chest.open|0.8|1.15"),
             Map.entry("ORDERS.SEARCH", "minecraft:entity.villager.work_cartographer|1.0|1.2"),
             Map.entry("ORDERS.SUCCESS", "minecraft:entity.experience_orb.pickup|1.0|1.2"),

@@ -22,21 +22,21 @@ class WorthMenuAdvertisedKeysProofTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(MENUS_YAML.toFile());
 
-        assertEquals("&8Item Prices", menus.getString("WORTH-MENU.TITLE"));
-        assertEquals("&7Worth: &a${price}", menus.getString("WORTH-MENU.FORMAT"));
-        assertEquals("&aSort", menus.getString("WORTH-MENU.SORT-BUTTON.TITLE"));
-        assertEquals("CAULDRON", menus.getString("WORTH-MENU.SORT-BUTTON.MATERIAL"));
+        assertEquals("&8What Items Are Worth", menus.getString("PRICE-LIST-MENU.TITLE"));
+        assertEquals("&7Worth: &a${price}", menus.getString("PRICE-LIST-MENU.FORMAT"));
+        assertEquals("&aSort", menus.getString("PRICE-LIST-MENU.ORDER-BUTTON.TITLE"));
+        assertEquals("CAULDRON", menus.getString("PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL"));
     }
 
     @Test
     void worthMenuSectionMustHaveJavaReaders() throws Exception {
         String wiki = Files.readString(WIKI, StandardCharsets.UTF_8);
         assertTrue(
-                wiki.contains("`WORTH-MENU.TITLE`")
-                        && wiki.contains("`WORTH-MENU.FORMAT`")
-                        && wiki.contains("`WORTH-MENU.SORT-BUTTON.TITLE`")
-                        && wiki.contains("`WORTH-MENU.SORT-BUTTON.MATERIAL`"),
-                "Config-menus.yml.md tables WORTH-MENU keys as live layout"
+                wiki.contains("`PRICE-LIST-MENU.TITLE`")
+                        && wiki.contains("`PRICE-LIST-MENU.FORMAT`")
+                        && wiki.contains("`PRICE-LIST-MENU.ORDER-BUTTON.TITLE`")
+                        && wiki.contains("`PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL`"),
+                "Config-menus.yml.md tables PRICE-LIST-MENU keys as live layout"
         );
 
         String menuSource = Files.readString(MENU_SOURCE, StandardCharsets.UTF_8);
@@ -44,20 +44,20 @@ class WorthMenuAdvertisedKeysProofTest {
         String combinedSource = menuSource + "\n" + managerSource;
 
         assertTrue(
-                combinedSource.contains("WORTH-MENU.TITLE"),
-                "Config-menus.yml.md tables WORTH-MENU.TITLE as a live chest title"
+                combinedSource.contains("PRICE-LIST-MENU.TITLE"),
+                "Config-menus.yml.md tables PRICE-LIST-MENU.TITLE as a live chest title"
         );
         assertTrue(
-                combinedSource.contains("WORTH-MENU.FORMAT"),
-                "Config-menus.yml.md tables WORTH-MENU.FORMAT as live format"
+                combinedSource.contains("PRICE-LIST-MENU.FORMAT"),
+                "Config-menus.yml.md tables PRICE-LIST-MENU.FORMAT as live format"
         );
         assertTrue(
-                combinedSource.contains("WORTH-MENU.SORT-BUTTON.TITLE"),
-                "Config-menus.yml.md tables WORTH-MENU.SORT-BUTTON.TITLE as live sort title"
+                combinedSource.contains("PRICE-LIST-MENU.ORDER-BUTTON.TITLE"),
+                "Config-menus.yml.md tables PRICE-LIST-MENU.ORDER-BUTTON.TITLE as live sort title"
         );
         assertTrue(
-                combinedSource.contains("WORTH-MENU.SORT-BUTTON.MATERIAL"),
-                "Config-menus.yml.md tables WORTH-MENU.SORT-BUTTON.MATERIAL as live sort material"
+                combinedSource.contains("PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL"),
+                "Config-menus.yml.md tables PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL as live sort material"
         );
     }
 }

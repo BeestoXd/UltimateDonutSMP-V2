@@ -1,7 +1,10 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.models.PunishmentType;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+
+import java.io.File;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -59,6 +62,22 @@ class PunishmentMessagesTest {
                 assertFalse(advice.isBlank(), type.name());
                 assertNotEquals(withoutAdvice.defaultMessage(type), withAdvice.defaultMessage(type), type.name());
             }
+        }
+    }
+
+    @Test
+    void theFallbackReadsLikeTheEnglishLanguageFile() {
+        YamlConfiguration english = YamlConfiguration.loadConfiguration(
+                new File("src/main/resources/languages/en_US.yml"));
+        for (PunishmentType type : PunishmentType.values()) {
+            if (type == PunishmentType.WARN) {
+                continue;
+            }
+            assertEquals(
+                    english.getString("MESSAGES." + PunishmentMessages.messagePath(type)),
+                    withAdvice.defaultMessage(type),
+                    type.name()
+            );
         }
     }
 }

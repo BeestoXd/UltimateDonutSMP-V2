@@ -91,7 +91,7 @@ SETTINGS:
 | `MESSAGES.RELOADED` | `string` | Any text | `&aspawnstash settings reloaded.` | Reloaded. |
 | `MESSAGES.DISABLED` | `string` | Any text | `&cspawnstash is currently disabled.` | Disabled. |
 | `MESSAGES.PLAYER-ONLY` | `string` | Any text | `&conly players can use this command.` | Player only. |
-| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cyou do not have permission.` | Permission node. Leave empty to allow everyone. |
+| `MESSAGES.NO-PERMISSION` | `string` | Any text | `&cYou are not allowed to do that.` | Permission node. Leave empty to allow everyone. |
 | `MESSAGES.NO-ACTIVE` | `string` | Any text | `&cno active stash found.` | No active. |
 | `MESSAGES.BLOCKED-BREAK` | `string` | Any text | `&cthis stash is protected. use &f/spawnstash remove neare…` | Blocked break. |
 | `MESSAGES.SPAWNER-CLAIMED` | `string` | Any text | `&aclaimed &f{amount}x {spawner}&a from spawnstash.` | Spawner claimed. |
@@ -99,7 +99,7 @@ SETTINGS:
 | `MESSAGES.INVALID-TYPE` | `string` | Any text | `&cunknown stash type '&f{type}&c'. use &f/spawnstash list…` | Invalid type. |
 | `MESSAGES.INVALID-CONFIG` | `string` | Any text | `&cspawnstash config is invalid: &f{reason}&c.` | Invalid config. |
 | `MESSAGES.ALERT` | `list` | A list of values | _list of 2 items_ | The alert list. |
-| `MESSAGES.ALERT-HOVER` | `string` | Any text | `&eclick to teleport to &f{player}` | Alert hover. |
+| `MESSAGES.ALERT-HOVER` | `string` | Any text | `&ejump to &f{player}` | Alert hover. |
 
 <details>
 <summary>Default contents of <code>MESSAGES.USAGE</code> (7 items)</summary>
@@ -157,7 +157,7 @@ MESSAGES:
   # The text or value for Player Only. Available options: Any valid string text
   PLAYER-ONLY: '&conly players can use this command.'
   # The text or value for No Permission. Available options: Any valid string text
-  NO-PERMISSION: '&cyou do not have permission.'
+  NO-PERMISSION: '&cYou are not allowed to do that.'
   # The text or value for No Active. Available options: Any valid string text
   NO-ACTIVE: '&cno active stash found.'
   # The text or value for Blocked Break. Available options: Any valid string text
@@ -177,7 +177,7 @@ MESSAGES:
   - '&8[&espawnstash&8] &f{player} &7triggered &e{reason}&7 on stash &f#{id}&7 (&f{type}&7)'
   - '&7location: &f{world} {x}, {y}, {z} &8| &7created by: &f{creator}'
   # The text or value for Alert Hover. Available options: Any valid string text
-  ALERT-HOVER: '&eclick to teleport to &f{player}'
+  ALERT-HOVER: '&ejump to &f{player}'
 ```
 
 </details>

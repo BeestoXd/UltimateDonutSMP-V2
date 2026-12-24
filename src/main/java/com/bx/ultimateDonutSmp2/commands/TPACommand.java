@@ -47,7 +47,7 @@ public class TPACommand implements CommandExecutor {
             case "tpacancel" -> {
                 plugin.getTPAManager().cancelRequestsByRequester(player.getUniqueId());
                 plugin.getCrossServerManager().teleportRequests().cancelAll(player.getUniqueId());
-                send(player, plugin.getConfigManager().getMessage("TPA.CANCELLED-REQUESTS"));
+                send(player, plugin.getConfigManager().getMessage("TPA.WITHDRAWN"));
             }
             default -> {
             }
@@ -74,8 +74,8 @@ public class TPACommand implements CommandExecutor {
             return;
         }
         if (target == null || target.equals(player)) {
-            send(player, target == null ? "&cPlayer not online."
-                    : plugin.getConfigManager().getMessage("TPA.CANNOT-INVITE-YOURSELF"));
+            send(player, target == null ? "&cThat player is offline."
+                    : plugin.getConfigManager().getMessage("TPA.SELF-INVITE-BLOCKED"));
             return;
         }
 
@@ -92,7 +92,7 @@ public class TPACommand implements CommandExecutor {
         if (plugin.getFriendsManager() != null && plugin.getFriendsManager().isTpaAutoAcceptEnabled(player.getUniqueId(), target.getUniqueId())) {
             plugin.getSpigotScheduler().runEntity(player, () -> {
                 plugin.getTeleportManager().queue(player, target.getLocation(), "TPA", null);
-                send(player, plugin.getConfigManager().getMessage("TPA.YOUR-REQUEST-ACCEPTED", "{player}", target.getName()));
+                send(player, plugin.getConfigManager().getMessage("TPA.TARGET-SAID-YES", "{player}", target.getName()));
                 target.sendMessage(ColorUtils.toComponent("&7Auto-accepted teleport request from &b" + player.getName() + "&7."));
             });
             return;
@@ -108,10 +108,10 @@ public class TPACommand implements CommandExecutor {
                     return;
                 }
 
-                send(player, plugin.getConfigManager().getMessage("TPA.INVITE-SENT", "{player}", publicName(target)));
+                send(player, plugin.getConfigManager().getMessage("TPA.INVITE-DELIVERED", "{player}", publicName(target)));
                 send(player, "&7Your /tpa request was stored in &b" + publicName(target)
                         + "&7's queue &8(#" + queuePosition + "&8).");
-                playNotification(player, "TPA.REQUEST-SENT");
+                playNotification(player, "TPA.REQUEST-OUT");
                 return;
             } else if (choice == com.bx.ultimateDonutSmp2.models.ThreeChoice.FRIENDS_FOLLOWED) {
                 boolean isFriendOrFollowed = plugin.getFriendsManager() != null && plugin.getFriendsManager().isFollowing(target.getUniqueId(), player.getUniqueId());
@@ -129,12 +129,12 @@ public class TPACommand implements CommandExecutor {
                 return;
             }
 
-            send(player, plugin.getConfigManager().getMessage("TPA.INVITE-SENT", "{player}", publicName(target)));
+            send(player, plugin.getConfigManager().getMessage("TPA.INVITE-DELIVERED", "{player}", publicName(target)));
             if (queuePosition > 1) {
                 send(player, "&7Your /tpa request was stored in &b" + publicName(target)
                         + "&7's auto-accept queue &8(#" + queuePosition + "&8).");
             }
-            playNotification(player, "TPA.REQUEST-SENT");
+            playNotification(player, "TPA.REQUEST-OUT");
             plugin.getTPAManager().processQueuedAutoRequests(target.getUniqueId());
             return;
         }
@@ -143,8 +143,8 @@ public class TPACommand implements CommandExecutor {
             sendAlreadySent(player, target);
             return;
         }
-        send(player, plugin.getConfigManager().getMessage("TPA.INVITE-SENT", "{player}", publicName(target)));
-        playNotification(player, "TPA.REQUEST-SENT");
+        send(player, plugin.getConfigManager().getMessage("TPA.INVITE-DELIVERED", "{player}", publicName(target)));
+        playNotification(player, "TPA.REQUEST-OUT");
         sendIncomingRequest(player, target, false);
     }
 
@@ -164,8 +164,8 @@ public class TPACommand implements CommandExecutor {
             return;
         }
         if (target == null || target.equals(player)) {
-            send(player, target == null ? "&cPlayer not online."
-                    : plugin.getConfigManager().getMessage("TPA.CANNOT-INVITE-YOURSELF"));
+            send(player, target == null ? "&cThat player is offline."
+                    : plugin.getConfigManager().getMessage("TPA.SELF-INVITE-BLOCKED"));
             return;
         }
 
@@ -182,7 +182,7 @@ public class TPACommand implements CommandExecutor {
         if (plugin.getFriendsManager() != null && plugin.getFriendsManager().isTpaAutoAcceptEnabled(player.getUniqueId(), target.getUniqueId())) {
             plugin.getSpigotScheduler().runEntity(target, () -> {
                 plugin.getTeleportManager().queue(target, player.getLocation(), "TPAHERE", null);
-                send(player, plugin.getConfigManager().getMessage("TPA.YOUR-REQUEST-HERE-ACCEPTED", "{player}", target.getName()));
+                send(player, plugin.getConfigManager().getMessage("TPA.TARGET-SAID-YES-HERE", "{player}", target.getName()));
                 target.sendMessage(ColorUtils.toComponent("&7Auto-accepted teleport request from &b" + player.getName() + "&7."));
             });
             return;
@@ -198,10 +198,10 @@ public class TPACommand implements CommandExecutor {
                     return;
                 }
 
-                send(player, plugin.getConfigManager().getMessage("TPA.INVITE-HERE-SENT", "{player}", publicName(target)));
+                send(player, plugin.getConfigManager().getMessage("TPA.HERE-INVITE-DELIVERED", "{player}", publicName(target)));
                 send(player, "&7Your /tpahere request was added to &b" + publicName(target)
                         + "&7's queue &8(#" + queuePosition + "&8).");
-                playNotification(player, "TPA.REQUEST-SENT");
+                playNotification(player, "TPA.REQUEST-OUT");
                 return;
             } else if (choice == com.bx.ultimateDonutSmp2.models.ThreeChoice.FRIENDS_FOLLOWED) {
                 boolean isFriendOrFollowed = plugin.getFriendsManager() != null && plugin.getFriendsManager().isFollowing(target.getUniqueId(), player.getUniqueId());
@@ -219,12 +219,12 @@ public class TPACommand implements CommandExecutor {
                 return;
             }
 
-            send(player, plugin.getConfigManager().getMessage("TPA.INVITE-HERE-SENT", "{player}", publicName(target)));
+            send(player, plugin.getConfigManager().getMessage("TPA.HERE-INVITE-DELIVERED", "{player}", publicName(target)));
             if (queuePosition > 1) {
                 send(player, "&7Your /tpahere request was added to &b" + publicName(target)
                         + "&7's auto-accept queue &8(#" + queuePosition + "&8).");
             }
-            playNotification(player, "TPA.REQUEST-SENT");
+            playNotification(player, "TPA.REQUEST-OUT");
             plugin.getTPAManager().processQueuedAutoRequests(target.getUniqueId());
             return;
         }
@@ -233,8 +233,8 @@ public class TPACommand implements CommandExecutor {
             sendAlreadySent(player, target);
             return;
         }
-        send(player, plugin.getConfigManager().getMessage("TPA.INVITE-HERE-SENT", "{player}", publicName(target)));
-        playNotification(player, "TPA.REQUEST-SENT");
+        send(player, plugin.getConfigManager().getMessage("TPA.HERE-INVITE-DELIVERED", "{player}", publicName(target)));
+        playNotification(player, "TPA.REQUEST-OUT");
         sendIncomingRequest(player, target, true);
     }
 
@@ -259,9 +259,9 @@ public class TPACommand implements CommandExecutor {
         if (targetData != null && !targetData.isTeleportAlertsEnabled()) {
             return;
         }
-        playNotification(target, "TPA.REQUEST-RECEIVED");
+        playNotification(target, "TPA.REQUEST-IN");
         String message = plugin.getConfigManager().getMessage(
-                tpaHere ? "TPA.REQUEST-HERE-RECEIVED" : "TPA.REQUEST-RECEIVED", "{player}", requesterDisplayName);
+                tpaHere ? "TPA.HERE-REQUEST-IN" : "TPA.REQUEST-IN", "{player}", requesterDisplayName);
         boolean sent = ChatClickMessages.sendInstantAction(plugin, target, message, "&eClick to accept", clicker -> {
             if (plugin.getCrossServerManager().teleportRequests().isWaiting(clicker.getUniqueId(), requesterName, tpaHere)) {
                 clicker.closeInventory();
@@ -298,7 +298,7 @@ public class TPACommand implements CommandExecutor {
                 if (plugin.getCrossServerManager().teleportRequests().accept(player, args[0])) {
                     return;
                 }
-                send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUEST", "{player}", args[0]));
+                send(player, plugin.getConfigManager().getMessage("TPA.NOTHING-PENDING", "{player}", args[0]));
                 return;
             }
             plugin.getTPAManager().acceptPendingFrom(player, requester.getUniqueId());
@@ -327,7 +327,7 @@ public class TPACommand implements CommandExecutor {
                 if (plugin.getCrossServerManager().teleportRequests().deny(player, args[0])) {
                     return;
                 }
-                send(player, plugin.getConfigManager().getMessage("TPA.NO-REQUEST", "{player}", args[0]));
+                send(player, plugin.getConfigManager().getMessage("TPA.NOTHING-PENDING", "{player}", args[0]));
                 return;
             }
         } else {
@@ -349,7 +349,7 @@ public class TPACommand implements CommandExecutor {
     }
 
     private void sendAlreadySent(Player player, Player target) {
-        send(player, plugin.getConfigManager().getMessage("TPA.ALREADY-SENT", "{player}", publicName(target)));
+        send(player, plugin.getConfigManager().getMessage("TPA.STILL-WAITING", "{player}", publicName(target)));
     }
 
     private void send(Player player, String message) {
@@ -370,9 +370,9 @@ public class TPACommand implements CommandExecutor {
             }
 
             if (alertsEnabled) {
-                playNotification(target, "TPA.REQUEST-RECEIVED");
+                playNotification(target, "TPA.REQUEST-IN");
 
-                String messagePath = tpaHere ? "TPA.REQUEST-HERE-RECEIVED" : "TPA.REQUEST-RECEIVED";
+                String messagePath = tpaHere ? "TPA.HERE-REQUEST-IN" : "TPA.REQUEST-IN";
                 String message = plugin.getConfigManager().getMessage(messagePath, "{player}", requesterDisplayName);
                 sendClickableAccept(target, message, requesterUuid, requesterName, tpaHere);
 
@@ -415,7 +415,7 @@ public class TPACommand implements CommandExecutor {
     private void nameTheCommand(Player target, String requesterName) {
         if (BedrockPlayers.isBedrock(target)) {
             send(target, plugin.getConfigManager().getMessage(
-                    "TPA.OR-TYPE-COMMAND", "{command}", "/tpaccept " + requesterName));
+                    "TPA.INVITE-COMMAND-LINE", "{command}", "/tpaccept " + requesterName));
         }
     }
 

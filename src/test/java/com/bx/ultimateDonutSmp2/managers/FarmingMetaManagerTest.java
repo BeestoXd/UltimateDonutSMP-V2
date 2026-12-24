@@ -126,8 +126,8 @@ class FarmingMetaManagerTest {
 
     private YamlConfiguration metaConfig(double multiplier, List<String> items) {
         YamlConfiguration worthConfig = new YamlConfiguration();
-        worthConfig.set("TYPE.CROPS.KELP", 8.0D);
-        worthConfig.set("TYPE.ORES.IRON_INGOT", 5.0D);
+        worthConfig.set("PRICES.CROPS.KELP", 8.0D);
+        worthConfig.set("PRICES.ORES.IRON_INGOT", 5.0D);
         worthConfig.set("META.ENABLED", true);
         worthConfig.set("META.MULTIPLIER", multiplier);
         worthConfig.set("META.INTERVAL_DAYS", 14);

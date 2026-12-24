@@ -286,7 +286,7 @@ public class ServerWipeManager {
             moveResetWorlds(validation, backupDirectory, movedPaths);
 
             double startingMoney = plugin.getConfigManager().getConfig()
-                    .getDouble("SETTINGS.MONEY-PER-DEFAULT", 1000D);
+                    .getDouble("SETTINGS.STARTING-BALANCE", 1000D);
             DatabaseManager.ServerWipeResult result = plugin.getDatabaseManager()
                     .resetForServerWipe(startingMoney, new LinkedHashSet<>(validation.worlds()), wipeId);
             databaseCommitted = true;

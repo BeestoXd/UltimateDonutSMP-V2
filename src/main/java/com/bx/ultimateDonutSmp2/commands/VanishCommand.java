@@ -26,7 +26,7 @@ public class VanishCommand implements CommandExecutor {
 
         if (!plugin.getStaffModeManager().canUseVanish(player)) {
             player.sendMessage(ColorUtils.toComponent(
-                    plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou do not have permission.")
+                    plugin.getStaffModeManager().getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
             ));
             return true;
         }

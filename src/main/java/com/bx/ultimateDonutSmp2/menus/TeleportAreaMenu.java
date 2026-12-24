@@ -69,7 +69,7 @@ public abstract class TeleportAreaMenu extends BaseMenu {
             randomAreaCount++;
             List<String> lore = replaceAreaPlaceholders(area.lore(), area);
             if (canDeleteArea(player, area)) {
-                lore.add("&cRight-click to delete");
+                lore.add("&cRight-click deletes this area");
             }
 
             set(area.slot(), ItemUtils.createItem(
@@ -104,7 +104,7 @@ public abstract class TeleportAreaMenu extends BaseMenu {
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
         if (randomEnabled && slot == getRandomSlot()) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             SpawnManager.TeleportArea randomArea = plugin.getSpawnManager().getRandomArea(getAreaType());
             if (randomArea == null) {
                 player.sendMessage(ColorUtils.toComponent("&cNo valid area is available right now."));
@@ -115,7 +115,7 @@ public abstract class TeleportAreaMenu extends BaseMenu {
         }
 
         if (slot == unsetBarrierSlot) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             player.sendMessage(ColorUtils.toComponent("&cThis " + getLocationLabel() + " location is not set."));
             return;
         }
@@ -125,7 +125,7 @@ public abstract class TeleportAreaMenu extends BaseMenu {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
         if (canDeleteArea(player, area) && clickType.isRightClick()) {
             new TeleportAreaDeleteConfirmMenu(plugin, area).open(player);
             return;
@@ -141,7 +141,7 @@ public abstract class TeleportAreaMenu extends BaseMenu {
         }
 
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        String path = getMenuPath() + ".RANDOM-BUTTON";
+        String path = getMenuPath() + ".ANY-AREA-BUTTON";
         randomEnabled = true;
 
         set(slot, ItemUtils.createItem(
@@ -173,7 +173,7 @@ public abstract class TeleportAreaMenu extends BaseMenu {
     }
 
     private int getRandomSlot() {
-        return plugin.getConfigManager().getMenus().getInt(getMenuPath() + ".RANDOM-BUTTON.SLOT", -1);
+        return plugin.getConfigManager().getMenus().getInt(getMenuPath() + ".ANY-AREA-BUTTON.SLOT", -1);
     }
 
     private List<String> replaceAreaPlaceholders(List<String> lines, SpawnManager.TeleportArea area) {

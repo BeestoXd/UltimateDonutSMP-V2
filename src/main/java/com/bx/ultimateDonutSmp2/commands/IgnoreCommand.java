@@ -38,7 +38,7 @@ public class IgnoreCommand implements CommandExecutor {
         }
 
         if (!PermissionUtils.has(player, PERMISSION)) {
-            send(player, message("NO-PERMISSION", "&cYou do not have permission."));
+            send(player, message("NO-PERMISSION", "&cYou are not allowed to do that."));
             return true;
         }
 
@@ -57,12 +57,12 @@ public class IgnoreCommand implements CommandExecutor {
 
         ResolvedTarget target = resolveTarget(player, args[0]);
         if (target == null) {
-            send(player, message("PLAYER-NOT-FOUND", "&cPlayer not found."));
+            send(player, message("PLAYER-NOT-FOUND", "&cNo player with that name was found."));
             return true;
         }
 
         if (player.getUniqueId().equals(target.uuid())) {
-            send(player, message("CANNOT-IGNORE-SELF", "&cYou cannot ignore yourself."));
+            send(player, message("CANNOT-IGNORE-SELF", "&cYour own name can't go on the ignore list."));
             return true;
         }
 
@@ -74,14 +74,14 @@ public class IgnoreCommand implements CommandExecutor {
         IgnoreManager.ToggleResult result = plugin.getIgnoreManager()
                 .toggleIgnore(player, target.uuid(), target.name());
         if (result.action() == IgnoreManager.ToggleAction.ADDED) {
-            send(player, message("ADDED", "&7%player% &chas been added to your ignore list.")
+            send(player, message("ADDED", "&7You no longer see messages from &c%player%&7.")
                     .replace("%player%", target.name()));
             return true;
         }
 
         if (result.action() == IgnoreManager.ToggleAction.REMOVED) {
             String displayName = result.entry() == null ? target.name() : result.entry().ignoredNameSnapshot();
-            send(player, message("REMOVED", "&7%player% &chas been removed from your ignore list.")
+            send(player, message("REMOVED", "&7You see messages from &a%player% &7again.")
                     .replace("%player%", displayName));
             return true;
         }
@@ -102,7 +102,7 @@ public class IgnoreCommand implements CommandExecutor {
             return;
         }
 
-        send(player, message("REMOVED", "&7%player% &chas been removed from your ignore list.")
+        send(player, message("REMOVED", "&7You see messages from &a%player% &7again.")
                 .replace("%player%", target.name()));
     }
 

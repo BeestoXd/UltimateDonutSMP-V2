@@ -207,7 +207,7 @@ public class ShardManager {
         data.addShards(amount);
         if (showMessage) {
             String msg = plugin.getConfigManager().getConfig()
-                    .getString("SETTINGS.SHARDS-KILL-MESSAGE", "+{amount_formatted}")
+                    .getString("SETTINGS.KILL-SHARD-MESSAGE", "+{amount_formatted}")
                     .replace("{shards}", String.valueOf(amount))
                     .replace("{amount}", String.valueOf(amount))
                     .replace("{shards_formatted}", plugin.getCurrencyManager().formatShards(amount))
@@ -218,7 +218,7 @@ public class ShardManager {
 
     public long rollKillReward() {
         FileConfiguration config = plugin.getConfigManager().getConfig();
-        long fallback = Math.max(0L, config.getLong("SETTINGS.SHARDS-PER-KILL", 1L));
+        long fallback = Math.max(0L, config.getLong("SETTINGS.KILL-SHARD-REWARD", 1L));
         return rollKillReward(
                 normalizeKillRewardRange(
                         numericLong(config.get("SETTINGS.SHARDS-PER-KILL-MIN")),
@@ -262,7 +262,7 @@ public class ShardManager {
 
     public long getKillRewardCooldownMillis() {
         return normalizeKillRewardCooldownMillis(
-                plugin.getConfigManager().getConfig().getLong("SETTINGS.SHARDS-KILL-COOLDOWN-SECONDS", 600L)
+                plugin.getConfigManager().getConfig().getLong("SETTINGS.KILL-SHARD-COOLDOWN-SECONDS", 600L)
         );
     }
 
@@ -303,7 +303,7 @@ public class ShardManager {
             return;
         }
         String template = plugin.getConfigManager().getConfig()
-                .getString("SETTINGS.SHARDS-KILL-COOLDOWN-MESSAGE", "");
+                .getString("SETTINGS.KILL-SHARD-COOLDOWN-MESSAGE", "");
         if (template == null || template.isBlank()) {
             return;
         }
@@ -383,7 +383,7 @@ public class ShardManager {
 
     public int getMultiplier(UUID uuid) {
         if (hasBooster(uuid)) {
-            return plugin.getConfigManager().getConfig().getInt("SHARDS.BOOSTER-MULTIPLIER", 4);
+            return plugin.getConfigManager().getConfig().getInt("SHARDS.BOOSTER-INCOME-MULTIPLIER", 4);
         }
         return 1;
     }
@@ -405,7 +405,7 @@ public class ShardManager {
         int killMultiplier = config.getInt("SHARDS.BOOSTER-KILL-MULTIPLIER", 0);
         return Math.max(1, killMultiplier > 0
                 ? killMultiplier
-                : config.getInt("SHARDS.BOOSTER-MULTIPLIER", 4));
+                : config.getInt("SHARDS.BOOSTER-INCOME-MULTIPLIER", 4));
     }
 
     /** Multiplies a reward without overflowing when the configured range is extreme. */
@@ -421,8 +421,8 @@ public class ShardManager {
     public String formatKillRewardMessage(long amount, long multiplier) {
         boolean boosted = multiplier > 1;
         String path = boosted
-                ? "SETTINGS.SHARDS-KILL-MESSAGE-BOOSTED"
-                : "SETTINGS.SHARDS-KILL-MESSAGE";
+                ? "SETTINGS.KILL-SHARD-MESSAGE-BOOSTED"
+                : "SETTINGS.KILL-SHARD-MESSAGE";
         String fallback = boosted
                 ? "+{amount_formatted} &7(&ax{multiplier}&7)"
                 : "+{amount_formatted}";
@@ -497,7 +497,7 @@ public class ShardManager {
             return;
         }
 
-        String expiredMessage = plugin.getConfigManager().getMessage("SHARD-BOOSTER.EXPIRED");
+        String expiredMessage = plugin.getConfigManager().getMessage("BOOSTER.EXPIRED");
         player.sendMessage(com.bx.ultimateDonutSmp2.utils.ColorUtils.toComponent(expiredMessage));
         SoundUtils.play(player, plugin.getConfigManager().getSound("AMETHYST.EXPIRED"));
     }
@@ -743,7 +743,7 @@ public class ShardManager {
 
     public boolean isEverywhereEnabled() {
         return isEnabled()
-                && plugin.getConfigManager().getConfig().getBoolean("SHARDS.EVERYWHERE.ENABLED", true);
+                && plugin.getConfigManager().getConfig().getBoolean("SHARDS.SERVER-WIDE.ENABLED", true);
     }
 
     public boolean isEnabled() {
@@ -751,16 +751,16 @@ public class ShardManager {
     }
 
     public int getEverywhereEveryMinutes() {
-        return plugin.getConfigManager().getConfig().getInt("SHARDS.EVERYWHERE.EVERY", 3);
+        return plugin.getConfigManager().getConfig().getInt("SHARDS.SERVER-WIDE.INTERVAL-MINUTES", 3);
     }
 
     public long getEverywhereAmount() {
-        return plugin.getConfigManager().getConfig().getLong("SHARDS.EVERYWHERE.AMOUNT", 1);
+        return plugin.getConfigManager().getConfig().getLong("SHARDS.SERVER-WIDE.AMOUNT", 1);
     }
 
     public String getEverywhereRequiredPermission() {
         return emptyToNull(plugin.getConfigManager().getConfig()
-                .getString("SHARDS.EVERYWHERE.REQUIRED-PERMISSION", "ultimatedonutsmp2.shards.everywhere"));
+                .getString("SHARDS.SERVER-WIDE.REQUIRED-PERMISSION", "ultimatedonutsmp2.shards.everywhere"));
     }
 
     public boolean hasEverywherePermission(Player player) {
@@ -774,7 +774,7 @@ public class ShardManager {
 
     public int getEverywhereRecentMovementWindowSeconds() {
         int configured = Math.max(0, plugin.getConfigManager().getConfig()
-                .getInt("SHARDS.EVERYWHERE.RECENT-MOVEMENT-WINDOW", 15));
+                .getInt("SHARDS.SERVER-WIDE.RECENT-MOVEMENT-WINDOW", 15));
         if (configured <= 0) {
             return 0;
         }
@@ -788,14 +788,14 @@ public class ShardManager {
         }
 
         return plugin.getConfigManager().getConfig()
-                .getStringList("SHARDS.EVERYWHERE.EXCLUDED-WORLDS")
+                .getStringList("SHARDS.SERVER-WIDE.SKIPPED-WORLDS")
                 .stream()
                 .anyMatch(world -> world.equalsIgnoreCase(worldName));
     }
 
     public boolean isEverywhereDisabledWhileInShardCuboid() {
         return plugin.getConfigManager().getConfig()
-                .getBoolean("SHARDS.EVERYWHERE.DISABLE-WHILE-IN-SHARD-CUBOID", false);
+                .getBoolean("SHARDS.SERVER-WIDE.DISABLE-WHILE-IN-SHARD-CUBOID", false);
     }
 
     public boolean isInShardCuboid(Player player) {
@@ -829,8 +829,8 @@ public class ShardManager {
     public String formatEverywhereRewardMessage(Player player, long amount, long multiplier) {
         boolean boosted = multiplier > 1;
         String path = boosted
-                ? "SHARDS.EVERYWHERE.RECEIVED-BOOSTED"
-                : "SHARDS.EVERYWHERE.RECEIVED";
+                ? "SHARDS.SERVER-WIDE.BOOSTED-REWARD-MESSAGE"
+                : "SHARDS.SERVER-WIDE.REWARD-MESSAGE";
         String fallback = boosted
                 ? "you received %amount_formatted% &7(&ax%multiplier%&7) &8[everywhere] &7(total: %total_formatted%&7)"
                 : "you received %amount_formatted% &8[everywhere] &7(total: %total_formatted%&7)";
@@ -919,11 +919,11 @@ public class ShardManager {
                     section.getString("REWARD-MESSAGE", "you received %amount_formatted% &7(total: %total_formatted%&7)"),
                     section.getString("BOOSTED-REWARD-MESSAGE", "you received %amount_formatted% &7(&ax%multiplier%&7) &7(total: %total_formatted%&7)"),
                     section.getString("LEAVE-MESSAGE", "&cshard reward cancelled &7(left %cuboid% zone)"),
-                    Math.max(1, section.getInt("AFK-TIME", cfg.getInt("AFK-SYSTEM.TIME", 180))),
+                    Math.max(1, section.getInt("AFK-TIME", cfg.getInt("IDLE-CHECK.AFTER-SECONDS", 180))),
                     emptyToNull(section.getString("AFK-CUBOID")),
-                    parseExplicitLocation(section.getString("AFK-LOCATION")),
-                    section.getString("AFK-MESSAGE", cfg.getString("AFK-SYSTEM.MESSAGE",
-                            "&7you have been moved to the afk area for being inactive in the shard zone.")),
+                    parseExplicitLocation(section.getString("AFK-POINT")),
+                    section.getString("AFK-MESSAGE", cfg.getString("IDLE-CHECK.MESSAGE",
+                            "&7You stopped moving in the shard zone, so you were taken to the AFK area.")),
                     section.getBoolean("TELEPORT-ON-AFK", true),
                     section.getBoolean("RESET-ON-LEAVE", cfg.getBoolean("SHARDS.RESET-ON-LEAVE", true)),
                     Math.max(0, section.getInt("RECENT-MOVEMENT-WINDOW", 15)),
@@ -932,7 +932,7 @@ public class ShardManager {
                             + plugin.getCurrencyManager().plural(CurrencyManager.CurrencyType.SHARDS)),
                     section.getString("AFK-PAUSED-MESSAGE", "&cyou are afk. move to resume shard gain"),
                     section.getString("EXCLUDED-WORLD-MESSAGE", "&cshards are disabled in this world"),
-                    section.getStringList("EXCLUDED-WORLDS").stream()
+                    section.getStringList("SKIPPED-WORLDS").stream()
                             .map(world -> world.toLowerCase(Locale.ROOT))
                             .collect(Collectors.toSet())
             );
@@ -947,23 +947,23 @@ public class ShardManager {
     private ShardCuboidConfig buildLegacyConfig(FileConfiguration cfg) {
         return new ShardCuboidConfig(
                 "legacy-spawn",
-                cfg.getString("AFK-SYSTEM.SPAWN-CUBOID-NAME", "spawn"),
+                cfg.getString("IDLE-CHECK.SPAWN-REGION", "spawn"),
                 null,
                 null,
                 0D,
                 0,
-                Math.max(1, cfg.getInt("SHARDS.EVERY", 1) * 60),
+                Math.max(1, cfg.getInt("SHARDS.INTERVAL-MINUTES", 1) * 60),
                 Math.max(1L, cfg.getLong("SHARDS.AMOUNT", 1L)),
-                cfg.getString("SHARDS.COUNTDOWN", "&7next reward in %time%"),
-                cfg.getString("SHARDS.RECEIVED", "you received %amount_formatted% &7(total: %total_formatted%&7)"),
-                cfg.getString("SHARDS.RECEIVED-BOOSTED", "you received %amount_formatted% &7(&ax%multiplier%&7) &7(total: %total_formatted%&7)"),
-                cfg.getString("SHARDS.CANCELLED-MESSAGE", "&cshard reward cancelled &7(left %cuboid% zone)"),
-                Math.max(1, cfg.getInt("AFK-SYSTEM.TIME", 180)),
-                emptyToNull(cfg.getString("AFK-SYSTEM.AFK-CUBOID-NAME")),
+                cfg.getString("SHARDS.COUNTDOWN-MESSAGE", "&7next reward in %time%"),
+                cfg.getString("SHARDS.REWARD-MESSAGE", "you received %amount_formatted% &7(total: %total_formatted%&7)"),
+                cfg.getString("SHARDS.BOOSTED-REWARD-MESSAGE", "you received %amount_formatted% &7(&ax%multiplier%&7) &7(total: %total_formatted%&7)"),
+                cfg.getString("SHARDS.LEAVE-MESSAGE", "&cshard reward cancelled &7(left %cuboid% zone)"),
+                Math.max(1, cfg.getInt("IDLE-CHECK.AFTER-SECONDS", 180)),
+                emptyToNull(cfg.getString("IDLE-CHECK.AFK-REGION")),
                 plugin.getSpawnManager().getAfkLocation(),
-                cfg.getString("AFK-SYSTEM.MESSAGE",
-                        "&7you have been moved to the afk area for being inactive in the spawn."),
-                cfg.getBoolean("AFK-SYSTEM.ENABLED", true),
+                cfg.getString("IDLE-CHECK.MESSAGE",
+                        "&7You stood still at spawn for a while, so you were taken to the AFK area."),
+                cfg.getBoolean("IDLE-CHECK.ENABLED", true),
                 cfg.getBoolean("SHARDS.RESET-ON-LEAVE", true),
                 15,
                 5,

@@ -41,9 +41,9 @@ class QuickBuyPricingWorthFloorTest {
         setupMockServer();
 
         YamlConfiguration worthConfig = new YamlConfiguration();
-        worthConfig.set("TYPE.ARMOR_AND_TOOLS.DIAMOND_SWORD", 50.0);
+        worthConfig.set("PRICES.GEAR.DIAMOND_SWORD", 50.0);
         worthConfig.set("TYPE.MINERALS.DIAMOND", 100.0);
-        worthConfig.set("TYPE.BOOK.ENCHANTED_BOOK:SHARPNESS:5", 1500.0);
+        worthConfig.set("PRICES.BOOK.ENCHANTED_BOOK:SHARPNESS:5", 1500.0);
 
         shopConfig = new YamlConfiguration();
         shopConfig.set("QUICK-BUY.PRICING.USE-AUCTION-HOUSE", true);
@@ -77,7 +77,7 @@ class QuickBuyPricingWorthFloorTest {
         ahField.set(configManager, ahConfig);
 
         YamlConfiguration menusConfig = new YamlConfiguration();
-        menusConfig.set("PROGRESS-MENU.ENABLED", true);
+        menusConfig.set("SELL-PROGRESS-MENU.ENABLED", true);
         Field menusField = ConfigManager.class.getDeclaredField("menus");
         menusField.setAccessible(true);
         menusField.set(configManager, menusConfig);
@@ -367,8 +367,8 @@ class QuickBuyPricingWorthFloorTest {
 
     @Test
     void enchantedBookFixedPriceReplacesWorth() throws Exception {
-        plugin.getConfigManager().getWorth().set("TYPE.BOOK.ENCHANTED_BOOK", 15.0);
-        plugin.getConfigManager().getWorth().set("TYPE.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
+        plugin.getConfigManager().getWorth().set("PRICES.BOOK.ENCHANTED_BOOK", 15.0);
+        plugin.getConfigManager().getWorth().set("PRICES.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
         YamlConfiguration loaded = new YamlConfiguration();
         loaded.loadFromString(String.join("\n",
                 "QUICK-BUY:",
@@ -393,7 +393,7 @@ class QuickBuyPricingWorthFloorTest {
 
     @Test
     void enchantedBookFixedPriceDoesNotApplyToAnotherLevel() {
-        plugin.getConfigManager().getWorth().set("TYPE.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
+        plugin.getConfigManager().getWorth().set("PRICES.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
         shopConfig.set("QUICK-BUY.PRICING.FIXED-ITEMS.ENCHANTED_BOOK:SHARPNESS:3", 23332.0);
 
         ShopManager.QuickBuyQuote quote = shopManager.resolveQuickBuyQuote(null, sharpnessBook(5), 1);
@@ -421,7 +421,7 @@ class QuickBuyPricingWorthFloorTest {
 
     @Test
     void specificEnchantedBookKeyBeatsTheMaterialPrice() {
-        plugin.getConfigManager().getWorth().set("TYPE.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
+        plugin.getConfigManager().getWorth().set("PRICES.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
         shopConfig.set("QUICK-BUY.PRICING.FIXED-ITEMS.ENCHANTED_BOOK", 20000.0);
         shopConfig.set("QUICK-BUY.PRICING.FIXED-ITEMS.ENCHANTED_BOOK:SHARPNESS:3", 23332.0);
 
@@ -435,7 +435,7 @@ class QuickBuyPricingWorthFloorTest {
 
     @Test
     void enchantedBookWithTwoStoredEnchantsDoesNotUseASingleEnchantKey() {
-        plugin.getConfigManager().getWorth().set("TYPE.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
+        plugin.getConfigManager().getWorth().set("PRICES.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
         shopConfig.set("QUICK-BUY.PRICING.FIXED-ITEMS.ENCHANTED_BOOK:SHARPNESS:3", 23332.0);
         ItemStack book = sharpnessBook(3);
         EnchantmentStorageMeta esm = (EnchantmentStorageMeta) book.getItemMeta();
@@ -449,7 +449,7 @@ class QuickBuyPricingWorthFloorTest {
 
     @Test
     void cheaperAuctionListingBeatsTheEnchantedBookFixedPrice() throws Exception {
-        plugin.getConfigManager().getWorth().set("TYPE.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
+        plugin.getConfigManager().getWorth().set("PRICES.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
         shopConfig.set("QUICK-BUY.PRICING.FIXED-ITEMS.ENCHANTED_BOOK:SHARPNESS:3", 23332.0);
         sharpnessBook(3);
         installListings(List.of(listing(Material.ENCHANTED_BOOK, 1, 1000.0)));
@@ -462,7 +462,7 @@ class QuickBuyPricingWorthFloorTest {
 
     @Test
     void moreExpensiveAuctionListingKeepsTheEnchantedBookFixedPrice() throws Exception {
-        plugin.getConfigManager().getWorth().set("TYPE.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
+        plugin.getConfigManager().getWorth().set("PRICES.BOOK.ENCHANTED_BOOK:SHARPNESS:3", 900.0);
         shopConfig.set("QUICK-BUY.PRICING.FIXED-ITEMS.ENCHANTED_BOOK:SHARPNESS:3", 23332.0);
         sharpnessBook(3);
         installListings(List.of(listing(Material.ENCHANTED_BOOK, 1, 30_000.0)));

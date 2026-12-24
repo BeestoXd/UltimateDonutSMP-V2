@@ -84,8 +84,8 @@ class RTPQueueManagerTest {
         rtpConfig.set("QUEUE.ENABLED", true);
         rtpConfig.set("QUEUE.MATCH-SIZE", matchSize);
         rtpConfig.set("QUEUE.WORLD", "world");
-        rtpConfig.set("WORLD-SETTINGS.world.MIN-RADIUS", 500);
-        rtpConfig.set("WORLD-SETTINGS.world.MAX-RADIUS", 5000);
+        rtpConfig.set("WORLD-RANGES.world.INNER-RADIUS", 500);
+        rtpConfig.set("WORLD-RANGES.world.OUTER-RADIUS", 5000);
         return rtpConfig;
     }
 
@@ -251,7 +251,7 @@ class RTPQueueManagerTest {
     @Test
     void queueWithoutWorldSettingsRefusesToJoin() throws Exception {
         YamlConfiguration rtpConfig = rtpConfig(2);
-        rtpConfig.set("WORLD-SETTINGS", null);
+        rtpConfig.set("WORLD-RANGES", null);
         RTPQueueManager queueManager = createQueueManager(rtpConfig);
 
         assertFalse(queueManager.join(createMockPlayer(UUID.randomUUID(), "First")));

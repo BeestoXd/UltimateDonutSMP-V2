@@ -29,7 +29,7 @@ public class RTPQueueCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!plugin.getConfigManager().isCommandEnabled("RTP")) {
-            player.sendMessage(ColorUtils.toComponent("&cRTP command is currently disabled."));
+            player.sendMessage(ColorUtils.toComponent("&cRandom teleport is switched off right now."));
             return true;
         }
 

@@ -21,8 +21,8 @@ class SellMultiplierToggleTest {
     @Test
     void multiplierDefaultsToEnabled() throws Exception {
         YamlConfiguration menus = new YamlConfiguration();
-        menus.set("PROGRESS-MENU.ENABLED", true);
-        menus.set("PROGRESS-MENU.LEVEL", List.of(100L, 500L, 1000L));
+        menus.set("SELL-PROGRESS-MENU.ENABLED", true);
+        menus.set("SELL-PROGRESS-MENU.LEVEL", List.of(100L, 500L, 1000L));
 
         ShopManager shopManager = createShopManager(menus);
 
@@ -40,8 +40,8 @@ class SellMultiplierToggleTest {
     @Test
     void multiplierDisabledPinsMultiplierToOneAndPausesProgression() throws Exception {
         YamlConfiguration menus = new YamlConfiguration();
-        menus.set("PROGRESS-MENU.ENABLED", false);
-        menus.set("PROGRESS-MENU.LEVEL", List.of(100L, 500L, 1000L));
+        menus.set("SELL-PROGRESS-MENU.ENABLED", false);
+        menus.set("SELL-PROGRESS-MENU.LEVEL", List.of(100L, 500L, 1000L));
 
         ShopManager shopManager = createShopManager(menus);
 

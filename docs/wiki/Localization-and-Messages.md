@@ -42,12 +42,12 @@ Aliases work: `en`, `english`, `id`, `pt-BR`. Language is **server-wide** — no
 
 | Section | Keys | Holds |
 | :--- | ---: | :--- |
-| `MESSAGES` | 541 | Command and chat replies |
-| `MENUS` | 490 | Chest GUI titles and lore |
-| `CONFIG` | 347 | Overrides for text inside feature YAML |
-| `BUILTIN` | 1,327 | Hash keys — translate values, never rename keys |
-| `ORDERS` | 143 | Orders board |
-| Other | ~71 | Death messages, time units, Quick Buy, common, display, meta |
+| `MESSAGES` | 558 | Command and chat replies |
+| `MENUS` | 470 | Chest GUI titles and lore |
+| `CONFIG` | 480 | Overrides for text inside feature YAML |
+| `BUILTIN` | 1,156 | Hash keys — translate values, never rename keys |
+| `ORDERS` | 146 | Orders board |
+| Other | ~130 | Death messages, time units, Quick Buy, common, display, meta |
 
 ---
 
@@ -71,8 +71,7 @@ Not overlaid (edit the file itself): `config.yml`, `database.yml`, `discord.yml`
 `scoreboard.yml`, `sounds.yml`, `filter.yml`, `hide.yml`, `anvil-moderation.yml`,
 `enchantments.yml`, `offenses.yml`.
 
-`CONFIG.HIDE`, `CONFIG.ENCHANTMENTS`, and `CONFIG.BILLFORD` exist in the language files but
-nothing reads them.
+`CONFIG.HIDE` and `CONFIG.ENCHANTMENTS` exist in the language files but nothing reads them.
 
 ---
 

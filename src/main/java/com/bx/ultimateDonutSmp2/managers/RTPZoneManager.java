@@ -39,28 +39,28 @@ public class RTPZoneManager {
     public void reloadSettings() {
         hardClearActiveTitles();
         enabled = plugin.getFeatureManager().isEnabled(FeatureManager.Feature.RTP_ZONE)
-                && plugin.getConfigManager().getConfig().getBoolean("RTP-ZONE.ENABLED", true);
-        cuboidName = plugin.getConfigManager().getConfig().getString("RTP-ZONE.CUBOID", "");
-        countdownSeconds = Math.max(1, plugin.getConfigManager().getConfig().getInt("RTP-ZONE.EVERY", 30));
+                && plugin.getConfigManager().getConfig().getBoolean("GROUP-RTP.ENABLED", true);
+        cuboidName = plugin.getConfigManager().getConfig().getString("GROUP-RTP.CUBOID", "");
+        countdownSeconds = Math.max(1, plugin.getConfigManager().getConfig().getInt("GROUP-RTP.INTERVAL-SECONDS", 30));
         titleFadeOutTicks = normalizeTitleFadeOutTicks(
-                plugin.getConfigManager().getConfig().getInt("RTP-ZONE.TITLE-FADE-OUT-TICKS", 10)
+                plugin.getConfigManager().getConfig().getInt("GROUP-RTP.TITLE-FADE-OUT-TICKS", 10)
         );
-        titleTemplate = plugin.getConfigManager().getConfig().getString("RTP-ZONE.TITLE", "&c&lrtp zone");
-        subtitleTemplate = plugin.getConfigManager().getConfig().getString("RTP-ZONE.SUB-TITLE", "&fteleporting in %countdown%");
+        titleTemplate = plugin.getConfigManager().getConfig().getString("GROUP-RTP.TITLE", "&c&lGroup Teleport");
+        subtitleTemplate = plugin.getConfigManager().getConfig().getString("GROUP-RTP.SUBTITLE", "&fLeaving in %countdown%");
         cancelledMessage = plugin.getConfigManager().getConfig().getString(
-                "RTP-ZONE.CANCELLED-MESSAGE",
+                "GROUP-RTP.CANCELLED-MESSAGE",
                 "&crtp cancelled because you left the zone."
         );
         failedMessage = plugin.getConfigManager().getConfig().getString(
-                "RTP-ZONE.FAILED-MESSAGE",
+                "GROUP-RTP.FAILED-MESSAGE",
                 "&ccould not find a safe rtp zone location."
         );
-        successMessage = plugin.getConfigManager().getConfig().getString("RTP-ZONE.SUCCESS-MESSAGE", "");
-        countdownSound = plugin.getConfigManager().getSound("RTP-ZONE.COUNTDOWN");
+        successMessage = plugin.getConfigManager().getConfig().getString("GROUP-RTP.SUCCESS-MESSAGE", "");
+        countdownSound = plugin.getConfigManager().getSound("GROUP-RTP.COUNTDOWN");
         if (countdownSound == null || countdownSound.isBlank()) {
             countdownSound = plugin.getConfigManager().getSound("TELEPORT.COUNTDOWN");
         }
-        cancelledSound = plugin.getConfigManager().getSound("RTP-ZONE.CANCELLED");
+        cancelledSound = plugin.getConfigManager().getSound("GROUP-RTP.CANCELLED");
         if (cancelledSound == null || cancelledSound.isBlank()) {
             cancelledSound = plugin.getConfigManager().getSound("TELEPORT.CANCELLED");
         }
