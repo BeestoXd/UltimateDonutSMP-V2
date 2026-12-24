@@ -628,11 +628,6 @@ MENUS:
         LORE:
         - '&7Notify when items are bought/sold'
         - '&fNow: {status}'
-      AMETHYST_BREAK_MESSAGES:
-        DISPLAY-NAME: '&#6BF18DAmethyst break messages'
-        LORE:
-        - '&7Show message when amethyst cluster breaks'
-        - '&fNow: {status}'
       DUEL_REQUESTS:
         DISPLAY-NAME: '&#6BF18DDuel requests'
         LORE:
@@ -1448,14 +1443,10 @@ CONFIG:
       SEARCHES-FULL: '&cAll search slots are taken. Try again in a moment.'
       WORLD-MISSING: '&cThere is no world with that name.'
       SEARCHING: '&aLooking for safe ground in {world}...'
-      TP-WARNING: '&eDo not move for &b{countdown}&e seconds or the teleport will
-        be canceled.'
-      SEARCH-ACTIONBAR: '&7Searching {world}... &b{elapsed}s &8(&f{attempts}/{max_attempts}&8)'
       SEARCH-FOUND-ACTIONBAR: '&aSafe location found in {world}! &7Preparing teleport...'
       NOTHING-FOUND: '&cNo safe ground after %attempts% tries. Give it another go.'
       DESTINATION-CLOSED: '&cThat world is closed for random teleports.'
       SEARCH-FOUND-ACTIONBAR-HIDDEN: '&aFound safe location'
-      SAFE-LOCATION-FOUND-HIDDEN: '&aSafe location found! Teleporting you blindly...'
       QUEUE-JOINED: '&eRTP slots are full. You are in queue at position &#4B72FF#{position}&e
         (Priority: &f{priority}&e).'
       QUEUE-POSITION: '&7Waiting for RTP slot... Your current position: &#4B72FF#{position}&7.'
@@ -1568,8 +1559,6 @@ CONFIG:
       PREFIX: '&#9B59B6[Amethyst] &r'
       EXPIRED: '{prefix}&#BDC3C7Your &e{tool} &7has &cexpired &7and self-destructed!'
       EXCLUDED-WORLD: '{prefix}&#BDC3C7Amethyst Tools cannot be used in this world.'
-      DRILL-BREAK: '{prefix}&#BDC3C7&eAmethyst Drill &7broke &e{count} &7blocks.'
-      CHOP-BREAK: '{prefix}&#BDC3C7&eAmethyst Felling Axe &7chopped &e{count} &7logs.'
       SELL-SUCCESS: '{prefix}&#BDC3C7Sold all chest contents for &a${amount}&7.'
       SELL-EMPTY: '{prefix}&#BDC3C7That chest is empty or has no sellable items.'
       SELL-FAILED: '{prefix}&#BDC3C7The sale failed. no items were removed.'

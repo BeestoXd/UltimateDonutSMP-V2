@@ -37,7 +37,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
             "ENTITY_SWEEP_NOTICES",
             "ACCEPT_TPA", "ACCEPT_TPAHERE", "ACCEPT_PAYMENTS", "PRICE_TAGS", "MONEY_NAMETAGS",
             "JOIN_QUIT_NOTICES", "PAYMENT_NOTICES", "ADVANCEMENT_MESSAGES", "AUCTION_NOTIFICATIONS",
-            "AMETHYST_BREAK_MESSAGES", "DUEL_REQUESTS", "DEATH_NOTICES", "KEY_ALL_NOTIFICATIONS",
+            "DUEL_REQUESTS", "DEATH_NOTICES", "KEY_ALL_NOTIFICATIONS",
             "QUICK_AUCTION_SELL", "ORDER_NOTIFICATIONS", "MOB_FREE_ZONE", "PHANTOM_FREE_ZONE",
             "NIGHT_VISION", "BOUNTY_NOTICES", "SHOW_SCOREBOARD", "SHOW_MONEY", "SHOW_SHARDS",
             "SHOW_KILLS", "SHOW_DEATHS", "SHOW_PLAYTIME", "SCOREBOARD_STYLE", "COMBAT_TIMER"
@@ -247,8 +247,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
                     !data.isQuietSpawnEnabled(), data::setQuietSpawnEnabled);
             case "ENTITY_SWEEP_NOTICES" -> toggle(player, "Entity Sweep Notices",
                     !data.isClearEntitiesMessagesEnabled(), data::setClearEntitiesMessagesEnabled);
-            case "AMETHYST_BREAK_MESSAGES" -> toggle(player, "Amethyst Break Messages",
-                    !data.isAmethystBreakMessagesEnabled(), data::setAmethystBreakMessagesEnabled);
             case "KEY_ALL_NOTIFICATIONS" -> toggle(player, "Key-All Notifications",
                     !data.isKeyAllNotificationsEnabled(), data::setKeyAllNotificationsEnabled);
             case "TPA_PROMPTS" -> toggle(player, "Ask Before Tpa",
@@ -430,7 +428,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
             case "DUEL_MUSIC" -> state(data.isDuelMusicEnabled());
             case "QUIET_SPAWN" -> state(data.isQuietSpawnEnabled());
             case "ENTITY_SWEEP_NOTICES" -> state(data.isClearEntitiesMessagesEnabled());
-            case "AMETHYST_BREAK_MESSAGES" -> state(data.isAmethystBreakMessagesEnabled());
             case "KEY_ALL_NOTIFICATIONS" -> state(data.isKeyAllNotificationsEnabled());
             case "TPA_PROMPTS" -> state(data.isTpaConfirmMenuEnabled());
             case "ACCEPT_TPAHERE" -> new ButtonState(formatThreeChoice(data.getTpaHereRequestsChoice()), true);

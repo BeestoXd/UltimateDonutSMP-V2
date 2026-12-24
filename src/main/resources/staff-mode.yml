@@ -274,10 +274,6 @@ MESSAGES:
   SPECTATOR-ON: '&aSpectator enabled.'
   # The text or value for Spectator Off. Available options: Any valid string text
   SPECTATOR-OFF: '&cSpectator disabled.'
-  # The text or value for Random Teleport No Target. Available options: Any valid string text
-  RANDOM-TELEPORT-NO-TARGET: '&cNo eligible player found.'
-  # The text or value for Random Teleport Success. Available options: Any valid string text
-  RANDOM-TELEPORT-SUCCESS: '&eYou are now with &f{player}&e.'
   # The text or value for Restore Failed. Available options: Any valid string text
   RESTORE-FAILED: '&cStaff mode restore failed. Contact an admin.'
   # The text or value for Recovered After Restart. Available options: Any valid string text

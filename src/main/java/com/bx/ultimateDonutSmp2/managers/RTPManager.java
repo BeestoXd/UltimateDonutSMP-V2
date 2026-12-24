@@ -340,6 +340,26 @@ public class RTPManager {
                 break;
             }
         }
+        showQueuePositions();
+    }
+
+    private void showQueuePositions() {
+        List<RTPQueueEntry> waiting;
+        synchronized (waitingQueue) {
+            waiting = new ArrayList<>(waitingQueue);
+        }
+        waiting.sort(QUEUE_COMPARATOR);
+        String text = plugin.getConfigManager().getRtp().getString("MESSAGES.QUEUE-POSITION", "");
+        if (text == null || text.isBlank()) {
+            return;
+        }
+        for (int index = 0; index < waiting.size(); index++) {
+            Player player = Bukkit.getPlayer(waiting.get(index).playerId());
+            if (player != null) {
+                PlayerSettingUtils.sendActionBar(plugin, player,
+                        ColorUtils.toComponent(text.replace("{position}", String.valueOf(index + 1))));
+            }
+        }
     }
 
     public boolean isPreCacheEnabled() {

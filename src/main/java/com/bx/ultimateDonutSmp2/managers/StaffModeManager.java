@@ -765,7 +765,10 @@ public class StaffModeManager {
                 ),
                 player
         ));
-        PlayerSettingUtils.sendActionBar(plugin, player, status);
+        String actionBar = getMessage(enabled ? "ENABLED-ACTIONBAR" : "DISABLED-ACTIONBAR", status);
+        if (!actionBar.isBlank()) {
+            PlayerSettingUtils.sendActionBar(plugin, player, ColorUtils.toComponent(actionBar, player));
+        }
 
         if (!enabled) {
             return;

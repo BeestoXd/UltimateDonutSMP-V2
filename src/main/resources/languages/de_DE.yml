@@ -547,11 +547,6 @@ MENUS:
         LORE:
         - '&7Notify when items are bought/sold'
         - '&fJetzt: {status}'
-      AMETHYST_BREAK_MESSAGES:
-        DISPLAY-NAME: '&#6BF18DAmethyst break messages'
-        LORE:
-        - '&7Show message when amethyst cluster breaks'
-        - '&fJetzt: {status}'
       DUEL_REQUESTS:
         DISPLAY-NAME: '&#6BF18DDuel requests'
         LORE:
@@ -1208,9 +1203,6 @@ CONFIG:
       SEARCHES-FULL: "&cAlle Suchplätze sind belegt. Versuch es gleich noch einmal."
       WORLD-MISSING: "&cEs gibt keine Welt mit diesem Namen."
       SEARCHING: "&aSuche sicheren Boden in {world}..."
-      TP-WARNING: "&eDo not move for &b{countdown}&e seconds or the teleport will
-        be canceled."
-      SEARCH-ACTIONBAR: "&7Searching {world}... &b{elapsed}s &8(&f{attempts}/{max_attempts}&8)"
       SEARCH-FOUND-ACTIONBAR: "&aSafe location found in {world}! &7preparing teleport..."
       NOTHING-FOUND: "&cNach %attempts% Versuchen kein sicherer Boden. Probier es noch einmal."
       DESTINATION-CLOSED: "&cDiese Welt ist für Zufallsteleports geschlossen."
@@ -1315,8 +1307,6 @@ CONFIG:
       PREFIX: "&#9B59B6[Amethyst] &r"
       EXPIRED: "{prefix}&#BDC3C7Your &e{tool} &7has &cexpired &7and self-destructed!"
       EXCLUDED-WORLD: "{prefix}&#BDC3C7Amethyst tools cannot be used in this world."
-      DRILL-BREAK: "{prefix}&#BDC3C7&eAmethyst drill &7broke &e{count} &7blocks."
-      CHOP-BREAK: "{prefix}&#BDC3C7&eAmethyst-Fällaxt &7hat &e{count} &7Stämme gefällt."
       SELL-SUCCESS: "{prefix}&#BDC3C7Sold all chest contents for &a${amount}&7."
       SELL-EMPTY: "{prefix}&#BDC3C7That chest is empty or has no sellable items."
       SELL-FAILED: "{prefix}&#BDC3C7The sale failed. no items were removed."

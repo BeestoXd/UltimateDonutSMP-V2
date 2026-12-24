@@ -181,7 +181,7 @@ public final class PlayerSettingDefaults {
                  EXPLOSION_SOUNDS, TELEPORT_ALERTS, RTP_COORDINATES, CRYSTAL_SPEED, TOTEM_EFFECTS,
                  HIDE_ALL_PLAYERS, QUIET_SPAWN, DUEL_MUSIC, ACCEPT_TEAM_INVITES, ENTITY_SWEEP_NOTICES,
                  RANDOMIZED_COORDS, PRICE_TAGS, MONEY_NAMETAGS, PAYMENT_NOTICES, AUCTION_NOTIFICATIONS,
-                 AMETHYST_BREAK_MESSAGES, DUEL_REQUESTS, KEY_ALL_NOTIFICATIONS, ORDER_NOTIFICATIONS,
+                 DUEL_REQUESTS, KEY_ALL_NOTIFICATIONS, ORDER_NOTIFICATIONS,
                  NIGHT_VISION, BOUNTY_NOTICES, SHOW_SCOREBOARD, SHOW_MONEY, SHOW_SHARDS,
                  SHOW_KILLS, SHOW_DEATHS, SHOW_PLAYTIME, COMBAT_TIMER
                     -> applyBoolean(setting, data, raw);
@@ -227,8 +227,6 @@ public final class PlayerSettingDefaults {
             case PAYMENT_NOTICES -> target.setPayAlertsEnabled(source.isPayAlertsEnabled());
             case ADVANCEMENT_MESSAGES -> target.setAdvancementMessagesChoice(source.getAdvancementMessagesChoice());
             case AUCTION_NOTIFICATIONS -> target.setAuctionNotificationsEnabled(source.isAuctionNotificationsEnabled());
-            case AMETHYST_BREAK_MESSAGES ->
-                    target.setAmethystBreakMessagesEnabled(source.isAmethystBreakMessagesEnabled());
             case DUEL_REQUESTS -> target.setDuelRequestsEnabled(source.isDuelRequestsEnabled());
             case DEATH_NOTICES -> target.setDeathMessagesChoice(source.getDeathMessagesChoice());
             case KEY_ALL_NOTIFICATIONS -> target.setKeyAllNotificationsEnabled(source.isKeyAllNotificationsEnabled());
@@ -286,7 +284,6 @@ public final class PlayerSettingDefaults {
             case MONEY_NAMETAGS -> data.setMoneyNametagsEnabled(value);
             case PAYMENT_NOTICES -> data.setPayAlertsEnabled(value);
             case AUCTION_NOTIFICATIONS -> data.setAuctionNotificationsEnabled(value);
-            case AMETHYST_BREAK_MESSAGES -> data.setAmethystBreakMessagesEnabled(value);
             case DUEL_REQUESTS -> data.setDuelRequestsEnabled(value);
             case KEY_ALL_NOTIFICATIONS -> data.setKeyAllNotificationsEnabled(value);
             case ORDER_NOTIFICATIONS -> data.setOrderNotificationsEnabled(value);
@@ -445,7 +442,6 @@ public final class PlayerSettingDefaults {
         PAYMENT_NOTICES,
         ADVANCEMENT_MESSAGES,
         AUCTION_NOTIFICATIONS,
-        AMETHYST_BREAK_MESSAGES,
         DUEL_REQUESTS,
         DEATH_NOTICES,
         KEY_ALL_NOTIFICATIONS,

@@ -1,3 +1,9 @@
+# The chest menus.
+#
+# On Paper and Folia some screens are dialogs, and dialog.yml is the file for them: /settings instead
+# of PREFERENCES-MENU, /leaderboard instead of TOP-PLAYERS-MENU, and /pay instead of PAY-PROMPT-MENU.
+# These three sections are used on Spigot, for players with an older client, and while the dialog is
+# switched off under SCREENS in dialog.yml.
 GLOBAL:
   ESC-BACK-TO-MENU: true
   PAGING:
@@ -392,13 +398,6 @@ PREFERENCES-MENU:
       SLOT: 7
       LORE:
       - '&7Show team chat in main chat'
-      - '&fNow: {status}'
-    AMETHYST_BREAK_MESSAGES:
-      DISPLAY-NAME: '&#6BF18DAmethyst Break Messages'
-      MATERIAL: CHERRY_SIGN
-      SLOT: 8
-      LORE:
-      - '&7Show message when amethyst cluster breaks'
       - '&fNow: {status}'
     # Row 2 - alerts
     PAYMENT_NOTICES:

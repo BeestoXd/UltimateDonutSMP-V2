@@ -31,6 +31,7 @@ public final class RtpQueueDialog extends DialogScreen {
                 .canCloseWithEscape(config.bool(PATH + ".CAN-CLOSE-WITH-ESCAPE", true))
                 .pause(config.bool(PATH + ".PAUSE", false))
                 .afterAction(config.string(PATH + ".AFTER-ACTION", "NONE"))
+                .item(config.string(PATH + ".ITEM", null))
                 .text(
                         config.string(
                                 PATH + ".PROMPT-TEXT",

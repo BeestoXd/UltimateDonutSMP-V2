@@ -216,6 +216,8 @@ public class HideCommand implements CommandExecutor, TabCompleter {
             case INVALID_ALIAS -> send(sender, manager.message("INVALID-ALIAS", "&cInvalid alias."));
             case INVALID_SKIN -> send(sender, manager.message("INVALID-SKIN", "&cInvalid skin."));
             case ALIAS_IN_USE -> send(sender, manager.message("ALIAS-IN-USE", "&cThat alias is already in use."));
+            case ALREADY_HIDDEN -> send(sender, manager.message(
+                    "ALREADY-HIDDEN", "&cYou are already using that hide identity."));
             case NOT_HIDDEN -> send(sender, manager.message("NOT-HIDDEN", "&cThat player is not hidden."));
             case DATABASE_ERROR -> send(sender, "&cUnable to save hide state.");
         }

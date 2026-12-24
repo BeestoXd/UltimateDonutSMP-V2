@@ -45,6 +45,7 @@ public class HideManager {
         INVALID_ALIAS,
         INVALID_SKIN,
         ALIAS_IN_USE,
+        ALREADY_HIDDEN,
         NOT_HIDDEN,
         DATABASE_ERROR
     }
@@ -386,6 +387,12 @@ public class HideManager {
 
         long now = System.currentTimeMillis();
         HideState previous = getState(player.getUniqueId());
+        if (previous != null
+                && previous.mode() == HideMode.DISGUISE
+                && normalize(aliasOption.name()).equals(previous.aliasNormalized())
+                && skinOption.key().equals(previous.skinKey())) {
+            return new Result(ResultType.ALREADY_HIDDEN, previous, 0L);
+        }
         HeadTexture cachedTexture = cachedHeadTexture(skinOption.username());
         HideState state = new HideState(
                 player.getUniqueId(),

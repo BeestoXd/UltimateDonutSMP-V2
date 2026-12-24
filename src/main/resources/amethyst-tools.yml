@@ -348,10 +348,6 @@ AMETHYST-MESSAGES:
   EXPIRED: '{prefix}&#BDC3C7Your &e{tool} &7has &cexpired &7and self-destructed!'
   # The text or value for Excluded World. Available options: Any valid string text
   EXCLUDED-WORLD: '{prefix}&#BDC3C7Amethyst Tools cannot be used in this world.'
-  # The text or value for Drill Break. Available options: Any valid string text
-  DRILL-BREAK: '{prefix}&#BDC3C7&eAmethyst Drill &7broke &e{count} &7blocks.'
-  # The text or value for Chop Break. Available options: Any valid string text
-  CHOP-BREAK: '{prefix}&#BDC3C7&eAmethyst Felling Axe &7chopped &e{count} &7logs.'
   # The text or value for Sell Success. Available options: Any valid string text
   SELL-SUCCESS: '{prefix}&#BDC3C7Sold all chest contents for &a${amount}&7.'
   # The text or value for Sell Empty. Available options: Any valid string text
