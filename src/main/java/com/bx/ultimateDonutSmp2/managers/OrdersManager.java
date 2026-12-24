@@ -76,7 +76,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.logging.Level;
+import java.util.stream.Stream;
 
 public class OrdersManager {
 
@@ -287,6 +289,7 @@ public class OrdersManager {
     private final Map<UUID, PendingOrderEdit> pendingEdits = new ConcurrentHashMap<>();
     private final Map<String, List<OrderCatalogEntry>> catalogByCategory = new LinkedHashMap<>();
     private final List<String> categoryOrder = new ArrayList<>();
+    private volatile List<OrderCatalogEntry> wholeCatalog = List.of();
     private final Map<UUID, OrderUiState> uiStates = new ConcurrentHashMap<>();
     private final Map<Long, Object> localOrderLocks = new ConcurrentHashMap<>();
     private final String instanceId = UUID.randomUUID().toString();
@@ -830,16 +833,7 @@ public class OrdersManager {
     public List<OrderCatalogEntry> getCatalogEntries(String categoryKey) {
         String normalized = normalizeCategory(categoryKey);
         if (normalized.equals("ALL")) {
-            Map<String, OrderCatalogEntry> unique = new LinkedHashMap<>();
-            for (List<OrderCatalogEntry> entries : catalogByCategory.values()) {
-                for (OrderCatalogEntry entry : entries) {
-                    ItemStack preview = entry.createPreviewItem();
-                    if (preview != null) {
-                        unique.putIfAbsent(ItemKey.fromStack(preview).serialize(), entry);
-                    }
-                }
-            }
-            return List.copyOf(unique.values());
+            return wholeCatalog;
         }
 
         return List.copyOf(catalogByCategory.getOrDefault(normalized, List.of()));
@@ -3184,10 +3178,25 @@ public class OrdersManager {
             }
         }
 
-        if (catalogByCategory.isEmpty()) {
-            catalogByCategory.put("BLOCKS", List.of(new OrderCatalogEntry("BLOCKS", Material.STONE)));
-            categoryOrder.add("BLOCKS");
-        }
+        Map<String, OrderCatalogEntry> unique = new LinkedHashMap<>();
+        Stream.concat(
+                catalogByCategory.values().stream().flatMap(List::stream),
+                uncategorized(globallySeen, this::isOrderable).stream()
+                        .flatMap(material -> buildCatalogEntries("ALL", material).stream())
+        ).forEach(entry -> {
+            ItemStack preview = entry.createPreviewItem();
+            if (preview != null) {
+                unique.putIfAbsent(ItemKey.fromStack(preview).serialize(), entry);
+            }
+        });
+        wholeCatalog = List.copyOf(unique.values());
+    }
+
+    /** What no category has. The categories only sort the items, so these belong into the whole list too. */
+    static List<Material> uncategorized(Set<Material> categorized, Predicate<Material> orderable) {
+        return Stream.of(Material.values())
+                .filter(material -> !categorized.contains(material) && orderable.test(material))
+                .toList();
     }
 
     private List<OrderCatalogEntry> parseCategoryEntries(
