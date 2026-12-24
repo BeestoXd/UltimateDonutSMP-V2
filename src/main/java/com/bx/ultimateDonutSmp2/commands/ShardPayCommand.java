@@ -50,6 +50,10 @@ public class ShardPayCommand implements CommandExecutor {
             player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("SHARD_PAY.AMOUNT-TOO-LOW")));
             return true;
         }
+        if (!PaymentUtils.canFindRecipient(plugin, player, args[0])) {
+            player.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
+            return true;
+        }
         PlayerData senderData = plugin.getPlayerDataManager().get(player);
         if (senderData != null && senderData.isPayConfirmMenuEnabled()) {
             new PayConfirmMenu(plugin, args[0], amount).open(player);

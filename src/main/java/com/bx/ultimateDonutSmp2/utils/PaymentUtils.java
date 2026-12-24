@@ -17,6 +17,11 @@ public final class PaymentUtils {
     private PaymentUtils() {
     }
 
+    /** Checked before a confirm screen opens, so nobody confirms a payment to a mistyped name. */
+    public static boolean canFindRecipient(UltimateDonutSmp2 plugin, Player sender, String targetName) {
+        return findRecipient(plugin, sender, targetName) != null;
+    }
+
     public static boolean transferMoney(UltimateDonutSmp2 plugin, Player sender, String targetName, double amount) {
         if (targetName.equalsIgnoreCase(sender.getName())) {
             sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("BALANCE.PAY.SELF-PAY-BLOCKED")));

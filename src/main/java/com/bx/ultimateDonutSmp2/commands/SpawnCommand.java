@@ -12,6 +12,8 @@ import org.bukkit.entity.Player;
 
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
+import java.util.Locale;
+
 public class SpawnCommand implements CommandExecutor {
 
     private final UltimateDonutSmp2 plugin;
@@ -41,9 +43,9 @@ public class SpawnCommand implements CommandExecutor {
             }
 
             player.sendMessage(ColorUtils.toComponent("&aSpawn location saved. &7(World: &f" + (location.getWorld() == null ? "unknown" : location.getWorld().getName())
-                    + "&7, X: &f" + String.format("%.1f", location.getX())
-                    + "&7, Y: &f" + String.format("%.1f", location.getY())
-                    + "&7, Z: &f" + String.format("%.1f", location.getZ()) + "&7)"));
+                    + "&7, X: &f" + String.format(Locale.ROOT, "%.1f", location.getX())
+                    + "&7, Y: &f" + String.format(Locale.ROOT, "%.1f", location.getY())
+                    + "&7, Z: &f" + String.format(Locale.ROOT, "%.1f", location.getZ()) + "&7)"));
             return true;
         }
 

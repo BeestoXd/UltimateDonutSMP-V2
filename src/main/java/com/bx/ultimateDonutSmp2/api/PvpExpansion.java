@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 /**
@@ -20,7 +21,7 @@ import java.util.Locale;
  */
 public class PvpExpansion extends PlaceholderExpansion {
 
-    private static final DecimalFormat RATIO_FORMAT = new DecimalFormat("0.00");
+    private static final DecimalFormat RATIO_FORMAT = new DecimalFormat("0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
     private final UltimateDonutSmp2 plugin;
 

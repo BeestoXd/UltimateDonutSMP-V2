@@ -46,6 +46,10 @@ public class PayCommand implements CommandExecutor {
             return true;
         }
 
+        if (!PaymentUtils.canFindRecipient(plugin, player, args[0])) {
+            player.sendMessage(ColorUtils.toComponent("&cThat player is offline."));
+            return true;
+        }
         PlayerData senderData = plugin.getPlayerDataManager().get(player);
         if (senderData != null && senderData.isPayConfirmMenuEnabled()) {
             var target = plugin.getEconomyManager().resolveAccount(args[0]);

@@ -251,6 +251,12 @@ public final class PauseScreenDatapack {
                 pack.setEnabled(true);
                 plugin.getLogger().info("Enabled the pause-screen datapack (" + pack.getName() + ").");
             } catch (RuntimeException exception) {
+                if (pack.getCompatibility() == Datapack.Compatibility.COMPATIBLE) {
+                    // Folia can't switch a datapack on while it runs. It does so by itself on a start.
+                    plugin.getLogger().info("The pause-screen datapack is installed. Restart the server"
+                            + " once and the ESC menu button appears.");
+                    return;
+                }
                 plugin.getLogger().warning("The pause-screen datapack is installed but disabled,"
                         + " compatibility " + pack.getCompatibility() + ". Enable it with"
                         + " /datapack enable \"file/" + PACK_NAME + "\", or if it reports as incompatible"

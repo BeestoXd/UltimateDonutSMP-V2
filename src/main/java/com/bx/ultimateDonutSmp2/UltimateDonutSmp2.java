@@ -1114,6 +1114,18 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
 
     // ── Static accessor ───────────────────────────────────────────────────────
 
+    /**
+     * Applies a changed cuboid, or a new use of one, without reading all files again (#445). The
+     * config in memory already has the change.
+     */
+    public void refreshCuboidUsers() {
+        spawnManager.load();
+        shardManager.reloadSettings();
+        rtpZoneManager.reloadSettings();
+        rtpQueueManager.reload();
+        portalManager.loadAll();
+    }
+
     public void reloadAllPluginConfigurations() {
         if (teleportManager != null) {
             teleportManager.restoreAllRtpChunkThrottles();

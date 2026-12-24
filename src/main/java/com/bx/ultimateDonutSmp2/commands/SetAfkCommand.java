@@ -10,6 +10,8 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.Locale;
+
 public class SetAfkCommand implements CommandExecutor {
 
     private static final String PERMISSION = "ultimatedonutsmp2.command.setafk";
@@ -41,9 +43,9 @@ public class SetAfkCommand implements CommandExecutor {
         }
 
         player.sendMessage(ColorUtils.toComponent("&aAFK location saved. &7(World: &f" + (location.getWorld() == null ? "unknown" : location.getWorld().getName())
-                + "&7, X: &f" + String.format("%.1f", location.getX())
-                + "&7, Y: &f" + String.format("%.1f", location.getY())
-                + "&7, Z: &f" + String.format("%.1f", location.getZ()) + "&7)"));
+                + "&7, X: &f" + String.format(Locale.ROOT, "%.1f", location.getX())
+                + "&7, Y: &f" + String.format(Locale.ROOT, "%.1f", location.getY())
+                + "&7, Z: &f" + String.format(Locale.ROOT, "%.1f", location.getZ()) + "&7)"));
         return true;
     }
 }

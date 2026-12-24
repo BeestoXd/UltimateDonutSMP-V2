@@ -364,8 +364,14 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
         sender.sendMessage(ColorUtils.toComponent("&8&m---------- &bUltimateDonutSMP2 setup &8&m----------"));
         sendCheck(sender, isJava21OrNewer(), "java",
                 System.getProperty("java.version", "unknown") + " (java 21+ required)");
-        sendCheck(sender, isPaperLikeServer(), "server",
-                plugin.getServer().getName() + " " + plugin.getServer().getBukkitVersion());
+        String server = plugin.getServer().getName() + " " + plugin.getServer().getBukkitVersion();
+        if (!isSupportedServer()) {
+            sendCheck(sender, false, "server", server + " (needs Paper, Folia or Spigot)");
+        } else if (plugin.getDialogManager() == null) {
+            sendCheck(sender, true, "server", server + " (no dialogs here, players get the chest menus)");
+        } else {
+            sendCheck(sender, true, "server", server);
+        }
         sendCheck(sender, isDatabaseConnected(), "storage",
                 database.getString("DATABASE.TYPE", "SQLITE").toUpperCase(Locale.ROOT) + " configured");
         sendCheck(sender, isRedisReadyForSingleServer(database), "redis",
@@ -528,9 +534,18 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
         }
     }
 
-    private boolean isPaperLikeServer() {
-        String serverName = plugin.getServer().getName().toLowerCase(Locale.ROOT);
-        return serverName.contains("paper") || serverName.contains("purpur") || serverName.contains("pufferfish");
+    /** Paper with everything built on it, like Folia and Purpur, or Spigot. */
+    private static boolean isSupportedServer() {
+        return classExists("io.papermc.paper.ServerBuildInfo") || classExists("org.spigotmc.SpigotConfig");
+    }
+
+    private static boolean classExists(String name) {
+        try {
+            Class.forName(name);
+            return true;
+        } catch (ClassNotFoundException missing) {
+            return false;
+        }
     }
 
     private boolean isDatabaseConnected() {

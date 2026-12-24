@@ -24,6 +24,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Bounty GUI matching Design/Bounty specifications.
@@ -81,7 +82,7 @@ public class BountyMenu extends BaseMenu {
                         String name = plugin.getBountyManager().getDisplayName(bounty.getTargetUuid());
                         return name.toLowerCase(java.util.Locale.ROOT).contains(lowerQuery);
                     })
-                    .toList();
+                    .collect(Collectors.toCollection(ArrayList::new));
         }
 
         Comparator<Bounty> comparator;
