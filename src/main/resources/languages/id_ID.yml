@@ -1896,7 +1896,7 @@ MESSAGES:
     DISABLED: "&cIgnore command is currently disabled."
     CANNOT-IGNORE-SELF: "&cNamamu sendiri tidak bisa masuk daftar abaikan."
     PLAYER-NOT-FOUND: "&cTidak ada pemain dengan nama itu."
-    NOT-IGNORED: "&7%player% &cIs not in your ignore list."
+    NOT-IGNORED: "&7%player% &ctidak ada di daftar abaikanmu."
     LIST-EMPTY: "&7You are not ignoring anyone."
     LIST-HEADER: "&8&m-------- &cIgnored players &7(%count%) &8&m--------"
     LIST-ENTRY: '&8- &7%player%'
@@ -2094,7 +2094,7 @@ MESSAGES:
       AMOUNT-TOO-LOW: "&cJumlahnya harus lebih dari nol."
       MUST-BE-NON-NEGATIVE: "&cJumlahnya tidak boleh kurang dari nol."
       PLAYER-NOT-FOUND: "&cTidak ada pemain dengan nama itu."
-      TARGET-NOT-ENOUGH-MONEY: "&c{player} Does not have enough money. jawaban: &f${balance}&c."
+      TARGET-NOT-ENOUGH-MONEY: "&c{player} tidak punya cukup uang. Saldo saat ini: &f${balance}&c."
       ADD-MONEY-SUCCESS: "&aAdded &f${amount} &ato &b{player}&a. new balance: &f${balance}&a."
       ADD-MONEY-RECEIVED: "&a{admin} Added &f${amount} &ato your balance. new balance:
         &f${balance}&a."
@@ -2105,8 +2105,7 @@ MESSAGES:
       SET-MONEY-SUCCESS: "&aSet &b{player}&a's balance to &f${amount}&a. jawaban:
         &f${previous_balance}&a."
       SET-MONEY-RECEIVED: "&e{admin} Set your balance to &f${amount}&e. jawaban: &f${previous_balance}&e."
-      TARGET-NOT-ENOUGH-SHARDS: "&c{player} Tidak memiliki cukup shards. saldo saat ini:
-        &#A303F9{shards}&c."
+      TARGET-NOT-ENOUGH-SHARDS: "&c{player} tidak punya cukup shard. Saldo saat ini: &#A303F9{shards}&c."
       ADD-SHARDS-SUCCESS: "&aAdded &#A303F9{amount} &ashards to &b{player}&a. new balance:
         &#A303F9{shards}&a."
       ADD-SHARDS-RECEIVED: "&a{admin} Added &#A303F9{amount} &ashards to your balance. new
@@ -2398,7 +2397,7 @@ MESSAGES:
     OTHER: "&7Ping &e%player%&7: &b%ping%ms"
   PLAYTIME:
     MESSAGE: "&eKamu sudah bermain &a%time% &edi &a%server%"
-    OTHER: "&e%player% &7Has played for &a%time% &7on &a%server%"
+    OTHER: "&e%player% &7sudah bermain selama &a%time% &7di &a%server%"
   STAFFCHAT:
     NO_PERMISSION: '&cYou do not have permission to use staff chat.'
     USAGE: "&cUsage: /staffchat <message>"
