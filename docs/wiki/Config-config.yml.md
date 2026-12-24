@@ -227,7 +227,7 @@ PORTAL-SYSTEM:
 | `SETTINGS.AFK-PICKER-MENU` | `boolean` | `true`, `false` | `true` | On/off for afk picker menu. |
 | `SETTINGS.TELEPORT-SPAWN-ON-FIRST-JOIN` | `boolean` | `true`, `false` | `true` | Determines whether players are teleported to the spawn location the first time they join the server. Ignored while First Join Rtp Enabled is true. |
 | `SETTINGS.FIRST-JOIN-SPAWN-DELAY-TICKS` | `integer` | Any integer | `20` | First join spawn delay ticks. Ticks (20 = 1 second). |
-| `SETTINGS.MOB-FREE-RADIUS` | `integer` | Any integer | `50` | Mob free radius. Blocks. |
+| `SETTINGS.MOB-FREE-RADIUS` | `integer` | Any integer | `128` | Mob free radius. Blocks. |
 | `SETTINGS.PHANTOM-FREE-RADIUS` | `integer` | Any integer | `40` | Phantom free radius. Blocks. |
 | `SETTINGS.DISABLE-MOB-SPAWN-LIMIT-SECONDS` | `integer` | Any integer | `-1` | Disable mob spawn limit seconds. Seconds. |
 | `SETTINGS.DISABLE-PHANTOM-SPAWN-LIMIT-SECONDS` | `integer` | Any integer | `3600` | Disable phantom spawn limit seconds. Seconds. |

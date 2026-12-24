@@ -547,7 +547,7 @@ GUI Inventory Titles and Sizes
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUI.CREATE.TITLE` | `string` | Any text | `&8Create Duel -&gt; {player}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GUI.CREATE.TITLE` | `string` | Any text | `&8Duel against {player}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `GUI.CREATE.SIZE` | `integer` | `9`, `18`, `27`, `36`, `45`, `54` | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `GUI.CREATE.ITEMS` | `section` | Configuration keys | - | Item titles and lores for challenge maps, targets, and privacy mode toggles. |
 

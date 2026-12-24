@@ -6,7 +6,7 @@ in `/settings`, with the choice saved per player. Cycling past `COMPACT` hides t
 entirely.
 
 Lines accept `%economy_*%` placeholders (see [Placeholders & Integrations](Placeholders-and-Integrations))
-plus a few tokens specific to this file: `{team}`, `{shard_booster}` and ``
+plus a few tokens specific to this file: `{team}`, `{shard_booster}` and `{shard_cuboid}`
 expand to their line or vanish when not applicable, and `{money_icon}`, `{shards_icon}` and
 `{sb_icon:<glyph>}` handle the aligned icon column.
 
@@ -76,7 +76,7 @@ LINES:
   - '&#FCE300⌚ &7Played &f%economy_playtime%'
   - ''
   - '&#00A4FC⌛ &7Next key-all &f%economy_keyall_countdown%'
-  - ''
+  - '{shard_cuboid}'
   - '{shard_booster}'
   - ''
   - '&7Ping &#0069D6%economy_ping%ms'
@@ -123,7 +123,7 @@ LINES:
   - '&#FCE300⌚ &7Played &f%economy_playtime%'
   - ''
   - '&#00A4FC⌛ &7Next key-all &f%economy_keyall_countdown%'
-  - ''
+  - '{shard_cuboid}'
   - '{shard_booster}'
   - ''
   - '&7Ping &#0069D6%economy_ping%ms'
@@ -217,7 +217,7 @@ SCOREBOARD:
       - '&#FCE300⌚ &7Played &f%economy_playtime%'
       - ''
       - '&#00A4FC⌛ &7Next key-all &f%economy_keyall_countdown%'
-      - ''
+      - '{shard_cuboid}'
       - '{shard_booster}'
       - ''
       - '&7Ping &#0069D6%economy_ping%ms'
