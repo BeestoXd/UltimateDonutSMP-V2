@@ -1582,6 +1582,19 @@ CONFIG:
         - "&7Стак x{stack_size}: {stack_price_compact}"
         - ''
         - "&eНажмите, чтобы отправить цену за штуку в чат"
+  SHOP:
+    QUICK-BUY:
+      TITLE: "&8Быстрая покупка"
+      EMPTY-SLOT:
+        NAME: "&fПустой слот"
+    YOUR-ITEMS:
+      TITLE: "Аукцион -> Мои лоты"
+    INSERT-ITEM:
+      TITLE: "Вставьте предмет"
+    CONFIRM-LISTING:
+      TITLE: "Подтверждение продажи"
+    TRANSACTIONS:
+      TITLE: "Транзакции (Страница {page})"
   HIDE:
     GUI:
       MAIN:
@@ -1826,6 +1839,7 @@ MESSAGES:
     EVERYONE_NOTICE: "&7%sender% &eперенёс вас к себе"
     POSITION: "&7Теперь вы на &e%x%, %y%, %z% &7в %world%"
     TOP: "&eВы теперь на &7самом высоком блоке здесь"
+    FAILED: "&cТелепорт не удался. Попробуй ещё раз."
   BOOSTER:
     ACTIVATED: "&aВаш &5ускоритель осколков &aработает 24 ч."
     STILL-RUNNING: "&cВаш ускоритель осколков ещё работает."
@@ -1859,6 +1873,7 @@ MESSAGES:
     INVALID-NAME: "&cInvalid home name. do not use spaces."
     NAME-TAKEN: "&cA home with that name already exists."
     CANCELLED: "&7Home input cancelled."
+    WORLD-DISABLED: "&cВ этом мире нельзя ставить дома."
   WARP:
     PLAYER-ONLY: "&cOnly players can use this warp command."
     USAGE: "&cUsage: /warp [имя]"
@@ -2008,6 +2023,7 @@ MESSAGES:
     UNKNOWN-TARGET: "&cПо этому игроку нет данных."
     TARGET-REFUSES-PAYMENTS: "&cЭтот игрок не принимает платежи."
     SENT: "&7Вы отправили &#A303F9{amount}&7 осколков игроку &b{player}&7."
+    DISABLED: "&cКоманда /shardpay сейчас отключена."
     ARRIVED: "&b{player}&7 прислал вам &#A303F9{amount}&7 осколков."
   FINDPLAYER:
     OTHER_SERVER: "&7{player} на сервере &b{server}"
@@ -2018,6 +2034,16 @@ MESSAGES:
     NETHER: "&7{player} сейчас в &bНезере&7, биом &b{biome}"
     THE_END: "&7{player} сейчас в &bЭнде&7, биом &b{biome}"
     UNKNOWN: "&7{player} сейчас в &b{world}"
+  STATS:
+    PLAYER-NOT-FOUND: "&cУ этого игрока ещё нет статистики."
+  FEATURES:
+    DISABLED: "&cФункция {feature} сейчас отключена."
+    STATUS-ENABLED: "&aВключено"
+    STATUS-DISABLED: "&cВыключено"
+    NO-PERMISSION: "&cУ тебя нет прав на управление функциями."
+    UNKNOWN: "&cНеизвестная функция: &f{feature}"
+    TOGGLED: "&a{feature}: теперь {state}."
+    TOGGLE-FAILED: "&cНе удалось изменить {feature}."
   WHEREAMI:
     POSITION: "&7Ты на &b{x} {y} {z}&7 в мире &b{world}&7."
     HIDDEN: "&7Ты в мире &b{world}&7. Координаты скрыты в настройках."
@@ -2163,6 +2189,8 @@ MESSAGES:
     CLAIM_INVENTORY_FULL: "&cYou need a free inventory slot to claim that item."
     CLAIMED_REFUND: "&aClaimed escrow refund of &a${amount}&a."
     CLAIMED_ITEM: "&aClaimed delivered item: &f{item}&a."
+    AUTO_CLAIM_ITEM: "&a[Заказы] Получено автоматически: &f{item}&a x{amount}."
+    AUTO_CLAIM_REFUND: "&a[Заказы] Возврат получен автоматически: &f{amount}&a."
     OWNER_DELIVERY: '&#00FC88{player} &7доставляет &f{amount} {item} &7по вашему заказу. &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7доставляет &f{amount} {item}'
   STATS-WIPE:
@@ -2314,6 +2342,9 @@ MESSAGES:
     REWARD-GRANT-FAILED: '&cне удалось выдать награду. ваш ключ был возвращён.'
     INVALID-REWARD: '&cэта награда больше недействительна.'
     REWARD-SELECT-FAILED: '&cЭту награду нельзя выбрать.'
+    NO-SESSION: "&cЭтот ящик уже закрыт."
+    INVALID-CRATE: "&cЭтого ящика больше нет."
+    NO-REWARD-SELECTED: "&cСначала выбери награду."
   FRIENDS:
     NO_PERMISSION: '&cВам это не разрешено.'
     USAGE: "&cUsage: /friends [list|follow|remove|search|following|followers|friends]"
@@ -2346,6 +2377,7 @@ MESSAGES:
     GIVE-SUCCESS-SENDER: "&aSuccessfully gave safety book to {player}."
     GIVE-SUCCESS-RECEIVER: "&aYou received the safety book."
     USAGE: "&cUsage: /safety [reload|add <player>|give <player>]"
+    PLAYER-NOT-FOUND: "&cИгрок с таким именем не найден."
     BOOK-PAGES:
     - "&0⚠ Watch out!\n\nFake discords or\nMods can steal your\nAccount.\n\nThe only
       official\nDiscord can be found\nUsing &1/discord&0.\n\nNever download files\n\
@@ -2364,6 +2396,11 @@ MESSAGES:
     PLAYERS-ONLY: "&cТолько игроки могут использовать эту команду."
   QUICK_BUY:
     ACTION_BAR: '&fВаше: {amount} {item} за &a$ &f{price}'
+    BOUGHT: "&aКуплено: &f{amount}x {item}&a за &f${price}&a!"
+    INVENTORY_FULL: "&cСначала освободите место в инвентаре."
+    NO_MONEY: "&cУ вас недостаточно денег для покупки этого предмета."
+    OUT_OF_STOCK: "&cЭтот предмет сейчас недоступен для покупки."
+    NO_ITEM_INSERTED: "&cПожалуйста, вставьте предмет для продажи."
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "
@@ -3625,21 +3662,6 @@ BUILTIN:
   23d6007c51d950a18c48: "You received %amount_formatted% &8[везде] &7(total: %total_formatted%&7)"
   56d883250427ad469055: Mb&8/&f
 QUICK_BUY:
-  TITLE: '&8Быстрая покупка'
-  EMPTY_SLOT_NAME: '&fПустой слот'
-  EMPTY_SLOT_LORE: '&o&7Нажмите, чтобы назначить предмет'
-  NOT_ENOUGH_MONEY: '&cУ вас недостаточно денег для покупки этого предмета.'
-  NOT_AVAILABLE: '&cЭтот предмет сейчас недоступен для покупки.'
-  INVENTORY_FULL: '&cСначала освободите место в инвентаре.'
-  BOUGHT_SUCCESS: '&aУспешно куплено {amount}x {item} за ${price}!'
-  ACTION_BAR: '&fВаше: {amount} {item} за &a$ &f{price}'
-  SAVED: '&aРасположение быстрой покупки сохранено.'
-  INSERT_ITEM_TITLE: 'Вставьте предмет'
-  NO_ITEM_INSERTED: '&cПожалуйста, вставьте предмет для продажи.'
-  CONFIRM_LISTING_TITLE: 'Подтверждение продажи'
-  LISTED_SUCCESS: '&aУспешно выставлен {item} за ${price}!'
-  TRANSACTIONS_TITLE: 'Транзакции (Страница {page})'
-  YOUR_ITEMS_TITLE: 'Аукцион -> Мои лоты'
   BEDROCK:
     CATALOGUE_TITLE: 'Выберите предмет'
     CATALOGUE_PAGE: "Страница {page}/{pages}."
@@ -3647,6 +3669,8 @@ QUICK_BUY:
     CATALOGUE_EMPTY: "Ничего не найдено по запросу {query}."
     SEARCH_TITLE: Поиск предметов
     SEARCH_INPUT: Название предмета
+    CHAT_SEARCH: "&7Напиши название предмета в чат. &ccancel &7чтобы вернуться."
+    CHAT_SEARCH_CANCELLED: "&7Поиск отменён."
     AMOUNT_TITLE: 'Сколько вам нужно?'
     AMOUNT_INPUT: "Количество (макс. {max})"
     AMOUNT_INVALID: Введите целое число.

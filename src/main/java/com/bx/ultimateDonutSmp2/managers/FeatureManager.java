@@ -175,6 +175,20 @@ public class FeatureManager {
         }
     }
 
+    /**
+     * Reads the switches again after config.yml was loaded.
+     *
+     * @return the features whose state changed, for {@link #applyRuntimeState}
+     */
+    public List<Feature> reload() {
+        java.util.Map<Feature, Boolean> before = java.util.Map.copyOf(featureCache);
+        clearCache();
+        return before.entrySet().stream()
+                .filter(entry -> isEnabled(entry.getKey()) != entry.getValue())
+                .map(java.util.Map.Entry::getKey)
+                .toList();
+    }
+
     public DisabledCommandAction getDisabledCommandAction() {
         String value = plugin.getConfigManager().getConfig().getString("FEATURES_SETTINGS.DISABLED_COMMAND_ACTION", "MESSAGE");
         return DisabledCommandAction.fromString(value);

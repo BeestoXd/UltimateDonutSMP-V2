@@ -249,7 +249,7 @@ public final class PayDialog extends PlayerListDialog {
             }
         }
         if (name == null) {
-            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.PLAYER-NOT-FOUND"));
+            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.UNKNOWN-TARGET"));
             return open(player);
         }
         session(player).rememberPay(target, name);
@@ -328,7 +328,7 @@ public final class PayDialog extends PlayerListDialog {
         }
         OfflinePlayer resolved = resolvePlayer(name);
         if (resolved == null || resolved.getUniqueId() == null) {
-            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.PLAYER-NOT-FOUND"));
+            message(player, plugin.getConfigManager().getMessage("BALANCE.PAY.UNKNOWN-TARGET"));
             openAdd(player);
             return;
         }

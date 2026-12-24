@@ -1585,6 +1585,19 @@ CONFIG:
         - '&7Pila x{stack_size}: {stack_price_compact}'
         - ''
         - "&eHaz clic para enviar el precio unitario al chat"
+  SHOP:
+    QUICK-BUY:
+      TITLE: "&8Compra Rápida"
+      EMPTY-SLOT:
+        NAME: "&fRanura Vacía"
+    YOUR-ITEMS:
+      TITLE: "Subasta -> Mis ventas"
+    INSERT-ITEM:
+      TITLE: "Insertar Objeto"
+    CONFIRM-LISTING:
+      TITLE: "Confirmar Publicación"
+    TRANSACTIONS:
+      TITLE: "Transacciones (Página {page})"
   HIDE:
     GUI:
       MAIN:
@@ -1829,6 +1842,7 @@ MESSAGES:
     EVERYONE_NOTICE: "&7%sender% &ete trajo a su lado"
     POSITION: "&7Ahora estás en &e%x%, %y%, %z% &7de %world%"
     TOP: "&eEstás ahora en &7el bloque más alto de aquí"
+    FAILED: "&cEl teletransporte falló. Inténtalo de nuevo."
   BOOSTER:
     ACTIVATED: "&aTu &5potenciador de shards &afunciona durante 24 h."
     STILL-RUNNING: "&cTu potenciador de shards sigue activo."
@@ -1862,6 +1876,7 @@ MESSAGES:
     INVALID-NAME: "&cInvalid home name. do not use spaces."
     NAME-TAKEN: "&cA home with that name already exists."
     CANCELLED: "&7Home input cancelled."
+    WORLD-DISABLED: "&cEn este mundo no se permiten hogares."
   WARP:
     PLAYER-ONLY: "&cOnly players can use this warp command."
     USAGE: "&cUsage: /warp [nombre]"
@@ -2010,6 +2025,7 @@ MESSAGES:
     UNKNOWN-TARGET: "&cNo hay datos de ese jugador."
     TARGET-REFUSES-PAYMENTS: "&cEse jugador no acepta pagos."
     SENT: "&7Enviaste &#A303F9{amount}&7 shards a &b{player}&7."
+    DISABLED: "&cEl comando /shardpay está desactivado ahora mismo."
     ARRIVED: "&b{player}&7 te envió &#A303F9{amount}&7 shards."
   FINDPLAYER:
     OTHER_SERVER: "&7{player} está en el servidor &b{server}"
@@ -2020,6 +2036,16 @@ MESSAGES:
     NETHER: "&7{player} está en el &bNether&7, bioma &b{biome}"
     THE_END: "&7{player} está en el &bEnd&7, bioma &b{biome}"
     UNKNOWN: "&7{player} está en &b{world}"
+  STATS:
+    PLAYER-NOT-FOUND: "&cEse jugador aún no tiene estadísticas."
+  FEATURES:
+    DISABLED: "&cLa función {feature} está desactivada ahora mismo."
+    STATUS-ENABLED: "&aActivado"
+    STATUS-DISABLED: "&cDesactivado"
+    NO-PERMISSION: "&cNo tienes permiso para activar o desactivar funciones."
+    UNKNOWN: "&cFunción desconocida: &f{feature}"
+    TOGGLED: "&a{feature}: ahora {state}."
+    TOGGLE-FAILED: "&cNo se pudo cambiar {feature}."
   WHEREAMI:
     POSITION: "&7Estás en &b{x} {y} {z}&7, mundo &b{world}&7."
     HIDDEN: "&7Estás en &b{world}&7. Tus ajustes ocultan las coordenadas."
@@ -2165,6 +2191,8 @@ MESSAGES:
     CLAIM_INVENTORY_FULL: "&cYou need a free inventory slot to claim that item."
     CLAIMED_REFUND: "&aClaimed escrow refund of &a${amount}&a."
     CLAIMED_ITEM: "&aClaimed delivered item: &f{item}&a."
+    AUTO_CLAIM_ITEM: "&a[Pedidos] Recogido automáticamente: &f{item}&a x{amount}."
+    AUTO_CLAIM_REFUND: "&a[Pedidos] Reembolso recogido automáticamente: &f{amount}&a."
     OWNER_DELIVERY: '&#00FC88{player} &7entregó &f{amount} {item} &7para tu pedido. &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7entregó &f{amount} {item}'
   STATS-WIPE:
@@ -2316,6 +2344,9 @@ MESSAGES:
     REWARD-GRANT-FAILED: '&cno se pudo otorgar esa recompensa. se ha devuelto tu llave.'
     INVALID-REWARD: '&cesa recompensa ya no es válida.'
     REWARD-SELECT-FAILED: '&cNo se pudo seleccionar esa recompensa.'
+    NO-SESSION: "&cEsta caja ya no está abierta."
+    INVALID-CRATE: "&cEsta caja ya no existe."
+    NO-REWARD-SELECTED: "&cElige primero una recompensa."
   FRIENDS:
     NO_PERMISSION: '&cNo tienes permiso para hacer eso.'
     USAGE: "&cUsage: /friends [list|follow|remove|search|following|followers|friends]"
@@ -2348,6 +2379,7 @@ MESSAGES:
     GIVE-SUCCESS-SENDER: "&aSuccessfully gave safety book to {player}."
     GIVE-SUCCESS-RECEIVER: "&aYou received the safety book."
     USAGE: "&cUsage: /safety [reload|add <player>|give <player>]"
+    PLAYER-NOT-FOUND: "&cNo se encontró ningún jugador con ese nombre."
     BOOK-PAGES:
     - "&0⚠ Watch out!\n\nFake discords or\nMods can steal your\nAccount.\n\nThe only
       official\nDiscord can be found\nUsing &1/discord&0.\n\nNever download files\n\
@@ -2366,6 +2398,11 @@ MESSAGES:
     PLAYERS-ONLY: "&cSolo los jugadores pueden usar este comando."
   QUICK_BUY:
     ACTION_BAR: '&fTuyo: {amount} {item} por &a$ &f{price}'
+    BOUGHT: "&aCompraste &f{amount}x {item}&a por &f${price}&a!"
+    INVENTORY_FULL: "&cHaz sitio en tu inventario primero."
+    NO_MONEY: "&cNo tienes suficiente dinero para comprar este objeto."
+    OUT_OF_STOCK: "&cEste objeto no está disponible para comprar actualmente."
+    NO_ITEM_INSERTED: "&cPor favor inserta un objeto para vender."
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "
@@ -3630,21 +3667,6 @@ BUILTIN:
     %total_formatted%&7)'
   56d883250427ad469055: Mb&8/&f
 QUICK_BUY:
-  TITLE: '&8Compra Rápida'
-  EMPTY_SLOT_NAME: '&fRanura Vacía'
-  EMPTY_SLOT_LORE: '&o&7Haz clic para asignar un objeto'
-  NOT_ENOUGH_MONEY: '&cNo tienes suficiente dinero para comprar este objeto.'
-  NOT_AVAILABLE: '&cEste objeto no está disponible para comprar actualmente.'
-  INVENTORY_FULL: '&cHaz sitio en tu inventario primero.'
-  BOUGHT_SUCCESS: '&a¡Compraste con éxito {amount}x {item} por ${price}!'
-  ACTION_BAR: '&fTuyo: {amount} {item} por &a$ &f{price}'
-  SAVED: '&aDiseño de Compra Rápida guardado.'
-  INSERT_ITEM_TITLE: 'Insertar Objeto'
-  NO_ITEM_INSERTED: '&cPor favor inserta un objeto para vender.'
-  CONFIRM_LISTING_TITLE: 'Confirmar Publicación'
-  LISTED_SUCCESS: '&a¡Publicaste con éxito {item} por ${price}!'
-  TRANSACTIONS_TITLE: 'Transacciones (Página {page})'
-  YOUR_ITEMS_TITLE: 'Subasta -> Mis ventas'
   BEDROCK:
     CATALOGUE_TITLE: 'Elige un objeto'
     CATALOGUE_PAGE: "Página {page}/{pages}."
@@ -3652,6 +3674,8 @@ QUICK_BUY:
     CATALOGUE_EMPTY: "Nada coincide con {query}."
     SEARCH_TITLE: Buscar objetos
     SEARCH_INPUT: Nombre del objeto
+    CHAT_SEARCH: "&7Escribe el nombre de un objeto en el chat. Con &ccancel &7vuelves atrás."
+    CHAT_SEARCH_CANCELLED: "&7Búsqueda cancelada."
     AMOUNT_TITLE: "¿Cuántos quieres?"
     AMOUNT_INPUT: "Cantidad (máx. {max})"
     AMOUNT_INVALID: Escribe un número entero.

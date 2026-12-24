@@ -1579,6 +1579,19 @@ CONFIG:
         - "&7一组 x{stack_size}：{stack_price_compact}"
         - ''
         - "&e点击将单价发送到聊天栏"
+  SHOP:
+    QUICK-BUY:
+      TITLE: "&8快捷购买"
+      EMPTY-SLOT:
+        NAME: "&f空槽位"
+    YOUR-ITEMS:
+      TITLE: "拍卖 -> 我的上架物品"
+    INSERT-ITEM:
+      TITLE: "放入物品"
+    CONFIRM-LISTING:
+      TITLE: "确认上架"
+    TRANSACTIONS:
+      TITLE: "交易记录 (第 {page} 页)"
   HIDE:
     GUI:
       MAIN:
@@ -1823,6 +1836,7 @@ MESSAGES:
     EVERYONE_NOTICE: "&7%sender% &e把你传送到了身边"
     POSITION: "&7你现在位于 %world% 的 &e%x%, %y%, %z%&7"
     TOP: "&e你现在位于 &7此处最高的方块上"
+    FAILED: "&c传送失败，请重试。"
   BOOSTER:
     ACTIVATED: "&a你的 &5碎片加成 &a将持续 24 小时。"
     STILL-RUNNING: "&c你的碎片加成仍在生效。"
@@ -1856,6 +1870,7 @@ MESSAGES:
     INVALID-NAME: "&cInvalid home name。 do not use spaces。"
     NAME-TAKEN: "&cA home with that name already exists。"
     CANCELLED: "&7Home input cancelled."
+    WORLD-DISABLED: "&c这个世界不允许设置家。"
   WARP:
     PLAYER-ONLY: "&cOnly players can use this warp command。"
     USAGE: "&cUsage: /warp [名称]"
@@ -1994,6 +2009,7 @@ MESSAGES:
     UNKNOWN-TARGET: "&c没有该玩家的数据。"
     TARGET-REFUSES-PAYMENTS: "&c该玩家不接受付款。"
     SENT: "&7你把 &#A303F9{amount}&7 个碎片发给了 &b{player}&7。"
+    DISABLED: "&c/shardpay 命令目前已关闭。"
     ARRIVED: "&b{player}&7 给你发了 &#A303F9{amount}&7 个碎片。"
   FINDPLAYER:
     OTHER_SERVER: "&7{player} 在服务器 &b{server}"
@@ -2004,6 +2020,16 @@ MESSAGES:
     NETHER: "&7{player} 在 &b下界&7，生物群系 &b{biome}"
     THE_END: "&7{player} 在 &b末地&7，生物群系 &b{biome}"
     UNKNOWN: "&7{player} 在 &b{world}"
+  STATS:
+    PLAYER-NOT-FOUND: "&c该玩家还没有统计数据。"
+  FEATURES:
+    DISABLED: "&c{feature} 功能目前已关闭。"
+    STATUS-ENABLED: "&a已开启"
+    STATUS-DISABLED: "&c已关闭"
+    NO-PERMISSION: "&c你没有权限管理功能开关。"
+    UNKNOWN: "&c未知功能：&f{feature}"
+    TOGGLED: "&a{feature} 现在{state}。"
+    TOGGLE-FAILED: "&c无法更改 {feature}。"
   WHEREAMI:
     POSITION: "&7你在 &b{world}&7 的 &b{x} {y} {z}&7。"
     HIDDEN: "&7你在 &b{world}&7。你的设置隐藏了坐标。"
@@ -2148,6 +2174,8 @@ MESSAGES:
     CLAIM_INVENTORY_FULL: "&cYou need a free inventory slot to claim that item。"
     CLAIMED_REFUND: "&aClaimedescrowrefundof&a${amount}&a。"
     CLAIMED_ITEM: "&aClaimeddelivereditem：&f{item}&a。"
+    AUTO_CLAIM_ITEM: "&a[订单] 已自动领取：&f{item}&a x{amount}。"
+    AUTO_CLAIM_REFUND: "&a[订单] 已自动领取退款：&f{amount}&a。"
     OWNER_DELIVERY: '&#00FC88{player} &7为你的订单交付了 &f{amount} {item}&7。 &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7交付了 &f{amount} {item}'
   STATS-WIPE:
@@ -2298,6 +2326,9 @@ MESSAGES:
     REWARD-GRANT-FAILED: '&c发放该奖励失败。你的钥匙已返还。'
     INVALID-REWARD: '&c该奖励不再有效。'
     REWARD-SELECT-FAILED: '&c无法选择该奖励。'
+    NO-SESSION: "&c这个箱子已经关闭。"
+    INVALID-CRATE: "&c这个箱子已不存在。"
+    NO-REWARD-SELECTED: "&c请先选择一个奖励。"
   FRIENDS:
     NO_PERMISSION: '&c你无权执行此操作。'
     USAGE: "&cUsage: /friends [list|follow|remove|search|following|followers|friends]"
@@ -2330,6 +2361,7 @@ MESSAGES:
     GIVE-SUCCESS-SENDER: "&aSuccessfully gave safety book to {player}."
     GIVE-SUCCESS-RECEIVER: "&aYou received the safety book."
     USAGE: "&cUsage: /safety [reload|add <player>|give <player>]"
+    PLAYER-NOT-FOUND: "&c找不到这个名字的玩家。"
     BOOK-PAGES:
     - "&0⚠ Watch out!\n\nFake discords or\nMods can steal your\nAccount.\n\nThe only
       official\nDiscord can be found\nUsing &1/discord&0.\n\nNever download files\n\
@@ -2348,6 +2380,11 @@ MESSAGES:
     PLAYERS-ONLY: "&c只有玩家可以使用这个命令。"
   QUICK_BUY:
     ACTION_BAR: '&f已购入：{amount} {item}，花费 &a$ &f{price}'
+    BOUGHT: "&a已购买 &f{amount}x {item}&a，价格 &f${price}&a！"
+    INVENTORY_FULL: "&c请先腾出物品栏空间。"
+    NO_MONEY: "&c你的金钱不足以购买此物品。"
+    OUT_OF_STOCK: "&c该物品当前无法购买。"
+    NO_ITEM_INSERTED: "&c请放入要出售的物品。"
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "
@@ -3592,21 +3629,6 @@ BUILTIN:
   23d6007c51d950a18c48: "You received %amount_formatted% &8[到处] &7(total: %total_formatted%&7)"
   56d883250427ad469055: Mb&8/&f
 QUICK_BUY:
-  TITLE: '&8快捷购买'
-  EMPTY_SLOT_NAME: '&f空槽位'
-  EMPTY_SLOT_LORE: '&o&7点击设置物品'
-  NOT_ENOUGH_MONEY: '&c你的金钱不足以购买此物品。'
-  NOT_AVAILABLE: '&c该物品当前无法购买。'
-  INVENTORY_FULL: '&c请先腾出物品栏空间。'
-  BOUGHT_SUCCESS: '&a成功以 ${price} 购买 {amount}x {item}！'
-  ACTION_BAR: '&f已购入：{amount} {item}，花费 &a$ &f{price}'
-  SAVED: '&a快捷购买布局已保存。'
-  INSERT_ITEM_TITLE: '放入物品'
-  NO_ITEM_INSERTED: '&c请放入要出售的物品。'
-  CONFIRM_LISTING_TITLE: '确认上架'
-  LISTED_SUCCESS: '&a成功以 ${price} 上架 {item}！'
-  TRANSACTIONS_TITLE: '交易记录 (第 {page} 页)'
-  YOUR_ITEMS_TITLE: '拍卖 -> 我的上架物品'
   BEDROCK:
     CATALOGUE_TITLE: 选择物品
     CATALOGUE_PAGE: "第 {page}/{pages} 页。"
@@ -3614,6 +3636,8 @@ QUICK_BUY:
     CATALOGUE_EMPTY: "没有与 {query} 匹配的物品。"
     SEARCH_TITLE: 搜索物品
     SEARCH_INPUT: 物品名称
+    CHAT_SEARCH: "&7在聊天中输入物品名称。输入 &ccancel &7返回。"
+    CHAT_SEARCH_CANCELLED: "&7搜索已取消。"
     AMOUNT_TITLE: '你想要多少个？'
     AMOUNT_INPUT: "数量（最多 {max}）"
     AMOUNT_INVALID: 请输入整数。

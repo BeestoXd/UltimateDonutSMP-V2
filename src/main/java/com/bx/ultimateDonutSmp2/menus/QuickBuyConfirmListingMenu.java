@@ -29,8 +29,7 @@ public class QuickBuyConfirmListingMenu extends BaseMenu {
     public QuickBuyConfirmListingMenu(UltimateDonutSmp2 plugin, ItemStack itemToSell, double price) {
         super(
                 plugin,
-                plugin.getConfigManager().getShop().getString("CONFIRM-LISTING.TITLE",
-                        plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.CONFIRM_LISTING_TITLE", "Confirm Listing")),
+                plugin.getConfigManager().getShop().getString("CONFIRM-LISTING.TITLE", "Confirm Listing"),
                 plugin.getConfigManager().getShop().getInt("CONFIRM-LISTING.SIZE", SIZE)
         );
         this.itemToSell = itemToSell;

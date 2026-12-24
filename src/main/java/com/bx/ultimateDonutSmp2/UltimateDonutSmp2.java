@@ -1142,6 +1142,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         }
         configManager.reload();
         languageManager.reload();
+        var switchedFeatures = featureManager.reload();
         if (dialogManager != null) {
             dialogManager.refreshPauseScreen();
         }
@@ -1215,6 +1216,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         if (updateManager != null) {
             updateManager.checkForUpdates();
         }
+        switchedFeatures.forEach(featureManager::applyRuntimeState);
         leaderboardManager.invalidateAll();
         scoreboardManager.updateAll();
         tablistManager.updateAll();
