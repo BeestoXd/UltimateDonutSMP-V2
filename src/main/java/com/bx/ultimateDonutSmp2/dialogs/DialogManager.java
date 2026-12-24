@@ -79,8 +79,12 @@ public final class DialogManager {
         this.pauseScreen = new PauseScreenDatapack(plugin);
     }
 
+    /** A screen that a menu opens itself. Null while dialogs are switched off, so the menu uses a chest or a sign. */
     @SuppressWarnings("unchecked")
     public <T extends DialogScreen> T getScreen(Class<T> screenClass) {
+        if (!config.isEnabled()) {
+            return null;
+        }
         for (DialogScreen screen : screens) {
             if (screenClass.isInstance(screen)) {
                 return (T) screen;
