@@ -80,11 +80,16 @@ class AuctionHouseBrowseFilterLoreTest {
     }
 
     @Test
-    void bundledAllowedSortsIncludeExpiringSoonAndOldest() throws Exception {
-        List<AuctionSort> allowed = bundledAllowedSorts();
+    void newServersOfferTheThreeSortsOfDonutSmp() throws Exception {
+        assertEquals(DESIGN_SORTS, bundledAllowedSorts());
+    }
+
+    @Test
+    void theOtherSortsCanStillBeAdded() {
         List<String> lore = AuctionHouseMenuSupport.browseFilterLore(
                 AuctionSort.EXPIRING_SOON,
-                allowed,
+                List.of(AuctionSort.PRICE_LOWEST, AuctionSort.PRICE_HIGHEST, AuctionSort.NEWEST,
+                        AuctionSort.EXPIRING_SOON, AuctionSort.OLDEST),
                 List.of("&o&7Next option")
         );
         assertEquals(
@@ -104,8 +109,6 @@ class AuctionHouseBrowseFilterLoreTest {
     @Test
     void filterCyclesEverySortListedInAuctionHouseYaml() throws Exception {
         List<AuctionSort> allowed = bundledAllowedSorts();
-        assertTrue(allowed.contains(AuctionSort.EXPIRING_SOON));
-        assertTrue(allowed.contains(AuctionSort.OLDEST));
 
         AuctionSort cursor = allowed.get(0);
         List<AuctionSort> seen = new ArrayList<>();

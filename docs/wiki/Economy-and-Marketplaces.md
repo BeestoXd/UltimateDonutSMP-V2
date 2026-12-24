@@ -440,7 +440,8 @@ system is off.
 `INCLUDE-CONTAINER-BASE-PRICE` adds the container itself on top of its contents, and
 `ALLOW-NESTED-CONTAINERS` with `MAX-CONTAINER-DEPTH` limits how far the plugin looks inside. The
 `BROWSER` section controls the `/worth` menu — its title, size, page length, default sort and the
-`CATEGORY-SORT` order. `DISPLAY.FORMAT` and `PRICE-TAG` in `config.yml` control the worth line the
+`CATEGORY-SORT` order. `CONTROLS` places the buttons in its bottom row, where `FILTER` goes through the
+categories of [filter.yml](Config-filter.yml), and `SHORT-ENTRIES` shows only the price below an item. `DISPLAY.FORMAT` and `PRICE-TAG` in `config.yml` control the worth line the
 plugin draws on items.
 
 ### Farming meta rotation
@@ -504,6 +505,11 @@ The rest of the file covers `SETTINGS.LISTING_DURATION_HOURS` and `EXPIRE_CHECK_
 with `MIN_PRICE`, `MAX_PRICE`, an upfront `LISTING_FEE` and the tax on each sale;
 `RESTRICTIONS.BLOCKED_MATERIALS` and `RESTRICTIONS.BLOCKED_IF_HAS_LORE_CONTAINS` for keeping items off
 the market; `CLAIMS`; `SORTING` with the default and allowed sort orders; and the `GUI` layouts.
+`EXPIRING_SOON` and `OLDEST` can be added to `SORTING.ALLOWED`, new servers start without them.
+
+`GUI.BROWSE.SHORT_ENTRIES` in `auction-house.yml` and `GUI.MAIN.SHORT_ENTRIES` in `orders.yml` keep the two
+lists short: the item with its normal name, which every player sees in their own language, and the price.
+With `false` there is the seller, the time left and the rest, which is what a server that is updated keeps.
 
 **The tax** is `PRICING.TAX_PERCENT` of the price. `PRICING.TAX_PAID_BY` says who pays it. With `BUYER`, a
 listing for $100 costs $102 and the seller gets $100, and the browser shows the price with the tax. With

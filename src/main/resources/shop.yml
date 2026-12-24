@@ -1207,7 +1207,7 @@ YOUR-ITEMS:
       - '&o&7Open it'
     SEARCH:
       SLOT: 50
-      MATERIAL: OAK_SIGN
+      MATERIAL: SPYGLASS
       NAME: '&fSearch'
       LORE:
       - '&o&7Start a search'

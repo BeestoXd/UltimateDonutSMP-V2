@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,9 +24,9 @@ class WorthMenuAdvertisedKeysProofTest {
         YamlConfiguration menus = new YamlConfiguration();
         menus.load(MENUS_YAML.toFile());
 
-        assertEquals("&8What Items Are Worth", menus.getString("PRICE-LIST-MENU.TITLE"));
+        assertEquals("&8What Items Are Worth (Page {page})", menus.getString("PRICE-LIST-MENU.TITLE"));
         assertEquals("&7Worth: &a${price}", menus.getString("PRICE-LIST-MENU.FORMAT"));
-        assertEquals("&aSort", menus.getString("PRICE-LIST-MENU.ORDER-BUTTON.TITLE"));
+        assertEquals("&fSort", menus.getString("PRICE-LIST-MENU.ORDER-BUTTON.TITLE"));
         assertEquals("CAULDRON", menus.getString("PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL"));
     }
 
@@ -34,8 +36,8 @@ class WorthMenuAdvertisedKeysProofTest {
         assertTrue(
                 wiki.contains("`PRICE-LIST-MENU.TITLE`")
                         && wiki.contains("`PRICE-LIST-MENU.FORMAT`")
-                        && wiki.contains("`PRICE-LIST-MENU.ORDER-BUTTON.TITLE`")
-                        && wiki.contains("`PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL`"),
+                        && wiki.contains("Each entry under `PRICE-LIST-MENU`")
+                        && wiki.contains("  ORDER-BUTTON:"),
                 "Config-menus.yml.md tables PRICE-LIST-MENU keys as live layout"
         );
 
@@ -51,13 +53,27 @@ class WorthMenuAdvertisedKeysProofTest {
                 combinedSource.contains("PRICE-LIST-MENU.FORMAT"),
                 "Config-menus.yml.md tables PRICE-LIST-MENU.FORMAT as live format"
         );
-        assertTrue(
-                combinedSource.contains("PRICE-LIST-MENU.ORDER-BUTTON.TITLE"),
-                "Config-menus.yml.md tables PRICE-LIST-MENU.ORDER-BUTTON.TITLE as live sort title"
-        );
-        assertTrue(
-                combinedSource.contains("PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL"),
-                "Config-menus.yml.md tables PRICE-LIST-MENU.ORDER-BUTTON.MATERIAL as live sort material"
-        );
+        for (String button : List.of("PREVIOUS-PAGE", "ORDER", "RELOAD", "FILTER", "NEXT-PAGE")) {
+            assertTrue(combinedSource.contains('"' + button + "-BUTTON\""),
+                    "Config-menus.yml.md tables PRICE-LIST-MENU." + button + "-BUTTON as a live button");
+        }
+    }
+
+    /** The bottom row of /worth on donutsmp.net in December 2026. */
+    @Test
+    void newServersHaveTheButtonsOfDonutSmp() throws Exception {
+        YamlConfiguration worth = new YamlConfiguration();
+        worth.load(Path.of("src/main/resources/worth.yml").toFile());
+
+        assertEquals("PRICE_HIGH_TO_LOW", worth.getString("BROWSER.DEFAULT-SORT"));
+        assertEquals(List.of(0, 3, 4, 5, 8, -1, -1),
+                Stream.of("PREVIOUS", "SORT", "RELOAD", "FILTER", "NEXT", "INFO", "CLOSE")
+                        .map(button -> worth.getInt("BROWSER.CONTROLS." + button)).toList());
+        for (WorthMenu.Control control : WorthMenu.Control.values()) {
+            assertTrue(worth.isInt("BROWSER.CONTROLS." + control.name()), control.name());
+        }
+        for (String sort : worth.getStringList("BROWSER.SORTS")) {
+            assertEquals(sort, WorthMenu.SortMode.valueOf(sort).name());
+        }
     }
 }

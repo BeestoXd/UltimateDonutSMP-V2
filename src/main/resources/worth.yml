@@ -19,9 +19,26 @@ BROWSER:
   SIZE: 54
   # The numerical value for Items Per Page. Available options: Any valid integer
   ITEMS-PER-PAGE: 45
-  # The text or value for Default Sort. Available options: Any valid string text
+  # How the list is sorted when it opens
   # TYPES : -> CATEGORY , PRICE_HIGH_TO_LOW , PRICE_LOW_TO_HIGH , NAME_A_TO_Z
-  DEFAULT-SORT: CATEGORY
+  DEFAULT-SORT: PRICE_HIGH_TO_LOW
+  # What the sort button goes through. DEFAULT-SORT is always one of them
+  SORTS:
+  - PRICE_HIGH_TO_LOW
+  - PRICE_LOW_TO_HIGH
+  - NAME_A_TO_Z
+  # Where the buttons are in the bottom row, from 0 on the left to 8 on the right. -1 leaves one out.
+  # FILTER goes through the categories of filter.yml. Their texts are in PRICE-LIST-MENU in menus.yml
+  CONTROLS:
+    PREVIOUS: 0
+    SORT: 3
+    RELOAD: 4
+    FILTER: 5
+    NEXT: 8
+    INFO: -1
+    CLOSE: -1
+  # true shows an item with its normal name and SHORT-LORE below it. false uses NAME and LORE
+  SHORT-ENTRIES: true
   # Configuration section for Category Sort.
   CATEGORY-SORT:
   - CROPS
@@ -44,6 +61,8 @@ BROWSER:
     - '&7Stack x{stack_size}: {stack_price_compact}'
     - ''
     - '&eClick to send the unit price in chat'
+    # {unit_price_short} is the price without a $, like 1.5K. The placeholders of LORE work too
+    SHORT-LORE: '&#00FC00$ &f{unit_price_short}'
 # Configuration section for Meta.
 META:
   # Determines whether Enabled is enabled or disabled. Available options: true, false

@@ -980,16 +980,47 @@ SELL-CHEST-MENU:
   SELL-NOW-BUTTON:
     MATERIAL: 'LIME_STAINED_GLASS_PANE'
     SLOT: 53
-    TITLE: '&#00FC00$ &f{worth}'
+    TITLE: '&7~&#00FC00$ &f{worth}'
     LORE:
     - '&7Sell everything in here'
 PRICE-LIST-MENU:
-  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
-  TITLE: '&8What Items Are Worth'
+  FILLER-MATERIAL: AIR
+  TITLE: '&8What Items Are Worth (Page {page})'
   FORMAT: '&7Worth: &a${price}'
+  # Where the buttons are is in BROWSER.CONTROLS in worth.yml
+  PREVIOUS-PAGE-BUTTON:
+    TITLE: '&fPrevious page'
+    MATERIAL: ARROW
+    LORE:
+    - '&o&7One page back'
   ORDER-BUTTON:
-    TITLE: '&aSort'
+    TITLE: '&fSort'
     MATERIAL: CAULDRON
+    # {choices} is one line for every way to sort, with the one in use in green
+    LORE:
+    - '{choices}'
+    NAMES:
+      PRICE_HIGH_TO_LOW: Highest price
+      PRICE_LOW_TO_HIGH: Lowest price
+      NAME_A_TO_Z: By name
+      CATEGORY: By category
+  RELOAD-BUTTON:
+    TITLE: '&fItem Prices'
+    MATERIAL: ANVIL
+    LORE:
+    - '&o&7Load the list again'
+  FILTER-BUTTON:
+    TITLE: '&fFilter'
+    MATERIAL: HOPPER
+    LORE:
+    - '{choices}'
+    # The choice without a filter, before the categories of filter.yml
+    EVERYTHING: Everything
+  NEXT-PAGE-BUTTON:
+    TITLE: '&fNext page'
+    MATERIAL: ARROW
+    LORE:
+    - '&o&7One page forward'
 TPA-PROMPT-MENU:
   FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Accept this Tpa{here}?'
@@ -1054,7 +1085,7 @@ BOUNTY-BOARD-MENU:
     - '&7/bounty add [player] [amount]'
   FIND-BUTTON:
     SLOT: 50
-    MATERIAL: OAK_SIGN
+    MATERIAL: SPYGLASS
     NAME: '&fSearch'
     LORE:
     - '&7Start a search'

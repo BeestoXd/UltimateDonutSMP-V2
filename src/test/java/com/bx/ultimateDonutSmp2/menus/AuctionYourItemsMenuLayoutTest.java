@@ -72,7 +72,7 @@ class AuctionYourItemsMenuLayoutTest {
         assertButton("FILTER", 47, "HOPPER", "&fFilter", List.of("&o&7Next option"));
         assertButton("QUICK-BUY", 48, "ENDER_CHEST", "&fQuick Buy", List.of("&o&7Open it"));
         assertButton("AUCTION", 49, "ANVIL", "&fAuction", List.of("&o&7Open it"));
-        assertButton("SEARCH", 50, "OAK_SIGN", "&fSearch", List.of("&o&7Start a search"));
+        assertButton("SEARCH", 50, "SPYGLASS", "&fSearch", List.of("&o&7Start a search"));
         assertButton("TRANSACTIONS", 51, "WRITABLE_BOOK", "&fTransactions",
                 List.of("&o&7What you bought and sold"));
         assertButton("NEXT", 53, "ARROW", "&fNext page", List.of("&o&7One page forward"));

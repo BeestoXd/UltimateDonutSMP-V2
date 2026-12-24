@@ -643,7 +643,7 @@ Each entry under `YOUR-ITEMS.BUTTONS` is keyed by a name you choose, and every e
 | `FILTER` | `&fFilter` | `HOPPER` | `47` |
 | `QUICK-BUY` | `&fQuick Buy` | `ENDER_CHEST` | `48` |
 | `AUCTION` | `&fAuction` | `ANVIL` | `49` |
-| `SEARCH` | `&fSearch` | `OAK_SIGN` | `50` |
+| `SEARCH` | `&fSearch` | `SPYGLASS` | `50` |
 | `TRANSACTIONS` | `&fTransactions` | `WRITABLE_BOOK` | `51` |
 | `NEXT` | `&fNext page` | `ARROW` | `53` |
 

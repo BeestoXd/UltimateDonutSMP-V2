@@ -75,7 +75,7 @@ class BountyMenuLayoutTest {
 
         // Slot 50: Search (Oak Sign) matching 4.png
         assertEquals(50, menus.getInt("BOUNTY-BOARD-MENU.FIND-BUTTON.SLOT"));
-        assertEquals("OAK_SIGN", menus.getString("BOUNTY-BOARD-MENU.FIND-BUTTON.MATERIAL"));
+        assertEquals("SPYGLASS", menus.getString("BOUNTY-BOARD-MENU.FIND-BUTTON.MATERIAL"));
         assertEquals("&fSearch", menus.getString("BOUNTY-BOARD-MENU.FIND-BUTTON.NAME"));
         assertEquals(List.of("&7Start a search"), menus.getStringList("BOUNTY-BOARD-MENU.FIND-BUTTON.LORE"));
 

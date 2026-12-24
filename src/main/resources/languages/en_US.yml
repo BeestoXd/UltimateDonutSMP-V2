@@ -144,6 +144,14 @@ ORDERS:
       - '&a{delivered}/{requested} &fDelivered'
       - ''
       - '&7{time} Until Order expires'
+      SHORT_LORE:
+      - ''
+      - '&#00FC00$ &f{price} &7each'
+      - '&7{delivered}/{requested} delivered'
+      - ''
+      - '{hint}'
+      DELIVER_HINT: '&fClick to deliver'
+      MANAGE_HINT: '&fClick to manage it'
     DIALOG:
       SEARCH:
         TITLE: Search Orders
@@ -346,6 +354,8 @@ MENUS:
       MISSING_NAME: '&cMissing item'
       MISSING_LORE:
       - '&7This entry has no item data.'
+      SHORT_LORE:
+      - '&#00FC00$ &f{price}'
   TEAM-SCREENS:
     ROSTER:
       TITLE: '&8Team'
@@ -861,14 +871,38 @@ MENUS:
   SELL-CHEST-MENU:
     TITLE: '&8Put in what you want to sell'
     SELL-NOW-BUTTON:
-      TITLE: '&#00FC00$ &f{worth}'
+      TITLE: '&7~&#00FC00$ &f{worth}'
       LORE:
       - '&7Sell everything in here'
   PRICE-LIST-MENU:
-    TITLE: '&8What Items Are Worth'
+    TITLE: '&8What Items Are Worth (Page {page})'
     FORMAT: '&7Worth: &a${price}'
     ORDER-BUTTON:
-      TITLE: '&aSort'
+      TITLE: '&fSort'
+      NAMES:
+        PRICE_HIGH_TO_LOW: Highest price
+        PRICE_LOW_TO_HIGH: Lowest price
+        NAME_A_TO_Z: By name
+        CATEGORY: By category
+      LORE:
+      - '{choices}'
+    PREVIOUS-PAGE-BUTTON:
+      TITLE: '&fPrevious page'
+      LORE:
+      - '&o&7One page back'
+    NEXT-PAGE-BUTTON:
+      TITLE: '&fNext page'
+      LORE:
+      - '&o&7One page forward'
+    RELOAD-BUTTON:
+      TITLE: '&fItem Prices'
+      LORE:
+      - '&o&7Load the list again'
+    FILTER-BUTTON:
+      TITLE: '&fFilter'
+      EVERYTHING: Everything
+      LORE:
+      - '{choices}'
   TPA-PROMPT-MENU:
     TITLE: '&8Accept this Tpa{here}?'
     BUTTONS:
@@ -2205,6 +2239,7 @@ CONFIG:
         - '&7Stack x{stack_size}: {stack_price_compact}'
         - ''
         - '&eClick to send the unit price in chat'
+        SHORT-LORE: '&#00FC00$ &f{unit_price_short}'
   SHOP:
     SHOP-GUI:
       FAVORITES:
@@ -2263,27 +2298,27 @@ CONFIG:
       BUTTONS:
         FILTER:
           OPTIONS:
-            DEFAULT: 'Default'
-            CHEAPEST: 'Cheapest'
-            MOST_EXPENSIVE: 'Most Expensive'
-            NAME: 'Name'
+            DEFAULT: Default
+            CHEAPEST: Cheapest
+            MOST_EXPENSIVE: Most Expensive
+            NAME: Name
       EMPTY-SLOT:
         NAME: '&fFree Slot'
     YOUR-ITEMS:
-      TITLE: 'Auction -> My Listings'
+      TITLE: Auction -> My Listings
       BUTTONS:
         FILTER:
           OPTIONS:
-            DEFAULT: 'Default'
-            LOWEST_PRICE: 'Lowest Price'
-            HIGHEST_PRICE: 'Highest Price'
-            RECENTLY_LISTED: 'Recently Listed'
+            DEFAULT: Default
+            LOWEST_PRICE: Lowest Price
+            HIGHEST_PRICE: Highest Price
+            RECENTLY_LISTED: Recently Listed
     INSERT-ITEM:
-      TITLE: 'Put an item up for sale'
+      TITLE: Put an item up for sale
     CONFIRM-LISTING:
-      TITLE: 'Confirm Listing'
+      TITLE: Confirm Listing
     TRANSACTIONS:
-      TITLE: 'Transactions (Page {page})'
+      TITLE: Transactions (Page {page})
   HIDE:
     GUI:
       MAIN:
@@ -2379,7 +2414,8 @@ MESSAGES:
     FULL_INVENTORY: '&cYou need free inventory space to buy that item.'
     ITEM_LISTED: '&fYou listed {amount} {item} for &a$ &f{price}'
     ITEM_LISTED_ACTION_BAR: '&fYou listed {amount} {item} for &a$ &f{price}'
-    SOLD_TO_ORDER: '&fAn order pays more than you asked: {amount} {item} sold for &a$ &f{price}'
+    SOLD_TO_ORDER: '&fAn order pays more than you asked: {amount} {item} sold for
+      &a$ &f{price}'
     SOLD_TO_ORDER_ACTION_BAR: '&f{amount} {item} sold for &a$ &f{price}'
     PURCHASE_SUCCESS: '&aPurchased &f{item} &afor &a${price} &afrom &f{seller}&a.'
     ITEM_SOLD: '&#00FC88{buyer} &7bought your {item} for &#00FC88${price}'
@@ -2459,7 +2495,7 @@ MESSAGES:
     DISABLED: '&cIgnore command is currently disabled.'
     CANNOT-IGNORE-SELF: '&cYour own name can''t go on the ignore list.'
     PLAYER-NOT-FOUND: '&cNo player with that name was found.'
-    NOT-IGNORED: "&7%player% &cis not in your ignore list."
+    NOT-IGNORED: '&7%player% &cis not in your ignore list.'
     LIST-EMPTY: '&7You are not ignoring anyone.'
     LIST-HEADER: '&8&m-------- &cIgnored players &7(%count%) &8&m--------'
     LIST-ENTRY: '&8- &7%player%'
@@ -2662,7 +2698,8 @@ MESSAGES:
       AMOUNT-TOO-LOW: '&cThe amount has to be more than zero.'
       MUST-BE-NON-NEGATIVE: '&cThe amount can''t be below zero.'
       PLAYER-NOT-FOUND: '&cNo player with that name was found.'
-      TARGET-NOT-ENOUGH-MONEY: "&c{player} does not have enough money. Current balance: &f${balance}&c."
+      TARGET-NOT-ENOUGH-MONEY: '&c{player} does not have enough money. Current balance:
+        &f${balance}&c.'
       ADD-MONEY-SUCCESS: '&aAdded &f${amount} &ato &b{player}&a. new balance: &f${balance}&a.'
       ADD-MONEY-RECEIVED: '&a{admin} Added &f${amount} &ato your balance. new balance:
         &f${balance}&a.'
@@ -2674,7 +2711,8 @@ MESSAGES:
         balance: &f${previous_balance}&a.'
       SET-MONEY-RECEIVED: '&e{admin} Set your balance to &f${amount}&e. previous balance:
         &f${previous_balance}&e.'
-      TARGET-NOT-ENOUGH-SHARDS: "&c{player} does not have enough shards. Current balance: &#A303F9{shards}&c."
+      TARGET-NOT-ENOUGH-SHARDS: '&c{player} does not have enough shards. Current balance:
+        &#A303F9{shards}&c.'
       ADD-SHARDS-SUCCESS: '&aAdded &#A303F9{amount} &ashards to &b{player}&a. new
         balance: &#A303F9{shards}&a.'
       ADD-SHARDS-RECEIVED: '&a{admin} Added &#A303F9{amount} &ashards to your balance.
@@ -2875,13 +2913,16 @@ MESSAGES:
     CLAIM_INVENTORY_FULL: '&cYou need a free inventory slot to claim that item.'
     CLAIMED_REFUND: '&aClaimed escrow refund of &a${amount}&a.'
     CLAIMED_ITEM: '&aClaimed delivered item: &f{item}&a.'
-    AUTO_CLAIM_ITEM: '&a[Orders] Automatically claimed completed order item: &f{item}&a x{amount}.'
+    AUTO_CLAIM_ITEM: '&a[Orders] Automatically claimed completed order item: &f{item}&a
+      x{amount}.'
     AUTO_CLAIM_REFUND: '&a[Orders] Automatically claimed refund of &f{amount}&a.'
     OWNER_DELIVERY: '&#00FC88{player} &7delivered &f{amount} {item} &7to your order.
       &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7delivered &f{amount} {item}'
-    SOLD_TO_ORDERS: '&7Orders pay more for &f{amount} &7of your items. You got &f{price} &7for them.'
-    BOUGHT_FROM_AUCTION: '&7Your order found &f{amount} {item} &7in the auction house for &f{price}&7.'
+    SOLD_TO_ORDERS: '&7Orders pay more for &f{amount} &7of your items. You got &f{price}
+      &7for them.'
+    BOUGHT_FROM_AUCTION: '&7Your order found &f{amount} {item} &7in the auction house
+      for &f{price}&7.'
   STATS-WIPE:
     NO-PERMISSION: '&cYou do not have permission to use stats wipe.'
     PLAYER-ONLY-GUI: '&cOpen the stats wipe gui in-game, or use /uds statswipe <target>
@@ -2972,7 +3013,7 @@ MESSAGES:
     OTHER: '&7Ping of &e%player%&7: &b%ping%ms'
   PLAYTIME:
     MESSAGE: '&eYou have played &a%time% &eon &a%server%'
-    OTHER: "&e%player% &7has played for &a%time% &7on &a%server%"
+    OTHER: '&e%player% &7has played for &a%time% &7on &a%server%'
   STAFFCHAT:
     NO_PERMISSION: '&cYou do not have permission to use staff chat.'
     USAGE: '&cUsage: /staffchat <message>'
@@ -3614,6 +3655,7 @@ BUILTIN:
   1a72388b7b1979980dd7: '&cInvalid split amount.'
   af7103e1056344263970: '&7Inventory and will write changes back'
   c874beb958480fb70e6e: '&7Inventory while they remain online.'
+  39f588cef0379205db12: '&fItem Prices'
   fb58753462a6b6f2b57b: '&7Its old spawn point was outside the new corners, so it has been cleared.'
   c20bd851c887ad5d2354: '&ajoined the casual duel queue.'
   5d36159644de26ee44a2: '&7Keep chat respectful and report serious issues in the Discord.'
@@ -3626,7 +3668,6 @@ BUILTIN:
   4800012800c3d405ccdb: '&cLeave the arena'
   174bcdc6de6d492ce15d: '&7Left click a block to set corner &f1'
   e37337512fa0c15a300f: '&aLeft click for corner 1, right click for corner 2, then run &f/pvp setboundary&a.'
-  05a28e87834b74a757c4: '&7Left click: &fnext sort'
   b8573052752a380b5fd6: '&7Left-click a chest, trapped chest, barrel, ender chest, or shulker box to bind it.'
   0c9eed6734307da0d2ab: '&aLeft-click takes you there.'
   53e75510e01fc871317a: '&7Left-click to change search.'
@@ -3638,6 +3679,7 @@ BUILTIN:
   f8ff83f96924399357de: '&6Listing summary'
   5df39433398a9f6d9fae: '&6live edit'
   67e09f1f0cc560076078: '&alive sync'
+  9af342506c4c165ef8e1: '&7Load the list again'
   cc500f5f48648634bb90: '&fLoad the list again'
   13a2a2c90f6842f52bb0: '&eLoading...'
   bf93e0106fe2776c07ad: '&#6BF18DLocation'
@@ -3895,7 +3937,6 @@ BUILTIN:
   6ef3c8996808ae4c1ee3: '&fReturn without delivering'
   c9b819d4ee3410821e0a: '&freward'
   1b0e0592d0ff652090b4: '&7Right click a block to set corner &f2'
-  504a1baed048886493d4: '&7Right click: &fprevious sort'
   97498e06dc57de546f3d: '&cRight-click deletes this area'
   ecc4026f35142a7c58b9: '&cRight-click takes the disguise off.'
   dc451bb5914d5e5ccf2d: '&8Right-click to clear'
@@ -3976,8 +4017,8 @@ BUILTIN:
   d85ad8e08e669187eadf: '&#00A4FCSocial & media'
   d8f83560bb48e144fd02: '&cSocial commands are currently disabled.'
   930c5f428754fde004cf: '&aSold to another player.'
-  3d9fe95847229ddb206e: '&aSort'
   607c82ba03b271b77372: '&eSort'
+  adc73c9a33990b121857: '&fSort'
   424c9a75554322d59bc1: '&#00A4FCSpawn'
   307b5f41d42c1c61d8a9: '&7spawn area.'
   78cc1170baf80c3ebfeb: '&cSpawn location is not set.'

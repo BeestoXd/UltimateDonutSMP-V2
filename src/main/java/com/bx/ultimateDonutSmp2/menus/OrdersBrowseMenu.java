@@ -51,7 +51,7 @@ public class OrdersBrowseMenu extends BaseMenu {
                 break;
             }
             Order order = orders.get(orderIndex);
-            set(slot, OrdersMenuSupport.createOrderDisplay(
+            set(slot, OrdersMenuSupport.createBrowseDisplay(
                     plugin,
                     manager,
                     order,

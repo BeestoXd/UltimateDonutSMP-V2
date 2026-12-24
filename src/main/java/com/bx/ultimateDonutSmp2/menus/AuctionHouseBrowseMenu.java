@@ -90,7 +90,7 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
                     listing,
                     listing.sellerUuid().equals(player.getUniqueId())
             );
-            if (ShulkerBoxSupport.isShulkerBox(display)) {
+            if (ShulkerBoxSupport.isShulkerBox(display) && !AuctionHouseMenuSupport.showsShortEntries(plugin)) {
                 AuctionHouseMenuSupport.addLore(
                         display,
                         AuctionHouseMenuSupport.configText(

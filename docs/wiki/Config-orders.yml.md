@@ -463,6 +463,7 @@ Each entry under `GUI` is keyed by a name you choose, and every entry accepts th
 | `ITEMS_PER_PAGE` | `integer` | Any integer | Optional (4/9) | Items per page. |
 | `DONUT_PLUS_SLOTS` | `integer` | Any integer | Optional (1/9) | Donut plus slots. |
 | `PLUS_PAGE_SLOTS` | `integer` | Any integer | Optional (1/9) | Page 2 fills all five content rows with Donut++ locks (Design/Orders/Your Orders/Next Page). |
+| `SHORT_ENTRIES` | `boolean` | `true`, `false` | Optional (1/9) | true shows the item with its normal name, the price each and how much was delivered. false adds when the order expires and names the enchantments one by one |
 | `VISIBLE_SLOTS` | `integer` | Any integer | Optional (1/9) | Visible slots. |
 
 #### `GUI.<entry>.BUTTONS`
@@ -488,6 +489,9 @@ GUI:
     TITLE: 'Orders (Page {page})'
     SIZE: 54
     ITEMS_PER_PAGE: 45
+    # true shows the item with its normal name, the price each and how much was delivered. false adds
+    # when the order expires and names the enchantments one by one
+    SHORT_ENTRIES: true
     BUTTONS:
       PREV:
         SLOT: 45
@@ -503,7 +507,7 @@ GUI:
         MATERIAL: BOOK
       SEARCH:
         SLOT: 50
-        MATERIAL: OAK_SIGN
+        MATERIAL: SPYGLASS
       MY_ORDERS:
         SLOT: 51
         MATERIAL: CHEST
@@ -527,9 +531,6 @@ GUI:
   NEW_ORDER:
     TITLE: '&8Orders -> New Order'
     SIZE: 27
-  SELECT_ITEM:
-    TITLE: '&8Orders -> Select Item'
-    SIZE: 54
 # ... section continues, see the file on disk for the full block
 ```
 
