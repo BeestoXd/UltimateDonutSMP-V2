@@ -203,6 +203,9 @@ public class LeaderboardManager {
         }
         plugin.getDatabaseManager().executeAsync(() -> {
             try {
+                if (!plugin.isEnabled()) {
+                    return;
+                }
                 Map<UUID, PlayerData> merged = new LinkedHashMap<>();
                 for (PlayerData stored : plugin.getDatabaseManager().loadAllPlayers()) {
                     merged.put(stored.getUuid(), stored);
