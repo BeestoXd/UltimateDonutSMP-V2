@@ -190,6 +190,7 @@ duels.yml:
 enchantments.yml:
   manager: '`EnchantmentsManager`, `EnchantSelectMenu`'
   commands: 'Opened from the Orders flow when a listed item accepts enchantments'
+  localized: CONFIG.ENCHANTMENTS
   reload: '`/ultimatedonutsmp2 reload`'
   intro: |
     Backs the enchantment picker GUI. When a player creates an order for an enchantable item,
@@ -200,10 +201,6 @@ enchantments.yml:
     `name;level` form to a `slot` and a `page`, so a full set of five Protection levels is five
     separate entries. There is no standalone command for this GUI — it is reached through
     Orders, not from a `/enchant`-style command.
-
-    Note that although the language files carry a `CONFIG.ENCHANTMENTS` block, this file is
-    read raw and is **not** overlaid per locale, so translate the `messages` section here
-    rather than in `languages/`.
 
 ender-chest.yml:
   manager: '`EnderChestManager`, `EnderChestListener`'
@@ -263,6 +260,7 @@ freeze.yml:
 hide.yml:
   manager: '`HideManager`, `HideProtocolLibBridge`, `HideExpansion`'
   commands: '`/hide`, `/disguise`'
+  localized: CONFIG.HIDE
   reload: '`/ultimatedonutsmp2 reload`'
   intro: |
     Lets a player appear under a different name and skin. `SCRAMBLE` generates a randomised

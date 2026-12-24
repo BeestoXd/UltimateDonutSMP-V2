@@ -18,7 +18,7 @@ UltimateDonutSMP2 - Free For All (FFA) Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/ffa.yml` |
 | **Commands** | `/ffa`, `/ffaarena`, `/ffastats` |
-| **Player-facing text** | Edit `CONFIG.FFA` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.FFA` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -26,7 +26,7 @@ UltimateDonutSMP2 - Free For All (FFA) Configuration
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`SETTINGS`](#section-settings) | section | 2 keys |
-| [`ROLLBACK`](#section-rollback) | section | 7 keys |
+| [`ROLLBACK`](#section-rollback) | section | 6 keys |
 | [`PLAYER_STATE`](#section-player_state) | section | 3 keys |
 | [`RULES`](#section-rules) | section | 3 keys |
 | [`RESULT-TITLES`](#section-result-titles) | section | 2 keys |
@@ -72,7 +72,6 @@ Arena Rollback and restoration settings
 | `ROLLBACK.ENABLED` | `boolean` | `true`, `false` | `true` | Enable arena block rollback and cleanup after FFA activity (true / false) |
 | `ROLLBACK.PADDING_HORIZONTAL` | `integer` | Any integer | `8` | Extra horizontal padding blocks preserved around FFA arena (in blocks) |
 | `ROLLBACK.PADDING_VERTICAL` | `integer` | Any integer | `6` | Extra vertical padding blocks preserved around FFA arena (in blocks) |
-| `ROLLBACK.TIMEOUT_SECONDS` | `integer` | Any integer | `10` | Delay in seconds before starting block rollback |
 | `ROLLBACK.CLEANUP_PROJECTILES` | `boolean` | `true`, `false` | `true` | Automatically remove projectiles (arrows, snowballs) in FFA arena (true / false) |
 | `ROLLBACK.CLEANUP_DROPS` | `boolean` | `true`, `false` | `true` | Automatically remove dropped item entities in FFA arena (true / false) |
 | `ROLLBACK.CLEANUP_FIRE_AND_FLUIDS` | `boolean` | `true`, `false` | `true` | Automatically extinguish fires and drain fluid blocks placed during FFA (true / false) |
@@ -89,8 +88,6 @@ ROLLBACK:
   PADDING_HORIZONTAL: 8
   # Extra vertical padding blocks preserved around FFA arena (in blocks)
   PADDING_VERTICAL: 6
-  # Delay in seconds before starting block rollback
-  TIMEOUT_SECONDS: 10
   # Automatically remove projectiles (arrows, snowballs) in FFA arena (true / false)
   CLEANUP_PROJECTILES: true
   # Automatically remove dropped item entities in FFA arena (true / false)

@@ -13,14 +13,14 @@ that they are deliberately preserved by the offence `wipe` flag when a player is
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/spawners.yml` |
 | **Commands** | `/spawner` |
-| **Player-facing text** | Edit `CONFIG.SPAWNERS` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.SPAWNERS` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
 
 | Section | Type | Contents |
 | :--- | :--- | :--- |
-| [`SETTINGS`](#section-settings) | section | 13 keys |
+| [`SETTINGS`](#section-settings) | section | 14 keys |
 | [`GUI`](#section-gui) | section | 4 keys |
 | [`TYPES`](#section-types) | section | 9 keys |
 
@@ -33,14 +33,15 @@ that they are deliberately preserved by the offence `wipe` flag when a player is
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SETTINGS.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `SETTINGS` section on or off. |
-| `SETTINGS.ACCESS_MODE` | `string` | OWNER_ONLY, OWNER_AND_TEAM, PUBLIC | `OWNER_ONLY` | The Access Mode setting. |
-| `SETTINGS.ALLOW_SPAWNER_STEAL` | `boolean` | `true`, `false` | `false` | Determines whether spawner stealing (breaking or accessing other players' spawners) is allowed globally. |
-| `SETTINGS.GENERATION_INTERVAL_SECONDS` | `integer` | Any integer | `5` | Generation interval seconds. Seconds. |
+| `SETTINGS.ACCESS_MODE` | `string` | Any text | `PUBLIC` | Who can use a spawner after it was placed: OWNER_ONLY, OWNER_AND_TEAM or PUBLIC. It is saved with every spawner, so a change counts for the ones that are placed later. |
+| `SETTINGS.ALLOW_SPAWNER_STEAL` | `boolean` | `true`, `false` | `true` | true lets everybody open and take every spawner, whatever ACCESS_MODE says. A hidden base is the only protection then. |
+| `SETTINGS.GENERATION_INTERVAL_SECONDS` | `integer` | Any integer | `60` | Seconds until a spawner produces again. MIN, MAX and CHANCE under TYPES are for one spawner in this time, so with 60 they are amounts per minute. |
 | `SETTINGS.PROCESS_ONLY_LOADED_CHUNKS` | `boolean` | `true`, `false` | `true` | On/off for process only loaded chunks. |
 | `SETTINGS.REQUIRE_PLAYER_NEARBY` | `boolean` | `true`, `false` | `false` | On/off for require player nearby. |
 | `SETTINGS.PLAYER_NEARBY_RADIUS` | `integer` | Any integer | `16` | Player nearby radius. |
 | `SETTINGS.MAX_STACK_PER_BLOCK` | `integer` | Any integer | `100000` | Max stack per block. |
-| `SETTINGS.STORAGE_CAP_PER_LOOT_KEY` | `integer` | Any integer | `1000000` | Storage cap per loot key. |
+| `SETTINGS.STORAGE_STACKS_PER_SPAWNER` | `integer` | Any integer | `45` | Stacks of 64 that one spawner can hold, all kinds of loot together. Ten spawners in one block hold ten times as much. When it is full, nothing more is produced. 0 uses the limit below instead. |
+| `SETTINGS.STORAGE_CAP_PER_LOOT_KEY` | `integer` | Any integer | `1000000` | The limit for every kind of loot in a block when STORAGE_STACKS_PER_SPAWNER is 0 |
 | `SETTINGS.DROP_ON_BREAK_IF_INVENTORY_FULL` | `boolean` | `true`, `false` | `true` | On/off for drop on break if inventory full. |
 | `SETTINGS.REQUIRE_SILK_TOUCH` | `boolean` | `true`, `false` | `true` | Determines whether a Silk Touch pickaxe is required to break and collect spawners. Applies to vanilla spawners as well. Only Creative mode and the ultimatedonutsmp2.spawner.bypass permission are exempt (operators are not). |
 | `SETTINGS.CANCEL_MOB_SPAWN` | `boolean` | `true`, `false` | `true` | Determines whether physical vanilla mob spawning is cancelled (set to true for virtual storage anti-lag drops, set to false to allow physical mobs to spawn in world). |
@@ -54,12 +55,15 @@ that they are deliberately preserved by the offence `wipe` flag when a player is
 SETTINGS:
   # Determines whether Enabled is enabled or disabled. Available options: true, false
   ENABLED: true
-  # The Access Mode setting. Available options: OWNER_ONLY, OWNER_AND_TEAM, PUBLIC
-  ACCESS_MODE: OWNER_ONLY
-  # Determines whether spawner stealing (breaking or accessing other players' spawners) is allowed globally. Available options: true, false
-  ALLOW_SPAWNER_STEAL: false
-  # The numerical value for Generation Interval Seconds. Available options: Any valid integer
-  GENERATION_INTERVAL_SECONDS: 5
+  # Who can use a spawner after it was placed: OWNER_ONLY, OWNER_AND_TEAM or PUBLIC. It is saved
+  # with every spawner, so a change counts for the ones that are placed later.
+  ACCESS_MODE: PUBLIC
+  # true lets everybody open and take every spawner, whatever ACCESS_MODE says. A hidden base is the
+  # only protection then. Available options: true, false
+  ALLOW_SPAWNER_STEAL: true
+  # Seconds until a spawner produces again. MIN, MAX and CHANCE under TYPES are for one spawner in
+  # this time, so with 60 they are amounts per minute.
+  GENERATION_INTERVAL_SECONDS: 60
   # Determines whether Process Only Loaded Chunks is enabled or disabled. Available options: true, false
   PROCESS_ONLY_LOADED_CHUNKS: true
   # Determines whether Require Player Nearby is enabled or disabled. Available options: true, false
@@ -68,7 +72,10 @@ SETTINGS:
   PLAYER_NEARBY_RADIUS: 16
   # The numerical value for Max Stack Per Block. Available options: Any valid integer
   MAX_STACK_PER_BLOCK: 100000
-  # The numerical value for Storage Cap Per Loot Key. Available options: Any valid integer
+  # Stacks of 64 that one spawner can hold, all kinds of loot together. Ten spawners in one block hold
+  # ten times as much. When it is full, nothing more is produced. 0 uses the limit below instead.
+  STORAGE_STACKS_PER_SPAWNER: 45
+  # The limit for every kind of loot in a block when STORAGE_STACKS_PER_SPAWNER is 0
   STORAGE_CAP_PER_LOOT_KEY: 1000000
   # Determines whether Drop On Break If Inventory Full is enabled or disabled. Available options: true, false
   DROP_ON_BREAK_IF_INVENTORY_FULL: true
@@ -190,7 +197,7 @@ Each entry under `TYPES` is keyed by a name you choose, and every entry accepts 
 
 Keys under `TYPES.<entry>.DROPS` are identifiers rather than fixed options; every one of them takes the same block described below. The shipped file defines 16:
 
-`ARROW`, `BEEF`, `BLAZE_ROD`, `BONE`, `CARROT`, `GOLD_INGOT`, `GOLD_NUGGET`, `GUNPOWDER`, `IRON_INGOT`, `LEATHER`, `POPPY`, `PORKCHOP`, `POTATO`, `ROTTEN_FLESH`, `SPIDER_EYE`, `STRING`
+`ARROW`, `BEEF`, `BLAZE_POWDER`, `BONE`, `CARROT`, `GOLD_INGOT`, `GOLD_NUGGET`, `GUNPOWDER`, `IRON_INGOT`, `LEATHER`, `POPPY`, `PORKCHOP`, `POTATO`, `ROTTEN_FLESH`, `SPIDER_EYE`, `STRING`
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
@@ -223,20 +230,11 @@ TYPES:
       PORKCHOP:
         MATERIAL: PORKCHOP
         # The numerical value for Min. Available options: Any valid integer
-        MIN: 1
+        MIN: 2
         # The numerical value for Max. Available options: Any valid integer
-        MAX: 3
+        MAX: 2
         # The decimal value for Chance. Available options: Any decimal number
         CHANCE: 1.0
-      # Configuration section for Leather.
-      LEATHER:
-        MATERIAL: LEATHER
-        # The numerical value for Min. Available options: Any valid integer
-        MIN: 0
-        # The numerical value for Max. Available options: Any valid integer
-        MAX: 1
-        # The decimal value for Chance. Available options: Any decimal number
-        CHANCE: 0.35
   # Configuration section for Cow.
   COW:
     # The text or value for Display Name. Available options: Any valid string text
@@ -251,6 +249,15 @@ TYPES:
     BASE_ITEMS_PER_CYCLE: 1
     # The decimal value for XP generated per spawner cycle per stack.
     XP_PER_CYCLE: 3.7
+    # Configuration section for Drops.
+    DROPS:
+      # Configuration section for Beef.
+      BEEF:
+        MATERIAL: BEEF
+        # The numerical value for Min. Available options: Any valid integer
+        MIN: 2
+        # The numerical value for Max. Available options: Any valid integer
+        MAX: 2
 # ... section continues, see the file on disk for the full block
 ```
 

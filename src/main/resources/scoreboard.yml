@@ -6,7 +6,7 @@ SCOREBOARD:
   # Enable or disable the animated sidebar scoreboard (true / false)
   ENABLED: true
 
-  # Scoreboard layout mode: LABELED, COMPACT or SPRITE
+  # Layout for players who never picked one in /settings: LABELED, COMPACT or SPRITE
   MODE: COMPACT
 
   # Ticks between sidebar updates (20 ticks = 1 second). Keep this at 20 unless the title

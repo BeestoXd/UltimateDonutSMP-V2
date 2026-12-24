@@ -20,7 +20,7 @@ UltimateDonutSMP2 - Server Wipe (Season Reset) Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/server-wipe.yml` |
 | **Commands** | `/serverwipe` |
-| **Player-facing text** | Edit `CONFIG.SERVER_WIPE` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.SERVER_WIPE` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

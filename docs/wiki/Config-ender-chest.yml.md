@@ -12,7 +12,7 @@ feature. Editing another player's chest through `/ecsee` additionally requires
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/ender-chest.yml` |
 | **Commands** | `/enderchest` (`/ec`), `/ecsee` |
-| **Player-facing text** | Edit `CONFIG.ENDER_CHEST` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.ENDER_CHEST` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

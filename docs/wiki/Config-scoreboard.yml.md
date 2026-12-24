@@ -41,7 +41,7 @@ UltimateDonutSMP2 - Scoreboard Configuration
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SCOREBOARD.ENABLED` | `boolean` | `true`, `false` | `true` | Enable or disable the animated sidebar scoreboard (true / false) |
-| `SCOREBOARD.MODE` | `string` | Any text | `COMPACT` | Scoreboard layout mode: LABELED, COMPACT or SPRITE |
+| `SCOREBOARD.MODE` | `string` | Any text | `COMPACT` | Layout for players who never picked one in /settings: LABELED, COMPACT or SPRITE |
 | `SCOREBOARD.TITLE-FRAME-TICKS` | `integer` | Any integer | `20` | Ticks between sidebar updates (20 ticks = 1 second). Keep this at 20 unless the title itself is an animation that must cycle faster; stats such as ping and playtime do not need to refresh ten times a second. |
 | `SCOREBOARD.ALIGN-ICON-COLUMN` | `boolean` | `true`, `false` | `true` | Enable column alignment for icons on the left side of scoreboard lines (true / false) |
 | `SCOREBOARD.ICON-COLUMN-WIDTH` | `integer` | Any integer | `10` | Column width in pixels for icon alignment padding |
@@ -179,7 +179,7 @@ SCOREBOARD:
   # Enable or disable the animated sidebar scoreboard (true / false)
   ENABLED: true
 
-  # Scoreboard layout mode: LABELED, COMPACT or SPRITE
+  # Layout for players who never picked one in /settings: LABELED, COMPACT or SPRITE
   MODE: COMPACT
 
   # Ticks between sidebar updates (20 ticks = 1 second). Keep this at 20 unless the title

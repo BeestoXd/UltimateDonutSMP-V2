@@ -31,7 +31,7 @@ PlaceholderAPI expansions described in [Placeholders & Integrations](Placeholder
 | Command | Purpose |
 | :--- | :--- |
 | `/balance [player]` (`/bal`, `/money`) | Check a money balance |
-| `/pay <player> <amount>` | Transfer money to another player |
+| `/pay <player> <amount>` | Transfer money to another player. Without a name it lists the players you can pay |
 | `/addmoney <player> <amount>` | Add money (`ultimatedonutsmp2.admin.addmoney`) |
 | `/removemoney <player> <amount>` | Remove money (`ultimatedonutsmp2.admin.removemoney`) |
 | `/setmoney <player> <amount>` | Set a balance outright (`ultimatedonutsmp2.admin.setmoney`) |
@@ -39,6 +39,10 @@ PlaceholderAPI expansions described in [Placeholders & Integrations](Placeholder
 | `/leaderboard [type]` (`/baltop`, `/top`) | Open the leaderboard menus, including balance |
 
 New accounts start on `SETTINGS.STARTING-BALANCE` in `config.yml`.
+
+`SETTINGS.PAYMENT-TAX-PERCENT` is a tax on `/pay` that the sender pays on top. With 2, `/pay Steve 100`
+costs $102 and Steve gets $100. The confirm screen shows the tax. New servers
+start with 2, and a server from before the setting existed with 0. The money is gone, nobody receives it.
 
 ### Shards
 
@@ -51,10 +55,13 @@ Shards are configured under `SHARDS` in `config.yml` and have four sources:
   (`MIN-MOVEMENT-BLOCKS` within `RECENT-MOVEMENT-WINDOW`) and a `SKIPPED-WORLDS` list. The
   `SHARDS.INTERVAL-MINUTES`/`AMOUNT`/`COUNTDOWN-MESSAGE` keys above the regions are only a fallback for installs with no
   region defined at all.
-- **Shards Everywhere.** `SHARDS.SERVER-WIDE` pays shards anywhere on the server to players holding
-  `ultimatedonutsmp2.shards.everywhere`, which is `false` by default so it behaves as a rank perk.
-- **Player kills.** `SETTINGS.KILL-SHARD-REWARD` pays on a kill, with
-  `SETTINGS.KILL-SHARD-COOLDOWN-SECONDS` blocking repeat rewards against the same victim so two
+- **Shards Everywhere.** `SHARDS.SERVER-WIDE` pays shards anywhere on the server. On a new server that is
+  1 shard every 10 minutes for everybody online, also while they are AFK. `SKIP-AFK-PLAYERS`,
+  `RECENT-MOVEMENT-WINDOW` and `SKIPPED-WORLDS` narrow it down. To make it a rank perk, set
+  `REQUIRED-PERMISSION` to `ultimatedonutsmp2.shards.everywhere`.
+- **Player kills.** `SETTINGS.KILL-SHARD-REWARD` pays on a kill. It is 0 on a new server, which also
+  means that nothing is said about shards after a kill. With a reward,
+  `SETTINGS.KILL-SHARD-COOLDOWN-SECONDS` blocks repeat rewards against the same victim so two
   players cannot trade kills for shards.
 - **Crates.** A crate reward with a `SHARDS` grant type pays directly into the balance. See
   [Crates & Spawners](Crates-and-Spawners).
@@ -480,7 +487,8 @@ A shulker box can be looked into before buying: right-click the listing on Java,
 The `ultimatedonutsmp2.auctionhouse.*` nodes gate individual actions and default to `true`; the
 `donutauction.*` family mirrors them as legacy aliases.
 
-**Listing limits are permission-tiered.** `SETTINGS.MAX_ACTIVE_LISTINGS_DEFAULT` is the baseline, and
+**Listing limits are permission-tiered.** `SETTINGS.MAX_ACTIVE_LISTINGS_DEFAULT` is the baseline, 18 on a
+new server, and
 `SETTINGS.MAX_ACTIVE_LISTINGS_BY_PERMISSION` maps explicit permission nodes to totals. On top of that,
 any node of the form `ultimatedonutsmp2.auctionhouse.limit.<N>` grants `N` listings without needing a
 config entry, so `ultimatedonutsmp2.auctionhouse.limit.25` is enough to give a rank 25 slots. Each
@@ -489,9 +497,13 @@ the config means unlimited. A wildcard permission does not grant a limit — the
 the player or their group, otherwise `*` would silently hand everybody the largest tier.
 
 The rest of the file covers `SETTINGS.LISTING_DURATION_HOURS` and `EXPIRE_CHECK_SECONDS`; `PRICING`
-with `MIN_PRICE`, `MAX_PRICE`, an upfront `LISTING_FEE` and a `TAX_PERCENT` cut of each sale;
+with `MIN_PRICE`, `MAX_PRICE`, an upfront `LISTING_FEE` and the tax on each sale;
 `RESTRICTIONS.BLOCKED_MATERIALS` and `RESTRICTIONS.BLOCKED_IF_HAS_LORE_CONTAINS` for keeping items off
 the market; `CLAIMS`; `SORTING` with the default and allowed sort orders; and the `GUI` layouts.
+
+**The tax** is `PRICING.TAX_PERCENT` of the price. `PRICING.TAX_PAID_BY` says who pays it. With `BUYER`, a
+listing for $100 costs $102 and the seller gets $100, and the browser shows the price with the tax. With
+`SELLER`, the buyer pays $100 and the seller gets $98. New servers use `BUYER`, older ones stay on `SELLER`.
 
 ### Bots
 
@@ -526,9 +538,11 @@ Your Orders, then Edit Order, has a Drop button beside Collect. It drops every i
 `SETTINGS` covers `ORDER_DURATION_HOURS`, `MAX_ACTIVE_ORDERS_DEFAULT`,
 `MAX_ACTIVE_ORDERS_BY_PERMISSION` and `MAX_QUANTITY_PER_ORDER`. `PRICING` bounds what a buyer may
 offer with `MIN_PRICE_EACH`, `MAX_PRICE_EACH` and `MAX_TOTAL_BUDGET`, plus an optional
-`ORDER_CREATION_FEE`. `DELIVERY.MODE` chooses between `DEPOSIT_GUI`, where the supplier drops items
+`ORDER_CREATION_FEE`. `TAX_PERCENT` is paid on top by the buyer when the order is created, and the part
+for items nobody delivered comes back with the rest of the money. `DELIVERY.MODE` chooses between `DEPOSIT_GUI`, where the supplier drops items
 into a deposit window, and `DIRECT`; `MAX_DELIVER_PER_CLICK` and `MAX_DELIVER_PER_TRANSACTION` cap a
-single delivery. `MATCHING.BLOCKED_MATERIALS` keeps materials off the board entirely. The Choose Item
+single delivery. The owner of an order gets a message when somebody delivers.
+`MATCHING.BLOCKED_MATERIALS` keeps materials off the board entirely. The Choose Item
 blacklist in `shop.yml` does not; put an order block in `orders.yml` if that is what you want.
 
 **Category buttons come from `filter.yml`.** The item catalogue behind the browse and order-creation

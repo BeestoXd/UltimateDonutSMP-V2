@@ -21,7 +21,7 @@ UltimateDonutSMP2 - Auction House Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/auction-house.yml` |
 | **Commands** | `/auctionhouse` (`/ah`) with `sell`, `my`, `claims`, `cancel`, `limit`, `fastbuy`, `fastsell`, `reload` |
-| **Player-facing text** | Edit `CONFIG.AUCTION_HOUSE` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.AUCTION_HOUSE` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/auctionhouse reload` or `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -29,10 +29,10 @@ UltimateDonutSMP2 - Auction House Configuration
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`SETTINGS`](#section-settings) | section | 6 keys |
-| [`PRICING`](#section-pricing) | section | 4 keys |
+| [`PRICING`](#section-pricing) | section | 5 keys |
 | [`RESTRICTIONS`](#section-restrictions) | section | 2 keys |
 | [`CLAIMS`](#section-claims) | section | 1 keys |
-| [`GUI`](#section-gui) | section | 3 keys |
+| [`GUI`](#section-gui) | section | 5 keys |
 | [`SORTING`](#section-sorting) | section | 2 keys |
 | [`BOTS`](#section-bots) | section | 9 keys |
 
@@ -48,7 +48,7 @@ General Auction House settings
 | :--- | :--- | :--- | :--- | :--- |
 | `SETTINGS.ENABLED` | `boolean` | `true`, `false` | `true` | Enable or disable the Auction House system globally (true / false) |
 | `SETTINGS.LISTING_DURATION_HOURS` | `integer` | Any integer | `48` | Duration in hours before an unpurchased auction listing expires |
-| `SETTINGS.MAX_ACTIVE_LISTINGS_DEFAULT` | `integer` | Any integer | `5` | Default maximum active listings a player can post simultaneously |
+| `SETTINGS.MAX_ACTIVE_LISTINGS_DEFAULT` | `integer` | Any integer | `18` | Default maximum active listings a player can post simultaneously |
 | `SETTINGS.CLICK_COOLDOWN_MS` | `integer` | Any integer | `750` | Anti-spam click cooldown between menu interactions (in milliseconds) |
 | `SETTINGS.EXPIRE_CHECK_SECONDS` | `integer` | Any integer | `30` | Interval in seconds to check for expired auction listings |
 
@@ -58,8 +58,8 @@ General Auction House settings
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SETTINGS.MAX_ACTIVE_LISTINGS_BY_PERMISSION.ultimatedonutsmp2.auctionhouse.limit.10` | `integer` | Any integer | `10` | Ultimatedonutsmp2.auctionhouse.limit.10. |
-| `SETTINGS.MAX_ACTIVE_LISTINGS_BY_PERMISSION.ultimatedonutsmp2.auctionhouse.limit.15` | `integer` | Any integer | `15` | Ultimatedonutsmp2.auctionhouse.limit.15. |
+| `SETTINGS.MAX_ACTIVE_LISTINGS_BY_PERMISSION.ultimatedonutsmp2.auctionhouse.limit.45` | `integer` | Any integer | `45` | Ultimatedonutsmp2.auctionhouse.limit.45. |
+| `SETTINGS.MAX_ACTIVE_LISTINGS_BY_PERMISSION.ultimatedonutsmp2.auctionhouse.limit.90` | `integer` | Any integer | `90` | Ultimatedonutsmp2.auctionhouse.limit.90. |
 
 <details>
 <summary>Default <code>SETTINGS</code> block as shipped</summary>
@@ -72,7 +72,7 @@ SETTINGS:
   # Duration in hours before an unpurchased auction listing expires
   LISTING_DURATION_HOURS: 48
   # Default maximum active listings a player can post simultaneously
-  MAX_ACTIVE_LISTINGS_DEFAULT: 5
+  MAX_ACTIVE_LISTINGS_DEFAULT: 18
   # Explicit mapping from permission node to a maximum active listing count
   # Players can also be given ultimatedonutsmp2.auctionhouse.limit.<1-100> directly, for example
   # ultimatedonutsmp2.auctionhouse.limit.25 for 25 active listings, without adding it below
@@ -80,8 +80,8 @@ SETTINGS:
   # The highest value the player has wins, and a negative value here means unlimited
   # Wildcards do not grant a limit, the node has to be set on the player or their group
   MAX_ACTIVE_LISTINGS_BY_PERMISSION:
-    ultimatedonutsmp2.auctionhouse.limit.10: 10
-    ultimatedonutsmp2.auctionhouse.limit.15: 15
+    ultimatedonutsmp2.auctionhouse.limit.45: 45
+    ultimatedonutsmp2.auctionhouse.limit.90: 90
   # Anti-spam click cooldown between menu interactions (in milliseconds)
   CLICK_COOLDOWN_MS: 750
   # Interval in seconds to check for expired auction listings
@@ -100,10 +100,11 @@ Pricing, fees, and tax limits
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PRICING.MIN_PRICE` | `integer` | Any integer | `100` | Minimum allowed listing price for an item |
+| `PRICING.MIN_PRICE` | `integer` | Any integer | `1` | Minimum allowed listing price for an item |
 | `PRICING.MAX_PRICE` | `integer` | Any integer | `100000000` | Maximum allowed listing price for an item |
 | `PRICING.LISTING_FEE` | `integer` | Any integer | `0` | Flat fee charged upfront to create an auction listing |
-| `PRICING.TAX_PERCENT` | `decimal` | Any decimal number | `5.0` | Percentage tax deducted from the final sale price upon purchase (%) |
+| `PRICING.TAX_PERCENT` | `decimal` | Any decimal number | `2.0` | Part of every sale that nobody gets, in percent. 0 switches it off |
+| `PRICING.TAX_PAID_BY` | `string` | Any text | `BUYER` | Who pays that tax (BUYER / SELLER) BUYER: it is already in the price everybody sees, and the seller gets what they asked for SELLER: it is taken from the money the seller gets |
 
 <details>
 <summary>Default <code>PRICING</code> block as shipped</summary>
@@ -112,13 +113,17 @@ Pricing, fees, and tax limits
 # Pricing, fees, and tax limits
 PRICING:
   # Minimum allowed listing price for an item
-  MIN_PRICE: 100
+  MIN_PRICE: 1
   # Maximum allowed listing price for an item
   MAX_PRICE: 100000000
   # Flat fee charged upfront to create an auction listing
   LISTING_FEE: 0
-  # Percentage tax deducted from the final sale price upon purchase (%)
-  TAX_PERCENT: 5.0
+  # Part of every sale that nobody gets, in percent. 0 switches it off
+  TAX_PERCENT: 2.0
+  # Who pays that tax (BUYER / SELLER)
+  # BUYER: it is already in the price everybody sees, and the seller gets what they asked for
+  # SELLER: it is taken from the money the seller gets
+  TAX_PAID_BY: BUYER
 ```
 
 </details>
@@ -241,6 +246,99 @@ Each entry under `GUI.BROWSE.CONTROLS` is keyed by a name you choose, and every 
 | `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
 | `NAME` | `string` | Any text | Required | Display name shown to players. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
+
+### `GUI.CONFIRM_PURCHASE`
+
+The question before an item is bought
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `GUI.CONFIRM_PURCHASE.TITLE` | `string` | Any text | `&8Confirm purchase` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GUI.CONFIRM_PURCHASE.PREVIEW_LORE` | `string` | Any text | `&8Click to look inside` | Preview lore. |
+
+#### `GUI.CONFIRM_PURCHASE.ITEM`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `GUI.CONFIRM_PURCHASE.ITEM.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
+
+#### `GUI.CONFIRM_PURCHASE.CONFIRM`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `GUI.CONFIRM_PURCHASE.CONFIRM.SLOT` | `integer` | Any integer | `15` | Inventory slot, `0` is the top-left cell. |
+| `GUI.CONFIRM_PURCHASE.CONFIRM.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `GUI.CONFIRM_PURCHASE.CONFIRM.NAME` | `string` | Any text | `&aConfirm purchase` | Display name shown to players. |
+| `GUI.CONFIRM_PURCHASE.CONFIRM.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>GUI.CONFIRM_PURCHASE.CONFIRM.LORE</code> (2 items)</summary>
+
+```yaml
+LORE:
+  - '&7Price: {price}'
+  - '&eClick to purchase'
+```
+
+</details>
+
+#### `GUI.CONFIRM_PURCHASE.CANCEL`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `GUI.CONFIRM_PURCHASE.CANCEL.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
+| `GUI.CONFIRM_PURCHASE.CANCEL.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `GUI.CONFIRM_PURCHASE.CANCEL.NAME` | `string` | Any text | `&cCancel` | Display name shown to players. |
+| `GUI.CONFIRM_PURCHASE.CANCEL.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>GUI.CONFIRM_PURCHASE.CANCEL.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Return to auction house'
+```
+
+</details>
+
+### `GUI.SHULKER_PREVIEW`
+
+A look into a shulker box
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `GUI.SHULKER_PREVIEW.TITLE` | `string` | Any text | `&8Preview: {item}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+
+#### `GUI.SHULKER_PREVIEW.BACK`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `GUI.SHULKER_PREVIEW.BACK.SLOT` | `integer` | Any integer | `49` | Inventory slot, `0` is the top-left cell. |
+| `GUI.SHULKER_PREVIEW.BACK.MATERIAL` | `string` | Any text | `ARROW` | Bukkit `Material` name for the icon. |
+| `GUI.SHULKER_PREVIEW.BACK.NAME` | `string` | Any text | `&fBack to auction` | Display name shown to players. |
+| `GUI.SHULKER_PREVIEW.BACK.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>GUI.SHULKER_PREVIEW.BACK.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Return to the auction browser'
+```
+
+</details>
 
 ### `GUI.MY_LISTINGS`
 

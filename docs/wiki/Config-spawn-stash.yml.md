@@ -12,7 +12,7 @@ stash of tempting items, and taking from it raises a staff alert naming the play
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/spawn-stash.yml` |
 | **Commands** | `/spawnstash` |
-| **Player-facing text** | Edit `CONFIG.SPAWN_STASH` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.SPAWN_STASH` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

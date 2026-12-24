@@ -46,9 +46,9 @@ older** (ViaVersion, ViaBackwards, or an old jar) sees broken, unusable screens.
 `/homes`, `/pay`, and similar will not work for that player. This cannot be fixed in the plugin —
 the old client has no dialog renderer.
 
-The chest-menu fallback in `menus.yml` is **server-wide**: it only runs when this server lacks
-Paper's Dialog API. It does not switch per player. Require 1.21.6+ and block older protocol
-versions on Velocity, BungeeCord, or ViaVersion. Full detail:
+The chest version of these screens is **server-wide**: it is used on Spigot, and with `ENABLED: false`
+in [dialog.yml](Config-dialog.yml). It does not switch per player. Require 1.21.6+ and block older
+protocol versions on Velocity, BungeeCord, or ViaVersion. Full detail:
 [Dialog API & older clients](Dialog-API-and-Older-Clients).
 
 ### Bedrock (Geyser / Floodgate)
@@ -215,12 +215,28 @@ region thread. Database work is already async.
 
 ## Reload versus restart
 
-`/ultimatedonutsmp2 reload` (or `/uds reload`) re-reads the YAML files and most managers. Missing
-keys from a new plugin version are merged into your files and the previous copies land in
-`config-backups/<timestamp>/`.
+`/ultimatedonutsmp2 reload` (or `/uds reload`) re-reads the YAML files and most managers. A feature
+switched on or off under `FEATURES` in [config.yml](Config-config.yml) counts after a reload too.
+
+If a file can't be read, the console names the file and the line, and the plugin goes on with the
+last version that worked, after a restart with the shipped one. The file itself is not touched, so
+correct it and reload again.
 
 The one exception is `dialog.yml` → `PAUSE-SCREEN`. That datapack is written during `onLoad()`,
 before worlds load, so a change there needs a full server restart.
+
+---
+
+## What an update does to your files
+
+- **Settings you don't have yet are added**, with a copy of the old file in `config-backups/<timestamp>/`.
+  They get the value that keeps your server as it was. A new server starts with a 2% tax on payments,
+  for example, and yours with 0. These cases are listed in `updated-server-defaults.yml` in the jar.
+- **Values you have are never changed.** An update does not turn on what you turned off.
+- **Entries you deleted stay deleted**, such as a button, a category or an item in a shop. The plugin
+  remembers in `data/known-config-entries.txt` which entries it has given you. To get the shipped ones
+  back, delete the whole list or section and reload.
+- **A text you emptied (`''`) stays empty.**
 
 ---
 

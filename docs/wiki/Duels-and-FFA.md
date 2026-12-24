@@ -63,6 +63,15 @@ leaves them where they are.
 `MAP_SOURCES` decides how arena worlds are produced. `ARENA_SETTINGS` ships empty and is filled as
 you create arenas in-game.
 
+### Maps on Folia
+
+Without an arena, the duel menus offer maps in random biomes, which are small worlds made for one match.
+Folia can't add a world while it runs, so there are no such maps on Folia. Build at least one arena with the
+steps above and players can choose it. Until then the menu says what to do
+(`GUI.NO_MAPS_FOLIA_LORE` in [duels.yml](Config-duels.yml)). Everything else about duels works the same.
+
+### Arenas in a network
+
 In [cross-server mode](Config-database.yml#section-network-sync) an arena belongs to the server it was
 created on, and its name can't be used again on another one. Arenas made before that mode are claimed
 by the server with `LEGACY-DATA-OWNER: true`.

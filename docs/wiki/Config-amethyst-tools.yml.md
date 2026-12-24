@@ -19,7 +19,7 @@ are replaced in the received-chat line; `{time}` is `1h` / `5d`, never `3600`.
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/amethyst-tools.yml` |
 | **Commands** | `/amethysttool` opens the Dialog API give flow. `/amethysttool give <player> <type> [duration]`, `/amethysttool reload`. `/shardtool` is the same command. Duration accepts `1h`, `5d`, `1d 5h`, or seconds. |
-| **Player-facing text** | Edit `CONFIG.AMETHYST_TOOLS` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.AMETHYST_TOOLS` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -27,7 +27,7 @@ are replaced in the received-chat line; `{time}` is `1h` / `5d`, never `3600`.
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`AMETHYST-GEAR`](#section-amethyst-gear) | section | 12 keys |
-| [`AMETHYST-MESSAGES`](#section-amethyst-messages) | section | 27 keys |
+| [`AMETHYST-MESSAGES`](#section-amethyst-messages) | section | 25 keys |
 
 ---
 
@@ -207,8 +207,6 @@ AMETHYST-GEAR:
 | `AMETHYST-MESSAGES.PREFIX` | `string` | Any text | `&#9B59B6[Amethyst] &r` | Text prepended to every message from this feature. |
 | `AMETHYST-MESSAGES.EXPIRED` | `string` | Any text | `{prefix}&#BDC3C7Your &e{tool} &7has &cexpired &7and self-…` | Expired. |
 | `AMETHYST-MESSAGES.EXCLUDED-WORLD` | `string` | Any text | `{prefix}&#BDC3C7Amethyst Tools cannot be used in this wor…` | Excluded world. |
-| `AMETHYST-MESSAGES.DRILL-BREAK` | `string` | Any text | `{prefix}&#BDC3C7&eAmethyst Drill &7broke &e{count} &7bloc…` | Drill break. |
-| `AMETHYST-MESSAGES.CHOP-BREAK` | `string` | Any text | `{prefix}&#BDC3C7&eAmethyst Felling Axe &7chopped &e{count…` | Chop break. |
 | `AMETHYST-MESSAGES.SELL-SUCCESS` | `string` | Any text | `{prefix}&#BDC3C7Sold all chest contents for &a${amount}&7.` | Sell success. |
 | `AMETHYST-MESSAGES.SELL-EMPTY` | `string` | Any text | `{prefix}&#BDC3C7That chest is empty or has no sellable it…` | Sell empty. |
 | `AMETHYST-MESSAGES.SELL-FAILED` | `string` | Any text | `{prefix}&#BDC3C7The sale failed. no items were removed.` | Sell failed. |
@@ -244,10 +242,6 @@ AMETHYST-MESSAGES:
   EXPIRED: '{prefix}&#BDC3C7Your &e{tool} &7has &cexpired &7and self-destructed!'
   # The text or value for Excluded World. Available options: Any valid string text
   EXCLUDED-WORLD: '{prefix}&#BDC3C7Amethyst Tools cannot be used in this world.'
-  # The text or value for Drill Break. Available options: Any valid string text
-  DRILL-BREAK: '{prefix}&#BDC3C7&eAmethyst Drill &7broke &e{count} &7blocks.'
-  # The text or value for Chop Break. Available options: Any valid string text
-  CHOP-BREAK: '{prefix}&#BDC3C7&eAmethyst Felling Axe &7chopped &e{count} &7logs.'
   # The text or value for Sell Success. Available options: Any valid string text
   SELL-SUCCESS: '{prefix}&#BDC3C7Sold all chest contents for &a${amount}&7.'
   # The text or value for Sell Empty. Available options: Any valid string text

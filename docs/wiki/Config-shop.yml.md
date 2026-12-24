@@ -24,7 +24,7 @@ UltimateDonutSMP2 Shop Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/shop.yml` |
 | **Commands** | `/shop`, `/shardshop`, `/sell` |
-| **Player-facing text** | Edit `CONFIG.SHOP` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.SHOP` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -438,6 +438,16 @@ Each entry under `QUICK-BUY.BUTTONS` is keyed by a name you choose, and every en
 | `ACTIVE-QUERY-LORE` | `list` | A list of values | Optional (1/6) | The active query lore list. |
 | `LORE-EDITING` | `string` | Any text | Optional (1/6) | Lore editing. |
 | `LORE-NORMAL` | `string` | Any text | Optional (1/6) | Lore normal. |
+| `OPTIONS` | `section` | — | Optional (1/6) | The names of the options below the lore |
+
+##### `QUICK-BUY.BUTTONS.<entry>.OPTIONS`
+
+| Key | Type | Accepted values | Required? | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CHEAPEST` | `string` | Any text | Required | Cheapest. |
+| `DEFAULT` | `string` | Any text | Required | Default. |
+| `MOST_EXPENSIVE` | `string` | Any text | Required | Most expensive. |
+| `NAME` | `string` | Any text | Required | Display name shown to players. |
 
 <details>
 <summary>Default <code>QUICK-BUY</code> block as shipped</summary>
@@ -644,6 +654,16 @@ Each entry under `YOUR-ITEMS.BUTTONS` is keyed by a name you choose, and every e
 | `NAME` | `string` | Any text | Required | Display name shown to players. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
 | `ACTIVE-QUERY-LORE` | `list` | A list of values | Optional (1/7) | The active query lore list. |
+| `OPTIONS` | `section` | — | Optional (1/7) | The names of the options below the lore |
+
+##### `YOUR-ITEMS.BUTTONS.<entry>.OPTIONS`
+
+| Key | Type | Accepted values | Required? | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `DEFAULT` | `string` | Any text | Required | Default. |
+| `HIGHEST_PRICE` | `string` | Any text | Required | Highest price. |
+| `LOWEST_PRICE` | `string` | Any text | Required | Lowest price. |
+| `RECENTLY_LISTED` | `string` | Any text | Required | Recently listed. |
 
 <details>
 <summary>Default <code>YOUR-ITEMS</code> block as shipped</summary>
@@ -696,7 +716,7 @@ YOUR-ITEMS:
       NAME: '&fFilter'
       LORE:
       - '&o&7Next option'
-    QUICK-BUY:
+      # The names of the options below the lore
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -845,6 +865,7 @@ LORE:
 | `CONFIRM-LISTING.PREVIEW-ITEM.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
 | `CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-1` | `string` | Any text | `&fPlayers can buy this` | Notice line 1. |
 | `CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-2` | `string` | Any text | `&ffrom you for &#00FC00$ &#00FC00{price}` | Notice line 2. |
+| `CONFIRM-LISTING.PREVIEW-ITEM.PAYOUT-LINE` | `string` | Any text | `&7You get &#00FC00$ &#00FC00{payout}` | Only shown when TAX_PERCENT in auction-house.yml is above 0 |
 
 <details>
 <summary>Default <code>CONFIRM-LISTING</code> block as shipped</summary>
@@ -870,6 +891,8 @@ CONFIRM-LISTING:
     SLOT: 13
     NOTICE-LINE-1: '&fPlayers can buy this'
     NOTICE-LINE-2: '&ffrom you for &#00FC00$ &#00FC00{price}'
+    # Only shown when TAX_PERCENT in auction-house.yml is above 0
+    PAYOUT-LINE: '&7You get &#00FC00$ &#00FC00{payout}'
 ```
 
 </details>
@@ -884,7 +907,7 @@ Transactions log (54-slot chest menu) configuration
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `TRANSACTIONS.TITLE` | `string` | Any text | `Transactions` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `TRANSACTIONS.TITLE` | `string` | Any text | `Transactions (Page {page})` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `TRANSACTIONS.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
 ### `TRANSACTIONS.END-OF-LIST`
@@ -940,7 +963,7 @@ Each entry under `TRANSACTIONS.BUTTONS` is keyed by a name you choose, and every
 ```yaml
 # Transactions log (54-slot chest menu) configuration
 TRANSACTIONS:
-  TITLE: 'Transactions'
+  TITLE: 'Transactions (Page {page})'
   SIZE: 54
   END-OF-LIST:
     MATERIAL: PAPER

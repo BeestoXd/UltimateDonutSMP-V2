@@ -48,7 +48,7 @@ This README is the quick reference. The full documentation set lives in [`docs/w
 
 | Area | Included systems |
 | --- | --- |
-| Platforms | Separate Paper/Purpur/Pufferfish/Spigot and Folia builds with compatibility checks against the latest published APIs |
+| Platforms | One jar for Paper, Purpur, Pufferfish, Spigot and Folia, with compatibility checks against the latest published APIs |
 | Economy | Money, shards, player payments, Vault provider, shop, sell workflows, sell multipliers, worth browser, and sell history |
 | Marketplaces | Auction House, Orders board, category filters, claims, delivery, and search |
 | Player systems | Teams, friends/follows, homes, warps, private messages, ignore lists, profiles, settings, and custom Ender Chests |
@@ -143,7 +143,7 @@ The plugin starts without the optional integrations. Their related permission, e
 > [!WARNING]
 > **Minecraft 1.21.5 and older clients cannot use this plugin's menus.** UltimateDonutSMP V2 uses Mojang's native [Dialog API](https://minecraft.wiki/w/Dialog), added in Java Edition 1.21.6. Those screens are drawn by the Minecraft client itself. A 1.21.5 (or older) client — typically joining through ViaVersion or ViaBackwards — shows a broken, unusable layout. Commands such as `/ah`, `/menu`, `/homes`, `/pay`, and `/settings` will not present a working screen.
 >
-> This is not a plugin bug and cannot be fixed here. Other plugins that use Dialog API behave the same way. The chest-menu fallback in `menus.yml` only applies when the **server** lacks Paper's Dialog API (Spigot, or Paper older than 1.21.6). On the Paper versions this plugin supports, dialogs are sent to every player; there is no per-client switch to chest GUIs.
+> This is not a plugin bug and cannot be fixed here. Other plugins that use Dialog API behave the same way. There is no switch per client: on Paper and Folia dialogs are sent to every player. On Spigot, and with `ENABLED: false` in `dialog.yml`, everybody gets chest menus instead.
 >
 > **Require Java clients 1.21.6 or newer.** Block 1.21.5 and below on Velocity, BungeeCord, or ViaVersion. Full write-up: [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md).
 >
@@ -167,7 +167,7 @@ The build compiles the codebase against the target API and packages a single uni
 
 Generated artifact is saved to the `target/` directory:
 
-- `UltimateDonutSmp V2-1.0.jar` (shaded JAR)
+- `UltimateDonutSmp2-1.1.jar` (shaded JAR)
 
 ## Installation
 
@@ -190,8 +190,8 @@ For production networks, MySQL plus Redis is recommended. For a single-server se
 | `config.yml` | Language selection, feature toggles, locations, portals, chat, AFK, cuboid binds, combat, crystals, shards, tablist, optimization, and general gameplay |
 | `languages/*.yml` | Player-facing command, gameplay, moderation, economy, teleport, menu, and system text |
 | `death-messages.yml` | Death-message rules and message templates |
-| `menus.yml` | Shared GUI layouts for teams, homes, profiles, settings, leaderboards, shops, staff tools, rules, servers, and other menus |
-| `dialog.yml` | 1.21.6+ dialog screens: the main menu grid, settings categories, pay, stats, leaderboards, homes, friends, teleport, the RTP queue prompt, and the generated ESC-screen datapack |
+| `menus.yml` | Chest menus for teams, homes, profiles, settings, leaderboards, shops, staff tools, rules, servers, and other menus |
+| `dialog.yml` | 1.21.6+ dialog screens: the main menu grid, settings categories, pay, stats, leaderboards, homes, friends, teleport, the RTP queue prompt, and the generated ESC-screen datapack. The chest versions on Spigot use the same texts |
 | `scoreboard.yml` | Modern and legacy sidebar layouts, title, lines, refresh behavior, and display rules |
 | `shop.yml` | Money and shard shop categories, items, prices, permissions, currencies, and command rewards |
 | `sounds.yml` | Sound effects for menus, commands, teleportation, shops, shards, boosters, and custom systems |
@@ -258,7 +258,7 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/crates` | - | `/crates` | `ultimatedonutsmp2.command.crates` |
 | `/create` | - | `/create <invite\|friends> <player> [map]` | `ultimatedonutsmp2.command.create` |
 | `/cuboid` | - | `/cuboid <wand\|create\|delete\|list\|setspawn\|delspawn\|bind <cuboid> <spawn\|shard\|rtp-zone\|rtp-queue> <true\|false>\|reload>` | `ultimatedonutsmp2.command.cuboid` |
-| `/delhome` | - | `/delhome <name>` | `ultimatedonutsmp2.command.delhome` |
+| `/delhome` | - | `/delhome <name or number>` | `ultimatedonutsmp2.command.delhome` |
 | `/delwarp` | - | `/delwarp <name>` | `ultimatedonutsmp2.command.delwarp` |
 | `/discord` | - | `/discord` | `ultimatedonutsmp2.command.discord` |
 | `/disguise` | - | `/disguise [player-name\|url]` or `/disguise <alias> <player-name\|url>` | `ultimatedonutsmp2.command.disguise` |
@@ -274,6 +274,7 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/findplayer` | `/fp` | `/findplayer <player>` | `ultimatedonutsmp2.command.findplayer` |
 | `/fly` | - | `/fly [player]` | `ultimatedonutsmp2.command.fly` |
 | `/flyspeed` | `/fs` | `/flyspeed <1-10> [player]` | `ultimatedonutsmp2.command.flyspeed` |
+| `/follow` | - | `/follow <player>` | `ultimatedonutsmp2.command.follow` |
 | `/freeze` | - | `/freeze <player>` or `/freeze reload` | `ultimatedonutsmp2.command.freeze` |
 | `/friend` | - | `/friend` | `ultimatedonutsmp2.command.friend` |
 | `/friends` | - | `/friends [list\|follow\|remove\|search\|following\|followers\|friends]` | `ultimatedonutsmp2.command.friends` |
@@ -283,9 +284,9 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/help` | - | `/help` | `ultimatedonutsmp2.command.help` |
 | `/helpop` | - | `/helpop <message>` | `ultimatedonutsmp2.command.helpop` |
 | `/hide` | - | `/hide [status\|scramble\|remove\|check <player>\|list]` | `ultimatedonutsmp2.command.hide` |
-| `/home` | - | `/home [name]` | `ultimatedonutsmp2.command.home` |
+| `/home` | - | `/home [name or number]` | `ultimatedonutsmp2.command.home` |
 | `/homes` | - | `/homes` | `ultimatedonutsmp2.command.homes` |
-| `/ignore` | - | `/ignore <player\|list>` | `ultimatedonutsmp2.command.ignore` |
+| `/ignore` | `/block` | `/ignore <player\|list>` | `ultimatedonutsmp2.command.ignore` |
 | `/invsee` | `/inventorysee` | `/invsee <player>` or `/invsee reload` | `ultimatedonutsmp2.command.invsee` |
 | `/keys` | - | `/keys` | `ultimatedonutsmp2.command.keys` |
 | `/kick` | - | `/kick <player> [reason]` | `ultimatedonutsmp2.command.kick` |
@@ -299,9 +300,9 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/msg` | `/message`, `/tell`, `/whisper`, `/w` | `/msg <player> <message>` | `ultimatedonutsmp2.command.msg` |
 | `/mute` | - | `/mute <player> [reason]` | `ultimatedonutsmp2.command.mute` |
 | `/nightvision` | `/nv` | `/nightvision` | `ultimatedonutsmp2.command.nightvision` |
-| `/offend` | - | `/offend <player> <reason> [time]` | `ultimatedonutsmp2.staff.punishments.offend` |
+| `/offend` | `/sus` | `/offend <player> [reason] [time] [wipe]` | `ultimatedonutsmp2.staff.punishments.offend` |
 | `/orders` | - | `/orders [my\|collect\|reload\|search query]` | `ultimatedonutsmp2.command.orders` |
-| `/pay` | - | `/pay <player> <amount>` | `ultimatedonutsmp2.command.pay` |
+| `/pay` | - | `/pay [player] [amount]` | `ultimatedonutsmp2.command.pay` |
 | `/phantom` | - | `/phantom` | `ultimatedonutsmp2.command.phantom` |
 | `/ping` | - | `/ping [player]` | `ultimatedonutsmp2.command.ping` |
 | `/playerunwipe` | `/punwipe`, `/unwipe` | `/playerunwipe <player> [confirm]` | `ultimatedonutsmp2.command.playerunwipe` |
@@ -360,18 +361,20 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/tempban` | - | `/tempban <player> <time> [reason]` | `ultimatedonutsmp2.command.tempban` |
 | `/tempmute` | - | `/tempmute <player> <time> [reason]` | `ultimatedonutsmp2.command.tempmute` |
 | `/topsell` | `/sellstats` | `/topsell [gui\|items\|volume\|sellers\|export]` | `ultimatedonutsmp2.command.topsell` |
-| `/tpa` | - | `/tpa <player>` | `ultimatedonutsmp2.command.tpa` |
+| `/tpa` | - | `/tpa [player]` | `ultimatedonutsmp2.command.tpa` |
 | `/tpacancel` | - | `/tpacancel` | `ultimatedonutsmp2.command.tpacancel` |
 | `/tpaccept` | - | `/tpaccept [player]` | `ultimatedonutsmp2.command.tpaccept` |
-| `/tpadeny` | - | `/tpadeny [player]` | `ultimatedonutsmp2.command.tpadeny` |
+| `/tpadeny` | `/tpdeny` | `/tpadeny [player]` | `ultimatedonutsmp2.command.tpadeny` |
 | `/tpahere` | - | `/tpahere <player>` | `ultimatedonutsmp2.command.tpahere` |
 | `/tpahereauto` | - | `/tpahereauto` | `ultimatedonutsmp2.command.tpahereauto` |
 | `/tpauto` | - | `/tpauto` | `ultimatedonutsmp2.command.tpauto` |
 | `/twitter` | - | `/twitter` | `ultimatedonutsmp2.command.twitter` |
+| `/uds2a` | - | `/uds2a [ranks]` | `ultimatedonutsmp2.command.uds2a` |
 | `/ultimatedonutsmp2` | `/uds`, `/udsmp` | `/ultimatedonutsmp2 <reload\|statswipe\|optimize\|setup\|features\|maintenance>` | `ultimatedonutsmp2.command.ultimatedonutsmp2` |
 | `/unban` | `/pardon` | `/unban <player> [reason]` | `ultimatedonutsmp2.command.unban` |
 | `/unblacklist` | - | `/unblacklist <player> [reason]` | `ultimatedonutsmp2.command.unblacklist` |
-| `/unignore` | - | `/unignore <player>` | `ultimatedonutsmp2.command.unignore` |
+| `/unfollow` | - | `/unfollow <player>` | `ultimatedonutsmp2.command.unfollow` |
+| `/unignore` | `/unblock` | `/unignore <player>` | `ultimatedonutsmp2.command.unignore` |
 | `/unmute` | - | `/unmute <player> [reason]` | `ultimatedonutsmp2.command.unmute` |
 | `/vanish` | - | `/vanish` | `ultimatedonutsmp2.command.vanish` |
 | `/vcmute` | - | `/vcmute <player> [reason]` | `ultimatedonutsmp2.staff.vcmute` |
@@ -380,6 +383,8 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/warn` | - | `/warn <player> [reason]` | `ultimatedonutsmp2.command.warn` |
 | `/warp` | - | `/warp [name]` | `ultimatedonutsmp2.command.warp` |
 | `/warpmanager` | - | `/warpmanager <create\|delete\|list> [name]` | `ultimatedonutsmp2.command.warpmanager` |
+| `/website` | - | `/website` | `ultimatedonutsmp2.command.website` |
+| `/whereami` | - | `/whereami` | `ultimatedonutsmp2.command.whereami` |
 | `/worth` | `/prices` | `/worth [hand\|reload]` | `ultimatedonutsmp2.command.worth` |
 
 Temporary punishment durations accept combined values such as `30s`, `15m`, `2h`, `5d`, or `5d 15m 30s`.

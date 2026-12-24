@@ -17,7 +17,7 @@ UltimateDonutSMP2 - Freeze System Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/freeze.yml` |
 | **Commands** | `/freeze` |
-| **Player-facing text** | Edit `CONFIG.FREEZE` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.FREEZE` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

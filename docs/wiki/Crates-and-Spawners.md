@@ -84,6 +84,19 @@ actions re-check `ultimatedonutsmp2.admin.spawner`.
 | `/spawner remove` / `forcebreak` | Admin | Remove the targeted block |
 | `/spawner reload` | Admin | Reload [spawners.yml](Config-spawners.yml) |
 
+**What a spawner makes** is under `TYPES`: an amount and a chance for every drop, for one spawner and one
+cycle of `GENERATION_INTERVAL_SECONDS`. Ten stacked spawners make ten times as much. New servers start with
+a cycle of 60 seconds and the amounts of DonutSMP. The menu of a spawner shows how full it is.
+
+**How much it holds** is `STORAGE_STACKS_PER_SPAWNER`: 45 stacks of 64 for one spawner, 450 for ten in one
+block. A full spawner makes nothing until somebody takes the drops out. With 0, `STORAGE_CAP_PER_LOOT_KEY` is
+the limit for each kind of drop instead, which is how servers from before that setting keep working.
+
+**Who can use it** is saved with every spawner when it is placed: `ACCESS_MODE` is `OWNER_ONLY`,
+`OWNER_AND_TEAM` or `PUBLIC`. `ALLOW_SPAWNER_STEAL: true` lets everybody open and take every spawner, so a
+hidden base is the only protection. New servers start with `PUBLIC` and `true`. Set `ALLOW_SPAWNER_STEAL` to
+`false` and pick another mode if you want spawners to be safe.
+
 Selling one from `/shardshop` is a `SHARD-STORE` entry in [shop.yml](Config-shop.yml), with
 `COMMAND` set to `spawner give {player} <type> {amount}` and `HAND-OVER-ITEM: false`. `<type>` is the
 `TYPES` key (`pig`, `iron_golem`, and the rest). The shipped types, free slots, and a paste-ready
@@ -98,7 +111,8 @@ drops only what does not fit.
 `false`) waives it; operators are not exempt. Creative breaks delete the spawner instead of
 returning the item.
 
-Placed spawners are stored in the database. The offence `wipe` flag deliberately leaves them in
+Placed spawners are stored in the database. When something else removes the block, such as another plugin
+or an edit of the world, the plugin drops the record the next time it looks at that spawner. The offence `wipe` flag deliberately leaves them in
 place when a player is banned. See [offenses.yml](Config-offenses.yml).
 
 ---

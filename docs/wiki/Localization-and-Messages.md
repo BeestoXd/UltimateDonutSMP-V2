@@ -25,16 +25,16 @@ Aliases work: `en`, `english`, `id`, `pt-BR`. Language is **server-wide** — no
 
 | File | Language | Keys |
 | :--- | :--- | ---: |
-| `en_US.yml` | English (US) | 2,919 |
-| `de_DE.yml` | Deutsch | 2,761 |
-| `id_ID.yml` | Bahasa Indonesia | 2,759 |
-| `es_ES.yml` | Español | 2,720 |
-| `fr_FR.yml` | Français | 2,720 |
-| `pt_BR.yml` | Português (Brasil) | 2,720 |
-| `ru_RU.yml` | Русский | 2,720 |
-| `zh_CN.yml` | 简体中文 | 2,720 |
+| `en_US.yml` | English (US) | 3,084 |
+| `de_DE.yml` | Deutsch | 2,777 |
+| `id_ID.yml` | Bahasa Indonesia | 2,775 |
+| `es_ES.yml` | Español | 2,743 |
+| `fr_FR.yml` | Français | 2,743 |
+| `pt_BR.yml` | Português (Brasil) | 2,743 |
+| `ru_RU.yml` | Русский | 2,743 |
+| `zh_CN.yml` | 简体中文 | 2,743 |
 
-`en_US` is the complete file. The others catch up after updates via fallback.
+`en_US` is the complete file. A text that is missing in another one comes from `FALLBACK`.
 
 ---
 
@@ -42,12 +42,12 @@ Aliases work: `en`, `english`, `id`, `pt-BR`. Language is **server-wide** — no
 
 | Section | Keys | Holds |
 | :--- | ---: | :--- |
-| `MESSAGES` | 558 | Command and chat replies |
-| `MENUS` | 470 | Chest GUI titles and lore |
-| `CONFIG` | 480 | Overrides for text inside feature YAML |
-| `BUILTIN` | 1,156 | Hash keys — translate values, never rename keys |
-| `ORDERS` | 146 | Orders board |
-| Other | ~130 | Death messages, time units, Quick Buy, common, display, meta |
+| `MESSAGES` | 586 | Command and chat replies |
+| `MENUS` | 494 | Chest GUI titles and lore |
+| `CONFIG` | 492 | Overrides for text inside feature YAML |
+| `BUILTIN` | 1,247 | Fixed texts of the code, found by a hash. Change values, never keys |
+| `ORDERS` | 147 | Orders board |
+| Other | 118 | Death messages, time units, Quick Buy, Bedrock forms, common, display, meta |
 
 ---
 
@@ -58,20 +58,31 @@ crates.yml   +  CONFIG.CRATES in languages/<locale>.yml   →  what players see
 menus.yml    +  MENUS
 ```
 
-A slot number or price stays in `crates.yml`. A button name goes in `CONFIG.CRATES`.
+A slot number or price stays in `crates.yml`. A button name goes in `CONFIG.CRATES`. If you changed
+the text in `crates.yml` itself, that one is shown and the language file is not asked.
 
 | Overlay | File |
 | :--- | :--- |
 | `MENUS` | [menus.yml](Config-menus.yml) |
 | `DIALOG` | [dialog.yml](Config-dialog.yml) |
 | `DEATH_MESSAGES` | [death-messages.yml](Config-death-messages.yml) |
-| `CONFIG.SHOP` / `WORTH` / `RTP` / `CRATES` / `SPAWNERS` / `SPAWN_STASH` / `AMETHYST_TOOLS` / `AUCTION_HOUSE` / `ORDERS` / `DUELS` / `FFA` / `PVP` / `ENDER_CHEST` / `INVSEE` / `FREEZE` / `STAFF_MODE` / `NETWORK` / `SERVER_WIPE` | matching feature file |
+| `CONFIG.SHOP` / `WORTH` / `RTP` / `CRATES` / `SPAWNERS` / `SPAWN_STASH` / `AMETHYST_TOOLS` / `AUCTION_HOUSE` / `ORDERS` / `DUELS` / `FFA` / `PVP` / `ENDER_CHEST` / `INVSEE` / `FREEZE` / `STAFF_MODE` / `NETWORK` / `SERVER_WIPE` / `HIDE` / `ENCHANTMENTS` | matching feature file |
 
 Not overlaid (edit the file itself): `config.yml`, `database.yml`, `discord.yml`,
-`scoreboard.yml`, `sounds.yml`, `filter.yml`, `hide.yml`, `anvil-moderation.yml`,
-`enchantments.yml`, `offenses.yml`.
+`scoreboard.yml`, `sounds.yml`, `filter.yml`, `anvil-moderation.yml`, `offenses.yml`.
 
-`CONFIG.HIDE` and `CONFIG.ENCHANTMENTS` exist in the language files but nothing reads them.
+### Texts without a name of their own
+
+`BUILTIN` has the fixed texts that are written in the code and not in a YAML file, such as many answers
+of admin commands. The key is a hash of the English text:
+
+```yaml
+BUILTIN:
+  91fd29e3892cfec4f2d6: '&7Target is offline.'
+```
+
+Search for the text you see in the game, change the value, and run `/uds reload`. The key has to stay,
+because the plugin finds the text by it. Many of these are still in English in the other languages.
 
 ---
 

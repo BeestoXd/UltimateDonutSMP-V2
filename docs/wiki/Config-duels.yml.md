@@ -13,7 +13,7 @@ defence against someone escaping a losing duel.
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/duels.yml` |
 | **Commands** | `/duel`, `/queue`, `/arena`, `/create`, `/draw`, `/leave` |
-| **Player-facing text** | Edit `CONFIG.DUELS` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.DUELS` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -28,7 +28,7 @@ defence against someone escaping a losing duel.
 | [`MAP_SOURCES`](#section-map_sources) | section | 2 keys |
 | [`CROSS_SERVER`](#section-cross_server) | section | 9 keys |
 | [`ARENA_SETTINGS`](#section-arena_settings) | section | 0 keys |
-| [`GUI`](#section-gui) | section | 3 keys |
+| [`GUI`](#section-gui) | section | 6 keys |
 
 ---
 
@@ -522,6 +522,25 @@ ARENA_SETTINGS: {}
 
 GUI Inventory Titles and Sizes
 
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `GUI.NO_MAPS_FOLIA_LORE` | `list` | A list of values | _list of 4 items_ | Shown below "no maps available" on Folia, which can't make random biome maps |
+
+<details>
+<summary>Default contents of <code>GUI.NO_MAPS_FOLIA_LORE</code> (4 items)</summary>
+
+```yaml
+NO_MAPS_FOLIA_LORE:
+  - '&7Folia can''t make random biome maps.'
+  - '&7An admin has to set up an arena first:'
+  - '&f/arena create <name>'
+  - '&7/arena shows the other steps.'
+```
+
+</details>
+
 ### `GUI.QUEUE`
 
 #### Options
@@ -578,6 +597,12 @@ GUI Inventory Titles and Sizes
 ```yaml
 # GUI Inventory Titles and Sizes
 GUI:
+  # Shown below "no maps available" on Folia, which can't make random biome maps
+  NO_MAPS_FOLIA_LORE:
+    - '&7Folia can''t make random biome maps.'
+    - '&7An admin has to set up an arena first:'
+    - '&f/arena create <name>'
+    - '&7/arena shows the other steps.'
   QUEUE:
     TITLE: '&8Casual Queue'
     SIZE: 27

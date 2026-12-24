@@ -13,7 +13,7 @@ startup will add missing top-level defaults but will never rewrite crates you ha
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/crates.yml` |
 | **Commands** | `/crate` (including `/crate keyall`), `/crates`, `/keys` |
-| **Player-facing text** | Edit `CONFIG.CRATES` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.CRATES` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
