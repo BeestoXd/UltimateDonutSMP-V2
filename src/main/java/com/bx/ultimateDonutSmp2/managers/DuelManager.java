@@ -241,20 +241,9 @@ public class DuelManager {
         crossServerSubscribedChannel = channel;
     }
 
-    private Boolean cachedEnabled = null;
-
-    public void clearCache() {
-        cachedEnabled = null;
-    }
-
     public boolean isEnabled() {
-        if (cachedEnabled != null) {
-            return cachedEnabled;
-        }
-        boolean val = plugin.getFeatureManager().isEnabled(FeatureManager.Feature.DUELS)
+        return plugin.getFeatureManager().isEnabled(FeatureManager.Feature.DUELS)
                 && config().getBoolean("SETTINGS.ENABLED", true);
-        cachedEnabled = val;
-        return val;
     }
 
     public boolean isVanillaBiomeTerrainMode() {
@@ -1249,7 +1238,9 @@ public class DuelManager {
         tickCounter++;
         boolean secondPulse = tickCounter % 20L == 0L;
         boolean hasMatches = !activeMatches.isEmpty();
-        if (!hasMatches && !secondPulse) {
+        // Matches that were running when duels were switched off are played to the end.
+        boolean enabled = secondPulse && isEnabled();
+        if (!hasMatches && !enabled) {
             return;
         }
 
@@ -1257,12 +1248,14 @@ public class DuelManager {
             expireStuckTransitions();
             expireRequests();
             cleanupQueue();
-            if (isCrossServerEnabled()) {
+            if (enabled && isCrossServerEnabled()) {
                 initializeCrossServer();
                 attemptCrossServerMatchmaking();
                 attemptPendingCrossServerMatches();
             }
-            attemptQueueMatchmaking();
+            if (enabled) {
+                attemptQueueMatchmaking();
+            }
         }
 
         if (!activeMatches.isEmpty()) {

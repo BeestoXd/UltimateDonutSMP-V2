@@ -16,7 +16,7 @@ public class FfaMatchTask implements Runnable {
 
     @Override
     public void run() {
-        if (plugin.getFfaManager() != null && plugin.getFfaManager().isEnabled()) {
+        if (plugin.getFfaManager() != null) {
             plugin.getFfaManager().tick();
         }
     }

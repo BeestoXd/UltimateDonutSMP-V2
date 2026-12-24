@@ -42,7 +42,8 @@ public class RTPQueueCommand implements CommandExecutor, TabCompleter {
         switch (subcommand) {
             case "leave", "quit" -> plugin.getRtpQueueManager().leave(player);
             default -> {
-                if (args.length > 0) {
+                // Joining tells a player that the queue is switched off, so there is no question before that.
+                if (args.length > 0 || !plugin.getRtpQueueManager().isEnabled()) {
                     plugin.getRtpQueueManager().join(player);
                 } else if (plugin.getDialogManager() == null || !plugin.getDialogManager().openRtpQueue(player)) {
                     plugin.getChestDialogs().openRtpQueue(player);
