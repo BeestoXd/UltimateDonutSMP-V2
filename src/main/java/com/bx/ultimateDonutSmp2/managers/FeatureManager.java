@@ -322,6 +322,7 @@ public class FeatureManager {
         if (!plugin.getConfigManager().saveConfig()) {
             return false;
         }
+        plugin.syncCommands();
         applyRuntimeState(feature);
         return true;
     }
@@ -347,12 +348,11 @@ public class FeatureManager {
         sender.sendMessage(ColorUtils.toComponent(message));
     }
 
+    /** Starts or stops what belongs to a feature. The commands are up to {@code syncCommands}, once for all features. */
     public void applyRuntimeState(Feature feature) {
         if (feature == null) {
             return;
         }
-
-        plugin.syncCommands();
 
         switch (feature) {
             case SCOREBOARD -> {

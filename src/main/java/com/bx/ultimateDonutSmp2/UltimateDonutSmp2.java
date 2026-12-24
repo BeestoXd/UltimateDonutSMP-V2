@@ -1727,27 +1727,26 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             @SuppressWarnings("unchecked")
             Map<String, Command> knownCommands = (Map<String, Command>) knownCommandsField.get(commandMap);
 
+            List<String> names = new ArrayList<>();
+            names.add(commandName);
+            names.addAll(command.getAliases());
             String fallbackPrefix = getDescription().getName().toLowerCase(Locale.ROOT);
-            String namespacedKey = fallbackPrefix + ":" + commandName;
+            names.addAll(names.stream().map(name -> fallbackPrefix + ":" + name).toList());
 
+            // Paper builds the command list of a player in the background and fails with an error when
+            // the map changes meanwhile, so a name that is right already is left alone.
             if (enabled || !unregisterMode) {
                 command.register(commandMap);
-                knownCommands.put(commandName, command);
-                knownCommands.put(namespacedKey, command);
-                if (command.getAliases() != null) {
-                    for (String alias : command.getAliases()) {
-                        knownCommands.put(alias, command);
-                        knownCommands.put(fallbackPrefix + ":" + alias, command);
+                for (String name : names) {
+                    if (knownCommands.get(name) != command) {
+                        knownCommands.put(name, command);
                     }
                 }
             } else {
                 command.unregister(commandMap);
-                knownCommands.remove(commandName);
-                knownCommands.remove(namespacedKey);
-                if (command.getAliases() != null) {
-                    for (String alias : command.getAliases()) {
-                        knownCommands.remove(alias);
-                        knownCommands.remove(fallbackPrefix + ":" + alias);
+                for (String name : names) {
+                    if (knownCommands.get(name) == command) {
+                        knownCommands.remove(name);
                     }
                 }
             }
