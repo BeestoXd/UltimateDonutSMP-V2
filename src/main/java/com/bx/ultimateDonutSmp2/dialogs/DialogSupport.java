@@ -79,6 +79,9 @@ public final class DialogSupport {
         if (player != null) {
             OPEN_DIALOGS.remove(player.getUniqueId());
         }
+        if (player != null && player.getOpenInventory().getTopInventory().getHolder() instanceof ChestDialogMenu) {
+            player.closeInventory();
+        }
         if (!AVAILABLE || player == null || !(player instanceof Audience audience)) {
             return;
         }

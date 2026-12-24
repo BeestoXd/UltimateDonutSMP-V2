@@ -57,7 +57,8 @@ public final class PayDialog extends PlayerListDialog {
             screen.text(config.string(LIST + ".EMPTY-TEXT", "&7Nobody on your list yet."));
         }
         for (DialogSession.Shortcut shortcut : shortcuts) {
-            screen.button(playerLabel(player, shortcut.uuid(), shortcut.name()), null, width,
+            screen.icon(playerIcon(shortcut.uuid(), shortcut.name()))
+                    .button(playerLabel(player, shortcut.uuid(), shortcut.name()), null, width,
                     DialogActions.PAY_TARGET + shortcut.uuid());
         }
         screen.button(
@@ -113,7 +114,8 @@ public final class PayDialog extends PlayerListDialog {
         DialogFactory.Screen screen = screen(player)
                 .title(config.string(AMOUNTS + ".TITLE", "Pay %target%", tokens))
                 .externalTitle(config.string(AMOUNTS + ".EXTERNAL-TITLE", null, tokens))
-                .columns(config.columns(AMOUNTS, 2));
+                .columns(config.columns(AMOUNTS, 2))
+                .chestItem(playerIcon(target, name));
 
         Component head = DialogPlayerHeads.component(target, name);
         Component headAndName = head == null || head.equals(Component.empty())
@@ -153,7 +155,7 @@ public final class PayDialog extends PlayerListDialog {
         if (!hasBackButton) {
             String backLabel = config.string(AMOUNTS + ".RETURN-LABEL", "&7Back");
             if (backLabel != null && !backLabel.isBlank()) {
-                screen.button(
+                screen.back().button(
                         backLabel,
                         null,
                         width,
@@ -202,7 +204,8 @@ public final class PayDialog extends PlayerListDialog {
         DialogFactory.Screen screen = screen(player)
                 .title(config.string(CONFIRM + ".TITLE", "Send money to %target%?", tokens))
                 .externalTitle(config.string(CONFIRM + ".EXTERNAL-TITLE", null, tokens))
-                .columns(config.columns(CONFIRM, 2));
+                .columns(config.columns(CONFIRM, 2))
+                .chestItem(playerIcon(target, name));
 
         Component head = DialogPlayerHeads.component(target, name);
         Component headAndName = head == null || head.equals(Component.empty())
@@ -217,8 +220,16 @@ public final class PayDialog extends PlayerListDialog {
         String noAction = config.string(CONFIRM + ".DECLINE-ACTION",
                 DialogActions.NAMESPACE + ':' + DialogActions.PAY_TARGET + target, tokens);
 
-        screen.button(config.string(CONFIRM + ".ACCEPT-LABEL", "&#00FC00Yes", tokens), null, width, yesAction);
-        screen.button(config.string(CONFIRM + ".DECLINE-LABEL", "&cNo", tokens), null, width, noAction);
+        DialogConfig.ButtonSpec yes = new DialogConfig.ButtonSpec(
+                config.string(CONFIRM + ".ACCEPT-LABEL", "&#00FC00Yes", tokens), null, width, yesAction, null);
+        DialogConfig.ButtonSpec no = new DialogConfig.ButtonSpec(
+                config.string(CONFIRM + ".DECLINE-LABEL", "&cNo", tokens), null, width, noAction, null);
+        if (config.isChest()) {
+            // Like the other chests that ask: red on the left, green on the right.
+            screen.icon("decline").button(no).icon("accept").button(yes);
+        } else {
+            screen.button(yes).button(no);
+        }
         return show(player, screen.build());
     }
 

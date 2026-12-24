@@ -46,7 +46,8 @@ public final class TeleportDialog extends PlayerListDialog {
             screen.text(config.string(LIST + ".EMPTY-TEXT", "&7Nobody on your list yet."));
         }
         for (DialogSession.Shortcut shortcut : shortcuts) {
-            screen.button(playerLabel(player, shortcut.uuid(), shortcut.name()), null, width,
+            screen.icon(playerIcon(shortcut.uuid(), shortcut.name()))
+                    .button(playerLabel(player, shortcut.uuid(), shortcut.name()), null, width,
                     DialogActions.TPA_TARGET + shortcut.uuid());
         }
         screen.button(
@@ -86,7 +87,8 @@ public final class TeleportDialog extends PlayerListDialog {
         DialogFactory.Screen screen = screen(player)
                 .title(config.string(CONFIRM + ".TITLE", "Teleport with %target%?", tokens))
                 .externalTitle(config.string(CONFIRM + ".EXTERNAL-TITLE", null, tokens))
-                .columns(config.columns(CONFIRM, 1));
+                .columns(config.columns(CONFIRM, 1))
+                .chestItem(playerIcon(target, name));
 
         Component head = DialogPlayerHeads.component(target, name);
         Component header = head == null || head.equals(Component.empty())
@@ -106,7 +108,7 @@ public final class TeleportDialog extends PlayerListDialog {
                 width,
                 DialogActions.TPA_HERE + name
         );
-        screen.button(
+        screen.back().button(
                 config.string(CONFIRM + ".RETURN-LABEL", "Back"),
                 null,
                 width,

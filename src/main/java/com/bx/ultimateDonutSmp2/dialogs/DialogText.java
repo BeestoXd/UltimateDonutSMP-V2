@@ -369,6 +369,11 @@ public final class DialogText {
     }
 
     /** Strips colour codes so a value can be compared or logged. */
+    /** The same text with section codes and without icons, for the name of an item. */
+    static String legacy(Component component) {
+        return component == null ? "" : SERIALIZER.serialize(withoutIcons(component));
+    }
+
     public static String plain(String raw) {
         return raw == null ? "" : ColorUtils.stripColorCodesAndPlaceholders(raw);
     }

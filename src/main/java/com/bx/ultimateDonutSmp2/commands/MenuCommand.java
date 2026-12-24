@@ -35,10 +35,7 @@ public class MenuCommand implements CommandExecutor {
             return true;
         }
 
-        player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                "MENU.UNAVAILABLE",
-                "&cThis menu needs a Paper server running 1.21.6 or newer."
-        ), player));
+        plugin.getChestDialogs().openMain(player);
         return true;
     }
 }

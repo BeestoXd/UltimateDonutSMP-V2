@@ -9,6 +9,7 @@ import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.models.FollowEntry;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -62,10 +63,19 @@ abstract class PlayerListDialog extends DialogScreen {
                 break;
             }
         }
+        if (config.isChest()) {
+            // The item itself is the head there.
+            return label;
+        }
         Component head = DialogPlayerHeads.component(uuid, name);
         return head == null || head.equals(Component.empty())
                 ? label
                 : head.append(Component.space()).append(label);
+    }
+
+    /** Their head as the item of a chest. Dialogs have it in the text, see {@link #playerLabel}. */
+    protected ItemStack playerIcon(UUID uuid, String name) {
+        return config.isChest() ? DialogHeads.item(plugin, uuid, name) : null;
     }
 
     /** Whether somebody is behind an alias or in staff vanish, so that the viewer mustn't find them. */

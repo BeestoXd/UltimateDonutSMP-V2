@@ -151,7 +151,7 @@ ORDERS:
         CANCEL: '&cCancel'
         SUBMIT: '&aSearch'
       CHOOSE:
-        TITLE: 'Pick an Item'
+        TITLE: Pick an Item
         INPUT: Search
         SEARCH: '&fSearch'
         CANCEL: '&cCancel'
@@ -1379,6 +1379,17 @@ MENUS:
         - '&7Up to 90 homes'
         - '&7Up to 90 auction listings'
         - '&7Up to 90 orders'
+  DIALOG-CHEST:
+    ICONS:
+      create_home_prompt: LIME_STAINED_GLASS_PANE
+      change_icon_prompt: ITEM_FRAME
+      rename_home_prompt: NAME_TAG
+      delete_home_prompt: BARRIER
+      friends_search_prompt: OAK_SIGN
+      friends_follow_prompt: LIME_DYE
+      pay_add_prompt: OAK_SIGN
+      stats_add_prompt: OAK_SIGN
+      tpa_add_prompt: OAK_SIGN
 CONFIG:
   AUCTION_HOUSE:
     GUI:
@@ -1429,9 +1440,9 @@ CONFIG:
       CONFIRM_PURCHASE:
         PREVIEW_LORE: '&8Click to look inside'
       MY_LISTINGS:
-        TITLE: 'Auction -> My Listings'
+        TITLE: Auction -> My Listings
       CLAIMS:
-        TITLE: 'Auction -> My Listings'
+        TITLE: Auction -> My Listings
     RESTRICTIONS:
       BLOCKED_IF_HAS_LORE_CONTAINS: []
   RTP:
@@ -2285,7 +2296,7 @@ MESSAGES:
     RELOADED: '&aAuction house config reloaded.'
     NO_ITEM_IN_HAND: '&cHold the item you want to list in your main hand.'
     ITEM_BLOCKED: '&cThat item cannot be listed in the auction house.'
-    PRICE_OUT_OF_RANGE: "&cThe price must be between &f{min_formatted}&c and &f{max_formatted}&c."
+    PRICE_OUT_OF_RANGE: '&cThe price must be between &f{min_formatted}&c and &f{max_formatted}&c.'
     NO_MONEY_FOR_FEE: '&cYou do not have enough money to pay the listing fee.'
     MAX_LISTINGS_REACHED: '&cYou have reached your active listing limit.'
     LISTING_CREATED: '&aListing created! &7#{listing_id} &f{item} &7for &a${price}&7.
@@ -2344,7 +2355,7 @@ MESSAGES:
     INVITE-LINE: '&7The team &a{team}&7 would like you to join.'
     INVITE-CLICK-LINE: '&b[Accept]'
     INVITE-HOVER: '&eBecome a member of {team}'
-    INVITE-COMMAND-LINE: "&7The command &f{command}&7 does the same."
+    INVITE-COMMAND-LINE: '&7The command &f{command}&7 does the same.'
     JOIN-BROADCAST: '&a{player} &eis now part of the team.'
     SELF-INVITE-BLOCKED: '&cPick somebody other than yourself.'
   CHAT-CONTROL:
@@ -2449,11 +2460,13 @@ MESSAGES:
     INVITE-DELIVERED: '&eYou asked &a{player} &eto let you come over.'
     HERE-INVITE-DELIVERED: '&eYou asked &a{player} &eto come to you.'
     STILL-WAITING: '&cYour request to &6{player} &cis still open.'
-    REQUEST-IN: '&e[&e&lTpa&e] &a&l{player} &ewants to come to you. &a&l(click to allow)'
-    HERE-REQUEST-IN: '&e[&e&lTpa&e] &a&l{player} &ewants you to come over. &a&l(click to go)'
+    REQUEST-IN: '&e[&e&lTpa&e] &a&l{player} &ewants to come to you. &a&l(click to
+      allow)'
+    HERE-REQUEST-IN: '&e[&e&lTpa&e] &a&l{player} &ewants you to come over. &a&l(click
+      to go)'
     NOTHING-PENDING: '&cThere is no open request from &a{player}&c.'
-    NO-REQUESTS: "&cYou have no teleport requests."
-    INVITE-COMMAND-LINE: "&7Or type &f{command}&7 to accept."
+    NO-REQUESTS: '&cYou have no teleport requests.'
+    INVITE-COMMAND-LINE: '&7Or type &f{command}&7 to accept.'
     NOTHING-SENT: '&cThat request is gone.'
     WITHDRAWN: '&7You took back your teleport requests.'
     NOTHING-PENDING-HERE: '&cNo open invite from &a{player}&c.'
@@ -2464,7 +2477,6 @@ MESSAGES:
     SELF-INVITE-BLOCKED: '&cPick somebody other than yourself.'
     TARGET-REFUSES-REQUESTS: '&cThis player has teleport requests turned off.'
   HOME:
-    UNAVAILABLE: '&cHomes needs a Paper server running 1.21.6 or newer.'
     NAME-PROMPT: '&7Type the home name in chat for &b{name}&7. type &ccancel &7to
       abort.'
     SET: '&7This home is saved'
@@ -2573,7 +2585,8 @@ MESSAGES:
     OWN-SHARDS: '&7You own &#A303F9{amount} &7shards.'
     TARGET-SHARDS: '&7{player} owns &#A303F9{amount} &7shards.'
     ADMIN:
-      BAD-AMOUNT: '&cThat is not an amount. Write a number such as 250, 100k, 1.5M or 2b.'
+      BAD-AMOUNT: '&cThat is not an amount. Write a number such as 250, 100k, 1.5M
+        or 2b.'
       AMOUNT-TOO-LOW: '&cThe amount has to be more than zero.'
       MUST-BE-NON-NEGATIVE: '&cThe amount can''t be below zero.'
       PLAYER-NOT-FOUND: '&cNo player with that name was found.'
@@ -2606,7 +2619,8 @@ MESSAGES:
         balance: &#A303F9{previous_balance}&e.'
     PAY:
       SELF-PAY-BLOCKED: '&cPick somebody else to pay.'
-      BAD-AMOUNT: '&cThat is not an amount. Write a number such as 250, 100k, 1.5M or 2b.'
+      BAD-AMOUNT: '&cThat is not an amount. Write a number such as 250, 100k, 1.5M
+        or 2b.'
       AMOUNT-TOO-LOW: '&cThe amount has to be more than zero.'
       MONEY-SHORT: '&cYou can''t afford that yet.'
       PAYMENT-FAILED: '&cThe payment did not go through. You got your money back.'
@@ -2617,7 +2631,8 @@ MESSAGES:
       TARGET-REFUSES-PAYMENTS: '&cThat player does not take payments.'
   SHARD_PAY:
     SELF-PAY-BLOCKED: '&cPick somebody else to pay.'
-    BAD-AMOUNT: '&cThat is not an amount. Write a number such as 250, 100k, 1.5M or 2b.'
+    BAD-AMOUNT: '&cThat is not an amount. Write a number such as 250, 100k, 1.5M or
+      2b.'
     AMOUNT-TOO-LOW: '&cThe amount has to be more than zero.'
     SHARDS-SHORT: '&cThat is more shards than you have.'
     UNKNOWN-TARGET: '&cThere is no data for that player.'
@@ -2769,7 +2784,8 @@ MESSAGES:
     CLAIM_INVENTORY_FULL: '&cYou need a free inventory slot to claim that item.'
     CLAIMED_REFUND: '&aClaimed escrow refund of &a${amount}&a.'
     CLAIMED_ITEM: '&aClaimed delivered item: &f{item}&a.'
-    OWNER_DELIVERY: '&#00FC88{player} &7delivered &f{amount} {item} &7to your order. &8({delivered}/{requested})'
+    OWNER_DELIVERY: '&#00FC88{player} &7delivered &f{amount} {item} &7to your order.
+      &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7delivered &f{amount} {item}'
   STATS-WIPE:
     NO-PERMISSION: '&cYou do not have permission to use stats wipe.'
@@ -2839,8 +2855,7 @@ MESSAGES:
     MESSAGE: '&e%player%&7: &e%mode% mode'
     TARGET_NOTICE: '&e%sender% &7put you in &e%mode% &7mode'
     NO_PERMISSION: '&cYou are not allowed to do that.'
-    OTHERS_DENIED: '&cYou do not have permission to change other players''
-      gamemode.'
+    OTHERS_DENIED: '&cYou do not have permission to change other players'' gamemode.'
     PLAYER_ONLY: '&cOnly players can use this command without a target.'
     PLAYER_NOT_ONLINE: '&cThat player is offline.'
     INVALID_MODE: '&cInvalid gamemode. use survival, creative, adventure, or spectator.'
@@ -2925,7 +2940,6 @@ MESSAGES:
   FRIENDS:
     NO_PERMISSION: '&cYou are not allowed to do that.'
     USAGE: '&cUsage: /friends [list|follow|remove|search|following|followers|friends]'
-    UNAVAILABLE: '&cFriends needs a Paper server running 1.21.6 or newer.'
     PLAYER_NOT_FOUND: '&cNo player with that name was found.'
     RELOAD_SUCCESS: '&a[Donutfriends] config reloaded successfully.'
     PLAYER_ONLY: Player online command.
@@ -4253,15 +4267,15 @@ QUICK_BUY:
   CONFIRM_LISTING_TITLE: Confirm Listing
   LISTED_SUCCESS: '&aSuccessfully listed {item} for ${price}!'
   TRANSACTIONS_TITLE: Transactions (Page {page})
-  YOUR_ITEMS_TITLE: 'Auction -> My Listings'
+  YOUR_ITEMS_TITLE: Auction -> My Listings
   BEDROCK:
-    CATALOGUE_TITLE: 'Pick an Item'
+    CATALOGUE_TITLE: Pick an Item
     CATALOGUE_PAGE: Page {page}/{pages}.
     CATALOGUE_SEARCHING: 'Search: {query}. Page {page}/{pages}.'
     CATALOGUE_EMPTY: Nothing matches {query}.
     SEARCH_TITLE: Search items
     SEARCH_INPUT: Item name
-    AMOUNT_TITLE: 'How many do you want?'
+    AMOUNT_TITLE: How many do you want?
     AMOUNT_INPUT: Amount (max {max})
     AMOUNT_INVALID: Enter a whole number.
     ENCHANT_TITLE: Choose Enchantments
@@ -4274,45 +4288,49 @@ QUICK_BUY:
     BUTTON_NEXT: Next page
     BUTTON_SKIP: Skip enchantments
     BUTTON_CONFIRM: Confirm enchantments
-    BUTTON_ADD: 'Put in Quick Buy'
+    BUTTON_ADD: Put in Quick Buy
 BEDROCK:
   PROMPT:
     SEARCH_TITLE: Search
     SEARCH_ITEM: Item name
-    SEARCH_ORDER: 'Item, player or category'
+    SEARCH_ORDER: Item, player or category
     SEARCH_PLAYER: Player name
     PRICE_TITLE: Price
-    PRICE: 'Price, for example 30k'
-    PRICE_EACH: 'Price each, for example 5k'
+    PRICE: Price, for example 30k
+    PRICE_EACH: Price each, for example 5k
     AMOUNT_TITLE: Amount
-    AMOUNT: 'Amount, for example 64 or 1k'
+    AMOUNT: Amount, for example 64 or 1k
     CHAT_CLEAR: '&7Current search: &f{query}&7. Type &cclear &7to remove it.'
     CHAT_CLOSE: '&7Close the chat to go on.'
   HOMES:
     COUNT: 'Homes ({count}/{max}):'
-    NEW: 'Set new home'
-    LIMIT: 'Home limit reached'
-    LIMIT_REACHED: "You've reached your home limit."
-    TEAM: 'Team home'
+    NEW: Set new home
+    LIMIT: Home limit reached
+    LIMIT_REACHED: You've reached your home limit.
+    TEAM: Team home
     TEAM_UNSET: 'Team home: none yet'
-    TEAM_SET: 'Set team home here'
-    TEAM_DELETE: 'Delete team home'
-    TEAM_DELETE_TITLE: 'Delete the team home?'
-    ENTRY: "{home}\n({world})"
-    ENTRY_OTHER_SERVER: "{home}\n({world}, {server})"
-    TELEPORT: 'Teleport'
-    RENAME: 'Rename'
-    RENAME_TITLE: 'Rename {home}'
-    RENAME_INPUT: 'New name'
-    CREATE_TITLE: 'Set new home'
-    CREATE_INPUT: 'Home name'
-    NAME_TOO_LONG: 'Use at most {max} characters.'
-    DELETE: 'Delete'
-    DELETE_TITLE: 'Delete {home}?'
-    NO_UNDO: "This can't be undone."
-    PICK_DELETE_TITLE: 'Which home should go?'
-    PICK_DELETE_CONTENT: 'Choose the home to delete.'
-    NONE: "You don't have any homes to delete."
-    NOT_FOUND: "That home doesn't exist any more."
-    BACK: 'Back'
-    CANCEL: 'Cancel'
+    TEAM_SET: Set team home here
+    TEAM_DELETE: Delete team home
+    TEAM_DELETE_TITLE: Delete the team home?
+    ENTRY: |-
+      {home}
+      ({world})
+    ENTRY_OTHER_SERVER: |-
+      {home}
+      ({world}, {server})
+    TELEPORT: Teleport
+    RENAME: Rename
+    RENAME_TITLE: Rename {home}
+    RENAME_INPUT: New name
+    CREATE_TITLE: Set new home
+    CREATE_INPUT: Home name
+    NAME_TOO_LONG: Use at most {max} characters.
+    DELETE: Delete
+    DELETE_TITLE: Delete {home}?
+    NO_UNDO: This can't be undone.
+    PICK_DELETE_TITLE: Which home should go?
+    PICK_DELETE_CONTENT: Choose the home to delete.
+    NONE: You don't have any homes to delete.
+    NOT_FOUND: That home doesn't exist any more.
+    BACK: Back
+    CANCEL: Cancel

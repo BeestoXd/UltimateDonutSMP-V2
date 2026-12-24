@@ -102,7 +102,7 @@ public final class FriendsDialog extends PlayerListDialog {
             screen.inertButton(emptyLabel(session), null, cellWidth);
         } else {
             for (FriendRow entry : entries) {
-                screen.button(
+                screen.icon(playerIcon(entry.uuid(), entry.name())).button(
                         playerLine(player, entry.uuid(), entry.name()),
                         tooltipComponent(player, relationshipTooltip(entry)),
                         cellWidth,
@@ -172,6 +172,7 @@ public final class FriendsDialog extends PlayerListDialog {
                 .externalTitle(title)
                 .afterAction(config.string(DETAILS + ".AFTER-ACTION", "NONE"))
                 .columns(config.columns(DETAILS, 1))
+                .chestItem(playerIcon(target, name))
                 .text(playerLine(player, target, name));
 
         screen.button(
@@ -216,7 +217,7 @@ public final class FriendsDialog extends PlayerListDialog {
         }
         String backLabel = config.string(DETAILS + ".RETURN-LABEL", "Back");
         if (backLabel != null && !backLabel.isBlank()) {
-            screen.button(
+            screen.back().button(
                     backLabel,
                     null,
                     config.integer(DETAILS + ".RETURN-WIDTH", 150),
@@ -243,17 +244,19 @@ public final class FriendsDialog extends PlayerListDialog {
                         DialogConfig.tokens("name", name)))
                 .afterAction(config.string(SETTINGS + ".AFTER-ACTION", "NONE"))
                 .columns(config.columns(SETTINGS, 1))
+                .chestItem(playerIcon(target, name))
                 .text(playerLine(player, target, name));
 
         for (FriendSetting setting : FriendSetting.DISPLAY_ORDER) {
+            boolean enabled = setting.read(entry);
             String label = config.string(SETTINGS + '.' + setting.labelKey(), setting.name(),
-                    DialogConfig.tokens("state", setting.read(entry) ? on : off, "name", name));
-            screen.button(label, null, width,
+                    DialogConfig.tokens("state", enabled ? on : off, "name", name));
+            screen.icon(enabled ? "toggle_on" : "toggle_off").button(label, null, width,
                     DialogActions.FRIENDS_SETTING_TOGGLE + setting.id() + "_" + target);
         }
         String backLabel = config.string(SETTINGS + ".RETURN-LABEL", "Back");
         if (backLabel != null && !backLabel.isBlank()) {
-            screen.button(
+            screen.back().button(
                     backLabel,
                     null,
                     config.integer(SETTINGS + ".RETURN-WIDTH", width),
@@ -358,7 +361,7 @@ public final class FriendsDialog extends PlayerListDialog {
             screen.text(config.string(FOLLOW_RESULTS + ".NO-RESULTS", "&7No players matched that name."));
         }
         for (DialogSession.Shortcut result : results) {
-            screen.button(
+            screen.icon(playerIcon(result.uuid(), result.name())).button(
                     playerLine(player, result.uuid(), result.name()),
                     null,
                     width,

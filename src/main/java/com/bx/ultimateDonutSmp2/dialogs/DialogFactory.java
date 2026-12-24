@@ -33,8 +33,129 @@ import java.util.Map;
  */
 public final class DialogFactory {
 
+    /**
+     * What a screen is put together from. {@link PaperScreen} turns it into a dialog, and
+     * {@link ChestScreen} into a chest on servers that have no dialogs.
+     */
+    public abstract static class Screen {
+
+        public abstract Screen title(String raw);
+
+        public abstract Screen externalTitle(String raw);
+
+        public abstract Screen columns(int columns);
+
+        public abstract Screen canCloseWithEscape(boolean value);
+
+        public abstract Screen pause(boolean value);
+
+        public abstract Screen afterAction(String raw);
+
+        /** Adds a paragraph of text. Blank input is skipped so an unset DESCRIPTION adds nothing. */
+        public Screen text(String raw) {
+            return text(raw, 0);
+        }
+
+        /**
+         * Adds a paragraph of text at an explicit GUI width so wrapping matches a reference layout.
+         * {@code width <= 0} keeps Paper's default (200).
+         */
+        public abstract Screen text(String raw, int width);
+
+        public abstract Screen text(Component component);
+
+        /** Adds the icon shown above the dialog contents. A blank or unknown material is skipped. */
+        public Screen item(String materialName) {
+            Material material = parseMaterial(materialName);
+            return material == null ? this : item(new ItemStack(material));
+        }
+
+        public abstract Screen item(ItemStack stack);
+
+        public Screen inputs(List<DialogConfig.InputSpec> specs) {
+            if (specs != null) {
+                specs.forEach(this::input);
+            }
+            return this;
+        }
+
+        public abstract Screen boolInput(String id, String label, boolean initial);
+
+        public abstract Screen textInput(String id, String label, String initial, int maxLength, boolean multiline);
+
+        public abstract Screen input(DialogConfig.InputSpec spec);
+
+        /** What the next button shows in a chest. Dialogs have the picture in the label already. */
+        public Screen icon(ItemStack icon) {
+            return this;
+        }
+
+        /** Looks the picture of the next button up under this name instead of its action. */
+        public Screen icon(String name) {
+            return this;
+        }
+
+        /** The item at the top of a chest, where a dialog shows the head in its text. */
+        public Screen chestItem(ItemStack stack) {
+            return this;
+        }
+
+        /** Marks the next button as the way back, which a chest puts in its bottom row. */
+        public Screen back() {
+            return this;
+        }
+
+        public Screen buttons(List<DialogConfig.ButtonSpec> specs) {
+            if (specs != null) {
+                specs.forEach(this::button);
+            }
+            return this;
+        }
+
+        public abstract Screen button(DialogConfig.ButtonSpec spec);
+
+        /** Adds a button straight from its parts, for rows the config cannot describe. */
+        public Screen button(String label, String tooltip, int width, String action) {
+            return button(new DialogConfig.ButtonSpec(label, tooltip, DialogConfig.clampWidth(width), action, null));
+        }
+
+        public abstract Screen button(Component label, Component tooltip, int width, String action);
+
+        /** Adds a button that runs a command as the player. */
+        public Screen commandButton(String label, String tooltip, int width, String command) {
+            return button(new DialogConfig.ButtonSpec(
+                    label, tooltip, DialogConfig.clampWidth(width), null, command));
+        }
+
+        /** Adds a button with no action at all, used for locked or informational slots. */
+        public abstract Screen inertButton(String label, String tooltip, int width);
+
+        /** The button pinned below the grid, rendered full width by the client. */
+        public Screen exit(String label, String action, int width) {
+            return label == null || label.isBlank()
+                    ? this
+                    : exit(new DialogConfig.ButtonSpec(label, null, DialogConfig.clampWidth(width), action, null));
+        }
+
+        public abstract Screen exit(DialogConfig.ButtonSpec spec);
+
+        public abstract boolean isEmpty();
+
+        public abstract Dialog build();
+
+        /** Builds a yes/no dialog instead of a button grid. */
+        public abstract Dialog buildConfirmation(DialogConfig.ButtonSpec yes, DialogConfig.ButtonSpec no);
+
+        static Material parseMaterial(String name) {
+            if (name == null || name.isBlank()) {
+                return null;
+            }
+            return Material.matchMaterial(name.trim().toUpperCase(java.util.Locale.ROOT));
+        }
+    }
+
     /** Mutable accumulator so screens can build a dialog without threading a dozen arguments. */
-    public static final class Screen {
+    private static final class PaperScreen extends Screen {
 
         private final Player viewer;
         private final CommandRegistrar commands;
@@ -51,7 +172,7 @@ public final class DialogFactory {
         private boolean pause = false;
         private DialogBase.DialogAfterAction afterAction = DialogBase.DialogAfterAction.NONE;
 
-        private Screen(Player viewer, CommandRegistrar commands) {
+        private PaperScreen(Player viewer, CommandRegistrar commands) {
             this.viewer = viewer;
             this.commands = commands;
             this.bedrock = BedrockPlayers.isBedrock(viewer);
@@ -72,52 +193,47 @@ public final class DialogFactory {
                     : DialogBody.plainMessage(shown));
         }
 
+        @Override
         public Screen title(String raw) {
             this.title = label(DialogText.of(raw, viewer));
             return this;
         }
 
+        @Override
         public Screen externalTitle(String raw) {
             this.externalTitle = raw == null || raw.isBlank() ? null : DialogText.of(raw, viewer);
             return this;
         }
 
+        @Override
         public Screen columns(int columns) {
             this.columns = Math.max(1, Math.min(8, columns));
             return this;
         }
 
+        @Override
         public Screen canCloseWithEscape(boolean value) {
             this.canCloseWithEscape = value;
             return this;
         }
 
+        @Override
         public Screen pause(boolean value) {
             this.pause = value;
             return this;
         }
 
+        @Override
         public Screen afterAction(String raw) {
             this.afterAction = parseAfterAction(raw, DialogBase.DialogAfterAction.NONE);
             return this;
-        }
-
-        public Screen afterAction(DialogBase.DialogAfterAction value) {
-            if (value != null) {
-                this.afterAction = value;
-            }
-            return this;
-        }
-
-        /** Adds a paragraph of text. Blank input is skipped so an unset DESCRIPTION adds nothing. */
-        public Screen text(String raw) {
-            return text(raw, 0);
         }
 
         /**
          * Adds a paragraph of text at an explicit GUI width so wrapping matches a reference layout.
          * {@code width <= 0} keeps Paper's default (200).
          */
+        @Override
         public Screen text(String raw, int width) {
             if (raw != null && !raw.isBlank()) {
                 for (Component line : DialogText.lines(raw, viewer)) {
@@ -127,6 +243,7 @@ public final class DialogFactory {
             return this;
         }
 
+        @Override
         public Screen text(Component component) {
             if (component != null) {
                 addText(component, 0);
@@ -134,15 +251,7 @@ public final class DialogFactory {
             return this;
         }
 
-        /** Adds the icon shown above the dialog contents. A blank or unknown material is skipped. */
-        public Screen item(String materialName) {
-            Material material = parseMaterial(materialName);
-            if (material != null) {
-                item(new ItemStack(material));
-            }
-            return this;
-        }
-
+        @Override
         public Screen item(ItemStack stack) {
             if (stack != null && !stack.getType().isAir()) {
                 body.add(DialogBody.item(stack)
@@ -153,17 +262,11 @@ public final class DialogFactory {
             return this;
         }
 
-        public Screen inputs(List<DialogConfig.InputSpec> specs) {
-            if (specs != null) {
-                specs.forEach(this::input);
-            }
-            return this;
-        }
-
         /**
          * True/false as a full-width dropdown. A checkbox sits on the left of the dialog and the
          * client draws its label in italic, so it does not line up with the text boxes.
          */
+        @Override
         public Screen boolInput(String id, String label, boolean initial) {
             Component component = DialogText.tooltip(label, viewer);
             List<SingleOptionDialogInput.OptionEntry> entries = List.of(
@@ -181,6 +284,7 @@ public final class DialogFactory {
          * A labelled text box. {@code multiline} is for block text such as a Discord description,
          * where the line breaks are part of the value.
          */
+        @Override
         public Screen textInput(String id, String label, String initial, int maxLength, boolean multiline) {
             Component component = DialogText.tooltip(label, viewer);
             int limit = Math.min(1024, Math.max(1, maxLength));
@@ -200,6 +304,7 @@ public final class DialogFactory {
             return this;
         }
 
+        @Override
         public Screen input(DialogConfig.InputSpec spec) {
             if (spec == null) {
                 return this;
@@ -235,13 +340,7 @@ public final class DialogFactory {
             return this;
         }
 
-        public Screen buttons(List<DialogConfig.ButtonSpec> specs) {
-            if (specs != null) {
-                specs.forEach(this::button);
-            }
-            return this;
-        }
-
+        @Override
         public Screen button(DialogConfig.ButtonSpec spec) {
             if (bedrock && spec != null && !spec.hasAction() && !spec.hasCommand()) {
                 return inertButton(spec.label(), spec.tooltip(), spec.width());
@@ -253,11 +352,7 @@ public final class DialogFactory {
             return this;
         }
 
-        /** Adds a button straight from its parts, for rows the config cannot describe. */
-        public Screen button(String label, String tooltip, int width, String action) {
-            return button(new DialogConfig.ButtonSpec(label, tooltip, DialogConfig.clampWidth(width), action, null));
-        }
-
+        @Override
         public Screen button(Component label, Component tooltip, int width, String action) {
             if (label == null) {
                 return this;
@@ -277,13 +372,8 @@ public final class DialogFactory {
             return this;
         }
 
-        /** Adds a button that runs a command as the player. */
-        public Screen commandButton(String label, String tooltip, int width, String command) {
-            return button(new DialogConfig.ButtonSpec(
-                    label, tooltip, DialogConfig.clampWidth(width), null, command));
-        }
-
         /** Adds a button with no action at all, used for locked or informational slots. */
+        @Override
         public Screen inertButton(String label, String tooltip, int width) {
             if (label == null) {
                 return this;
@@ -299,29 +389,18 @@ public final class DialogFactory {
             return this;
         }
 
-        /** The button pinned below the grid, rendered full width by the client. */
-        public Screen exit(String label, String action, int width) {
-            if (label == null || label.isBlank()) {
-                return this;
-            }
-            this.exitAction = toButton(
-                    new DialogConfig.ButtonSpec(label, null, DialogConfig.clampWidth(width), action, null),
-                    viewer,
-                    commands,
-                    bedrock
-            );
-            return this;
-        }
-
+        @Override
         public Screen exit(DialogConfig.ButtonSpec spec) {
             this.exitAction = toButton(spec, viewer, commands, bedrock);
             return this;
         }
 
+        @Override
         public boolean isEmpty() {
             return buttons.isEmpty();
         }
 
+        @Override
         public Dialog build() {
             DialogBase base = base();
 
@@ -361,6 +440,7 @@ public final class DialogFactory {
         }
 
         /** Builds a yes/no dialog instead of a button grid. */
+        @Override
         public Dialog buildConfirmation(DialogConfig.ButtonSpec yes, DialogConfig.ButtonSpec no) {
             DialogBase base = base();
             ActionButton yesButton = toButton(yes, viewer, commands, bedrock);
@@ -381,12 +461,12 @@ public final class DialogFactory {
     }
 
     public static Screen screen(Player viewer, CommandRegistrar commands) {
-        return new Screen(viewer, commands);
+        return new PaperScreen(viewer, commands);
     }
 
     /** Without a registrar, command buttons fall back to a plain client-side run-command. */
     public static Screen screen(Player viewer) {
-        return new Screen(viewer, null);
+        return new PaperScreen(viewer, null);
     }
 
     private static ActionButton toButton(
@@ -470,13 +550,6 @@ public final class DialogFactory {
         } catch (IllegalArgumentException ignored) {
             return fallback;
         }
-    }
-
-    private static Material parseMaterial(String name) {
-        if (name == null || name.isBlank()) {
-            return null;
-        }
-        return Material.matchMaterial(name.trim().toUpperCase(java.util.Locale.ROOT));
     }
 
     /** Shorthand used by screens that only need one token pair. */

@@ -11,8 +11,11 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
 import java.util.*;
+import java.util.Comparator;
 
 public class HomeManager {
+
+    private static final String NUMBERED_NAME = "Home ";
 
     private static final int HOMES_PER_PAGE = 5;
     private static final int MAX_PERMISSION_VALUE = 100;
@@ -57,6 +60,40 @@ public class HomeManager {
 
     public List<Home> getHomes(UUID uuid) {
         return cache.getOrDefault(uuid, Collections.emptyList());
+    }
+
+    /** The homes in the order they were set. The menus number them like this. */
+    public List<Home> getOrderedHomes(UUID uuid) {
+        List<Home> homes = new ArrayList<>(getHomes(uuid));
+        homes.sort(Comparator.comparingLong(Home::getCreatedAt));
+        return homes;
+    }
+
+    /** "Home 1", "Home 2" and so on, whichever is free first (#449). */
+    public String nextHomeName(UUID uuid) {
+        int number = 1;
+        while (getHome(uuid, NUMBERED_NAME + number) != null) {
+            number++;
+        }
+        return NUMBERED_NAME + number;
+    }
+
+    /**
+     * Finds what a player means with {@code /home <this>}: a home with that name, for a number the
+     * home called "Home 2", and otherwise the second one in the list.
+     */
+    public Home findHome(UUID uuid, String typed) {
+        Home named = getHome(uuid, typed);
+        if (named != null || typed == null || !typed.matches("\\d{1,3}")) {
+            return named;
+        }
+        Home numbered = getHome(uuid, NUMBERED_NAME + Integer.parseInt(typed));
+        if (numbered != null) {
+            return numbered;
+        }
+        List<Home> homes = getOrderedHomes(uuid);
+        int index = Integer.parseInt(typed) - 1;
+        return index >= 0 && index < homes.size() ? homes.get(index) : null;
     }
 
     public Home getHome(UUID uuid, String name) {
@@ -339,6 +376,6 @@ public class HomeManager {
 
     /** Public so the dialog screens validate names without duplicating the rule. */
     public boolean isValidHomeName(String input) {
-        return input != null && !input.isBlank() && !input.contains(" ");
+        return input != null && !input.isBlank() && input.equals(input.strip()) && !input.contains("  ");
     }
 }

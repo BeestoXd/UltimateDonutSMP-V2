@@ -53,9 +53,20 @@ public final class DialogConfig {
     private static final int MAX_WIDTH = 1024;
 
     private final UltimateDonutSmp2 plugin;
+    private final boolean chest;
 
     public DialogConfig(UltimateDonutSmp2 plugin) {
+        this(plugin, false);
+    }
+
+    /** @param chest whether the screens are drawn as chests, see {@link ChestDialogs} */
+    DialogConfig(UltimateDonutSmp2 plugin, boolean chest) {
         this.plugin = plugin;
+        this.chest = chest;
+    }
+
+    public boolean isChest() {
+        return chest;
     }
 
     private FileConfiguration config() {
@@ -64,7 +75,7 @@ public final class DialogConfig {
 
     /** Master switch for the whole dialog interface. */
     public boolean isEnabled() {
-        return DialogSupport.isAvailable() && config().getBoolean("ENABLED", true);
+        return chest || DialogSupport.isAvailable() && config().getBoolean("ENABLED", true);
     }
 
     /**
@@ -72,7 +83,7 @@ public final class DialogConfig {
      * losing the rest of the dialog interface.
      */
     public boolean isScreenEnabled(String screen) {
-        return isEnabled() && config().getBoolean("SCREENS." + screen, true);
+        return chest || isEnabled() && config().getBoolean("SCREENS." + screen, true);
     }
 
     public ConfigurationSection section(String path) {

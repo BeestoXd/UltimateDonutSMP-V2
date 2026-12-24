@@ -65,7 +65,7 @@ public final class HomeBedrockManager {
 
         if (homes.size() < maxHomes) {
             button(form, actions, text("NEW", "Set new home"),
-                    () -> openCreateForm(player, nextAvailableHomeName(player), ""));
+                    () -> openCreateForm(player, plugin.getHomeManager().nextHomeName(player.getUniqueId()), ""));
         } else {
             button(form, actions, text("LIMIT", "Home limit reached"),
                     () -> openMain(player, limitReached()));
@@ -309,17 +309,6 @@ public final class HomeBedrockManager {
 
     private boolean enabled() {
         return plugin.getServer().getPluginManager().isPluginEnabled("floodgate");
-    }
-
-    private String nextAvailableHomeName(Player player) {
-        int counter = 1;
-        while (true) {
-            String candidate = counter == 1 ? "home" : "home" + counter;
-            if (plugin.getHomeManager().getHome(player.getUniqueId(), candidate) == null) {
-                return candidate;
-            }
-            counter++;
-        }
     }
 
     private String title() {

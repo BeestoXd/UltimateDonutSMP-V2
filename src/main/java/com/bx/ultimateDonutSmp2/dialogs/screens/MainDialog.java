@@ -116,6 +116,11 @@ public final class MainDialog extends DialogScreen {
     }
 
     @Override
+    protected boolean isRoot() {
+        return true;
+    }
+
+    @Override
     public boolean handle(Player player, String action, DialogResponseView response) {
         if (DialogActions.MAIN_MENU.equals(action)) {
             open(player);

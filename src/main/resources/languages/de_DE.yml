@@ -1921,7 +1921,6 @@ MESSAGES:
     SELF-INVITE-BLOCKED: "&cWähl jemand anderen als dich selbst."
     TARGET-REFUSES-REQUESTS: "&cDieser Spieler hat Teleportanfragen ausgeschaltet."
   HOME:
-    UNAVAILABLE: "&cHomes needs a Paper server running 1.21.6 or newer."
     NAME-PROMPT: "&7Type the home name in chat for &b{name}&7. type &ccancel &7to
       abort."
     SET: "&7Dieses Zuhause ist gespeichert"

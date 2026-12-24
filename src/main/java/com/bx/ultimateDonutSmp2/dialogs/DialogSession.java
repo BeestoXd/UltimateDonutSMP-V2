@@ -270,6 +270,19 @@ public final class DialogSession {
      * clicked. The same command always gets the same id, and the oldest is dropped once the map
      * is full, which only a player who opens dozens of distinct screens would ever reach.
      */
+    private ChestScreen chestScreen;
+
+    void setChestScreen(ChestScreen screen) {
+        this.chestScreen = screen;
+    }
+
+    /** The chest that was built last, for {@link DialogScreen#show} to open. */
+    ChestScreen takeChestScreen() {
+        ChestScreen built = chestScreen;
+        chestScreen = null;
+        return built;
+    }
+
     public String registerCommand(String command) {
         if (command == null || command.isBlank()) {
             return null;
@@ -361,6 +374,22 @@ public final class DialogSession {
     public static final class Store {
 
         private final Map<UUID, DialogSession> sessions = new ConcurrentHashMap<>();
+        /** What was typed on a sign for the button that is being handled on this thread. */
+        private final ThreadLocal<String> chestAnswer = new ThreadLocal<>();
+
+        void answering(String answer, Runnable handler) {
+            chestAnswer.set(answer);
+            try {
+                handler.run();
+            } finally {
+                chestAnswer.remove();
+            }
+        }
+
+        /** The screens that are drawn as a chest have one input at most, so the key says nothing new. */
+        String chestAnswer(String key) {
+            return chestAnswer.get();
+        }
 
         public DialogSession get(UUID uuid) {
             return sessions.computeIfAbsent(uuid, ignored -> new DialogSession());

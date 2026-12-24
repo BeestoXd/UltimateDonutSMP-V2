@@ -65,7 +65,11 @@ public class TPACommand implements CommandExecutor {
             if (plugin.getDialogManager() != null && plugin.getDialogManager().openTeleport(player)) {
                 return;
             }
-            new TpaQueueMenu(plugin, false).open(player);
+            if (plugin.getTPAManager().getQueuedRequests(player.getUniqueId(), false).isEmpty()) {
+                plugin.getChestDialogs().openTeleport(player);
+            } else {
+                new TpaQueueMenu(plugin, false).open(player);
+            }
             return;
         }
 

@@ -1847,7 +1847,6 @@ MESSAGES:
     SELF-INVITE-BLOCKED: "&cEscolha alguém que não seja você."
     TARGET-REFUSES-REQUESTS: "&cEste jogador desativou os pedidos de teletransporte."
   HOME:
-    UNAVAILABLE: "&cHomes needs a Paper server running 1.21.6 or newer."
     NAME-PROMPT: "&7Type the home name in chat for &b{name}&7. type &ccancel &7to
       abort."
     SET: "&7Esta casa foi salva"

@@ -72,7 +72,8 @@ public final class StatsDialog extends PlayerListDialog {
             screen.text(config.string(LIST + ".EMPTY-TEXT", "&7Nobody on your list yet."));
         }
         for (Entry entry : entries) {
-            screen.button(playerLabel(player, entry.uuid(), entry.name()), tooltipOf(player, entry), width,
+            screen.icon(playerIcon(entry.uuid(), entry.name()))
+                    .button(playerLabel(player, entry.uuid(), entry.name()), tooltipOf(player, entry), width,
                     DialogActions.STATS_VIEW + entry.uuid());
         }
         int addWidth = config.integer(LIST + ".FIND-WIDTH", 200);

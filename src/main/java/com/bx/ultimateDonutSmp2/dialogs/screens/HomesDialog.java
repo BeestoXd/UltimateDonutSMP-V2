@@ -12,11 +12,11 @@ import com.bx.ultimateDonutSmp2.models.Team;
 import org.bukkit.Material;
 import io.papermc.paper.dialog.DialogResponseView;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -110,7 +110,7 @@ public final class HomesDialog extends DialogScreen {
                         "icon", icon,
                         "server", server == null ? "" : server
                 );
-                screen.button(
+                screen.icon(new ItemStack(iconMaterialOf(home))).button(
                         DialogConfig.apply(
                                 (icon.isEmpty() ? plainFormat : entryFormat) + (server == null ? "" : otherServer),
                                 entryTokens),
@@ -275,7 +275,7 @@ public final class HomesDialog extends DialogScreen {
                 DialogActions.HOME_ICON_SEARCH + index);
         screen.button(config.string(ICON + ".RESET-LABEL", "Usual Icon"), null, width,
                 DialogActions.HOME_ICON_DEFAULT + index);
-        screen.button(config.string(ICON + ".RETURN-LABEL", "Back"), null, width,
+        screen.back().button(config.string(ICON + ".RETURN-LABEL", "Back"), null, width,
                 DialogActions.HOME_MANAGE + index);
 
         int resultWidth = config.integer(ICON + ".RESULT-WIDTH", 128);
@@ -283,9 +283,9 @@ public final class HomesDialog extends DialogScreen {
         for (Material material : searchIcons(query, BedrockPlayers.isBedrock(player)
                 ? Math.min(limit, MAX_BEDROCK_ICONS)
                 : limit)) {
-            String sprite = QuickBuyItemDialog.getSpriteTag(material);
+            String sprite = config.isChest() ? "" : QuickBuyItemDialog.getSpriteTag(material);
             String label = "&f" + prettify(material);
-            screen.button(
+            screen.icon(new ItemStack(material)).button(
                     sprite.isEmpty() ? label : sprite + " " + label,
                     null,
                     resultWidth,
@@ -302,7 +302,11 @@ public final class HomesDialog extends DialogScreen {
             return true;
         }
         if (DialogActions.HOME_CREATE_PROMPT.equals(action)) {
-            openCreate(player);
+            if (config.bool(LIST + ".ASK-FOR-NAME", false)) {
+                openCreate(player);
+            } else {
+                createHome(player, plugin.getHomeManager().nextHomeName(player.getUniqueId()));
+            }
             return true;
         }
         if (DialogActions.HOME_CREATE_EXECUTE.equals(action)) {
@@ -499,9 +503,7 @@ public final class HomesDialog extends DialogScreen {
     }
 
     private List<Home> sortedHomes(Player player) {
-        List<Home> homes = new ArrayList<>(plugin.getHomeManager().getHomes(player.getUniqueId()));
-        homes.sort(Comparator.comparingLong(Home::getCreatedAt));
-        return homes;
+        return plugin.getHomeManager().getOrderedHomes(player.getUniqueId());
     }
 
     private Home homeAt(Player player, int index) {
@@ -535,7 +537,12 @@ public final class HomesDialog extends DialogScreen {
      */
     private String iconTagOf(Home home) {
         Material material = Material.matchMaterial(iconOf(home).toUpperCase(Locale.ROOT));
-        return material == null ? "" : QuickBuyItemDialog.getSpriteTag(material);
+        return material == null || config.isChest() ? "" : QuickBuyItemDialog.getSpriteTag(material);
+    }
+
+    private Material iconMaterialOf(Home home) {
+        Material material = Material.matchMaterial(iconOf(home).toUpperCase(Locale.ROOT));
+        return material == null || !material.isItem() ? Material.WHITE_BED : material;
     }
 
     private static int parseIndex(String raw, int fallback) {
