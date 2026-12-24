@@ -32,7 +32,7 @@ public class OrdersDepositMenu extends BaseMenu {
     ) {
         super(
                 plugin,
-                OrdersMenuSupport.text(plugin, "ORDERS.GUI.DEPOSIT.TITLE", "Orders -> Deliver Items"),
+                plugin.getOrdersManager().getDepositTitle(),
                 plugin.getConfigManager().getOrders().getInt("GUI.DELIVERY_DEPOSIT.SIZE", 36)
         );
         this.orderId = orderId;

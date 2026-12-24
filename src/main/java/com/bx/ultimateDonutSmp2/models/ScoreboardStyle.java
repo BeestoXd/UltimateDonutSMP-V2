@@ -40,6 +40,24 @@ public enum ScoreboardStyle {
         };
     }
 
+    /**
+     * Reads what {@link #toStorage} wrote.
+     *
+     * @return null if the player never picked a style. Every player used to be saved as LEGACY, so
+     *         that name can't be told apart from a choice and counts as none.
+     */
+    public static ScoreboardStyle fromStorage(String raw) {
+        return raw == null || raw.isBlank() || "LEGACY".equalsIgnoreCase(raw.trim()) ? null : parse(raw);
+    }
+
+    /** A picked compact layout is stored as COMPACT, which older versions read the same way. */
+    public static String toStorage(ScoreboardStyle picked) {
+        if (picked == null) {
+            return "LEGACY";
+        }
+        return picked == LEGACY ? "COMPACT" : picked.name();
+    }
+
     public static ScoreboardStyle parse(String raw) {
         if (raw == null || raw.isBlank()) {
             return MODERN;

@@ -548,11 +548,18 @@ public class OrdersManager {
         return getBrowseTitle(1);
     }
 
+    /** A title the owner changed in orders.yml, otherwise the one from the language files. */
+    private String menuTitle(String path, String languagePath, String fallback, String... placeholders) {
+        return plugin.getLanguageManager().ownOrText(
+                plugin.getConfigManager().ownText("orders.yml", path), languagePath, fallback, placeholders);
+    }
+
+    public String getDepositTitle() {
+        return menuTitle("GUI.DELIVERY_DEPOSIT.TITLE", "ORDERS.GUI.DEPOSIT.TITLE", "Orders -> Deliver Items");
+    }
+
     public String getBrowseTitle(int page) {
-        return plugin.getLanguageManager().text(
-                "ORDERS.GUI.MAIN.TITLE",
-                null,
-                config().getString("GUI.MAIN.TITLE", "Orders (Page {page})"),
+        return menuTitle("GUI.MAIN.TITLE", "ORDERS.GUI.MAIN.TITLE", "Orders (Page {page})",
                 "{page}", String.valueOf(Math.max(1, page))
         );
     }
@@ -566,8 +573,7 @@ public class OrdersManager {
     }
 
     public String getMyOrdersTitle() {
-        return plugin.getLanguageManager().text("ORDERS.GUI.MY_ORDERS.TITLE", null,
-                config().getString("GUI.MY_ORDERS.TITLE", "Orders -> Your Orders"));
+        return menuTitle("GUI.MY_ORDERS.TITLE", "ORDERS.GUI.MY_ORDERS.TITLE", "Orders -> Your Orders");
     }
 
     public int getMyOrdersSize() {
@@ -579,8 +585,7 @@ public class OrdersManager {
     }
 
     public String getCollectTitle() {
-        return plugin.getLanguageManager().text("ORDERS.GUI.COLLECT.TITLE", null,
-                config().getString("GUI.COLLECT.TITLE", "&8Orders -> Collect"));
+        return menuTitle("GUI.COLLECT.TITLE", "ORDERS.GUI.COLLECT.TITLE", "&8Orders -> Collect");
     }
 
     public int getCollectSize() {
@@ -592,8 +597,7 @@ public class OrdersManager {
     }
 
     public String getSelectItemTitle() {
-        return plugin.getLanguageManager().text("ORDERS.GUI.SELECT_ITEM.TITLE", null,
-                config().getString("GUI.SELECT_ITEM.TITLE", "&8Orders -> Select item"));
+        return menuTitle("GUI.SELECT_ITEM.TITLE", "ORDERS.GUI.SELECT_ITEM.TITLE", "&8Orders -> Select item");
     }
 
     public int getSelectItemSize() {
@@ -607,8 +611,7 @@ public class OrdersManager {
 
     public String getSearchItemTitle(String query) {
         String safeQuery = query == null ? "" : query;
-        return plugin.getLanguageManager().text("ORDERS.GUI.SEARCH_ITEM.TITLE", null,
-                config().getString("GUI.SEARCH_ITEM.TITLE", "&8Orders -> Search item"),
+        return menuTitle("GUI.SEARCH_ITEM.TITLE", "ORDERS.GUI.SEARCH_ITEM.TITLE", "&8Orders -> Search item",
                 "{query}", safeQuery);
     }
 
@@ -622,8 +625,7 @@ public class OrdersManager {
     }
 
     public String getInventoryItemTitle() {
-        return plugin.getLanguageManager().text("ORDERS.GUI.INVENTORY_ITEM.TITLE", null,
-                config().getString("GUI.INVENTORY_ITEM.TITLE", "&8Orders -> Choose item"));
+        return menuTitle("GUI.INVENTORY_ITEM.TITLE", "ORDERS.GUI.INVENTORY_ITEM.TITLE", "&8Orders -> Choose item");
     }
 
     public int getInventoryItemSize() {
@@ -631,8 +633,7 @@ public class OrdersManager {
     }
 
     public String getNewOrderTitle() {
-        return plugin.getLanguageManager().text("ORDERS.GUI.NEW_ORDER.TITLE", null,
-                config().getString("GUI.NEW_ORDER.TITLE", "&8Orders -> New order"));
+        return menuTitle("GUI.NEW_ORDER.TITLE", "ORDERS.GUI.NEW_ORDER.TITLE", "&8Orders -> New order");
     }
 
     public int getNewOrderSize() {
@@ -640,8 +641,7 @@ public class OrdersManager {
     }
 
     public String getEditOrderTitle(long orderId) {
-        return plugin.getLanguageManager().text("ORDERS.GUI.EDIT_ORDER.TITLE", null,
-                config().getString("GUI.EDIT_ORDER.TITLE", "Orders -> Edit Order"),
+        return menuTitle("GUI.EDIT_ORDER.TITLE", "ORDERS.GUI.EDIT_ORDER.TITLE", "Orders -> Edit Order",
                 "{order_id}", String.valueOf(orderId));
     }
 
@@ -650,8 +650,7 @@ public class OrdersManager {
     }
 
     public String getDeliverTitle(long orderId) {
-        return plugin.getLanguageManager().text("ORDERS.GUI.CONFIRM.TITLE", null,
-                config().getString("GUI.DELIVER_CONFIRM.TITLE", "&8Orders -> Deliver"),
+        return menuTitle("GUI.DELIVER_CONFIRM.TITLE", "ORDERS.GUI.CONFIRM.TITLE", "&8Orders -> Deliver",
                 "{order_id}", String.valueOf(orderId));
     }
 
@@ -660,8 +659,7 @@ public class OrdersManager {
     }
 
     public String getCancelOrderTitle(long orderId) {
-        return plugin.getLanguageManager().text("ORDERS.GUI.DELETE.TITLE", null,
-                config().getString("GUI.CANCEL_ORDER.TITLE", "Orders -> Cancel Order"),
+        return menuTitle("GUI.CANCEL_ORDER.TITLE", "ORDERS.GUI.DELETE.TITLE", "Orders -> Cancel Order",
                 "{order_id}", String.valueOf(orderId));
     }
 

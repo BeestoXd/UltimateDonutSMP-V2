@@ -1514,7 +1514,7 @@ public class DatabaseManager {
         data.setCombatTimerEnabled(rs.getInt("combat_timer_enabled") != 0);
         data.setSellShulkersEnabled(rs.getInt("sell_shulkers_enabled") != 0);
         data.setPrivateTransactionsEnabled(rs.getInt("private_transactions_enabled") != 0);
-        data.setScoreboardStyle(ScoreboardStyle.parse(rs.getString("scoreboard_style")));
+        data.setScoreboardStyle(ScoreboardStyle.fromStorage(rs.getString("scoreboard_style")));
         data.markBalancesSynced();
         data.setDirty(false);
         return data;
@@ -2415,7 +2415,7 @@ public class DatabaseManager {
             ps.setInt(69, data.isShowPlaytimeLine() ? 1 : 0);
             ps.setInt(70, data.isCombatTimerEnabled() ? 1 : 0);
             ps.setInt(71, data.isSellShulkersEnabled() ? 1 : 0);
-            ps.setString(72, data.getScoreboardStyle().name());
+            ps.setString(72, ScoreboardStyle.toStorage(data.getScoreboardStyle()));
             ps.setInt(73, data.isPrivateTransactionsEnabled() ? 1 : 0);
             data.setDirty(false);
     }

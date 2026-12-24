@@ -84,7 +84,8 @@ public class PlayerData {
     private boolean combatTimerEnabled;
     private boolean sellShulkersEnabled = true;
     private boolean privateTransactionsEnabled;
-    private ScoreboardStyle scoreboardStyle = ScoreboardStyle.LEGACY;
+    /** Null until the player picks one, the server decides until then. */
+    private ScoreboardStyle scoreboardStyle;
     private long mobSpawnDisabledUntil;
     private long phantomDisabledUntil;
 
@@ -1167,12 +1168,13 @@ public class PlayerData {
         dirty = true;
     }
 
+    /** @return the style the player picked, or null to use {@code SCOREBOARD.MODE} */
     public ScoreboardStyle getScoreboardStyle() {
-        return scoreboardStyle == null ? ScoreboardStyle.LEGACY : scoreboardStyle;
+        return scoreboardStyle;
     }
 
     public void setScoreboardStyle(ScoreboardStyle scoreboardStyle) {
-        this.scoreboardStyle = scoreboardStyle == null ? ScoreboardStyle.LEGACY : scoreboardStyle;
+        this.scoreboardStyle = scoreboardStyle;
         dirty = true;
     }
 }

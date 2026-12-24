@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.migration.FormerDefaultTexts;
 import com.bx.ultimateDonutSmp2.migration.GuideFirstPage;
 import com.bx.ultimateDonutSmp2.migration.RepeatedSections;
 import com.bx.ultimateDonutSmp2.migration.SettingRenames;
@@ -30,7 +31,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 public class ConfigManager {
@@ -81,6 +84,7 @@ public class ConfigManager {
     private final Set<String> invalidConfigurations = new HashSet<>();
     /** Per file, the entries of a list that the owner deleted. They stay out of the file and the menus. */
     private final Map<String, Set<String>> removedEntries = new HashMap<>();
+    private final Map<String, YamlConfiguration> shippedConfigurations = new ConcurrentHashMap<>();
     private KnownConfigEntries knownEntries;
     private boolean updatedFromEarlierVersion;
     private File oldNamesBackup;
@@ -1452,6 +1456,60 @@ public class ConfigManager {
             return legacy;
         }
         return plugin.getLanguageManager().localize(rootPath, legacy, removedEntries(fileName(rootPath)));
+    }
+
+    /**
+     * What the owner wrote at a place of a config file, or null while it still has a value the
+     * plugin shipped. For settings that exist in two files, so a change counts wherever it was
+     * made (#430).
+     */
+    public Object ownValue(String resourceName, String path) {
+        FileConfiguration configuration = unlocalized(resourceName);
+        Object value = configuration == null || configuration.isConfigurationSection(path)
+                ? null
+                : configuration.get(path);
+        if (value == null || value.equals(shipped(resourceName).get(path))
+                || FormerDefaultTexts.bundled().contains(languageRoot(resourceName) + "." + path, value)) {
+            return null;
+        }
+        return value;
+    }
+
+    /** @return the owner's text, or null if there is none, see {@link #ownValue(String, String)} */
+    public String ownText(String resourceName, String path) {
+        Object value = ownValue(resourceName, path);
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private FileConfiguration unlocalized(String resourceName) {
+        return switch (resourceName) {
+            case "menus.yml" -> menus;
+            case "shop.yml" -> shop;
+            case "orders.yml" -> orders;
+            case "auction-house.yml" -> auctionHouse;
+            case "spawners.yml" -> spawners;
+            default -> throw new IllegalArgumentException("Not set up for " + resourceName);
+        };
+    }
+
+    private YamlConfiguration shipped(String resourceName) {
+        return shippedConfigurations.computeIfAbsent(resourceName, name -> {
+            try (Reader reader = new InputStreamReader(
+                    Objects.requireNonNull(ConfigManager.class.getResourceAsStream("/" + name), name),
+                    StandardCharsets.UTF_8)) {
+                YamlConfiguration configuration = new YamlConfiguration();
+                configuration.load(reader);
+                return configuration;
+            } catch (IOException | InvalidConfigurationException e) {
+                throw new IllegalStateException("The plugin jar has no usable " + name, e);
+            }
+        });
+    }
+
+    private static String languageRoot(String resourceName) {
+        String name = resourceName.substring(0, resourceName.length() - ".yml".length())
+                .toUpperCase(Locale.ROOT).replace('-', '_');
+        return "MENUS".equals(name) ? name : "CONFIG." + name;
     }
 
     /** {@code CONFIG.AUCTION_HOUSE} in the language files belongs to {@code auction-house.yml}. */

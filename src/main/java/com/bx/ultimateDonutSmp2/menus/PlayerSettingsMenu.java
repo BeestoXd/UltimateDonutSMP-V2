@@ -192,7 +192,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
             case "SHOW_PLAYTIME" -> toggleSidebarLine(player, "Show Playtime",
                     !data.isShowPlaytimeLine(), data::setShowPlaytimeLine);
             case "SCOREBOARD_STYLE" -> {
-                data.setScoreboardStyle(data.getScoreboardStyle().next());
+                data.setScoreboardStyle(plugin.getScoreboardManager().styleOf(data).next());
                 plugin.getScoreboardManager().applyVisibility(player);
                 sendChoiceMessage(player, "Scoreboard Style", data.getScoreboardStyle().display());
             }
@@ -413,7 +413,8 @@ public final class PlayerSettingsMenu extends BaseMenu {
             case "SHOW_KILLS" -> state(data.isShowKillsLine());
             case "SHOW_DEATHS" -> state(data.isShowDeathsLine());
             case "SHOW_PLAYTIME" -> state(data.isShowPlaytimeLine());
-            case "SCOREBOARD_STYLE" -> new ButtonState(data.getScoreboardStyle().display(), true);
+            case "SCOREBOARD_STYLE" ->
+                    new ButtonState(plugin.getScoreboardManager().styleOf(data).display(), true);
             case "COMBAT_TIMER" -> state(data.isCombatTimerEnabled());
             case "AUTO_CONFIRM_TPAS" -> state(data.isTpauto() && data.isAutoTpaHereEnabled());
             case "NOTIFICATION_SOUNDS" -> state(data.isNotificationSoundsEnabled());

@@ -114,6 +114,11 @@ public class AuctionYourItemsMenu extends BaseMenu {
             return 54;
         }
         int configured = plugin.getConfigManager().getShop().getInt("YOUR-ITEMS.SIZE", 54);
+        if (plugin.getConfigManager().ownValue("shop.yml", "YOUR-ITEMS.SIZE") == null
+                && plugin.getConfigManager().ownValue("auction-house.yml", "GUI.MY_LISTINGS.SIZE")
+                instanceof Number size) {
+            configured = size.intValue();
+        }
         return normalizeSize(configured);
     }
 
@@ -135,6 +140,13 @@ public class AuctionYourItemsMenu extends BaseMenu {
     private static String getMenuTitle(UltimateDonutSmp2 plugin) {
         if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
             return "Auction -> My Listings";
+        }
+        // auction-house.yml has a title for the same menu. A change counts in either file (#430).
+        if (plugin.getConfigManager().ownText("shop.yml", "YOUR-ITEMS.TITLE") == null) {
+            String title = plugin.getConfigManager().ownText("auction-house.yml", "GUI.MY_LISTINGS.TITLE");
+            if (title != null) {
+                return title;
+            }
         }
         return plugin.getConfigManager().getShop().getString("YOUR-ITEMS.TITLE", "Auction -> My Listings");
     }
