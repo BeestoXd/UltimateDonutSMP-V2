@@ -255,7 +255,7 @@ public final class AuctionHouseManager {
     }
 
     public String getMyListingsTitle() {
-        return config().getString("GUI.MY_LISTINGS.TITLE", "&8Your items");
+        return config().getString("GUI.MY_LISTINGS.TITLE", "&8My listings");
     }
 
     public int getMyListingsSize() {

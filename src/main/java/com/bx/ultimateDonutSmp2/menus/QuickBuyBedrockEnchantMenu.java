@@ -118,7 +118,7 @@ public class QuickBuyBedrockEnchantMenu extends BaseMenu {
             int level = levels.getOrDefault(spec.key(), 0);
             List<String> lore = new ArrayList<>();
             lore.add(level <= 0 ? "&7Level: &8none" : "&7Level: &e" + level + "&7/&f" + spec.maxLevel());
-            lore.add("&eClick to change");
+            lore.add("&eNext option");
             set(index - start, ItemUtils.createItem(
                     Material.ENCHANTED_BOOK,
                     "&f" + spec.displayName(),

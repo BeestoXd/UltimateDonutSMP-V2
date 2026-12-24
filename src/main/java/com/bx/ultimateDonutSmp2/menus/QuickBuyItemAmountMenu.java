@@ -38,7 +38,7 @@ public class QuickBuyItemAmountMenu extends BaseMenu {
             int amount,
             String enchants
     ) {
-        super(plugin, "&8How many to buy?", 27);
+        super(plugin, "&8How many do you want?", 27);
         this.targetSlot = targetSlot;
         this.material = material;
         this.enchants = enchants == null ? "" : enchants;
@@ -70,7 +70,7 @@ public class QuickBuyItemAmountMenu extends BaseMenu {
         set(PLUS_TEN_SLOT, ItemUtils.createItem(Material.LIME_STAINED_GLASS_PANE, "&a+10", List.of("&7Increase by 10")));
 
         set(CANCEL_SLOT, ItemUtils.createItem(Material.RED_STAINED_GLASS_PANE, "&cCancel", List.of("&7Return to Item Selection")));
-        set(CONFIRM_SLOT, ItemUtils.createItem(Material.LIME_STAINED_GLASS_PANE, "&aAdd to Quick Buy", List.of("&7Pin to slot " + targetSlot)));
+        set(CONFIRM_SLOT, ItemUtils.createItem(Material.LIME_STAINED_GLASS_PANE, "&aPut in Quick Buy", List.of("&7Pin to slot " + targetSlot)));
     }
 
     @Override

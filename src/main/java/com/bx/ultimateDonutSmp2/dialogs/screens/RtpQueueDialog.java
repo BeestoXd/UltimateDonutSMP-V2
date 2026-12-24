@@ -34,7 +34,7 @@ public final class RtpQueueDialog extends DialogScreen {
                 .text(
                         config.string(
                                 PATH + ".PROMPT-TEXT",
-                                "Are you sure you want to randomly teleport with another player?",
+                                "You and another player land together somewhere random. Ready?",
                                 tokens
                         ),
                         config.integer(PATH + ".TEXT-WIDTH", 200)

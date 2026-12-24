@@ -41,13 +41,13 @@ class SpawnerMenuLayoutTest {
         assertEquals(53, menus.getInt("SPAWNER-MENUS.STORAGE-MENU.NEXT-PAGE-BUTTON.SLOT"));
         assertEquals("ARROW", menus.getString("SPAWNER-MENUS.STORAGE-MENU.NEXT-PAGE-BUTTON.MATERIAL"));
         assertEquals("&fNext page", menus.getString("SPAWNER-MENUS.STORAGE-MENU.NEXT-PAGE-BUTTON.TITLE"));
-        assertEquals(List.of("&7&oClick to view next page"), menus.getStringList("SPAWNER-MENUS.STORAGE-MENU.NEXT-PAGE-BUTTON.LORE"));
+        assertEquals(List.of("&7&oOne page forward"), menus.getStringList("SPAWNER-MENUS.STORAGE-MENU.NEXT-PAGE-BUTTON.LORE"));
 
         // Slot 45: Previous Page Arrow
         assertEquals(45, menus.getInt("SPAWNER-MENUS.STORAGE-MENU.PREVIOUS-PAGE-BUTTON.SLOT"));
         assertEquals("ARROW", menus.getString("SPAWNER-MENUS.STORAGE-MENU.PREVIOUS-PAGE-BUTTON.MATERIAL"));
         assertEquals("&fPrevious page", menus.getString("SPAWNER-MENUS.STORAGE-MENU.PREVIOUS-PAGE-BUTTON.TITLE"));
-        assertEquals(List.of("&7&oClick to view previous page"), menus.getStringList("SPAWNER-MENUS.STORAGE-MENU.PREVIOUS-PAGE-BUTTON.LORE"));
+        assertEquals(List.of("&7&oOne page back"), menus.getStringList("SPAWNER-MENUS.STORAGE-MENU.PREVIOUS-PAGE-BUTTON.LORE"));
     }
 
     @Test
@@ -61,7 +61,7 @@ class SpawnerMenuLayoutTest {
         assertEquals(11, menus.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.SLOT"));
         assertEquals("RED_STAINED_GLASS_PANE", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.MATERIAL"));
         assertEquals("&cCancel", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.TITLE"));
-        assertEquals(List.of("&7Click to cancel"), menus.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.LORE"));
+        assertEquals(List.of("&7Never mind"), menus.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.LORE"));
 
         // Slot 13: Info icon
         assertEquals(13, menus.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.INFO-ICON.SLOT"));
@@ -70,7 +70,7 @@ class SpawnerMenuLayoutTest {
         assertEquals(15, menus.getInt("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.SLOT"));
         assertEquals("LIME_STAINED_GLASS_PANE", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.MATERIAL"));
         assertEquals("&a$ &f{price}", menus.getString("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.TITLE"));
-        assertEquals(List.of("&7Click to sell items"), menus.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.LORE"));
+        assertEquals(List.of("&7Sell everything in here"), menus.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.LORE"));
     }
 
     @Test

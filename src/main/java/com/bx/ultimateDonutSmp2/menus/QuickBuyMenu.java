@@ -160,9 +160,9 @@ public class QuickBuyMenu extends BaseMenu {
         var quote = plugin.getShopManager().resolveQuickBuyQuote(player, entry);
         var shopCfg = plugin.getConfigManager().getShop();
         String priceFormat = shopCfg.getString("QUICK-BUY.ITEM.PRICE-FORMAT", "&a$ &f{price}");
-        String outOfStockText = shopCfg.getString("QUICK-BUY.ITEM.OUT-OF-STOCK", "&cOut of stock");
-        String removeText = shopCfg.getString("QUICK-BUY.ITEM.EDIT-REMOVE-LORE", "&o&7Click to remove");
-        String restoreText = shopCfg.getString("QUICK-BUY.ITEM.EDIT-RESTORE-LORE", "&o&7Click to add back");
+        String outOfStockText = shopCfg.getString("QUICK-BUY.ITEM.OUT-OF-STOCK", "&cSold out");
+        String removeText = shopCfg.getString("QUICK-BUY.ITEM.EDIT-REMOVE-LORE", "&o&7Take it off");
+        String restoreText = shopCfg.getString("QUICK-BUY.ITEM.EDIT-RESTORE-LORE", "&o&7Put it back");
 
         String priceText;
         if (quote.outOfStock()) {
@@ -202,7 +202,7 @@ public class QuickBuyMenu extends BaseMenu {
         String name = plugin.getConfigManager().getShop().getString("QUICK-BUY.EMPTY-SLOT.NAME", "&fEmpty");
         List<String> lore = plugin.getConfigManager().getShop().getStringList("QUICK-BUY.EMPTY-SLOT.LORE");
         if (lore == null || lore.isEmpty()) {
-            lore = List.of("&o&7Click to choose", "&o&7an item to buy");
+            lore = List.of("&o&7Pick what you", "&o&7buy most often");
         }
         set(slot, ItemUtils.createItem(emptyMat, name, lore));
     }
@@ -214,7 +214,7 @@ public class QuickBuyMenu extends BaseMenu {
         int filterSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.FILTER.SLOT", FILTER_SLOT);
         Material filterMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.FILTER.MATERIAL", "HOPPER"));
         String filterName = shopCfg.getString("QUICK-BUY.BUTTONS.FILTER.NAME", "&fFilter");
-        List<String> filterLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.FILTER.LORE", List.of("&o&7Click to change")));
+        List<String> filterLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.FILTER.LORE", List.of("&o&7Next option")));
         filterLore.add("");
         for (Filter f : Filter.values()) {
             if (f == filter) {
@@ -229,39 +229,39 @@ public class QuickBuyMenu extends BaseMenu {
         int refreshSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.REFRESH.SLOT", REFRESH_SLOT);
         Material refreshMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.REFRESH.MATERIAL", "ENDER_CHEST"));
         String refreshName = shopCfg.getString("QUICK-BUY.BUTTONS.REFRESH.NAME", "&fQuick Buy");
-        List<String> refreshLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.REFRESH.LORE", List.of("&o&7Click to refresh prices"));
+        List<String> refreshLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.REFRESH.LORE", List.of("&o&7Load the prices again"));
         set(refreshSlot, ItemUtils.createItem(refreshMat, refreshName, refreshLore));
 
         // Anvil (Auction)
         int auctionSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.AUCTION.SLOT", AUCTION_SLOT);
         Material auctionMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.AUCTION.MATERIAL", "ANVIL"));
         String auctionName = shopCfg.getString("QUICK-BUY.BUTTONS.AUCTION.NAME", "&fAuction");
-        List<String> auctionLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.AUCTION.LORE", List.of("&o&7Click to view"));
+        List<String> auctionLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.AUCTION.LORE", List.of("&o&7Open it"));
         set(auctionSlot, ItemUtils.createItem(auctionMat, auctionName, auctionLore));
 
         // Sign (Search)
         int searchSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
         Material searchMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.SEARCH.MATERIAL", "OAK_SIGN"));
         String searchName = shopCfg.getString("QUICK-BUY.BUTTONS.SEARCH.NAME", "&fSearch");
-        List<String> searchLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.SEARCH.LORE", List.of("&o&7Click to search")));
+        List<String> searchLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.SEARCH.LORE", List.of("&o&7Start a search")));
         searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery, ItemUtils.readLore(
                 shopCfg, "QUICK-BUY.BUTTONS.SEARCH.ACTIVE-QUERY-LORE",
                 List.of("&7Current: &e{query}", "&8Right-click to clear"))));
         set(searchSlot, ItemUtils.createItem(searchMat, searchName, searchLore));
 
-        // Chest (Your Items)
+        // Chest (My Listings)
         int yourItemsSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.YOUR-ITEMS.SLOT", YOUR_ITEMS_SLOT);
         Material yourItemsMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.YOUR-ITEMS.MATERIAL", "CHEST"));
-        String yourItemsName = shopCfg.getString("QUICK-BUY.BUTTONS.YOUR-ITEMS.NAME", "&fYour Items");
-        List<String> yourItemsLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.YOUR-ITEMS.LORE", List.of("&o&7Click to view"));
+        String yourItemsName = shopCfg.getString("QUICK-BUY.BUTTONS.YOUR-ITEMS.NAME", "&fMy Listings");
+        List<String> yourItemsLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.YOUR-ITEMS.LORE", List.of("&o&7Open it"));
         set(yourItemsSlot, ItemUtils.createItem(yourItemsMat, yourItemsName, yourItemsLore));
 
         // Stick (Edit)
         int editSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.EDIT.SLOT", EDIT_SLOT);
         Material editMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.EDIT.MATERIAL", "STICK"));
         String editName = shopCfg.getString("QUICK-BUY.BUTTONS.EDIT.NAME", "&fEdit");
-        List<String> editNormal = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.EDIT.LORE-NORMAL", List.of("&o&7Click to edit"));
-        List<String> editEditing = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.EDIT.LORE-EDITING", List.of("&o&7Click to save changes"));
+        List<String> editNormal = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.EDIT.LORE-NORMAL", List.of("&o&7Change what is in here"));
+        List<String> editEditing = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.EDIT.LORE-EDITING", List.of("&o&7Keep the changes"));
         ItemStack stick = ItemUtils.createItem(
                 editMat,
                 editName,

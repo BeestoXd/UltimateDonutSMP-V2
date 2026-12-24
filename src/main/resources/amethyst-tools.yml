@@ -55,7 +55,7 @@ AMETHYST-GEAR:
     - '&#BDC3C7Breaks &e9 blocks &7per strike'
     - '&#BDC3C7Powered by amethyst energy'
     - ''
-    - '&#9B59B6✦ Self Destruct'
+    - '&#9B59B6✦ Time Left'
     - '&#BDC3C7{time}'
     # Configuration section for Enchantments.
     ENCHANTMENTS:
@@ -112,7 +112,7 @@ AMETHYST-GEAR:
     - '&#BDC3C7Chops entire trees &einstantly'
     - '&#BDC3C7Vein-style breaking'
     - ''
-    - '&#9B59B6✦ Self Destruct'
+    - '&#9B59B6✦ Time Left'
     - '&#BDC3C7{time}'
     # Configuration section for Enchantments.
     ENCHANTMENTS:
@@ -169,7 +169,7 @@ AMETHYST-GEAR:
     - '&#BDC3C7Sells the contents of a chest in one go'
     - '&#BDC3C7Right-click a chest to sell'
     - ''
-    - '&#9B59B6✦ Self Destruct'
+    - '&#9B59B6✦ Time Left'
     - '&#BDC3C7{time}'
     # Configuration section for Enchantments.
     ENCHANTMENTS:
@@ -202,7 +202,7 @@ AMETHYST-GEAR:
     - '&#BDC3C7Breaks &e9 blocks &7per strike'
     - '&#BDC3C7Only for soft terrain blocks'
     - ''
-    - '&#9B59B6✦ Self Destruct'
+    - '&#9B59B6✦ Time Left'
     - '&#BDC3C7{time}'
     # Configuration section for Enchantments.
     ENCHANTMENTS:
@@ -257,7 +257,7 @@ AMETHYST-GEAR:
     - '&#BDC3C7Soaks up &e27 water blocks &7per use'
     - '&#BDC3C7Right-click water to drain'
     - ''
-    - '&#9B59B6✦ Self Destruct'
+    - '&#9B59B6✦ Time Left'
     - '&#BDC3C7{time}'
     # The numerical value for Drain Radius. Available options: Any valid integer
     DRAIN-RADIUS: 1
@@ -292,7 +292,7 @@ AMETHYST-GEAR:
     - ''
     - '&#BDC3C7Drink to &eactivate'
     - ''
-    - '&#9B59B6✦ Self Destruct'
+    - '&#9B59B6✦ Time Left'
     - '&#BDC3C7{time}'
     # The numerical value for Booster Duration. Available options: Any valid integer
     BOOSTER-DURATION: 3600
@@ -320,7 +320,7 @@ AMETHYST-GEAR:
     MATERIAL: POTION
     NAME: '&#A303F9Shard Potion of Haste'
     LORE:
-    - '&cSelf Destructs in {time}'
+    - '&cTime left: {time}'
     # The numerical value for Duration. Available options: Any valid integer
     DURATION: 86400
     # Configuration section for Shard Shop.

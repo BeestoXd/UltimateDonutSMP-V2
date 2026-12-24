@@ -54,8 +54,8 @@ public class QuickBuyConfirmListingMenu extends BaseMenu {
 
         // Item Preview
         int itemSlot = shopCfg.getInt("CONFIRM-LISTING.PREVIEW-ITEM.SLOT", ITEM_SLOT);
-        String notice1 = shopCfg.getString("CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-1", "&fYou're going to sell");
-        String notice2 = shopCfg.getString("CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-2", "&fthis item for &#00FC00$ &#00FC00{price}");
+        String notice1 = shopCfg.getString("CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-1", "&fPlayers can buy this");
+        String notice2 = shopCfg.getString("CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-2", "&ffrom you for &#00FC00$ &#00FC00{price}");
 
         ItemStack preview = itemToSell.clone();
         ItemMeta meta = preview.getItemMeta();

@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 /**
  * Shop identity for a granted amethyst tool: the Shards Shop tooltip, without the price line,
- * and with a live {@code {time}} placeholder on the Self Destruct line.
+ * and with a live {@code {time}} placeholder on the line that says how long it lasts.
  */
 public record AmethystToolAppearance(String name, List<String> loreTemplate, List<String> enchantments) {
 
@@ -52,7 +52,7 @@ public record AmethystToolAppearance(String name, List<String> loreTemplate, Lis
 
     /**
      * Shop lore as it should appear on a purchased item: same text, without the price line.
-     * Timed tools then replace Self Destruct durations with {@code {time}}.
+     * Timed tools then replace the duration on that line with {@code {time}}.
      */
     public static List<String> stripPriceLines(List<String> shopLore) {
         if (shopLore == null || shopLore.isEmpty()) {
@@ -99,11 +99,21 @@ public record AmethystToolAppearance(String name, List<String> loreTemplate, Lis
         if (stripped.isEmpty()) {
             return false;
         }
-        String lower = stripped.toLowerCase(Locale.US);
-        if (lower.contains("self destruct")) {
+        if (isTimerLine(stripped)) {
             return false;
         }
-        return PRICE_LINE.matcher(lower).matches();
+        return PRICE_LINE.matcher(stripped).matches();
+    }
+
+    /**
+     * The line that says how long a tool lasts. Files from earlier versions, and tools bought back
+     * then, call it "Self Destruct".
+     *
+     * @param plain the line without its colour codes
+     */
+    public static boolean isTimerLine(String plain) {
+        String lower = plain.trim().toLowerCase(Locale.US);
+        return lower.startsWith("lasts ") || lower.contains("time left") || lower.contains("self destruct");
     }
 
     static String injectTimePlaceholder(String line) {
@@ -111,7 +121,7 @@ public record AmethystToolAppearance(String name, List<String> loreTemplate, Lis
             return line;
         }
         String stripped = ColorUtils.strip(line);
-        if (!stripped.toLowerCase(Locale.US).contains("self destruct")) {
+        if (!isTimerLine(stripped)) {
             return line;
         }
         return DURATION_TOKEN.matcher(line).replaceFirst("{time}");

@@ -469,9 +469,9 @@ price source Quick Buy reads from, so its health directly affects what `/shop` c
 
 `/ah neth boot prot 4` is that search without the word `search`. Each word has to show up inside the item name, so `neth` matches netherite and `boot` matches boots. An enchant abbreviation followed by a number, such as `prot 4` or `prot iv`, keeps items with that enchant at that level or higher. `/ah search` uses the same rules.
 
-Your Items has a sell hopper for listing without `/ah sell`. Java players type the price on a sign after the item is in the hopper. Bedrock players get a form with a price field (`30k`, `1.5M`, or a plain number), and closing it puts the item back. Without Floodgate on the server they type the price in chat, where `cancel` puts the item back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so the price never goes through that sign.
+My Listings has a sell hopper for listing without `/ah sell`. Java players type the price on a sign after the item is in the hopper. Bedrock players get a form with a price field (`30k`, `1.5M`, or a plain number), and closing it puts the item back. Without Floodgate on the server they type the price in chat, where `cancel` puts the item back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so the price never goes through that sign.
 
-Search on the auction browser, Your Items, and the transactions list is a dialog for Java when the server can show one, and a sign otherwise. Bedrock players get a form with a search field, or type the item name in chat when the server has no Floodgate. In chat, `cancel` returns them to the menu they already had open.
+Search on the auction browser, My Listings, and the transactions list is a dialog for Java when the server can show one, and a sign otherwise. Bedrock players get a form with a search field, or type the item name in chat when the server has no Floodgate. In chat, `cancel` returns them to the menu they already had open.
 
 The search button names the search that is on. A right-click removes it on Java. Menus on Bedrock have no right-click, so a search for nothing removes it there, or `clear` in chat.
 

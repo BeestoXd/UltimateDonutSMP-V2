@@ -165,7 +165,7 @@ MENUS:
       - "&7列表 id：&f#{id}"
       - ''
       MANAGE: "&e点击管理商品"
-      BUY: "&e点击购买"
+      BUY: "&e购买此物品"
       MONEY_CLAIM_NAME: "领取 {money_color}{money_name}"
       MONEY_CLAIM_LORE:
       - "&7金额：{amount}"
@@ -289,7 +289,7 @@ MENUS:
         LORE:
         - "&7浏览队伍成员。"
   PLAYER-STATS-MENU:
-    TITLE: "&8{username} Stats"
+    TITLE: "&8{username} 的统计"
     BUTTONS:
       MONEY:
         DISPLAY-NAME: "&#00FC88Money"
@@ -312,21 +312,21 @@ MENUS:
         LORE:
         - '&7{value}'
       PLACED:
-        DISPLAY-NAME: "&#00FC88Blocks Placed"
+        DISPLAY-NAME: "&#00FC88已放置方块"
         LORE:
         - '&7{value}'
       MINED:
-        DISPLAY-NAME: "&#00FC88Blocks Broken"
+        DISPLAY-NAME: "&#00FC88已挖掘方块"
         LORE:
         - '&7{value}'
       MOB_KILLS:
-        DISPLAY-NAME: "&#00FC88Mobs Killed"
+        DISPLAY-NAME: "&#00FC88击杀怪物"
         LORE:
         - '&7{value}'
     CLOSE-BUTTON:
       DISPLAY-NAME: '&c返回'
       LORE:
-      - '&f点击返回'
+      - '&f返回'
   PREFERENCES-MENU:
     TITLE: '&8Settings'
     BUTTONS:
@@ -661,11 +661,11 @@ MENUS:
     TARGET-BUTTON:
       NAME: '&#00fc88{player}'
       LORE:
-      - "&fBounty: &7${price}"
+      - "&f赏金：&7${price}"
     PREVIOUS-PAGE-BUTTON:
       NAME: "&f上一页"
       LORE:
-      - "&o&7点击查看上一页"
+      - "&o&7后退一页"
     ORDER-BUTTON:
       NAME: "&f排序"
       LORE-AMOUNT:
@@ -675,18 +675,18 @@ MENUS:
     RELOAD-BUTTON:
       NAME: "&f悬赏"
       LORE:
-      - "&f点击刷新"
+      - "&f重新加载列表"
       - ''
-      - "&7设置悬赏请使用："
-      - "&7/bounty 添加（玩家）（金额）"
+      - "&7发布悬赏请输入："
+      - "&7/bounty add [player] [amount]"
     FIND-BUTTON:
       NAME: "&f搜索"
       LORE:
-      - "&7点击进行搜索"
+      - "&7开始搜索"
     NEXT-PAGE-BUTTON:
       NAME: "&f下一页"
       LORE:
-      - "&o&7点击查看下一页"
+      - "&o&7前进一页"
     SEARCH_SIGN:
       lines:
       - ''
@@ -698,7 +698,7 @@ MENUS:
       SEARCH:
         TITLE: "搜索悬赏"
         INPUT: "搜索"
-        CANCEL: "&cCancel!"
+        CANCEL: "&c取消"
         SUBMIT: "&a搜索"
   BOUNTY-PROMPT-MENU:
     TITLE: "&8发布这份悬赏？"
@@ -1093,7 +1093,7 @@ CONFIG:
           FILTER:
             NAME: "&fFilter"
             LORE:
-            - "&o&7点击更改"
+            - "&o&7下一个选项"
           REFRESH:
             NAME: "&fAuction"
             LORE:
@@ -1101,11 +1101,11 @@ CONFIG:
           SEARCH:
             NAME: "&fSearch"
             LORE:
-            - "&o&7点击搜索"
+            - "&o&7开始搜索"
           PLAYER_ITEMS:
-            NAME: "&f你的物品"
+            NAME: "&f我的上架物品"
             LORE:
-            - "&o&7点击查看"
+            - "&o&7打开"
           NEXT:
             NAME: "&fNext page"
             LORE:
@@ -1115,13 +1115,13 @@ CONFIG:
           QUICK_BUY:
             NAME: "&f快捷购买"
             LORE:
-            - "&o&7点击查看"
+            - "&o&7打开"
       CONFIRM_PURCHASE:
         PREVIEW_LORE: '&8点击查看内容'
       MY_LISTINGS:
-        TITLE: "拍卖 -> 你的物品"
+        TITLE: "拍卖 -> 我的上架物品"
       CLAIMS:
-        TITLE: "拍卖 -> 你的物品"
+        TITLE: "拍卖 -> 我的上架物品"
   RTP:
     MESSAGES:
       DISABLED: "&c随机传送目前已关闭。"
@@ -1188,7 +1188,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Poweredbyamethystenergy'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ 剩余时间"
         - '&#BDC3C7{time}'
       CHOPPER:
         NAME: '&#9B59B6&l紫晶伐木斧'
@@ -1196,7 +1196,7 @@ CONFIG:
         - '&#BDC3C7Chops entire trees &einstantly'
         - '&#BDC3C7Vein-style breaking'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ 剩余时间"
         - '&#BDC3C7{time}'
       SELL-AXE:
         NAME: '&#9B59B6&l紫晶售物斧'
@@ -1204,7 +1204,7 @@ CONFIG:
         - '&#BDC3C7一次卖出箱子里的全部物品'
         - '&#BDC3C7Right-click a chest to sell'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ 剩余时间"
         - '&#BDC3C7{time}'
       SHOVEL:
         NAME: '&#9B59B6&lAmethyst shovel'
@@ -1212,7 +1212,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Only for soft terrain blocks'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ 剩余时间"
         - '&#BDC3C7{time}'
       BUCKET:
         NAME: '&#9B59B6&lAmethyst bucket'
@@ -1220,7 +1220,7 @@ CONFIG:
         - '&#BDC3C7可吸走 &e27 格水 &7每次使用'
         - '&#BDC3C7Right-click water to drain'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ 剩余时间"
         - '&#BDC3C7{time}'
       SHARD-BOOSTER:
         NAME: '&#9B59B6&lShard booster'
@@ -1230,7 +1230,7 @@ CONFIG:
         - ''
         - '&#BDC3C7Drink to &eactivate'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ 剩余时间"
         - '&#BDC3C7{time}'
     AMETHYST-MESSAGES:
       PREFIX: "&#9B59B6[Amethyst] &r"
@@ -2340,7 +2340,7 @@ MESSAGES:
     NOTHING-TO-REVOKE: "&c你还没有同意语音聊天政策。"
     PLAYERS-ONLY: "&c只有玩家可以使用这个命令。"
   QUICK_BUY:
-    ACTION_BAR: '&f你花费 &a$ &f{price} 购买了 {amount} 个 {item}'
+    ACTION_BAR: '&f已购入：{amount} {item}，花费 &a$ &f{price}'
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "
@@ -3590,16 +3590,16 @@ QUICK_BUY:
   EMPTY_SLOT_LORE: '&o&7点击设置物品'
   NOT_ENOUGH_MONEY: '&c你的金钱不足以购买此物品。'
   NOT_AVAILABLE: '&c该物品当前无法购买。'
-  INVENTORY_FULL: '&c你的背包已满！'
+  INVENTORY_FULL: '&c请先腾出物品栏空间。'
   BOUGHT_SUCCESS: '&a成功以 ${price} 购买 {amount}x {item}！'
-  ACTION_BAR: '&f你花费 &a$ &f{price} 购买了 {amount} 个 {item}'
+  ACTION_BAR: '&f已购入：{amount} {item}，花费 &a$ &f{price}'
   SAVED: '&a快捷购买布局已保存。'
   INSERT_ITEM_TITLE: '放入物品'
   NO_ITEM_INSERTED: '&c请放入要出售的物品。'
   CONFIRM_LISTING_TITLE: '确认上架'
   LISTED_SUCCESS: '&a成功以 ${price} 上架 {item}！'
   TRANSACTIONS_TITLE: '交易记录 (第 {page} 页)'
-  YOUR_ITEMS_TITLE: '拍卖行 -> 你的物品'
+  YOUR_ITEMS_TITLE: '拍卖 -> 我的上架物品'
   BEDROCK:
     CATALOGUE_TITLE: 选择物品
     CATALOGUE_PAGE: "第 {page}/{pages} 页。"
@@ -3607,7 +3607,7 @@ QUICK_BUY:
     CATALOGUE_EMPTY: "没有与 {query} 匹配的物品。"
     SEARCH_TITLE: 搜索物品
     SEARCH_INPUT: 物品名称
-    AMOUNT_TITLE: 要买多少？
+    AMOUNT_TITLE: '你想要多少个？'
     AMOUNT_INPUT: "数量（最多 {max}）"
     AMOUNT_INVALID: 请输入整数。
     ENCHANT_TITLE: 选择附魔
@@ -3620,7 +3620,7 @@ QUICK_BUY:
     BUTTON_NEXT: 下一页
     BUTTON_SKIP: 跳过附魔
     BUTTON_CONFIRM: 确认附魔
-    BUTTON_ADD: 加入快捷购买
+    BUTTON_ADD: '放入快速购买'
 BEDROCK:
   PROMPT:
     SEARCH_TITLE: 搜索

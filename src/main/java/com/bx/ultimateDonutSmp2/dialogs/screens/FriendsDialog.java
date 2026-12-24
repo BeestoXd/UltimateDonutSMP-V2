@@ -76,7 +76,7 @@ public final class FriendsDialog extends PlayerListDialog {
                 "followers", String.valueOf(plugin.getFriendsManager().getFollowers(viewer).size())
         );
         String title = applyBraces(config.string(MENU + ".TITLE",
-                "Friends {friends} friends / {following} following"), tokens);
+                "Friends: {friends} mutual, {following} followed"), tokens);
         int cellWidth = config.integer(MENU + ".ENTRY-WIDTH", config.buttonWidth(MENU, 100));
 
         DialogFactory.Screen screen = screen(player)
@@ -112,7 +112,7 @@ public final class FriendsDialog extends PlayerListDialog {
         }
 
         screen.button(
-                config.string(MENU + ".ADD-FOLLOW-LABEL", "&#00FC00+ Follow"),
+                config.string(MENU + ".ADD-FOLLOW-LABEL", "&#00FC00+ Follow Somebody"),
                 config.string(MENU + ".ADD-FOLLOW-TOOLTIP", "&7Search for a player to follow"),
                 config.integer(MENU + ".ADD-FOLLOW-WIDTH", 200),
                 DialogActions.FRIENDS_FOLLOW_PROMPT
@@ -156,13 +156,13 @@ public final class FriendsDialog extends PlayerListDialog {
         String defaultTitle;
         if (following && follower) {
             titleKey = "TITLE-FRIENDS";
-            defaultTitle = "%name% Friends";
+            defaultTitle = "You and %name% are friends";
         } else if (following) {
             titleKey = "TITLE-FOLLOWING";
-            defaultTitle = "%name% Following";
+            defaultTitle = "You follow %name%";
         } else {
             titleKey = "TITLE-FOLLOWERS";
-            defaultTitle = "%name% Followers";
+            defaultTitle = "%name% follows you";
         }
         String title = config.string(DETAILS + "." + titleKey, defaultTitle, tokens);
         int width = config.buttonWidth(DETAILS, 300);
@@ -175,8 +175,8 @@ public final class FriendsDialog extends PlayerListDialog {
                 .text(playerLine(player, target, name));
 
         screen.button(
-                config.string(DETAILS + ".PROFILE-LABEL", "View Stats"),
-                config.string(DETAILS + ".PROFILE-TOOLTIP", "See %name%'s profile", tokens),
+                config.string(DETAILS + ".PROFILE-LABEL", "Their Stats"),
+                config.string(DETAILS + ".PROFILE-TOOLTIP", "Open the profile of %name%", tokens),
                 width,
                 DialogActions.STATS_VIEW + target
         );
@@ -237,7 +237,7 @@ public final class FriendsDialog extends PlayerListDialog {
         String off = config.string(SETTINGS + ".STATE-OFF", "&cOFF");
 
         DialogFactory.Screen screen = screen(player)
-                .title(config.string(SETTINGS + ".TITLE", "%name% — Settings",
+                .title(config.string(SETTINGS + ".TITLE", "What %name% may do",
                         DialogConfig.tokens("name", name)))
                 .externalTitle(config.string(SETTINGS + ".EXTERNAL-TITLE", null,
                         DialogConfig.tokens("name", name)))
@@ -275,11 +275,11 @@ public final class FriendsDialog extends PlayerListDialog {
             return true;
         }
         if (DialogActions.FRIENDS_SEARCH_PROMPT.equals(action)) {
-            openPrompt(player, SEARCH, "Search Friends");
+            openPrompt(player, SEARCH, "Look Up a Friend");
             return true;
         }
         if (DialogActions.FRIENDS_FOLLOW_PROMPT.equals(action)) {
-            openPrompt(player, FOLLOW_PROMPT, "Follow Player");
+            openPrompt(player, FOLLOW_PROMPT, "Follow Somebody");
             return true;
         }
         if (DialogActions.FRIENDS_SEARCH_EXECUTE.equals(action)) {
@@ -290,7 +290,7 @@ public final class FriendsDialog extends PlayerListDialog {
         if (DialogActions.FRIENDS_FOLLOW_EXECUTE.equals(action)) {
             String query = typedName(response);
             if (query == null) {
-                openPrompt(player, FOLLOW_PROMPT, "Follow Player");
+                openPrompt(player, FOLLOW_PROMPT, "Follow Somebody");
                 return true;
             }
             List<DialogSession.Shortcut> results = searchAnyone(player, query);
@@ -349,7 +349,7 @@ public final class FriendsDialog extends PlayerListDialog {
         Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
         int width = config.buttonWidth(FOLLOW_RESULTS, 100);
         DialogFactory.Screen screen = screen(player)
-                .title(config.string(FOLLOW_RESULTS + ".TITLE", "Follow Results", tokens))
+                .title(config.string(FOLLOW_RESULTS + ".TITLE", "Players Found", tokens))
                 .externalTitle(config.string(FOLLOW_RESULTS + ".EXTERNAL-TITLE", null, tokens))
                 .afterAction(config.string(FOLLOW_RESULTS + ".AFTER-ACTION", "NONE"))
                 .columns(config.columns(FOLLOW_RESULTS, 2));
@@ -586,10 +586,10 @@ public final class FriendsDialog extends PlayerListDialog {
     private String searchTooltip(DialogSession session) {
         String query = session.getFriendSearch();
         if (query == null) {
-            return config.string(MENU + ".LOOKUP-TOOLTIP", "&7Click to search");
+            return config.string(MENU + ".LOOKUP-TOOLTIP", "&7Start a search");
         }
         return DialogConfig.apply(
-                config.string(MENU + ".LOOKUP-ACTIVE-TOOLTIP", "&7Currently: &f%query%\n&7Click to search"),
+                config.string(MENU + ".LOOKUP-ACTIVE-TOOLTIP", "&7Looking for: &f%query%\n&7Start a new search"),
                 DialogConfig.tokens("query", query)
         );
     }
@@ -619,7 +619,7 @@ public final class FriendsDialog extends PlayerListDialog {
         } else if (row.following()) {
             relation = config.string(path + "FOLLOWING", "&fFollowing");
         } else if (row.follower()) {
-            relation = config.string(path + "FOLLOWERS", "&fFollows you");
+            relation = config.string(path + "FOLLOWERS", "&fIs following you");
         } else {
             relation = "";
         }
@@ -628,8 +628,8 @@ public final class FriendsDialog extends PlayerListDialog {
                 ? config.string(path + "ONLINE", "&#00FC00Online")
                 : config.string(path + "OFFLINE", "&7Offline");
         String hint = row.following()
-                ? config.string(path + "EDIT-HINT", "&7Click to edit")
-                : config.string(path + "FOLLOW-HINT", "&7Click to follow");
+                ? config.string(path + "EDIT-HINT", "&7Open this player")
+                : config.string(path + "FOLLOW-HINT", "&7Follow this player");
         return (relation.isEmpty() ? "" : relation + "\n") + status + "\n" + hint;
     }
 

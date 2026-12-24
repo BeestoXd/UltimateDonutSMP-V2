@@ -20,7 +20,7 @@ ORDERS:
   GUI:
     BACK:
       NAME: "&cZurück"
-      LORE: "&7Zum vorherigen menü zurückkehren."
+      LORE: "&7Zurück zur letzten Ansicht"
     ITEM:
       CATEGORY: "Kategorie"
       SELECT: "&eKlicken zum auswählen"
@@ -67,7 +67,7 @@ ORDERS:
       BACK:
         NAME: "&fAbbrechen"
         LORE:
-        - "&7&oKlicken zum zurückkehren"
+        - "&7&oZurück"
       CONFIRM:
         NAME: "&fBestätigen"
         LORE:
@@ -242,7 +242,7 @@ MENUS:
       - "&7Eintrags-id: &f#{id}"
       - ''
       MANAGE: "&eKlicken zum verwalten"
-      BUY: "&eKlicken zum kaufen"
+      BUY: "&eDiesen Gegenstand kaufen"
       MONEY_CLAIM_NAME: "{money_color}{money_name}-Abholung"
       MONEY_CLAIM_LORE:
       - "&7Amount: {amount}"
@@ -366,7 +366,7 @@ MENUS:
         LORE:
         - "&7Teammitglieder durchsehen."
   PLAYER-STATS-MENU:
-    TITLE: "&8{username} Stats"
+    TITLE: "&8Statistik von {username}"
     BUTTONS:
       MONEY:
         DISPLAY-NAME: "&#00FC88Money"
@@ -389,21 +389,21 @@ MENUS:
         LORE:
         - '&7{value}'
       PLACED:
-        DISPLAY-NAME: "&#00FC88Blocks Placed"
+        DISPLAY-NAME: "&#00FC88Gesetzte Blöcke"
         LORE:
         - '&7{value}'
       MINED:
-        DISPLAY-NAME: "&#00FC88Blocks Broken"
+        DISPLAY-NAME: "&#00FC88Abgebaute Blöcke"
         LORE:
         - '&7{value}'
       MOB_KILLS:
-        DISPLAY-NAME: "&#00FC88Mobs Killed"
+        DISPLAY-NAME: "&#00FC88Besiegte Mobs"
         LORE:
         - '&7{value}'
     CLOSE-BUTTON:
       DISPLAY-NAME: '&cZurück'
       LORE:
-      - '&fKlicken zum Zurückkehren'
+      - '&fZurück'
   PREFERENCES-MENU:
     TITLE: '&8Settings'
     BUTTONS:
@@ -738,11 +738,11 @@ MENUS:
     TARGET-BUTTON:
       NAME: '&#00fc88{player}'
       LORE:
-      - "&fBounty: &7${price}"
+      - "&fKopfgeld: &7${price}"
     PREVIOUS-PAGE-BUTTON:
       NAME: "&fVorherige Seite"
       LORE:
-      - "&o&7Klicken, um vorherige Seite anzuzeigen"
+      - "&o&7Eine Seite zurück"
     ORDER-BUTTON:
       NAME: "&fSortieren"
       LORE-AMOUNT:
@@ -752,18 +752,18 @@ MENUS:
     RELOAD-BUTTON:
       NAME: "&fKopfgelder"
       LORE:
-      - "&fKlicken zum Aktualisieren"
+      - "&fListe neu laden"
       - ''
-      - "&7Setze ein Kopfgeld mit:"
-      - "&7/bounty hinzufügen (spieler) (betrag)"
+      - "&7Um ein Kopfgeld auszusetzen:"
+      - "&7/bounty add [player] [amount]"
     FIND-BUTTON:
       NAME: "&fSuche"
       LORE:
-      - "&7Klicken zum Suchen"
+      - "&7Suche starten"
     NEXT-PAGE-BUTTON:
       NAME: "&fNächste Seite"
       LORE:
-      - "&o&7Klicken, um nächste Seite anzuzeigen"
+      - "&o&7Eine Seite weiter"
     SEARCH_SIGN:
       lines:
       - ''
@@ -775,7 +775,7 @@ MENUS:
       SEARCH:
         TITLE: "Kopfgelder suchen"
         INPUT: "Suche"
-        CANCEL: "&cCancel!"
+        CANCEL: "&cAbbrechen"
         SUBMIT: "&aSuche"
   BOUNTY-PROMPT-MENU:
     TITLE: "&8Kopfgeld aussetzen?"
@@ -1170,7 +1170,7 @@ CONFIG:
           FILTER:
             NAME: "&fFilter"
             LORE:
-            - "&o&7Klicken zum Ändern"
+            - "&o&7Nächste Option"
           REFRESH:
             NAME: "&fAuction"
             LORE:
@@ -1178,11 +1178,11 @@ CONFIG:
           SEARCH:
             NAME: "&fSearch"
             LORE:
-            - "&o&7Klicken zum Suchen"
+            - "&o&7Suche starten"
           PLAYER_ITEMS:
-            NAME: "&fDeine Gegenstände"
+            NAME: "&fMeine Angebote"
             LORE:
-            - "&o&7Klicken zum Anzeigen"
+            - "&o&7Öffnen"
           NEXT:
             NAME: "&fNext page"
             LORE:
@@ -1192,13 +1192,13 @@ CONFIG:
           QUICK_BUY:
             NAME: "&fSchnellkauf"
             LORE:
-            - "&o&7Klicken zum Anzeigen"
+            - "&o&7Öffnen"
       CONFIRM_PURCHASE:
         PREVIEW_LORE: '&8Klicke, um hineinzusehen'
       MY_LISTINGS:
-        TITLE: "Auktion -> Deine Gegenstände"
+        TITLE: "Auktion -> Meine Angebote"
       CLAIMS:
-        TITLE: "Auktion -> Deine Gegenstände"
+        TITLE: "Auktion -> Meine Angebote"
   RTP:
     MESSAGES:
       DISABLED: "&cDer Zufallsteleport ist gerade ausgeschaltet."
@@ -1267,7 +1267,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Powered by amethyst energy'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Restzeit"
         - '&#BDC3C7{time}'
       CHOPPER:
         NAME: '&#9B59B6&lAmethyst-Fällaxt'
@@ -1275,7 +1275,7 @@ CONFIG:
         - '&#BDC3C7Chops entire trees &einstantly'
         - '&#BDC3C7Vein-style breaking'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Restzeit"
         - '&#BDC3C7{time}'
       SELL-AXE:
         NAME: '&#9B59B6&lAmethyst-Verkaufsaxt'
@@ -1283,7 +1283,7 @@ CONFIG:
         - '&#BDC3C7Verkauft den Inhalt einer Truhe auf einmal'
         - '&#BDC3C7Right-click a chest to sell'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Restzeit"
         - '&#BDC3C7{time}'
       SHOVEL:
         NAME: '&#9B59B6&lAmethyst shovel'
@@ -1291,7 +1291,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Only for soft terrain blocks'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Restzeit"
         - '&#BDC3C7{time}'
       BUCKET:
         NAME: '&#9B59B6&lAmethyst bucket'
@@ -1299,7 +1299,7 @@ CONFIG:
         - '&#BDC3C7Saugt &e27 Wasserblöcke &7pro Einsatz auf'
         - '&#BDC3C7Right-click water to drain'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Restzeit"
         - '&#BDC3C7{time}'
       SHARD-BOOSTER:
         NAME: '&#9B59B6&lShard booster'
@@ -1309,7 +1309,7 @@ CONFIG:
         - ''
         - '&#BDC3C7Drink to &eactivate'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Restzeit"
         - '&#BDC3C7{time}'
     AMETHYST-MESSAGES:
       PREFIX: "&#9B59B6[Amethyst] &r"
@@ -2431,7 +2431,7 @@ MESSAGES:
     NOTHING-TO-REVOKE: "&cDu hast der Voice-Chat-Richtlinie noch nicht zugestimmt."
     PLAYERS-ONLY: "&cNur Spieler können diesen Befehl benutzen."
   QUICK_BUY:
-    ACTION_BAR: '&fDu hast {amount} {item} für &a$ &f{price} gekauft'
+    ACTION_BAR: '&fDein Kauf: {amount} {item} für &a$ &f{price}'
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "
@@ -3695,16 +3695,16 @@ QUICK_BUY:
   EMPTY_SLOT_LORE: '&o&7Klicken, um ein Item festzulegen'
   NOT_ENOUGH_MONEY: '&cDu hast nicht genug Geld, um dieses Item zu kaufen.'
   NOT_AVAILABLE: '&cDieses Item steht derzeit nicht zum Verkauf.'
-  INVENTORY_FULL: '&cDein Inventar ist voll!'
+  INVENTORY_FULL: '&cSchaff zuerst Platz in deinem Inventar.'
   BOUGHT_SUCCESS: '&aErfolgreich {amount}x {item} für ${price} gekauft!'
-  ACTION_BAR: '&fDu hast {amount} {item} für &a$ &f{price} gekauft'
+  ACTION_BAR: '&fDein Kauf: {amount} {item} für &a$ &f{price}'
   SAVED: '&aSchnellkauf-Layout gespeichert.'
   INSERT_ITEM_TITLE: 'Item einlegen'
   NO_ITEM_INSERTED: '&cBitte lege ein Item zum Verkaufen ein.'
   CONFIRM_LISTING_TITLE: 'Angebot bestätigen'
   LISTED_SUCCESS: '&aErfolgreich {item} für ${price} angeboten!'
   TRANSACTIONS_TITLE: 'Transaktionen (Seite {page})'
-  YOUR_ITEMS_TITLE: 'Auktion -> Deine Items'
+  YOUR_ITEMS_TITLE: 'Auktion -> Meine Angebote'
   BEDROCK:
     CATALOGUE_TITLE: Gegenstand wählen
     CATALOGUE_PAGE: "Seite {page}/{pages}."
@@ -3712,7 +3712,7 @@ QUICK_BUY:
     CATALOGUE_EMPTY: "Nichts passt zu {query}."
     SEARCH_TITLE: Gegenstände suchen
     SEARCH_INPUT: Gegenstandsname
-    AMOUNT_TITLE: Wie viele kaufen?
+    AMOUNT_TITLE: 'Wie viele möchtest du?'
     AMOUNT_INPUT: "Menge (max. {max})"
     AMOUNT_INVALID: Gib eine ganze Zahl ein.
     ENCHANT_TITLE: Verzauberungen wählen
@@ -3725,7 +3725,7 @@ QUICK_BUY:
     BUTTON_NEXT: Nächste Seite
     BUTTON_SKIP: Verzauberungen überspringen
     BUTTON_CONFIRM: Verzauberungen bestätigen
-    BUTTON_ADD: Zum Schnellkauf hinzufügen
+    BUTTON_ADD: 'In den Schnellkauf'
 BEDROCK:
   PROMPT:
     SEARCH_TITLE: Suche

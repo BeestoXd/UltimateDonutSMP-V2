@@ -37,7 +37,7 @@ public class QuickBuyItemSelectMenu extends BaseMenu {
     private final Map<Integer, Material> slotToMaterial = new HashMap<>();
 
     public QuickBuyItemSelectMenu(UltimateDonutSmp2 plugin, int targetSlot, int page, String query) {
-        super(plugin, "&8Choose Item", 54);
+        super(plugin, "&8Pick an Item", 54);
         this.targetSlot = targetSlot;
         this.page = Math.max(0, page);
         this.query = query == null ? "" : query;

@@ -19,7 +19,7 @@ ORDERS:
   GUI:
     BACK:
       NAME: "&cKembali"
-      LORE: "&7Kembali ke menu sebelumnya."
+      LORE: "&7Kembali ke layar sebelumnya"
     ITEM:
       CATEGORY: "Kategori"
       SELECT: "&eKlik untuk memilih"
@@ -62,7 +62,7 @@ ORDERS:
       BACK:
         NAME: "&fBatal"
         LORE:
-        - "&7&oKlik untuk kembali"
+        - "&7&oKembali"
       CONFIRM:
         NAME: "&fKonfirmasi"
         LORE:
@@ -239,7 +239,7 @@ MENUS:
       - "&7Id daftar: &f#{id}"
       - ''
       MANAGE: "&eKlik untuk mengelola listing"
-      BUY: "&eKlik untuk membeli"
+      BUY: "&eBeli barang ini"
       MONEY_CLAIM_NAME: "Klaim {money_color}{money_name}"
       MONEY_CLAIM_LORE:
       - "&7Jumlah: {amount}"
@@ -363,7 +363,7 @@ MENUS:
         LORE:
         - "&7Lihat anggota tim."
   PLAYER-STATS-MENU:
-    TITLE: "&8{username} Stats"
+    TITLE: "&8Statistik {username}"
     BUTTONS:
       MONEY:
         DISPLAY-NAME: "&#00FC88Money"
@@ -386,21 +386,21 @@ MENUS:
         LORE:
         - '&7{value}'
       PLACED:
-        DISPLAY-NAME: "&#00FC88Blocks Placed"
+        DISPLAY-NAME: "&#00FC88Blok Dipasang"
         LORE:
         - '&7{value}'
       MINED:
-        DISPLAY-NAME: "&#00FC88Blocks Broken"
+        DISPLAY-NAME: "&#00FC88Blok Ditambang"
         LORE:
         - '&7{value}'
       MOB_KILLS:
-        DISPLAY-NAME: "&#00FC88Mobs Killed"
+        DISPLAY-NAME: "&#00FC88Mob Dibunuh"
         LORE:
         - '&7{value}'
     CLOSE-BUTTON:
       DISPLAY-NAME: '&cKembali'
       LORE:
-      - '&fKlik untuk kembali'
+      - '&fKembali'
   PREFERENCES-MENU:
     TITLE: '&8Settings'
     BUTTONS:
@@ -735,11 +735,11 @@ MENUS:
     TARGET-BUTTON:
       NAME: '&#00fc88{player}'
       LORE:
-      - "&fBounty: &7${price}"
+      - "&fHadiah: &7${price}"
     PREVIOUS-PAGE-BUTTON:
       NAME: "&fHalaman sebelumnya"
       LORE:
-      - "&o&7Klik untuk melihat halaman sebelumnya"
+      - "&o&7Mundur satu halaman"
     ORDER-BUTTON:
       NAME: "&fUrutkan"
       LORE-AMOUNT:
@@ -749,18 +749,18 @@ MENUS:
     RELOAD-BUTTON:
       NAME: "&fBounties"
       LORE:
-      - "&fKlik untuk menyegarkan"
+      - "&fMuat ulang daftar"
       - ''
-      - "&7Pasang bounty menggunakan ini:"
-      - "&7/bounty tambah (pemain) (jumlah)"
+      - "&7Untuk memasang hadiah buronan:"
+      - "&7/bounty add [player] [amount]"
     FIND-BUTTON:
       NAME: "&fCari"
       LORE:
-      - "&7Klik untuk mencari"
+      - "&7Mulai pencarian"
     NEXT-PAGE-BUTTON:
       NAME: "&fHalaman berikutnya"
       LORE:
-      - "&o&7Klik untuk melihat halaman berikutnya"
+      - "&o&7Maju satu halaman"
     SEARCH_SIGN:
       lines:
       - ''
@@ -772,7 +772,7 @@ MENUS:
       SEARCH:
         TITLE: "Cari Bounty"
         INPUT: "Cari"
-        CANCEL: "&cCancel!"
+        CANCEL: "&cBatal"
         SUBMIT: "&aCari"
   BOUNTY-PROMPT-MENU:
     TITLE: "&8Pasang hadiah ini?"
@@ -1167,7 +1167,7 @@ CONFIG:
           FILTER:
             NAME: "&fFilter"
             LORE:
-            - "&o&7Klik untuk mengubah"
+            - "&o&7Pilihan berikutnya"
           REFRESH:
             NAME: "&fAuction"
             LORE:
@@ -1175,11 +1175,11 @@ CONFIG:
           SEARCH:
             NAME: "&fSearch"
             LORE:
-            - "&o&7Klik untuk mencari"
+            - "&o&7Mulai pencarian"
           PLAYER_ITEMS:
-            NAME: "&fBarang Kamu"
+            NAME: "&fDaftar Jualanku"
             LORE:
-            - "&o&7Klik untuk melihat"
+            - "&o&7Buka"
           NEXT:
             NAME: "&fNext page"
             LORE:
@@ -1189,13 +1189,13 @@ CONFIG:
           QUICK_BUY:
             NAME: "&fBeli Cepat"
             LORE:
-            - "&o&7Klik untuk melihat"
+            - "&o&7Buka"
       CONFIRM_PURCHASE:
         PREVIEW_LORE: '&8Klik untuk melihat isinya'
       MY_LISTINGS:
-        TITLE: "Lelang -> Barang Kamu"
+        TITLE: "Lelang -> Daftar Jualanku"
       CLAIMS:
-        TITLE: "Lelang -> Barang Kamu"
+        TITLE: "Lelang -> Daftar Jualanku"
   RTP:
     MESSAGES:
       DISABLED: "&cTeleportasi acak sedang dimatikan."
@@ -1264,7 +1264,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Powered by amethyst energy'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Sisa Waktu"
         - '&#BDC3C7{time}'
       CHOPPER:
         NAME: '&#9B59B6&lKapak Tebang Amethyst'
@@ -1272,7 +1272,7 @@ CONFIG:
         - '&#BDC3C7Chops &einstantly'
         - '&#BDC3C7Vein-style breaking'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Sisa Waktu"
         - '&#BDC3C7{time}'
       SELL-AXE:
         NAME: '&#9B59B6&lKapak Jual Amethyst'
@@ -1280,7 +1280,7 @@ CONFIG:
         - '&#BDC3C7Menjual seluruh isi peti sekaligus'
         - '&#BDC3C7Right-click a chest to sell'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Sisa Waktu"
         - '&#BDC3C7{time}'
       SHOVEL:
         NAME: '&#9B59B6&lAmethyst shovel'
@@ -1288,7 +1288,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Only for soft terrain blocks'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Sisa Waktu"
         - '&#BDC3C7{time}'
       BUCKET:
         NAME: '&#9B59B6&lAmethyst bucket'
@@ -1296,7 +1296,7 @@ CONFIG:
         - '&#BDC3C7Menyerap &e27 blok air &7sekali pakai'
         - '&#BDC3C7Right-click water to drain'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Sisa Waktu"
         - '&#BDC3C7{time}'
       SHARD-BOOSTER:
         NAME: '&#9B59B6&lShard booster'
@@ -1306,7 +1306,7 @@ CONFIG:
         - ''
         - '&#BDC3C7Drink to &eactivate'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Sisa Waktu"
         - '&#BDC3C7{time}'
     AMETHYST-MESSAGES:
       PREFIX: "&#9B59B6[Amethyst] &r"
@@ -2426,7 +2426,7 @@ MESSAGES:
     NOTHING-TO-REVOKE: "&cKamu belum menyetujui kebijakan voice chat."
     PLAYERS-ONLY: "&cHanya pemain yang bisa memakai perintah ini."
   QUICK_BUY:
-    ACTION_BAR: '&fAnda membeli {amount} {item} seharga &a$ &f{price}'
+    ACTION_BAR: '&fMilikmu: {amount} {item} seharga &a$ &f{price}'
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "
@@ -3690,24 +3690,24 @@ QUICK_BUY:
   EMPTY_SLOT_LORE: '&o&7Klik untuk menetapkan item'
   NOT_ENOUGH_MONEY: '&cUang Anda tidak cukup untuk membeli item ini.'
   NOT_AVAILABLE: '&cItem ini sedang tidak tersedia untuk dibeli.'
-  INVENTORY_FULL: '&cInventaris Anda penuh!'
+  INVENTORY_FULL: '&cKosongkan dulu inventarismu.'
   BOUGHT_SUCCESS: '&aBerhasil membeli {amount}x {item} seharga ${price}!'
-  ACTION_BAR: '&fAnda membeli {amount} {item} seharga &a$ &f{price}'
+  ACTION_BAR: '&fMilikmu: {amount} {item} seharga &a$ &f{price}'
   SAVED: '&aTata letak Quick Buy tersimpan.'
   INSERT_ITEM_TITLE: 'Masukkan Item'
   NO_ITEM_INSERTED: '&cSilakan masukkan item untuk dijual.'
   CONFIRM_LISTING_TITLE: 'Konfirmasi Penjualan'
   LISTED_SUCCESS: '&aBerhasil memasang {item} seharga ${price}!'
   TRANSACTIONS_TITLE: 'Transaksi (Halaman {page})'
-  YOUR_ITEMS_TITLE: 'Lelang -> Item Anda'
+  YOUR_ITEMS_TITLE: 'Lelang -> Daftar Jualanku'
   BEDROCK:
-    CATALOGUE_TITLE: Pilih item
+    CATALOGUE_TITLE: 'Pilih Barang'
     CATALOGUE_PAGE: "Halaman {page}/{pages}."
     CATALOGUE_SEARCHING: "Cari: {query}. Halaman {page}/{pages}."
     CATALOGUE_EMPTY: "Tidak ada yang cocok dengan {query}."
     SEARCH_TITLE: Cari item
     SEARCH_INPUT: Nama item
-    AMOUNT_TITLE: Mau beli berapa?
+    AMOUNT_TITLE: 'Mau berapa banyak?'
     AMOUNT_INPUT: "Jumlah (maks {max})"
     AMOUNT_INVALID: Masukkan bilangan bulat.
     ENCHANT_TITLE: Pilih enchantment
@@ -3720,7 +3720,7 @@ QUICK_BUY:
     BUTTON_NEXT: Halaman berikutnya
     BUTTON_SKIP: Lewati enchantment
     BUTTON_CONFIRM: Konfirmasi enchantment
-    BUTTON_ADD: Tambahkan ke Quick Buy
+    BUTTON_ADD: 'Masukkan ke Quick Buy'
 BEDROCK:
   PROMPT:
     SEARCH_TITLE: Cari

@@ -5,7 +5,7 @@ import java.util.Locale;
 public enum AmethystToolType {
     DRILL("Shard Pickaxe"),
     CHOPPER("Shard Axe"),
-    SELL_AXE("Shard Sell Axe"),
+    SELL_AXE("Shard Selling Axe"),
     SHOVEL("Shard Shovel"),
     BUCKET("Amethyst Bucket"),
     SHARD_BOOSTER("shard booster"),

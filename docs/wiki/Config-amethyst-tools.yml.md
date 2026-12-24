@@ -187,7 +187,7 @@ AMETHYST-GEAR:
     - '&#BDC3C7Breaks &e9 blocks &7per strike'
     - '&#BDC3C7Powered by amethyst energy'
     - ''
-    - '&#9B59B6✦ Self Destruct'
+    - '&#9B59B6✦ Time Left'
     - '&#BDC3C7{time}'
     # Configuration section for Enchantments.
     ENCHANTMENTS:

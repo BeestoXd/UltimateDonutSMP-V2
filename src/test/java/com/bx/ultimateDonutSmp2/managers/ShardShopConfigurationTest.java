@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.amethyst.AmethystToolAppearance;
 import com.bx.ultimateDonutSmp2.amethyst.AmethystToolType;
+import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.BeforeAll;
@@ -80,7 +81,7 @@ class ShardShopConfigurationTest {
         assertTrue(shardMenu.getString("BUTTONS.RANKS.HEAD-TEXTURE", "").isBlank(),
                 "Ranks icon must stay the default Steve head");
         assertEquals("&fRanks", shardMenu.getString("BUTTONS.RANKS.NAME"));
-        assertEquals(List.of("&fClick to view"), shardMenu.getStringList("BUTTONS.RANKS.LORE"));
+        assertEquals(List.of("&fHave a look"), shardMenu.getStringList("BUTTONS.RANKS.LORE"));
     }
 
     @Test
@@ -139,9 +140,9 @@ class ShardShopConfigurationTest {
         assertEquals("&#A303F9Shard Potion of Haste", potion.getString("DISPLAY-NAME"));
         assertEquals(List.of("haste:1:9600"), potion.getStringList("POTION-EFFECTS"));
         assertEquals("A303F9", potion.getString("POTION-COLOR"));
-        assertTrue(potion.getStringList("LORE").contains("&cSelf Destructs in 24h"));
+        assertTrue(potion.getStringList("LORE").contains("&cLasts 24h"));
         assertEquals(
-                List.of("&cSelf Destructs in 24h"),
+                List.of("&cLasts 24h"),
                 AmethystToolAppearance.stripPriceLines(potion.getStringList("LORE"))
         );
         assertTrue(potion.getBoolean("HAND-OVER-ITEM", true));
@@ -149,13 +150,13 @@ class ShardShopConfigurationTest {
         assertEquals("HASTE_POTION", potion.getString("AMETHYST-TOOL"));
         assertEquals(86400L, potion.getLong("AMETHYST-DURATION"));
         assertEquals(
-                List.of("&cSelf Destructs in {time}"),
+                List.of("&cLasts {time}"),
                 AmethystToolAppearance.ownedLoreTemplate(potion.getStringList("LORE"))
         );
     }
 
     @Test
-    void everySelfDestructShardItemExpiresAfterPurchase() {
+    void everyShardItemWithADurationExpiresAfterPurchase() {
         assertNotNull(shardMenu);
         int timed = 0;
         for (String key : shardMenu.getKeys(false)) {
@@ -163,14 +164,14 @@ class ShardShopConfigurationTest {
             if (item == null || !item.contains("MATERIAL")) {
                 continue;
             }
-            boolean selfDestruct = item.getStringList("LORE").stream()
-                    .anyMatch(line -> line != null && line.toLowerCase(java.util.Locale.US).contains("self destruct"));
-            if (!selfDestruct) {
+            boolean saysHowLongItLasts = item.getStringList("LORE").stream()
+                    .anyMatch(line -> AmethystToolAppearance.isTimerLine(ColorUtils.strip(line)));
+            if (!saysHowLongItLasts) {
                 continue;
             }
             timed++;
             String typeName = item.getString("AMETHYST-TOOL");
-            assertNotNull(typeName, key + " has Self Destruct lore but no AMETHYST-TOOL expiry");
+            assertNotNull(typeName, key + " says how long it lasts but has no AMETHYST-TOOL expiry");
             assertNotNull(AmethystToolType.fromString(typeName), key + " AMETHYST-TOOL must be a real type");
             assertEquals(86400L, item.getLong("AMETHYST-DURATION"), key + " must last 24h");
             assertTrue(item.getBoolean("HAND-OVER-ITEM", true), key + " must deliver the timed item");
@@ -186,7 +187,7 @@ class ShardShopConfigurationTest {
                 "&7Efficiency V",
                 "&7Unbreaking III",
                 "&7Mending",
-                "&cSelf Destruct: 24h",
+                "&cLasts 24h",
                 "&#A303F91.5K Shards"
         ), shardMenu.getStringList("PICKAXE-SILK.LORE"));
         assertEquals(List.of(
@@ -194,7 +195,7 @@ class ShardShopConfigurationTest {
                 "&7Efficiency V",
                 "&7Unbreaking III",
                 "&7Mending",
-                "&cSelf Destruct: 24h",
+                "&cLasts 24h",
                 "&#A303F91.5K Shards"
         ), shardMenu.getStringList("AXE-TREECHOP.LORE"));
         assertEquals(List.of(
@@ -202,11 +203,11 @@ class ShardShopConfigurationTest {
                 "&7Efficiency V",
                 "&7Unbreaking III",
                 "&7Mending",
-                "&cSelf Destruct: 24h",
+                "&cLasts 24h",
                 "&#A303F91.5K Shards"
         ), shardMenu.getStringList("AXE-SELL.LORE"));
         assertEquals("&#A303F9Shard Pickaxe", shardMenu.getString("PICKAXE-SILK.DISPLAY-NAME"));
-        assertEquals("&#A303F9Shard Sell Axe", shardMenu.getString("AXE-SELL.DISPLAY-NAME"));
+        assertEquals("&#A303F9Shard Selling Axe", shardMenu.getString("AXE-SELL.DISPLAY-NAME"));
     }
 
     @Test

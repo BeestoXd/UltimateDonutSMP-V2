@@ -49,7 +49,7 @@ class FriendsEditDialogLayoutTest {
     void dialogConfigMatchesReferenceDesign() throws Exception {
         String yaml = Files.readString(DIALOG_YML);
         assertTrue(yaml.contains("CELL-WIDTH: 300"), "dialog.yml must specify CELL-WIDTH: 300");
-        assertTrue(yaml.contains("PROFILE-TOOLTIP: \"See %name%'s profile\""));
+        assertTrue(yaml.contains("PROFILE-TOOLTIP: \"Open the profile of %name%\""));
         assertTrue(yaml.contains("SEND-MONEY-TOOLTIP: \"Send money to %name%\""));
         assertTrue(yaml.contains("TRAVEL-TOOLTIP: \"Teleport to or bring %name%\""));
         assertTrue(yaml.contains("RIGHTS-TOOLTIP: \"Change settings for %name%\""));

@@ -207,7 +207,7 @@ class DialogFileTest {
     @Test
     void settingsDialogMatchesTheReferenceCategoryLayout() {
         assertEquals("Settings", dialog.getString("SETTINGS-SCREEN.TITLE"));
-        assertEquals("Choose a category to change your UltimateDonutSMP V2 settings",
+        assertEquals("What would you like to set up in UltimateDonutSMP V2?",
                 dialog.getString("SETTINGS-SCREEN.TEXT"));
         assertEquals(2, dialog.getInt("SETTINGS-SCREEN.OVERVIEW-COLUMNS"));
         assertEquals("Settings - %category%", dialog.getString("SETTINGS-SCREEN.CATEGORY-TITLE"));
@@ -241,24 +241,24 @@ class DialogFileTest {
         assertEquals(List.of(
                 "Public Chat",
                 "Private Messages",
-                "Server Chat Messages",
-                "Server Hotbar Messages",
-                "Death Messages",
+                "Server Broadcasts",
+                "Hotbar Messages",
+                "Death Notices",
                 "Advancement Messages",
-                "Join/Leave Messages"
+                "Arrivals and Departures"
         ), buttonNames("chat"));
         assertEquals(List.of(
-                "Pay Alerts",
+                "Payment Notices",
                 "Teleport Alerts",
-                "Bounty Alerts",
+                "Bounty Notices",
                 "Auction Alerts",
                 "Order Alerts",
-                "Server Sounds",
-                "Follow Alerts"
+                "Notification Sounds",
+                "New Follower Notices"
         ), buttonNames("notifications"));
         assertEquals(List.of(
                 "Fast Crystals",
-                "Totem Particles",
+                "Totem Effects",
                 "Explosion Particles",
                 "Explosion Sounds",
                 "Combat Timer"
@@ -266,13 +266,13 @@ class DialogFileTest {
         assertEquals(List.of(
                 "Display Donut+",
                 "Money Nametags",
-                "Item Worth Lore",
-                "Teleport Confirm Menus"
+                "Price Tags",
+                "Ask Before Tpa"
         ), buttonNames("visuals"));
         assertEquals(List.of(
-                "Teleport Requests",
-                "Teleport-Here Requests",
-                "Allow Payments",
+                "Tpa Requests",
+                "Tpahere Invites",
+                "Payments From",
                 "Randomized Coords",
                 "Private Transactions"
         ), buttonNames("privacy"));
@@ -291,7 +291,7 @@ class DialogFileTest {
                 "Mob Spawns",
                 "Phantom Spawning",
                 "Night Vision",
-                "Destroy Pearl on Death"
+                "Remove Pearls on Death"
         ), buttonNames("general"));
     }
 
@@ -426,7 +426,7 @@ class DialogFileTest {
     @Test
     void statsDialogMatchesThePlayerPickerReference() {
         assertEquals("Player Stats", dialog.getString("STATS-PLAYERS-SCREEN.TITLE"));
-        assertEquals("Click a player to view their stats", dialog.getString("STATS-PLAYERS-SCREEN.DESCRIPTION"));
+        assertEquals("Whose stats do you want to see?", dialog.getString("STATS-PLAYERS-SCREEN.DESCRIPTION"));
         assertEquals(2, dialog.getInt("STATS-PLAYERS-SCREEN.COLUMNS"));
         assertEquals("NONE", dialog.getString("STATS-PLAYERS-SCREEN.AFTER-ACTION"));
         assertEquals("NONE", dialog.getString("STATS-FIND-SCREEN.AFTER-ACTION"));
@@ -434,17 +434,17 @@ class DialogFileTest {
         assertEquals(100, dialog.getInt("STATS-PLAYERS-SCREEN.CELL-WIDTH"));
         assertEquals(200, dialog.getInt("STATS-PLAYERS-SCREEN.FIND-WIDTH"));
         assertEquals(5, dialog.getInt("STATS-PLAYERS-SCREEN.LIST-SIZE"));
-        assertEquals("+ Add Player to List", dialog.getString("STATS-PLAYERS-SCREEN.FIND-LABEL"));
+        assertEquals("+ Somebody Else", dialog.getString("STATS-PLAYERS-SCREEN.FIND-LABEL"));
         assertEquals("You", dialog.getString("STATS-PLAYERS-SCREEN.YOU-TOOLTIP"));
         assertEquals("Recommended", dialog.getString("STATS-PLAYERS-SCREEN.RECOMMENDED-TOOLTIP"));
         assertTrue(dialog.getString("STATS-PLAYERS-SCREEN.REQUEST-TOOLTIP").contains("%time%"));
         assertTrue(dialog.getString("STATS-PLAYERS-SCREEN.RETURN-LABEL") == null
                 || dialog.getString("STATS-PLAYERS-SCREEN.RETURN-LABEL").isBlank());
 
-        assertEquals("Type a name to add to your pay list", dialog.getString("STATS-FIND-SCREEN.DESCRIPTION"));
+        assertEquals("Write a name and it joins your stats list.", dialog.getString("STATS-FIND-SCREEN.DESCRIPTION"));
         assertEquals(250, dialog.getInt("STATS-FIND-SCREEN.CELL-WIDTH"));
         String addLabel = String.valueOf(dialog.getMapList("STATS-FIND-SCREEN.BUTTONS").get(0).get("LABEL"));
-        assertTrue(addLabel.contains("Add to List"), addLabel);
+        assertTrue(addLabel.contains("Put on the List"), addLabel);
         assertTrue(addLabel.contains("00FC00"), "the add button is green in the reference: " + addLabel);
 
         List<String> lines = dialog.getStringList("STATS-PROFILE-SCREEN.STAT-LINES");
@@ -472,14 +472,14 @@ class DialogFileTest {
         assertEquals(65, dialog.getInt("HOMES-SCREEN.CELL-WIDTH"));
         assertEquals(List.of(3, 9, 27, 90), dialog.getIntegerList("HOMES-SCREEN.TIERS"));
         assertEquals(90, dialog.getInt("HOMES-SCREEN.TOTAL-SLOTS"));
-        assertEquals("Show More", dialog.getString("HOMES-SCREEN.EXPAND-LABEL"));
+        assertEquals("More Homes", dialog.getString("HOMES-SCREEN.EXPAND-LABEL"));
     }
 
     @Test
     void rtpQueueDialogMatchesTheConfirmationLayout() {
         assertEquals("RTP Queue", dialog.getString("RTP-QUEUE-SCREEN.TITLE"));
         assertEquals(
-                "Are you sure you want to randomly teleport with another player?",
+                "You and another player land together somewhere random. Ready?",
                 dialog.getString("RTP-QUEUE-SCREEN.PROMPT-TEXT")
         );
         assertEquals(2, dialog.getInt("RTP-QUEUE-SCREEN.COLUMNS"));
@@ -500,13 +500,13 @@ class DialogFileTest {
     @Test
     void payDialogsMatchTheReferenceLayout() {
         assertEquals("Pay", dialog.getString("PAY-SCREEN.TITLE"));
-        assertEquals("&7Click a player to pay", dialog.getString("PAY-SCREEN.DESCRIPTION"));
+        assertEquals("&7Who gets the money?", dialog.getString("PAY-SCREEN.DESCRIPTION"));
         assertEquals(2, dialog.getInt("PAY-SCREEN.COLUMNS"));
         assertEquals(150, dialog.getInt("PAY-SCREEN.CELL-WIDTH"));
         assertEquals(150, dialog.getInt("PAY-SCREEN.FIND-WIDTH"));
 
-        assertEquals("Add a Player", dialog.getString("PAY-FIND-SCREEN.TITLE"));
-        assertEquals("&7Type a name to add to your pay list", dialog.getString("PAY-FIND-SCREEN.DESCRIPTION"));
+        assertEquals("Find a Player", dialog.getString("PAY-FIND-SCREEN.TITLE"));
+        assertEquals("&7Write a name and it joins your pay list.", dialog.getString("PAY-FIND-SCREEN.DESCRIPTION"));
         assertEquals(1, dialog.getInt("PAY-FIND-SCREEN.COLUMNS"));
         assertEquals(250, dialog.getInt("PAY-FIND-SCREEN.CELL-WIDTH"));
         List<Map<?, ?>> addInputs = dialog.getMapList("PAY-FIND-SCREEN.INPUTS");
@@ -514,7 +514,7 @@ class DialogFileTest {
         assertEquals(250, addInputs.get(0).get("WIDTH"));
 
         assertEquals("Pay %target%", dialog.getString("PAY-PRESETS-SCREEN.TITLE"));
-        assertEquals("&7Choose an amount to pay", dialog.getString("PAY-PRESETS-SCREEN.DESCRIPTION"));
+        assertEquals("&7How much do you want to send?", dialog.getString("PAY-PRESETS-SCREEN.DESCRIPTION"));
         assertEquals(2, dialog.getInt("PAY-PRESETS-SCREEN.COLUMNS"));
         assertEquals(150, dialog.getInt("PAY-PRESETS-SCREEN.CELL-WIDTH"));
         assertEquals("&7Back", dialog.getString("PAY-PRESETS-SCREEN.RETURN-LABEL"));
@@ -522,7 +522,7 @@ class DialogFileTest {
         assertEquals(7, amounts.size());
 
         assertEquals("Pay %target%", dialog.getString("PAY-TYPED-SCREEN.TITLE"));
-        assertEquals("&7Type the amount to pay %target%", dialog.getString("PAY-TYPED-SCREEN.DESCRIPTION"));
+        assertEquals("&7Write the amount for %target%", dialog.getString("PAY-TYPED-SCREEN.DESCRIPTION"));
         assertEquals(1, dialog.getInt("PAY-TYPED-SCREEN.COLUMNS"));
         assertEquals(250, dialog.getInt("PAY-TYPED-SCREEN.CELL-WIDTH"));
         List<Map<?, ?>> customInputs = dialog.getMapList("PAY-TYPED-SCREEN.INPUTS");
@@ -533,7 +533,7 @@ class DialogFileTest {
         assertEquals("&aContinue", customButtons.get(0).get("LABEL"));
         assertEquals("&7Back", customButtons.get(1).get("LABEL"));
 
-        assertEquals("Are you sure you want to pay %target%?", dialog.getString("PAY-REVIEW-SCREEN.TITLE"));
+        assertEquals("Send money to %target%?", dialog.getString("PAY-REVIEW-SCREEN.TITLE"));
         assertEquals(2, dialog.getInt("PAY-REVIEW-SCREEN.COLUMNS"));
         assertEquals(150, dialog.getInt("PAY-REVIEW-SCREEN.CELL-WIDTH"));
     }

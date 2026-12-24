@@ -81,7 +81,7 @@ public class SpawnerSellConfirmMenu extends BaseMenu {
 
         List<String> cancelLore = config.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.DECLINE-BUTTON.LORE");
         if (cancelLore.isEmpty()) {
-            cancelLore = List.of("&7Click to cancel");
+            cancelLore = List.of("&7Never mind");
         }
         set(cancelSlot, ItemUtils.createItem(cancelMat, cancelTitle, cancelLore));
 
@@ -101,7 +101,7 @@ public class SpawnerSellConfirmMenu extends BaseMenu {
         List<String> rawConfirmLore = config.getStringList("SPAWNER-MENUS.SELL-CONFIRM-MENU.ACCEPT-BUTTON.LORE");
         List<String> confirmLore = new ArrayList<>();
         if (rawConfirmLore.isEmpty()) {
-            confirmLore.add("&7Click to sell items");
+            confirmLore.add("&7Sell everything in here");
         } else {
             for (String line : rawConfirmLore) {
                 confirmLore.add(line.replace("{price}", formattedPrice));

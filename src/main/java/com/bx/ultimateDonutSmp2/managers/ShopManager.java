@@ -2276,14 +2276,14 @@ public class ShopManager {
         if (currency == Currency.SHARD) {
             template = plugin.getConfigManager().getShop().getString(
                     "QUICK-BUY.ACTION-BAR-SHARDS",
-                    "&fYou bought {amount} {item} for &5{price} Shards"
+                    "&fYours: {amount} {item} for &5{price} shards"
             );
         } else {
             template = plugin.getConfigManager().getShop().getString("QUICK-BUY.ACTIONBAR-TEXT");
             if (template == null || template.isBlank()) {
                 template = plugin.getConfigManager().getMessageOrDefault(
                         "QUICK_BUY.ACTION_BAR",
-                        "&fYou bought {amount} {item} for &a$ &f{price}"
+                        "&fYours: {amount} {item} for &a$ &f{price}"
                 );
             }
         }

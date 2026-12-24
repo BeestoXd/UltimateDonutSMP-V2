@@ -479,13 +479,13 @@ class QuickBuyConfigurationAndLogicTest {
         assertTrue(source.contains("AMOUNT_BUTTON_WIDTH = 150"), "Design 3.png uses vanilla 150-wide dialog buttons");
         assertTrue(source.contains("AMOUNT_INPUT_WIDTH = 200"));
         assertTrue(method.contains(".columns(AMOUNT_COLUMNS)"));
-        assertTrue(method.contains("How many to buy?"));
+        assertTrue(method.contains("How many do you want?"));
         assertTrue(method.contains("&fMax per purchase:"), "Max per purchase is white, not gray");
         assertFalse(method.contains("&7Max per purchase"));
         assertTrue(method.contains("\"Amount\""));
         int cancel = method.indexOf("&cCancel");
-        int add = method.indexOf("&fAdd to Quick Buy");
-        assertTrue(cancel >= 0 && add > cancel, "Cancel is the left button; Add to Quick Buy is the right");
+        int add = method.indexOf("&fPut in Quick Buy");
+        assertTrue(cancel >= 0 && add > cancel, "Cancel is the left button; Put in Quick Buy is the right");
         assertTrue(method.contains("AMOUNT_BUTTON_WIDTH"));
         assertTrue(method.contains("AMOUNT_INPUT_WIDTH"));
     }

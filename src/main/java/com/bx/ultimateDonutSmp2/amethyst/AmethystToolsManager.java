@@ -90,7 +90,7 @@ public class AmethystToolsManager {
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cSelf Destruct: {time}"
+                        "&cTime left: {time}"
                 ),
                 List.of(),
                 null,
@@ -109,7 +109,7 @@ public class AmethystToolsManager {
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cSelf Destruct: {time}"
+                        "&cTime left: {time}"
                 ),
                 List.of(),
                 null,
@@ -127,7 +127,7 @@ public class AmethystToolsManager {
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cSelf Destruct: {time}"
+                        "&cTime left: {time}"
                 ),
                 List.of(),
                 null,
@@ -135,8 +135,8 @@ public class AmethystToolsManager {
         ),
         SELL_AXE(
                 "AXE-SELL",
-                "Shard Sell Axe",
-                "&#A303F9Shard Sell Axe",
+                "Shard Selling Axe",
+                "&#A303F9Shard Selling Axe",
                 AmethystToolType.SELL_AXE,
                 Material.NETHERITE_AXE,
                 List.of("EFFICIENCY:5", "UNBREAKING:3", "MENDING:1"),
@@ -145,7 +145,7 @@ public class AmethystToolsManager {
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cSelf Destruct: {time}"
+                        "&cTime left: {time}"
                 ),
                 List.of(),
                 null,
@@ -164,7 +164,7 @@ public class AmethystToolsManager {
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cSelf Destruct: {time}"
+                        "&cTime left: {time}"
                 ),
                 List.of(),
                 null,
@@ -183,7 +183,7 @@ public class AmethystToolsManager {
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cSelf Destruct: {time}"
+                        "&cTime left: {time}"
                 ),
                 List.of(),
                 null,
@@ -196,7 +196,7 @@ public class AmethystToolsManager {
                 AmethystToolType.HASTE_POTION,
                 Material.POTION,
                 List.of(),
-                List.of("&cSelf Destructs in {time}"),
+                List.of("&cTime left: {time}"),
                 List.of("haste:1:9600"),
                 "A303F9",
                 86400L

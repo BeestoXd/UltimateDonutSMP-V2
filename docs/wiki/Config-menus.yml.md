@@ -517,9 +517,9 @@ Every button takes an optional HEAD-TEXTURE, used when its MATERIAL is PLAYER_HE
 
 ```yaml
 LORE:
-  - '&73 Homes'
-  - '&718 Auction Slots'
-  - '&718 Order Slots'
+  - '&7Up to 3 homes'
+  - '&7Up to 18 auction listings'
+  - '&7Up to 18 orders'
 ```
 
 </details>
@@ -541,9 +541,9 @@ LORE:
 
 ```yaml
 LORE:
-  - '&79 Homes'
-  - '&745 Auction Slots'
-  - '&745 Order Slots'
+  - '&7Up to 9 homes'
+  - '&7Up to 45 auction listings'
+  - '&7Up to 45 orders'
 ```
 
 </details>
@@ -565,9 +565,9 @@ LORE:
 
 ```yaml
 LORE:
-  - '&727 Homes'
-  - '&790 Auction Slots'
-  - '&790 Order Slots'
+  - '&7Up to 27 homes'
+  - '&7Up to 90 auction listings'
+  - '&7Up to 90 orders'
 ```
 
 </details>
@@ -589,9 +589,9 @@ LORE:
 
 ```yaml
 LORE:
-  - '&790 Homes'
-  - '&790 Auction Slots'
-  - '&790 Order Slots'
+  - '&7Up to 90 homes'
+  - '&7Up to 90 auction listings'
+  - '&7Up to 90 orders'
 ```
 
 </details>
@@ -612,9 +612,9 @@ RANK-STORE-MENU:
       SLOT: 11
       DISPLAY-NAME: '&fDefault'
       LORE:
-      - '&73 Homes'
-      - '&718 Auction Slots'
-      - '&718 Order Slots'
+      - '&7Up to 3 homes'
+      - '&7Up to 18 auction listings'
+      - '&7Up to 18 orders'
       # HEAD-TEXTURE: 'https://textures.minecraft.net/texture/<texture id>'
       COMMAND: ''
     DONUT_PLUS:
@@ -622,9 +622,9 @@ RANK-STORE-MENU:
       SLOT: 13
       DISPLAY-NAME: '&fDonut&#00A4FC+'
       LORE:
-      - '&79 Homes'
-      - '&745 Auction Slots'
-      - '&745 Order Slots'
+      - '&7Up to 9 homes'
+      - '&7Up to 45 auction listings'
+      - '&7Up to 45 orders'
       # HEAD-TEXTURE: 'https://textures.minecraft.net/texture/<texture id>'
       COMMAND: ''
     DONUT_PLUS_PLUS:
@@ -632,9 +632,9 @@ RANK-STORE-MENU:
       SLOT: 14
       DISPLAY-NAME: '&fDonut&#00A4FC++'
       LORE:
-      - '&727 Homes'
-      - '&790 Auction Slots'
-      - '&790 Order Slots'
+      - '&7Up to 27 homes'
+      - '&7Up to 90 auction listings'
+      - '&7Up to 90 orders'
       # HEAD-TEXTURE: 'https://textures.minecraft.net/texture/<texture id>'
       COMMAND: ''
     DONUT_PLUS_PLUS_PLUS:
@@ -642,9 +642,9 @@ RANK-STORE-MENU:
       SLOT: 15
       DISPLAY-NAME: '&fDonut&#00A4FC+++'
       LORE:
-      - '&790 Homes'
-      - '&790 Auction Slots'
-      - '&790 Order Slots'
+      - '&7Up to 90 homes'
+      - '&7Up to 90 auction listings'
+      - '&7Up to 90 orders'
       # HEAD-TEXTURE: 'https://textures.minecraft.net/texture/<texture id>'
       COMMAND: ''
 ```
@@ -659,7 +659,7 @@ RANK-STORE-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PLAYER-STATS-MENU.TITLE` | `string` | Any text | `&8{username} Stats` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `PLAYER-STATS-MENU.TITLE` | `string` | Any text | `&8Stats of {username}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `PLAYER-STATS-MENU.SIZE` | `integer` | Any integer | `36` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
 ### `PLAYER-STATS-MENU.BUTTONS`
@@ -679,9 +679,9 @@ Each entry under `PLAYER-STATS-MENU.BUTTONS` is keyed by a name you choose, and 
 | `KILLS` | `&#00FC88Kills` | `DIAMOND_SWORD` | `12` |
 | `DEATHS` | `&#00FC88Deaths` | `SKELETON_SKULL` | `13` |
 | `PLAYTIME` | `&#00FC88Playtime` | `CLOCK` | `14` |
-| `PLACED` | `&#00FC88Blocks Placed` | `STONE` | `15` |
-| `MINED` | `&#00FC88Blocks Broken` | `COBBLESTONE` | `16` |
-| `MOB_KILLS` | `&#00FC88Mobs Killed` | `ZOMBIE_HEAD` | `19` |
+| `PLACED` | `&#00FC88Placed Blocks` | `STONE` | `15` |
+| `MINED` | `&#00FC88Mined Blocks` | `COBBLESTONE` | `16` |
+| `MOB_KILLS` | `&#00FC88Mob Kills` | `ZOMBIE_HEAD` | `19` |
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
@@ -716,7 +716,7 @@ LORE:
 
 ```yaml
 PLAYER-STATS-MENU:
-  TITLE: '&8{username} Stats'
+  TITLE: '&8Stats of {username}'
   SIZE: 36
   # Eight icons only — Design/Dialog API/Stats/View Full Profile. Extra keys are ignored.
   BUTTONS:
@@ -751,13 +751,13 @@ PLAYER-STATS-MENU:
       LORE:
       - '&7{value}'
     PLACED:
-      DISPLAY-NAME: '&#00FC88Blocks Placed'
+      DISPLAY-NAME: '&#00FC88Placed Blocks'
       MATERIAL: STONE
       SLOT: 15
       LORE:
       - '&7{value}'
     MINED:
-      DISPLAY-NAME: '&#00FC88Blocks Broken'
+      DISPLAY-NAME: '&#00FC88Mined Blocks'
       MATERIAL: COBBLESTONE
       SLOT: 16
       LORE:
@@ -1562,13 +1562,13 @@ BOUNTY-BOARD-MENU:
     MATERIAL: PLAYER_HEAD
     NAME: '&#00fc88{player}'
     LORE:
-    - '&fBounty: &7${price}'
+    - '&fReward: &7${price}'
   PREVIOUS-PAGE-BUTTON:
     SLOT: 45
     MATERIAL: ARROW
     NAME: '&fPrevious page'
     LORE:
-    - '&o&7Click to view previous page'
+    - '&o&7One page back'
   ORDER-BUTTON:
     SLOT: 48
     MATERIAL: HOPPER
@@ -1584,20 +1584,20 @@ BOUNTY-BOARD-MENU:
     LORE:
     - '&fLoad the list again'
     - ''
-    - '&7Set a bounty using this:'
-    - '&7/bounty add (player) (amount)'
+    - '&7To put a price on somebody:'
+    - '&7/bounty add [player] [amount]'
   FIND-BUTTON:
     SLOT: 50
     MATERIAL: OAK_SIGN
     NAME: '&fSearch'
     LORE:
-    - '&7Click to search'
+    - '&7Start a search'
   NEXT-PAGE-BUTTON:
     SLOT: 53
     MATERIAL: ARROW
     NAME: '&fNext page'
     LORE:
-    - '&o&7Click to view next page'
+    - '&o&7One page forward'
 ```
 
 </details>
@@ -3865,13 +3865,13 @@ SPAWNER-MENUS:
       MATERIAL: ARROW
       TITLE: '&fNext page'
       LORE:
-      - '&7&oClick to view next page'
+      - '&7&oOne page forward'
     PREVIOUS-PAGE-BUTTON:
       SLOT: 45
       MATERIAL: ARROW
       TITLE: '&fPrevious page'
       LORE:
-      - '&7&oClick to view previous page'
+      - '&7&oOne page back'
   FILTER-MENU:
     TITLE: '&8{mob} Filter Settings'
     SIZE: 27

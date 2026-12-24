@@ -81,7 +81,7 @@ public final class OrdersDialog extends DialogScreen {
         plugin.getOrdersManager().getOrCreateNewOrderSession(player.getUniqueId());
         String q = query == null ? "" : query.trim();
         DialogFactory.Screen screen = screen(player)
-                .title(text("ORDERS.GUI.DIALOG.CHOOSE.TITLE", "Choose Item"))
+                .title(text("ORDERS.GUI.DIALOG.CHOOSE.TITLE", "Pick an Item"))
                 .columns(4)
                 .input(new DialogConfig.InputSpec(
                         "search",

@@ -142,7 +142,7 @@ public final class ShardShopMenu extends BaseMenu {
         ConfigurationSection section = buttons == null ? null : buttons.getConfigurationSection("RANKS");
         String name = section == null ? "&fRanks" : section.getString("NAME", "&fRanks");
         List<String> lore = section == null
-                ? List.of("&fClick to view")
+                ? List.of("&fHave a look")
                 : section.getStringList("LORE");
         Material material = ItemUtils.parseMaterial(
                 section == null ? "PLAYER_HEAD" : section.getString("MATERIAL", "PLAYER_HEAD")

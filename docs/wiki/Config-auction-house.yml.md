@@ -232,7 +232,7 @@ Each entry under `GUI.BROWSE.CONTROLS` is keyed by a name you choose, and every 
 | `QUICK_BUY` | `&fQuick Buy` | `ENDER_CHEST` | `48` |
 | `REFRESH` | `&fAuction` | `ANVIL` | `49` |
 | `SEARCH` | `&fSearch` | `OAK_SIGN` | `50` |
-| `PLAYER_ITEMS` | `&fYour Items` | `CHEST` | `51` |
+| `PLAYER_ITEMS` | `&fMy Listings` | `CHEST` | `51` |
 | `NEXT` | `&fNext page` | `ARROW` | `53` |
 
 | Key | Type | Accepted values | Required? | What it does |
@@ -248,7 +248,7 @@ Each entry under `GUI.BROWSE.CONTROLS` is keyed by a name you choose, and every 
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUI.MY_LISTINGS.TITLE` | `string` | Any text | `Auction -&gt; Your Items` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GUI.MY_LISTINGS.TITLE` | `string` | Any text | `Auction -&gt; My Listings` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `GUI.MY_LISTINGS.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `GUI.MY_LISTINGS.ITEMS_PER_PAGE` | `integer` | Any integer | `45` | Items per page. |
 
@@ -258,7 +258,7 @@ Each entry under `GUI.BROWSE.CONTROLS` is keyed by a name you choose, and every 
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUI.CLAIMS.TITLE` | `string` | Any text | `Auction -&gt; Your Items` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GUI.CLAIMS.TITLE` | `string` | Any text | `Auction -&gt; My Listings` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `GUI.CLAIMS.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `GUI.CLAIMS.ITEMS_PER_PAGE` | `integer` | Any integer | `45` | Items per page. |
 
@@ -284,13 +284,13 @@ GUI:
         MATERIAL: HOPPER
         NAME: '&fFilter'
         LORE:
-          - '&o&7Click to change'
+          - '&o&7Next option'
       QUICK_BUY:
         SLOT: 48
         MATERIAL: ENDER_CHEST
         NAME: '&fQuick Buy'
         LORE:
-          - '&o&7Click to view'
+          - '&o&7Open it'
       REFRESH:
         SLOT: 49
         MATERIAL: ANVIL
@@ -302,13 +302,13 @@ GUI:
         MATERIAL: OAK_SIGN
         NAME: '&fSearch'
         LORE:
-          - '&o&7Click to search'
+          - '&o&7Start a search'
       PLAYER_ITEMS:
         SLOT: 51
         MATERIAL: CHEST
-        NAME: '&fYour Items'
+        NAME: '&fMy Listings'
         LORE:
-          - '&o&7Click to view'
+          - '&o&7Open it'
       NEXT:
         SLOT: 53
         MATERIAL: ARROW

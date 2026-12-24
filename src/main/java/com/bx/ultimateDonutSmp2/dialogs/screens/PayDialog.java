@@ -49,7 +49,7 @@ public final class PayDialog extends PlayerListDialog {
                 .title(config.string(LIST + ".TITLE", "Pay", tokens))
                 .externalTitle(config.string(LIST + ".EXTERNAL-TITLE", null, tokens))
                 .columns(config.columns(LIST, 2))
-                .text(config.string(LIST + ".DESCRIPTION", "Click a player to pay", tokens));
+                .text(config.string(LIST + ".DESCRIPTION", "Who gets the money?", tokens));
 
         List<DialogSession.Shortcut> shortcuts = playersToPick(
                 player, session.getPayList(), config.integer(LIST + ".LIST-SIZE", 24));
@@ -61,7 +61,7 @@ public final class PayDialog extends PlayerListDialog {
                     DialogActions.PAY_TARGET + shortcut.uuid());
         }
         screen.button(
-                config.string(LIST + ".FIND-LABEL", "&7+ Add Player to List"),
+                config.string(LIST + ".FIND-LABEL", "&7+ Somebody Else"),
                 null,
                 config.integer(LIST + ".FIND-WIDTH", 150),
                 DialogActions.PAY_ADD_PROMPT
@@ -93,7 +93,7 @@ public final class PayDialog extends PlayerListDialog {
     private boolean openAdd(Player player) {
         Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
         return show(player, screen(player)
-                .title(config.string(ADD + ".TITLE", "Add a Player", tokens))
+                .title(config.string(ADD + ".TITLE", "Find a Player", tokens))
                 .externalTitle(config.string(ADD + ".EXTERNAL-TITLE", null, tokens))
                 .columns(config.columns(ADD, 1))
                 .text(config.string(ADD + ".DESCRIPTION", null, tokens))
@@ -121,7 +121,7 @@ public final class PayDialog extends PlayerListDialog {
                 : DialogPlayerHeads.insertBetween(null, head, Component.text(" " + name));
         screen.text(headAndName);
 
-        String description = config.string(AMOUNTS + ".DESCRIPTION", "Choose an amount to pay", tokens);
+        String description = config.string(AMOUNTS + ".DESCRIPTION", "How much do you want to send?", tokens);
         if (description != null && !description.isBlank()) {
             screen.text(description);
         }
@@ -200,7 +200,7 @@ public final class PayDialog extends PlayerListDialog {
         String amountAction = DialogActions.PAY_EXECUTE + target + "_" + safeAmount;
 
         DialogFactory.Screen screen = screen(player)
-                .title(config.string(CONFIRM + ".TITLE", "Are you sure you want to pay %target%?", tokens))
+                .title(config.string(CONFIRM + ".TITLE", "Send money to %target%?", tokens))
                 .externalTitle(config.string(CONFIRM + ".EXTERNAL-TITLE", null, tokens))
                 .columns(config.columns(CONFIRM, 2));
 

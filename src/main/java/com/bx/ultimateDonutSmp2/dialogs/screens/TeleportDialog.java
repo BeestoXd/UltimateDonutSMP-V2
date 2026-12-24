@@ -50,7 +50,7 @@ public final class TeleportDialog extends PlayerListDialog {
                     DialogActions.TPA_TARGET + shortcut.uuid());
         }
         screen.button(
-                config.string(LIST + ".FIND-LABEL", "&7+ Add Player to List"),
+                config.string(LIST + ".FIND-LABEL", "&7+ Somebody Else"),
                 config.string(LIST + ".FIND-TOOLTIP", "Type a player name to add"),
                 config.integer(LIST + ".FIND-WIDTH", 200),
                 DialogActions.TPA_ADD_PROMPT
@@ -69,10 +69,10 @@ public final class TeleportDialog extends PlayerListDialog {
     private boolean openAdd(Player player) {
         Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
         return show(player, screen(player)
-                .title(config.string(ADD + ".TITLE", "Add a Player", tokens))
+                .title(config.string(ADD + ".TITLE", "Find a Player", tokens))
                 .externalTitle(config.string(ADD + ".EXTERNAL-TITLE", null, tokens))
                 .columns(config.columns(ADD, 2))
-                .text(config.string(ADD + ".DESCRIPTION", "Type a name to add to your teleport list", tokens))
+                .text(config.string(ADD + ".DESCRIPTION", "Write a name and it joins your teleport list.", tokens))
                 .inputs(config.inputs(ADD, tokens))
                 .buttons(config.buttonsOf(ADD, tokens))
                 .build());

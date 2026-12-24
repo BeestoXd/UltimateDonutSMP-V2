@@ -132,7 +132,7 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
                 AuctionHouseMenuSupport.configList(
                         plugin,
                         "GUI.BROWSE.CONTROLS.FILTER.LORE",
-                        List.of("&o&7Click to change")
+                        List.of("&o&7Next option")
                 )
         );
         set(controlSlot("FILTER", 47), AuctionHouseMenuSupport.controlUsingLore(
@@ -144,7 +144,7 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
         ));
 
         // Slot 48: Quick Buy (Ender Chest) matching Design/Auction/Main Gui or Menu/2.png
-        set(controlSlot("QUICK_BUY", 48), control("QUICK_BUY", Material.ENDER_CHEST, "&fQuick Buy", List.of("&o&7Click to view")));
+        set(controlSlot("QUICK_BUY", 48), control("QUICK_BUY", Material.ENDER_CHEST, "&fQuick Buy", List.of("&o&7Open it")));
 
         // Slot 49: Auction (Anvil) matching Design/Auction/Main Gui or Menu/3.png
         set(controlSlot("REFRESH", 49), control("REFRESH", Material.ANVIL, "&fAuction", List.of("&o&7Buy and sell items")));
@@ -153,7 +153,7 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
         List<String> searchLore = new ArrayList<>(AuctionHouseMenuSupport.configList(
                 plugin,
                 "GUI.BROWSE.CONTROLS.SEARCH.LORE",
-                List.of("&o&7Click to search")
+                List.of("&o&7Start a search")
         ));
         searchLore.addAll(ActiveSearch.lore(plugin, player, effective.search()));
         set(controlSlot("SEARCH", 50), AuctionHouseMenuSupport.controlUsingLore(
@@ -164,8 +164,8 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
                 searchLore
         ));
 
-        // Slot 51: Your Items (Chest) matching Design/Auction/Main Gui or Menu/5.png
-        set(controlSlot("PLAYER_ITEMS", 51), control("PLAYER_ITEMS", Material.CHEST, "&fYour Items", List.of("&o&7Click to view")));
+        // Slot 51: My Listings (Chest) matching Design/Auction/Main Gui or Menu/5.png
+        set(controlSlot("PLAYER_ITEMS", 51), control("PLAYER_ITEMS", Material.CHEST, "&fMy Listings", List.of("&o&7Open it")));
 
         // Slot 53: Next page Arrow (only if hasNext())
         if (renderedPage.hasNext()) {

@@ -65,7 +65,7 @@ public final class StatsDialog extends PlayerListDialog {
                 .externalTitle(config.string(LIST + ".EXTERNAL-TITLE", null, tokens))
                 .afterAction(config.string(LIST + ".AFTER-ACTION", "NONE"))
                 .columns(config.columns(LIST, 2))
-                .text(config.string(LIST + ".DESCRIPTION", "Click a player to view their stats", tokens));
+                .text(config.string(LIST + ".DESCRIPTION", "Whose stats do you want to see?", tokens));
 
         List<Entry> entries = buildList(player);
         if (entries.isEmpty()) {
@@ -77,7 +77,7 @@ public final class StatsDialog extends PlayerListDialog {
         }
         int addWidth = config.integer(LIST + ".FIND-WIDTH", 200);
         screen.button(
-                config.string(LIST + ".FIND-LABEL", "+ Add Player to List"),
+                config.string(LIST + ".FIND-LABEL", "+ Somebody Else"),
                 null,
                 addWidth,
                 DialogActions.STATS_ADD_PROMPT
@@ -112,11 +112,11 @@ public final class StatsDialog extends PlayerListDialog {
     private boolean openAdd(Player player) {
         Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
         return show(player, screen(player)
-                .title(config.string(ADD + ".TITLE", "Add a Player", tokens))
+                .title(config.string(ADD + ".TITLE", "Find a Player", tokens))
                 .externalTitle(config.string(ADD + ".EXTERNAL-TITLE", null, tokens))
                 .afterAction(config.string(ADD + ".AFTER-ACTION", "NONE"))
                 .columns(config.columns(ADD, 1))
-                .text(config.string(ADD + ".DESCRIPTION", "Type a name to add to your stats list", tokens))
+                .text(config.string(ADD + ".DESCRIPTION", "Write a name and it joins your stats list.", tokens))
                 .inputs(config.inputs(ADD, tokens))
                 .buttons(config.buttonsOf(ADD, tokens))
                 .build());
