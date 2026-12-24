@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.ShardManager;
@@ -40,7 +41,7 @@ public class ShardsCommand implements CommandExecutor {
             String msg = plugin.getConfigManager().getMessage("BALANCE.OWN-SHARDS",
                     "{amount}", String.valueOf(data.getShards()),
                     "{shards}", plugin.getCurrencyManager().formatShards(data.getShards()));
-            player.sendMessage(ColorUtils.toComponent(msg));
+            PlayerSettingUtils.answer(plugin, player, msg);
         } else {
             OfflinePlayer target = Bukkit.getOfflinePlayer(args[0]);
             PlayerData data = plugin.getPlayerDataManager().get(target.getUniqueId());
@@ -50,7 +51,7 @@ public class ShardsCommand implements CommandExecutor {
                     "{player}", target.getName() != null ? target.getName() : args[0],
                     "{amount}", String.valueOf(data.getShards()),
                     "{shards}", plugin.getCurrencyManager().formatShards(data.getShards()));
-            player.sendMessage(ColorUtils.toComponent(msg));
+            PlayerSettingUtils.answer(plugin, player, msg);
         }
         return true;
     }

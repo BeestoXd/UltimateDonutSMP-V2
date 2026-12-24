@@ -32,7 +32,7 @@ overwriting it, and drops a copy of the previous version into `config-backups/<t
 | [`LANGUAGE`](#section-language) | section | 2 keys |
 | [`SAVED-LOCATIONS`](#section-saved-locations) | section | 2 keys |
 | [`PORTAL-SYSTEM`](#section-portal-system) | section | 5 keys |
-| [`SETTINGS`](#section-settings) | section | 21 keys |
+| [`SETTINGS`](#section-settings) | section | 22 keys |
 | [`FEATURES_SETTINGS`](#section-features_settings) | section | 1 keys |
 | [`CHAT`](#section-chat) | section | 12 keys |
 | [`SERVER-NOTIFICATIONS`](#section-server-notifications) | section | 5 keys |
@@ -214,6 +214,7 @@ PORTAL-SYSTEM:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `SETTINGS.ANSWERS-IN-HOTBAR` | `boolean` | `true`, `false` | `true` | Shows the answer to /balance, /shards, /ping, /worth &lt;item&gt; and /subscription above the hotbar as well as in the chat. |
 | `SETTINGS.USE-BED-SPAWN` | `boolean` | `true`, `false` | `false` | On/off for use bed spawn. |
 | `SETTINGS.HOME-BASE-LIMIT` | `integer` | Any integer | `3` | Homes every player gets when no HOME-PERMISSIONS entry applies to them Raise the HOME-PERMISSIONS entries below to hand out extra homes as a rank perk |
 | `SETTINGS.KILL-SHARD-REWARD` | `integer` | Any integer | `0` | Shards for killing a player. 0 gives none. |
@@ -269,6 +270,9 @@ Per-rank home limits resolved from permissions
 ```yaml
 # Configuration section for Settings.
 SETTINGS:
+  # Shows the answer to /balance, /shards, /ping, /worth <item> and /subscription above the hotbar as
+  # well as in the chat. Available options: true, false
+  ANSWERS-IN-HOTBAR: true
   # Determines whether Use Bed Spawn is enabled or disabled. Available options: true, false
   USE-BED-SPAWN: false
   # Homes every player gets when no HOME-PERMISSIONS entry applies to them
@@ -296,25 +300,7 @@ SETTINGS:
       "ultimatedonutsmp2.donutplus": 9
       "donutplus": 9
       "ultimatedonutsmp2.homes.donutplus": 9
-      "ultimatedonutsmp2.homes.vip++": 90
-      "ultimatedonutsmp2.homes.vip+": 27
-      "ultimatedonutsmp2.homes.vip": 9
-  # The numerical value for Kill Shard Reward. Available options: Any valid integer
-  KILL-SHARD-REWARD: 0
-  # The text or value for Kill Shard Message. Available options: Any valid string text
-  KILL-SHARD-MESSAGE: '&7Shards for the kill: &#A303F9+{shards}'
-  # The text or value for Kill Shard Message Boosted, shown instead of Shards Kill
-  # Message while a shard booster multiplies the kill reward. Supports {multiplier}.
-  # Available options: Any valid string text
-  KILL-SHARD-MESSAGE-BOOSTED: '&7Shards for the kill: &#A303F9+{shards} &7(&ax{multiplier}&7)'
-  # The numerical value for Kill Shard Cooldown Seconds. Blocks repeated kill rewards
-  # against the same victim until the cooldown expires. Set to 0 to disable.
-  # Available options: Any valid integer
-  KILL-SHARD-COOLDOWN-SECONDS: 600
-  # The text or value for Kill Shard Cooldown Message, shown when the kill reward is
-  # skipped because the same victim was killed recently. Leave empty to stay silent.
-  # Available options: Any valid string text
-  KILL-SHARD-COOLDOWN-MESSAGE: '&cNo Shard &7(killed recently, {time} left)'
+      "ultimatedonutsmp2.donut+": 9
 # ... section continues, see the file on disk for the full block
 ```
 

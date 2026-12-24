@@ -2049,8 +2049,8 @@ MESSAGES:
     SELF-BOUNTY-BLOCKED: "&cVocê não pode oferecer recompensa por si mesmo."
     BELOW-MINIMUM: "&cUma recompensa começa em $1.00."
   BALANCE:
-    OWN-MONEY: "&7O seu saldo é &a${amount}&7."
-    TARGET-MONEY: "&7O saldo de &b{player} &7é &a${amount}&7."
+    OWN-MONEY: "&7O seu saldo é &a${amount_full}&7."
+    TARGET-MONEY: "&7O saldo de &b{player} &7é &a${amount_full}&7."
     OWN-SHARDS: "&7Você tem &#A303F9{amount} &7shards."
     TARGET-SHARDS: "&7{player} tem &#A303F9{amount} &7shards."
     ADMIN:
@@ -2220,6 +2220,7 @@ MESSAGES:
     - ""
     - "&fSite: &#6BF18Dyourserver.net"
     - ""
+    IN_CHAT: "&fO endereço está no seu chat"
   CRASH_PROTECTION:
     ITEM_BLOCKED: "&cEsse item não pode ser usado aqui porque seus dados parecem inseguros.
       &7contexto: &f{context}&7. motivo: &f{reason}"
@@ -2484,6 +2485,9 @@ MESSAGES:
     NO_MONEY: "&cVocê não tem dinheiro suficiente para comprar este item."
     OUT_OF_STOCK: "&cEste item não está disponível para compra no momento."
     NO_ITEM_INSERTED: "&cPor favor, insira um item para vender."
+  SUBSCRIPTION:
+    NONE: "&cVocê não tem nenhum rank que expire."
+    RANK: "&7Seu rank &f{rank} &7dura mais &f{time}&7."
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "

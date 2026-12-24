@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.menus.MediaMenu;
 import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -49,6 +50,10 @@ public class SocialCommand implements CommandExecutor {
                 return true;
             }
             for (String line : lines) player.sendMessage(ColorUtils.toComponent(line));
+            if (PlayerSettingUtils.answersInHotbar(plugin)) {
+                PlayerSettingUtils.sendActionBar(plugin, player, plugin.getConfigManager().getMessageOrDefault(
+                        "SOCIAL.IN_CHAT", "&fThe address is in your chat"));
+            }
         } else {
             // /social - show all
             for (String section : List.of("SOCIAL.DISCORD", "SOCIAL.TWITTER", "SOCIAL.STORE", "SOCIAL.WEBSITE")) {

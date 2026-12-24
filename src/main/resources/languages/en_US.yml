@@ -2688,8 +2688,8 @@ MESSAGES:
     SELF-BOUNTY-BLOCKED: '&cYou can''t put a price on yourself.'
     BELOW-MINIMUM: '&cA bounty starts at $1.00.'
   BALANCE:
-    OWN-MONEY: '&7Your balance is &a${amount}&7.'
-    TARGET-MONEY: '&7The balance of &b{player} &7is &a${amount}&7.'
+    OWN-MONEY: '&7Your balance is &a${amount_full}&7.'
+    TARGET-MONEY: '&7The balance of &b{player} &7is &a${amount_full}&7.'
     OWN-SHARDS: '&7You own &#A303F9{amount} &7shards.'
     TARGET-SHARDS: '&7{player} owns &#A303F9{amount} &7shards.'
     ADMIN:
@@ -2864,6 +2864,7 @@ MESSAGES:
     - ''
     - '&fWebsite: &#6BF18Dyourserver.net'
     - ''
+    IN_CHAT: '&fThe address is in your chat'
   CRASH_PROTECTION:
     ITEM_BLOCKED: '&cThat item cannot be used here because its data looks unsafe.
       &7context: &f{context}&7. reason: &f{reason}'
@@ -3145,6 +3146,9 @@ MESSAGES:
     NO_MONEY: '&cYou can''t afford that yet.'
     OUT_OF_STOCK: '&cOut of stock! No auction listings available.'
     NO_ITEM_INSERTED: '&cPlease insert an item to sell.'
+  SUBSCRIPTION:
+    NONE: '&cYou have no rank that runs out.'
+    RANK: '&7Your rank &f{rank} &7lasts another &f{time}&7.'
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: '&c☠ '

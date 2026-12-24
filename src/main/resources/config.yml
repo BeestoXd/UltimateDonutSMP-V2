@@ -51,6 +51,9 @@ PORTAL-SYSTEM:
     - '&f<total_player> Players'
 # Configuration section for Settings.
 SETTINGS:
+  # Shows the answer to /balance, /shards, /ping, /worth <item> and /subscription above the hotbar as
+  # well as in the chat. Available options: true, false
+  ANSWERS-IN-HOTBAR: true
   # Determines whether Use Bed Spawn is enabled or disabled. Available options: true, false
   USE-BED-SPAWN: false
   # Worlds where players cannot use /sethome (for example your spawn or AFK world).

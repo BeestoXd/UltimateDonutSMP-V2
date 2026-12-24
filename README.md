@@ -246,7 +246,7 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/amethysttool` | - | `/amethysttool give <player> <type> [duration]` or `/amethysttool reload` | `ultimatedonutsmp2.command.amethysttool` |
 | `/amod` | - | `/amod <add\|reload>` | `ultimatedonutsmp2.command.amod` |
 | `/arena` | `/duelarena` | `/arena <create\|delete\|setpos1\|setpos2\|setreturn\|setdisplay\|enable\|disable\|queue\|list\|reload>` | `ultimatedonutsmp2.command.arena` |
-| `/auctionhouse` | `/ah` | `/auctionhouse [sell\|my\|claims\|cancel\|limit\|fastbuy\|fastsell\|reload]` | `ultimatedonutsmp2.command.auctionhouse` |
+| `/auctionhouse` | `/ah`, `/auction` | `/auctionhouse [sell\|my\|claims\|cancel\|limit\|fastbuy\|fastsell\|reload]` | `ultimatedonutsmp2.command.auctionhouse` |
 | `/balance` | `/bal`, `/money` | `/balance [player]` | `ultimatedonutsmp2.command.balance` |
 | `/ban` | - | `/ban <player> [reason]` | `ultimatedonutsmp2.command.ban` |
 | `/blacklist` | - | `/blacklist <player> [reason]` | `ultimatedonutsmp2.command.blacklist` |
@@ -301,7 +301,7 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/mute` | - | `/mute <player> [reason]` | `ultimatedonutsmp2.command.mute` |
 | `/nightvision` | `/nv` | `/nightvision` | `ultimatedonutsmp2.command.nightvision` |
 | `/offend` | `/sus` | `/offend <player> [reason] [time] [wipe]` | `ultimatedonutsmp2.staff.punishments.offend` |
-| `/orders` | - | `/orders [my\|collect\|reload\|search query]` | `ultimatedonutsmp2.command.orders` |
+| `/orders` | `/order` | `/orders [my\|collect\|reload\|search query]` | `ultimatedonutsmp2.command.orders` |
 | `/pay` | - | `/pay [player] [amount]` | `ultimatedonutsmp2.command.pay` |
 | `/phantom` | - | `/phantom` | `ultimatedonutsmp2.command.phantom` |
 | `/ping` | - | `/ping [player]` | `ultimatedonutsmp2.command.ping` |
@@ -356,6 +356,7 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/staffmode` | `/staff` | `/staffmode [player\|reload]` | `ultimatedonutsmp2.command.staffmode` |
 | `/stats` | - | `/stats [player]` | `ultimatedonutsmp2.command.stats` |
 | `/store` | - | `/store` | `ultimatedonutsmp2.command.store` |
+| `/subscription` | - | `/subscription` | `ultimatedonutsmp2.command.subscription` |
 | `/team` | - | `/team <create\|disband\|invite\|kick\|join\|leave\|home\|sethome\|delhome\|chat\|info\|pvp>` | `ultimatedonutsmp2.command.team` |
 | `/teleport` | `/tp`, `/tphere`, `/tpall` | `/teleport <player\|here <player>\|all\|top\|x y z [world]>` | `ultimatedonutsmp2.command.teleport` |
 | `/tempban` | - | `/tempban <player> <time> [reason]` | `ultimatedonutsmp2.command.tempban` |
@@ -365,7 +366,7 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/tpacancel` | - | `/tpacancel` | `ultimatedonutsmp2.command.tpacancel` |
 | `/tpaccept` | - | `/tpaccept [player]` | `ultimatedonutsmp2.command.tpaccept` |
 | `/tpadeny` | `/tpdeny` | `/tpadeny [player]` | `ultimatedonutsmp2.command.tpadeny` |
-| `/tpahere` | - | `/tpahere <player>` | `ultimatedonutsmp2.command.tpahere` |
+| `/tpahere` | `/teleporthere` | `/tpahere <player>` | `ultimatedonutsmp2.command.tpahere` |
 | `/tpahereauto` | - | `/tpahereauto` | `ultimatedonutsmp2.command.tpahereauto` |
 | `/tpauto` | - | `/tpauto` | `ultimatedonutsmp2.command.tpauto` |
 | `/twitter` | - | `/twitter` | `ultimatedonutsmp2.command.twitter` |

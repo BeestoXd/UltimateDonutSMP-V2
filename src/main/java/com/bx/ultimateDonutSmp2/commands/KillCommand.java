@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.commands;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.menus.ConfirmKillMenu;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -18,8 +19,10 @@ public class KillCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage("Player only.");
+        // The plugin owns the name, so "kill @e[type=item]" from the console, a command block or an
+        // operator ends up here as well and belongs to the command of the game.
+        if (!(sender instanceof Player player) || args.length > 0 && sender.hasPermission("minecraft.command.kill")) {
+            Bukkit.dispatchCommand(sender, ("minecraft:kill " + String.join(" ", args)).trim());
             return true;
         }
 

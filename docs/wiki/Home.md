@@ -62,4 +62,4 @@ Stuck? Start at the [FAQ](FAQ). If menus look broken on an older client, read
 | Storage | SQLite (default), MySQL, or MongoDB |
 | Network | Redis, optional |
 | Config | 31 YAML files, 8 language files |
-| Commands | 142 declared |
+| Commands | 148 declared |
