@@ -39,6 +39,7 @@ public class OrdersCommand implements CommandExecutor {
 
             plugin.getConfigManager().reloadOrders();
             plugin.getOrdersManager().reload();
+            plugin.refreshTaskIntervals();
             player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                     "ORDERS.RELOADED",
                     "&aOrders config reloaded."

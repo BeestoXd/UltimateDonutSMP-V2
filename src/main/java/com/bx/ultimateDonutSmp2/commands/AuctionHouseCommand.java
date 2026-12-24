@@ -121,6 +121,7 @@ public final class AuctionHouseCommand implements CommandExecutor, TabCompleter 
         }
         plugin.getConfigManager().reloadAuctionHouse();
         plugin.getAuctionHouseManager().reload();
+        plugin.refreshTaskIntervals();
         send(player, "AUCTION_HOUSE.RELOADED", "&aAuction house settings reloaded.");
     }
 

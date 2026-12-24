@@ -31,7 +31,9 @@ import org.bukkit.command.CommandMap;
 import org.bukkit.command.SimpleCommandMap;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -39,6 +41,8 @@ import java.util.logging.Level;
 
 public final class UltimateDonutSmp2 extends JavaPlugin {
 
+    /** Repeating tasks whose interval is a setting. */
+    private final List<IntervalTask> intervalTasks = new ArrayList<>();
     private static UltimateDonutSmp2 instance;
     private SpigotScheduler SpigotScheduler;
 
@@ -362,9 +366,15 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         registerCommands();
 
         // 7. Background tasks
-        ScoreboardTask.start(this);
+        intervalTasks.addAll(List.of(
+                ScoreboardTask.create(this),
+                MoneyNametagTask.create(this),
+                LunarTeammatesTask.create(this),
+                OrdersExpiryTask.create(this),
+                AuctionHouseExpiryTask.create(this),
+                SpawnerGenerationTask.create(this)));
+        refreshTaskIntervals();
         TablistTask.start(this);
-        MoneyNametagTask.start(this);
         ShardTask.start(this); // passive "everywhere" shards (per minute)
         ShardCuboidTask.start(this); // spawn cuboid countdown + reward (per second)
         RTPZoneTask.start(this);
@@ -373,13 +383,9 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         KeyAllTask.start(this);
         AutoSaveTask.start(this);
         AFKCheckTask.start(this);
-        LunarTeammatesTask.start(this);
         FarmingMetaTask.start(this); // farming meta rotation check (every 30 s)
-        OrdersExpiryTask.start(this);
-        AuctionHouseExpiryTask.start(this);
         AuctionOrderBotTask.start(this);
         AmethystToolsTask.start(this);
-        SpawnerGenerationTask.start(this);
         DuelMatchTask.start(this);
         FfaMatchTask.start(this);
         PvpArenaTask.start(this);
@@ -1136,6 +1142,11 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         portalManager.loadAll();
     }
 
+    /** Lets the repeating tasks go on with the intervals that are in the config files now. */
+    public void refreshTaskIntervals() {
+        intervalTasks.forEach(IntervalTask::refresh);
+    }
+
     public void reloadAllPluginConfigurations() {
         if (teleportManager != null) {
             teleportManager.restoreAllRtpChunkThrottles();
@@ -1158,6 +1169,8 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         }
         farmingMetaManager.load();
         moneyNametagManager.reload();
+        filterManager.reload();
+        enchantmentsManager.reload();
         shopManager.reload();
         ordersManager.reload();
         duelManager.reload();
@@ -1216,6 +1229,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         if (updateManager != null) {
             updateManager.checkForUpdates();
         }
+        refreshTaskIntervals();
         switchedFeatures.forEach(featureManager::applyRuntimeState);
         leaderboardManager.invalidateAll();
         scoreboardManager.updateAll();
