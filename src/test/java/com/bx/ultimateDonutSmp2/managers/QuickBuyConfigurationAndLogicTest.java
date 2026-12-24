@@ -26,20 +26,18 @@ class QuickBuyConfigurationAndLogicTest {
     );
 
     private static final List<String> REQUIRED_QUICK_BUY_KEYS = List.of(
-            "QUICK_BUY.TITLE",
-            "QUICK_BUY.EMPTY_SLOT_NAME",
-            "QUICK_BUY.EMPTY_SLOT_LORE",
-            "QUICK_BUY.NOT_ENOUGH_MONEY",
-            "QUICK_BUY.NOT_AVAILABLE",
-            "QUICK_BUY.INVENTORY_FULL",
-            "QUICK_BUY.BOUGHT_SUCCESS",
-            "QUICK_BUY.SAVED",
-            "QUICK_BUY.INSERT_ITEM_TITLE",
-            "QUICK_BUY.NO_ITEM_INSERTED",
-            "QUICK_BUY.CONFIRM_LISTING_TITLE",
-            "QUICK_BUY.LISTED_SUCCESS",
-            "QUICK_BUY.TRANSACTIONS_TITLE",
-            "QUICK_BUY.YOUR_ITEMS_TITLE"
+            "MESSAGES.QUICK_BUY.ACTION_BAR",
+            "MESSAGES.QUICK_BUY.BOUGHT",
+            "MESSAGES.QUICK_BUY.INVENTORY_FULL",
+            "MESSAGES.QUICK_BUY.NO_MONEY",
+            "MESSAGES.QUICK_BUY.OUT_OF_STOCK",
+            "MESSAGES.QUICK_BUY.NO_ITEM_INSERTED",
+            "CONFIG.SHOP.QUICK-BUY.TITLE",
+            "CONFIG.SHOP.QUICK-BUY.EMPTY-SLOT.NAME",
+            "CONFIG.SHOP.YOUR-ITEMS.TITLE",
+            "CONFIG.SHOP.INSERT-ITEM.TITLE",
+            "CONFIG.SHOP.CONFIRM-LISTING.TITLE",
+            "CONFIG.SHOP.TRANSACTIONS.TITLE"
     );
 
     @Test

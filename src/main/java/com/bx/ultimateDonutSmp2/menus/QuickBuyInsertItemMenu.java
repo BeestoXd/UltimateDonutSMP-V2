@@ -36,8 +36,7 @@ public class QuickBuyInsertItemMenu extends BaseMenu {
     public QuickBuyInsertItemMenu(UltimateDonutSmp2 plugin) {
         super(
                 plugin,
-                plugin.getConfigManager().getShop().getString("INSERT-ITEM.TITLE",
-                        plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.INSERT_ITEM_TITLE", "Put an item up for sale")),
+                plugin.getConfigManager().getShop().getString("INSERT-ITEM.TITLE", "Put an item up for sale"),
                 InventoryType.HOPPER
         );
     }

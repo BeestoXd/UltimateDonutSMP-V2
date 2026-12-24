@@ -1655,6 +1655,19 @@ CONFIG:
         - '&7Tumpukan x{stack_size}: {stack_price_compact}'
         - ''
         - '&eKlik untuk mengirim harga satuan ke obrolan'
+  SHOP:
+    QUICK-BUY:
+      TITLE: "&8Quick Buy"
+      EMPTY-SLOT:
+        NAME: "&fSlot Kosong"
+    YOUR-ITEMS:
+      TITLE: "Lelang -> Daftar Jualanku"
+    INSERT-ITEM:
+      TITLE: "Masukkan Item"
+    CONFIRM-LISTING:
+      TITLE: "Konfirmasi Penjualan"
+    TRANSACTIONS:
+      TITLE: "Transaksi (Halaman {page})"
   HIDE:
     GUI:
       MAIN:
@@ -1899,6 +1912,7 @@ MESSAGES:
     EVERYONE_NOTICE: "&7%sender% &emembawamu ke tempatnya"
     POSITION: "&7Kamu sekarang di &e%x%, %y%, %z% &7di %world%"
     TOP: "&eKamu sekarang di &7blok tertinggi di sini"
+    FAILED: "&cTeleport gagal. Coba lagi."
   BOOSTER:
     ACTIVATED: "&a&5Shard booster &akamu aktif selama 24 jam."
     STILL-RUNNING: "&cShard booster kamu masih aktif."
@@ -1932,6 +1946,7 @@ MESSAGES:
     INVALID-NAME: "&cInvalid dan name. do not use spaces."
     NAME-TAKEN: "&cA dan name already exists."
     CANCELLED: "&7Home input cancelled."
+    WORLD-DISABLED: "&cHome tidak diizinkan di dunia ini."
   WARP:
     PLAYER-ONLY: "&cOnly players can use this warp command."
     USAGE: "&cUsage: /warp [nama]"
@@ -2077,6 +2092,7 @@ MESSAGES:
     UNKNOWN-TARGET: "&cTidak ada data untuk pemain itu."
     TARGET-REFUSES-PAYMENTS: "&cPemain itu tidak menerima pembayaran."
     SENT: "&7Kamu mengirim &#A303F9{amount}&7 shard ke &b{player}&7."
+    DISABLED: "&cPerintah /shardpay sedang dimatikan."
     ARRIVED: "&b{player}&7 mengirimimu &#A303F9{amount}&7 shard."
   FINDPLAYER:
     OTHER_SERVER: "&7{player} ada di server &b{server}"
@@ -2087,6 +2103,16 @@ MESSAGES:
     NETHER: "&7{player} ada di &bNether&7, bioma &b{biome}"
     THE_END: "&7{player} ada di &bEnd&7, bioma &b{biome}"
     UNKNOWN: '&7{player} ada di &b{world}'
+  STATS:
+    PLAYER-NOT-FOUND: "&cPemain itu belum punya statistik."
+  FEATURES:
+    DISABLED: "&cFitur {feature} sedang dimatikan."
+    STATUS-ENABLED: "&aAktif"
+    STATUS-DISABLED: "&cMati"
+    NO-PERMISSION: "&cKamu tidak punya izin untuk mengatur fitur."
+    UNKNOWN: "&cFitur tidak dikenal: &f{feature}"
+    TOGGLED: "&a{feature} sekarang {state}."
+    TOGGLE-FAILED: "&cGagal mengubah {feature}."
   WHEREAMI:
     POSITION: "&7Kamu ada di &b{x} {y} {z}&7 di &b{world}&7."
     HIDDEN: "&7Kamu ada di &b{world}&7. Pengaturanmu menyembunyikan koordinat."
@@ -2232,6 +2258,8 @@ MESSAGES:
     CLAIM_INVENTORY_FULL: "&cYou need a free inventory slot to claim that item."
     CLAIMED_REFUND: "&aClaimed escrow refund of &a${amount}&a."
     CLAIMED_ITEM: "&aClaimed delivered item: &f{item}&a."
+    AUTO_CLAIM_ITEM: "&a[Orders] Otomatis diambil: &f{item}&a x{amount}."
+    AUTO_CLAIM_REFUND: "&a[Orders] Pengembalian uang otomatis diambil: &f{amount}&a."
     OWNER_DELIVERY: '&#00FC88{player} &7mengirim &f{amount} {item} &7untuk pesananmu. &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7mengirim &f{amount} {item}'
   STATS-WIPE:
@@ -2383,6 +2411,9 @@ MESSAGES:
     REWARD-GRANT-FAILED: '&cgagal memberikan hadiah itu. kuncimu telah dikembalikan.'
     INVALID-REWARD: '&chadiah itu sudah tidak valid.'
     REWARD-SELECT-FAILED: '&cHadiah itu tidak dapat dipilih.'
+    NO-SESSION: "&cCrate ini sudah tidak terbuka."
+    INVALID-CRATE: "&cCrate ini sudah tidak ada."
+    NO-REWARD-SELECTED: "&cPilih hadiah dulu."
   FRIENDS:
     NO_PERMISSION: '&cKamu tidak diizinkan melakukan itu.'
     USAGE: "&cUsage: /friends [list|follow|remove|search|following|followers|friends]"
@@ -2415,6 +2446,7 @@ MESSAGES:
     GIVE-SUCCESS-SENDER: "&aSuccessfully gave safety book to {player}."
     GIVE-SUCCESS-RECEIVER: "&aYou received the safety book."
     USAGE: "&cUsage: /safety [reload|add <player>|give <player>]"
+    PLAYER-NOT-FOUND: "&cTidak ada pemain dengan nama itu."
     BOOK-PAGES:
     - "&0⚠ Watch out!\n\nFake discords or\nMods can steal your\nAccount.\n\nThe only
       official\nDiscord can be found\nUsing &1/discord&0.\n\nNever download files\n\
@@ -2433,6 +2465,11 @@ MESSAGES:
     PLAYERS-ONLY: "&cHanya pemain yang bisa memakai perintah ini."
   QUICK_BUY:
     ACTION_BAR: '&fMilikmu: {amount} {item} seharga &a$ &f{price}'
+    BOUGHT: "&aMembeli &f{amount}x {item}&a seharga &f${price}&a!"
+    INVENTORY_FULL: "&cKosongkan dulu inventarismu."
+    NO_MONEY: "&cUang Anda tidak cukup untuk membeli item ini."
+    OUT_OF_STOCK: "&cItem ini sedang tidak tersedia untuk dibeli."
+    NO_ITEM_INSERTED: "&cSilakan masukkan item untuk dijual."
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "
@@ -3691,21 +3728,6 @@ BUILTIN:
     %total_formatted%&7)'
   56d883250427ad469055: Mb&8/&f
 QUICK_BUY:
-  TITLE: '&8Quick Buy'
-  EMPTY_SLOT_NAME: '&fSlot Kosong'
-  EMPTY_SLOT_LORE: '&o&7Klik untuk menetapkan item'
-  NOT_ENOUGH_MONEY: '&cUang Anda tidak cukup untuk membeli item ini.'
-  NOT_AVAILABLE: '&cItem ini sedang tidak tersedia untuk dibeli.'
-  INVENTORY_FULL: '&cKosongkan dulu inventarismu.'
-  BOUGHT_SUCCESS: '&aBerhasil membeli {amount}x {item} seharga ${price}!'
-  ACTION_BAR: '&fMilikmu: {amount} {item} seharga &a$ &f{price}'
-  SAVED: '&aTata letak Quick Buy tersimpan.'
-  INSERT_ITEM_TITLE: 'Masukkan Item'
-  NO_ITEM_INSERTED: '&cSilakan masukkan item untuk dijual.'
-  CONFIRM_LISTING_TITLE: 'Konfirmasi Penjualan'
-  LISTED_SUCCESS: '&aBerhasil memasang {item} seharga ${price}!'
-  TRANSACTIONS_TITLE: 'Transaksi (Halaman {page})'
-  YOUR_ITEMS_TITLE: 'Lelang -> Daftar Jualanku'
   BEDROCK:
     CATALOGUE_TITLE: 'Pilih Barang'
     CATALOGUE_PAGE: "Halaman {page}/{pages}."
@@ -3713,6 +3735,8 @@ QUICK_BUY:
     CATALOGUE_EMPTY: "Tidak ada yang cocok dengan {query}."
     SEARCH_TITLE: Cari item
     SEARCH_INPUT: Nama item
+    CHAT_SEARCH: "&7Tulis nama item di chat. Ketik &ccancel &7untuk kembali."
+    CHAT_SEARCH_CANCELLED: "&7Pencarian dibatalkan."
     AMOUNT_TITLE: 'Mau berapa banyak?'
     AMOUNT_INPUT: "Jumlah (maks {max})"
     AMOUNT_INVALID: Masukkan bilangan bulat.

@@ -30,7 +30,7 @@ public class ShardPayCommand implements CommandExecutor {
         }
         if (!plugin.getConfigManager().isCommandEnabled("SHARDPAY")) {
             sender.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                    "SHARDS.SHARDPAY-DISABLED", "&cThe /shardpay command is currently disabled.")));
+                    "SHARD_PAY.DISABLED", "&cThe /shardpay command is currently disabled.")));
             return true;
         }
         if (!(sender instanceof Player player)) { sender.sendMessage("Player only."); return true; }

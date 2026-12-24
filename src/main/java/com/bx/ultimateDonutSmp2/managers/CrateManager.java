@@ -684,7 +684,7 @@ public class CrateManager {
         CrateOpenSession session = activeSessions.get(player.getUniqueId());
         if (session == null) {
             return new ClaimResult(false, FailureReason.NO_SESSION,
-                    plugin.getConfigManager().getMessageOrDefault("CRATES.NO-SESSION", "&cno active crate session was found."),
+                    plugin.getConfigManager().getMessageOrDefault("CRATES.NO-SESSION", "&cThis crate is no longer open."),
                     null, null, 0);
         }
 
@@ -693,12 +693,12 @@ public class CrateManager {
         if (crate == null) {
             clearSession(player.getUniqueId());
             return new ClaimResult(false, FailureReason.INVALID_CRATE,
-                    plugin.getConfigManager().getMessageOrDefault("CRATES.INVALID-CRATE", "&cthis crate session is no longer valid."),
+                    plugin.getConfigManager().getMessageOrDefault("CRATES.INVALID-CRATE", "&cThis crate no longer exists."),
                     null, null, 0);
         }
         if (reward == null) {
             return new ClaimResult(false, FailureReason.NO_REWARD_SELECTED,
-                    applyPlaceholders(plugin.getConfigManager().getMessageOrDefault("CRATES.NO-REWARD-SELECTED", "&cselect a reward first."), player, crate, null),
+                    applyPlaceholders(plugin.getConfigManager().getMessageOrDefault("CRATES.NO-REWARD-SELECTED", "&cPick a reward first."), player, crate, null),
                     crate, null, getKeyBalance(player, crate.id()));
         }
         if (getKeyBalance(player, crate.id()) <= 0) {

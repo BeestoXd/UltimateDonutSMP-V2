@@ -2208,6 +2208,18 @@ CONFIG:
         FAVORITE-REMOVED: '&eRemoved &f{item}&e from shop favorites.'
       WEB-SERVER:
         PUBLIC-URL: ''
+    QUICK-BUY:
+      TITLE: '&8Quick Buy'
+      EMPTY-SLOT:
+        NAME: '&fFree Slot'
+    YOUR-ITEMS:
+      TITLE: 'Auction -> My Listings'
+    INSERT-ITEM:
+      TITLE: 'Put an item up for sale'
+    CONFIRM-LISTING:
+      TITLE: 'Confirm Listing'
+    TRANSACTIONS:
+      TITLE: 'Transactions (Page {page})'
   HIDE:
     GUI:
       MAIN:
@@ -2459,6 +2471,7 @@ MESSAGES:
     EVERYONE_NOTICE: '&7%sender% &ebrought you over'
     POSITION: '&7You are now at &e%x%, %y%, %z% &7in %world%'
     TOP: '&eYou are now on &7the highest block here'
+    FAILED: '&cTeleport failed. Please try again.'
   BOOSTER:
     ACTIVATED: '&aYour &5shard booster &aruns for the next 24h.'
     STILL-RUNNING: '&cYour shard booster is still running.'
@@ -2494,6 +2507,7 @@ MESSAGES:
     INVALID-NAME: '&cInvalid home name. do not use spaces.'
     NAME-TAKEN: '&cA home with that name already exists.'
     CANCELLED: '&7Home input cancelled.'
+    WORLD-DISABLED: '&cHomes are not allowed in this world.'
   WARP:
     PLAYER-ONLY: '&cOnly players can use this warp command.'
     USAGE: '&cUsage: /warp [name]'
@@ -2647,6 +2661,7 @@ MESSAGES:
     UNKNOWN-TARGET: '&cThere is no data for that player.'
     TARGET-REFUSES-PAYMENTS: '&cThat player does not take payments.'
     SENT: '&7You sent &#A303F9{amount}&7 shards to &b{player}&7.'
+    DISABLED: '&cThe /shardpay command is currently disabled.'
     ARRIVED: '&b{player}&7 sent you &#A303F9{amount}&7 shards.'
   FINDPLAYER:
     OTHER_SERVER: '&7{player} is on server &b{server}'
@@ -2657,6 +2672,16 @@ MESSAGES:
     NETHER: '&7{player} is in the &bnether&7, biome &b{biome}'
     THE_END: '&7{player} is in the &bend&7, biome &b{biome}'
     UNKNOWN: '&7{player} is in &b{world}'
+  STATS:
+    PLAYER-NOT-FOUND: '&cThat player has no stats yet.'
+  FEATURES:
+    DISABLED: '&cThe {feature} feature is currently disabled.'
+    STATUS-ENABLED: '&aEnabled'
+    STATUS-DISABLED: '&cDisabled'
+    NO-PERMISSION: '&cYou do not have permission to manage feature toggles.'
+    UNKNOWN: '&cUnknown feature: &f{feature}'
+    TOGGLED: '&a{feature} is now {state}.'
+    TOGGLE-FAILED: '&cFailed to update {feature}.'
   WHEREAMI:
     POSITION: '&7You are at &b{x} {y} {z}&7 in &b{world}&7.'
     HIDDEN: '&7You are in &b{world}&7. Your settings hide the coordinates.'
@@ -2801,6 +2826,8 @@ MESSAGES:
     CLAIM_INVENTORY_FULL: '&cYou need a free inventory slot to claim that item.'
     CLAIMED_REFUND: '&aClaimed escrow refund of &a${amount}&a.'
     CLAIMED_ITEM: '&aClaimed delivered item: &f{item}&a.'
+    AUTO_CLAIM_ITEM: '&a[Orders] Automatically claimed completed order item: &f{item}&a x{amount}.'
+    AUTO_CLAIM_REFUND: '&a[Orders] Automatically claimed refund of &f{amount}&a.'
     OWNER_DELIVERY: '&#00FC88{player} &7delivered &f{amount} {item} &7to your order.
       &8({delivered}/{requested})'
     OWNER_DELIVERY_ACTION_BAR: '&#00FC88{player} &7delivered &f{amount} {item}'
@@ -2954,6 +2981,9 @@ MESSAGES:
     REWARD-GRANT-FAILED: '&cfailed to grant that reward. your key has been returned.'
     INVALID-REWARD: '&cthat reward is no longer valid.'
     REWARD-SELECT-FAILED: '&cThat reward could not be selected.'
+    NO-SESSION: '&cThis crate is no longer open.'
+    INVALID-CRATE: '&cThis crate no longer exists.'
+    NO-REWARD-SELECTED: '&cPick a reward first.'
   FRIENDS:
     NO_PERMISSION: '&cYou are not allowed to do that.'
     USAGE: '&cUsage: /friends [list|follow|remove|search|following|followers|friends]'
@@ -2986,6 +3016,7 @@ MESSAGES:
     GIVE-SUCCESS-SENDER: '&aSuccessfully gave safety book to {player}.'
     GIVE-SUCCESS-RECEIVER: '&aYou received the safety book.'
     USAGE: '&cUsage: /safety [reload|add <player>|give <player>]'
+    PLAYER-NOT-FOUND: '&cNo player with that name was found.'
     BOOK-PAGES:
     - |
       &0⚠ Watch out!
@@ -3017,6 +3048,11 @@ MESSAGES:
     PLAYERS-ONLY: '&cOnly players can use this command.'
   QUICK_BUY:
     ACTION_BAR: '&fYours: {amount} {item} for &a$ &f{price}'
+    BOUGHT: '&aPurchased &f{amount}x {item}&a for &f${price}&a!'
+    INVENTORY_FULL: '&cMake some room in your inventory first.'
+    NO_MONEY: '&cYou can''t afford that yet.'
+    OUT_OF_STOCK: '&cOut of stock! No auction listings available.'
+    NO_ITEM_INSERTED: '&cPlease insert an item to sell.'
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: '&c☠ '
@@ -4270,21 +4306,6 @@ BUILTIN:
     %total_formatted%&7)'
   56d883250427ad469055: Mb&8/&f
 QUICK_BUY:
-  TITLE: '&8Quick Buy'
-  EMPTY_SLOT_NAME: '&fEmpty Slot'
-  EMPTY_SLOT_LORE: '&o&7Click to set an item'
-  NOT_ENOUGH_MONEY: '&cYou do not have enough money to buy this item.'
-  NOT_AVAILABLE: '&cThis item is currently not available for purchase.'
-  INVENTORY_FULL: '&cMake some room in your inventory first.'
-  BOUGHT_SUCCESS: '&aSuccessfully bought {amount}x {item} for ${price}!'
-  ACTION_BAR: '&fYours: {amount} {item} for &a$ &f{price}'
-  SAVED: '&aQuick Buy layout saved.'
-  INSERT_ITEM_TITLE: Insert Item
-  NO_ITEM_INSERTED: '&cPlease insert an item to sell.'
-  CONFIRM_LISTING_TITLE: Confirm Listing
-  LISTED_SUCCESS: '&aSuccessfully listed {item} for ${price}!'
-  TRANSACTIONS_TITLE: Transactions (Page {page})
-  YOUR_ITEMS_TITLE: Auction -> My Listings
   BEDROCK:
     CATALOGUE_TITLE: Pick an Item
     CATALOGUE_PAGE: Page {page}/{pages}.
@@ -4292,6 +4313,8 @@ QUICK_BUY:
     CATALOGUE_EMPTY: Nothing matches {query}.
     SEARCH_TITLE: Search items
     SEARCH_INPUT: Item name
+    CHAT_SEARCH: '&7Type an item name in chat. Type &ccancel &7to go back.'
+    CHAT_SEARCH_CANCELLED: '&7Search cancelled.'
     AMOUNT_TITLE: How many do you want?
     AMOUNT_INPUT: Amount (max {max})
     AMOUNT_INVALID: Enter a whole number.

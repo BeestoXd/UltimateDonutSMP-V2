@@ -132,7 +132,8 @@ public class OrdersEditMenu extends BaseMenu {
                 return;
             }
             if (dropItems) {
-                player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+                player.sendMessage(ColorUtils.toComponent(OrdersMenuSupport.text(
+                        plugin,
                         "ORDERS.BATCH_DROPPED",
                         "&aDropped {claims} claims ({items} items). &c{failed} failed.",
                         "{claims}", String.valueOf(result.itemClaims()),
@@ -141,7 +142,8 @@ public class OrdersEditMenu extends BaseMenu {
                 )));
                 OrdersMenuSupport.play(player, plugin, "ORDERS.DROP");
             } else {
-                player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+                player.sendMessage(ColorUtils.toComponent(OrdersMenuSupport.text(
+                        plugin,
                         "ORDERS.BATCH_COLLECTED",
                         "&aCollected {claims} claims ({items} items, {refund} refund). &c{failed} failed.",
                         "{claims}", String.valueOf(result.itemClaims()),

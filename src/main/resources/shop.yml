@@ -1257,7 +1257,7 @@ CONFIRM-LISTING:
 
 # Transactions log (54-slot chest menu) configuration
 TRANSACTIONS:
-  TITLE: 'Transactions'
+  TITLE: 'Transactions (Page {page})'
   SIZE: 54
   END-OF-LIST:
     MATERIAL: PAPER

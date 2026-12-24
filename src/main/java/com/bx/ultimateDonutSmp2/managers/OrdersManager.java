@@ -528,7 +528,7 @@ public class OrdersManager {
                                                     player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                                                             "ORDERS.AUTO_CLAIM_ITEM",
                                                             "&a[Orders] Automatically claimed completed order item: &f{item}&a x{amount}.",
-                                                            "{item}", claim.item().getType().name(),
+                                                            "{item}", describeItem(claim.item()),
                                                             "{amount}", String.valueOf(claim.item().getAmount())
                                                     )));
                                                 }

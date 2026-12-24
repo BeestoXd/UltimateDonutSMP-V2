@@ -51,11 +51,8 @@ public class QuickBuyTransactionsMenu extends BaseMenu {
     public QuickBuyTransactionsMenu(UltimateDonutSmp2 plugin, int page, String searchQuery, AuctionYourItemsMenu.Origin origin) {
         super(
                 plugin,
-                plugin.getConfigManager().getShop().getString("TRANSACTIONS.TITLE",
-                        plugin.getConfigManager().getMessageOrDefault(
-                                "QUICK_BUY.TRANSACTIONS_TITLE",
-                                "Transactions (Page {page})"
-                        )).replace("{page}", String.valueOf(page)),
+                plugin.getConfigManager().getShop().getString("TRANSACTIONS.TITLE", "Transactions (Page {page})")
+                        .replace("{page}", String.valueOf(page)),
                 plugin.getConfigManager().getShop().getInt("TRANSACTIONS.SIZE", SIZE)
         );
         this.page = Math.max(0, page);

@@ -71,6 +71,8 @@ import java.util.logging.Level;
 
 public class DuelManager {
 
+    private static final String GUI_PATH = "GUI.";
+
     public enum ArenaSetting {
         ALLOW_ITEM_DROP("allow item drop"),
         ALLOW_BLOCK_BREAK("allow block break"),
@@ -309,8 +311,9 @@ public class DuelManager {
         return normalizeSize(config().getInt("GUI.CLAIM_PREVIEW.SIZE", 54));
     }
 
+    /** A text of the duel menus. {@code path} starts below {@code GUI} in duels.yml. */
     public String getGuiText(String path, String def, Object... replacements) {
-        String val = config().getString(path, def);
+        String val = config().getString(GUI_PATH + path, def);
         if (val == null) {
             val = def;
         }
@@ -321,7 +324,7 @@ public class DuelManager {
     }
 
     public List<String> getGuiTextList(String path, List<String> def, Object... replacements) {
-        List<String> list = config().getStringList(path);
+        List<String> list = config().getStringList(GUI_PATH + path);
         if (list == null || list.isEmpty()) {
             list = def;
         }
