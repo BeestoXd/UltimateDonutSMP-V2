@@ -298,7 +298,7 @@ Quick Buy configuration (/shop overhaul)
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `false` | Master toggle for Quick Buy system (false =&gt; /shop opens the category menu) |
+| `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `true` | /shop opens Quick Buy. false opens the category menu instead, and /shop legacy always does |
 | `QUICK-BUY.ACTIONBAR-TEXT` | `string` | Any text | `&fYours: {amount} {item} for &a$ &f{price}` | Action bar message displayed above the hotbar when purchasing an item Placeholders: {amount}, {item}, {price}, {price_formatted} |
 | `QUICK-BUY.PURCHASE-SOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED. |
 | `QUICK-BUY.TITLE` | `string` | Any text | `&8Quick Buy` | Main GUI title and inventory size |
@@ -455,8 +455,8 @@ Each entry under `QUICK-BUY.BUTTONS` is keyed by a name you choose, and every en
 ```yaml
 # Quick Buy configuration (/shop overhaul)
 QUICK-BUY:
-  # Master toggle for Quick Buy system (false => /shop opens the category menu)
-  ENABLED: false
+  # /shop opens Quick Buy. false opens the category menu instead, and /shop legacy always does
+  ENABLED: true
 
   # Action bar message displayed above the hotbar when purchasing an item
   # Placeholders: {amount}, {item}, {price}, {price_formatted}

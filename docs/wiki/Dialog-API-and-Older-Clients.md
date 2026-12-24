@@ -14,7 +14,8 @@ ViaVersion / ViaBackwards. Do not let those clients onto a live network.
 Join on 1.21.5 or lower (usually through ViaVersion or ViaBackwards) and dialog screens
 render as a broken, unusable layout. Commands that open those screens do not present a
 usable UI: `/menu`, `/homes`, `/pay`, `/settings`, `/stats`, `/friends`, `/tpa`,
-`/leaderboard`, the question of `/rtpqueue`, and the searches of `/ah` and `/orders`.
+`/leaderboard`, `/baltop`, `/ranks`, `/store`, `/website`, the question of `/rtpqueue`, and the
+searches of `/ah` and `/orders`.
 Menus that are chests for everybody, such as the pages of `/ah`, still work for that player.
 
 That is the same result any other plugin gets when it uses Mojang's Dialog API.
@@ -55,10 +56,16 @@ choices:
   `DIALOG-CHEST` in [menus.yml](Config-menus.yml).
 - Settings, the profile of `/stats` and the leaderboards have sections of their own in
   `menus.yml`: `PREFERENCES-MENU`, `PLAYER-STATS-MENU` and `TOP-PLAYERS-MENU`.
+- `/ranks` has its chest in `RANK-STORE-MENU` in `menus.yml`. The dialog shows the same ranks with the
+  same lines.
 - Where a dialog has a text field, the chest version asks on a sign.
 
 `SCREENS` in `dialog.yml` switches single dialogs off, for their command and for the buttons that lead to
 them. The others stay dialogs then.
+
+A label can start with a picture: `<item:emerald> Sell` shows the item, `<item:block/stone>` a block, and
+`<head:entity/player/slim/alex>` the face of a skin that is part of the game. Chest menus and Bedrock leave
+the picture out.
 
 Only for admins, `/uds2a` and the picker of `/amethysttool` need dialogs. `/amethysttool give`
 works everywhere. The additions to the ESC screen exist with dialogs only.

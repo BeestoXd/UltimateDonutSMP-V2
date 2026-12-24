@@ -206,8 +206,9 @@ placeholders), the favourites toggle, and `SHOP-GUI.WEB-SERVER`, which controls 
 analytics HTTP server. `/shop reload` reloads `shop.yml`, `menus.yml` and `sounds.yml` and requires
 `ultimatedonutsmp2.admin.shop`.
 
-`/shop legacy` opens the older category-based shop menu, which reads a `CATEGORIES` section from
-`shop.yml`. That section is not shipped, so the legacy menu is empty until you add one.
+`/shop legacy` opens the shop with fixed prices, sorted by category: End, Nether, Gear, Food and the shard
+shop. Its pages and prices are under `CATEGORIES` and the sections named there in `shop.yml`. With
+`QUICK-BUY.ENABLED: false`, `/shop` itself opens this menu.
 
 ### `/shardshop` — the premium shop
 

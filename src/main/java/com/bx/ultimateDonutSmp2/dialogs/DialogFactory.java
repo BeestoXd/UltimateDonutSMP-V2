@@ -130,6 +130,16 @@ public final class DialogFactory {
         /** Adds a button with no action at all, used for locked or informational slots. */
         public abstract Screen inertButton(String label, String tooltip, int width);
 
+        /** A button that opens a web page. Only dialogs have it, and not the forms of Bedrock. */
+        public Screen linkButton(String label, int width, String url) {
+            throw new UnsupportedOperationException("Not needed by any screen that is drawn as a chest");
+        }
+
+        /** The same, pinned below everything else. */
+        public Screen linkExit(String label, int width, String url) {
+            throw new UnsupportedOperationException("Not needed by any screen that is drawn as a chest");
+        }
+
         /** The button pinned below the grid, rendered full width by the client. */
         public Screen exit(String label, String action, int width) {
             return label == null || label.isBlank()
@@ -387,6 +397,25 @@ public final class DialogFactory {
             applyTooltip(builder, tooltip, viewer);
             buttons.add(builder.build());
             return this;
+        }
+
+        @Override
+        public Screen linkButton(String label, int width, String url) {
+            buttons.add(toLinkButton(label, width, url));
+            return this;
+        }
+
+        @Override
+        public Screen linkExit(String label, int width, String url) {
+            this.exitAction = toLinkButton(label, width, url);
+            return this;
+        }
+
+        private ActionButton toLinkButton(String label, int width, String url) {
+            return ActionButton.builder(DialogText.of(label, viewer))
+                    .width(DialogConfig.clampWidth(width))
+                    .action(DialogAction.staticAction(ClickEvent.openUrl(url)))
+                    .build();
         }
 
         @Override

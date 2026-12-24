@@ -30,6 +30,9 @@ public class LeaderboardCommand implements CommandExecutor {
         }
 
         if (args.length == 0 && CommandLabelUtils.normalizeLabel(label, cmd).equals("baltop")) {
+            if (plugin.getDialogManager() != null && plugin.getDialogManager().openRichestPlayers(player)) {
+                return true;
+            }
             new LeaderboardTypeMenu(plugin, LeaderboardManager.LeaderboardType.MONEY).open(player);
             return true;
         }

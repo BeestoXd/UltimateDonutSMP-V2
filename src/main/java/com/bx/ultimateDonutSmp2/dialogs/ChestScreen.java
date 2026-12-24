@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 final class ChestScreen extends DialogFactory.Screen {
 
     /** A picture inside a label, which an item name can't show. */
-    private static final Pattern ICON_TAG = Pattern.compile("<(?:sprite|head|player_head)[^>]*>\\s*");
+    private static final Pattern ICON_TAG = Pattern.compile("<(?:item|sprite|head|player_head):[^>]*>\\s*", Pattern.CASE_INSENSITIVE);
 
     /** The lists that other screens lead back to. */
     private static final Set<String> LISTS = Set.of(DialogActions.MAIN_MENU, DialogActions.HOMES,
@@ -171,7 +171,8 @@ final class ChestScreen extends DialogFactory.Screen {
         if (spec == null || spec.label() == null) {
             return this;
         }
-        boolean goesBack = nextGoesBack || !root && exit == null && LISTS.contains(actionId(spec.action()));
+        String action = actionId(spec.action());
+        boolean goesBack = nextGoesBack || !root && exit == null && action != null && LISTS.contains(action);
         nextGoesBack = false;
         if (goesBack) {
             return exit(spec);

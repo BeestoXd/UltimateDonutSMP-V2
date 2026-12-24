@@ -59,8 +59,9 @@ class ChestDialogMenuTest {
         ConfigurationSection icons = menus.getConfigurationSection("DIALOG-CHEST.ICONS");
         assertNotNull(icons);
 
-        // The last four are names that screens ask for, see DialogFactory.Screen#icon(String).
-        Set<String> known = new HashSet<>(Set.of("toggle_on", "toggle_off", "accept", "decline"));
+        // Names that screens ask for, see DialogFactory.Screen#icon(String), a command of the teleport
+        // screen, and one that was in the main menu before.
+        Set<String> known = new HashSet<>(Set.of("toggle_on", "toggle_off", "accept", "decline", "rtp", "shop"));
         for (var field : DialogActions.class.getDeclaredFields()) {
             if (Modifier.isStatic(field.getModifiers()) && field.getType() == String.class) {
                 field.setAccessible(true);

@@ -327,7 +327,7 @@ Both commands require `ultimatedonutsmp2.admin.duels` and `ultimatedonutsmp2.adm
 | `/social` | `/media` | `/social` | `ultimatedonutsmp2.command.social` | Show all configured social links. |
 | `/voicechatconsent` | `/vcconsent`, `/voiceconsent` | `/voicechatconsent [revoke]` | `ultimatedonutsmp2.command.voicechatconsent` | Open the voice chat consent menu, or revoke consent. |
 
-`/website`, `/discord`, `/twitter`, `/store` and `/social` share a single executor that selects the configuration key from the command label.
+`/website`, `/discord`, `/twitter`, `/store` and `/social` share a single executor that selects the configuration key from the command label. `/store` and `/website` show a dialog that opens the page, with the address they find in those lines. `SCREENS.LINKS: false` in `dialog.yml` writes the lines into the chat instead, like on Spigot and Bedrock.
 
 A received `/msg` is clickable when the sender is a player. The click puts `/msg <name> ` into the chat box, with a space after the name, so the reply can be typed immediately. That name is the one other players see, including a disguise alias. The receiver also hears `PRIVATE_MESSAGE.RECEIVED` from `sounds.yml`, unless notification sounds are off in `/settings` or that sound value is empty.
 

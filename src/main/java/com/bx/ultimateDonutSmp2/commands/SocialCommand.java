@@ -43,6 +43,11 @@ public class SocialCommand implements CommandExecutor {
 
         if (key != null) {
             List<String> lines = plugin.getConfigManager().getMessages().getStringList(key);
+            if ((normalizedLabel.equals("store") || normalizedLabel.equals("website"))
+                    && plugin.getDialogManager() != null
+                    && plugin.getDialogManager().openLink(player, lines)) {
+                return true;
+            }
             for (String line : lines) player.sendMessage(ColorUtils.toComponent(line));
         } else {
             // /social - show all

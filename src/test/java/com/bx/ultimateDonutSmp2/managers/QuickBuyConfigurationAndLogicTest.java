@@ -44,7 +44,7 @@ class QuickBuyConfigurationAndLogicTest {
     void shopConfigHasValidQuickBuySection() throws Exception {
         File file = new File("src/main/resources/shop.yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-        assertFalse(config.getBoolean("QUICK-BUY.ENABLED"), "Quick Buy is disabled so /shop opens the category menu");
+        assertTrue(config.getBoolean("QUICK-BUY.ENABLED"), "/shop opens Quick Buy, /shop legacy the category menu");
 
         // Verify that shop.yml has DEFAULT-ENTRIES documented in comments with example entries
         String content = java.nio.file.Files.readString(file.toPath());

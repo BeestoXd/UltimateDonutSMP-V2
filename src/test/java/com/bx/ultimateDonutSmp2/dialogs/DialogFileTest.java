@@ -207,11 +207,11 @@ class DialogFileTest {
     @Test
     void settingsDialogMatchesTheReferenceCategoryLayout() {
         assertEquals("Settings", dialog.getString("SETTINGS-SCREEN.TITLE"));
-        assertEquals("What would you like to set up in UltimateDonutSMP V2?",
+        assertEquals("&7What would you like to set up in UltimateDonutSMP V2?",
                 dialog.getString("SETTINGS-SCREEN.TEXT"));
         assertEquals(2, dialog.getInt("SETTINGS-SCREEN.OVERVIEW-COLUMNS"));
         assertEquals("Settings - %category%", dialog.getString("SETTINGS-SCREEN.CATEGORY-TITLE"));
-        assertEquals("Back", dialog.getString("SETTINGS-SCREEN.CATEGORY-RETURN-LABEL"));
+        assertEquals("&7Back", dialog.getString("SETTINGS-SCREEN.CATEGORY-RETURN-LABEL"));
 
         List<Map<?, ?>> categories = dialog.getMapList("SETTINGS-SCREEN.CATEGORIES");
         List<String> ids = new ArrayList<>();
@@ -225,18 +225,19 @@ class DialogFileTest {
             buttonCounts.add(category.get("BUTTONS") instanceof List<?> buttons ? buttons.size() : 0);
         }
 
-        assertEquals(List.of("chat", "notifications", "pvp", "visuals", "privacy", "scoreboard", "general"), ids);
-        assertEquals(List.of("Chat", "Notifications", "PvP", "Visuals", "Privacy", "Scoreboard", "General"), names);
+        // The order and the icons of the settings on donutsmp.net in December 2026.
+        assertEquals(List.of("chat", "notifications", "teleports", "economy", "gameplay", "visuals", "scoreboard"), ids);
+        assertEquals(List.of("Chat", "Notifications", "Teleports", "Economy", "Gameplay", "Visuals", "Scoreboard"), names);
         assertEquals(List.of(
                 "<item:oak_sign> Chat",
                 "<item:bell> Notifications",
-                "<item:diamond_sword> PvP",
+                "<item:ender_pearl> Teleports",
+                "<item:emerald> Economy",
+                "<item:iron_pickaxe> Gameplay",
                 "<item:spyglass> Visuals",
-                "<item:barrier> Privacy",
-                "<item:paper> Scoreboard",
-                "<item:paper> General"
+                "<item:paper> Scoreboard"
         ), labels);
-        assertEquals(List.of(7, 7, 5, 4, 5, 7, 6), buttonCounts);
+        assertEquals(List.of(7, 7, 3, 5, 5, 7, 7), buttonCounts);
 
         assertEquals(List.of(
                 "Public Chat",
@@ -250,32 +251,36 @@ class DialogFileTest {
         assertEquals(List.of(
                 "Payment Notices",
                 "Teleport Notices",
+                "New Follower Notices",
                 "Bounty Notices",
                 "Auction Notices",
                 "Order Notices",
-                "Notification Sounds",
-                "New Follower Notices"
+                "Notification Sounds"
         ), buttonNames("notifications"));
+        assertEquals(List.of("Tpa Requests", "Tpahere Invites", "Ask Before Tpa"), buttonNames("teleports"));
         assertEquals(List.of(
-                "Fast Crystals",
+                "Payments From",
+                "Private Transactions",
+                "Auction Quick Buy",
+                "Auction Quick Sell",
+                "Price Tags"
+        ), buttonNames("economy"));
+        assertEquals(List.of(
+                "Mob Spawns",
+                "Phantom Spawning",
+                "Night Vision",
+                "Remove Pearls on Death",
+                "Fast Crystals"
+        ), buttonNames("gameplay"));
+        assertEquals(List.of(
+                "Display Donut+",
+                "Money Nametags",
+                "Randomized Coords",
                 "Totem Effects",
                 "Explosion Particles",
                 "Explosion Sounds",
                 "Combat Timer"
-        ), buttonNames("pvp"));
-        assertEquals(List.of(
-                "Display Donut+",
-                "Money Nametags",
-                "Price Tags",
-                "Ask Before Tpa"
         ), buttonNames("visuals"));
-        assertEquals(List.of(
-                "Tpa Requests",
-                "Tpahere Invites",
-                "Payments From",
-                "Randomized Coords",
-                "Private Transactions"
-        ), buttonNames("privacy"));
         assertEquals(List.of(
                 "Scoreboard",
                 "Scoreboard Style",
@@ -285,14 +290,16 @@ class DialogFileTest {
                 "Show Deaths",
                 "Show Playtime"
         ), buttonNames("scoreboard"));
-        assertEquals(List.of(
-                "Auction Quick Buy",
-                "Auction Quick Sell",
-                "Mob Spawns",
-                "Phantom Spawning",
-                "Night Vision",
-                "Remove Pearls on Death"
-        ), buttonNames("general"));
+    }
+
+    @Test
+    void everySettingSaysWhatItDoes() {
+        for (Map<?, ?> category : dialog.getMapList("SETTINGS-SCREEN.CATEGORIES")) {
+            for (Object button : (List<?>) category.get("BUTTONS")) {
+                Object tooltip = ((Map<?, ?>) button).get("TOOLTIP");
+                assertTrue(tooltip != null && !String.valueOf(tooltip).isBlank(), String.valueOf(button));
+            }
+        }
     }
 
     private List<String> buttonNames(String categoryId) {
@@ -329,8 +336,9 @@ class DialogFileTest {
             }
         }
 
+        // The random teleports are on the teleport screen, see RANDOM-TELEPORT there.
         for (String expected : List.of("homes", "friends", "pay_menu", "stats_menu",
-                "leaderboards_menu", "settings", "tpa", "rtp_queue", "orders")) {
+                "leaderboards_menu", "settings", "tpa", "orders")) {
             assertTrue(
                     ids.contains(DialogActions.NAMESPACE + ':' + expected),
                     "the main menu no longer opens " + expected
@@ -426,15 +434,15 @@ class DialogFileTest {
     @Test
     void statsDialogMatchesThePlayerPickerReference() {
         assertEquals("Player Stats", dialog.getString("STATS-PLAYERS-SCREEN.TITLE"));
-        assertEquals("Whose stats do you want to see?", dialog.getString("STATS-PLAYERS-SCREEN.DESCRIPTION"));
+        assertEquals("&7Whose stats do you want to see?", dialog.getString("STATS-PLAYERS-SCREEN.DESCRIPTION"));
         assertEquals(2, dialog.getInt("STATS-PLAYERS-SCREEN.COLUMNS"));
         assertEquals("NONE", dialog.getString("STATS-PLAYERS-SCREEN.AFTER-ACTION"));
         assertEquals("NONE", dialog.getString("STATS-FIND-SCREEN.AFTER-ACTION"));
         assertEquals("NONE", dialog.getString("STATS-PROFILE-SCREEN.AFTER-ACTION"));
-        assertEquals(100, dialog.getInt("STATS-PLAYERS-SCREEN.CELL-WIDTH"));
-        assertEquals(200, dialog.getInt("STATS-PLAYERS-SCREEN.FIND-WIDTH"));
-        assertEquals(5, dialog.getInt("STATS-PLAYERS-SCREEN.LIST-SIZE"));
-        assertEquals("+ Somebody Else", dialog.getString("STATS-PLAYERS-SCREEN.FIND-LABEL"));
+        assertEquals(150, dialog.getInt("STATS-PLAYERS-SCREEN.CELL-WIDTH"));
+        assertEquals(150, dialog.getInt("STATS-PLAYERS-SCREEN.FIND-WIDTH"));
+        assertEquals(8, dialog.getInt("STATS-PLAYERS-SCREEN.LIST-SIZE"));
+        assertEquals("&7+ Somebody Else", dialog.getString("STATS-PLAYERS-SCREEN.FIND-LABEL"));
         assertEquals("You", dialog.getString("STATS-PLAYERS-SCREEN.YOU-TOOLTIP"));
         assertEquals("Recommended", dialog.getString("STATS-PLAYERS-SCREEN.RECOMMENDED-TOOLTIP"));
         assertTrue(dialog.getString("STATS-PLAYERS-SCREEN.REQUEST-TOOLTIP").contains("%time%"));
@@ -483,7 +491,7 @@ class DialogFileTest {
                 dialog.getString("RTP-QUEUE-SCREEN.PROMPT-TEXT")
         );
         assertEquals(2, dialog.getInt("RTP-QUEUE-SCREEN.COLUMNS"));
-        assertEquals(100, dialog.getInt("RTP-QUEUE-SCREEN.CELL-WIDTH"));
+        assertEquals(150, dialog.getInt("RTP-QUEUE-SCREEN.CELL-WIDTH"));
         assertEquals(200, dialog.getInt("RTP-QUEUE-SCREEN.TEXT-WIDTH"));
         assertEquals("&cNo", dialog.getString("RTP-QUEUE-SCREEN.DECLINE-LABEL"));
         assertEquals("&#00FC00Yes", dialog.getString("RTP-QUEUE-SCREEN.ACCEPT-LABEL"));
