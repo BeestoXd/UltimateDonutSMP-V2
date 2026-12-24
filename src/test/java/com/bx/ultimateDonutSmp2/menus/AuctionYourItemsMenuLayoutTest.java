@@ -26,7 +26,7 @@ class AuctionYourItemsMenuLayoutTest {
 
     @Test
     void titleAndSizeMatchTheReferenceChest() {
-        assertEquals("Auction -> Your Items", shop.getString("YOUR-ITEMS.TITLE"));
+        assertEquals("Auction -> My Listings", shop.getString("YOUR-ITEMS.TITLE"));
         assertEquals(54, shop.getInt("YOUR-ITEMS.SIZE"));
         assertEquals(18, shop.getInt("YOUR-ITEMS.UNLOCKED-SLOTS"));
         assertEquals(45, shop.getInt("YOUR-ITEMS.DONUT-PLUS-SLOTS"));
@@ -41,7 +41,7 @@ class AuctionYourItemsMenuLayoutTest {
     void emptyListSlotsMatchScreenshot7() {
         assertEquals("GRAY_STAINED_GLASS_PANE", shop.getString("YOUR-ITEMS.EMPTY-SLOT.MATERIAL"));
         assertEquals("&fList", shop.getString("YOUR-ITEMS.EMPTY-SLOT.NAME"));
-        assertEquals(List.of("&o&7Click to sell an item"), shop.getStringList("YOUR-ITEMS.EMPTY-SLOT.LORE"));
+        assertEquals(List.of("&o&7Put an item up for sale"), shop.getStringList("YOUR-ITEMS.EMPTY-SLOT.LORE"));
         assertEquals("GRAY_STAINED_GLASS_PANE", shop.getString("YOUR-ITEMS.SELL-NOW-BUTTON.MATERIAL"));
         assertEquals("&fList", shop.getString("YOUR-ITEMS.SELL-NOW-BUTTON.NAME"));
         assertEquals(0, shop.getInt("YOUR-ITEMS.SELL-NOW-BUTTON.SLOT"));
@@ -52,13 +52,13 @@ class AuctionYourItemsMenuLayoutTest {
         assertEquals("RED_STAINED_GLASS_PANE", shop.getString("YOUR-ITEMS.LOCKED-SLOT.MATERIAL"));
         assertEquals("&cLocked", shop.getString("YOUR-ITEMS.LOCKED-SLOT.NAME"));
         assertEquals(
-                List.of("&fBuy Donut&b+&f for more auction slots"),
+                List.of("&fMore slots come with Donut&b+"),
                 shop.getStringList("YOUR-ITEMS.LOCKED-SLOT.LORE")
         );
         assertEquals("RED_STAINED_GLASS_PANE", shop.getString("YOUR-ITEMS.LOCKED-PLUS-SLOT.MATERIAL"));
         assertEquals("&cLocked", shop.getString("YOUR-ITEMS.LOCKED-PLUS-SLOT.NAME"));
         assertEquals(
-                List.of("&fBuy Donut&b++&f for even more auction slots"),
+                List.of("&fEven more slots come with Donut&b++"),
                 shop.getStringList("YOUR-ITEMS.LOCKED-PLUS-SLOT.LORE")
         );
         assertTrue(shop.getStringList("YOUR-ITEMS.LOCKED-SLOT.LORE").get(0).contains("Donut&b+"));
@@ -69,14 +69,14 @@ class AuctionYourItemsMenuLayoutTest {
 
     @Test
     void controlRowMatchesScreenshots1To6() {
-        assertButton("FILTER", 47, "HOPPER", "&fFilter", List.of("&o&7Click to change"));
-        assertButton("QUICK-BUY", 48, "ENDER_CHEST", "&fQuick Buy", List.of("&o&7Click to view"));
-        assertButton("AUCTION", 49, "ANVIL", "&fAuction", List.of("&o&7Click to view"));
-        assertButton("SEARCH", 50, "OAK_SIGN", "&fSearch", List.of("&o&7Click to search"));
+        assertButton("FILTER", 47, "HOPPER", "&fFilter", List.of("&o&7Next option"));
+        assertButton("QUICK-BUY", 48, "ENDER_CHEST", "&fQuick Buy", List.of("&o&7Open it"));
+        assertButton("AUCTION", 49, "ANVIL", "&fAuction", List.of("&o&7Open it"));
+        assertButton("SEARCH", 50, "OAK_SIGN", "&fSearch", List.of("&o&7Start a search"));
         assertButton("TRANSACTIONS", 51, "WRITABLE_BOOK", "&fTransactions",
-                List.of("&o&7Click to view your transactions"));
-        assertButton("NEXT", 53, "ARROW", "&fNext page", List.of("&o&7Click to view next page"));
-        assertButton("PREV", 45, "ARROW", "&fPrevious page", List.of("&o&7Click to view previous page"));
+                List.of("&o&7What you bought and sold"));
+        assertButton("NEXT", 53, "ARROW", "&fNext page", List.of("&o&7One page forward"));
+        assertButton("PREV", 45, "ARROW", "&fPrevious page", List.of("&o&7One page back"));
     }
 
     @Test

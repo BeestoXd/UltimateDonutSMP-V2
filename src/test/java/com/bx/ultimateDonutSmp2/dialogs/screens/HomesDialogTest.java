@@ -10,25 +10,25 @@ class HomesDialogTest {
 
     @Test
     void slotsUnderTierOneRequireDonutPlus() {
-        assertEquals("Buy Donut&#00A4FC+ &7for more home slots",
+        assertEquals("More homes come with Donut&#00A4FC+",
                 HomesDialog.defaultLockedTooltipForSlot(3, TIERS));
-        assertEquals("Buy Donut&#00A4FC+ &7for more home slots",
+        assertEquals("More homes come with Donut&#00A4FC+",
                 HomesDialog.defaultLockedTooltipForSlot(8, TIERS));
     }
 
     @Test
     void slotsUnderTierTwoRequireDonutPlusPlus() {
-        assertEquals("Buy Donut&#00A4FC++ &7for more home slots",
+        assertEquals("More homes come with Donut&#00A4FC++",
                 HomesDialog.defaultLockedTooltipForSlot(9, TIERS));
-        assertEquals("Buy Donut&#00A4FC++ &7for more home slots",
+        assertEquals("More homes come with Donut&#00A4FC++",
                 HomesDialog.defaultLockedTooltipForSlot(26, TIERS));
     }
 
     @Test
     void slotsUnderTierThreeRequireDonutPlusPlusPlus() {
-        assertEquals("Buy Donut&#00A4FC+++ &7for more home slots",
+        assertEquals("More homes come with Donut&#00A4FC+++",
                 HomesDialog.defaultLockedTooltipForSlot(27, TIERS));
-        assertEquals("Buy Donut&#00A4FC+++ &7for more home slots",
+        assertEquals("More homes come with Donut&#00A4FC+++",
                 HomesDialog.defaultLockedTooltipForSlot(89, TIERS));
     }
 }

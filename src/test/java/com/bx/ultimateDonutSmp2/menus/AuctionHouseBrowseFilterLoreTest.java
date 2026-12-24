@@ -30,7 +30,7 @@ class AuctionHouseBrowseFilterLoreTest {
         YamlConfiguration auction = new YamlConfiguration();
         auction.load(Path.of("src/main/resources/auction-house.yml").toFile());
         assertEquals("&fFilter", auction.getString("GUI.BROWSE.CONTROLS.FILTER.NAME"));
-        assertEquals(List.of("&o&7Click to change"), auction.getStringList("GUI.BROWSE.CONTROLS.FILTER.LORE"));
+        assertEquals(List.of("&o&7Next option"), auction.getStringList("GUI.BROWSE.CONTROLS.FILTER.LORE"));
         assertFalse(auction.getStringList("GUI.BROWSE.CONTROLS.FILTER.LORE").stream()
                 .anyMatch(line -> line.contains("Lowest Price")));
     }
@@ -40,11 +40,11 @@ class AuctionHouseBrowseFilterLoreTest {
         List<String> lore = AuctionHouseMenuSupport.browseFilterLore(
                 AuctionSort.PRICE_LOWEST,
                 DESIGN_SORTS,
-                List.of("&o&7Click to change")
+                List.of("&o&7Next option")
         );
         assertEquals(
                 List.of(
-                        "&o&7Click to change",
+                        "&o&7Next option",
                         "",
                         "&f▪ Lowest Price",
                         "&8▪ Highest Price",
@@ -59,12 +59,12 @@ class AuctionHouseBrowseFilterLoreTest {
         assertEquals("&f▪ Highest Price", AuctionHouseMenuSupport.browseFilterLore(
                 AuctionSort.PRICE_HIGHEST,
                 DESIGN_SORTS,
-                List.of("&o&7Click to change")
+                List.of("&o&7Next option")
         ).get(3));
         assertEquals("&f▪ Recently Listed", AuctionHouseMenuSupport.browseFilterLore(
                 AuctionSort.NEWEST,
                 DESIGN_SORTS,
-                List.of("&o&7Click to change")
+                List.of("&o&7Next option")
         ).get(4));
     }
 
@@ -73,9 +73,9 @@ class AuctionHouseBrowseFilterLoreTest {
         List<String> lore = AuctionHouseMenuSupport.browseFilterLore(
                 AuctionSort.PRICE_LOWEST,
                 DESIGN_SORTS,
-                List.of("&o&7Click to change")
+                List.of("&o&7Next option")
         );
-        assertTrue(lore.get(0).contains("Click to change"));
+        assertTrue(lore.get(0).contains("Next option"));
         assertEquals(5, lore.size());
     }
 
@@ -85,11 +85,11 @@ class AuctionHouseBrowseFilterLoreTest {
         List<String> lore = AuctionHouseMenuSupport.browseFilterLore(
                 AuctionSort.EXPIRING_SOON,
                 allowed,
-                List.of("&o&7Click to change")
+                List.of("&o&7Next option")
         );
         assertEquals(
                 List.of(
-                        "&o&7Click to change",
+                        "&o&7Next option",
                         "",
                         "&8▪ Lowest Price",
                         "&8▪ Highest Price",

@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.amethyst.AmethystToolAppearance;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.ShopManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -242,7 +243,7 @@ public class PurchaseShopMenu extends BaseMenu {
 
     static boolean isShopPriceLine(String line) {
         String plain = ColorUtils.normalizeLabel(ColorUtils.strip(line));
-        if (plain.isEmpty() || plain.contains("self destruct")) {
+        if (plain.isEmpty() || AmethystToolAppearance.isTimerLine(plain)) {
             return false;
         }
         return plain.contains("shards") && plain.matches(".*\\d.*");

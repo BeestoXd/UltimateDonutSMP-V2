@@ -32,7 +32,7 @@ SHARD-STORE:
       HEAD-TEXTURE: ""
       NAME: "&fRanks"
       LORE:
-        - "&fClick to view"
+        - "&fHave a look"
 
   PICKAXE-SILK:
     CURRENCY: SHARD
@@ -52,7 +52,7 @@ SHARD-STORE:
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cSelf Destruct: 24h"
+      - "&cLasts 24h"
       - "&#A303F91.5K Shards"
     COMMAND: ""
     AMETHYST-TOOL: DRILL
@@ -82,7 +82,7 @@ SHARD-STORE:
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cSelf Destruct: 24h"
+      - "&cLasts 24h"
       - "&#A303F91.5K Shards"
     COMMAND: ""
     AMETHYST-TOOL: DRILL
@@ -110,7 +110,7 @@ SHARD-STORE:
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cSelf Destruct: 24h"
+      - "&cLasts 24h"
       - "&#A303F91.5K Shards"
     COMMAND: ""
     AMETHYST-TOOL: CHOPPER
@@ -130,7 +130,7 @@ SHARD-STORE:
       - "EFFICIENCY:5"
       - "UNBREAKING:3"
       - "MENDING:1"
-    DISPLAY-NAME: "&#A303F9Shard Sell Axe"
+    DISPLAY-NAME: "&#A303F9Shard Selling Axe"
     SLOT: 3
     UNIT-PRICE: 1500
     LORE:
@@ -138,7 +138,7 @@ SHARD-STORE:
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cSelf Destruct: 24h"
+      - "&cLasts 24h"
       - "&#A303F91.5K Shards"
     COMMAND: ""
     AMETHYST-TOOL: SELL_AXE
@@ -168,7 +168,7 @@ SHARD-STORE:
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cSelf Destruct: 24h"
+      - "&cLasts 24h"
       - "&#A303F91.5K Shards"
     COMMAND: ""
     AMETHYST-TOOL: SHOVEL
@@ -198,7 +198,7 @@ SHARD-STORE:
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cSelf Destruct: 24h"
+      - "&cLasts 24h"
       - "&#A303F91.5K Shards"
     COMMAND: ""
     AMETHYST-TOOL: SHOVEL
@@ -218,7 +218,7 @@ SHARD-STORE:
     SLOT: 6
     UNIT-PRICE: 250
     LORE:
-      - "&cSelf Destructs in 24h"
+      - "&cLasts 24h"
       - "&#A303F9250 Shards"
     POTION-EFFECTS:
       - "haste:1:9600"
@@ -962,7 +962,7 @@ QUICK-BUY:
 
   # Action bar message displayed above the hotbar when purchasing an item
   # Placeholders: {amount}, {item}, {price}, {price_formatted}
-  ACTIONBAR-TEXT: "&fYou bought {amount} {item} for &a$ &f{price}"
+  ACTIONBAR-TEXT: "&fYours: {amount} {item} for &a$ &f{price}"
 
   # Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED.
   PURCHASE-SOUND: "minecraft:entity.experience_orb.pickup|1.0|1.0"
@@ -1050,17 +1050,17 @@ QUICK-BUY:
   # Configuration for empty grid slots (slots 0-44)
   EMPTY-SLOT:
     MATERIAL: GRAY_STAINED_GLASS_PANE
-    NAME: '&fEmpty'
+    NAME: '&fFree Slot'
     LORE:
-    - '&o&7Click to choose'
-    - '&o&7an item to buy'
+    - '&o&7Pick what you'
+    - '&o&7buy most often'
 
   # Item display and pricing lore formats for pinned quick buy items
   ITEM:
     PRICE-FORMAT: '&a$ &f{price}'
-    OUT-OF-STOCK: '&cOut of stock'
-    EDIT-REMOVE-LORE: '&o&7Click to remove'
-    EDIT-RESTORE-LORE: '&o&7Click to add back'
+    OUT-OF-STOCK: '&cSold out'
+    EDIT-REMOVE-LORE: '&o&7Take it off'
+    EDIT-RESTORE-LORE: '&o&7Put it back'
 
   # Bottom navigation buttons in Quick Buy GUI
   BUTTONS:
@@ -1068,40 +1068,40 @@ QUICK-BUY:
       SLOT: 47
       MATERIAL: HOPPER
       NAME: '&fFilter'
-      LORE: '&o&7Click to change'
+      LORE: '&o&7Next option'
     REFRESH:
       SLOT: 48
       MATERIAL: ENDER_CHEST
       NAME: '&fQuick Buy'
       LORE:
-      - '&o&7Click to refresh prices'
+      - '&o&7Load the prices again'
     AUCTION:
       SLOT: 49
       MATERIAL: ANVIL
       NAME: '&fAuction'
       LORE:
-      - '&o&7Click to view'
+      - '&o&7Open it'
     SEARCH:
       SLOT: 50
       MATERIAL: OAK_SIGN
       NAME: '&fSearch'
       LORE:
-      - '&o&7Click to search'
+      - '&o&7Start a search'
       ACTIVE-QUERY-LORE:
       - '&7Current: &e{query}'
       - '&8Right-click to clear'
     YOUR-ITEMS:
       SLOT: 51
       MATERIAL: CHEST
-      NAME: '&fYour Items'
+      NAME: '&fMy Listings'
       LORE:
-      - '&o&7Click to view'
+      - '&o&7Open it'
     EDIT:
       SLOT: 53
       MATERIAL: STICK
       NAME: '&fEdit'
-      LORE-NORMAL: '&o&7Click to edit'
-      LORE-EDITING: '&o&7Click to save changes'
+      LORE-NORMAL: '&o&7Change what is in here'
+      LORE-EDITING: '&o&7Keep the changes'
 
   # Default pinned items for Quick Buy (leave commented out for an empty grid like default DonutSMP)
   # DEFAULT-ENTRIES:
@@ -1134,11 +1134,11 @@ QUICK-BUY:
   #     MATERIAL: ELYTRA
   #     AMOUNT: 1
 
-# Auction -> Your Items menu configuration
+# Auction -> My Listings menu configuration
 # Page 1 (free rank): 18 List slots + 27 Donut+ locks. Page 2: 45 Donut++ locks
 # (all five content rows), Previous page on the left. Visual slots follow rank, not listing limit.
 YOUR-ITEMS:
-  TITLE: 'Auction -> Your Items'
+  TITLE: 'Auction -> My Listings'
   SIZE: 54
   UNLOCKED-SLOTS: 18
   DONUT-PLUS-SLOTS: 45
@@ -1148,57 +1148,57 @@ YOUR-ITEMS:
     MATERIAL: GRAY_STAINED_GLASS_PANE
     NAME: '&fList'
     LORE:
-    - '&o&7Click to sell an item'
+    - '&o&7Put an item up for sale'
   EMPTY-SLOT:
     MATERIAL: GRAY_STAINED_GLASS_PANE
     NAME: '&fList'
     LORE:
-    - '&o&7Click to sell an item'
+    - '&o&7Put an item up for sale'
   LOCKED-SLOT:
     MATERIAL: RED_STAINED_GLASS_PANE
     NAME: '&cLocked'
     LORE:
-    - '&fBuy Donut&b+&f for more auction slots'
+    - '&fMore slots come with Donut&b+'
   LOCKED-PLUS-SLOT:
     MATERIAL: RED_STAINED_GLASS_PANE
     NAME: '&cLocked'
     LORE:
-    - '&fBuy Donut&b++&f for even more auction slots'
+    - '&fEven more slots come with Donut&b++'
   ACTIVE-ITEM:
     PRICE-FORMAT: '&7Price: &a${price}'
     EXPIRES-FORMAT: '&7Expires in: &e{time}'
-    CANCEL-LORE: '&cClick to cancel listing'
+    CANCEL-LORE: '&cTake it off the market'
   BUTTONS:
     PREV:
       SLOT: 45
       MATERIAL: ARROW
       NAME: '&fPrevious page'
       LORE:
-      - '&o&7Click to view previous page'
+      - '&o&7One page back'
     FILTER:
       SLOT: 47
       MATERIAL: HOPPER
       NAME: '&fFilter'
       LORE:
-      - '&o&7Click to change'
+      - '&o&7Next option'
     QUICK-BUY:
       SLOT: 48
       MATERIAL: ENDER_CHEST
       NAME: '&fQuick Buy'
       LORE:
-      - '&o&7Click to view'
+      - '&o&7Open it'
     AUCTION:
       SLOT: 49
       MATERIAL: ANVIL
       NAME: '&fAuction'
       LORE:
-      - '&o&7Click to view'
+      - '&o&7Open it'
     SEARCH:
       SLOT: 50
       MATERIAL: OAK_SIGN
       NAME: '&fSearch'
       LORE:
-      - '&o&7Click to search'
+      - '&o&7Start a search'
       ACTIVE-QUERY-LORE:
       - '&7Current: &e{query}'
       - '&8Right-click to clear'
@@ -1207,17 +1207,17 @@ YOUR-ITEMS:
       MATERIAL: WRITABLE_BOOK
       NAME: '&fTransactions'
       LORE:
-      - '&o&7Click to view your transactions'
+      - '&o&7What you bought and sold'
     NEXT:
       SLOT: 53
       MATERIAL: ARROW
       NAME: '&fNext page'
       LORE:
-      - '&o&7Click to view next page'
+      - '&o&7One page forward'
 
-# Click to sell an item (5-slot hopper menu) configuration
+# Put an item up for sale (5-slot hopper menu) configuration
 INSERT-ITEM:
-  TITLE: 'Click to sell an item'
+  TITLE: 'Put an item up for sale'
   DECLINE-BUTTON:
     SLOT: 0
     MATERIAL: RED_STAINED_GLASS_PANE
@@ -1229,7 +1229,7 @@ INSERT-ITEM:
     MATERIAL: LIME_STAINED_GLASS_PANE
     NAME: '&fConfirm'
     LORE:
-    - '&o&7Click to confirm'
+    - '&o&7Yes, go ahead'
   ESTIMATED-PRICE-FORMAT: '&a$ &f{price}'
 
 # Confirm Listing (27-slot chest menu) configuration
@@ -1250,8 +1250,8 @@ CONFIRM-LISTING:
     - '&o&7Click to sell'
   PREVIEW-ITEM:
     SLOT: 13
-    NOTICE-LINE-1: '&fYou''re going to sell'
-    NOTICE-LINE-2: '&fthis item for &#00FC00$ &#00FC00{price}'
+    NOTICE-LINE-1: '&fPlayers can buy this'
+    NOTICE-LINE-2: '&ffrom you for &#00FC00$ &#00FC00{price}'
 
 # Transactions log (54-slot chest menu) configuration
 TRANSACTIONS:
@@ -1274,13 +1274,13 @@ TRANSACTIONS:
       MATERIAL: WRITABLE_BOOK
       NAME: '&fTransactions'
       LORE:
-      - '&o&7Click to refresh'
+      - '&o&7Load the list again'
     SEARCH:
       SLOT: 50
       MATERIAL: OAK_SIGN
       NAME: '&fSearch'
       LORE:
-      - '&o&7Click to search'
+      - '&o&7Start a search'
       ACTIVE-QUERY-LORE:
       - '&7Current: &e{query}'
       - '&8Right-click to clear'
@@ -1301,4 +1301,4 @@ TRANSACTIONS:
       MATERIAL: ARROW
       NAME: '&fBack'
       LORE:
-      - '&7Return to Your Items'
+      - '&7Back to My Listings'

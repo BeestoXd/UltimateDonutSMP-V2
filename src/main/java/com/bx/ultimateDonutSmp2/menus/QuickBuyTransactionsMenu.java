@@ -151,7 +151,7 @@ public class QuickBuyTransactionsMenu extends BaseMenu {
         if (backSlot >= 0 && backSlot < 54) {
             Material backMat = ItemUtils.parseMaterial(shopCfg.getString("TRANSACTIONS.BUTTONS.BACK.MATERIAL", "ARROW"));
             String backName = shopCfg.getString("TRANSACTIONS.BUTTONS.BACK.NAME", "&fBack");
-            List<String> backLore = ItemUtils.readLore(shopCfg, "TRANSACTIONS.BUTTONS.BACK.LORE", List.of("&7Return to Your Items"));
+            List<String> backLore = ItemUtils.readLore(shopCfg, "TRANSACTIONS.BUTTONS.BACK.LORE", List.of("&7Back to My Listings"));
             set(backSlot, ItemUtils.createItem(backMat, backName, backLore));
         }
 
@@ -176,14 +176,14 @@ public class QuickBuyTransactionsMenu extends BaseMenu {
         int refreshSlot = shopCfg.getInt("TRANSACTIONS.BUTTONS.REFRESH.SLOT", REFRESH_SLOT);
         Material refreshMat = ItemUtils.parseMaterial(shopCfg.getString("TRANSACTIONS.BUTTONS.REFRESH.MATERIAL", "WRITABLE_BOOK"));
         String refreshName = shopCfg.getString("TRANSACTIONS.BUTTONS.REFRESH.NAME", "&fTransactions");
-        List<String> refreshLore = ItemUtils.readLore(shopCfg, "TRANSACTIONS.BUTTONS.REFRESH.LORE", List.of("&o&7Click to refresh"));
+        List<String> refreshLore = ItemUtils.readLore(shopCfg, "TRANSACTIONS.BUTTONS.REFRESH.LORE", List.of("&o&7Load the list again"));
         set(refreshSlot, ItemUtils.createItem(refreshMat, refreshName, refreshLore));
 
         // Search
         int searchSlot = shopCfg.getInt("TRANSACTIONS.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
         Material searchMat = ItemUtils.parseMaterial(shopCfg.getString("TRANSACTIONS.BUTTONS.SEARCH.MATERIAL", "OAK_SIGN"));
         String searchName = shopCfg.getString("TRANSACTIONS.BUTTONS.SEARCH.NAME", "&fSearch");
-        List<String> searchLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "TRANSACTIONS.BUTTONS.SEARCH.LORE", List.of("&o&7Click to search")));
+        List<String> searchLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "TRANSACTIONS.BUTTONS.SEARCH.LORE", List.of("&o&7Start a search")));
         searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery, ItemUtils.readLore(
                 shopCfg, "TRANSACTIONS.BUTTONS.SEARCH.ACTIVE-QUERY-LORE",
                 List.of("&7Current: &e{query}", "&8Right-click to clear"))));

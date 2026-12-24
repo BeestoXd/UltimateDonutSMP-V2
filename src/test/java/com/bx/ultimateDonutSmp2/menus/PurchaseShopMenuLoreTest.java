@@ -67,7 +67,7 @@ class PurchaseShopMenuLoreTest {
                 "Shards"
         );
 
-        assertEquals(List.of("&cSelf Destructs in 24h", "&#A303F9250 Shards"), lore);
+        assertEquals(List.of("&cLasts 24h", "&#A303F9250 Shards"), lore);
         assertFalse(lore.stream().anyMatch(line -> line.contains("BUY PRICE")));
         assertFalse(lore.stream().anyMatch(line -> line.contains("No Effects")));
     }

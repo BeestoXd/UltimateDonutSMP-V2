@@ -37,7 +37,7 @@ public class QuickBuyInsertItemMenu extends BaseMenu {
         super(
                 plugin,
                 plugin.getConfigManager().getShop().getString("INSERT-ITEM.TITLE",
-                        plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.INSERT_ITEM_TITLE", "Click to sell an item")),
+                        plugin.getConfigManager().getMessageOrDefault("QUICK_BUY.INSERT_ITEM_TITLE", "Put an item up for sale")),
                 InventoryType.HOPPER
         );
     }

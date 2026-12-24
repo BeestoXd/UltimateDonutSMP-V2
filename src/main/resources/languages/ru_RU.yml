@@ -166,7 +166,7 @@ MENUS:
       - "&7Идентификатор листинга: &f#{id}"
       - ''
       MANAGE: "&eНажмите для управления"
-      BUY: "&eНажмите для покупки"
+      BUY: "&eКупить этот предмет"
       MONEY_CLAIM_NAME: "Получение {money_color}{money_name}"
       MONEY_CLAIM_LORE:
       - "&7Amount: {amount}"
@@ -290,7 +290,7 @@ MENUS:
         LORE:
         - "&7Просмотр участников команды."
   PLAYER-STATS-MENU:
-    TITLE: "&8{username} Stats"
+    TITLE: "&8Статистика {username}"
     BUTTONS:
       MONEY:
         DISPLAY-NAME: "&#00FC88Money"
@@ -313,21 +313,21 @@ MENUS:
         LORE:
         - '&7{value}'
       PLACED:
-        DISPLAY-NAME: "&#00FC88Blocks Placed"
+        DISPLAY-NAME: "&#00FC88Поставлено блоков"
         LORE:
         - '&7{value}'
       MINED:
-        DISPLAY-NAME: "&#00FC88Blocks Broken"
+        DISPLAY-NAME: "&#00FC88Добыто блоков"
         LORE:
         - '&7{value}'
       MOB_KILLS:
-        DISPLAY-NAME: "&#00FC88Mobs Killed"
+        DISPLAY-NAME: "&#00FC88Убито мобов"
         LORE:
         - '&7{value}'
     CLOSE-BUTTON:
       DISPLAY-NAME: '&cНазад'
       LORE:
-      - '&fНажмите, чтобы вернуться'
+      - '&fВернуться'
   PREFERENCES-MENU:
     TITLE: '&8Settings'
     BUTTONS:
@@ -662,11 +662,11 @@ MENUS:
     TARGET-BUTTON:
       NAME: '&#00fc88{player}'
       LORE:
-      - "&fBounty: &7${price}"
+      - "&fНаграда: &7${price}"
     PREVIOUS-PAGE-BUTTON:
       NAME: "&fПредыдущая страница"
       LORE:
-      - "&o&7Нажмите, чтобы открыть предыдущую страницу"
+      - "&o&7На страницу назад"
     ORDER-BUTTON:
       NAME: "&fСортировка"
       LORE-AMOUNT:
@@ -676,18 +676,18 @@ MENUS:
     RELOAD-BUTTON:
       NAME: "&fНаграды"
       LORE:
-      - "&fНажмите для обновления"
+      - "&fЗагрузить список заново"
       - ''
-      - "&7Назначить награду:"
-      - "&7/bounty добавить (игрок) (количество)"
+      - "&7Чтобы назначить награду:"
+      - "&7/bounty add [player] [amount]"
     FIND-BUTTON:
       NAME: "&fПоиск"
       LORE:
-      - "&7Нажмите, чтобы начать поиск"
+      - "&7Начать поиск"
     NEXT-PAGE-BUTTON:
       NAME: "&fСледующая страница"
       LORE:
-      - "&o&7Нажмите, чтобы открыть следующую страницу"
+      - "&o&7На страницу вперёд"
     SEARCH_SIGN:
       lines:
       - ''
@@ -699,7 +699,7 @@ MENUS:
       SEARCH:
         TITLE: "Поиск наград"
         INPUT: "Поиск"
-        CANCEL: "&cCancel!"
+        CANCEL: "&cОтмена"
         SUBMIT: "&aПоиск"
   BOUNTY-PROMPT-MENU:
     TITLE: "&8Назначить награду?"
@@ -1094,7 +1094,7 @@ CONFIG:
           FILTER:
             NAME: "&fFilter"
             LORE:
-            - "&o&7Нажмите, чтобы изменить"
+            - "&o&7Следующий вариант"
           REFRESH:
             NAME: "&fAuction"
             LORE:
@@ -1102,11 +1102,11 @@ CONFIG:
           SEARCH:
             NAME: "&fSearch"
             LORE:
-            - "&o&7Нажмите для поиска"
+            - "&o&7Начать поиск"
           PLAYER_ITEMS:
-            NAME: "&fВаши предметы"
+            NAME: "&fМои лоты"
             LORE:
-            - "&o&7Нажмите для просмотра"
+            - "&o&7Открыть"
           NEXT:
             NAME: "&fNext page"
             LORE:
@@ -1116,13 +1116,13 @@ CONFIG:
           QUICK_BUY:
             NAME: "&fБыстрая покупка"
             LORE:
-            - "&o&7Нажмите для просмотра"
+            - "&o&7Открыть"
       CONFIRM_PURCHASE:
         PREVIEW_LORE: '&8Нажмите, чтобы заглянуть внутрь'
       MY_LISTINGS:
-        TITLE: "Аукцион -> Ваши предметы"
+        TITLE: "Аукцион -> Мои лоты"
       CLAIMS:
-        TITLE: "Аукцион -> Ваши предметы"
+        TITLE: "Аукцион -> Мои лоты"
   RTP:
     MESSAGES:
       DISABLED: "&cСлучайная телепортация сейчас отключена."
@@ -1191,7 +1191,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Powered by amethyst energy'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Осталось времени"
         - '&#BDC3C7{time}'
       CHOPPER:
         NAME: '&#9B59B6&lАметистовый топор дровосека'
@@ -1199,7 +1199,7 @@ CONFIG:
         - '&#BDC3C7Chops entire trees &einstantly'
         - '&#BDC3C7Vein-style breaking'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Осталось времени"
         - '&#BDC3C7{time}'
       SELL-AXE:
         NAME: '&#9B59B6&lАметистовый топор торговца'
@@ -1207,7 +1207,7 @@ CONFIG:
         - '&#BDC3C7Продаёт всё содержимое сундука сразу'
         - '&#BDC3C7Right-click a chest to sell'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Осталось времени"
         - '&#BDC3C7{time}'
       SHOVEL:
         NAME: '&#9B59B6&lAmethyst shovel'
@@ -1215,7 +1215,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Only for soft terrain blocks'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Осталось времени"
         - '&#BDC3C7{time}'
       BUCKET:
         NAME: '&#9B59B6&lAmethyst bucket'
@@ -1223,7 +1223,7 @@ CONFIG:
         - '&#BDC3C7Впитывает &e27 блоков воды &7за раз'
         - '&#BDC3C7Right-click water to drain'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Осталось времени"
         - '&#BDC3C7{time}'
       SHARD-BOOSTER:
         NAME: '&#9B59B6&lShard booster'
@@ -1233,7 +1233,7 @@ CONFIG:
         - ''
         - '&#BDC3C7Drink to &eactivate'
         - ''
-        - "&#9B59B6✦ Self destruct"
+        - "&#9B59B6✦ Осталось времени"
         - '&#BDC3C7{time}'
     AMETHYST-MESSAGES:
       PREFIX: "&#9B59B6[Amethyst] &r"
@@ -2357,7 +2357,7 @@ MESSAGES:
     NOTHING-TO-REVOKE: "&cТы ещё не принял правила голосового чата."
     PLAYERS-ONLY: "&cТолько игроки могут использовать эту команду."
   QUICK_BUY:
-    ACTION_BAR: '&fВы купили {amount} {item} за &a$ &f{price}'
+    ACTION_BAR: '&fВаше: {amount} {item} за &a$ &f{price}'
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: "&c☠ "
@@ -3624,24 +3624,24 @@ QUICK_BUY:
   EMPTY_SLOT_LORE: '&o&7Нажмите, чтобы назначить предмет'
   NOT_ENOUGH_MONEY: '&cУ вас недостаточно денег для покупки этого предмета.'
   NOT_AVAILABLE: '&cЭтот предмет сейчас недоступен для покупки.'
-  INVENTORY_FULL: '&cВаш инвентарь полон!'
+  INVENTORY_FULL: '&cСначала освободите место в инвентаре.'
   BOUGHT_SUCCESS: '&aУспешно куплено {amount}x {item} за ${price}!'
-  ACTION_BAR: '&fВы купили {amount} {item} за &a$ &f{price}'
+  ACTION_BAR: '&fВаше: {amount} {item} за &a$ &f{price}'
   SAVED: '&aРасположение быстрой покупки сохранено.'
   INSERT_ITEM_TITLE: 'Вставьте предмет'
   NO_ITEM_INSERTED: '&cПожалуйста, вставьте предмет для продажи.'
   CONFIRM_LISTING_TITLE: 'Подтверждение продажи'
   LISTED_SUCCESS: '&aУспешно выставлен {item} за ${price}!'
   TRANSACTIONS_TITLE: 'Транзакции (Страница {page})'
-  YOUR_ITEMS_TITLE: 'Аукцион -> Ваши предметы'
+  YOUR_ITEMS_TITLE: 'Аукцион -> Мои лоты'
   BEDROCK:
-    CATALOGUE_TITLE: Выбрать предмет
+    CATALOGUE_TITLE: 'Выберите предмет'
     CATALOGUE_PAGE: "Страница {page}/{pages}."
     CATALOGUE_SEARCHING: "Поиск: {query}. Страница {page}/{pages}."
     CATALOGUE_EMPTY: "Ничего не найдено по запросу {query}."
     SEARCH_TITLE: Поиск предметов
     SEARCH_INPUT: Название предмета
-    AMOUNT_TITLE: Сколько купить?
+    AMOUNT_TITLE: 'Сколько вам нужно?'
     AMOUNT_INPUT: "Количество (макс. {max})"
     AMOUNT_INVALID: Введите целое число.
     ENCHANT_TITLE: Выбрать чары

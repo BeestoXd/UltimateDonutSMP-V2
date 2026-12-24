@@ -74,13 +74,13 @@ GUI:
         MATERIAL: HOPPER
         NAME: '&fFilter'
         LORE:
-          - '&o&7Click to change'
+          - '&o&7Next option'
       QUICK_BUY:
         SLOT: 48
         MATERIAL: ENDER_CHEST
         NAME: '&fQuick Buy'
         LORE:
-          - '&o&7Click to view'
+          - '&o&7Open it'
       REFRESH:
         SLOT: 49
         MATERIAL: ANVIL
@@ -92,13 +92,13 @@ GUI:
         MATERIAL: OAK_SIGN
         NAME: '&fSearch'
         LORE:
-          - '&o&7Click to search'
+          - '&o&7Start a search'
       PLAYER_ITEMS:
         SLOT: 51
         MATERIAL: CHEST
-        NAME: '&fYour Items'
+        NAME: '&fMy Listings'
         LORE:
-          - '&o&7Click to view'
+          - '&o&7Open it'
       NEXT:
         SLOT: 53
         MATERIAL: ARROW
@@ -106,11 +106,11 @@ GUI:
         LORE:
           - '&7Go to page &f{page}'
   MY_LISTINGS:
-    TITLE: 'Auction -> Your Items'
+    TITLE: 'Auction -> My Listings'
     SIZE: 54
     ITEMS_PER_PAGE: 45
   CLAIMS:
-    TITLE: 'Auction -> Your Items'
+    TITLE: 'Auction -> My Listings'
     SIZE: 54
     ITEMS_PER_PAGE: 45
 

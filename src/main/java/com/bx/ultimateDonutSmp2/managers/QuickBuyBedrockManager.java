@@ -169,7 +169,7 @@ public final class QuickBuyBedrockManager implements Listener {
         }
 
         SimpleForm.Builder form = SimpleForm.builder()
-                .title(text("QUICK_BUY.BEDROCK.CATALOGUE_TITLE", "Choose Item"))
+                .title(text("QUICK_BUY.BEDROCK.CATALOGUE_TITLE", "Pick an Item"))
                 .content(content);
         List<Runnable> actions = new ArrayList<>();
 
@@ -391,12 +391,12 @@ public final class QuickBuyBedrockManager implements Listener {
         }
         int max = maxStack(material);
         CustomForm.Builder form = CustomForm.builder()
-                .title(text("QUICK_BUY.BEDROCK.AMOUNT_TITLE", "How many to buy?"))
+                .title(text("QUICK_BUY.BEDROCK.AMOUNT_TITLE", "How many do you want?"))
                 // No separate label component: depending on the Geyser/Floodgate version the
                 // response indexes either include or skip labels, which made asInput(1) fail with
                 // "Expected input on 0, got label" (#285). With the input as the only component
                 // it is always index 0.
-                .input(text("QUICK_BUY.BEDROCK.BUTTON_ADD", "Add to Quick Buy") + "\n" + itemName(material)
+                .input(text("QUICK_BUY.BEDROCK.BUTTON_ADD", "Put in Quick Buy") + "\n" + itemName(material)
                         + "\n" + text("QUICK_BUY.BEDROCK.AMOUNT_INPUT", "Amount (max {max})",
                         "{max}", String.valueOf(max)), "1", "1");
         int generation = draft.generation;

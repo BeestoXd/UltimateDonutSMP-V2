@@ -85,7 +85,7 @@ public class SpawnerFilterMenu extends BaseMenu {
                     lore.add("&7Filter Status: " + filterStatus);
                     lore.add("&7Drop Chance: &e" + String.format(Locale.US, "%.1f%%", drop.chance() * 100.0));
                     lore.add("");
-                    lore.add("&eClick &7to toggle filter");
+                    lore.add("&eSwitch &7this filter on or off");
                 } else {
                     for (String line : rawLore) {
                         lore.add(line.replace("{filter_status}", filterStatus)

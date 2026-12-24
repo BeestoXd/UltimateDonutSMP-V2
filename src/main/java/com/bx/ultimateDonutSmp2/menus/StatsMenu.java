@@ -222,8 +222,8 @@ public class StatsMenu extends BaseMenu {
 
     static String configuredTitle(UltimateDonutSmp2 plugin, String targetName) {
         String template = plugin != null && plugin.getConfigManager() != null && plugin.getConfigManager().getMenus() != null
-                ? plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8{username} Stats")
-                : "&8{username} Stats";
+                ? plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Stats of {username}")
+                : "&8Stats of {username}";
         String name = targetName == null ? "" : targetName;
         String upper = targetName == null ? "" : targetName.toUpperCase(Locale.ROOT);
         return template

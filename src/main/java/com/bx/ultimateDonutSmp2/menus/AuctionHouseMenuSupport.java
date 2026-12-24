@@ -52,7 +52,7 @@ final class AuctionHouseMenuSupport {
         }
         extraLore.add(ownedByViewer
                 ? language.menu("AUCTION_HOUSE.ENTRY.MANAGE", "&eClick to manage listing")
-                : language.menu("AUCTION_HOUSE.ENTRY.BUY", "&eClick to buy"));
+                : language.menu("AUCTION_HOUSE.ENTRY.BUY", "&eBuy this item"));
         return decorateItem(plugin, listing.item(), manager.describeItem(listing.item()), extraLore);
     }
 
@@ -211,7 +211,7 @@ final class AuctionHouseMenuSupport {
             List<String> prefix
     ) {
         List<String> lore = new ArrayList<>(prefix == null || prefix.isEmpty()
-                ? List.of("&o&7Click to change")
+                ? List.of("&o&7Next option")
                 : prefix);
         lore.add("");
         List<AuctionHouseManager.AuctionSort> sorts = allowed == null || allowed.isEmpty()

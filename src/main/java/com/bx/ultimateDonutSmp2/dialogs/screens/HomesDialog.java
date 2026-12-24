@@ -120,8 +120,8 @@ public final class HomesDialog extends DialogScreen {
                 );
             } else if (index < maxHomes) {
                 screen.button(
-                        config.string(LIST + ".FREE-SLOT-LABEL", "New Home"),
-                        config.string(LIST + ".FREE-SLOT-TOOLTIP", "Click to set new home"),
+                        config.string(LIST + ".FREE-SLOT-LABEL", "Set a Home"),
+                        config.string(LIST + ".FREE-SLOT-TOOLTIP", "Save this spot as a home"),
                         width,
                         DialogActions.HOME_CREATE_PROMPT
                 );
@@ -136,7 +136,7 @@ public final class HomesDialog extends DialogScreen {
 
         if (shown < totalSlots && tierIndex < tiers.length - 1) {
             screen.button(
-                    config.string(LIST + ".EXPAND-LABEL", "Show More"),
+                    config.string(LIST + ".EXPAND-LABEL", "+ More"),
                     null,
                     width,
                     DialogActions.HOMES_PAGE + (tierIndex + 1)
@@ -149,17 +149,17 @@ public final class HomesDialog extends DialogScreen {
     public static String defaultLockedTooltipForSlot(int index, int[] tiers) {
         if (tiers != null && tiers.length >= 4) {
             if (index < tiers[1]) {
-                return "Buy Donut&#00A4FC+ &7for more home slots";
+                return "More homes come with Donut&#00A4FC+";
             } else if (index < tiers[2]) {
-                return "Buy Donut&#00A4FC++ &7for more home slots";
+                return "More homes come with Donut&#00A4FC++";
             } else {
-                return "Buy Donut&#00A4FC+++ &7for more home slots";
+                return "More homes come with Donut&#00A4FC+++";
             }
         }
         if (tiers != null && tiers.length >= 3 && index >= tiers[1]) {
-            return "Buy Donut&#00A4FC++ &7for more home slots";
+            return "More homes come with Donut&#00A4FC++";
         }
-        return "Buy Donut&#00A4FC+ &7for more home slots";
+        return "More homes come with Donut&#00A4FC+";
     }
 
     String lockedTooltip(int index, int[] tiers, Map<String, String> tokens) {
@@ -188,7 +188,7 @@ public final class HomesDialog extends DialogScreen {
     private boolean openCreate(Player player) {
         Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
         return show(player, screen(player)
-                .title(config.string(CREATE + ".TITLE", "Create Home", tokens))
+                .title(config.string(CREATE + ".TITLE", "Save a Home Here", tokens))
                 .externalTitle(config.string(CREATE + ".EXTERNAL-TITLE", null, tokens))
                 .columns(config.columns(CREATE, 2))
                 .item(config.string(CREATE + ".ITEM", "WHITE_BED"))
@@ -256,7 +256,7 @@ public final class HomesDialog extends DialogScreen {
         Map<String, String> tokens = homeTokens(home, index);
         int width = config.buttonWidth(ICON, 96);
         DialogFactory.Screen screen = screen(player)
-                .title(config.string(ICON + ".TITLE", "Choose Icon", tokens))
+                .title(config.string(ICON + ".TITLE", "Icon for This Home", tokens))
                 .externalTitle(config.string(ICON + ".EXTERNAL-TITLE", null, tokens))
                 .columns(config.columns(ICON, 4))
                 .item(iconOf(home))
@@ -273,7 +273,7 @@ public final class HomesDialog extends DialogScreen {
         // exit action is pinned outside that scroll area where it would never be seen.
         screen.button(config.string(ICON + ".LOOKUP-LABEL", "Search"), null, width,
                 DialogActions.HOME_ICON_SEARCH + index);
-        screen.button(config.string(ICON + ".RESET-LABEL", "Default"), null, width,
+        screen.button(config.string(ICON + ".RESET-LABEL", "Usual Icon"), null, width,
                 DialogActions.HOME_ICON_DEFAULT + index);
         screen.button(config.string(ICON + ".RETURN-LABEL", "Back"), null, width,
                 DialogActions.HOME_MANAGE + index);

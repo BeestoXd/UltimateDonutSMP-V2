@@ -27,7 +27,7 @@ class StatsMenuLayoutTest {
 
     @Test
     void fullProfileChestMatchesTheReferenceLayout() {
-        assertEquals("&8{username} Stats", menus.getString("PLAYER-STATS-MENU.TITLE"));
+        assertEquals("&8Stats of {username}", menus.getString("PLAYER-STATS-MENU.TITLE"));
         assertEquals(36, menus.getInt("PLAYER-STATS-MENU.SIZE"));
         assertEquals("RED_STAINED_GLASS_PANE", menus.getString("PLAYER-STATS-MENU.CLOSE-BUTTON.MATERIAL"));
         assertEquals(27, menus.getInt("PLAYER-STATS-MENU.CLOSE-BUTTON.SLOT"));
@@ -49,9 +49,9 @@ class StatsMenuLayoutTest {
                 "KILLS", "&#00FC88Kills",
                 "DEATHS", "&#00FC88Deaths",
                 "PLAYTIME", "&#00FC88Playtime",
-                "PLACED", "&#00FC88Blocks Placed",
-                "MINED", "&#00FC88Blocks Broken",
-                "MOB_KILLS", "&#00FC88Mobs Killed"
+                "PLACED", "&#00FC88Placed Blocks",
+                "MINED", "&#00FC88Mined Blocks",
+                "MOB_KILLS", "&#00FC88Mob Kills"
         );
 
         ConfigurationSection buttons = menus.getConfigurationSection("PLAYER-STATS-MENU.BUTTONS");
@@ -66,13 +66,13 @@ class StatsMenuLayoutTest {
         }
 
         assertEquals("&cBack", menus.getString("PLAYER-STATS-MENU.CLOSE-BUTTON.DISPLAY-NAME"));
-        assertEquals(java.util.List.of("&fClick to return"), menus.getStringList("PLAYER-STATS-MENU.CLOSE-BUTTON.LORE"));
+        assertEquals(java.util.List.of("&fGo back"), menus.getStringList("PLAYER-STATS-MENU.CLOSE-BUTTON.LORE"));
     }
 
     @Test
     void configuredTitlePreservesPlayerNameCasing() {
-        assertEquals("&8BeestoXd Stats", StatsMenu.configuredTitle(null, "BeestoXd"));
-        assertEquals("&8Player123 Stats", StatsMenu.configuredTitle(null, "Player123"));
+        assertEquals("&8Stats of BeestoXd", StatsMenu.configuredTitle(null, "BeestoXd"));
+        assertEquals("&8Stats of Player123", StatsMenu.configuredTitle(null, "Player123"));
     }
 
     private record ExpectedButton(String material, int slot) {

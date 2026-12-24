@@ -70,7 +70,7 @@ public final class QuickBuyItemDialog extends DialogScreen {
     public boolean openSelection(Player player, int targetSlot, String query) {
         List<Material> items = getSelectableMaterials(plugin, query);
         DialogFactory.Screen screen = screen(player)
-                .title("Choose Item")
+                .title("Pick an Item")
                 .columns(4)
                 .input(new DialogConfig.InputSpec("search", "Search", 200, 32, query == null ? "" : query, List.of()))
                 .button("&fSearch", null, 120, DialogActions.QUICK_BUY_SEARCH + targetSlot);
@@ -225,7 +225,7 @@ public final class QuickBuyItemDialog extends DialogScreen {
             }
         }
         DialogFactory.Screen screen = screen(player)
-                .title("How many to buy?")
+                .title("How many do you want?")
                 .item(icon)
                 .text("&fMax per purchase: " + max)
                 .columns(AMOUNT_COLUMNS)
@@ -239,7 +239,7 @@ public final class QuickBuyItemDialog extends DialogScreen {
                 ))
                 .button("&cCancel", null, AMOUNT_BUTTON_WIDTH, DialogActions.QUICK_BUY_CANCEL)
                 .button(
-                        "&fAdd to Quick Buy",
+                        "&fPut in Quick Buy",
                         null,
                         AMOUNT_BUTTON_WIDTH,
                         DialogActions.QUICK_BUY_CONFIRM + targetSlot + "_" + material.name()

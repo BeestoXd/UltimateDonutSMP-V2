@@ -43,7 +43,7 @@ public class OrdersNewMenu extends BaseMenu {
         if (session.getChosenItem() == null) {
             itemDisplay = ItemUtils.createItem(
                     Material.BARRIER,
-                    "&bChoose item",
+                    "&bPick an item",
                     List.of("&7Click to select the item you want to order.")
             );
         } else {

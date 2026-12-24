@@ -456,7 +456,7 @@ public class SpawnerStorageMenu extends BaseMenu {
             String nextTitle = config.getString("SPAWNER-MENUS.STORAGE-MENU.NEXT-PAGE-BUTTON.TITLE", "&fNext page");
             List<String> nextLore = config.getStringList("SPAWNER-MENUS.STORAGE-MENU.NEXT-PAGE-BUTTON.LORE");
             if (nextLore.isEmpty()) {
-                nextLore = List.of("&7&oClick to view next page");
+                nextLore = List.of("&7&oOne page forward");
             }
             set(nextSlot, ItemUtils.createItem(nextMat, nextTitle, nextLore));
         } else {
@@ -473,7 +473,7 @@ public class SpawnerStorageMenu extends BaseMenu {
             String prevTitle = config.getString("SPAWNER-MENUS.STORAGE-MENU.PREVIOUS-PAGE-BUTTON.TITLE", "&fPrevious page");
             List<String> prevLore = config.getStringList("SPAWNER-MENUS.STORAGE-MENU.PREVIOUS-PAGE-BUTTON.LORE");
             if (prevLore.isEmpty()) {
-                prevLore = List.of("&7&oClick to view previous page");
+                prevLore = List.of("&7&oOne page back");
             }
             set(prevSlot, ItemUtils.createItem(prevMat, prevTitle, prevLore));
         } else {

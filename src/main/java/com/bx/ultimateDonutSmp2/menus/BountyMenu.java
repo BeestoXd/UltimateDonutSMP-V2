@@ -223,7 +223,7 @@ public class BountyMenu extends BaseMenu {
 
         List<String> rawLore = menus.getStringList("BOUNTY-BOARD-MENU.TARGET-BUTTON.LORE");
         if (rawLore.isEmpty()) {
-            rawLore = List.of("&fBounty: &7${price}");
+            rawLore = List.of("&fReward: &7${price}");
         }
 
         List<String> lore = rawLore.stream()
@@ -298,7 +298,7 @@ public class BountyMenu extends BaseMenu {
             String prevName = menus.getString("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.NAME", "&fPrevious page");
             List<String> prevLore = menus.getStringList("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.LORE");
             if (prevLore.isEmpty()) {
-                prevLore = List.of("&o&7Click to view previous page");
+                prevLore = List.of("&o&7One page back");
             }
             set(prevSlot, ItemUtils.createItem(prevMaterial, prevName, prevLore));
         }
@@ -326,10 +326,10 @@ public class BountyMenu extends BaseMenu {
         List<String> refreshLore = menus.getStringList("BOUNTY-BOARD-MENU.RELOAD-BUTTON.LORE");
         if (refreshLore.isEmpty()) {
             refreshLore = List.of(
-                    "&fClick to refresh",
+                    "&fLoad the list again",
                     "",
-                    "&7Set a bounty using this:",
-                    "&7/bounty add (player) (amount)"
+                    "&7To put a price on somebody:",
+                    "&7/bounty add [player] [amount]"
             );
         }
         set(refreshSlot, ItemUtils.createItem(refreshMaterial, refreshName, refreshLore));
@@ -340,7 +340,7 @@ public class BountyMenu extends BaseMenu {
         List<String> searchLore = new ArrayList<>();
         List<String> rawSearchLore = menus.getStringList("BOUNTY-BOARD-MENU.FIND-BUTTON.LORE");
         if (rawSearchLore.isEmpty()) {
-            searchLore.add("&7Click to search");
+            searchLore.add("&7Start a search");
         } else {
             searchLore.addAll(rawSearchLore);
         }
@@ -353,7 +353,7 @@ public class BountyMenu extends BaseMenu {
             String nextName = menus.getString("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.NAME", "&fNext page");
             List<String> nextLore = menus.getStringList("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.LORE");
             if (nextLore.isEmpty()) {
-                nextLore = List.of("&o&7Click to view next page");
+                nextLore = List.of("&o&7One page forward");
             }
             set(nextSlot, ItemUtils.createItem(nextMaterial, nextName, nextLore));
         }

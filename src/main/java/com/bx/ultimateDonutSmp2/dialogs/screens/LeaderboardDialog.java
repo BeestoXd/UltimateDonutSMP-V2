@@ -61,7 +61,7 @@ public final class LeaderboardDialog extends DialogScreen {
         List<LeaderboardManager.LeaderboardEntry> entries =
                 plugin.getLeaderboardManager().getEntries(type, 0, limit);
         if (entries.isEmpty()) {
-            screen.text(config.string(DETAIL + ".EMPTY-TEXT", "&cNo data available."));
+            screen.text(config.string(DETAIL + ".EMPTY-TEXT", "&cNobody is on this list yet."));
         } else {
             String format = config.string(DETAIL + ".ROW-FORMAT", "&e#%rank% &f%player% &8- &f%value%");
             for (LeaderboardManager.LeaderboardEntry entry : entries) {

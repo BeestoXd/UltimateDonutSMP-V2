@@ -56,7 +56,7 @@ class AmethystToolDialogLayoutTest {
             }
             String shown = String.valueOf(label).trim();
             assertFalse(shown.matches("\\d+"), "duration button '" + shown + "' must not be raw seconds");
-            assertTrue(shown.matches("(?i)\\d+[dhm].*") || shown.equalsIgnoreCase("Custom"),
+            assertTrue(shown.matches("(?i)\\d+[dhm].*") || shown.equalsIgnoreCase("Something Else"),
                     "duration button '" + shown + "' should use d/h/m");
         }
     }
@@ -74,6 +74,6 @@ class AmethystToolDialogLayoutTest {
         assertTrue(labels.contains("10h"));
         assertTrue(labels.contains("1d"));
         assertTrue(labels.contains("5d"));
-        assertTrue(labels.contains("Custom"));
+        assertTrue(labels.contains("Something Else"));
     }
 }

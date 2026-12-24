@@ -21,7 +21,7 @@ ORDERS:
   GUI:
     BACK:
       NAME: '&cBack'
-      LORE: '&7Return to the previous menu.'
+      LORE: '&7Back to where you came from'
     ITEM:
       CATEGORY: Category
       SELECT: '&eClick to select'
@@ -30,19 +30,19 @@ ORDERS:
       PREV:
         NAME: '&fPrevious page'
         LORE:
-        - '&f&oClick to view previous page'
+        - '&f&oOne page back'
       NEXT:
         NAME: '&fNext page'
         LORE:
-        - '&f&oClick to view next page'
+        - '&f&oOne page forward'
       FILTER:
         NAME: '&fFilter'
         LORE:
-        - '&7Click to change'
+        - '&7Next option'
       SHARD_SHOP:
         NAME: '&fShard Shop'
         LORE:
-        - '&7Click to view'
+        - '&7Open it'
       INFO:
         NAME: '&fOrders'
         LORE:
@@ -50,11 +50,11 @@ ORDERS:
       SEARCH:
         NAME: '&fSearch'
         LORE:
-        - '&7Click to search'
+        - '&7Start a search'
       MY_ORDERS:
         NAME: '&fYour Orders'
         LORE:
-        - '&7Click to view'
+        - '&7Open it'
     MY_ORDERS:
       TITLE: Orders -> Your Orders
       NEW:
@@ -64,11 +64,11 @@ ORDERS:
       LOCKED:
         NAME: '&cMax Orders'
         LORE:
-        - '&fBuy Donut&b+&f for more order slots'
+        - '&fMore orders come with Donut&b+&f'
       LOCKED_PLUS:
         NAME: '&cMax Orders'
         LORE:
-        - '&fBuy &bDonut++&f for even more order slots'
+        - '&fEven more orders come with &bDonut++&f'
     SELECT_ITEM:
       TITLE: '&8Orders -> select item'
     SEARCH_ITEM:
@@ -116,7 +116,7 @@ ORDERS:
       BACK:
         NAME: '&fCancel'
         LORE:
-        - '&7&oClick to return'
+        - '&7&oGo back'
       CONFIRM:
         NAME: '&fConfirm'
         LORE:
@@ -151,7 +151,7 @@ ORDERS:
         CANCEL: '&cCancel'
         SUBMIT: '&aSearch'
       CHOOSE:
-        TITLE: Choose Item
+        TITLE: 'Pick an Item'
         INPUT: Search
         SEARCH: '&fSearch'
         CANCEL: '&cCancel'
@@ -328,7 +328,7 @@ MENUS:
       - '&7Listing id: &f#{id}'
       - ''
       MANAGE: '&eClick to manage listing'
-      BUY: '&eClick to buy'
+      BUY: '&eBuy this item'
       MONEY_CLAIM_NAME: '{money_color}{money_name} Claim'
       MONEY_CLAIM_LORE:
       - '&7Amount: {amount}'
@@ -452,7 +452,7 @@ MENUS:
         LORE:
         - '&7Browse team members.'
   PLAYER-STATS-MENU:
-    TITLE: '&8{username} Stats'
+    TITLE: '&8Stats of {username}'
     BUTTONS:
       MONEY:
         DISPLAY-NAME: '&#00FC88Money'
@@ -475,21 +475,21 @@ MENUS:
         LORE:
         - '&7{value}'
       PLACED:
-        DISPLAY-NAME: '&#00FC88Blocks Placed'
+        DISPLAY-NAME: '&#00FC88Placed Blocks'
         LORE:
         - '&7{value}'
       MINED:
-        DISPLAY-NAME: '&#00FC88Blocks Broken'
+        DISPLAY-NAME: '&#00FC88Mined Blocks'
         LORE:
         - '&7{value}'
       MOB_KILLS:
-        DISPLAY-NAME: '&#00FC88Mobs Killed'
+        DISPLAY-NAME: '&#00FC88Mob Kills'
         LORE:
         - '&7{value}'
     CLOSE-BUTTON:
       DISPLAY-NAME: '&cBack'
       LORE:
-      - '&fClick to return'
+      - '&fGo back'
   PREFERENCES-MENU:
     TITLE: '&8Settings'
     BUTTONS:
@@ -876,11 +876,11 @@ MENUS:
     TARGET-BUTTON:
       NAME: '&#00fc88{player}'
       LORE:
-      - '&fBounty: &7${price}'
+      - '&fReward: &7${price}'
     PREVIOUS-PAGE-BUTTON:
       NAME: '&fPrevious page'
       LORE:
-      - '&o&7Click to view previous page'
+      - '&o&7One page back'
     ORDER-BUTTON:
       NAME: '&fSort'
       LORE-AMOUNT:
@@ -890,18 +890,18 @@ MENUS:
     RELOAD-BUTTON:
       NAME: '&fBounties'
       LORE:
-      - '&fClick to refresh'
+      - '&fLoad the list again'
       - ''
-      - '&7Set a bounty using this:'
-      - '&7/bounty add (player) (amount)'
+      - '&7To put a price on somebody:'
+      - '&7/bounty add [player] [amount]'
     FIND-BUTTON:
       NAME: '&fSearch'
       LORE:
-      - '&7Click to search'
+      - '&7Start a search'
     NEXT-PAGE-BUTTON:
       NAME: '&fNext page'
       LORE:
-      - '&o&7Click to view next page'
+      - '&o&7One page forward'
     SEARCH_SIGN:
       lines:
       - ''
@@ -913,7 +913,7 @@ MENUS:
       SEARCH:
         TITLE: Search Bounties
         INPUT: Search
-        CANCEL: '&cCancel!'
+        CANCEL: '&cCancel'
         SUBMIT: '&aSearch'
   BOUNTY-PROMPT-MENU:
     TITLE: '&8Place this bounty?'
@@ -1239,11 +1239,11 @@ MENUS:
       NEXT-PAGE-BUTTON:
         TITLE: '&fNext page'
         LORE:
-        - '&7&oClick to view next page'
+        - '&7&oOne page forward'
       PREVIOUS-PAGE-BUTTON:
         TITLE: '&fPrevious page'
         LORE:
-        - '&7&oClick to view previous page'
+        - '&7&oOne page back'
     FILTER-MENU:
       TITLE: '&8{mob} Filter Settings'
       ITEM-META:
@@ -1252,7 +1252,7 @@ MENUS:
         - '&7Filter Status: {filter_status}'
         - '&7Drop Chance: &e{chance}%'
         - ''
-        - '&eClick &7to toggle filter'
+        - '&eSwitch &7this filter on or off'
         FILTER-ENABLED: '&aEnabled &7(Storing)'
         FILTER-DISABLED: '&cDisabled &7(Not Storing)'
       RETURN-BUTTON:
@@ -1272,11 +1272,11 @@ MENUS:
       DECLINE-BUTTON:
         TITLE: '&cCancel'
         LORE:
-        - '&7Click to cancel'
+        - '&7Never mind'
       ACCEPT-BUTTON:
         TITLE: '&a$ &f{price}'
         LORE:
-        - '&7Click to sell items'
+        - '&7Sell everything in here'
     PANEL-MENU:
       TITLE: '&8Spawners'
   PUNISHMENTS-LIST-MENU:
@@ -1363,27 +1363,27 @@ MENUS:
       DEFAULT:
         DISPLAY-NAME: '&fDefault'
         LORE:
-        - '&73 Homes'
-        - '&718 Auction Slots'
-        - '&718 Order Slots'
+        - '&7Up to 3 homes'
+        - '&7Up to 18 auction listings'
+        - '&7Up to 18 orders'
       DONUT_PLUS:
         DISPLAY-NAME: '&fDonut&#00A4FC+'
         LORE:
-        - '&79 Homes'
-        - '&745 Auction Slots'
-        - '&745 Order Slots'
+        - '&7Up to 9 homes'
+        - '&7Up to 45 auction listings'
+        - '&7Up to 45 orders'
       DONUT_PLUS_PLUS:
         DISPLAY-NAME: '&fDonut&#00A4FC++'
         LORE:
-        - '&727 Homes'
-        - '&790 Auction Slots'
-        - '&790 Order Slots'
+        - '&7Up to 27 homes'
+        - '&7Up to 90 auction listings'
+        - '&7Up to 90 orders'
       DONUT_PLUS_PLUS_PLUS:
         DISPLAY-NAME: '&fDonut&#00A4FC+++'
         LORE:
-        - '&790 Homes'
-        - '&790 Auction Slots'
-        - '&790 Order Slots'
+        - '&7Up to 90 homes'
+        - '&7Up to 90 auction listings'
+        - '&7Up to 90 orders'
 CONFIG:
   AUCTION_HOUSE:
     GUI:
@@ -1408,7 +1408,7 @@ CONFIG:
           FILTER:
             NAME: '&fFilter'
             LORE:
-            - '&o&7Click to change'
+            - '&o&7Next option'
           REFRESH:
             NAME: '&fAuction'
             LORE:
@@ -1416,11 +1416,11 @@ CONFIG:
           SEARCH:
             NAME: '&fSearch'
             LORE:
-            - '&o&7Click to search'
+            - '&o&7Start a search'
           PLAYER_ITEMS:
-            NAME: '&fYour Items'
+            NAME: '&fMy Listings'
             LORE:
-            - '&o&7Click to view'
+            - '&o&7Open it'
           NEXT:
             NAME: '&fNext page'
             LORE:
@@ -1430,13 +1430,13 @@ CONFIG:
           QUICK_BUY:
             NAME: '&fQuick Buy'
             LORE:
-            - '&o&7Click to view'
+            - '&o&7Open it'
       CONFIRM_PURCHASE:
         PREVIEW_LORE: '&8Click to look inside'
       MY_LISTINGS:
-        TITLE: Auction -> Your Items
+        TITLE: 'Auction -> My Listings'
       CLAIMS:
-        TITLE: Auction -> Your Items
+        TITLE: 'Auction -> My Listings'
     RESTRICTIONS:
       BLOCKED_IF_HAS_LORE_CONTAINS: []
   RTP:
@@ -1516,7 +1516,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Powered by amethyst energy'
         - ''
-        - '&#9B59B6✦ Self Destruct'
+        - '&#9B59B6✦ Time Left'
         - '&#BDC3C7{time}'
       CHOPPER:
         NAME: '&#9B59B6&lAmethyst Felling Axe'
@@ -1524,7 +1524,7 @@ CONFIG:
         - '&#BDC3C7Chops entire trees &einstantly'
         - '&#BDC3C7Vein-style breaking'
         - ''
-        - '&#9B59B6✦ Self Destruct'
+        - '&#9B59B6✦ Time Left'
         - '&#BDC3C7{time}'
       SELL-AXE:
         NAME: '&#9B59B6&lAmethyst Selling Axe'
@@ -1532,7 +1532,7 @@ CONFIG:
         - '&#BDC3C7Sells the contents of a chest in one go'
         - '&#BDC3C7Right-click a chest to sell'
         - ''
-        - '&#9B59B6✦ Self Destruct'
+        - '&#9B59B6✦ Time Left'
         - '&#BDC3C7{time}'
       SHOVEL:
         NAME: '&#9B59B6&lAmethyst Shovel'
@@ -1540,7 +1540,7 @@ CONFIG:
         - '&#BDC3C7Breaks &e9 blocks &7per strike'
         - '&#BDC3C7Only for soft terrain blocks'
         - ''
-        - '&#9B59B6✦ Self Destruct'
+        - '&#9B59B6✦ Time Left'
         - '&#BDC3C7{time}'
       BUCKET:
         NAME: '&#9B59B6&lAmethyst Bucket'
@@ -1548,7 +1548,7 @@ CONFIG:
         - '&#BDC3C7Soaks up &e27 water blocks &7per use'
         - '&#BDC3C7Right-click water to drain'
         - ''
-        - '&#9B59B6✦ Self Destruct'
+        - '&#9B59B6✦ Time Left'
         - '&#BDC3C7{time}'
       SHARD-BOOSTER:
         NAME: '&#9B59B6&lShard Booster'
@@ -1558,12 +1558,12 @@ CONFIG:
         - ''
         - '&#BDC3C7Drink to &eactivate'
         - ''
-        - '&#9B59B6✦ Self Destruct'
+        - '&#9B59B6✦ Time Left'
         - '&#BDC3C7{time}'
       HASTE-POTION:
         NAME: '&#A303F9Shard Potion of Haste'
         LORE:
-        - '&cSelf Destructs in {time}'
+        - '&cTime left: {time}'
     AMETHYST-MESSAGES:
       PREFIX: '&#9B59B6[Amethyst] &r'
       EXPIRED: '{prefix}&#BDC3C7Your &e{tool} &7has &cexpired &7and self-destructed!'
@@ -2994,7 +2994,7 @@ MESSAGES:
     NOTHING-TO-REVOKE: '&cYou have not agreed to the voice chat policy yet.'
     PLAYERS-ONLY: '&cOnly players can use this command.'
   QUICK_BUY:
-    ACTION_BAR: '&fYou bought {amount} {item} for &a$ &f{price}'
+    ACTION_BAR: '&fYours: {amount} {item} for &a$ &f{price}'
 DEATH_MESSAGES:
   MESSAGES:
     PREFIX: '&c☠ '
@@ -4253,24 +4253,24 @@ QUICK_BUY:
   EMPTY_SLOT_LORE: '&o&7Click to set an item'
   NOT_ENOUGH_MONEY: '&cYou do not have enough money to buy this item.'
   NOT_AVAILABLE: '&cThis item is currently not available for purchase.'
-  INVENTORY_FULL: '&cYour inventory is full!'
+  INVENTORY_FULL: '&cMake some room in your inventory first.'
   BOUGHT_SUCCESS: '&aSuccessfully bought {amount}x {item} for ${price}!'
-  ACTION_BAR: '&fYou bought {amount} {item} for &a$ &f{price}'
+  ACTION_BAR: '&fYours: {amount} {item} for &a$ &f{price}'
   SAVED: '&aQuick Buy layout saved.'
   INSERT_ITEM_TITLE: Insert Item
   NO_ITEM_INSERTED: '&cPlease insert an item to sell.'
   CONFIRM_LISTING_TITLE: Confirm Listing
   LISTED_SUCCESS: '&aSuccessfully listed {item} for ${price}!'
   TRANSACTIONS_TITLE: Transactions (Page {page})
-  YOUR_ITEMS_TITLE: Auction -> Your Items
+  YOUR_ITEMS_TITLE: 'Auction -> My Listings'
   BEDROCK:
-    CATALOGUE_TITLE: Choose Item
+    CATALOGUE_TITLE: 'Pick an Item'
     CATALOGUE_PAGE: Page {page}/{pages}.
     CATALOGUE_SEARCHING: 'Search: {query}. Page {page}/{pages}.'
     CATALOGUE_EMPTY: Nothing matches {query}.
     SEARCH_TITLE: Search items
     SEARCH_INPUT: Item name
-    AMOUNT_TITLE: How many to buy?
+    AMOUNT_TITLE: 'How many do you want?'
     AMOUNT_INPUT: Amount (max {max})
     AMOUNT_INVALID: Enter a whole number.
     ENCHANT_TITLE: Choose Enchantments
@@ -4283,7 +4283,7 @@ QUICK_BUY:
     BUTTON_NEXT: Next page
     BUTTON_SKIP: Skip enchantments
     BUTTON_CONFIRM: Confirm enchantments
-    BUTTON_ADD: Add to Quick Buy
+    BUTTON_ADD: 'Put in Quick Buy'
 BEDROCK:
   PROMPT:
     SEARCH_TITLE: Search

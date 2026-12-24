@@ -41,7 +41,7 @@ class BountyMenuLayoutTest {
     void bountyHeadButtonMatchesDesign() {
         assertEquals("PLAYER_HEAD", menus.getString("BOUNTY-BOARD-MENU.TARGET-BUTTON.MATERIAL"));
         assertEquals("&#00fc88{player}", menus.getString("BOUNTY-BOARD-MENU.TARGET-BUTTON.NAME"));
-        assertEquals(List.of("&fBounty: &7${price}"), menus.getStringList("BOUNTY-BOARD-MENU.TARGET-BUTTON.LORE"));
+        assertEquals(List.of("&fReward: &7${price}"), menus.getStringList("BOUNTY-BOARD-MENU.TARGET-BUTTON.LORE"));
     }
 
     @Test
@@ -50,7 +50,7 @@ class BountyMenuLayoutTest {
         assertEquals(45, menus.getInt("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.SLOT"));
         assertEquals("ARROW", menus.getString("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.MATERIAL"));
         assertEquals("&fPrevious page", menus.getString("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.NAME"));
-        assertEquals(List.of("&o&7Click to view previous page"), menus.getStringList("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.LORE"));
+        assertEquals(List.of("&o&7One page back"), menus.getStringList("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.LORE"));
 
         // Slot 48: Sort (Hopper) matching 1.png & 2.png
         assertEquals(48, menus.getInt("BOUNTY-BOARD-MENU.ORDER-BUTTON.SLOT"));
@@ -65,10 +65,10 @@ class BountyMenuLayoutTest {
         assertEquals("&fBounties", menus.getString("BOUNTY-BOARD-MENU.RELOAD-BUTTON.NAME"));
         assertEquals(
                 List.of(
-                        "&fClick to refresh",
+                        "&fLoad the list again",
                         "",
-                        "&7Set a bounty using this:",
-                        "&7/bounty add (player) (amount)"
+                        "&7To put a price on somebody:",
+                        "&7/bounty add [player] [amount]"
                 ),
                 menus.getStringList("BOUNTY-BOARD-MENU.RELOAD-BUTTON.LORE")
         );
@@ -77,13 +77,13 @@ class BountyMenuLayoutTest {
         assertEquals(50, menus.getInt("BOUNTY-BOARD-MENU.FIND-BUTTON.SLOT"));
         assertEquals("OAK_SIGN", menus.getString("BOUNTY-BOARD-MENU.FIND-BUTTON.MATERIAL"));
         assertEquals("&fSearch", menus.getString("BOUNTY-BOARD-MENU.FIND-BUTTON.NAME"));
-        assertEquals(List.of("&7Click to search"), menus.getStringList("BOUNTY-BOARD-MENU.FIND-BUTTON.LORE"));
+        assertEquals(List.of("&7Start a search"), menus.getStringList("BOUNTY-BOARD-MENU.FIND-BUTTON.LORE"));
 
         // Slot 53: Next page (Arrow) matching 5.png
         assertEquals(53, menus.getInt("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.SLOT"));
         assertEquals("ARROW", menus.getString("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.MATERIAL"));
         assertEquals("&fNext page", menus.getString("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.NAME"));
-        assertEquals(List.of("&o&7Click to view next page"), menus.getStringList("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.LORE"));
+        assertEquals(List.of("&o&7One page forward"), menus.getStringList("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.LORE"));
     }
 
     @Test

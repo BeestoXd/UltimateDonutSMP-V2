@@ -190,32 +190,32 @@ public final class PlayerSettingToggles {
         add("privatemessages", "Private Messages",
                 context -> three(context.data().getPrivateMessagesChoice()),
                 context -> context.data().setPrivateMessagesChoice(nextThree(context.data().getPrivateMessagesChoice())));
-        addFlag("servermessages", "Server Chat Messages",
+        addFlag("servermessages", "Server Broadcasts",
                 PlayerData::isServerBroadcastsEnabled, PlayerData::setServerBroadcastsEnabled);
-        addFlag("hotbarmessages", "Server Hotbar Messages",
+        addFlag("hotbarmessages", "Hotbar Messages",
                 PlayerData::isHotbarMessagesEnabled, PlayerData::setHotbarMessagesEnabled);
-        add("deathmessages", "Death Messages",
+        add("deathmessages", "Death Notices",
                 context -> two(context.data().getDeathMessagesChoice()),
                 context -> context.data().setDeathMessagesChoice(nextTwo(context.data().getDeathMessagesChoice())));
         add("advancementmessages", "Advancement Messages",
                 context -> two(context.data().getAdvancementMessagesChoice()),
                 context -> context.data().setAdvancementMessagesChoice(nextTwo(context.data().getAdvancementMessagesChoice())));
-        add("joinleavemessages", "Join/Leave Messages",
+        add("joinleavemessages", "Arrivals and Departures",
                 context -> two(context.data().getJoinLeaveMessagesChoice()),
                 context -> context.data().setJoinLeaveMessagesChoice(nextTwo(context.data().getJoinLeaveMessagesChoice())));
 
         // Notifications — Design/Dialog API/Settings/Notifications
-        addFlag("payalerts", "Pay Alerts", PlayerData::isPayAlertsEnabled, PlayerData::setPayAlertsEnabled);
-        addFlag("tpaalerts", "Teleport Alerts",
+        addFlag("payalerts", "Payment Notices", PlayerData::isPayAlertsEnabled, PlayerData::setPayAlertsEnabled);
+        addFlag("tpaalerts", "Teleport Notices",
                 PlayerData::isTeleportAlertsEnabled, PlayerData::setTeleportAlertsEnabled);
-        addFlag("bountyalerts", "Bounty Alerts", PlayerData::isBountyAlertsEnabled, PlayerData::setBountyAlertsEnabled);
-        addFlag("auctionalerts", "Auction Alerts",
+        addFlag("bountyalerts", "Bounty Notices", PlayerData::isBountyAlertsEnabled, PlayerData::setBountyAlertsEnabled);
+        addFlag("auctionalerts", "Auction Notices",
                 PlayerData::isAuctionNotificationsEnabled, PlayerData::setAuctionNotificationsEnabled);
-        addFlag("orderalerts", "Order Alerts",
+        addFlag("orderalerts", "Order Notices",
                 PlayerData::isOrderNotificationsEnabled, PlayerData::setOrderNotificationsEnabled);
-        addFlag("serversounds", "Server Sounds",
+        addFlag("serversounds", "Notification Sounds",
                 PlayerData::isNotificationSoundsEnabled, PlayerData::setNotificationSoundsEnabled);
-        addFlag("followalerts", "Follow Alerts",
+        addFlag("followalerts", "New Follower Notices",
                 PlayerData::isFollowAlertsEnabled, PlayerData::setFollowAlertsEnabled);
 
         // PvP — Design/Dialog API/Settings/PvP
@@ -226,7 +226,7 @@ public final class PlayerSettingToggles {
                         context.plugin().getFastCrystalManager().applyCrystalCooldown(context.player());
                     }
                 });
-        addFlag("totemparticles", "Totem Particles",
+        addFlag("totemparticles", "Totem Effects",
                 PlayerData::isTotemParticlesEnabled, PlayerData::setTotemParticlesEnabled);
         addFlag("explosionparticles", "Explosion Particles",
                 PlayerData::isExplosionParticlesEnabled, PlayerData::setExplosionParticlesEnabled);
@@ -245,7 +245,7 @@ public final class PlayerSettingToggles {
                         context.plugin().getMoneyNametagManager().refreshViewer(context.player());
                     }
                 });
-        addFlag("worthdisplay", "Item Worth Lore",
+        addFlag("worthdisplay", "Price Tags",
                 PlayerData::isWorthDisplayEnabled, PlayerData::setWorthDisplayEnabled,
                 context -> {
                     if (context.plugin() == null || context.plugin().getWorthManager() == null) {
@@ -257,17 +257,17 @@ public final class PlayerSettingToggles {
                         context.plugin().getWorthManager().clearWorthDisplay(context.player());
                     }
                 });
-        addFlag("tpaconfirm", "Teleport Confirm Menus",
+        addFlag("tpaconfirm", "Ask Before Tpa",
                 PlayerData::isTpaConfirmMenuEnabled, PlayerData::setTpaConfirmMenuEnabled);
 
         // Privacy — Design/Dialog API/Settings/Privacy
-        add("tparequests", "Teleport Requests",
+        add("tparequests", "Tpa Requests",
                 context -> three(context.data().getTpaRequestsChoice()),
                 context -> context.data().setTpaRequestsChoice(nextThree(context.data().getTpaRequestsChoice())));
-        add("tpahere", "Teleport-Here Requests",
+        add("tpahere", "Tpahere Invites",
                 context -> three(context.data().getTpaHereRequestsChoice()),
                 context -> context.data().setTpaHereRequestsChoice(nextThree(context.data().getTpaHereRequestsChoice())));
-        add("payments", "Allow Payments",
+        add("payments", "Payments From",
                 context -> three(context.data().getPaymentsChoice()),
                 context -> context.data().setPaymentsChoice(nextThree(context.data().getPaymentsChoice())));
         addFlag("randomizedcoords", "Randomized Coords",
@@ -312,18 +312,18 @@ public final class PlayerSettingToggles {
         add("nightvision", "Night Vision",
                 context -> bool(NightVisionUtils.isEnabled(context.plugin(), context.player())),
                 context -> NightVisionUtils.toggle(context.plugin(), context.player()));
-        addFlag("destroypearlondeath", "Destroy Pearl on Death",
+        addFlag("destroypearlondeath", "Remove Pearls on Death",
                 PlayerData::isDestroyPearlOnDeath, PlayerData::setDestroyPearlOnDeath);
 
         // Ids the chest menu and older placeholders still use. Display follows the stored flag,
         // not the dialog labels above, so a leftover %setting_disablemobspawn% stays truthful.
-        add("disablemobspawn", "Disable Mob Spawn",
+        add("disablemobspawn", "No Mobs Nearby",
                 context -> bool(!context.data().isMobSpawnEnabled()),
                 context -> cycleMobSpawn(context));
-        add("disablephantom", "Disable Phantom Spawn",
+        add("disablephantom", "No Phantoms Nearby",
                 context -> bool(!context.data().isPhantomEnabled()),
                 context -> cyclePhantomSpawn(context));
-        addFlag("payconfirm", "Pay Confirm Menus",
+        addFlag("payconfirm", "Ask Before Paying",
                 PlayerData::isPayConfirmMenuEnabled, PlayerData::setPayConfirmMenuEnabled);
         add("tpauto", "TP Auto",
                 context -> bool(context.data().isTpauto() && context.data().isAutoTpaHereEnabled()),
@@ -338,7 +338,7 @@ public final class PlayerSettingToggles {
                 });
         addFlag("lunarteammates", "Lunar Teammates",
                 PlayerData::isLunarTeammatesEnabled, PlayerData::setLunarTeammatesEnabled);
-        addFlag("sellshulkers", "Include Shulker on Sell",
+        addFlag("sellshulkers", "Sell Shulker Contents",
                 PlayerData::isSellShulkersEnabled, PlayerData::setSellShulkersEnabled);
     }
 

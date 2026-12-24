@@ -860,7 +860,7 @@ CRATES:
           - "&7Efficiency V"
           - "&7Unbreaking III"
           - "&7Mending"
-          - '&cSelf Destruct: 5h'
+          - '&cLasts 5h'
           AMOUNT: 1
           ENCHANTMENTS: []
         GRANT:
@@ -871,13 +871,13 @@ CRATES:
         SLOT: 11
         DISPLAY:
           MATERIAL: NETHERITE_AXE
-          DISPLAY-NAME: '&#9B59B6&lShard Sell Axe'
+          DISPLAY-NAME: '&#9B59B6&lShard Selling Axe'
           LORE:
           - '&7Sell full chests'
           - "&7Efficiency V"
           - "&7Unbreaking III"
           - "&7Mending"
-          - '&cSelf Destruct: 5h'
+          - '&cLasts 5h'
           AMOUNT: 1
           ENCHANTMENTS: []
         GRANT:
@@ -895,7 +895,7 @@ CRATES:
           - "&7Efficiency V"
           - "&7Unbreaking III"
           - "&7Mending"
-          - '&cSelf Destruct: 5h'
+          - '&cLasts 5h'
           AMOUNT: 1
           ENCHANTMENTS: []
         GRANT:
@@ -914,7 +914,7 @@ CRATES:
           - "&7Unbreaking III"
           - "&7Mending"
           - ''
-          - '&cSelf Destruct: 5h'
+          - '&cLasts 5h'
           AMOUNT: 1
           ENCHANTMENTS: []
         GRANT:
@@ -932,7 +932,7 @@ CRATES:
           - ''
           - '&#BDC3C7Drink to &eactivate'
           - ''
-          - '&cSelf Destruct: 5h'
+          - '&cLasts 5h'
           AMOUNT: 1
           ENCHANTMENTS: []
         GRANT:
@@ -948,7 +948,7 @@ CRATES:
           - '&#BDC3C7Soaks up &e27 water blocks &7per use'
           - '&#BDC3C7Right-click water to drain'
           - ''
-          - '&cSelf Destruct: 5h'
+          - '&cLasts 5h'
           AMOUNT: 1
           ENCHANTMENTS: []
         GRANT:

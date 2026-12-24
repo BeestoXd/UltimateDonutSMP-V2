@@ -257,12 +257,12 @@ final class OrdersMenuSupport {
             menu.set(prevSlot, button(
                     plugin, "GUI.MAIN.BUTTONS.PREV", "ORDERS.GUI.MAIN.PREV",
                     Material.ARROW, "&fPrevious page",
-                    List.of("&f&oClick to view previous page")
+                    List.of("&f&oOne page back")
             ));
         }
 
         List<String> filterLore = new ArrayList<>(list(
-                plugin, "ORDERS.GUI.MAIN.FILTER.LORE", List.of("&7Click to change")
+                plugin, "ORDERS.GUI.MAIN.FILTER.LORE", List.of("&7Next option")
         ));
         filterLore.add("");
         OrderSort current = sort == null ? plugin.getOrdersManager().getDefaultSort() : sort;
@@ -279,7 +279,7 @@ final class OrdersMenuSupport {
         ));
         menu.set(shardSlot, button(
                 plugin, "GUI.MAIN.BUTTONS.SHARD_SHOP", "ORDERS.GUI.MAIN.SHARD_SHOP",
-                Material.AMETHYST_SHARD, "&fShard Shop", List.of("&7Click to view")
+                Material.AMETHYST_SHARD, "&fShard Shop", List.of("&7Open it")
         ));
         menu.set(infoSlot, button(
                 plugin, "GUI.MAIN.BUTTONS.INFO", "ORDERS.GUI.MAIN.INFO",
@@ -287,7 +287,7 @@ final class OrdersMenuSupport {
         ));
         if (includeSearch) {
             List<String> searchLore = new ArrayList<>(list(
-                    plugin, "ORDERS.GUI.MAIN.SEARCH.LORE", List.of("&7Click to search")
+                    plugin, "ORDERS.GUI.MAIN.SEARCH.LORE", List.of("&7Start a search")
             ));
             searchLore.addAll(ActiveSearch.lore(plugin, player, query));
             menu.set(searchSlot, ItemUtils.createItem(
@@ -298,13 +298,13 @@ final class OrdersMenuSupport {
         }
         menu.set(myOrdersSlot, button(
                 plugin, "GUI.MAIN.BUTTONS.MY_ORDERS", "ORDERS.GUI.MAIN.MY_ORDERS",
-                Material.CHEST, "&fYour Orders", List.of("&7Click to view")
+                Material.CHEST, "&fYour Orders", List.of("&7Open it")
         ));
         if (hasNext || alwaysShowNext) {
             menu.set(nextSlot, button(
                     plugin, "GUI.MAIN.BUTTONS.NEXT", "ORDERS.GUI.MAIN.NEXT",
                     Material.ARROW, "&fNext page",
-                    List.of("&f&oClick to view next page")
+                    List.of("&f&oOne page forward")
             ));
         }
     }

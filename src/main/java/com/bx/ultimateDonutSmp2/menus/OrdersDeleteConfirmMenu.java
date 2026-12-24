@@ -55,7 +55,7 @@ public class OrdersDeleteConfirmMenu extends BaseMenu {
         }
         set(backSlot, OrdersMenuSupport.button(
                 plugin, "GUI.CANCEL_ORDER.BUTTONS.BACK", "ORDERS.GUI.DELETE.BACK",
-                Material.RED_STAINED_GLASS_PANE, "&fCancel", List.of("&7&oClick to return")
+                Material.RED_STAINED_GLASS_PANE, "&fCancel", List.of("&7&oGo back")
         ));
         set(confirmSlot, OrdersMenuSupport.button(
                 plugin, "GUI.CANCEL_ORDER.BUTTONS.CONFIRM", "ORDERS.GUI.DELETE.CONFIRM",

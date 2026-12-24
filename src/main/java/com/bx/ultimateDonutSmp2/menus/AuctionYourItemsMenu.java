@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Auction -&gt; Your Items. Free rank matches the design screenshots:
+ * Auction -&gt; My Listings. Free rank matches the design screenshots:
  * page 1 is 18 List slots plus 27 Donut+ locks, page 2 is 45 Donut++ locks
  * (all five content rows). Listing limits do not change that visual.
  */
@@ -134,9 +134,9 @@ public class AuctionYourItemsMenu extends BaseMenu {
 
     private static String getMenuTitle(UltimateDonutSmp2 plugin) {
         if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
-            return "Auction -> Your Items";
+            return "Auction -> My Listings";
         }
-        return plugin.getConfigManager().getShop().getString("YOUR-ITEMS.TITLE", "Auction -> Your Items");
+        return plugin.getConfigManager().getShop().getString("YOUR-ITEMS.TITLE", "Auction -> My Listings");
     }
 
     private static int normalizeSize(int configured) {
@@ -165,7 +165,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
 
         String priceFmt = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.PRICE-FORMAT", "&7Price: &a${price}");
         String expiresFmt = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.EXPIRES-FORMAT", "&7Expires in: &e{time}");
-        String cancelLore = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.CANCEL-LORE", "&cClick to cancel listing");
+        String cancelLore = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.CANCEL-LORE", "&cTake it off the market");
 
         int contentSlots = Math.min(GRID_SLOTS, Math.max(0, (inventory != null ? inventory.getSize() : getMenuSize(plugin)) - 9));
         for (int slot = 0; slot < contentSlots; slot++) {
@@ -186,7 +186,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
         var shopCfg = plugin.getConfigManager().getShop();
         String priceFmt = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.PRICE-FORMAT", "&7Price: &a${price}");
         String expiresFmt = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.EXPIRES-FORMAT", "&7Expires in: &e{time}");
-        String cancelLore = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.CANCEL-LORE", "&cClick to cancel listing");
+        String cancelLore = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.CANCEL-LORE", "&cTake it off the market");
         int contentSlots = Math.min(plusPageSlots, Math.max(0, (inventory != null ? inventory.getSize() : getMenuSize(plugin)) - 9));
         int start = GRID_SLOTS;
         for (int slot = 0; slot < contentSlots; slot++) {
@@ -224,13 +224,13 @@ public class AuctionYourItemsMenu extends BaseMenu {
                     ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.PREV.MATERIAL", "ARROW")),
                     shopCfg.getString("YOUR-ITEMS.BUTTONS.PREV.NAME", "&fPrevious page"),
                     ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.PREV.LORE",
-                            List.of("&o&7Click to view previous page"))
+                            List.of("&o&7One page back"))
             ));
         }
 
         int filterSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.FILTER.SLOT", FILTER_SLOT);
         List<String> filterLore = new ArrayList<>(ItemUtils.readLore(
-                shopCfg, "YOUR-ITEMS.BUTTONS.FILTER.LORE", List.of("&o&7Click to change")));
+                shopCfg, "YOUR-ITEMS.BUTTONS.FILTER.LORE", List.of("&o&7Next option")));
         filterLore.add("");
         for (YourItemsFilter f : YourItemsFilter.values()) {
             filterLore.add((f == filter ? "&f▪ " : "&8▪ ") + f.getDisplayName());
@@ -245,19 +245,19 @@ public class AuctionYourItemsMenu extends BaseMenu {
         set(quickBuySlot, chrome(
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.QUICK-BUY.MATERIAL", "ENDER_CHEST")),
                 shopCfg.getString("YOUR-ITEMS.BUTTONS.QUICK-BUY.NAME", "&fQuick Buy"),
-                ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.QUICK-BUY.LORE", List.of("&o&7Click to view"))
+                ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.QUICK-BUY.LORE", List.of("&o&7Open it"))
         ));
 
         int auctionSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.AUCTION.SLOT", AUCTION_SLOT);
         set(auctionSlot, chrome(
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.AUCTION.MATERIAL", "ANVIL")),
                 shopCfg.getString("YOUR-ITEMS.BUTTONS.AUCTION.NAME", "&fAuction"),
-                ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.AUCTION.LORE", List.of("&o&7Click to view"))
+                ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.AUCTION.LORE", List.of("&o&7Open it"))
         ));
 
         int searchSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
         List<String> searchLore = new ArrayList<>(ItemUtils.readLore(
-                shopCfg, "YOUR-ITEMS.BUTTONS.SEARCH.LORE", List.of("&o&7Click to search")));
+                shopCfg, "YOUR-ITEMS.BUTTONS.SEARCH.LORE", List.of("&o&7Start a search")));
         searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery, ItemUtils.readLore(
                 shopCfg, "YOUR-ITEMS.BUTTONS.SEARCH.ACTIVE-QUERY-LORE",
                 List.of("&7Current: &e{query}", "&8Right-click to clear"))));
@@ -272,7 +272,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.TRANSACTIONS.MATERIAL", "WRITABLE_BOOK")),
                 shopCfg.getString("YOUR-ITEMS.BUTTONS.TRANSACTIONS.NAME", "&fTransactions"),
                 ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.TRANSACTIONS.LORE",
-                        List.of("&o&7Click to view your transactions"))
+                        List.of("&o&7What you bought and sold"))
         ));
 
         if (page == 1) {
@@ -281,7 +281,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
                     ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.NEXT.MATERIAL", "ARROW")),
                     shopCfg.getString("YOUR-ITEMS.BUTTONS.NEXT.NAME", "&fNext page"),
                     ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.NEXT.LORE",
-                            List.of("&o&7Click to view next page"))
+                            List.of("&o&7One page forward"))
             ));
         }
     }
@@ -490,7 +490,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
                         shopCfg.getString(fallback + ".NAME", "&fList")),
                 ItemUtils.readLore(shopCfg, primary + ".LORE",
                         ItemUtils.readLore(shopCfg, fallback + ".LORE",
-                                List.of("&o&7Click to sell an item")))
+                                List.of("&o&7Put an item up for sale")))
         );
     }
 
@@ -498,8 +498,8 @@ public class AuctionYourItemsMenu extends BaseMenu {
         var shopCfg = plugin.getConfigManager().getShop();
         String path = plusPlus ? "YOUR-ITEMS.LOCKED-PLUS-SLOT" : "YOUR-ITEMS.LOCKED-SLOT";
         String loreFallback = plusPlus
-                ? "&fBuy Donut&b++&f for even more auction slots"
-                : "&fBuy Donut&b+&f for more auction slots";
+                ? "&fEven more slots come with Donut&b++"
+                : "&fMore slots come with Donut&b+";
         return chrome(
                 ItemUtils.parseMaterial(shopCfg.getString(path + ".MATERIAL",
                         shopCfg.getString("YOUR-ITEMS.LOCKED-SLOT.MATERIAL", "RED_STAINED_GLASS_PANE"))),
