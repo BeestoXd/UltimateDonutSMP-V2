@@ -474,6 +474,7 @@ public class FfaManager {
         arenas.remove(arena.getId());
         nextRegionCorners.remove(arena.getId());
         invalidateArenaBaseline(arena.getId());
+        removeArenaSettings(arena.getId());
         if (connection() == null) {
             return true;
         }
@@ -570,7 +571,8 @@ public class FfaManager {
 
     public boolean setArenaSetting(String id, ArenaSetting setting, boolean enabled) {
         FfaArena arena = getArena(id);
-        FileConfiguration ffaConfig = config();
+        // The file itself and not config(), which is a copy with the texts of the language.
+        FileConfiguration ffaConfig = plugin.getConfigManager().getOriginalFfa();
         if (arena == null || setting == null || ffaConfig == null) {
             return false;
         }
@@ -4972,6 +4974,16 @@ public class FfaManager {
         }
 
         if (changed) {
+            plugin.getConfigManager().saveFfa();
+        }
+    }
+
+    /** An arena that gets the same name later starts with the default rules. */
+    private void removeArenaSettings(String arenaId) {
+        FileConfiguration ffaConfig = plugin.getConfigManager().getOriginalFfa();
+        String path = "ARENA_SETTINGS." + normalizeArenaId(arenaId);
+        if (ffaConfig != null && ffaConfig.contains(path)) {
+            ffaConfig.set(path, null);
             plugin.getConfigManager().saveFfa();
         }
     }

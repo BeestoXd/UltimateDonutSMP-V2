@@ -87,6 +87,7 @@ public class ConfigManager {
     /** Per file, the entries of a list that the owner deleted. They stay out of the file and the menus. */
     private final Map<String, Set<String>> removedEntries = new HashMap<>();
     private final Map<String, YamlConfiguration> shippedConfigurations = new ConcurrentHashMap<>();
+    private final Map<String, ReadFile> readFiles = new ConcurrentHashMap<>();
     private KnownConfigEntries knownEntries;
     private boolean updatedFromEarlierVersion;
     private File oldNamesBackup;
@@ -1003,6 +1004,8 @@ public class ConfigManager {
                     plugin.getLogger().log(Level.WARNING, "Could not save the renamed Amethyst Crate rewards", saveException);
                 }
             }
+            String text = readText(file);
+            readFiles.put(name, new ReadFile(text, text, false));
             return configuration;
         } catch (IOException | InvalidConfigurationException e) {
             boolean firstInvalidLoad = invalidConfigurations.add(name);
@@ -1562,15 +1565,42 @@ public class ConfigManager {
 
         File file = new File(plugin.getDataFolder(), name);
         try {
-            configuration.save(file);
-            if (plugin != null && plugin.getLanguageManager() != null) {
+            String settings = configuration.saveToString();
+            String text = settings;
+            ReadFile read = readFiles.get(name);
+            String onDisk = file.isFile() ? readText(file) : null;
+            boolean edited = read != null && onDisk != null && (read.edited() || !onDisk.equals(read.onDisk()));
+            if (edited) {
+                text = UnloadedEdits.merge(read.settings(), settings, onDisk);
+            }
+            Files.createDirectories(file.getParentFile().toPath());
+            Files.writeString(file.toPath(), text, StandardCharsets.UTF_8);
+            readFiles.put(name, new ReadFile(settings, text, edited));
+            if (plugin.getLanguageManager() != null) {
                 plugin.getLanguageManager().clearLocalizedConfigurations();
             }
             return true;
+        } catch (InvalidConfigurationException e) {
+            plugin.getLogger().warning("Refusing to save " + name
+                    + " because somebody edited it and it is no valid YAML now. Fix the file and reload it first.");
         } catch (IOException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to save " + file.getPath(), e);
         }
         return false;
+    }
+
+    private static String readText(File file) throws IOException {
+        return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * A file as the plugin knows it.
+     *
+     * @param settings what is in memory, as text
+     * @param onDisk   what the plugin read or wrote last
+     * @param edited   whether the file has edits of its owner that are not in memory
+     */
+    private record ReadFile(String settings, String onDisk, boolean edited) {
     }
 
     public boolean syncResource(String name, File targetFile) {

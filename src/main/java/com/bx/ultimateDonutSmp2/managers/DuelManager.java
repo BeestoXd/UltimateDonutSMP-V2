@@ -888,6 +888,7 @@ public class DuelManager {
         }
 
         arenas.remove(arena.getId());
+        removeArenaSettings(arena.getId());
         if (connection() == null) {
             return true;
         }
@@ -4998,6 +4999,16 @@ public class DuelManager {
         }
 
         if (changed) {
+            plugin.getConfigManager().saveDuels();
+        }
+    }
+
+    /** An arena that gets the same name later starts with the default rules. */
+    private void removeArenaSettings(String arenaId) {
+        FileConfiguration duelConfig = plugin.getConfigManager().getOriginalDuels();
+        String path = "ARENA_SETTINGS." + normalizeArenaId(arenaId);
+        if (duelConfig != null && duelConfig.contains(path)) {
+            duelConfig.set(path, null);
             plugin.getConfigManager().saveDuels();
         }
     }
