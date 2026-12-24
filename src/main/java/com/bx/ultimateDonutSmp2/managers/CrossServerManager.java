@@ -86,6 +86,7 @@ public class CrossServerManager {
     static final String NOTICE_TPA_CANCEL = "TPA_CANCEL";
     public static final String NOTICE_MONEY_PAID = "MONEY_PAID";
     public static final String NOTICE_SHARDS_PAID = "SHARDS_PAID";
+    static final String NOTICE_ORDER_DELIVERY = "ORDER_DELIVERY";
     private static final long PENDING_TELEPORT_TTL_SECONDS = 60L;
     /** How long /r still knows its conversation after a server switch. */
     private static final long REPLY_TTL_SECONDS = 600L;
@@ -614,6 +615,10 @@ public class CrossServerManager {
                             plugin, player, notice.fields().get(0), Double.parseDouble(notice.fields().get(1)));
                     case NOTICE_SHARDS_PAID -> com.bx.ultimateDonutSmp2.utils.PaymentUtils.tellShardsReceived(
                             plugin, player, notice.fields().get(0), Long.parseLong(notice.fields().get(1)));
+                    case NOTICE_ORDER_DELIVERY -> plugin.getOrdersManager().showDelivery(player,
+                            UUID.fromString(notice.fields().get(0)), notice.fields().get(1), notice.fields().get(2),
+                            Integer.parseInt(notice.fields().get(3)), Integer.parseInt(notice.fields().get(4)),
+                            Integer.parseInt(notice.fields().get(5)));
                     default -> {
                         // From a newer server on the network.
                     }

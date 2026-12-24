@@ -4,7 +4,6 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.ScoreboardStyle;
 import com.bx.ultimateDonutSmp2.models.ThreeChoice;
-import com.bx.ultimateDonutSmp2.models.TwoChoice;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.LinkedHashMap;
@@ -171,10 +170,9 @@ public final class PlayerSettingDefaults {
             case MOB_FREE_ZONE -> applyDisableMobSpawn(data, raw);
             case PHANTOM_FREE_ZONE -> applyDisablePhantomSpawn(data, raw);
             case SCOREBOARD_STYLE -> applyScoreboardStyle(data, raw);
-            case PRIVATE_MESSAGES, ACCEPT_TPA, ACCEPT_TPAHERE, ACCEPT_PAYMENTS
+            case PRIVATE_MESSAGES, ACCEPT_TPA, ACCEPT_TPAHERE, ACCEPT_PAYMENTS,
+                 JOIN_QUIT_NOTICES, ADVANCEMENT_MESSAGES, DEATH_NOTICES
                     -> applyThreeChoice(setting, data, raw);
-            case JOIN_QUIT_NOTICES, ADVANCEMENT_MESSAGES, DEATH_NOTICES
-                    -> applyTwoChoice(setting, data, raw);
             case PUBLIC_CHAT, SERVER_BROADCASTS, TEAM_CHAT_VISIBILITY, TPA_PROMPTS,
                  REMOVE_PEARLS_ON_DEATH, PAY_PROMPTS, ACTIONBAR_NOTICES, NOTIFICATION_SOUNDS,
                  FOLLOW_ALERT_SETTINGS, DISPLAY_DONUT_PLUS, EXPLOSION_PARTICLES,
@@ -311,21 +309,10 @@ public final class PlayerSettingDefaults {
             case ACCEPT_TPA -> data.setTpaRequestsChoice(value);
             case ACCEPT_TPAHERE -> data.setTpaHereRequestsChoice(value);
             case ACCEPT_PAYMENTS -> data.setPaymentsChoice(value);
-            default -> throw new IllegalStateException("Not a three-choice setting: " + setting);
-        }
-        return true;
-    }
-
-    private static boolean applyTwoChoice(Setting setting, PlayerData data, String raw) {
-        TwoChoice value = parseTwoChoice(raw);
-        if (value == null) {
-            return false;
-        }
-        switch (setting) {
             case JOIN_QUIT_NOTICES -> data.setJoinLeaveMessagesChoice(value);
             case ADVANCEMENT_MESSAGES -> data.setAdvancementMessagesChoice(value);
             case DEATH_NOTICES -> data.setDeathMessagesChoice(value);
-            default -> throw new IllegalStateException("Not a two-choice setting: " + setting);
+            default -> throw new IllegalStateException("Not a three-choice setting: " + setting);
         }
         return true;
     }
@@ -395,15 +382,6 @@ public final class PlayerSettingDefaults {
             case "friends_followed", "friends-followed", "friends/followed", "friends", "followed"
                     -> ThreeChoice.FRIENDS_FOLLOWED;
             case "off", "none", "false", "no", "disable", "disabled", "0" -> ThreeChoice.OFF;
-            default -> null;
-        };
-    }
-
-    private static TwoChoice parseTwoChoice(String raw) {
-        return switch (raw) {
-            case "friends_followed", "friends-followed", "friends/followed", "friends", "followed",
-                 "true", "yes", "on", "enable", "enabled", "1" -> TwoChoice.FRIENDS_FOLLOWED;
-            case "off", "none", "false", "no", "disable", "disabled", "0" -> TwoChoice.OFF;
             default -> null;
         };
     }

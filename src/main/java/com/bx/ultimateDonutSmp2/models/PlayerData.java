@@ -69,9 +69,9 @@ public class PlayerData {
     // New Settings
     private boolean destroyPearlOnDeath;
     private boolean randomizedCoords;
-    private TwoChoice deathMessagesChoice;
-    private TwoChoice advancementMessagesChoice;
-    private TwoChoice joinLeaveMessagesChoice;
+    private ThreeChoice deathMessagesChoice;
+    private ThreeChoice advancementMessagesChoice;
+    private ThreeChoice joinLeaveMessagesChoice;
     private boolean teleportAlertsEnabled;
     private boolean followAlertsEnabled;
     private boolean explosionSoundsEnabled;
@@ -150,9 +150,9 @@ public class PlayerData {
         // New Settings Defaults
         this.destroyPearlOnDeath = true;
         this.randomizedCoords = false;
-        this.deathMessagesChoice = TwoChoice.FRIENDS_FOLLOWED;
-        this.advancementMessagesChoice = TwoChoice.FRIENDS_FOLLOWED;
-        this.joinLeaveMessagesChoice = TwoChoice.FRIENDS_FOLLOWED;
+        this.deathMessagesChoice = ThreeChoice.ANYONE;
+        this.advancementMessagesChoice = ThreeChoice.ANYONE;
+        this.joinLeaveMessagesChoice = ThreeChoice.ANYONE;
         this.teleportAlertsEnabled = true;
         this.followAlertsEnabled = true;
         this.explosionSoundsEnabled = true;
@@ -1006,58 +1006,50 @@ public class PlayerData {
         return x + ", " + y + ", " + z;
     }
 
-    public TwoChoice getDeathMessagesChoice() {
+    public ThreeChoice getDeathMessagesChoice() {
         return deathMessagesChoice;
     }
 
-    public void setDeathMessagesChoice(TwoChoice deathMessagesChoice) {
+    public void setDeathMessagesChoice(ThreeChoice deathMessagesChoice) {
         this.deathMessagesChoice = deathMessagesChoice;
         dirty = true;
     }
 
-    /**
-     * Death lines go to the whole server, so this setting is only a mute switch. The stored
-     * {@link TwoChoice} carries no more meaning than that: OFF, or anything else.
-     */
     public boolean isDeathMessagesEnabled() {
-        return deathMessagesChoice != TwoChoice.OFF;
+        return deathMessagesChoice != ThreeChoice.OFF;
     }
 
-    public TwoChoice getAdvancementMessagesChoice() {
+    public ThreeChoice getAdvancementMessagesChoice() {
         return advancementMessagesChoice;
     }
 
-    public void setAdvancementMessagesChoice(TwoChoice advancementMessagesChoice) {
+    public void setAdvancementMessagesChoice(ThreeChoice advancementMessagesChoice) {
         this.advancementMessagesChoice = advancementMessagesChoice;
         dirty = true;
     }
 
     public boolean isAdvancementMessagesEnabled() {
-        return advancementMessagesChoice != TwoChoice.OFF;
+        return advancementMessagesChoice != ThreeChoice.OFF;
     }
 
     public void setAdvancementMessagesEnabled(boolean advancementMessagesEnabled) {
         this.advancementMessagesChoice = advancementMessagesEnabled
-                ? TwoChoice.FRIENDS_FOLLOWED
-                : TwoChoice.OFF;
+                ? ThreeChoice.ANYONE
+                : ThreeChoice.OFF;
         dirty = true;
     }
 
-    public TwoChoice getJoinLeaveMessagesChoice() {
+    public ThreeChoice getJoinLeaveMessagesChoice() {
         return joinLeaveMessagesChoice;
     }
 
-    public void setJoinLeaveMessagesChoice(TwoChoice joinLeaveMessagesChoice) {
+    public void setJoinLeaveMessagesChoice(ThreeChoice joinLeaveMessagesChoice) {
         this.joinLeaveMessagesChoice = joinLeaveMessagesChoice;
         dirty = true;
     }
 
-    /**
-     * Join and leave lines go to the whole server, so this setting is only a mute switch, the same
-     * way {@link #isDeathMessagesEnabled()} is.
-     */
     public boolean isJoinLeaveMessagesEnabled() {
-        return joinLeaveMessagesChoice != TwoChoice.OFF;
+        return joinLeaveMessagesChoice != ThreeChoice.OFF;
     }
 
     public boolean isTeleportAlertsEnabled() {

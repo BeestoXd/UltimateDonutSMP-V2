@@ -34,6 +34,7 @@ import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemSerializationUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.BlockState;
@@ -2613,12 +2614,58 @@ public class OrdersManager {
                 }
                 if (delivered != null) {
                     playNotificationSound(delivered.ownerUuid(), "ORDERS.DELIVERED");
+                    tellOwnerAboutDelivery(player, delivered, quantity);
                 }
                 return new DeliverOrderResult(true, null, delivered, quantity, payout);
             } finally {
                 releaseNetworkOrderLock(networkLock);
             }
         }
+    }
+
+    private void tellOwnerAboutDelivery(Player seller, Order order, int quantity) {
+        String sellerName = plugin.getHideManager().publicName(seller);
+        String item = describeItem(order.requestedItem());
+        Player owner = Bukkit.getPlayer(order.ownerUuid());
+        if (owner != null) {
+            plugin.getSpigotScheduler().runEntity(owner, () -> showDelivery(owner, seller.getUniqueId(),
+                    sellerName, item, quantity, order.deliveredQuantity(), order.requestedQuantity()));
+        } else if (plugin.getCrossServerManager() != null) {
+            plugin.getCrossServerManager().sendNotice(order.ownerUuid(), CrossServerManager.NOTICE_ORDER_DELIVERY,
+                    seller.getUniqueId().toString(), sellerName, item, String.valueOf(quantity),
+                    String.valueOf(order.deliveredQuantity()), String.valueOf(order.requestedQuantity()));
+        }
+    }
+
+    /** Tells the owner of an order who brought what, here or from another server of the network (#444). */
+    void showDelivery(
+            Player owner,
+            UUID seller,
+            String sellerName,
+            String item,
+            int quantity,
+            int delivered,
+            int requested
+    ) {
+        if (!owner.isOnline()
+                || !PlayerSettingUtils.notificationEnabled(plugin, owner, PlayerSettingUtils.NotificationChannel.ORDER)
+                || plugin.getFriendsManager() != null
+                && plugin.getFriendsManager().isTransactionMessageBlocked(seller, owner.getUniqueId())) {
+            return;
+        }
+        String[] placeholders = {
+                "{player}", sellerName,
+                "{item}", item,
+                "{amount}", String.valueOf(quantity),
+                "{delivered}", String.valueOf(delivered),
+                "{requested}", String.valueOf(requested)
+        };
+        owner.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault("ORDERS.OWNER_DELIVERY",
+                "&#00FC88{player} &7delivered &f{amount} {item} &7to your order. &8({delivered}/{requested})",
+                placeholders)));
+        PlayerSettingUtils.sendActionBar(plugin, owner, ColorUtils.toComponent(plugin.getConfigManager()
+                .getMessageOrDefault("ORDERS.OWNER_DELIVERY_ACTION_BAR",
+                        "&#00FC88{player} &7delivered &f{amount} {item}", placeholders)));
     }
 
     public DeliverOrderResult deliverFromInventory(Player player, long orderId, int requestedAmount) {

@@ -137,6 +137,11 @@ public class IgnoreManager {
         }
     }
 
+    /** Whether {@code owner} should not hear from {@code sender}: chat, teleport and duel requests. */
+    public boolean blocks(UUID owner, Player sender) {
+        return isIgnoring(owner, sender.getUniqueId()) && !canBypassIgnore(sender);
+    }
+
     public boolean isIgnoring(UUID ownerUuid, UUID senderUuid) {
         if (ownerUuid == null || senderUuid == null) {
             return false;

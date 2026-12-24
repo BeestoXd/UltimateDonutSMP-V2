@@ -4,8 +4,10 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.FeatureManager;
 import com.bx.ultimateDonutSmp2.managers.ShardManager;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import com.bx.ultimateDonutSmp2.models.ThreeChoice;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -16,6 +18,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+
+import java.util.UUID;
 
 public class PlayerDeathListener implements Listener {
 
@@ -143,8 +147,13 @@ public class PlayerDeathListener implements Listener {
         if (plugin.getConfigManager().getDeathMessages()
                 .getBoolean("MESSAGES.ENABLED", true)) {
             final String finalDeathMsg = deathMsg;
+            UUID victimId = victim.getUniqueId();
+            UUID killerId = killer == null ? victimId : killer.getUniqueId();
             plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
-                if (shouldReceiveDeathMessage(plugin.getPlayerDataManager().get(p))) {
+                PlayerData receiverData = plugin.getPlayerDataManager().get(p);
+                ThreeChoice choice = receiverData == null ? null : receiverData.getDeathMessagesChoice();
+                if (PlayerSettingUtils.showsMessageAbout(plugin, choice, p.getUniqueId(), victimId)
+                        || PlayerSettingUtils.showsMessageAbout(plugin, choice, p.getUniqueId(), killerId)) {
                     p.sendMessage(ColorUtils.toComponent(finalDeathMsg));
                 }
             });
@@ -155,16 +164,6 @@ public class PlayerDeathListener implements Listener {
 
         plugin.getCombatManager().clearTag(victim.getUniqueId());
         plugin.getRtpZoneManager().clearState(victim);
-    }
-
-    /**
-     * Everyone online reads the death feed unless they muted it, and a player the store has no row
-     * for yet is treated as not having muted it. Narrowing the feed to players who follow the
-     * victim, the way join and leave messages are narrowed, emptied it completely: a fresh server
-     * has nobody following anybody, and the victim does not follow themselves either.
-     */
-    static boolean shouldReceiveDeathMessage(PlayerData receiverData) {
-        return receiverData == null || receiverData.isDeathMessagesEnabled();
     }
 
     private String buildDeathMessage(PlayerDeathEvent event, Player victim, Player killer) {

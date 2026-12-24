@@ -5,9 +5,9 @@ import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.ScoreboardStyle;
 import com.bx.ultimateDonutSmp2.models.PlayerPreference;
 import com.bx.ultimateDonutSmp2.models.ThreeChoice;
-import com.bx.ultimateDonutSmp2.models.TwoChoice;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NightVisionUtils;
+import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import org.bukkit.entity.Player;
 
 import java.util.LinkedHashMap;
@@ -196,14 +196,14 @@ public final class PlayerSettingToggles {
         addFlag("hotbarmessages", "Hotbar Messages",
                 PlayerData::isHotbarMessagesEnabled, PlayerData::setHotbarMessagesEnabled);
         add("deathmessages", "Death Notices",
-                context -> two(context.data().getDeathMessagesChoice()),
-                context -> context.data().setDeathMessagesChoice(nextTwo(context.data().getDeathMessagesChoice())));
+                context -> three(context.data().getDeathMessagesChoice()),
+                context -> context.data().setDeathMessagesChoice(nextThree(context.data().getDeathMessagesChoice())));
         add("advancementmessages", "Advancement Messages",
-                context -> two(context.data().getAdvancementMessagesChoice()),
-                context -> context.data().setAdvancementMessagesChoice(nextTwo(context.data().getAdvancementMessagesChoice())));
+                context -> three(context.data().getAdvancementMessagesChoice()),
+                context -> context.data().setAdvancementMessagesChoice(nextThree(context.data().getAdvancementMessagesChoice())));
         add("joinleavemessages", "Arrivals and Departures",
-                context -> two(context.data().getJoinLeaveMessagesChoice()),
-                context -> context.data().setJoinLeaveMessagesChoice(nextTwo(context.data().getJoinLeaveMessagesChoice())));
+                context -> three(context.data().getJoinLeaveMessagesChoice()),
+                context -> context.data().setJoinLeaveMessagesChoice(nextThree(context.data().getJoinLeaveMessagesChoice())));
 
         // Notifications — Design/Dialog API/Settings/Notifications
         addFlag("payalerts", "Payment Notices", PlayerData::isPayAlertsEnabled, PlayerData::setPayAlertsEnabled);
@@ -361,6 +361,14 @@ public final class PlayerSettingToggles {
         if (context.plugin() == null || context.plugin().getAuctionHouseManager() == null) {
             return;
         }
+        String permission = buy ? "auctionhouse.fastbuy" : "auctionhouse.fastsell";
+        if (!PermissionUtils.has(context.player(), "ultimatedonutsmp2." + permission)
+                && !PermissionUtils.has(context.player(), "donutauction." + (buy ? "fastbuy" : "fastsell"))) {
+            context.player().sendMessage(ColorUtils.toComponent(context.plugin().getConfigManager()
+                    .getMessageOrDefault("AUCTION_HOUSE.NO_FAST_PERMISSION",
+                            "&cYou cannot use that fast-action setting.")));
+            return;
+        }
         UUID playerId = context.player().getUniqueId();
         boolean next = !auctionFlag(playerId, buy);
         (buy ? auctionQuickBuy : auctionQuickSell).put(playerId, next);
@@ -443,19 +451,8 @@ public final class PlayerSettingToggles {
         };
     }
 
-    private static String two(TwoChoice choice) {
-        return (choice == null ? TwoChoice.FRIENDS_FOLLOWED : choice) == TwoChoice.OFF
-                ? OFF
-                : FRIENDS;
-    }
-
     private static ThreeChoice nextThree(ThreeChoice current) {
         ThreeChoice safe = current == null ? ThreeChoice.ANYONE : current;
         return ThreeChoice.values()[(safe.ordinal() + 1) % ThreeChoice.values().length];
-    }
-
-    private static TwoChoice nextTwo(TwoChoice current) {
-        TwoChoice safe = current == null ? TwoChoice.FRIENDS_FOLLOWED : current;
-        return TwoChoice.values()[(safe.ordinal() + 1) % TwoChoice.values().length];
     }
 }

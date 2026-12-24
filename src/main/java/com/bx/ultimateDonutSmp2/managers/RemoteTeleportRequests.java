@@ -123,7 +123,8 @@ public final class RemoteTeleportRequests {
             return Answer.IN_COMBAT;
         }
         FriendsManager friends = plugin.getFriendsManager();
-        if (friends != null && friends.isTeleportRequestBlocked(requester, uuid)) {
+        if (plugin.getIgnoreManager().isIgnoring(uuid, requester)
+                || friends != null && friends.isTeleportRequestBlocked(requester, uuid)) {
             return Answer.BLOCKED;
         }
         PlayerData data = plugin.getPlayerDataManager().get(target);

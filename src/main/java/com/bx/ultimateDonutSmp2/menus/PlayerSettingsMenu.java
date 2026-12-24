@@ -3,7 +3,6 @@ package com.bx.ultimateDonutSmp2.menus;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.ThreeChoice;
-import com.bx.ultimateDonutSmp2.models.TwoChoice;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
@@ -280,14 +279,18 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 player.kickPlayer(ColorUtils.colorize("&cThe setting has been changed. Please rejoin."));
             }
             case "DEATH_NOTICES" -> {
-                data.setDeathMessagesChoice(nextTwoChoice(data.getDeathMessagesChoice()));
-                sendToggleMessage(player, "Death Notices", data.isDeathMessagesEnabled());
+                data.setDeathMessagesChoice(nextThreeChoice(data.getDeathMessagesChoice()));
+                sendChoiceMessage(player, "Death Notices", formatThreeChoice(data.getDeathMessagesChoice()));
             }
-            case "ADVANCEMENT_MESSAGES" -> toggle(player, "Advancement Messages",
-                    !data.isAdvancementMessagesEnabled(), data::setAdvancementMessagesEnabled);
+            case "ADVANCEMENT_MESSAGES" -> {
+                data.setAdvancementMessagesChoice(nextThreeChoice(data.getAdvancementMessagesChoice()));
+                sendChoiceMessage(player, "Advancement Messages",
+                        formatThreeChoice(data.getAdvancementMessagesChoice()));
+            }
             case "JOIN_QUIT_NOTICES" -> {
-                data.setJoinLeaveMessagesChoice(nextTwoChoice(data.getJoinLeaveMessagesChoice()));
-                sendToggleMessage(player, "Arrivals and Departures", data.isJoinLeaveMessagesEnabled());
+                data.setJoinLeaveMessagesChoice(nextThreeChoice(data.getJoinLeaveMessagesChoice()));
+                sendChoiceMessage(player, "Arrivals and Departures",
+                        formatThreeChoice(data.getJoinLeaveMessagesChoice()));
             }
             case "TELEPORT_ALERTS" -> toggle(player, "Teleport Notices",
                     !data.isTeleportAlertsEnabled(), data::setTeleportAlertsEnabled);
@@ -444,9 +447,9 @@ public final class PlayerSettingsMenu extends BaseMenu {
             case "PAY_PROMPTS" -> state(data.isPayConfirmMenuEnabled());
             case "REMOVE_PEARLS_ON_DEATH" -> state(data.isDestroyPearlOnDeath());
             case "RANDOMIZED_COORDS" -> state(data.isRandomizedCoords());
-            case "DEATH_NOTICES" -> state(data.isDeathMessagesEnabled());
-            case "ADVANCEMENT_MESSAGES" -> state(data.isAdvancementMessagesEnabled());
-            case "JOIN_QUIT_NOTICES" -> state(data.isJoinLeaveMessagesEnabled());
+            case "DEATH_NOTICES" -> new ButtonState(formatThreeChoice(data.getDeathMessagesChoice()), true);
+            case "ADVANCEMENT_MESSAGES" -> new ButtonState(formatThreeChoice(data.getAdvancementMessagesChoice()), true);
+            case "JOIN_QUIT_NOTICES" -> new ButtonState(formatThreeChoice(data.getJoinLeaveMessagesChoice()), true);
             case "TELEPORT_ALERTS" -> state(data.isTeleportAlertsEnabled());
             case "FOLLOW_ALERT_SETTINGS" -> state(data.isFollowAlertsEnabled());
             case "EXPLOSION_SOUNDS" -> state(data.isExplosionSoundsEnabled());
@@ -600,11 +603,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
     private ThreeChoice nextThreeChoice(ThreeChoice current) {
         int nextOrdinal = (current.ordinal() + 1) % ThreeChoice.values().length;
         return ThreeChoice.values()[nextOrdinal];
-    }
-
-    private TwoChoice nextTwoChoice(TwoChoice current) {
-        int nextOrdinal = (current.ordinal() + 1) % TwoChoice.values().length;
-        return TwoChoice.values()[nextOrdinal];
     }
 
     private boolean containsEnabledButton(ConfigurationSection buttons, String key) {

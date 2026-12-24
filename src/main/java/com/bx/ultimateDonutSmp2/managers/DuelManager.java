@@ -1001,7 +1001,9 @@ public class DuelManager {
         if (!canEnterDuel(challenger, true) || !canEnterDuel(target, false)) {
             return false;
         }
-        if (!isAcceptingDuelRequests(target)) {
+        if (!isAcceptingDuelRequests(target)
+                || plugin.getIgnoreManager() != null
+                && plugin.getIgnoreManager().blocks(target.getUniqueId(), challenger)) {
             sendMessage(challenger, "TARGET_NOT_ACCEPTING", "&cthat player has duel requests turned off.");
             return false;
         }

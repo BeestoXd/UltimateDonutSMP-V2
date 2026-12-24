@@ -2,9 +2,12 @@ package com.bx.ultimateDonutSmp2.utils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import com.bx.ultimateDonutSmp2.models.ThreeChoice;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.BaseComponent;
 import org.bukkit.entity.Player;
+
+import java.util.UUID;
 
 public final class PlayerSettingUtils {
 
@@ -50,6 +53,24 @@ public final class PlayerSettingUtils {
             case ORDER -> data.isOrderNotificationsEnabled();
             case TEAM_CHAT -> data.isTeamChatVisible();
         };
+    }
+
+    /**
+     * Whether a player with this setting is shown a message about somebody else, for example that
+     * they died or joined. Friends/Followed means the people this player follows, and themselves.
+     */
+    public static boolean showsMessageAbout(
+            UltimateDonutSmp2 plugin,
+            ThreeChoice choice,
+            UUID viewer,
+            UUID subject
+    ) {
+        if (choice == null || choice == ThreeChoice.ANYONE) {
+            return true;
+        }
+        return choice == ThreeChoice.FRIENDS_FOLLOWED
+                && (viewer.equals(subject)
+                || plugin.getFriendsManager() != null && plugin.getFriendsManager().isFollowing(viewer, subject));
     }
 
     public static boolean soundEnabled(UltimateDonutSmp2 plugin, Player player, SoundChannel channel) {
