@@ -225,6 +225,9 @@ another server sends the player there through the proxy, so `LOCAL_SERVER_ID` ha
 proxy's name for each server. Spawners, crates, cuboids and portals stay with the server they were
 placed on.
 
+Ender chests are shared as well. The servers don't need the same software for that: Paper, Purpur, Spigot
+and Folia read the items the others saved. An item that a server can't read stays in the database.
+
 Private messages, teleport requests, payments, team chat and staff commands reach players on every server.
 Public chat stays on its own server unless you turn on `CHAT.NETWORK-CHAT` in
 [config.yml](Config-config.yml) on each of them.

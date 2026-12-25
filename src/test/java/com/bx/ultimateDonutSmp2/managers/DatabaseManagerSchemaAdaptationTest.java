@@ -2,13 +2,19 @@ package com.bx.ultimateDonutSmp2.managers;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectOutputStream;
 import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.Base64;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DatabaseManagerSchemaAdaptationTest {
@@ -72,6 +78,42 @@ class DatabaseManagerSchemaAdaptationTest {
         String backtickSql = "CREATE TABLE IF NOT EXISTS demo (`wipe_id` TEXT PRIMARY KEY)";
         String adaptedBacktick = manager.adaptSchemaSql(backtickSql);
         assertTrue(adaptedBacktick.contains("`wipe_id` VARCHAR(191) PRIMARY KEY"), "adapted SQL should handle backticked identifiers");
+    }
+
+    @Test
+    void anEnderChestItemThisServerCannotReadIsStillThereAfterASave() throws Exception {
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite::memory:");
+             Statement statement = connection.createStatement()) {
+            DatabaseManager manager = new DatabaseManager(null);
+            Field connectionField = DatabaseManager.class.getDeclaredField("connection");
+            connectionField.setAccessible(true);
+            connectionField.set(manager, connection);
+            statement.execute("CREATE TABLE ender_chest_profiles (player_uuid TEXT PRIMARY KEY, `rows` INTEGER, updated_at INTEGER)");
+            statement.execute("CREATE TABLE ender_chest_items (player_uuid TEXT, slot INTEGER, item_data TEXT, PRIMARY KEY (player_uuid, slot))");
+
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            try (ObjectOutputStream output = new ObjectOutputStream(bytes)) {
+                output.writeObject("not an item of this server");
+            }
+            String itemData = Base64.getEncoder().encodeToString(bytes.toByteArray());
+            UUID uuid = UUID.randomUUID();
+            statement.execute("INSERT INTO ender_chest_items VALUES ('" + uuid + "', 7, '" + itemData + "')");
+
+            assertNull(manager.loadEnderChestContents(uuid, 27)[7]);
+            assertTrue(manager.saveEnderChest(uuid, 3, new org.bukkit.inventory.ItemStack[27]));
+
+            try (ResultSet rows = statement.executeQuery("SELECT slot, item_data FROM ender_chest_items")) {
+                assertTrue(rows.next(), "the item was deleted because this server could not show it");
+                assertEquals(7, rows.getInt("slot"));
+                assertEquals(itemData, rows.getString("item_data"));
+            }
+        }
+    }
+
+    @Test
+    void aHiddenItemMovesOutOfTheWayOfWhatThePlayerPutsInItsSlot() {
+        assertEquals(7, DatabaseManager.slotForHiddenItem(7, Set.of(0, 1)));
+        assertEquals(2, DatabaseManager.slotForHiddenItem(7, Set.of(0, 1, 7)));
     }
 
     @Test

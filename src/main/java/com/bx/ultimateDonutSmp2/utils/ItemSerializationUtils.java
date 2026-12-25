@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.utils;
 
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
@@ -18,6 +19,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
 import java.util.logging.Level;
 
 public final class ItemSerializationUtils {
@@ -80,10 +84,14 @@ public final class ItemSerializationUtils {
     }
 
     private static ItemStack deserializeLegacyBytes(byte[] bytes) throws IOException, ClassNotFoundException {
+        return readLegacyObject(bytes, getDataVersion()) instanceof ItemStack item ? item : null;
+    }
+
+    static Object readLegacyObject(byte[] bytes, int dataVersion) throws IOException, ClassNotFoundException {
         ClassLoader targetLoader = ItemSerializationUtils.class.getClassLoader();
-        try (BukkitObjectInputStream input = new ClassLoaderObjectInputStream(new ByteArrayInputStream(bytes), targetLoader)) {
-            Object value = input.readObject();
-            return value instanceof ItemStack item ? item : null;
+        try (BukkitObjectInputStream input = new ClassLoaderObjectInputStream(
+                new ByteArrayInputStream(bytes), targetLoader, dataVersion)) {
+            return input.readObject();
         }
     }
 
@@ -294,7 +302,7 @@ public final class ItemSerializationUtils {
             }
         }
 
-        return null;
+        throw new IOException("This server can't read an item that was saved by another server software or version");
     }
 
     private static ItemStack tryFallbacks(byte[] bytes) {
@@ -401,10 +409,42 @@ public final class ItemSerializationUtils {
 
     private static class ClassLoaderObjectInputStream extends BukkitObjectInputStream {
         private final ClassLoader classLoader;
+        private final int dataVersion;
 
-        public ClassLoaderObjectInputStream(InputStream in, ClassLoader classLoader) throws IOException {
+        public ClassLoaderObjectInputStream(InputStream in, ClassLoader classLoader, int dataVersion) throws IOException {
             super(in);
             this.classLoader = classLoader;
+            this.dataVersion = dataVersion;
+        }
+
+        /** An item from a newer Minecraft version is refused by its number alone, so it gets the one of this server. */
+        @Override
+        protected Object resolveObject(Object object) throws IOException {
+            if (dataVersion > 0 && wrappedValues(object).get("v") instanceof Number version
+                    && version.intValue() > dataVersion) {
+                Map<String, Object> values = new LinkedHashMap<>();
+                wrappedValues(object).forEach((key, value) -> values.put(String.valueOf(key), value));
+                values.put("v", dataVersion);
+                Object resolved = ConfigurationSerialization.deserializeObject(values);
+                if (resolved != null) {
+                    return resolved;
+                }
+            }
+            return super.resolveObject(object);
+        }
+
+        private static Map<?, ?> wrappedValues(Object object) {
+            if (object != null && object.getClass().getName().equals("org.bukkit.util.io.Wrapper")) {
+                try {
+                    Field field = object.getClass().getDeclaredField("map");
+                    field.setAccessible(true);
+                    if (field.get(object) instanceof Map<?, ?> values) {
+                        return values;
+                    }
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                }
+            }
+            return Map.of();
         }
 
         @Override
@@ -620,7 +660,51 @@ public final class ItemSerializationUtils {
             return cons.newInstance(compoundTag);
         } catch (Exception ignored) {}
 
-        return null;
+        return decodeWithCodec(nmsItemStackClass, compoundTag);
+    }
+
+    /**
+     * Current Minecraft versions have no method left that turns saved data into an item. What is left is the
+     * codec of the item class, which needs the registries of the running server.
+     */
+    private static Object decodeWithCodec(Class<?> nmsItemStackClass, Object compoundTag) {
+        try {
+            Object server = Bukkit.getServer().getClass().getMethod("getServer").invoke(Bukkit.getServer());
+            Object registries = server.getClass().getMethod("registryAccess").invoke(server);
+            Class<?> opsClass = Class.forName("com.mojang.serialization.DynamicOps");
+            Object nbtOps = Class.forName("net.minecraft.nbt.NbtOps").getField("INSTANCE").get(null);
+            Object ops = Class.forName("net.minecraft.core.HolderLookup$Provider")
+                    .getMethod("createSerializationContext", opsClass)
+                    .invoke(registries, nbtOps);
+            Object result = Class.forName("com.mojang.serialization.Decoder")
+                    .getMethod("parse", opsClass, Object.class)
+                    .invoke(nmsItemStackClass.getField("CODEC").get(null), ops,
+                            upgradeToCurrentVersion(compoundTag, nbtOps, opsClass));
+            Object item = Class.forName("com.mojang.serialization.DataResult").getMethod("result").invoke(result);
+            return ((Optional<?>) item).orElse(null);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    private static Object upgradeToCurrentVersion(Object compoundTag, Object nbtOps, Class<?> opsClass)
+            throws ReflectiveOperationException {
+        int savedVersion = (int) compoundTag.getClass().getMethod("getIntOr", String.class, int.class)
+                .invoke(compoundTag, "DataVersion", 0);
+        int currentVersion = getDataVersion();
+        if (savedVersion <= 0 || savedVersion >= currentVersion) {
+            return compoundTag;
+        }
+
+        Class<?> dynamicClass = Class.forName("com.mojang.serialization.Dynamic");
+        Object saved = dynamicClass.getConstructor(opsClass, Object.class).newInstance(nbtOps, compoundTag);
+        Object upgraded = Class.forName("com.mojang.datafixers.DataFixer")
+                .getMethod("update", Class.forName("com.mojang.datafixers.DSL$TypeReference"),
+                        dynamicClass, int.class, int.class)
+                .invoke(Class.forName("net.minecraft.util.datafix.DataFixers").getMethod("getDataFixer").invoke(null),
+                        Class.forName("net.minecraft.util.datafix.fixes.References").getField("ITEM_STACK").get(null),
+                        saved, savedVersion, currentVersion);
+        return dynamicClass.getMethod("getValue").invoke(upgraded);
     }
 
     private static Class<?> getNmsItemStackClass() {
