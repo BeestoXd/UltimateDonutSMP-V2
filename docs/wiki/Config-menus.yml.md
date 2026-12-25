@@ -4388,7 +4388,7 @@ LORE:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CONFIRM-KILL-MENU.SKULL-BUTTON.TITLE` | `string` | Any text | `&cKill yourself` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `CONFIRM-KILL-MENU.SKULL-BUTTON.TITLE` | `string` | Any text | `&cKill your character` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `CONFIRM-KILL-MENU.SKULL-BUTTON.MATERIAL` | `string` | Any text | `SKELETON_SKULL` | Bukkit `Material` name for the icon. |
 | `CONFIRM-KILL-MENU.SKULL-BUTTON.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
 | `CONFIRM-KILL-MENU.SKULL-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
@@ -4424,7 +4424,7 @@ CONFIRM-KILL-MENU:
     LORE:
     - '&7Yes, respawn me'
   SKULL-BUTTON:
-    TITLE: '&cKill yourself'
+    TITLE: '&cKill your character'
     MATERIAL: SKELETON_SKULL
     SLOT: 13
     LORE:

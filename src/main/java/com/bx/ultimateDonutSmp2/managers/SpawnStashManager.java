@@ -808,6 +808,10 @@ public class SpawnStashManager {
     }
 
     private ItemStack createItem(SpawnStashItemDefinition definition) {
+        return Viewer.call(null, () -> buildItem(definition));
+    }
+
+    private ItemStack buildItem(SpawnStashItemDefinition definition) {
         ItemStack item = new ItemStack(definition.material(), definition.amount());
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {

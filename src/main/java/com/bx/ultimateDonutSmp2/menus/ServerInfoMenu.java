@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
@@ -605,7 +606,7 @@ public class ServerInfoMenu extends BaseMenu {
                                 "&#00A4FCSell",
                                 List.of(
                                         "&fTurn farmed or mined items",
-                                        "&fInto quick " + moneyPlural + ".",
+                                        LanguageManager.filledIn("&fInto quick {1}.", moneyPlural),
                                         "",
                                         "&#00A4FCCommand: &f/sell"
                                 ),
@@ -633,7 +634,7 @@ public class ServerInfoMenu extends BaseMenu {
                                 "&#00A4FCLeaderboards",
                                 List.of(
                                         "&fCheck who is leading in",
-                                        "&f" + moneyPlural + ", kills, and more.",
+                                        LanguageManager.filledIn("&f{1}, kills, and more.", moneyPlural),
                                         "",
                                         "&#00A4FCCommand: &f/leaderboards"
                                 ),

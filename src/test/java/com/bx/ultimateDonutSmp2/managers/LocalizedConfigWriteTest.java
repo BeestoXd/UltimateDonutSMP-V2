@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -154,6 +155,7 @@ class LocalizedConfigWriteTest {
         set(LanguageManager.class, languageManager, "bundledLanguages", new LinkedHashMap<String, YamlConfiguration>());
         set(LanguageManager.class, languageManager, "localizedConfigurations",
                 new IdentityHashMap<FileConfiguration, Map<String, FileConfiguration>>());
+        set(LanguageManager.class, languageManager, "builtInTexts", new ConcurrentHashMap<>());
         set(LanguageManager.class, languageManager, "activeLocale", "en_US");
         set(LanguageManager.class, languageManager, "fallbackLocale", "en_US");
         set(UltimateDonutSmp2.class, plugin, "languageManager", languageManager);

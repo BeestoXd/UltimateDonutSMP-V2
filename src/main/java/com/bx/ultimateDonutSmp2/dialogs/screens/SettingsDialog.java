@@ -129,7 +129,8 @@ public final class SettingsDialog extends DialogScreen {
             return true;
         }
         if (status != null) {
-            message(player, "&7" + plugin.getPlayerSettingToggles().label(toggle) + " is now " + status + "&7.");
+            message(player, plugin.getPlayerSettingToggles().changedMessage(
+                    plugin.getPlayerSettingToggles().label(toggle), status));
         }
         // Reopening the owning category keeps the player where they were instead of bouncing
         // them back to the category list after every click.

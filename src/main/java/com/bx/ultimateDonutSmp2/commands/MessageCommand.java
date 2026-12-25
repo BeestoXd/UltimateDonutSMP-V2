@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.commands;
 
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
@@ -70,7 +71,7 @@ public class MessageCommand implements CommandExecutor {
 
     private boolean handleReply(CommandSender sender, String[] args, String label) {
         if (!(sender instanceof Player player)) {
-            send(sender, message("PLAYER-ONLY-REPLY", "&cOnly players can use /" + label + "."));
+            send(sender, message("PLAYER-ONLY-REPLY", LanguageManager.filledIn("&cOnly players can use /{1}.", label)));
             return true;
         }
 

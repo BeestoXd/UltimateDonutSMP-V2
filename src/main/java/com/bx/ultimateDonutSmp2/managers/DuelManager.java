@@ -1839,22 +1839,24 @@ public class DuelManager {
     }
 
     private void sendMatchActionBar(DuelMatch match, long remainingSeconds) {
-        Player first = Bukkit.getPlayer(match.getPlayerOneUuid());
-        Player second = Bukkit.getPlayer(match.getPlayerTwoUuid());
-        if (first != null && first.isOnline()) {
-            String text = "&eopponent: &f" + match.getPlayerTwoName() + " &8| &etime left: &f" + formatDuration(remainingSeconds);
-            if (match.getDrawRequester() != null && !match.getDrawRequester().equals(first.getUniqueId())) {
-                text += " &8| &a/draw to accept";
-            }
-            com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils.sendActionBar(plugin, first, text);
+        sendMatchActionBar(match, match.getPlayerOneUuid(), match.getPlayerTwoName(), remainingSeconds);
+        sendMatchActionBar(match, match.getPlayerTwoUuid(), match.getPlayerOneName(), remainingSeconds);
+    }
+
+    private void sendMatchActionBar(DuelMatch match, UUID uuid, String opponentName, long remainingSeconds) {
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null || !player.isOnline()) {
+            return;
         }
-        if (second != null && second.isOnline()) {
-            String text = "&eopponent: &f" + match.getPlayerOneName() + " &8| &etime left: &f" + formatDuration(remainingSeconds);
-            if (match.getDrawRequester() != null && !match.getDrawRequester().equals(second.getUniqueId())) {
-                text += " &8| &a/draw to accept";
+        Viewer.run(player, () -> {
+            String text = LanguageManager.filledIn(
+                    "&eopponent: &f{1} &8| &etime left: &f{2}",
+                    opponentName, formatDuration(remainingSeconds));
+            if (match.getDrawRequester() != null && !match.getDrawRequester().equals(uuid)) {
+                text += LanguageManager.translateBuiltInText(" &8| &a/draw to accept");
             }
-            com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils.sendActionBar(plugin, second, text);
-        }
+            com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils.sendActionBar(plugin, player, text);
+        });
     }
 
     private void handleForfeit(Player loser, String reason, boolean transferLoot) {
@@ -1937,16 +1939,20 @@ public class DuelManager {
         }
 
         if (winner != null && loser != null) {
-            storeTransitionTitle(
-                    winner.getUniqueId(),
-                    formatResultTitle("victory", publicName(winner), publicName(loser), "&e&lvictory!"),
-                    formatResultSubtitle("victory", publicName(winner), publicName(loser), "&e" + publicName(winner) + " &fwon the match!")
-            );
-            storeTransitionTitle(
-                    loser.getUniqueId(),
-                    formatResultTitle("defeat", publicName(loser), publicName(winner), "&c&ldefeat!"),
-                    formatResultSubtitle("defeat", publicName(loser), publicName(winner), "&c" + publicName(winner) + " &fwon this match!")
-            );
+            Player champion = winner;
+            Player beaten = loser;
+            Viewer.run(champion, () -> storeTransitionTitle(
+                    champion.getUniqueId(),
+                    formatResultTitle("victory", publicName(champion), publicName(beaten), "&e&lvictory!"),
+                    formatResultSubtitle("victory", publicName(champion), publicName(beaten),
+                            LanguageManager.filledIn("&e{1} &fwon the match!", publicName(champion)))
+            ));
+            Viewer.run(beaten, () -> storeTransitionTitle(
+                    beaten.getUniqueId(),
+                    formatResultTitle("defeat", publicName(beaten), publicName(champion), "&c&ldefeat!"),
+                    formatResultSubtitle("defeat", publicName(beaten), publicName(champion),
+                            LanguageManager.filledIn("&c{1} &fwon this match!", publicName(champion)))
+            ));
             play(winner, "DUELS.VICTORY");
             play(loser, "DUELS.DEFEAT");
         } else if (!cancelled) {

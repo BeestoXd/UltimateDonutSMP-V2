@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.menus;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
 import com.bx.ultimateDonutSmp2.dialogs.screens.QuickBuyItemDialog;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.QuickBuyBedrockManager;
 import com.bx.ultimateDonutSmp2.managers.QuickBuySearchPrompt;
 import com.bx.ultimateDonutSmp2.models.QuickBuyEntry;
@@ -76,7 +77,9 @@ public class QuickBuyItemSelectMenu extends BaseMenu {
         }
 
         if (currentPage > 0) {
-            set(PREV_SLOT, ItemUtils.createItem(Material.ARROW, "&aPrevious Page", List.of("&7Go to page " + currentPage)));
+            set(PREV_SLOT, ItemUtils.createItem(Material.ARROW, "&aPrevious Page", List.of(LanguageManager.filledIn(
+                    "&7Go to page {1}",
+                    currentPage))));
         }
 
         List<String> searchLore = new ArrayList<>();
@@ -87,7 +90,9 @@ public class QuickBuyItemSelectMenu extends BaseMenu {
         set(CANCEL_SLOT, ItemUtils.createItem(Material.RED_STAINED_GLASS_PANE, "&cCancel", List.of("&7Return to Quick Buy")));
 
         if (currentPage < totalPages - 1) {
-            set(NEXT_SLOT, ItemUtils.createItem(Material.ARROW, "&aNext Page", List.of("&7Go to page " + (currentPage + 2))));
+            set(NEXT_SLOT, ItemUtils.createItem(Material.ARROW, "&aNext Page", List.of(LanguageManager.filledIn(
+                    "&7Go to page {1}",
+                    currentPage + 2))));
         }
     }
 

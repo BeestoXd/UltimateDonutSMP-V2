@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CrossServerManager;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.FriendsManager;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.models.EconomyReason;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
@@ -229,11 +230,15 @@ public final class PaymentUtils {
         FriendsManager friends = plugin.getFriendsManager();
         if (target.data().getPaymentsChoice() == ThreeChoice.FRIENDS_FOLLOWED
                 && (friends == null || !friends.isFollowing(target.uuid(), sender.getUniqueId()))) {
-            sender.sendMessage(ColorUtils.toComponent("&c" + target.publicName() + " only accepts payments from friends/followed."));
+            sender.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn(
+                    "&c{1} only accepts payments from friends/followed.",
+                    target.publicName())));
             return true;
         }
         if (friends != null && friends.isPaymentBlocked(sender.getUniqueId(), target.uuid())) {
-            sender.sendMessage(ColorUtils.toComponent("&c" + target.publicName() + " has disabled payments from you."));
+            sender.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn(
+                    "&c{1} has disabled payments from you.",
+                    target.publicName())));
             return true;
         }
         return false;

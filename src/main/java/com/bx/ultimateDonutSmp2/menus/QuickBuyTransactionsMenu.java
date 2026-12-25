@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
 import com.bx.ultimateDonutSmp2.dialogs.screens.QuickBuyItemDialog;
 import com.bx.ultimateDonutSmp2.managers.BedrockChatPrompt;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.models.AuctionListing;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
@@ -95,17 +96,23 @@ public class QuickBuyTransactionsMenu extends BaseMenu {
                                 ? plugin.getHideManager().publicName(listing.buyerUuid(), rawName)
                                 : rawName;
                     }
-                    lore.add(ColorUtils.colorize("&a" + buyerName + " &fbought your " + itemName + " for &a$ &f" + formattedPrice));
+                    lore.add(ColorUtils.colorize(LanguageManager.filledIn(
+                            "&a{1} &fbought your {2} for &a$ &f{3}",
+                            buyerName, itemName, formattedPrice)));
                 } else {
                     String sellerName = plugin.getHideManager() != null
                             ? plugin.getHideManager().publicName(listing.sellerUuid(), listing.sellerName())
                             : listing.sellerName();
-                    lore.add(ColorUtils.colorize("&fYou bought &f" + itemName + " from &a" + sellerName + " for &a$ &f" + formattedPrice));
+                    lore.add(ColorUtils.colorize(LanguageManager.filledIn(
+                            "&fYou bought &f{1} from &a{2} for &a$ &f{3}",
+                            itemName, sellerName, formattedPrice)));
                 }
 
                 long soldTime = listing.soldAt() > 0 ? listing.soldAt() : listing.createdAt();
                 long elapsedSeconds = Math.max(0, (System.currentTimeMillis() - soldTime) / 1000L);
-                lore.add(ColorUtils.colorize("&a" + NumberUtils.formatTimeLong(elapsedSeconds) + " ago"));
+                lore.add(ColorUtils.colorize(LanguageManager.filledIn(
+                        "&a{1} ago",
+                        NumberUtils.formatTimeLong(elapsedSeconds))));
 
                 meta.setLore(lore);
                 display.setItemMeta(meta);

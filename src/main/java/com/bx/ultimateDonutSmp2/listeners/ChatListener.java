@@ -11,6 +11,7 @@ import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -149,10 +150,9 @@ public class ChatListener implements Listener {
 
         String chatFormat = chatManager.getChatFormat();
         String prefix = resolvePrefix(player);
-        var chatComponent = plugin.getHoverStatsManager()
-                .buildChatComponent(player, prefix, rawMessage, chatFormat);
-
-        final var finalMsg = chatComponent;
+        // One line for everybody, so what stands in it is in the language of the server.
+        final var finalMsg = Viewer.call(null, () -> plugin.getHoverStatsManager()
+                .buildChatComponent(player, prefix, rawMessage, chatFormat));
         plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
             if (PlayerSettingUtils.notificationEnabled(plugin, p, PlayerSettingUtils.NotificationChannel.PUBLIC_CHAT)
                     && !plugin.getIgnoreManager().blocks(p.getUniqueId(), player)) {

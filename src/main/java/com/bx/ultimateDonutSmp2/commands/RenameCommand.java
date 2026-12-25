@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.commands;
 
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
@@ -34,7 +35,7 @@ public class RenameCommand implements CommandExecutor {
         }
 
         if (args.length == 0) {
-            player.sendMessage(ColorUtils.toComponent("&cUsage: /" + label + " <name...|reset>"));
+            player.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&cUsage: /{1} <name...|reset>", label)));
             return true;
         }
 

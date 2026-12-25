@@ -10,6 +10,7 @@ import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.ShulkerBoxSupport;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.block.Block;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -1100,7 +1101,7 @@ public class CrateManager {
 
         ItemStack grantedItem = deserializeGrantItem(grant.serializedItemData(), crate, reward);
         if (grantedItem == null || grantedItem.getType().isAir()) {
-            grantedItem = createDisplayItem(item, item.amount());
+            grantedItem = Viewer.call(null, () -> createDisplayItem(item, item.amount()));
         }
         stripPreviewLore(grantedItem);
 

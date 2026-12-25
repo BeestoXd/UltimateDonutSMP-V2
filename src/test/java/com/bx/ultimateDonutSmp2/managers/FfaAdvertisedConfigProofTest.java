@@ -137,14 +137,15 @@ class FfaAdvertisedConfigProofTest {
     void resultTitlesMustBeShown() throws Exception {
         String source = Files.readString(SOURCE);
         int finishMatchIdx = source.indexOf("void finishMatch");
-        int helperIdx = source.indexOf("void storeTransitionTitle");
-        assertTrue(finishMatchIdx >= 0 && helperIdx > finishMatchIdx, "finishMatch and storeTransitionTitle helper must exist");
+        int helperIdx = source.indexOf("void storeResultTitles");
+        assertTrue(finishMatchIdx >= 0 && helperIdx > finishMatchIdx, "finishMatch and storeResultTitles must exist");
 
-        int callIdx = source.indexOf("storeTransitionTitle", finishMatchIdx);
+        int callIdx = source.indexOf("storeResultTitles", finishMatchIdx);
         assertTrue(
                 callIdx > 0 && callIdx < helperIdx,
-                "finishMatch must call storeTransitionTitle before the helper definition, otherwise RESULT-TITLES in ffa.yml never appears"
+                "finishMatch must call storeResultTitles, otherwise RESULT-TITLES in ffa.yml never appears"
         );
+        assertTrue(source.indexOf("storeTransitionTitle", helperIdx) > 0);
 
         assertTrue(
                 source.contains(".toLowerCase() + \".title\"") || source.contains(".title\""),

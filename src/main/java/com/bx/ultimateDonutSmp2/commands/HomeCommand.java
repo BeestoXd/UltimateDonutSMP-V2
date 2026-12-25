@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.models.Home;
 import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -112,7 +113,7 @@ public class HomeCommand implements CommandExecutor {
             if (args.length == 0 || plugin.getHomeManager().getHomeCount(player.getUniqueId()) == 0) {
                 openHomesUi(player);
             } else {
-                player.sendMessage(ColorUtils.toComponent("&cHome '&e" + homeName + "&c' not found."));
+                player.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&cHome '&e{1}&c' not found.", homeName)));
             }
             return true;
         }

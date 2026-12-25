@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.amethyst;
 
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 
@@ -75,7 +76,7 @@ public record AmethystToolAppearance(String name, List<String> loreTemplate, Lis
         String time = remainingSeconds > 0L ? NumberUtils.formatTimeLong(remainingSeconds) : "&cexpired";
         List<String> resolved = new ArrayList<>(template.size());
         for (String line : template) {
-            resolved.add(line == null ? "" : line.replace("{time}", time));
+            resolved.add(line == null ? "" : LanguageManager.translateColoredText(line).replace("{time}", time));
         }
         return resolved;
     }

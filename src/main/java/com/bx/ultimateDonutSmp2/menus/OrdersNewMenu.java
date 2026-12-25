@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.BedrockChatPrompt;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.OrdersManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
@@ -54,7 +55,7 @@ public class OrdersNewMenu extends BaseMenu {
                     manager.describeItem(session.getChosenItem()),
                     List.of(
                             "",
-                            "&7Category: &f" + manager.prettifyCategory(session.getCategoryKey()),
+                            LanguageManager.filledIn("&7Category: &f{1}", manager.prettifyCategory(session.getCategoryKey())),
                             "",
                             "&ePick another item"
                     )
@@ -68,7 +69,7 @@ public class OrdersNewMenu extends BaseMenu {
                 Material.PAPER,
                 "&bOrder quantity",
                 List.of(
-                        "&7Current quantity: &e" + (amount <= 0 ? "Not set" : amount),
+                        LanguageManager.filledIn("&7Current quantity: &e{1}", (amount <= 0 ? LanguageManager.translateBuiltInText("Not set") : amount)),
                         "",
                         "&eClick to set quantity"
                 )
@@ -84,14 +85,18 @@ public class OrdersNewMenu extends BaseMenu {
                 Material.SUNFLOWER,
                 "&bPrice each",
                 List.of(
-                        "&7Current price: &e" + (priceEach <= 0D ? "Not set" : plugin.getCurrencyManager().formatMoney(priceEach)),
+                        LanguageManager.filledIn(
+                                "&7Current price: &e{1}",
+                                (priceEach <= 0D ? LanguageManager.translateBuiltInText("Not set") : plugin.getCurrencyManager().formatMoney(priceEach))),
                         "",
                         "&eClick to s..."
                 )
         );
         // Let's refine description
         List<String> priceLore = new ArrayList<>();
-        priceLore.add("&7Current price: &e" + (priceEach <= 0D ? "Not set" : plugin.getCurrencyManager().formatMoney(priceEach)));
+        priceLore.add(LanguageManager.filledIn(
+                "&7Current price: &e{1}",
+                (priceEach <= 0D ? LanguageManager.translateBuiltInText("Not set") : plugin.getCurrencyManager().formatMoney(priceEach))));
         priceLore.add("");
         priceLore.add("&eClick to set price");
         priceDisplay = ItemUtils.createItem(Material.SUNFLOWER, "&bPrice each", priceLore);
@@ -108,15 +113,24 @@ public class OrdersNewMenu extends BaseMenu {
         if (!canConfirm) {
             confirmLore.add("&cPlease set item, quantity, and price first.");
         } else {
-            confirmLore.add("&7Total budget: &e" + plugin.getCurrencyManager().formatMoney(totalBudget));
+            confirmLore.add(LanguageManager.filledIn(
+                    "&7Total budget: &e{1}",
+                    plugin.getCurrencyManager().formatMoney(totalBudget)));
             if (tax > 0D) {
-                confirmLore.add("&7Tax (" + TaxUtils.formatPercent(manager.getTaxPercent()) + "%): &e"
-                        + plugin.getCurrencyManager().formatMoney(tax));
+                confirmLore.add(LanguageManager.filledIn(
+                        "&7Tax ({1}%): &e{2}",
+                        TaxUtils.formatPercent(manager.getTaxPercent()), plugin.getCurrencyManager().formatMoney(tax)));
             }
-            confirmLore.add("&7Creation fee: &e" + plugin.getCurrencyManager().formatMoney(creationFee));
-            confirmLore.add("&7Required total: &e" + plugin.getCurrencyManager().formatMoney(requiredTotal));
+            confirmLore.add(LanguageManager.filledIn(
+                    "&7Creation fee: &e{1}",
+                    plugin.getCurrencyManager().formatMoney(creationFee)));
+            confirmLore.add(LanguageManager.filledIn(
+                    "&7Required total: &e{1}",
+                    plugin.getCurrencyManager().formatMoney(requiredTotal)));
             confirmLore.add("");
-            confirmLore.add("&7Current balance: " + plugin.getCurrencyManager().formatMoney(plugin.getEconomyManager().getBalance(player)));
+            confirmLore.add(LanguageManager.filledIn(
+                    "&7Current balance: {1}",
+                    plugin.getCurrencyManager().formatMoney(plugin.getEconomyManager().getBalance(player))));
             confirmLore.add("");
             confirmLore.add("&aClick to confirm &7(locks budget in escrow)");
         }

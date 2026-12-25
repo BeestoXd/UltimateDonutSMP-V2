@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.managers;
 
+import com.bx.ultimateDonutSmp2.amethyst.AmethystToolAppearance;
 import com.bx.ultimateDonutSmp2.migration.BuiltInTextSection;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -22,7 +23,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The texts that only stand in the code can be changed in the language files (#475). */
+/** The texts that no other section covers can be changed in the language files (#475). */
 class BuiltInTextsTest {
 
     private static final Pattern UNICODE = Pattern.compile("(?<!\\\\)\\\\u([0-9a-fA-F]{4})");
@@ -41,6 +42,16 @@ class BuiltInTextsTest {
     void everyTextStandsInTheCodeAndItsKeyFitsToIt() throws Exception {
         ConfigurationSection texts = load("en_US").getConfigurationSection("BUILTIN");
         Set<String> literals = literalsInTheCode();
+        for (String file : List.of("dialog.yml", "config.yml", "menus.yml", "shop.yml", "pvp.yml", "crates.yml",
+                "freeze.yml", "duels.yml")) {
+            YamlConfiguration config = new YamlConfiguration();
+            config.load(Path.of("src/main/resources/" + file).toFile());
+            collectTexts(config.getValues(true), literals);
+        }
+        YamlConfiguration filter = new YamlConfiguration();
+        filter.load(Path.of("src/main/resources/filter.yml").toFile());
+        literals.addAll(filter.getKeys(false));
+        literals.add(AmethystToolAppearance.ownedLoreTemplate(List.of("&cLasts 24h")).getFirst());
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         List<String> unknown = new ArrayList<>();
         for (String key : texts.getKeys(false)) {
@@ -52,7 +63,7 @@ class BuiltInTextsTest {
             }
         }
         assertTrue(texts.getKeys(false).size() > 1000);
-        assertEquals(List.of(), unknown, "these texts are not in the code any more");
+        assertEquals(List.of(), unknown, "these texts are gone");
     }
 
     @Test
@@ -92,6 +103,16 @@ class BuiltInTextsTest {
                 "QUICK_BUY:",
                 "  old: 'x'"), lines);
         assertEquals(0, BuiltInTextSection.sync(lines, shipped));
+    }
+
+    private static void collectTexts(Object value, Set<String> texts) {
+        switch (value) {
+            case String text -> texts.add(text);
+            case List<?> list -> list.forEach(entry -> collectTexts(entry, texts));
+            case Map<?, ?> map -> map.values().forEach(entry -> collectTexts(entry, texts));
+            default -> {
+            }
+        }
     }
 
     private static Set<String> literalsInTheCode() throws Exception {

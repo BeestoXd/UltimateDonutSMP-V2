@@ -72,6 +72,12 @@ public final class PlayerSettingToggles {
         return toggle == null ? null : LanguageManager.translateBuiltInText(toggle.label());
     }
 
+    /** What a player reads after they changed a setting. */
+    public String changedMessage(String setting, String state) {
+        return plugin.getConfigManager().getMessageOrDefault(
+                "SETTINGS.CHANGED", "&7{setting} is now {state}&7.", "{setting}", setting, "{state}", state);
+    }
+
     /** Current value as a colourised string, or null when the id is unknown. */
     public String status(Player player, String id) {
         Toggle toggle = toggles.get(normalise(id));

@@ -8,6 +8,7 @@ import com.bx.ultimateDonutSmp2.dialogs.DialogScreen;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.OrdersManager;
 import com.bx.ultimateDonutSmp2.menus.OrdersBrowseMenu;
 import com.bx.ultimateDonutSmp2.menus.OrdersMyOrdersMenu;
@@ -332,7 +333,7 @@ public final class OrdersDialog extends DialogScreen {
 
         ItemKey itemKey = ItemKey.fromStack(item);
         if (!itemKey.enchants.isEmpty()) {
-            reviewScreen.text("&7Enchants: &f" + String.join(", ", itemKey.enchantLoreLines("")));
+            reviewScreen.text(LanguageManager.filledIn("&7Enchants: &f{1}", String.join(", ", itemKey.enchantLoreLines(""))));
         }
 
         reviewScreen.text(formatAmountLine("ORDERS.GUI.DIALOG.REVIEW.AMOUNT", "&7Amount: &f{amount}", session.getAmount()))
@@ -708,14 +709,14 @@ public final class OrdersDialog extends DialogScreen {
         String val = String.valueOf(amount);
         String raw = text(path, fallback, "{amount}", val);
         if ("Amount: {amount}".equals(raw) || ("Amount: " + val).equals(raw)) {
-            return "&7Amount: &f" + val;
+            return LanguageManager.filledIn("&7Amount: &f{1}", val);
         }
         return raw;
     }
 
     private static String formatItemLine(String raw, String itemName) {
         if ("Item: {item}".equals(raw) || ("Item: " + itemName).equals(raw)) {
-            return "&7Item: &f" + itemName;
+            return LanguageManager.filledIn("&7Item: &f{1}", itemName);
         }
         return raw;
     }

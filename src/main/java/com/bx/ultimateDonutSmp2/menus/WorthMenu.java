@@ -241,8 +241,8 @@ public class WorthMenu extends BaseMenu {
                 Material.BOOK,
                 "&bWorth browser",
                 List.of(
-                        "&7Page: &f" + page + "&7/&f" + getTotalPages(entries),
-                        "&7Entries: &f" + entries
+                        LanguageManager.filledIn("&7Page: &f{1}&7/&f{2}", page, getTotalPages(entries)),
+                        LanguageManager.filledIn("&7Entries: &f{1}", entries)
                 )
         ));
         place(Control.CLOSE, parentMenu != null

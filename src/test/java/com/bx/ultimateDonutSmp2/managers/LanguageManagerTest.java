@@ -4,8 +4,10 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -103,6 +105,33 @@ class LanguageManagerTest {
                 );
             }
         }
+    }
+
+    /** A text that differs counts as the owner's, and then nobody sees a translation of it. */
+    @Test
+    void theConfigFilesSayTheSameAsTheEnglishLanguageFile() throws Exception {
+        YamlConfiguration english = load("en_US");
+        List<String> different = new ArrayList<>();
+        for (String[] file : new String[][]{
+                {"menus", "MENUS"}, {"death-messages", "DEATH_MESSAGES"}, {"rtp", "CONFIG.RTP"},
+                {"amethyst-tools", "CONFIG.AMETHYST_TOOLS"}, {"ender-chest", "CONFIG.ENDER_CHEST"},
+                {"invsee", "CONFIG.INVSEE"}, {"freeze", "CONFIG.FREEZE"}, {"auction-house", "CONFIG.AUCTION_HOUSE"},
+                {"orders", "CONFIG.ORDERS"}, {"duels", "CONFIG.DUELS"}, {"ffa", "CONFIG.FFA"},
+                {"crates", "CONFIG.CRATES"}, {"spawners", "CONFIG.SPAWNERS"}, {"spawn-stash", "CONFIG.SPAWN_STASH"},
+                {"network", "CONFIG.NETWORK"}, {"staff-mode", "CONFIG.STAFF_MODE"},
+                {"server-wipe", "CONFIG.SERVER_WIPE"}, {"worth", "CONFIG.WORTH"}, {"shop", "CONFIG.SHOP"},
+                {"hide", "CONFIG.HIDE"}, {"enchantments", "CONFIG.ENCHANTMENTS"}}) {
+            YamlConfiguration config = new YamlConfiguration();
+            config.load(new File("src/main/resources/" + file[0] + ".yml"));
+            for (String path : config.getKeys(true)) {
+                Object text = english.get(file[1] + "." + path);
+                if (text != null && !english.isConfigurationSection(file[1] + "." + path)
+                        && !text.equals(config.get(path))) {
+                    different.add(file[0] + ".yml " + path + ": " + config.get(path) + " / " + text);
+                }
+            }
+        }
+        assertEquals(List.of(), different);
     }
 
     @Test

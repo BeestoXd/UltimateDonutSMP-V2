@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.ThreeChoice;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -43,6 +44,8 @@ public final class PlayerSettingsMenu extends BaseMenu {
     );
 
     private final Map<Integer, String> clickableButtons = new HashMap<>();
+    /** The name on the button, for the message about the change. */
+    private String clickedName = "";
     private UUID preferencePlayerId;
     private Boolean quickBuyEnabled;
     private Boolean quickSellEnabled;
@@ -102,6 +105,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
             return;
         }
 
+        clickedName = section == null ? "" : ColorUtils.strip(ColorUtils.colorize(section.getString("DISPLAY-NAME", "")));
         SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
 
         if (section != null && section.contains("COMMAND")) {
@@ -404,7 +408,9 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 if (disabled && data.getMobSpawnDisabledUntil() > 0) {
                     long remainingSecs = (data.getMobSpawnDisabledUntil() - System.currentTimeMillis()) / 1000L;
                     if (remainingSecs > 0) {
-                        yield new ButtonState("&aEnabled &7(" + com.bx.ultimateDonutSmp2.utils.NumberUtils.formatTimeLong(remainingSecs) + " left)", true);
+                        yield new ButtonState(LanguageManager.filledIn(
+                                "&aEnabled &7({1} left)",
+                                com.bx.ultimateDonutSmp2.utils.NumberUtils.formatTimeLong(remainingSecs)), true);
                     }
                 }
                 yield state(disabled);
@@ -441,7 +447,9 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 if (disabled && data.getPhantomDisabledUntil() > 0) {
                     long remainingSecs = (data.getPhantomDisabledUntil() - System.currentTimeMillis()) / 1000L;
                     if (remainingSecs > 0) {
-                        yield new ButtonState("&aEnabled &7(" + com.bx.ultimateDonutSmp2.utils.NumberUtils.formatTimeLong(remainingSecs) + " left)", true);
+                        yield new ButtonState(LanguageManager.filledIn(
+                                "&aEnabled &7({1} left)",
+                                com.bx.ultimateDonutSmp2.utils.NumberUtils.formatTimeLong(remainingSecs)), true);
                     }
                 }
                 yield state(disabled);
@@ -580,27 +588,24 @@ public final class PlayerSettingsMenu extends BaseMenu {
     }
 
     private void sendToggleMessage(Player player, String label, boolean enabled) {
-        player.sendMessage(ColorUtils.toComponent(
-                "&7" + label + " is now " + (enabled ? "&aEnabled" : "&cDisabled") + "&7."
-        ));
+        sendChoiceMessage(player, label, enabled ? "&aEnabled" : "&cDisabled");
     }
 
     private void sendChoiceMessage(Player player, String label, String choiceText) {
-        player.sendMessage(ColorUtils.toComponent(
-                "&7" + label + " is now set to " + choiceText + "&7."
-        ));
+        player.sendMessage(ColorUtils.toComponent(plugin.getPlayerSettingToggles().changedMessage(
+                clickedName.isBlank() ? label : clickedName, LanguageManager.translateBuiltInText(choiceText))));
     }
 
     private ButtonState state(boolean enabled) {
-        return new ButtonState(enabled ? "&aEnabled" : "&cDisabled", true);
+        return new ButtonState(LanguageManager.translateBuiltInText(enabled ? "&aEnabled" : "&cDisabled"), true);
     }
 
     private String formatThreeChoice(ThreeChoice choice) {
-        return switch (choice) {
+        return LanguageManager.translateBuiltInText(switch (choice) {
             case OFF -> "&cOff";
             case ANYONE -> "&aAnyone";
             case FRIENDS_FOLLOWED -> "&eFriends/Followed";
-        };
+        });
     }
 
     private ThreeChoice nextThreeChoice(ThreeChoice current) {

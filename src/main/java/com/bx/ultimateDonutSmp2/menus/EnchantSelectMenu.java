@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.menus;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.EnchantmentsManager;
 import com.bx.ultimateDonutSmp2.managers.EnchantmentsManager.EnchantOption;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
@@ -87,7 +88,7 @@ public class EnchantSelectMenu extends BaseMenu {
             set(em.getPrevSlot(), ItemUtils.createItem(
                     Material.ARROW,
                     "&bPrevious page",
-                    List.of("&7Go to page &f" + (page - 1))
+                    List.of(LanguageManager.filledIn("&7Go to page &f{1}", page - 1))
             ));
         } else {
             set(em.getPrevSlot(), ItemUtils.createPlaceholder(Material.GRAY_STAINED_GLASS_PANE));
@@ -97,7 +98,7 @@ public class EnchantSelectMenu extends BaseMenu {
             set(em.getNextSlot(), ItemUtils.createItem(
                     Material.ARROW,
                     "&bNext page",
-                    List.of("&7Go to page &f" + (page + 1))
+                    List.of(LanguageManager.filledIn("&7Go to page &f{1}", page + 1))
             ));
         } else {
             set(em.getNextSlot(), ItemUtils.createPlaceholder(Material.GRAY_STAINED_GLASS_PANE));

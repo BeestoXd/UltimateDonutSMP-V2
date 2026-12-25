@@ -435,7 +435,7 @@ public class TeamManager {
 
         player.sendMessage(ColorUtils.toComponent(
                 "&7Type a team member name in chat to search. Type &ccancel &7to abort or &cclear &7to reset the filter."));
-        player.sendMessage(ColorUtils.toComponent("&7Current filter: &f" + currentQuery));
+        player.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&7Current filter: &f{1}", currentQuery)));
     }
 
     public boolean hasPendingSearchInput(UUID uuid) {
@@ -472,7 +472,7 @@ public class TeamManager {
 
         pendingSearchInputs.remove(player.getUniqueId());
         activeSearchQueries.put(player.getUniqueId(), input);
-        player.sendMessage(ColorUtils.toComponent("&7Searching team members for &f" + input + "&7."));
+        player.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&7Searching team members for &f{1}&7.", input)));
         new TeamMenu(plugin).withState(0, pending.sortMode(), input).open(player);
     }
 

@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.screens.QuickBuyItemDialog;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.models.QuickBuyEntry;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import org.bukkit.Material;
@@ -55,8 +56,8 @@ public class QuickBuyItemAmountMenu extends BaseMenu {
             displayStack = new QuickBuyEntry(targetSlot, material, amount, enchants, true).applyTo(displayStack);
         }
         List<String> lore = new ArrayList<>();
-        lore.add("&7Selected Amount: &e" + amount);
-        lore.add("&7Max per purchase: &f" + max);
+        lore.add(LanguageManager.filledIn("&7Selected Amount: &e{1}", amount));
+        lore.add(LanguageManager.filledIn("&7Max per purchase: &f{1}", max));
         lore.addAll(QuickBuyBedrockEnchantMenu.enchantLore(enchants));
         set(ITEM_SLOT, ItemUtils.withDisplay(
                 displayStack,
@@ -70,7 +71,9 @@ public class QuickBuyItemAmountMenu extends BaseMenu {
         set(PLUS_TEN_SLOT, ItemUtils.createItem(Material.LIME_STAINED_GLASS_PANE, "&a+10", List.of("&7Increase by 10")));
 
         set(CANCEL_SLOT, ItemUtils.createItem(Material.RED_STAINED_GLASS_PANE, "&cCancel", List.of("&7Return to Item Selection")));
-        set(CONFIRM_SLOT, ItemUtils.createItem(Material.LIME_STAINED_GLASS_PANE, "&aPut in Quick Buy", List.of("&7Pin to slot " + targetSlot)));
+        set(CONFIRM_SLOT, ItemUtils.createItem(Material.LIME_STAINED_GLASS_PANE, "&aPut in Quick Buy", List.of(LanguageManager.filledIn(
+                "&7Pin to slot {1}",
+                targetSlot))));
     }
 
     @Override

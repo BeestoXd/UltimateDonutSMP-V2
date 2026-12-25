@@ -27,6 +27,7 @@ import org.bukkit.potion.PotionType;
 import org.bukkit.block.ShulkerBox;
 import org.bukkit.inventory.meta.BlockStateMeta;
 import com.bx.ultimateDonutSmp2.utils.ShulkerBoxSupport;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -310,7 +311,12 @@ public class AmethystToolsManager {
         };
     }
 
+    /** In the language of the server, like every item that is handed out. */
     public ItemStack createTool(ShardToolVariant variant, UUID ownerUuid, long durationSeconds) {
+        return Viewer.call(null, () -> buildTool(variant, ownerUuid, durationSeconds));
+    }
+
+    private ItemStack buildTool(ShardToolVariant variant, UUID ownerUuid, long durationSeconds) {
         if (variant == null) {
             return null;
         }
@@ -524,6 +530,15 @@ public class AmethystToolsManager {
     }
 
     public ItemStack createTool(
+            AmethystToolType type,
+            UUID ownerUuid,
+            long durationSeconds,
+            AmethystToolAppearance appearance
+    ) {
+        return Viewer.call(null, () -> buildTool(type, ownerUuid, durationSeconds, appearance));
+    }
+
+    private ItemStack buildTool(
             AmethystToolType type,
             UUID ownerUuid,
             long durationSeconds,
@@ -842,7 +857,7 @@ public class AmethystToolsManager {
         if (type == null) {
             return false;
         }
-        ConfigurationSection cfg = getToolSection(type);
+        ConfigurationSection cfg = Viewer.call(null, () -> getToolSection(type));
         if (cfg == null) {
             return false;
         }
@@ -853,9 +868,9 @@ public class AmethystToolsManager {
         }
 
         long remaining = getRemainingSeconds(item);
-        List<String> newLore = ColorUtils.colorizeList(
+        List<String> newLore = Viewer.call(null, () -> ColorUtils.colorizeList(
                 ItemUtils.cleanLoreList(AmethystToolAppearance.resolveLore(templateLore, remaining))
-        );
+        ));
         if (loreEquals(lore, newLore)) {
             return false;
         }

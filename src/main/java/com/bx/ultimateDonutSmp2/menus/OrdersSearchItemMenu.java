@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.OrdersManager;
 import com.bx.ultimateDonutSmp2.models.OrderAlphaSort;
 import com.bx.ultimateDonutSmp2.models.OrderCatalogEntry;
@@ -70,24 +71,28 @@ public class OrdersSearchItemMenu extends BaseMenu {
                 OrdersMenuSupport.text(plugin, "ORDERS.GUI.BACK.NAME", "&bBack"),
                 List.of(OrdersMenuSupport.text(plugin, "ORDERS.GUI.BACK.LORE", "&7Return"))));
         set(lastRow + 1, page > 1
-                ? ItemUtils.createItem(Material.ARROW, "&aPrevious page", List.of("&7Page " + (page - 1)))
+                ? ItemUtils.createItem(Material.ARROW, "&aPrevious page", List.of(LanguageManager.filledIn(
+                        "&7Page {1}",
+                        page - 1)))
                 : ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE));
         set(lastRow + 2, ItemUtils.createItem(Material.SPYGLASS, "&bNew search",
                 List.of("&7Search another item or category")));
         set(lastRow + 3, ItemUtils.createItem(Material.HOPPER,
-                "&eSort: &f" + state.itemSort().name().replace('_', '-'),
+                LanguageManager.filledIn("&eSort: &f{1}", state.itemSort().name().replace('_', '-')),
                 List.of("&7Click to toggle a-z / z-a")));
         set(lastRow + 5, ItemUtils.createItem(Material.BOOK,
-                "&ePage " + page + "&7/&e" + totalPages(results.size(), itemsPerPage),
-                List.of("&7Matches: &f" + results.size(), "&7Query: &f" + query)));
+                LanguageManager.filledIn("&ePage {1}&7/&e{2}", page, totalPages(results.size(), itemsPerPage)),
+                List.of(LanguageManager.filledIn("&7Matches: &f{1}", results.size()), LanguageManager.filledIn("&7Query: &f{1}", query))));
         set(lastRow + 7, page < totalPages(results.size(), itemsPerPage)
-                ? ItemUtils.createItem(Material.ARROW, "&aNext page", List.of("&7Page " + (page + 1)))
+                ? ItemUtils.createItem(Material.ARROW, "&aNext page", List.of(LanguageManager.filledIn(
+                        "&7Page {1}",
+                        page + 1)))
                 : ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE));
 
         if (results.isEmpty()) {
             set(Math.min(itemsPerPage - 1, itemsPerPage / 2),
                     ItemUtils.createItem(Material.BARRIER, "&cNo results",
-                            List.of("&7No catalog items matched &f" + query + "&7.")));
+                            List.of(LanguageManager.filledIn("&7No catalog items matched &f{1}&7.", query))));
         }
     }
 
