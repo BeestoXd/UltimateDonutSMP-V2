@@ -1,6 +1,12 @@
 package com.bx.ultimateDonutSmp2.utils;
 
+import org.bukkit.configuration.serialization.ConfigurationSerializable;
+import org.bukkit.configuration.serialization.ConfigurationSerialization;
+import org.bukkit.util.io.BukkitObjectOutputStream;
 import org.junit.jupiter.api.Test;
+
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ItemSerializationUtilsTest {
@@ -14,6 +20,31 @@ class ItemSerializationUtilsTest {
         assertFalse(ItemSerializationUtils.isLegacyBytes(otherBytes));
         assertFalse(ItemSerializationUtils.isLegacyBytes(null));
         assertFalse(ItemSerializationUtils.isLegacyBytes(new byte[]{(byte) 0xAC}));
+    }
+
+    @Test
+    void anItemFromANewerMinecraftVersionIsReadWithTheVersionOfThisServer() throws Exception {
+        ConfigurationSerialization.registerClass(SavedItem.class);
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (BukkitObjectOutputStream output = new BukkitObjectOutputStream(bytes)) {
+            output.writeObject(new SavedItem(5141));
+        }
+
+        assertEquals(4917, ((SavedItem) ItemSerializationUtils.readLegacyObject(bytes.toByteArray(), 4917)).version());
+        assertEquals(5141, ((SavedItem) ItemSerializationUtils.readLegacyObject(bytes.toByteArray(), 5200)).version());
+    }
+
+    /** Saves its version the way an ItemStack does. */
+    public record SavedItem(int version) implements ConfigurationSerializable {
+
+        @Override
+        public Map<String, Object> serialize() {
+            return Map.of("v", version);
+        }
+
+        public static SavedItem deserialize(Map<String, Object> values) {
+            return new SavedItem((int) values.get("v"));
+        }
     }
 
     @Test

@@ -19,10 +19,12 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -66,6 +68,8 @@ public final class AuctionHouseRepository {
     private final ItemCodec itemCodec;
     private final Logger logger;
     private final ExecutorService worker;
+    /** Listings are read again every few seconds, so an item that can't be read is only reported once. */
+    private final Set<String> unreadableItems = ConcurrentHashMap.newKeySet();
     private volatile Connection connection;
     private volatile boolean closed;
 
@@ -842,12 +846,13 @@ public final class AuctionHouseRepository {
     }
 
     private ItemStack deserializeItem(String encoded) {
-        if (encoded == null || encoded.isBlank()) {
+        if (encoded == null || encoded.isBlank() || unreadableItems.contains(encoded)) {
             return null;
         }
         try {
             return itemCodec.deserialize(encoded);
         } catch (Exception exception) {
+            unreadableItems.add(encoded);
             logger.log(Level.WARNING, "Failed to deserialize Auction House item", exception);
             return null;
         }

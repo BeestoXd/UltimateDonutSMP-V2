@@ -198,6 +198,8 @@ public class DatabaseManager {
     private ExecutorService asyncExecutor;
     private final Map<UUID, String> usernameCache = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<String, UUID> uuidByUsernameCache = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Ender chest items this server can't show, by player and slot. Saving the chest puts them back. */
+    private final Map<UUID, Map<Integer, String>> hiddenEnderChestItems = new java.util.concurrent.ConcurrentHashMap<>();
 
     public DatabaseManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
@@ -2565,22 +2567,24 @@ public class DatabaseManager {
             return contents;
         }
 
+        Map<Integer, String> hiddenItems = new LinkedHashMap<>();
         try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT slot, item_data FROM ender_chest_items WHERE player_uuid = ? ORDER BY slot ASC")) {
             ps.setString(1, uuid.toString());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     int slot = rs.getInt("slot");
-                    if (slot < 0 || slot >= contents.length) {
+                    String itemData = rs.getString("item_data");
+                    if (slot < 0 || itemData == null || itemData.isBlank()) {
                         continue;
                     }
 
-                    ItemStack item = deserializeItemStack(rs.getString("item_data"));
-                    if (item == null || item.getType().isAir()) {
-                        continue;
+                    ItemStack item = slot < contents.length ? deserializeItemStack(itemData) : null;
+                    if (item == null) {
+                        hiddenItems.put(slot, itemData);
+                    } else if (!item.getType().isAir()) {
+                        contents[slot] = item;
                     }
-
-                    contents[slot] = item;
                 }
             }
         } catch (SQLException e) {
@@ -2588,6 +2592,11 @@ public class DatabaseManager {
             return null;
         }
 
+        if (hiddenItems.isEmpty()) {
+            hiddenEnderChestItems.remove(uuid);
+        } else {
+            hiddenEnderChestItems.put(uuid, hiddenItems);
+        }
         return contents;
     }
 
@@ -2875,6 +2884,15 @@ public class DatabaseManager {
         return 0;
     }
 
+    /** The slot it was in, or the first free one when the player has put something else there. */
+    static int slotForHiddenItem(int slot, Set<Integer> usedSlots) {
+        int free = slot;
+        for (int next = 0; usedSlots.contains(free); next++) {
+            free = next;
+        }
+        return free;
+    }
+
     public boolean saveEnderChest(UUID uuid, int rows, ItemStack[] contents) {
         if (connection == null) {
             return false;
@@ -2907,6 +2925,7 @@ public class DatabaseManager {
                 deleteStatement.executeUpdate();
             }
 
+            Set<Integer> usedSlots = new HashSet<>();
             try (PreparedStatement insertStatement = connection.prepareStatement(
                     "INSERT INTO ender_chest_items (player_uuid, slot, item_data) VALUES (?,?,?)")) {
                 for (int slot = 0; slot < contents.length; slot++) {
@@ -2919,6 +2938,15 @@ public class DatabaseManager {
                     insertStatement.setInt(2, slot);
                     insertStatement.setString(3, serializeItemStack(item));
                     insertStatement.addBatch();
+                    usedSlots.add(slot);
+                }
+                for (Map.Entry<Integer, String> hidden : hiddenEnderChestItems.getOrDefault(uuid, Map.of()).entrySet()) {
+                    int slot = slotForHiddenItem(hidden.getKey(), usedSlots);
+                    insertStatement.setString(1, uuid.toString());
+                    insertStatement.setInt(2, slot);
+                    insertStatement.setString(3, hidden.getValue());
+                    insertStatement.addBatch();
+                    usedSlots.add(slot);
                 }
                 insertStatement.executeBatch();
             }
