@@ -69,7 +69,7 @@ every server, with the same `key.pem`. Step by step: [Bedrock players](Bedrock-P
 
 ## Install
 
-1. Build the jar, or use a release build:
+1. Use a [release build](https://github.com/BeestoXd/UltimateDonutSMP-V2/releases), or build the jar with JDK 25:
    ```bash
    mvn clean package
    ```
@@ -152,6 +152,9 @@ A full key-by-key breakdown is on [database.yml](Config-database.yml).
 ---
 
 ## Redis and a multi-server network
+
+This part is a summary. The whole setup, step by step and with a test at the end, is on
+[Cross-server & proxy](Cross-Server-and-Proxy).
 
 Redis is configured in **`database.yml`**, not in `network.yml`:
 

@@ -25,7 +25,7 @@ also on the servers behind a proxy. See [Bedrock players](Bedrock-Players).
 | 1. Install and first boot | [Installation & Setup](Installation-and-Setup) |
 | 2. Pick a file to edit | [Configuration Reference](Configuration-Reference) |
 | 3. Grant commands | [Commands & Permissions](Commands-and-Permissions) |
-| 4. Learn one feature | The six pages under **Features** in the sidebar |
+| 4. Learn one feature | The seven pages under **Guides** in the sidebar |
 
 Stuck? Start at the [FAQ](FAQ). If menus look broken on an older client, read
 [Dialog API & older clients](Dialog-API-and-Older-Clients).
@@ -40,6 +40,7 @@ Stuck? Start at the [FAQ](FAQ). If menus look broken on an older client, read
 | [Crates & Spawners](Crates-and-Spawners) | Keys, chest crates, stacked spawners, Amethyst Tools |
 | [Duels & Instanced FFA](Duels-and-FFA) | 1v1 queue and throwaway FFA instances |
 | [Ranked PvP Arena](Ranked-PvP-Arena) | Persistent arena, Elo, kits (ships **off**) |
+| [Cross-server & proxy](Cross-Server-and-Proxy) | Several servers behind Velocity or BungeeCord with shared money, homes and auctions |
 | [Cuboids & Portals](Cuboids-and-Portals) | Regions for spawn, AFK, shards, RTP, portals |
 | [Staff & Security](Staff-and-Security) | Staff mode, freeze, vanish, punishments, wipes |
 

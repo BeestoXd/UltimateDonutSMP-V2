@@ -37,6 +37,7 @@ This README is the quick reference. The full documentation set lives in [`docs/w
 | [Ranked PvP Arena](docs/wiki/Ranked-PvP-Arena.md) | Persistent arena, Elo rating, kit editor, and schematic reset |
 | [Crates & Spawners](docs/wiki/Crates-and-Spawners.md) | Crate definitions, keys, and Donut-style spawners |
 | [Cuboids & Portals](docs/wiki/Cuboids-and-Portals.md) | Region selection, feature zone binding, and portal triggers |
+| [Cross-server & proxy](docs/wiki/Cross-Server-and-Proxy.md) | Several servers behind Velocity or BungeeCord, step by step |
 | [Staff & Security](docs/wiki/Staff-and-Security.md) | Staff mode, punishments, detection tools, and moderation |
 | [Placeholders & Integrations](docs/wiki/Placeholders-and-Integrations.md) | PlaceholderAPI expansions and third-party plugin support |
 | [Localization & Messages](docs/wiki/Localization-and-Messages.md) | 8-language translations, language selection, and message keys |
