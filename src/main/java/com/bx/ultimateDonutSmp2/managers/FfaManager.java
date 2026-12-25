@@ -2603,7 +2603,7 @@ public class FfaManager {
                 boolean wasSprinting = player.isSprinting();
                 Location orientedDestination = applyPlayerOrientation(destination, player);
                 teleportPlayer(player, orientedDestination, () -> {
-                    restorePlayerResetPose(player, orientedDestination, wasSneaking, wasSprinting);
+                    restorePlayerResetPose(player, wasSneaking, wasSprinting);
                     player.setNoDamageTicks(60);
                     player.setFallDistance(0F);
                     player.setFireTicks(0);
@@ -4096,7 +4096,7 @@ public class FfaManager {
             boolean wasSprinting = player.isSprinting();
             Location orientedDestination = applyPlayerOrientation(destination, player);
             teleportPlayer(player, orientedDestination, () -> {
-                restorePlayerResetPose(player, orientedDestination, wasSneaking, wasSprinting);
+                restorePlayerResetPose(player, wasSneaking, wasSprinting);
                 player.setFallDistance(0F);
                 player.setFireTicks(0);
                 player.setNoDamageTicks(100);
@@ -4130,7 +4130,7 @@ public class FfaManager {
             boolean wasSprinting = player.isSprinting();
             Location orientedDestination = applyPlayerOrientation(destination, player);
             teleportPlayer(player, orientedDestination, () -> {
-                restorePlayerResetPose(player, orientedDestination, wasSneaking, wasSprinting);
+                restorePlayerResetPose(player, wasSneaking, wasSprinting);
                 player.setFallDistance(0F);
                 player.setFireTicks(0);
                 player.setNoDamageTicks(100);
@@ -4499,24 +4499,16 @@ public class FfaManager {
         );
     }
 
-    private void restorePlayerResetPose(Player player,
-                                        Location destination,
-                                        boolean wasSneaking,
-                                        boolean wasSprinting) {
-        if (player == null || destination == null) {
-            return;
-        }
-
+    /** The teleport already kept where the player looks. Spigot throws when it is set on a player directly. */
+    private void restorePlayerResetPose(Player player, boolean wasSneaking, boolean wasSprinting) {
         player.setSneaking(wasSneaking);
         player.setSprinting(wasSprinting);
-        player.setRotation(destination.getYaw(), destination.getPitch());
         plugin.getSpigotScheduler().runEntity(player, () -> {
             if (!player.isOnline()) {
                 return;
             }
             player.setSneaking(wasSneaking);
             player.setSprinting(wasSprinting);
-            player.setRotation(destination.getYaw(), destination.getPitch());
         });
     }
 
