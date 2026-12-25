@@ -254,13 +254,13 @@ final class AuctionHouseMenuSupport {
     }
 
     static String browseFilterLabel(AuctionHouseManager.AuctionSort sort) {
-        return switch (sort) {
+        return LanguageManager.translateBuiltInText(switch (sort) {
             case PRICE_LOWEST -> "Lowest Price";
             case PRICE_HIGHEST -> "Highest Price";
             case NEWEST -> "Recently Listed";
             case EXPIRING_SOON -> "Expiring Soon";
             case OLDEST -> "Oldest";
-        };
+        });
     }
 
     static void addLore(ItemStack item, String... lines) {

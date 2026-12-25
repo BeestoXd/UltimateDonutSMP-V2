@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.OrdersManager;
 import com.bx.ultimateDonutSmp2.models.OrderAlphaSort;
 import com.bx.ultimateDonutSmp2.models.OrderCatalogEntry;
@@ -56,7 +57,9 @@ public class OrdersSelectItemMenu extends BaseMenu {
                     entry.createPreviewItem(),
                     "&b" + entry.displayName(),
                     List.of(
-                            "&7Category: &f" + plugin.getOrdersManager().prettifyCategory(entry.categoryKey()),
+                            LanguageManager.filledIn(
+                                    "&7Category: &f{1}",
+                                    plugin.getOrdersManager().prettifyCategory(entry.categoryKey())),
                             "",
                             OrdersMenuSupport.text(plugin, "ORDERS.GUI.ITEM.SELECT", "&eClick to select")
                     ),
@@ -67,21 +70,25 @@ public class OrdersSelectItemMenu extends BaseMenu {
         int lastRow = inventory.getSize() - 9;
         set(lastRow, ItemUtils.createItem(Material.COMPASS, "&bBack", List.of("&7Return")));
         set(lastRow + 1, page > 1
-                ? ItemUtils.createItem(Material.ARROW, "&aPrevious page", List.of("&7Page " + (page - 1)))
+                ? ItemUtils.createItem(Material.ARROW, "&aPrevious page", List.of(LanguageManager.filledIn(
+                        "&7Page {1}",
+                        page - 1)))
                 : ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE));
         set(lastRow + 2, ItemUtils.createItem(Material.CHEST,
-                "&bFilter: &f" + plugin.getOrdersManager().prettifyCategory(categoryFilter),
+                LanguageManager.filledIn("&bFilter: &f{1}", plugin.getOrdersManager().prettifyCategory(categoryFilter)),
                 List.of("&7Click to cycle category")));
         set(lastRow + 3, ItemUtils.createItem(Material.HOPPER,
-                "&eSort: &f" + state.itemSort().name().replace('_', '-'),
+                LanguageManager.filledIn("&eSort: &f{1}", state.itemSort().name().replace('_', '-')),
                 List.of("&7Click to toggle a-z / z-a")));
         set(lastRow + 4, ItemUtils.createItem(Material.SPYGLASS, "&bSearch",
                 List.of("&7Search item names and categories")));
         set(lastRow + 5, ItemUtils.createItem(Material.BOOK,
-                "&ePage " + page + "&7/&e" + totalPages(entries.size(), itemsPerPage),
-                List.of("&7Available items: &f" + entries.size())));
+                LanguageManager.filledIn("&ePage {1}&7/&e{2}", page, totalPages(entries.size(), itemsPerPage)),
+                List.of(LanguageManager.filledIn("&7Available items: &f{1}", entries.size()))));
         set(lastRow + 7, page < totalPages(entries.size(), itemsPerPage)
-                ? ItemUtils.createItem(Material.ARROW, "&aNext page", List.of("&7Page " + (page + 1)))
+                ? ItemUtils.createItem(Material.ARROW, "&aNext page", List.of(LanguageManager.filledIn(
+                        "&7Page {1}",
+                        page + 1)))
                 : ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE));
 
         if (entries.isEmpty()) {

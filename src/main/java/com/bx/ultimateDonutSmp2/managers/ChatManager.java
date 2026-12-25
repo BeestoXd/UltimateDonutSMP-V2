@@ -314,7 +314,7 @@ public class ChatManager {
     }
 
     public String message(String path, String fallback) {
-        return config().getString(path, fallback);
+        return LanguageManager.translateBuiltInText(config().getString(path, fallback));
     }
 
     private FileConfiguration config() {

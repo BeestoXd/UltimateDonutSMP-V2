@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.OrdersManager;
 import com.bx.ultimateDonutSmp2.models.OrderBatchClaimResult;
 import com.bx.ultimateDonutSmp2.models.OrderCollectionClaim;
@@ -52,7 +53,9 @@ public class OrdersCollectMenu extends BaseMenu {
         int lastRow = inventory.getSize() - 9;
         set(lastRow, ItemUtils.createItem(Material.COMPASS, "&bBack to board", List.of("&7Return to active orders")));
         set(lastRow + 1, page > 1
-                ? ItemUtils.createItem(Material.ARROW, "&aPrevious page", List.of("&7Go to page &f" + (page - 1)))
+                ? ItemUtils.createItem(Material.ARROW, "&aPrevious page", List.of(LanguageManager.filledIn(
+                        "&7Go to page &f{1}",
+                        page - 1)))
                 : ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE));
         set(lastRow + 2, ItemUtils.createItem(Material.WRITABLE_BOOK, "&bMy orders", List.of("&7View your orders")));
         set(lastRow + 3, ItemUtils.createItem(Material.CLOCK, "&eRefresh", List.of("&7Reload your collect queue")));
@@ -62,15 +65,17 @@ public class OrdersCollectMenu extends BaseMenu {
         ));
         set(lastRow + 5, ItemUtils.createItem(
                 Material.BOOK,
-                "&ePage " + page + "&7/&e" + getTotalPages(claims.size(), itemsPerPage),
-                List.of("&7Pending claims: &f" + claims.size())
+                LanguageManager.filledIn("&ePage {1}&7/&e{2}", page, getTotalPages(claims.size(), itemsPerPage)),
+                List.of(LanguageManager.filledIn("&7Pending claims: &f{1}", claims.size()))
         ));
         set(lastRow + 6, OrdersMenuSupport.button(
                 plugin, "GUI.COLLECT.BUTTONS.DROP_ALL", "ORDERS.GUI.COLLECT.DROP_ALL",
                 Material.DROPPER, "&eDrop all", List.of("&fDrop every pending item claim where you're looking")
         ));
         set(lastRow + 7, hasNextPage(claims.size(), itemsPerPage)
-                ? ItemUtils.createItem(Material.ARROW, "&aNext page", List.of("&7Go to page &f" + (page + 1)))
+                ? ItemUtils.createItem(Material.ARROW, "&aNext page", List.of(LanguageManager.filledIn(
+                        "&7Go to page &f{1}",
+                        page + 1)))
                 : ItemUtils.createPlaceholder(Material.BLACK_STAINED_GLASS_PANE));
         set(lastRow + 8, OrdersMenuSupport.button(
                 plugin, "GUI.COLLECT.BUTTONS.DROP_PAGE", "ORDERS.GUI.COLLECT.DROP_PAGE",

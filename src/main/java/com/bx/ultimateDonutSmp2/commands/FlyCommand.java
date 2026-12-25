@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.commands;
 
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
@@ -27,14 +28,14 @@ public class FlyCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length > 1) {
-            sender.sendMessage(ColorUtils.toComponent("&cUsage: /" + label + " [player]"));
+            sender.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&cUsage: /{1} [player]", label)));
             return true;
         }
 
         Player target;
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ColorUtils.toComponent("&cUsage: /" + label + " <player>"));
+                sender.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&cUsage: /{1} <player>", label)));
                 return true;
             }
 
@@ -102,7 +103,9 @@ public class FlyCommand implements CommandExecutor {
 
         if (!(sender instanceof Player player) || !player.getUniqueId().equals(target.getUniqueId())) {
             sender.sendMessage(ColorUtils.toComponent(
-                    "&7Flight for &e" + target.getName() + " &7was " + (enabled ? "&aEnabled" : "&cDisabled") + "&7."
+                    LanguageManager.filledIn(
+                            "&7Flight for &e{1} &7was {2}&7.",
+                            target.getName(), LanguageManager.translateBuiltInText(enabled ? "&aEnabled" : "&cDisabled"))
             ));
         }
         return true;

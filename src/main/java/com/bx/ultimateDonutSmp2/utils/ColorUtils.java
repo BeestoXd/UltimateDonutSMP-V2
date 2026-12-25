@@ -106,7 +106,7 @@ public class ColorUtils {
      */
     private static String applyPlaceholders(String source, OfflinePlayer player) {
         // Everything that is shown comes through here, so this is the place for the texts below BUILTIN.
-        String text = LanguageManager.translateBuiltInText(source);
+        String text = LanguageManager.translateColoredText(source);
         if (!hasPAPI || text.indexOf('%') < 0) {
             return text;
         }
@@ -517,15 +517,15 @@ public class ColorUtils {
         return ROMAN_NUMERAL_PATTERN.matcher(text.trim()).matches();
     }
 
+    /** False as well for writing that knows no capitals: "RTP" is a word of its own in a Chinese line. */
     public static boolean isAllCaps(String text) {
         boolean hasUppercase = false;
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
-            if (Character.isLowerCase(c)) {
-                return false;
-            }
             if (Character.isUpperCase(c)) {
                 hasUppercase = true;
+            } else if (Character.isLetter(c)) {
+                return false;
             }
         }
         return hasUppercase;

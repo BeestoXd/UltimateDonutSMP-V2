@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.utils.Viewer;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /** Every player reads the plugin in the language of their client. */
 class PlayerLanguageTest {
@@ -95,6 +97,40 @@ class PlayerLanguageTest {
 
         assertEquals("Market", Viewer.call(player("ru_ru"), () -> manager.localize("MENUS", menus))
                 .getString("AUCTION.TITLE"));
+    }
+
+    @Test
+    void aConfigTextWithPlaceholdersIsTranslatedByWhatItSays() throws Exception {
+        german.set("BUILTIN.a", "&7Seite {page}");
+        YamlConfiguration shipped = new YamlConfiguration();
+        shipped.set("BUILTIN.a", "&7Page {page}");
+        set("bundledLanguages", Map.of("en_us", shipped));
+        YamlConfiguration pvp = new YamlConfiguration();
+        pvp.set("LINE", "&7Page {page}");
+        pvp.set("LORE", List.of("&7Page {page}", "&7My page {page}"));
+
+        FileConfiguration shown = Viewer.call(player("de_de"), () -> manager.localize("CONFIG.PVP", pvp));
+
+        assertEquals("&7Seite {page}", shown.getString("LINE"));
+        assertEquals(List.of("&7Seite {page}", "&7My page {page}"), shown.getStringList("LORE"));
+        assertSame(pvp, manager.localize("CONFIG.PVP", pvp), "nothing to translate for the console");
+    }
+
+    @Test
+    void theEnglishFileFromBeforeAnUpdateDoesNotReplaceWhatTheMenusSay() throws Exception {
+        String path = "PREFERENCES-MENU.BUTTONS.PUBLIC_CHAT.DISPLAY-NAME";
+        YamlConfiguration shipped = new YamlConfiguration();
+        shipped.set("MENUS." + path, "&#6BF18DPublic Chat");
+        set("bundledLanguages", Map.of("en_us", shipped));
+        english.set("MENUS." + path, "&#6BF18DPublic chat");
+        YamlConfiguration menus = new YamlConfiguration();
+        menus.set(path, "&#6BF18DPublic Chat");
+
+        assertEquals("&#6BF18DPublic Chat", manager.localize("MENUS", menus).getString(path));
+
+        english.set("MENUS." + path, "&aTalk to everybody");
+        manager.clearLocalizedConfigurations();
+        assertEquals("&aTalk to everybody", manager.localize("MENUS", menus).getString(path));
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.menus.StatsMenu;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -24,7 +25,7 @@ public class StatsCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (args.length > 1) {
-            sender.sendMessage(ColorUtils.toComponent("&cUsage: /" + label + " [player]"));
+            sender.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&cUsage: /{1} [player]", label)));
             return true;
         }
 
@@ -33,7 +34,7 @@ public class StatsCommand implements CommandExecutor {
 
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ColorUtils.toComponent("&cUsage: /" + label + " <player>"));
+                sender.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&cUsage: /{1} <player>", label)));
                 return true;
             }
             if (plugin.getDialogManager() == null || !plugin.getDialogManager().openStats(player)) {
@@ -73,7 +74,7 @@ public class StatsCommand implements CommandExecutor {
                 return true;
             }
             sender.sendMessage(ColorUtils.toComponent("&7&m------------------"));
-            sender.sendMessage(ColorUtils.toComponent("&b" + targetName + "&7's Stats:"));
+            sender.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&b{1}&7's Stats:", targetName)));
             sender.sendMessage(ColorUtils.toComponent("Money: " + plugin.getCurrencyManager().formatMoneyCompact(data.getMoney())));
             sender.sendMessage(ColorUtils.toComponent("Shards: " + plugin.getCurrencyManager().formatShardsCompact(data.getShards())));
             sender.sendMessage(ColorUtils.toComponent("Kills: " + data.getKills()));

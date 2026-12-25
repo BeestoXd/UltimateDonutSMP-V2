@@ -87,8 +87,8 @@ public class CombatManager {
                 return;
             }
             long remaining = getRemainingSeconds(uuid);
-            String format = plugin.getConfigManager().getConfig()
-                    .getString("COMBAT-TAG.ACTIONBAR-TEXT", "&fIn combat, &b${time}s &fleft")
+            String format = LanguageManager.translateBuiltInText(plugin.getConfigManager().getConfig()
+                    .getString("COMBAT-TAG.ACTIONBAR-TEXT", "&fIn combat, &b${time}s &fleft"))
                     .replace("${time}", String.valueOf(remaining))
                     .replace("{time}", String.valueOf(remaining));
             PlayerSettingUtils.sendActionBar(plugin, p, ColorUtils.toComponent(format));

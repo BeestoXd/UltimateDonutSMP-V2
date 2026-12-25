@@ -33,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import java.util.stream.Stream;
 
@@ -239,6 +240,15 @@ public class LanguageManager {
         return manager == null || text == null ? text : manager.builtInTexts().getOrDefault(text, text);
     }
 
+    /** The same for a text with something put in: {@code {1}} stands for the first value. */
+    public static String filledIn(String text, Object... values) {
+        String filled = translateBuiltInText(text);
+        for (int index = 0; index < values.length; index++) {
+            filled = filled.replace("{" + (index + 1) + "}", String.valueOf(values[index]));
+        }
+        return filled;
+    }
+
     private Map<String, String> builtInTexts() {
         return builtInTexts.computeIfAbsent(viewerLocale(), ignored -> builtInTexts(
                 bundledLanguages.get(DEFAULT_LOCALE.toLowerCase(Locale.ROOT)), this::findString));
@@ -327,7 +337,7 @@ public class LanguageManager {
             Set<String> removedEntries
     ) {
         String locale = viewerLocale();
-        if (legacyConfiguration == null || !hasLanguageSection(locale, rootPath)) {
+        if (legacyConfiguration == null || !hasLanguageSection(locale, rootPath) && builtInTexts().isEmpty()) {
             return legacyConfiguration;
         }
         Map<String, FileConfiguration> byRoot = localizedConfigurations.computeIfAbsent(
@@ -448,7 +458,34 @@ public class LanguageManager {
                     .forEach(path -> customized.add(path.substring(root.length())));
             applyLanguageSection(localized, locale, rootPath, customized, false);
         }
+        translateBuiltInTexts(localized);
         return localized;
+    }
+
+    /**
+     * Many shipped texts of the config files have no place of their own in the language files, the
+     * pages of the guide for example. They are found by what they say, like the texts in the code.
+     * ColorUtils does that when it shows them, which is too late for one with placeholders.
+     */
+    private void translateBuiltInTexts(YamlConfiguration localized) {
+        Map<String, String> texts = builtInTexts();
+        UnaryOperator<String> translate = text ->
+                text.indexOf('&') >= 0 && (text.indexOf('{') >= 0 || text.indexOf('%') >= 0)
+                        ? texts.getOrDefault(text, text)
+                        : text;
+        for (String key : localized.getKeys(true)) {
+            Object value = localized.isConfigurationSection(key) ? null : localized.get(key);
+            if (value instanceof String text) {
+                localized.set(key, translate.apply(text));
+            } else if (isStringList(value)) {
+                localized.set(key, localized.getStringList(key).stream().map(translate).toList());
+            }
+        }
+    }
+
+    /** A word without a color can be the name of a player or an item, or a value of a setting. */
+    public static String translateColoredText(String text) {
+        return text.indexOf('&') < 0 ? text : translateBuiltInText(text);
     }
 
     private Set<String> customizedLegacyKeys(String rootPath, FileConfiguration legacyConfiguration) {
@@ -477,7 +514,8 @@ public class LanguageManager {
 
     /**
      * @param keepSameText leave a text of the config file alone when the language file only repeats
-     *                     the shipped one. Right for English, which is what the config files are in.
+     *                     the shipped one, or the one from before an update. Right for English,
+     *                     which is what the config files are in.
      */
     private void applyLanguageSection(
             YamlConfiguration target,
@@ -510,8 +548,9 @@ public class LanguageManager {
             }
             if (keepSameText
                     && bundledSection != null
-                    && value.equals(bundledSection.get(key))
-                    && target.contains(key)) {
+                    && target.contains(key)
+                    && (value.equals(bundledSection.get(key))
+                    || FormerDefaultTexts.bundled().contains(rootPath + "." + key, value))) {
                 continue;
             }
             target.set(key, copyValue(value));
@@ -616,10 +655,12 @@ public class LanguageManager {
             return defaults;
         }
 
+        boolean translation = BUNDLED_LOCALES.contains(locale) && !DEFAULT_LOCALE.equals(locale);
         plugin.getConfigManager().syncGeneratedDefaults(
                 "languages/" + target.getName(),
                 target,
                 defaults,
+                translation ? bundledLanguages.get(DEFAULT_LOCALE.toLowerCase(Locale.ROOT)) : null,
                 "language-backups"
         );
 

@@ -731,11 +731,14 @@ public class TPAManager {
         }
         String requestType = request.tpaHere() ? "/tpahere" : "/tpa";
         Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(
-                "&7Auto-accepting &b" + requestType + "&7 request from &f" + publicName(requester) + "&7."
+                LanguageManager.filledIn(
+                        "&7Auto-accepting &b{1}&7 request from &f{2}&7.",
+                        requestType, publicName(requester))
         )));
         Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent(
-                "&7" + publicName(target) + " accepts &b" + requestType + "&7 requests automatically. "
-                        + "Your request is being processed."
+                LanguageManager.filledIn(
+                        "&7{1} accepts &b{2}&7 requests automatically. Your request is being processed.",
+                        publicName(target), requestType)
         )));
 
         plugin.getSpigotScheduler().runEntity(target, () -> {

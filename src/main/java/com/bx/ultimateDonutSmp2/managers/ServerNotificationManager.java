@@ -213,7 +213,7 @@ public class ServerNotificationManager {
     }
 
     private String message(String path) {
-        return config().getString(ROOT + path + ".MESSAGE", "");
+        return LanguageManager.translateBuiltInText(config().getString(ROOT + path + ".MESSAGE", ""));
     }
 
     /**
@@ -224,11 +224,11 @@ public class ServerNotificationManager {
      * none of them falls back to the plain MESSAGE.</p>
      */
     private String message(String path, Player player) {
-        return resolveByPermission(
+        return LanguageManager.translateBuiltInText(resolveByPermission(
                 config().getConfigurationSection(ROOT + path + ".BY-PERMISSION"),
                 message(path),
                 permission -> PermissionUtils.hasExact(player, permission)
-        );
+        ));
     }
 
     /**

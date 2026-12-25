@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.PvpMatchManager;
 import com.bx.ultimateDonutSmp2.models.PvpMatch;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
@@ -83,10 +84,11 @@ public class PvpMatchHistoryMenu extends BaseMenu {
                 : (match.getResult() == PvpMatch.Result.DRAW ? "&eDRAW" : "&7ABORTED");
 
         List<String> lore = new ArrayList<>();
-        lore.add("&7Date: &f" + matches.formatDate(match.getEndedAt()));
-        lore.add("&7Duration: &f"
-                + PvpMatchManager.formatMatchDuration(match.getDurationSeconds(match.getEndedAt())));
-        lore.add("&7Result: " + result);
+        lore.add(LanguageManager.filledIn("&7Date: &f{1}", matches.formatDate(match.getEndedAt())));
+        lore.add(LanguageManager.filledIn(
+                "&7Duration: &f{1}",
+                PvpMatchManager.formatMatchDuration(match.getDurationSeconds(match.getEndedAt()))));
+        lore.add(LanguageManager.filledIn("&7Result: {1}", result));
         String firstName = plugin.getHideManager() != null
                 ? plugin.getHideManager().publicName(match.getFirstUuid(), matches.resolveName(match.getFirstUuid()))
                 : matches.resolveName(match.getFirstUuid());
@@ -114,10 +116,11 @@ public class PvpMatchHistoryMenu extends BaseMenu {
                 ? plugin.getHideManager().publicName(uuid, matches.resolveName(uuid))
                 : matches.resolveName(uuid);
         lore.add("&a" + name);
-        lore.add("&7Hits: &f" + match.getHits(uuid));
-        lore.add("&7Crystals: &f" + match.getCrystals(uuid));
-        lore.add("&7ELO: &f" + after + " &8(" + deltaColor(match.getEloDelta(uuid))
-                + PvpMatchManager.formatDelta(match.getEloDelta(uuid)) + "&8)");
+        lore.add(LanguageManager.filledIn("&7Hits: &f{1}", match.getHits(uuid)));
+        lore.add(LanguageManager.filledIn("&7Crystals: &f{1}", match.getCrystals(uuid)));
+        lore.add(LanguageManager.filledIn(
+                "&7ELO: &f{1} &8({2}{3}&8)",
+                after, deltaColor(match.getEloDelta(uuid)), PvpMatchManager.formatDelta(match.getEloDelta(uuid))));
     }
 
     private String deltaColor(int delta) {
@@ -132,14 +135,18 @@ public class PvpMatchHistoryMenu extends BaseMenu {
                 plugin.getConfigManager().getMenus().getString("GLOBAL.PAGING.MATERIAL", "ARROW"));
 
         if (hasPreviousPage) {
-            set(PREVIOUS_PAGE_SLOT, ItemUtils.createItem(arrow, "&ePrevious page", List.of("&7Page " + page)));
+            set(PREVIOUS_PAGE_SLOT, ItemUtils.createItem(arrow, "&ePrevious page", List.of(LanguageManager.filledIn(
+                    "&7Page {1}",
+                    page))));
         }
         if (hasNextPage) {
-            set(NEXT_PAGE_SLOT, ItemUtils.createItem(arrow, "&eNext page", List.of("&7Page " + (page + 2))));
+            set(NEXT_PAGE_SLOT, ItemUtils.createItem(arrow, "&eNext page", List.of(LanguageManager.filledIn(
+                    "&7Page {1}",
+                    page + 2))));
         }
         set(PAGE_INFO_SLOT, ItemUtils.createItem(Material.PAPER,
-                "&ePage &f" + (page + 1) + "&7/&f" + totalPages,
-                List.of("&7Matches: &f" + total)));
+                LanguageManager.filledIn("&ePage &f{1}&7/&f{2}", page + 1, totalPages),
+                List.of(LanguageManager.filledIn("&7Matches: &f{1}", total))));
     }
 
     @Override

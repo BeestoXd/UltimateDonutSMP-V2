@@ -179,7 +179,7 @@ public class PrivateMessageManager {
             }
             case BLOCKED -> send(sender, applyPlaceholders(configuredMessage(
                     "MESSAGES.TARGET_IGNORES_YOU", "IGNORE.MESSAGE-BLOCKED-SENDER", "&c%player% is ignoring you."), name, ""));
-            case BLOCKED_FOLLOWER -> send(sender, "&c" + name + " is ignoring you.");
+            case BLOCKED_FOLLOWER -> send(sender, LanguageManager.filledIn("&c{1} is ignoring you.", name));
             case DISABLED -> send(sender, applyPlaceholders(configuredMessage(
                     "MESSAGES.TARGET_DMS_OFF", null, "&c%player% does not take private messages."), name, ""));
             case FRIENDS_ONLY -> send(sender, applyPlaceholders(configuredMessage(

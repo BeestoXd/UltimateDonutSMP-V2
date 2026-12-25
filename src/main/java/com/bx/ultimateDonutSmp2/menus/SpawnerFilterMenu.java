@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.models.SpawnerInstance;
 import com.bx.ultimateDonutSmp2.models.SpawnerTypeDefinition;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -82,8 +83,10 @@ public class SpawnerFilterMenu extends BaseMenu {
                 meta.setDisplayName(ColorUtils.toComponent(titleFormat.replace("{material}", plugin.getWorthManager().prettifyMaterial(mat))));
                 List<String> lore = new ArrayList<>();
                 if (rawLore.isEmpty()) {
-                    lore.add("&7Filter Status: " + filterStatus);
-                    lore.add("&7Drop Chance: &e" + String.format(Locale.US, "%.1f%%", drop.chance() * 100.0));
+                    lore.add(LanguageManager.filledIn("&7Filter Status: {1}", filterStatus));
+                    lore.add(LanguageManager.filledIn(
+                            "&7Drop Chance: &e{1}",
+                            String.format(Locale.US, "%.1f%%", drop.chance() * 100.0)));
                     lore.add("");
                     lore.add("&eSwitch &7this filter on or off");
                 } else {
@@ -193,10 +196,11 @@ public class SpawnerFilterMenu extends BaseMenu {
             instance.setUpdatedAt(System.currentTimeMillis());
             plugin.getSpawnerManager().saveSpawnerAndLoot(instance);
 
-            String statusMsg = newState ? "&cDisabled &7(Not Storing)" : "&aEnabled &7(Storing)";
-            player.sendMessage(ColorUtils.toComponent("&aToggled filter for &f"
-                    + plugin.getWorthManager().prettifyMaterial(drop.material())
-                    + " &ato " + statusMsg + "&a."));
+            String statusMsg = LanguageManager.translateBuiltInText(
+                            newState ? "&cDisabled &7(Not Storing)" : "&aEnabled &7(Storing)");
+            player.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn(
+                    "&aToggled filter for &f{1} &ato {2}&a.",
+                    plugin.getWorthManager().prettifyMaterial(drop.material()), statusMsg)));
 
             plugin.getSpawnerManager().playFilterToggleSound(player);
             new SpawnerFilterMenu(plugin, spawnerId, returnPage).open(player);

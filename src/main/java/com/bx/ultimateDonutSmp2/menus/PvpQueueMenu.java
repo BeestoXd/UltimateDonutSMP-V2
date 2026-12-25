@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.models.PvpKit;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
@@ -73,9 +74,10 @@ public class PvpQueueMenu extends BaseMenu {
                 ItemUtils.parseMaterial(config().getString(PATH + ".CONFIRM.MATERIAL", "LIME_STAINED_GLASS_PANE")),
                 config().getString(PATH + ".CONFIRM.DISPLAY-NAME", "&aCONFIRM"),
                 queued
-                        ? List.of("&7Already in the queue.", "&7Waiting: &f" + waiting(player) + "s")
-                        : List.of("&7Click to join the queue.", "&7In queue: &f"
-                        + plugin.getPvpMatchManager().getQueueSize())
+                        ? List.of("&7Already in the queue.", LanguageManager.filledIn("&7Waiting: &f{1}s", waiting(player)))
+                        : List.of("&7Click to join the queue.", LanguageManager.filledIn(
+                                "&7In queue: &f{1}",
+                                plugin.getPvpMatchManager().getQueueSize()))
         ));
         set(CANCEL_SLOT, ItemUtils.createItem(
                 ItemUtils.parseMaterial(config().getString(PATH + ".CANCEL.MATERIAL", "RED_STAINED_GLASS_PANE")),

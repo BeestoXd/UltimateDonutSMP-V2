@@ -7,6 +7,7 @@ import com.bx.ultimateDonutSmp2.dialogs.DialogFactory;
 import com.bx.ultimateDonutSmp2.dialogs.DialogScreen;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.WorthManager;
 import com.bx.ultimateDonutSmp2.menus.AuctionHouseBrowseMenu;
 import com.bx.ultimateDonutSmp2.menus.AuctionHouseSounds;
@@ -227,7 +228,7 @@ public final class QuickBuyItemDialog extends DialogScreen {
         DialogFactory.Screen screen = screen(player)
                 .title("How many do you want?")
                 .item(icon)
-                .text("&fMax per purchase: " + max)
+                .text(LanguageManager.filledIn("&fMax per purchase: {1}", max))
                 .columns(AMOUNT_COLUMNS)
                 .input(new DialogConfig.InputSpec(
                         "amount",
@@ -519,7 +520,7 @@ public final class QuickBuyItemDialog extends DialogScreen {
         if (worthLoreLine == null || worthLoreLine.isBlank()) {
             return null;
         }
-        String lore = "&7Worth: " + worthLoreLine;
+        String lore = LanguageManager.filledIn("&7Worth: {1}", worthLoreLine);
         if (itemName == null || itemName.isBlank()) {
             return lore;
         }

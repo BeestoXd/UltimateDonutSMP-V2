@@ -59,6 +59,9 @@ class OrdersConfigurationTest {
     @Test
     void everyBundledLocaleProvidesOrdersOverridesAndEnglishFallbackCompletesIt() throws Exception {
         YamlConfiguration english = load("en_US");
+        assertEquals("&cCancel", english.getString("ORDERS.GUI.DIALOG.SEARCH.CANCEL"));
+        assertEquals("&7Minimum: &a$ &f{min}", english.getString("ORDERS.GUI.DIALOG.PRICE.MINIMUM"));
+        assertEquals("&7Price: &a$ &f{price} each", english.getString("ORDERS.GUI.DIALOG.REVIEW.PRICE"));
         for (String locale : List.of("en_US", "id_ID", "de_DE", "es_ES", "fr_FR", "pt_BR", "ru_RU", "zh_CN")) {
             YamlConfiguration language = load(locale);
             assertTrue(language.isConfigurationSection("ORDERS"), locale);
@@ -67,16 +70,10 @@ class OrdersConfigurationTest {
             assertTrue(language.isString("ORDERS.BEDROCK.CANCEL.CONTENT"), locale);
             assertTrue(language.isList("ORDERS.GUI.CONFIRM.SUMMARY.LORE"), locale);
             assertTrue(language.isString("ORDERS.GUI.DIALOG.SEARCH.TITLE"), locale);
-            assertEquals("&cCancel", language.getString("ORDERS.GUI.DIALOG.SEARCH.CANCEL"), locale);
-            assertEquals("&cCancel", language.getString("ORDERS.GUI.DIALOG.CHOOSE.CANCEL"), locale);
-            assertEquals("&cCancel", language.getString("ORDERS.GUI.DIALOG.AMOUNT.CANCEL"), locale);
-            assertEquals("&cCancel", language.getString("ORDERS.GUI.DIALOG.PRICE.CANCEL"), locale);
-            assertEquals("&cCancel", language.getString("ORDERS.GUI.DIALOG.REVIEW.CANCEL"), locale);
-            assertEquals("&7Amount: &f{amount}", language.getString("ORDERS.GUI.DIALOG.PRICE.AMOUNT"), locale);
-            assertEquals("&7Minimum: &a$ &f{min}", language.getString("ORDERS.GUI.DIALOG.PRICE.MINIMUM"), locale);
-            assertEquals("&7Item: &f{item}", language.getString("ORDERS.GUI.DIALOG.REVIEW.ITEM"), locale);
-            assertEquals("&7Price: &a$ &f{price} each", language.getString("ORDERS.GUI.DIALOG.REVIEW.PRICE"), locale);
-            assertEquals("&7Total: &a$ &f{total}", language.getString("ORDERS.GUI.DIALOG.REVIEW.TOTAL"), locale);
+            for (String text : List.of("SEARCH.CANCEL", "CHOOSE.CANCEL", "AMOUNT.CANCEL", "PRICE.CANCEL",
+                    "PRICE.AMOUNT", "PRICE.MINIMUM", "REVIEW.ITEM", "REVIEW.PRICE", "REVIEW.TOTAL", "REVIEW.CANCEL")) {
+                assertTrue(language.isString("ORDERS.GUI.DIALOG." + text), locale + " " + text);
+            }
         }
     }
 

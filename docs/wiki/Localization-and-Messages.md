@@ -32,22 +32,25 @@ it, on a server that was updated it is off.
 - A player whose language has no file gets `ACTIVE`, and so does the console.
 - A text you changed in a YAML file or in the file of `ACTIVE` is what everybody sees. To translate it,
   change it in the files of the other languages as well.
-- What is shown to all players in one place, for example a hologram, stays in `ACTIVE`.
+- What is shown to all players in one place, for example a hologram, stays in `ACTIVE`. So do items
+  that the plugin hands out, such as spawners and amethyst tools: otherwise the ones of two players
+  would not stack.
 
 ## Bundled locales
 
 | File | Language | Keys |
 | :--- | :--- | ---: |
-| `en_US.yml` | English (US) | 3,084 |
-| `de_DE.yml` | Deutsch | 2,777 |
-| `id_ID.yml` | Bahasa Indonesia | 2,775 |
-| `es_ES.yml` | Español | 2,743 |
-| `fr_FR.yml` | Français | 2,743 |
-| `pt_BR.yml` | Português (Brasil) | 2,743 |
-| `ru_RU.yml` | Русский | 2,743 |
-| `zh_CN.yml` | 简体中文 | 2,743 |
+| `en_US.yml` | English (US) | 3,860 |
+| `de_DE.yml` | Deutsch | 3,818 |
+| `id_ID.yml` | Bahasa Indonesia | 3,818 |
+| `es_ES.yml` | Español | 3,815 |
+| `fr_FR.yml` | Français | 3,815 |
+| `pt_BR.yml` | Português (Brasil) | 3,813 |
+| `ru_RU.yml` | Русский | 3,817 |
+| `zh_CN.yml` | 简体中文 | 3,817 |
 
-`en_US` is the complete file. A text that is missing in another one comes from `FALLBACK`.
+`en_US` is the complete file. A text that is missing in another one comes from `FALLBACK`. Nearly
+everything players read is translated; what only staff and admins read is mostly still in English.
 
 ---
 
@@ -55,12 +58,12 @@ it, on a server that was updated it is off.
 
 | Section | Keys | Holds |
 | :--- | ---: | :--- |
-| `MESSAGES` | 586 | Command and chat replies |
-| `MENUS` | 494 | Chest GUI titles and lore |
-| `CONFIG` | 492 | Overrides for text inside feature YAML |
-| `BUILTIN` | 1,247 | Fixed texts of the code, found by a hash. Change values, never keys |
-| `ORDERS` | 147 | Orders board |
-| Other | 118 | Death messages, time units, Quick Buy, Bedrock forms, common, display, meta |
+| `MESSAGES` | 594 | Command and chat replies |
+| `MENUS` | 532 | Chest GUI titles and lore |
+| `CONFIG` | 493 | Overrides for text inside feature YAML |
+| `BUILTIN` | 1,972 | Texts without a section of their own, found by a hash. Change values, never keys |
+| `ORDERS` | 150 | Orders board |
+| Other | 119 | Death messages, time units, Quick Buy, Bedrock forms, common, display, meta |
 
 ---
 
@@ -86,8 +89,9 @@ Not overlaid (edit the file itself): `config.yml`, `database.yml`, `discord.yml`
 
 ### Texts without a name of their own
 
-`BUILTIN` has the fixed texts that are written in the code and not in a YAML file, such as many answers
-of admin commands. The key is a hash of the English text:
+`BUILTIN` has the texts that no other section covers: fixed ones of the code, and the shipped texts of
+`dialog.yml`, `config.yml`, `pvp.yml`, the guide and the rules in `menus.yml`, and most of `shop.yml`. The
+key is a hash of the English text:
 
 ```yaml
 BUILTIN:
@@ -95,7 +99,21 @@ BUILTIN:
 ```
 
 Search for the text you see in the game, change the value, and run `/uds reload`. The key has to stay,
-because the plugin finds the text by it. Many of these are still in English in the other languages.
+because the plugin finds the text by it. `{1}` and `{2}` stand for what the plugin puts in; they can
+change places.
+
+A text you change in its YAML file is what everybody sees, and its entry here is not used any more.
+
+---
+
+## After an update
+
+New texts are added to your language files by themselves. An update can also bring better translations.
+Those replace a text once, and only if it was never yours: it is still in English, or it is one that an
+earlier version shipped. Everything you wrote stays, and so does what you change afterwards. The file
+from before is in `language-backups/`.
+
+`META.VERSION` is how the plugin knows which translations it has put in already. Leave it as it is.
 
 ---
 

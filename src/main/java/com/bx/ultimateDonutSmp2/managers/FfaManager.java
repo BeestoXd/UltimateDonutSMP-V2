@@ -47,6 +47,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 public class FfaManager {
@@ -747,7 +748,9 @@ public class FfaManager {
                 player.setNoDamageTicks(60);
                 player.setFallDistance(0F);
                 player.setFireTicks(0);
-                send(player, "&eYou were moved out of FFA arena &f" + currentArena.getDisplayName() + "&e after reconnecting.");
+                send(player, () -> LanguageManager.filledIn(
+                        "&eYou were moved out of FFA arena &f{1}&e after reconnecting.",
+                        currentArena.getDisplayName()));
             });
         });
     }
@@ -847,8 +850,8 @@ public class FfaManager {
             arenaSnapshots.put(matchId, arenaSnapshot);
         }
 
-        send(first, "&aCombat started against &f" + publicName(second) + "&a.");
-        send(second, "&aCombat started against &f" + publicName(first) + "&a.");
+        send(first, () -> LanguageManager.filledIn("&aCombat started against &f{1}&a.", publicName(second)));
+        send(second, () -> LanguageManager.filledIn("&aCombat started against &f{1}&a.", publicName(first)));
         return true;
     }
 
@@ -1061,7 +1064,7 @@ public class FfaManager {
                     10L
             );
         }
-        send(player, "&aTeleported to FFA arena &f" + arena.getDisplayName() + "&a.");
+        send(player, () -> LanguageManager.filledIn("&aTeleported to FFA arena &f{1}&a.", arena.getDisplayName()));
         send(player, "&7Use &f/leave &7to leave the arena.");
         return true;
     }
@@ -1168,8 +1171,12 @@ public class FfaManager {
             clearMatchSpawnProtection(second.getUniqueId());
         }, 1L);
 
-        send(first, "&aFFA started against &f" + publicName(second) + "&a on arena &f" + entry.arena().getDisplayName() + "&a.");
-        send(second, "&aFFA started against &f" + entry.playerName() + "&a on arena &f" + entry.arena().getDisplayName() + "&a.");
+        send(first, () -> LanguageManager.filledIn(
+                "&aFFA started against &f{1}&a on arena &f{2}&a.",
+                publicName(second), entry.arena().getDisplayName()));
+        send(second, () -> LanguageManager.filledIn(
+                "&aFFA started against &f{1}&a on arena &f{2}&a.",
+                entry.playerName(), entry.arena().getDisplayName()));
         send(first, "&7Use &f/leave &7to surrender.");
         send(second, "&7Use &f/leave &7to surrender.");
         return true;
@@ -1269,10 +1276,12 @@ public class FfaManager {
         }, 1L);
 
         String restartMessage = keepCurrentPositions
-                ? "&affa resumed against &f"
-                : "&affa restarted against &f";
-        send(first, restartMessage + secondEntry.playerName() + "&a on arena &f" + arena.getDisplayName() + "&a.");
-        send(second, restartMessage + firstEntry.playerName() + "&a on arena &f" + arena.getDisplayName() + "&a.");
+                ? "&affa resumed against &f{1}&a on arena &f{2}&a."
+                : "&affa restarted against &f{1}&a on arena &f{2}&a.";
+        send(first, () -> LanguageManager.filledIn(
+                restartMessage, secondEntry.playerName(), arena.getDisplayName()));
+        send(second, () -> LanguageManager.filledIn(
+                restartMessage, firstEntry.playerName(), arena.getDisplayName()));
         send(first, "&7Use &f/leave &7to surrender.");
         send(second, "&7Use &f/leave &7to surrender.");
         return true;
@@ -1798,12 +1807,7 @@ public class FfaManager {
         if (remainingUuid != null) {
             String winnerName = match.getOpponentName(exitingUuid);
             String loserName = match.getOpponentName(remainingUuid);
-            storeTransitionTitle(remainingUuid,
-                    formatResultTitle("victory", winnerName, loserName, "&e&lVICTORY!"),
-                    formatResultSubtitle("victory", winnerName, loserName, "&e" + winnerName + " &fwon the FFA Match!"));
-            storeTransitionTitle(exitingUuid,
-                    formatResultTitle("defeat", loserName, winnerName, "&c&lDEFEAT!"),
-                    formatResultSubtitle("defeat", loserName, winnerName, "&c" + winnerName + " &feliminated you!"));
+            storeResultTitles(remainingUuid, winnerName, exitingUuid, loserName);
             updateStatsAfterWin(remainingUuid, exitingUuid);
         }
 
@@ -1839,12 +1843,7 @@ public class FfaManager {
             if (winnerUuid != null) {
                 String winnerName = match.getOpponentName(respawnParticipantUuid);
                 String loserName = match.getOpponentName(winnerUuid);
-                storeTransitionTitle(winnerUuid,
-                        formatResultTitle("victory", winnerName, loserName, "&e&lVICTORY!"),
-                        formatResultSubtitle("victory", winnerName, loserName, "&e" + winnerName + " &fwon the FFA Match!"));
-                storeTransitionTitle(respawnParticipantUuid,
-                        formatResultTitle("defeat", loserName, winnerName, "&c&lDEFEAT!"),
-                        formatResultSubtitle("defeat", loserName, winnerName, "&c" + winnerName + " &feliminated you!"));
+                storeResultTitles(winnerUuid, winnerName, respawnParticipantUuid, loserName);
                 updateStatsAfterWin(winnerUuid, respawnParticipantUuid);
             }
         } else if ("COMBAT_EXPIRED".equalsIgnoreCase(endReason)) {
@@ -3419,6 +3418,17 @@ public class FfaManager {
         return player != null
                 && (player.getInventory().getItemInMainHand().getType() == Material.TOTEM_OF_UNDYING
                 || player.getInventory().getItemInOffHand().getType() == Material.TOTEM_OF_UNDYING);
+    }
+
+    private void storeResultTitles(UUID winner, String winnerName, UUID loser, String loserName) {
+        Viewer.run(Bukkit.getPlayer(winner), () -> storeTransitionTitle(winner,
+                formatResultTitle("victory", winnerName, loserName, "&e&lVICTORY!"),
+                formatResultSubtitle("victory", winnerName, loserName,
+                        LanguageManager.filledIn("&e{1} &fwon the FFA Match!", winnerName))));
+        Viewer.run(Bukkit.getPlayer(loser), () -> storeTransitionTitle(loser,
+                formatResultTitle("defeat", loserName, winnerName, "&c&lDEFEAT!"),
+                formatResultSubtitle("defeat", loserName, winnerName,
+                        LanguageManager.filledIn("&c{1} &feliminated you!", winnerName))));
     }
 
     private String formatResultTitle(String key, String playerName, String opponentName, String fallback) {
@@ -5015,6 +5025,11 @@ public class FfaManager {
 
     private Connection connection() {
         return plugin.getDatabaseManager().getConnection();
+    }
+
+    /** For a text that is made for the player it goes to. */
+    private void send(Player player, Supplier<String> message) {
+        Viewer.run(player, () -> send(player, message.get()));
     }
 
     private void send(CommandSender sender, String message) {

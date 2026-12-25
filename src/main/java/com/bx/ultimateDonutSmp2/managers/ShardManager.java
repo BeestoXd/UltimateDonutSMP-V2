@@ -207,8 +207,8 @@ public class ShardManager {
 
         data.addShards(amount);
         if (showMessage) {
-            String msg = plugin.getConfigManager().getConfig()
-                    .getString("SETTINGS.KILL-SHARD-MESSAGE", "+{amount_formatted}")
+            String msg = LanguageManager.translateBuiltInText(plugin.getConfigManager().getConfig()
+                    .getString("SETTINGS.KILL-SHARD-MESSAGE", "+{amount_formatted}"))
                     .replace("{shards}", String.valueOf(amount))
                     .replace("{amount}", String.valueOf(amount))
                     .replace("{shards_formatted}", plugin.getCurrencyManager().formatShards(amount))
@@ -313,7 +313,7 @@ public class ShardManager {
             return;
         }
         long remainingSeconds = getKillRewardCooldownRemainingSeconds(killer.getUniqueId(), victimId);
-        PlayerSettingUtils.sendActionBar(plugin, killer, template
+        PlayerSettingUtils.sendActionBar(plugin, killer, LanguageManager.translateBuiltInText(template)
                 .replace("{time}", NumberUtils.formatTimeLong(remainingSeconds))
                 .replace("{seconds}", String.valueOf(remainingSeconds)));
     }
@@ -436,7 +436,7 @@ public class ShardManager {
         if (message == null || message.isBlank()) {
             message = fallback;
         }
-        return message
+        return LanguageManager.translateBuiltInText(message)
                 .replace("{shards}", String.valueOf(amount))
                 .replace("{amount}", String.valueOf(amount))
                 .replace("{shards_formatted}", plugin.getCurrencyManager().formatShards(amount))
@@ -741,7 +741,7 @@ public class ShardManager {
         }
 
         int movementProgress = progress != null ? progress.getMovementThisCycle() : 0;
-        return message
+        return LanguageManager.translateBuiltInText(message)
                 .replace("%cuboid%", config.cuboidName())
                 .replace("%time%", NumberUtils.formatCountdown(Math.max(0, remainingSeconds)))
                 .replace("%seconds%", String.valueOf(Math.max(0, remainingSeconds)))
@@ -861,8 +861,7 @@ public class ShardManager {
                 ? "you received %amount_formatted% &7(&ax%multiplier%&7) &8[everywhere] &7(total: %total_formatted%&7)"
                 : "you received %amount_formatted% &8[everywhere] &7(total: %total_formatted%&7)";
 
-        return plugin.getConfigManager().getConfig()
-                .getString(path, fallback)
+        return LanguageManager.translateBuiltInText(plugin.getConfigManager().getConfig().getString(path, fallback))
                 .replace("%amount%", String.valueOf(amount))
                 .replace("%amount_formatted%", plugin.getCurrencyManager().formatShards(amount))
                 .replace("%multiplier%", String.valueOf(Math.max(1L, multiplier)))
@@ -994,7 +993,9 @@ public class ShardManager {
                 cfg.getBoolean("SHARDS.RESET-ON-LEAVE", true),
                 15,
                 5,
-                "&emove to keep earning " + plugin.getCurrencyManager().plural(CurrencyManager.CurrencyType.SHARDS),
+                LanguageManager.filledIn(
+                        "&emove to keep earning {1}",
+                        plugin.getCurrencyManager().plural(CurrencyManager.CurrencyType.SHARDS)),
                 "&cyou are afk. move to resume shard gain",
                 "&cshards are disabled in this world",
                 Set.of()

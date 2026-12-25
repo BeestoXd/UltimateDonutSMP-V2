@@ -43,6 +43,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class TablistManager {
 
@@ -787,10 +788,10 @@ public class TablistManager {
     private String getMultilineText(String path) {
         if (config().isList(path)) {
             List<String> lines = config().getStringList(path);
-            return String.join("\n", lines);
+            return lines.stream().map(LanguageManager::translateBuiltInText).collect(Collectors.joining("\n"));
         }
 
-        return config().getString(path, "");
+        return LanguageManager.translateBuiltInText(config().getString(path, ""));
     }
 
     private boolean hasMediaBadgeIncludePermission(Player player) {

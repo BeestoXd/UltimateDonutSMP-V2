@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -51,7 +52,7 @@ public class FfaStatsCommand implements CommandExecutor {
             }
         }
 
-        sender.sendMessage(ColorUtils.toComponent("&6FFA Info &7for &f" + targetName));
+        sender.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn("&6FFA Info &7for &f{1}", targetName)));
         sender.sendMessage(ColorUtils.toComponent("&7FFA currently does not use a victory, defeat, draw, or streak system."));
         return true;
     }

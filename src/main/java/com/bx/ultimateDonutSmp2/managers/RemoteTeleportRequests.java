@@ -95,7 +95,7 @@ public final class RemoteTeleportRequests {
             return;
         }
         if (acceptsAutomatically(target, requester, here)) {
-            send(target, "&7Auto-accepted teleport request from &b" + request.displayName() + "&7.");
+            send(target, LanguageManager.filledIn("&7Auto-accepted teleport request from &b{1}&7.", request.displayName()));
             accept(target, request);
             return;
         }
@@ -222,11 +222,13 @@ public final class RemoteTeleportRequests {
                 play(requester, "TPA.REQUEST-OUT");
             }
             case ALREADY_SENT -> send(requester, plugin.getConfigManager().getMessage("TPA.STILL-WAITING", "{player}", name));
-            case IN_COMBAT -> send(requester, "&c" + name + " is currently in combat.");
+            case IN_COMBAT -> send(requester, LanguageManager.filledIn("&c{1} is currently in combat.", name));
             case IN_DUEL -> send(requester, "&cyou cannot use TPA during a duel.");
-            case BLOCKED -> send(requester, "&c" + name + " has disabled teleport requests from you.");
-            case TURNED_OFF -> send(requester, "&c" + name + " has teleport requests turned off.");
-            case FRIENDS_ONLY -> send(requester, "&c" + name + " only accepts teleport requests from friends/followed.");
+            case BLOCKED -> send(requester, LanguageManager.filledIn("&c{1} has disabled teleport requests from you.", name));
+            case TURNED_OFF -> send(requester, LanguageManager.filledIn("&c{1} has teleport requests turned off.", name));
+            case FRIENDS_ONLY -> send(requester, LanguageManager.filledIn(
+                    "&c{1} only accepts teleport requests from friends/followed.",
+                    name));
             case DENIED -> send(requester, "&7Your teleport request was denied.");
             case ACCEPTED -> {
                 if (!here) {

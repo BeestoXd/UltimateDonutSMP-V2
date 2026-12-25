@@ -102,7 +102,8 @@ public class RespawnRtpManager {
         if (message == null || message.isBlank()) {
             return;
         }
-        player.sendMessage(ColorUtils.toComponent(applyPlaceholders(message, location)));
+        player.sendMessage(ColorUtils.toComponent(
+                applyPlaceholders(LanguageManager.translateBuiltInText(message), location)));
     }
 
     static String applyPlaceholders(String message, Location location) {

@@ -4,10 +4,16 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import net.md_5.bungee.api.ChatColor;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.TranslatableComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.advancement.Advancement;
+import org.bukkit.advancement.AdvancementDisplayType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -17,6 +23,7 @@ import org.bukkit.event.world.WorldLoadEvent;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
+import java.util.Locale;
 import java.util.UUID;
 
 public class PlayerAdvancementDoneListener implements Listener {
@@ -93,33 +100,44 @@ public class PlayerAdvancementDoneListener implements Listener {
             return;
         }
 
-        String titleColor = "&a";
-        String frameText = "made the advancement";
-        if (adv.getDisplay().getType() != null) {
-            switch (adv.getDisplay().getType()) {
-                case GOAL -> {
-                    titleColor = "&6";
-                    frameText = "reached the goal";
-                }
-                case CHALLENGE -> {
-                    titleColor = "&5";
-                    frameText = "completed the challenge";
-                }
-            }
-        }
-
         String displayName = plugin.getHideManager() != null 
                 ? plugin.getHideManager().publicName(player) 
                 : player.getDisplayName();
-        
-        String announcement = displayName + " &7has " + frameText + " " + titleColor + "[" + title + "]";
-        final String finalAnnouncement = ColorUtils.colorize(announcement);
+        BaseComponent announcement = announcement(displayName, adv.getDisplay().getType(), adv.getKey(), title);
 
         plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
             if (shouldReceiveAdvancement(p, player.getUniqueId())) {
-                p.sendMessage(ColorUtils.toComponent(finalAnnouncement));
+                p.spigot().sendMessage(announcement);
             }
         });
+    }
+
+    /** In the words of the game, so every client shows it in its own language. */
+    static BaseComponent announcement(
+            String displayName,
+            AdvancementDisplayType type,
+            NamespacedKey key,
+            String title
+    ) {
+        BaseComponent name = new TextComponent(title);
+        if (NamespacedKey.MINECRAFT.equals(key.getNamespace())) {
+            TranslatableComponent translated = new TranslatableComponent(
+                    "advancements." + key.getKey().replace('/', '.') + ".title");
+            translated.setFallback(title);
+            name = translated;
+        }
+        TextComponent bracket = new TextComponent("[");
+        bracket.addExtra(name);
+        bracket.addExtra("]");
+        bracket.setColor(type == AdvancementDisplayType.GOAL ? ChatColor.GOLD
+                : type == AdvancementDisplayType.CHALLENGE ? ChatColor.DARK_PURPLE
+                : ChatColor.GREEN);
+
+        String frame = type == null ? "task" : type.name().toLowerCase(Locale.ROOT);
+        TranslatableComponent line = new TranslatableComponent(
+                "chat.type.advancement." + frame, ColorUtils.toBaseComponent(displayName), bracket);
+        line.setColor(ChatColor.GRAY);
+        return line;
     }
 
     private boolean shouldReceiveAdvancement(Player receiver, UUID subject) {

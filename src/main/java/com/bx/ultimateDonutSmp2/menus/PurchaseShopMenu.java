@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.menus;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.amethyst.AmethystToolAppearance;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.ShopManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
@@ -227,9 +228,9 @@ public class PurchaseShopMenu extends BaseMenu {
             lore.add(resolvedBuyPriceLine);
         }
         if (includePurchaseDetails) {
-            lore.add("&7Quantity: &f" + quantity);
-            lore.add("&7Allowed: &f" + minQuantity + "&7 - &f" + maxQuantity);
-            lore.add("&7Currency: &f" + currencyLabel);
+            lore.add(LanguageManager.filledIn("&7Quantity: &f{1}", quantity));
+            lore.add(LanguageManager.filledIn("&7Allowed: &f{1}&7 - &f{2}", minQuantity, maxQuantity));
+            lore.add(LanguageManager.filledIn("&7Currency: &f{1}", currencyLabel));
         }
         return lore;
     }
@@ -320,7 +321,7 @@ public class PurchaseShopMenu extends BaseMenu {
         }
 
         List<String> lore = List.of(
-                "&7Current quantity: &f" + quantity,
+                LanguageManager.filledIn("&7Current quantity: &f{1}", quantity),
                 "&eClick to adjust the quantity"
         );
         set(slot, ItemUtils.createItem(

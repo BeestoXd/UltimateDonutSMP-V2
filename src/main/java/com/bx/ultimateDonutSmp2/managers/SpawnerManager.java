@@ -17,6 +17,7 @@ import com.bx.ultimateDonutSmp2.models.WorthResult;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -311,7 +312,12 @@ public class SpawnerManager {
         return storageCapPerLootKey;
     }
 
+    /** In the language of the server for everybody, so the spawners of two players stack. */
     public ItemStack createSpawnerItem(String typeKey, long amount) {
+        return Viewer.call(null, () -> buildSpawnerItem(typeKey, amount));
+    }
+
+    private ItemStack buildSpawnerItem(String typeKey, long amount) {
         SpawnerTypeDefinition definition = getTypeDefinition(typeKey);
         if (definition == null || amount <= 0L) {
             return null;
@@ -350,11 +356,11 @@ public class SpawnerManager {
         if (definition == null) {
             return;
         }
-        meta.setLore(ColorUtils.toComponentList(List.of(
+        meta.setLore(Viewer.call(null, () -> ColorUtils.toComponentList(List.of(
                 "&7Type: &f" + ColorUtils.strip(definition.displayName()),
                 "",
                 "&ePlace to create or stack this spawner."
-        )));
+        ))));
         applySpawnerStack(item, meta, newAmount);
     }
 
@@ -643,8 +649,9 @@ public class SpawnerManager {
 
         return new ActionResult(
                 true,
-                "&aplaced &f" + NumberUtils.format(instance.getStackAmount()) + "x "
-                        + ColorUtils.strip(definition.displayName()) + "&a.",
+                LanguageManager.filledIn(
+                        "&aplaced &f{1}x {2}&a.",
+                        NumberUtils.format(instance.getStackAmount()), ColorUtils.strip(definition.displayName())),
                 quantity
         );
     }
@@ -742,7 +749,9 @@ public class SpawnerManager {
 
         long remainingCapacity = maxStackPerBlock - existing.getStackAmount();
         if (remainingCapacity <= 0L) {
-            return fail("&cthat spawner is already at the max stack per block (&f" + NumberUtils.format(maxStackPerBlock) + "&c).");
+            return fail(LanguageManager.filledIn(
+                    "&cthat spawner is already at the max stack per block (&f{1}&c).",
+                    NumberUtils.format(maxStackPerBlock)));
         }
 
         boolean stackAll = player.isSneaking();
@@ -756,7 +765,9 @@ public class SpawnerManager {
 
         long targetAmount = existing.getStackAmount() + addAmount;
         if (targetAmount > maxStackPerBlock) {
-            return fail("&cthat would exceed the max stack per block (&f" + NumberUtils.format(maxStackPerBlock) + "&c).");
+            return fail(LanguageManager.filledIn(
+                    "&cthat would exceed the max stack per block (&f{1}&c).",
+                    NumberUtils.format(maxStackPerBlock)));
         }
 
         existing.setStackAmount(targetAmount);
@@ -766,7 +777,9 @@ public class SpawnerManager {
             syncSpawnerBlockStateImmediate(existing);
         });
 
-        return new ActionResult(true, "&aspawner stack updated to &f" + NumberUtils.format(existing.getStackAmount()) + "&a.", quantity);
+        return new ActionResult(true, LanguageManager.filledIn(
+                "&aspawner stack updated to &f{1}&a.",
+                NumberUtils.format(existing.getStackAmount())), quantity);
     }
 
     public SpawnerInstance getSpawner(Block block) {
@@ -1109,8 +1122,9 @@ public class SpawnerManager {
         instance.setUpdatedAt(System.currentTimeMillis());
         saveLoot(instance);
         playCollectLootSound(player);
-        return ok("&acollected &f" + NumberUtils.format(moved) + "x "
-                + plugin.getWorthManager().prettifyMaterial(entry.getMaterial()) + "&a.");
+        return ok(LanguageManager.filledIn(
+                "&acollected &f{1}x {2}&a.",
+                NumberUtils.format(moved), plugin.getWorthManager().prettifyMaterial(entry.getMaterial())));
     }
 
     public ActionResult collectAllLoot(Player player, SpawnerInstance instance) {
@@ -1139,7 +1153,7 @@ public class SpawnerManager {
         instance.setUpdatedAt(System.currentTimeMillis());
         saveLoot(instance);
         playCollectLootSound(player);
-        return ok("&acollected &f" + NumberUtils.format(totalMoved) + "&a items from this spawner.");
+        return ok(LanguageManager.filledIn("&acollected &f{1}&a items from this spawner.", NumberUtils.format(totalMoved)));
     }
 
     public ActionResult dropPageLoot(Player player, SpawnerInstance instance, int page) {
@@ -1167,7 +1181,9 @@ public class SpawnerManager {
         instance.setUpdatedAt(System.currentTimeMillis());
         saveLoot(instance);
         playDropLootSound(player);
-        return ok("&adropped &f" + NumberUtils.format(dropped) + "&a stored items from this page on the ground.");
+        return ok(LanguageManager.filledIn(
+                "&adropped &f{1}&a stored items from this page on the ground.",
+                NumberUtils.format(dropped)));
     }
 
     public record SpawnerSellPreview(double totalPayout, long totalSellableItems, double maxMultiplier) {}
@@ -1297,8 +1313,9 @@ public class SpawnerManager {
         playSellSuccessSound(player);
         return new SellLootResult(
                 true,
-                "&asold &f" + NumberUtils.format(soldItems) + "&a items for "
-                        + plugin.getCurrencyManager().formatMoneyCompact(totalPayout) + "&a.",
+                LanguageManager.filledIn(
+                        "&asold &f{1}&a items for {2}&a.",
+                        NumberUtils.format(soldItems), plugin.getCurrencyManager().formatMoneyCompact(totalPayout)),
                 totalPayout,
                 soldItems
         );
@@ -1330,7 +1347,7 @@ public class SpawnerManager {
         player.giveExp(xpPoints);
 
         playCollectXpSound(player);
-        return ok("&acollected &f" + String.format(Locale.ROOT, "%.1f", xp) + " &aXP points!");
+        return ok(LanguageManager.filledIn("&acollected &f{1} &aXP points!", String.format(Locale.ROOT, "%.1f", xp)));
     }
 
     public ActionResult sellAndCollectXp(Player player, SpawnerInstance instance) {

@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
@@ -82,7 +83,7 @@ public class TeamMenu extends BaseMenu {
                     "&cNo members found",
                     searchQuery == null
                             ? List.of("&7Your team has no members to display.")
-                            : List.of("&7No team member matched &f" + searchQuery, "&7Use search again or right-click search to clear.")
+                            : List.of(LanguageManager.filledIn("&7No team member matched &f{1}", searchQuery), "&7Use search again or right-click search to clear.")
             ));
         }
 
@@ -224,7 +225,7 @@ public class TeamMenu extends BaseMenu {
             lore.add("&7Left-click to type a search.");
         } else {
             lore.removeIf(line -> line.toLowerCase().contains("in development"));
-            lore.add("&7Current: &f" + searchQuery);
+            lore.add(LanguageManager.filledIn("&7Current: &f{1}", searchQuery));
             lore.add("&7Left-click to change search.");
             lore.add("&7Right-click to clear search.");
         }
@@ -297,7 +298,7 @@ public class TeamMenu extends BaseMenu {
         set(49, inventory.getItem(49));
         set(50, ItemUtils.createItem(
                 Material.PAPER,
-                "&fPage " + (page + 1) + "/" + totalPages,
+                LanguageManager.filledIn("&fPage {1}/{2}", page + 1, totalPages),
                 List.of("&7Browse team members.")
         ));
 

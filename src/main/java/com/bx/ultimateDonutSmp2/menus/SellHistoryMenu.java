@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.menus;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.DatabaseManager;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
@@ -133,9 +134,9 @@ public class SellHistoryMenu extends BaseMenu {
 
         set(PAGE_INFO_SLOT, ItemUtils.createItem(
                 Material.BOOK,
-                "&ePage " + (page + 1) + "&7/&e" + totalPages,
+                LanguageManager.filledIn("&ePage {1}&7/&e{2}", page + 1, totalPages),
                 List.of(
-                        "&fEntries: &7" + NumberUtils.format(totalItems),
+                        LanguageManager.filledIn("&fEntries: &7{1}", NumberUtils.format(totalItems)),
                         "&fSort: &7" + (sortByPrice ? "Highest price" : "Newest")
                 )
         ));

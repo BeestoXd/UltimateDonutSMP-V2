@@ -2107,7 +2107,7 @@ CONFIRM-KILL-MENU:
     LORE:
     - '&7Yes, respawn me'
   SKULL-BUTTON:
-    TITLE: '&cKill yourself'
+    TITLE: '&cKill your character'
     MATERIAL: SKELETON_SKULL
     SLOT: 13
     LORE:

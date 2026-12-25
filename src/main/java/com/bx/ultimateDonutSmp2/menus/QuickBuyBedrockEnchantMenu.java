@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.screens.QuickBuyItemDialog;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -117,7 +118,9 @@ public class QuickBuyBedrockEnchantMenu extends BaseMenu {
             QuickBuyItemDialog.EnchantmentSpec spec = specs.get(index);
             int level = levels.getOrDefault(spec.key(), 0);
             List<String> lore = new ArrayList<>();
-            lore.add(level <= 0 ? "&7Level: &8none" : "&7Level: &e" + level + "&7/&f" + spec.maxLevel());
+            lore.add(level <= 0 ? "&7Level: &8none" : LanguageManager.filledIn(
+                    "&7Level: &e{1}&7/&f{2}",
+                    level, spec.maxLevel()));
             lore.add("&eNext option");
             set(index - start, ItemUtils.createItem(
                     Material.ENCHANTED_BOOK,
@@ -130,10 +133,14 @@ public class QuickBuyBedrockEnchantMenu extends BaseMenu {
         set(SKIP_SLOT, ItemUtils.createItem(Material.BARRIER, "&eSkip", List.of("&7Pin the item with no enchants")));
         set(CONFIRM_SLOT, ItemUtils.createItem(Material.LIME_STAINED_GLASS_PANE, "&aConfirm", List.of("&7Continue to the amount")));
         if (page > 0) {
-            set(PREV_SLOT, ItemUtils.createItem(Material.ARROW, "&fPrevious", List.of("&7Page " + page + "/" + pages)));
+            set(PREV_SLOT, ItemUtils.createItem(Material.ARROW, "&fPrevious", List.of(LanguageManager.filledIn(
+                    "&7Page {1}/{2}",
+                    page, pages))));
         }
         if (page + 1 < pages) {
-            set(NEXT_SLOT, ItemUtils.createItem(Material.ARROW, "&fNext", List.of("&7Page " + (page + 2) + "/" + pages)));
+            set(NEXT_SLOT, ItemUtils.createItem(Material.ARROW, "&fNext", List.of(LanguageManager.filledIn(
+                    "&7Page {1}/{2}",
+                    page + 2, pages))));
         }
     }
 

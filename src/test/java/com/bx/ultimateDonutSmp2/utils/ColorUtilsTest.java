@@ -68,6 +68,13 @@ class ColorUtilsTest {
     }
 
     @Test
+    void testCapitalsInWritingWithoutCapitalsStayAsTheyAre() {
+        assertEquals("§7耐久 III", ColorUtils.colorize("&7耐久 III"));
+        assertEquals("§f你在 RTP 队列中", ColorUtils.colorize("&f你在 RTP 队列中"));
+        assertEquals("§cНе Кричи", ColorUtils.colorize("&cНЕ КРИЧИ"));
+    }
+
+    @Test
     void testSmallCapsPreservation() {
         String input = "&fᴏᴡɴᴇʀ";
         String colorized = ColorUtils.colorize(input);

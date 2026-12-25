@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.migration.BuiltInTextSection;
 import com.bx.ultimateDonutSmp2.migration.FormerDefaultTexts;
 import com.bx.ultimateDonutSmp2.migration.GuideFirstPage;
+import com.bx.ultimateDonutSmp2.migration.OldTranslations;
 import com.bx.ultimateDonutSmp2.migration.RepeatedSections;
 import com.bx.ultimateDonutSmp2.migration.SettingRenames;
 import com.bx.ultimateDonutSmp2.migration.UpdatedServerDefaults;
@@ -1664,10 +1665,12 @@ public class ConfigManager {
         }
     }
 
+    /** @param english the texts that {@code defaults} is a translation of, null when it isn't one */
     public boolean syncGeneratedDefaults(
             String name,
             File targetFile,
             YamlConfiguration defaults,
+            YamlConfiguration english,
             String backupFolderName
     ) {
         if (defaults == null) {
@@ -1727,6 +1730,8 @@ public class ConfigManager {
                 return false;
             }
         }
+        int translatedTexts = english == null ? 0 : OldTranslations.replace(
+                currentText.lines(), current, defaultText.lines(), defaults, english, FormerDefaultTexts.bundled());
         int mergedPaths = mergeBundledDefaults(
                 name,
                 currentText.lines(),
@@ -1735,7 +1740,7 @@ public class ConfigManager {
                 defaults
         );
         int repairedLines = repairMiscasedPlaceholders(name, currentText.lines());
-        if (mergedPaths == 0 && repairedLines == 0 && syncedTexts == 0) {
+        if (mergedPaths == 0 && repairedLines == 0 && syncedTexts == 0 && translatedTexts == 0) {
             return true;
         }
 
@@ -1756,6 +1761,10 @@ public class ConfigManager {
             }
             if (syncedTexts > 0) {
                 plugin.getLogger().info("Updated " + syncedTexts + " text(s) below BUILTIN in " + name + ".");
+            }
+            if (translatedTexts > 0) {
+                plugin.getLogger().info("Put " + translatedTexts + " better translation(s) into " + name
+                        + ". The file from before is in " + backupFolderName + ".");
             }
             return true;
         } catch (IOException | InvalidConfigurationException e) {

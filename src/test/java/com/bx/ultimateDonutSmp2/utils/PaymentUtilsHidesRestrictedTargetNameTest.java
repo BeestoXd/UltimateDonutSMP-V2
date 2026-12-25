@@ -18,10 +18,10 @@ class PaymentUtilsHidesRestrictedTargetNameTest {
         int start = source.indexOf("only accepts payments from friends");
         assertTrue(start >= 0, "friends-only refusal copy should still be in PaymentUtils");
 
-        String around = source.substring(Math.max(0, start - 120), start);
+        String around = source.substring(start, start + 120);
         assertTrue(
                 around.contains("publicName"),
-                "Pay/shard refusal chat concatenates target.getName() when the target only accepts "
+                "Pay/shard refusal chat uses target.getName() when the target only accepts "
                         + "friends. The success path in the same methods already uses "
                         + "HideManager.publicName, so a hidden player's real name still appears on /pay."
         );

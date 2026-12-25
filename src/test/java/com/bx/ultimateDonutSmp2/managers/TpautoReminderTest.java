@@ -1,9 +1,9 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
@@ -34,8 +34,9 @@ class TpautoReminderTest {
     @Test
     void everyLanguageFileHasTheActionBarLine() throws Exception {
         for (String language : List.of("en_US", "de_DE", "es_ES", "fr_FR", "id_ID", "pt_BR", "ru_RU", "zh_CN")) {
-            String text = Files.readString(Path.of("src/main/resources/languages/" + language + ".yml"));
-            assertTrue(text.contains("You have tpauto on."), language);
+            YamlConfiguration texts = new YamlConfiguration();
+            texts.load(Path.of("src/main/resources/languages/" + language + ".yml").toFile());
+            assertTrue(texts.getString("MESSAGES.TPAUTO.ACTIONBAR-TEXT", "").toLowerCase().contains("tpauto"), language);
         }
     }
 }

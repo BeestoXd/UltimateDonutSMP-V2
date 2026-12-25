@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.LeaderboardManager;
 import com.bx.ultimateDonutSmp2.menus.LeaderboardMenu;
 import com.bx.ultimateDonutSmp2.menus.LeaderboardTypeMenu;
@@ -50,7 +51,9 @@ public class LeaderboardCommand implements CommandExecutor {
             String available = plugin.getLeaderboardManager().getTypes().stream()
                     .map(leaderboardType -> leaderboardType.getConfigKey())
                     .collect(Collectors.joining(", "));
-            player.sendMessage(ColorUtils.toComponent("&cInvalid leaderboard type. &7Available: &f" + available));
+            player.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn(
+                    "&cInvalid leaderboard type. &7Available: &f{1}",
+                    available)));
             return true;
         }
 

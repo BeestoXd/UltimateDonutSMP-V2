@@ -180,8 +180,8 @@ public class RTPZoneManager {
 
     private void showCountdown(Player player, int remaining) {
         String countdown = String.valueOf(remaining);
-        String title = titleTemplate.replace("%countdown%", countdown);
-        String subtitle = subtitleTemplate.replace("%countdown%", countdown);
+        String title = LanguageManager.translateBuiltInText(titleTemplate).replace("%countdown%", countdown);
+        String subtitle = LanguageManager.translateBuiltInText(subtitleTemplate).replace("%countdown%", countdown);
 
         TitleUtils.sendTitle(player, ColorUtils.colorize(title, player), ColorUtils.colorize(subtitle, player), 0, 24, 3);
         SoundUtils.play(player, countdownSound);
@@ -189,8 +189,8 @@ public class RTPZoneManager {
 
     private void fadeOutTitle(Player player, int remaining) {
         String countdown = String.valueOf(remaining);
-        String title = titleTemplate.replace("%countdown%", countdown);
-        String subtitle = subtitleTemplate.replace("%countdown%", countdown);
+        String title = LanguageManager.translateBuiltInText(titleTemplate).replace("%countdown%", countdown);
+        String subtitle = LanguageManager.translateBuiltInText(subtitleTemplate).replace("%countdown%", countdown);
         TitleUtils.sendTitle(
                 player,
                 ColorUtils.colorize(title, player),

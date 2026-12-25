@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.SpawnerManager.ActionResult;
 import com.bx.ultimateDonutSmp2.models.WorthResult;
 import com.bx.ultimateDonutSmp2.models.SpawnerInstance;
@@ -583,10 +584,11 @@ public class SpawnerStorageMenu extends BaseMenu {
                     instance.setUpdatedAt(System.currentTimeMillis());
                     plugin.getSpawnerManager().saveSpawnerAndLoot(instance);
 
-                    String statusMsg = !currentState ? "&cDisabled &7(Not Storing)" : "&aEnabled &7(Storing)";
-                    player.sendMessage(ColorUtils.toComponent("&aToggled filter for &f"
-                            + prettifyMaterial(slotItem.getType())
-                            + " &ato " + statusMsg + "&a."));
+                    String statusMsg = LanguageManager.translateBuiltInText(
+                            !currentState ? "&cDisabled &7(Not Storing)" : "&aEnabled &7(Storing)");
+                    player.sendMessage(ColorUtils.toComponent(LanguageManager.filledIn(
+                            "&aToggled filter for &f{1} &ato {2}&a.",
+                            prettifyMaterial(slotItem.getType()), statusMsg)));
 
                     plugin.getSpawnerManager().playFilterToggleSound(player);
                     topInventory.setItem(rawSlot, applyStorageMeta(plugin, instance, slotItem.getType(), slotItem.getAmount()));

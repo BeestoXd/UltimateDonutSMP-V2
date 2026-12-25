@@ -408,7 +408,7 @@ public class KeyAllManager {
             }
 
             player.sendMessage(ColorUtils.toComponent(
-                    message
+                    LanguageManager.translateBuiltInText(message)
                             .replace("{crate}", reward == null ? "" : reward.displayName())
                             .replace("{crate_id}", reward == null ? "" : reward.crateId())
                             .replace("{amount}", String.valueOf(reward == null ? 0 : reward.amount()))

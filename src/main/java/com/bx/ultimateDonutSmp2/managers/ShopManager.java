@@ -21,6 +21,7 @@ import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.ShulkerBoxSupport;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -1637,6 +1638,10 @@ public class ShopManager {
     }
 
     private ItemStack createPurchasedItem(ShopItem item, int amount) {
+        return Viewer.call(null, () -> buildPurchasedItem(item, amount));
+    }
+
+    private ItemStack buildPurchasedItem(ShopItem item, int amount) {
         ItemStack custom = createCustomItem(item);
         if (custom != null) {
             custom.setAmount(Math.max(1, amount));
