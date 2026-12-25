@@ -131,6 +131,7 @@ class PlayerSettingsConfigurationTest {
                 Map.entry("SHOW_PLAYTIME", 41),
                 Map.entry("ENTITY_SWEEP_NOTICES", 42),
                 Map.entry("SCOREBOARD_STYLE", 43),
+                Map.entry("SHULKER_SALE_PROMPTS", 44),
                 Map.entry("QUICK_AUCTION_PURCHASE", 45),
                 Map.entry("QUICK_AUCTION_SELL", 46),
                 Map.entry("MOB_FREE_ZONE", 47),

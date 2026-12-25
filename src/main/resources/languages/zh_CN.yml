@@ -561,6 +561,11 @@ MENUS:
         LORE:
         - '&7Silence the spawn teleport effects'
         - '&f当前：{status}'
+      SHULKER_SALE_PROMPTS:
+        DISPLAY-NAME: "&#6BF18D出售潜影盒前询问"
+        LORE:
+        - "&7出售盒内物品前先询问"
+        - "&f当前：{status}"
   TOP-PLAYERS-MENU:
     TITLE: "&8Leaderboards"
     TYPE-RANKING:
@@ -1129,6 +1134,20 @@ MENUS:
       DISPLAY-NAME: "&c拒绝"
       LORE:
       - "&f语音聊天将保持关闭"
+  SELL-SHULKERS-CONFIRM-MENU:
+    TITLE: "&8出售潜影盒里的物品？"
+    ACCEPT-BUTTON:
+      TITLE: "&#00FC00出售"
+      LORE:
+      - "&7~&#00FC00$ &f{worth}"
+    DECLINE-BUTTON:
+      TITLE: "&#FC0000保留"
+      LORE:
+      - "&7盒子在你的物品栏里"
+    INFO-BUTTON:
+      TITLE: "&f潜影盒：{boxes}"
+      LORE:
+      - "&7没人收购的物品会留在盒内"
 CONFIG:
   AUCTION_HOUSE:
     GUI:
@@ -3296,6 +3315,7 @@ BUILTIN:
   6a7d02f7d1bc2a4acaa1: "&a已选择"
   07bd9c4475f5244facbe: "&aSelectioncomplete。 &7cuboidwandremovedfromyourinventory。"
   e5a0b67eca557cdab8ff: "&#00A4FCSell"
+  e892baadcdfc9324482e: "&eSell all items"
   596020ed53d55b5bb97b: "&fSell blocks, ores, and drops with"
   50bde5b9ab8353a5d9f0: "&7Sell everything in here"
   8af389e28542ad32562f: "&fSell Full Chests"

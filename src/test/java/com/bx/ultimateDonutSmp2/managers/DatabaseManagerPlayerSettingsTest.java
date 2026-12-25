@@ -43,7 +43,8 @@ class DatabaseManagerPlayerSettingsTest {
             "explosion_sounds_enabled",
             "display_donutplus_enabled",
             "money_nametags_enabled",
-            "private_transactions_enabled"
+            "private_transactions_enabled",
+            "ask_before_selling_shulkers"
     );
 
     @Test
@@ -83,6 +84,7 @@ class DatabaseManagerPlayerSettingsTest {
             original.setDisplayDonutPlusEnabled(false);
             original.setMoneyNametagsEnabled(true);
             original.setPrivateTransactionsEnabled(true);
+            original.setAskBeforeSellingShulkers(false);
 
             manager.savePlayer(original);
             PlayerData loaded = manager.loadPlayer(uuid);
@@ -119,6 +121,7 @@ class DatabaseManagerPlayerSettingsTest {
             assertFalse(loaded.isDisplayDonutPlusEnabled());
             assertTrue(loaded.isMoneyNametagsEnabled());
             assertTrue(loaded.isPrivateTransactionsEnabled());
+            assertFalse(loaded.isAskBeforeSellingShulkers());
         }
     }
 
@@ -164,6 +167,7 @@ class DatabaseManagerPlayerSettingsTest {
                     assertTrue(result.getInt("display_donutplus_enabled") != 0);
                     assertFalse(result.getInt("money_nametags_enabled") != 0);
                     assertFalse(result.getInt("private_transactions_enabled") != 0);
+                    assertTrue(result.getInt("ask_before_selling_shulkers") != 0);
                 }
             }
         }

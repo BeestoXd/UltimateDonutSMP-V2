@@ -237,7 +237,7 @@ class DialogFileTest {
                 "<item:spyglass> Visuals",
                 "<item:paper> Scoreboard"
         ), labels);
-        assertEquals(List.of(7, 7, 3, 5, 5, 7, 7), buttonCounts);
+        assertEquals(List.of(7, 7, 3, 6, 5, 7, 7), buttonCounts);
 
         assertEquals(List.of(
                 "Public Chat",
@@ -263,6 +263,7 @@ class DialogFileTest {
                 "Private Transactions",
                 "Auction Quick Buy",
                 "Auction Quick Sell",
+                "Ask Before Selling Shulkers",
                 "Price Tags"
         ), buttonNames("economy"));
         assertEquals(List.of(

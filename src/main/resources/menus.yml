@@ -563,6 +563,16 @@ PREFERENCES-MENU:
       LORE:
       - '&7Show confirmation GUI for payments'
       - '&fNow: {status}'
+    SHULKER_SALE_PROMPTS:
+      # ENABLED: false takes the setting away, and DEFAULT is what everybody has then
+      ENABLED: true
+      DEFAULT: true
+      DISPLAY-NAME: '&#6BF18DAsk Before Selling Shulkers'
+      MATERIAL: SHULKER_BOX
+      SLOT: 44
+      LORE:
+      - '&7Asks before what is in your boxes is sold'
+      - '&fNow: {status}'
     AUTO_CONFIRM_TPAS:
       DISPLAY-NAME: '&#6BF18DAuto-Confirm Tpas'
       MATERIAL: CLOCK
@@ -1257,6 +1267,30 @@ SELLALL-CONFIRM-MENU:
     LORE:
     - '&7This will sell all sellable'
     - '&7items in your inventory.'
+# Asks before /sell and /sellhand sell what is in a shulker box, for players who have "Ask Before
+# Selling Shulkers" on in /settings. {boxes}, {worth} and {worth_full} work in the texts.
+SELL-SHULKERS-CONFIRM-MENU:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  TITLE: '&8Sell what is in your shulkers?'
+  SIZE: 27
+  ACCEPT-BUTTON:
+    TITLE: '&#00FC00Sell It'
+    MATERIAL: LIME_STAINED_GLASS_PANE
+    SLOT: 15
+    LORE:
+    - '&7~&#00FC00$ &f{worth}'
+  DECLINE-BUTTON:
+    TITLE: '&#FC0000Keep It'
+    MATERIAL: RED_STAINED_GLASS_PANE
+    SLOT: 11
+    LORE:
+    - '&7The boxes are in your inventory'
+  INFO-BUTTON:
+    TITLE: '&fShulker boxes: {boxes}'
+    MATERIAL: SHULKER_BOX
+    SLOT: 13
+    LORE:
+    - '&7What nobody buys stays inside'
 GUIDE-MENU:
   FILLER-MATERIAL: BLACK_STAINED_GLASS_PANE
   NAVIGATION:

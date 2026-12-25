@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.menus.SellAllConfirmMenu;
 import com.bx.ultimateDonutSmp2.menus.SellHistoryMenu;
 import com.bx.ultimateDonutSmp2.menus.SellMenu;
 import com.bx.ultimateDonutSmp2.menus.SellProgressMenu;
+import com.bx.ultimateDonutSmp2.menus.SellShulkersConfirmMenu;
 import com.bx.ultimateDonutSmp2.menus.SellStatsAdminMenu;
 import com.bx.ultimateDonutSmp2.models.SellCategory;
 import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
@@ -15,6 +16,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -67,6 +69,11 @@ public class SellCommand implements CommandExecutor, TabCompleter {
                         player.sendMessage(ColorUtils.toComponent("&cUsage: /sellhand [amount]"));
                         return true;
                     }
+                }
+                List<ItemStack> boxes = plugin.getShopManager().heldShulkersToAskAbout(player);
+                if (!boxes.isEmpty()) {
+                    new SellShulkersConfirmMenu(plugin, boxes).open(player);
+                    return true;
                 }
                 double total = plugin.getShopManager().sellHand(player, amount);
                 if (total <= 0) player.sendMessage(ColorUtils.toComponent(

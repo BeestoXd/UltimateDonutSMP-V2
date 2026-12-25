@@ -29,7 +29,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
     private static final Set<String> VALID_SETTINGS = Set.of(
             "PUBLIC_CHAT", "PRIVATE_MESSAGES", "SERVER_BROADCASTS", "TEAM_CHAT_VISIBILITY",
             "TPA_PROMPTS", "QUICK_AUCTION_PURCHASE", "REMOVE_PEARLS_ON_DEATH",
-            "PAY_PROMPTS", "AUTO_CONFIRM_TPAS", "ACTIONBAR_NOTICES", "NOTIFICATION_SOUNDS",
+            "PAY_PROMPTS", "SHULKER_SALE_PROMPTS", "AUTO_CONFIRM_TPAS", "ACTIONBAR_NOTICES", "NOTIFICATION_SOUNDS",
             "FOLLOW_ALERT_SETTINGS", "DISPLAY_DONUT_PLUS", "EXPLOSION_PARTICLES",
             "EXPLOSION_SOUNDS", "TELEPORT_ALERTS", "RTP_COORDINATES", "CRYSTAL_SPEED", "RANDOMIZED_COORDS",
             "TOTEM_EFFECTS", "HIDE_ALL_PLAYERS", "QUIET_SPAWN", "DUEL_MUSIC", "ACCEPT_TEAM_INVITES",
@@ -270,6 +270,8 @@ public final class PlayerSettingsMenu extends BaseMenu {
             }
             case "PAY_PROMPTS" -> toggle(player, "Ask Before Paying",
                     !data.isPayConfirmMenuEnabled(), data::setPayConfirmMenuEnabled);
+            case "SHULKER_SALE_PROMPTS" -> toggle(player, "Ask Before Selling Shulkers",
+                    !data.isAskBeforeSellingShulkers(), data::setAskBeforeSellingShulkers);
             case "REMOVE_PEARLS_ON_DEATH" -> toggle(player, "Remove Pearls on Death",
                     !data.isDestroyPearlOnDeath(), data::setDestroyPearlOnDeath);
             case "RANDOMIZED_COORDS" -> {
@@ -445,6 +447,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 yield state(disabled);
             }
             case "PAY_PROMPTS" -> state(data.isPayConfirmMenuEnabled());
+            case "SHULKER_SALE_PROMPTS" -> state(data.isAskBeforeSellingShulkers());
             case "REMOVE_PEARLS_ON_DEATH" -> state(data.isDestroyPearlOnDeath());
             case "RANDOMIZED_COORDS" -> state(data.isRandomizedCoords());
             case "DEATH_NOTICES" -> new ButtonState(formatThreeChoice(data.getDeathMessagesChoice()), true);

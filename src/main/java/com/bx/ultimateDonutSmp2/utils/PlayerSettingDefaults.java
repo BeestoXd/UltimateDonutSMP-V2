@@ -174,7 +174,7 @@ public final class PlayerSettingDefaults {
                  JOIN_QUIT_NOTICES, ADVANCEMENT_MESSAGES, DEATH_NOTICES
                     -> applyThreeChoice(setting, data, raw);
             case PUBLIC_CHAT, SERVER_BROADCASTS, TEAM_CHAT_VISIBILITY, TPA_PROMPTS,
-                 REMOVE_PEARLS_ON_DEATH, PAY_PROMPTS, ACTIONBAR_NOTICES, NOTIFICATION_SOUNDS,
+                 REMOVE_PEARLS_ON_DEATH, PAY_PROMPTS, SHULKER_SALE_PROMPTS, ACTIONBAR_NOTICES, NOTIFICATION_SOUNDS,
                  FOLLOW_ALERT_SETTINGS, DISPLAY_DONUT_PLUS, EXPLOSION_PARTICLES,
                  EXPLOSION_SOUNDS, TELEPORT_ALERTS, RTP_COORDINATES, CRYSTAL_SPEED, TOTEM_EFFECTS,
                  HIDE_ALL_PLAYERS, QUIET_SPAWN, DUEL_MUSIC, ACCEPT_TEAM_INVITES, ENTITY_SWEEP_NOTICES,
@@ -195,6 +195,7 @@ public final class PlayerSettingDefaults {
             case TPA_PROMPTS -> target.setTpaConfirmMenuEnabled(source.isTpaConfirmMenuEnabled());
             case REMOVE_PEARLS_ON_DEATH -> target.setDestroyPearlOnDeath(source.isDestroyPearlOnDeath());
             case PAY_PROMPTS -> target.setPayConfirmMenuEnabled(source.isPayConfirmMenuEnabled());
+            case SHULKER_SALE_PROMPTS -> target.setAskBeforeSellingShulkers(source.isAskBeforeSellingShulkers());
             case AUTO_CONFIRM_TPAS -> {
                 target.setTpauto(source.isTpauto());
                 target.setAutoTpaHereEnabled(source.isAutoTpaHereEnabled());
@@ -262,6 +263,7 @@ public final class PlayerSettingDefaults {
             case TPA_PROMPTS -> data.setTpaConfirmMenuEnabled(value);
             case REMOVE_PEARLS_ON_DEATH -> data.setDestroyPearlOnDeath(value);
             case PAY_PROMPTS -> data.setPayConfirmMenuEnabled(value);
+            case SHULKER_SALE_PROMPTS -> data.setAskBeforeSellingShulkers(value);
             case ACTIONBAR_NOTICES -> data.setHotbarMessagesEnabled(value);
             case NOTIFICATION_SOUNDS -> data.setNotificationSoundsEnabled(value);
             case FOLLOW_ALERT_SETTINGS -> data.setFollowAlertsEnabled(value);
@@ -394,6 +396,7 @@ public final class PlayerSettingDefaults {
         TPA_PROMPTS,
         REMOVE_PEARLS_ON_DEATH,
         PAY_PROMPTS,
+        SHULKER_SALE_PROMPTS,
         AUTO_CONFIRM_TPAS,
         ACTIONBAR_NOTICES,
         NOTIFICATION_SOUNDS,

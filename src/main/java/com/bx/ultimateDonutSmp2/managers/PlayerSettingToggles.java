@@ -341,6 +341,8 @@ public final class PlayerSettingToggles {
                 PlayerData::isLunarTeammatesEnabled, PlayerData::setLunarTeammatesEnabled);
         addFlag("sellshulkers", "Sell Shulker Contents",
                 PlayerData::isSellShulkersEnabled, PlayerData::setSellShulkersEnabled);
+        addFlag("shulkersaleprompts", "Ask Before Selling Shulkers",
+                PlayerData::isAskBeforeSellingShulkers, PlayerData::setAskBeforeSellingShulkers);
     }
 
     private boolean auctionFlag(UUID playerId, boolean buy) {

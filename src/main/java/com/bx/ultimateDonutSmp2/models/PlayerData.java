@@ -83,6 +83,7 @@ public class PlayerData {
     private boolean showPlaytimeLine;
     private boolean combatTimerEnabled;
     private boolean sellShulkersEnabled = true;
+    private boolean askBeforeSellingShulkers = true;
     private boolean privateTransactionsEnabled;
     /** Null until the player picks one, the server decides until then. */
     private ScoreboardStyle scoreboardStyle;
@@ -1148,6 +1149,15 @@ public class PlayerData {
 
     public void setSellShulkersEnabled(boolean sellShulkersEnabled) {
         this.sellShulkersEnabled = sellShulkersEnabled;
+        dirty = true;
+    }
+
+    public boolean isAskBeforeSellingShulkers() {
+        return askBeforeSellingShulkers;
+    }
+
+    public void setAskBeforeSellingShulkers(boolean askBeforeSellingShulkers) {
+        this.askBeforeSellingShulkers = askBeforeSellingShulkers;
         dirty = true;
     }
 

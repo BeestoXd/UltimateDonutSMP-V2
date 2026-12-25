@@ -173,7 +173,7 @@ public class DatabaseManager {
             follow_alerts_enabled, explosion_sounds_enabled, display_donutplus_enabled,
             voice_chat_consent, show_money_line, show_shards_line, show_kills_line,
             show_deaths_line, show_playtime_line, combat_timer_enabled,
-            sell_shulkers_enabled, scoreboard_style, private_transactions_enabled""";
+            sell_shulkers_enabled, scoreboard_style, private_transactions_enabled, ask_before_selling_shulkers""";
     private static final List<String> PLAYER_SAVE_COLUMN_NAMES = java.util.Arrays.stream(PLAYER_SAVE_COLUMNS.split(","))
             .map(String::trim)
             .filter(column -> !column.isEmpty())
@@ -470,6 +470,7 @@ public class DatabaseManager {
               "  combat_timer_enabled INTEGER DEFAULT 1," +
               "  sell_shulkers_enabled INTEGER DEFAULT 1," +
               "  private_transactions_enabled INTEGER DEFAULT 0," +
+              "  ask_before_selling_shulkers INTEGER DEFAULT 1," +
               "  scoreboard_style TEXT DEFAULT 'MODERN'" +
               ")"
           );
@@ -888,6 +889,7 @@ public class DatabaseManager {
         ensureColumnExists("players", "combat_timer_enabled", "INTEGER DEFAULT 1");
         ensureColumnExists("players", "sell_shulkers_enabled", "INTEGER DEFAULT 1");
         ensureColumnExists("players", "private_transactions_enabled", "INTEGER DEFAULT 0");
+        ensureColumnExists("players", "ask_before_selling_shulkers", "INTEGER DEFAULT 1");
         ensureColumnExists("players", "scoreboard_style", "TEXT DEFAULT 'MODERN'");
     }
 
@@ -1516,6 +1518,7 @@ public class DatabaseManager {
         data.setCombatTimerEnabled(rs.getInt("combat_timer_enabled") != 0);
         data.setSellShulkersEnabled(rs.getInt("sell_shulkers_enabled") != 0);
         data.setPrivateTransactionsEnabled(rs.getInt("private_transactions_enabled") != 0);
+        data.setAskBeforeSellingShulkers(rs.getInt("ask_before_selling_shulkers") != 0);
         data.setScoreboardStyle(ScoreboardStyle.fromStorage(rs.getString("scoreboard_style")));
         data.markBalancesSynced();
         data.setDirty(false);
@@ -2452,6 +2455,7 @@ public class DatabaseManager {
             ps.setInt(71, data.isSellShulkersEnabled() ? 1 : 0);
             ps.setString(72, ScoreboardStyle.toStorage(data.getScoreboardStyle()));
             ps.setInt(73, data.isPrivateTransactionsEnabled() ? 1 : 0);
+            ps.setInt(74, data.isAskBeforeSellingShulkers() ? 1 : 0);
             data.setDirty(false);
     }
 

@@ -69,7 +69,7 @@ class DatabaseManagerKnownPlayersTest {
                     + "show_shards_line INTEGER DEFAULT 1, show_kills_line INTEGER DEFAULT 1, "
                     + "show_deaths_line INTEGER DEFAULT 1, show_playtime_line INTEGER DEFAULT 1, "
                     + "combat_timer_enabled INTEGER DEFAULT 1, sell_shulkers_enabled INTEGER DEFAULT 1, "
-                    + "private_transactions_enabled INTEGER DEFAULT 0, "
+                    + "private_transactions_enabled INTEGER DEFAULT 0, ask_before_selling_shulkers INTEGER DEFAULT 1, "
                     + "scoreboard_style TEXT DEFAULT 'MODERN')");
 
             java.util.UUID testUuid = java.util.UUID.randomUUID();

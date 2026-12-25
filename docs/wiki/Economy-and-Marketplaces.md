@@ -413,12 +413,12 @@ on disk across plugin updates: config merging leaves that section alone.
 ## Selling and prices
 
 Sell prices come from [worth.yml](Config-worth.yml), never from `shop.yml`. Prices are grouped by
-category under `TYPE.<CATEGORY>.<MATERIAL>`, and `SETTINGS.WORTH-DEFAULT-VALUE` in `config.yml` covers
-anything unpriced.
+category under `PRICES.<CATEGORY>.<MATERIAL>`. An item without a price, or one listed in
+`UNSELLABLE-ITEMS`, can't be sold.
 
 | Command | Purpose |
 | :--- | :--- |
-| `/sell` | Open the sell container; items placed inside are sold when it closes |
+| `/sell` | Open the sell container. The button sells what is in it, and closing it hands everything back, or sells it too with `SELL-CHEST-MENU.SELL-ON-CLOSE` in `menus.yml` |
 | `/sellhand [amount]` | Sell the item in the main hand |
 | `/sellall` | Sell every sellable item in the inventory |
 | `/sellmulti [category]`, `/sellmultiplier [category]` | Open the sell multiplier menu |
@@ -438,8 +438,18 @@ system is off.
 
 `CONTAINER` in `worth.yml` decides how shulker boxes and other containers are priced:
 `INCLUDE-CONTAINER-BASE-PRICE` adds the container itself on top of its contents, and
-`ALLOW-NESTED-CONTAINERS` with `MAX-CONTAINER-DEPTH` limits how far the plugin looks inside. The
-`BROWSER` section controls the `/worth` menu — its title, size, page length, default sort and the
+`ALLOW-NESTED-CONTAINERS` with `MAX-CONTAINER-DEPTH` limits how far the plugin looks inside. What nobody
+buys stays in the box, and the box stays with it. `RETURN-EMPTY-CONTAINER` hands the box back as well
+when everything in it is sold. It is on for new servers, and a server that was updated sells the emptied
+box like before. All of this goes for bundles too.
+
+`/sell` and `/sellhand` ask before they sell what is in a shulker box. Players turn the question off with
+**Ask Before Selling Shulkers** in `/settings`. A server that was updated has it switched off. To use it
+there, set `PREFERENCES-MENU.BUTTONS.SHULKER_SALE_PROMPTS.ENABLED` and `DEFAULT` to `true` in
+[menus.yml](Config-menus.yml), and add a button with the action `ultimatedonutsmp2:toggle_shulkersaleprompts`
+to the settings in [dialog.yml](Config-dialog.yml) if you use dialogs.
+
+The `BROWSER` section controls the `/worth` menu — its title, size, page length, default sort and the
 `CATEGORY-SORT` order. `CONTROLS` places the buttons in its bottom row, where `FILTER` goes through the
 categories of [filter.yml](Config-filter.yml), and `SHORT-ENTRIES` shows only the price below an item. `DISPLAY.FORMAT` and `PRICE-TAG` in `config.yml` control the worth line the
 plugin draws on items.
