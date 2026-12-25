@@ -25,7 +25,7 @@ ProtocolLib and PlaceholderAPI are hard dependencies. If either is missing, `onE
 error and disables the plugin. Install both jars and restart.
 
 The other startup abort is an unsupported Minecraft version. The allowed range is `26.1.2` to
-`26.4` (including 26.4.x hotfixes) on Paper, Purpur, Pufferfish, Spigot and Folia.
+`26.4.1` on Paper, Purpur, Pufferfish, Spigot and Folia. Later 26.4.x hotfixes start as well.
 
 ---
 

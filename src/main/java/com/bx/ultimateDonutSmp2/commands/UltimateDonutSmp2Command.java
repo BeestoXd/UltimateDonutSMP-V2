@@ -12,6 +12,7 @@ import com.bx.ultimateDonutSmp2.menus.FeatureToggleMenu;
 import com.bx.ultimateDonutSmp2.menus.StatsWipeMenu;
 import com.bx.ultimateDonutSmp2.migration.UdsV1Importer;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.ProtocolLibSupport;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -372,6 +373,10 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
         } else {
             sendCheck(sender, true, "server", server);
         }
+        boolean readsItems = ProtocolLibSupport.readsItems();
+        sendCheck(sender, readsItems, "protocollib", readsItems
+                ? "reads the items of this Minecraft version"
+                : "can't read items on this Minecraft version, install " + ProtocolLibSupport.neededFile());
         sendCheck(sender, isDatabaseConnected(), "storage",
                 database.getString("DATABASE.TYPE", "SQLITE").toUpperCase(Locale.ROOT) + " configured");
         sendCheck(sender, isRedisReadyForSingleServer(database), "redis",
