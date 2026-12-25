@@ -113,11 +113,12 @@ Gameplay clips:
 | --- | --- |
 | Plugin version | `1.1` |
 | Java | Bytecode targets Java 21. The supported Minecraft versions (26.1.2 and newer) require a Java 25 server runtime. |
-| Paper / Purpur / Pufferfish / Spigot | Minecraft `26.1.2` through `26.4` |
-| Folia | Minecraft `26.1.2` through `26.4` (once Folia publishes 26.4 builds) |
+| Paper / Purpur / Pufferfish / Spigot | Minecraft `26.1.2` through `26.4.1` |
+| Folia | Minecraft `26.1.2` through `26.3`, the newest version Folia has. The plugin already accepts `26.4.1`. |
+| Proxy (optional) | For Minecraft `26.4.1`: Velocity 4.4.1 or BungeeCord build 2119, or newer. See [servers behind a proxy](docs/wiki/Installation-and-Setup.md#servers-behind-a-proxy). |
 | Java client | **1.21.6 or newer.** 1.21.5 and older cannot render Dialog API menus. Block those versions on the proxy or ViaVersion. See [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md). |
 | Bedrock (Geyser) | Supported. Menus open as chests and forms. Install **Floodgate** as well, behind a proxy also on every server. See [Bedrock players](docs/wiki/Bedrock-Players.md). |
-| Hard dependencies | PlaceholderAPI and ProtocolLib (declared under `depend` in `plugin.yml`; the plugin will not load without them). On Minecraft 26.4, use the [ProtocolLib dev build](https://github.com/dmulloy2/ProtocolLib/releases/tag/dev-build): the 5.4.0 release can't read items there, so worth tooltips break. |
+| Hard dependencies | PlaceholderAPI and ProtocolLib (declared under `depend` in `plugin.yml`; the plugin will not load without them). On Minecraft 26.4 and 26.4.1, use the [ProtocolLib dev build](docs/wiki/Installation-and-Setup.md#protocollib-on-minecraft-264): the 5.4.0 release can't read items there, so players don't see what their items are worth. Spigot needs a file of its own. |
 | Default storage | SQLite, bundled through the shaded JDBC driver |
 | Alternative storage | MySQL or MongoDB |
 | Optional network layer | Redis for cross-server staff chat, alerts, maintenance, reports, helpop, and server status |

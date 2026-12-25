@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.listeners;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.WorthManager;
 import com.bx.ultimateDonutSmp2.menus.BaseMenu;
+import com.bx.ultimateDonutSmp2.utils.ProtocolLibSupport;
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
@@ -23,6 +24,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,8 +46,20 @@ public class WorthPacketDisplay implements Listener {
     public WorthPacketDisplay(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
         this.protocolManager = ProtocolLibrary.getProtocolManager();
-        registerPacketListener();
+        if (ProtocolLibSupport.readsItems()) {
+            registerPacketListener();
+        } else {
+            plugin.getLogger().warning("ProtocolLib " + protocolLibVersion() + " can't read items on Minecraft "
+                    + UltimateDonutSmp2.minecraftVersion(plugin.getServer().getBukkitVersion())
+                    + ", so players don't see what their items are worth. Install "
+                    + ProtocolLibSupport.neededFile());
+        }
         registerAttemptPickupListener();
+    }
+
+    private String protocolLibVersion() {
+        Plugin protocolLib = plugin.getServer().getPluginManager().getPlugin("ProtocolLib");
+        return protocolLib == null ? "" : protocolLib.getDescription().getVersion();
     }
 
     private void registerAttemptPickupListener() {

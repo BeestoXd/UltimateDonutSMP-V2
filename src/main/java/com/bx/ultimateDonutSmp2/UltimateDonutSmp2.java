@@ -38,6 +38,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.logging.Level;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class UltimateDonutSmp2 extends JavaPlugin {
 
@@ -1058,7 +1060,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         String platformName = isFolia ? "Folia" : "Spigot/Paper";
 
         String bukkitVersion = getServer().getBukkitVersion();
-        String mcVersion = bukkitVersion.split("-")[0].trim();
+        String mcVersion = minecraftVersion(bukkitVersion);
 
         String[] parts = mcVersion.split("\\.");
         if (parts.length > 3) {
@@ -1078,12 +1080,18 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return true;
     }
 
+    /** "26.4.1" out of "26.4.1-R0.1-SNAPSHOT" on Spigot and "26.4.1.build.90-beta" on Paper. */
+    public static String minecraftVersion(String bukkitVersion) {
+        Matcher version = Pattern.compile("^\\s*(\\d+(?:\\.\\d+)*)").matcher(bukkitVersion);
+        return version.find() ? version.group(1) : "";
+    }
+
     static final String MIN_SUPPORTED_MINECRAFT = "26.1.2";
-    static final String MAX_SUPPORTED_MINECRAFT = "26.4";
+    static final String MAX_SUPPORTED_MINECRAFT = "26.4.1";
 
     /**
-     * The upper bound is a release line, not an exact version: with "26.4" every 26.4.x hotfix
-     * is accepted, and only 26.5 and newer are refused.
+     * The upper bound names the newest version that was tested. Later hotfixes of the same line are
+     * accepted as well, with "26.4.1" that is every 26.4.x, and only 26.5 and newer are refused.
      */
     static boolean isSupportedMinecraftVersion(String mcVersion, String minVersion, String maxVersion) {
         if (mcVersion == null || mcVersion.isBlank()) {

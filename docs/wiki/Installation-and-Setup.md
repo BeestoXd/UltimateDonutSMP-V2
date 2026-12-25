@@ -13,11 +13,12 @@ Reload later with `/uds reload`. [config.yml](Config-config.yml) ·
 
 | Requirement | Supported | Notes |
 | :--- | :--- | :--- |
-| **Minecraft** | `26.1.2` – `26.4` | Checked in `onEnable()`. Outside this range the plugin disables itself. |
+| **Minecraft** | `26.1.2` – `26.4.1` | Checked in `onEnable()`. Outside this range the plugin disables itself. Later 26.4.x hotfixes are accepted. |
 | **Java client** | **1.21.6 or newer** | 1.21.5 and older cannot render Dialog API menus. Block them on the proxy or ViaVersion. See [Dialog API & older clients](Dialog-API-and-Older-Clients). |
-| **Server** | Paper, Purpur, Pufferfish, Spigot, Folia | Folia uses the plugin's own scheduler abstraction; everything else uses Bukkit's. |
+| **Server** | Paper, Purpur, Pufferfish, Spigot, Folia | Folia uses the plugin's own scheduler abstraction; everything else uses Bukkit's. The newest Folia is for Minecraft 26.3. |
+| **Proxy** | Velocity, BungeeCord | Optional. Minecraft 26.4.1 needs a current one, see [Servers behind a proxy](#servers-behind-a-proxy). |
 | **Java** | Java 21+ | The plugin is compiled with `--release 21`. Use the JDK your Paper or Folia build requires. `/ultimatedonutsmp2 setup` reports the running Java version. |
-| **Required plugins** | ProtocolLib, PlaceholderAPI | Both are hard dependencies. Missing either one disables UltimateDonutSMP V2. On Minecraft 26.4, use the ProtocolLib dev build (see below). |
+| **Required plugins** | ProtocolLib, PlaceholderAPI | Both are hard dependencies. Missing either one disables UltimateDonutSMP V2. On Minecraft 26.4 and 26.4.1, use the ProtocolLib dev build (see below). |
 | **Optional plugins** | Vault, LuckPerms, SkinsRestorer, Apollo, Floodgate, Geyser, Simple Voice Chat, WorldEdit or FAWE | See [Placeholders & Integrations](Placeholders-and-Integrations). |
 
 Install ProtocolLib and PlaceholderAPI in `plugins/` **before** the first boot. The plugin does not
@@ -25,19 +26,26 @@ soft-fail and wait for them later.
 
 ### ProtocolLib on Minecraft 26.4
 
-ProtocolLib 5.4.0, its latest release, can't read items on Minecraft 26.4. Item tooltips then
-never show their worth, and the console prints a stack trace whenever a menu or inventory with
-items in it is sent to a player. The trace starts with
-`Unhandled exception occurred in onPacketSending(PacketEvent) for UltimateDonutSmp2` and ends with:
+ProtocolLib 5.4.0, its latest release, can't read items on Minecraft 26.4 and 26.4.1. Players then don't
+see what their items are worth, and a fake player from `/fakeplayer` misses the outer layer of its skin.
+The rest works. The plugin says so once when it starts:
 
 ```
-java.lang.NoSuchMethodException: org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(net.minecraft.world.item.ItemStack)
+ProtocolLib 5.4.0 can't read items on Minecraft 26.4.1, so players don't see what their items are worth.
 ```
 
-On 26.4, install `ProtocolLib.jar` from ProtocolLib's
-[dev build](https://github.com/dmulloy2/ProtocolLib/releases/tag/dev-build) instead, until
-ProtocolLib publishes a release with 26.4 support. `ProtocolLib 5.5.0-SNAPSHOT-f23b365` from that
-page works.
+`/ultimatedonutsmp2 setup` shows it as well, in the `protocollib` line.
+
+Install the dev build instead, until ProtocolLib publishes a release for 26.4. It comes as two files:
+
+| Server | File | Tested on 26.4.1 |
+| :--- | :--- | :--- |
+| Paper, Purpur, Pufferfish, Folia | `ProtocolLib.jar` from the [dev build page](https://github.com/dmulloy2/ProtocolLib/releases/tag/dev-build) | `5.5.0-SNAPSHOT-239f6b4` |
+| Spigot | `ProtocolLib-Spigot.jar` from [ProtocolLib's build server](https://ci.dmulloy2.net/job/ProtocolLib/) | build 781 |
+
+Spigot can't load the other file and reports `Jar does not contain plugin.yml`. The line
+`Version (MC: 26.4.1) has not yet been tested! Proceed with caution.` that ProtocolLib prints on Spigot
+is harmless.
 
 ### Client version (Dialog API)
 
@@ -170,6 +178,31 @@ NETWORK:
 `LOCAL_SERVER_ID` must match the name the proxy uses for this backend. Redis carries staff chat,
 helpop, reports, maintenance state, cross-server duels and order sync. Player transfers use
 BungeeCord plugin messaging, so the names must also match the proxy configuration.
+
+### Servers behind a proxy
+
+The plugin goes on the servers, not on the proxy. Players with Minecraft 26.4.1 can only join through a
+proxy that knows this version:
+
+| Proxy | Version for 26.4.1 | In the config of the proxy |
+| :--- | :--- | :--- |
+| Velocity | 4.4.1 or newer | `player-info-forwarding-mode = "MODERN"`. Leave `bungee-plugin-message-channel` on, transfers need it |
+| BungeeCord | Build 2119 (17 December 2026) or newer | `ip_forward: true` |
+
+Every server has to accept what the proxy forwards. Without it players can't join, or they get another
+UUID and start from zero:
+
+| Server | Behind Velocity with `MODERN` | Behind BungeeCord, or Velocity with `LEGACY` |
+| :--- | :--- | :--- |
+| Paper, Purpur | `proxies.velocity` in `config/paper-global.yml`: `enabled: true` and the `secret` from the `forwarding.secret` file of the proxy | From 26.4 on `proxies.bungee-cord.enabled: true` in the same file, before that `settings.bungeecord: true` in `spigot.yml` |
+| Folia | The same as Paper | `settings.bungeecord: true` in `spigot.yml` |
+| Spigot | Not possible, use `LEGACY` for the whole network | `settings.bungeecord: true` in `spigot.yml` |
+
+Set `online-mode=false` in the `server.properties` of each server and keep their ports closed to the
+outside, so that nobody can join past the proxy. If the proxy itself runs in offline mode, the
+`online-mode` next to those keys in `paper-global.yml` has to be `false` too.
+
+Folia 26.3 can be part of such a network. It needs ViaVersion to let 26.4.1 clients in.
 
 ### Sharing balances across servers
 
