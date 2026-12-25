@@ -9,6 +9,8 @@ plugin still runs, but staff chat, alerts and maintenance stay local to this ser
 Player transfers use BungeeCord plugin messaging, so the names configured here must match
 the server names in your proxy configuration exactly.
 
+The setup of a whole network, step by step: [Cross-server & proxy](Cross-Server-and-Proxy).
+
 Comment at the top of the shipped file:
 
 ```text

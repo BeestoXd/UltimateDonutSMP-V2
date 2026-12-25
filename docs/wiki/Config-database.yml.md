@@ -174,6 +174,8 @@ REDIS:
 
 ## Section: `NETWORK-SYNC`
 
+The setup of a whole network, step by step: [Cross-server & proxy](Cross-Server-and-Proxy).
+
 Runs several servers behind one proxy on one shared database. Each server needs the same
 `MYSQL` database, the same Redis and its own `NETWORK.LOCAL_SERVER_ID` in
 [network.yml](Config-network.yml), set to the name the proxy uses for that server.

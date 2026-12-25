@@ -13,6 +13,7 @@
 - [Duels & Instanced FFA](Duels-and-FFA)
 - [Ranked PvP Arena](Ranked-PvP-Arena)
 - [Cuboids & Portals](Cuboids-and-Portals)
+- [Cross-server & proxy](Cross-Server-and-Proxy)
 - [Staff & Security](Staff-and-Security)
 
 ### Reference

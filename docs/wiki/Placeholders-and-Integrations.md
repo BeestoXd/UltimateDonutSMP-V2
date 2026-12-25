@@ -175,7 +175,7 @@ To show the requesting player's own position rather than a fixed rank, use `econ
 %economyrank_<type>%
 ```
 
-It accepts the same thirteen types and returns a 1-based position, or `0` when the player is
+It accepts the same types and returns a 1-based position, or `0` when the player is
 unranked.
 
 ---
@@ -330,7 +330,7 @@ supply world flags or spawn points to this plugin.
 | BungeeCord plugin messaging | Server transfers and network status |
 | Discord webhooks | Punishment and staff notifications over plain HTTPS — no bot, no JDA |
 
-All of these are bundled inside the plugin jar. See [database.yml](Config-database.yml) for
+You don't install a driver for any of them. The server downloads what the plugin needs the first time it starts. See [database.yml](Config-database.yml) for
 storage and Redis settings, and [network.yml](Config-network.yml) for the server list and
 maintenance behaviour.
 
