@@ -76,6 +76,12 @@ public class DuelWorldManager {
             "minecraft:basalt_deltas"
     );
 
+    /** The classic flat preset spelled out, because Spigot logs an error for a flat world without settings. */
+    static final String FLAT_WORLD_SETTINGS = "{\"layers\":[{\"block\":\"minecraft:bedrock\",\"height\":1},"
+            + "{\"block\":\"minecraft:dirt\",\"height\":2},{\"block\":\"minecraft:grass_block\",\"height\":1}],"
+            + "\"biome\":\"minecraft:plains\","
+            + "\"structure_overrides\":[\"minecraft:strongholds\",\"minecraft:villages\"]}";
+
     private final UltimateDonutSmp2 plugin;
     private final Set<String> generatedWorldNames = new HashSet<>();
     private final Set<String> reusableFlatWorldNames = new HashSet<>();
@@ -449,6 +455,7 @@ public class DuelWorldManager {
                     .generateStructures(config().getBoolean(RANDOM_BIOMES_PATH + ".GENERATE_STRUCTURES", false))
                     .biomeProvider(new SingleBiomeProvider(biome));
             creator.type(WorldType.FLAT)
+                    .generatorSettings(FLAT_WORLD_SETTINGS)
                     .generator(new FlatBiomeChunkGenerator(biome));
             world = createWorldWithoutSpawnMemory(creator);
         } catch (RuntimeException exception) {

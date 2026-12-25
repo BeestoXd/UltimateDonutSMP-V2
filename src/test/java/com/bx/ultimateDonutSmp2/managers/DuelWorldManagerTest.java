@@ -1,5 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +24,13 @@ class DuelWorldManagerTest {
         YamlConfiguration duels = bundledDuels();
         assertEquals(40, duels.getInt(VANILLA_POOL + "MAX_WATER_PERCENT"));
         assertEquals(5, duels.getInt(VANILLA_POOL + "MAX_TERRAIN_ATTEMPTS"));
+    }
+
+    @Test
+    void flatDuelWorldsSayWhichLayersTheyHave() {
+        JsonObject settings = JsonParser.parseString(DuelWorldManager.FLAT_WORLD_SETTINGS).getAsJsonObject();
+        assertEquals(3, settings.getAsJsonArray("layers").size(), "Spigot logs an error for a flat world without layers");
+        assertEquals("minecraft:plains", settings.get("biome").getAsString());
     }
 
     @Test
