@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.models.Home;
+import com.bx.ultimateDonutSmp2.models.SpawnerInstance;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.LazyLocation;
 import org.bukkit.Bukkit;
@@ -93,6 +94,29 @@ class DatabaseManagerServerScopeTest {
             assertEquals("alpha", stringColumn(connection, "SELECT server_id FROM cuboids WHERE name = 'spawn'"));
             assertEquals("rare", stringColumn(connection, "SELECT crate_id FROM crate_blocks WHERE x = 3"));
         }
+    }
+
+    @Test
+    void aSpawnerCanBePlacedWhileTheOldRecordOfThatPlaceIsStillThere() throws Exception {
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite::memory:")) {
+            DatabaseManager database = manager(connection);
+            database.setServerScope("alpha");
+            long old = database.createSpawner(spawner("PIG", 5));
+
+            long placed = database.createSpawner(spawner("COW", 5));
+
+            assertTrue(old > 0 && placed > old);
+            assertEquals(List.of("COW"), database.loadAllSpawners().stream()
+                    .map(SpawnerInstance::getMobTypeKey).toList());
+
+            database.createSpawner(spawner("PIG", 6));
+            assertEquals(2, database.loadAllSpawners().size(), "another place");
+        }
+    }
+
+    private static SpawnerInstance spawner(String type, int x) {
+        return new SpawnerInstance(0L, "world", x, 64, 0, UUID.randomUUID(), "Steve", type, 1L,
+                SpawnerInstance.AccessMode.OWNER_ONLY, 0L, 0L, 0L);
     }
 
     @Test
