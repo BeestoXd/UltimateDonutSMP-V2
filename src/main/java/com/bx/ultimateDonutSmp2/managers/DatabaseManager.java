@@ -4942,6 +4942,20 @@ public class DatabaseManager {
     }
 
     public long createSpawner(SpawnerInstance instance) {
+        // There is one record per place. An old one whose block is gone is deleted in the background,
+        // and that may still be waiting.
+        try (PreparedStatement ps = connection.prepareStatement(
+                "DELETE FROM spawners WHERE world = ? AND x = ? AND y = ? AND z = ?" + scopeAnd())) {
+            ps.setString(1, instance.getWorld());
+            ps.setInt(2, instance.getX());
+            ps.setInt(3, instance.getY());
+            ps.setInt(4, instance.getZ());
+            bindScope(ps, 5);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Failed to delete the old managed spawner record", e);
+        }
+
         try (PreparedStatement ps = connection.prepareStatement(
                 "INSERT INTO spawners (world, x, y, z, owner_uuid, owner_name, mob_type, stack_amount, access_mode, last_processed_at, created_at, updated_at, disabled_loot_keys, stored_xp, server_id) " +
                         "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
