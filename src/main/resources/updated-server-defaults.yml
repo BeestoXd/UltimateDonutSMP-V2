@@ -6,6 +6,8 @@
 # copied to the plugin folder.
 
 config.yml:
+  LANGUAGE:
+    PER-PLAYER: false
   SETTINGS:
     ANSWERS-IN-HOTBAR: false
     PAYMENT-TAX-PERCENT: 0

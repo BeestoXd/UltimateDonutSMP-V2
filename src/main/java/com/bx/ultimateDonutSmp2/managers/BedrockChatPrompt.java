@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.listeners.ViewerEvents;
 import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import org.bukkit.Bukkit;
@@ -85,7 +86,7 @@ public final class BedrockChatPrompt implements Listener {
 
     public BedrockChatPrompt(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
-        Bukkit.getPluginManager().registerEvents(this, plugin);
+        ViewerEvents.register(this, plugin);
     }
 
     public void useForms(TextForm textForm) {

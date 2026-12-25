@@ -18,12 +18,12 @@ import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingDefaults;
 import com.bx.ultimateDonutSmp2.utils.ShutdownStep;
 import com.bx.ultimateDonutSmp2.utils.SpigotScheduler;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.command.Command;
@@ -547,66 +547,65 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     }
 
     private void registerListeners() {
-        PluginManager pm = getServer().getPluginManager();
-        pm.registerEvents(new PlayerContextListener(this), this);
+        ViewerEvents.register(new PlayerContextListener(this), this);
         PlayerJoinQuitListener joinQuitListener = new PlayerJoinQuitListener(this);
-        pm.registerEvents(joinQuitListener, this);
-        pm.registerEvents(new PlayerDeathListener(this), this);
-        pm.registerEvents(new ChatListener(this), this);
-        pm.registerEvents(new CombatListener(this), this);
-        pm.registerEvents(new GodModeListener(this), this);
-        pm.registerEvents(new FastCrystalListener(this), this);
-        pm.registerEvents(new ExplosionDamageListener(this), this);
+        ViewerEvents.register(joinQuitListener, this);
+        ViewerEvents.register(new PlayerDeathListener(this), this);
+        ViewerEvents.register(new ChatListener(this), this);
+        ViewerEvents.register(new CombatListener(this), this);
+        ViewerEvents.register(new GodModeListener(this), this);
+        ViewerEvents.register(new FastCrystalListener(this), this);
+        ViewerEvents.register(new ExplosionDamageListener(this), this);
         PlayerRespawnListener respawnListener = new PlayerRespawnListener(this);
-        pm.registerEvents(respawnListener, this);
-        pm.registerEvents(new PlayerMoveListener(this), this);
-        pm.registerEvents(new PlayerActivityListener(this), this);
-        pm.registerEvents(new PortalListener(this), this);
-        pm.registerEvents(new CuboidWandListener(this), this);
-        pm.registerEvents(new InventoryClickListener(this), this);
-        pm.registerEvents(bedrockScreens, this);
-        pm.registerEvents(bedrockSetup, this);
-        pm.registerEvents(new CrateChestListener(this), this);
-        pm.registerEvents(new EnderChestListener(this), this);
-        pm.registerEvents(enderPearlManager, this);
+        ViewerEvents.register(respawnListener, this);
+        ViewerEvents.register(new PlayerMoveListener(this), this);
+        ViewerEvents.register(new PlayerActivityListener(this), this);
+        ViewerEvents.register(new PortalListener(this), this);
+        ViewerEvents.register(new CuboidWandListener(this), this);
+        ViewerEvents.register(new InventoryClickListener(this), this);
+        ViewerEvents.register(bedrockScreens, this);
+        ViewerEvents.register(bedrockSetup, this);
+        ViewerEvents.register(new CrateChestListener(this), this);
+        ViewerEvents.register(new EnderChestListener(this), this);
+        ViewerEvents.register(enderPearlManager, this);
         FreezeListener freezeListener = new FreezeListener(this);
-        pm.registerEvents(freezeListener, this);
-        pm.registerEvents(new StaffModeListener(this), this);
-        pm.registerEvents(new InvseeListener(this), this);
-        pm.registerEvents(new PlayerStatsListener(this), this);
-        pm.registerEvents(new PhantomListener(this), this);
-        pm.registerEvents(new MobSpawnListener(this), this);
-        pm.registerEvents(new EntityPressureListener(this), this);
-        pm.registerEvents(new PlayerSettingEffectsListener(this), this);
+        ViewerEvents.register(freezeListener, this);
+        ViewerEvents.register(new StaffModeListener(this), this);
+        ViewerEvents.register(new InvseeListener(this), this);
+        ViewerEvents.register(new PlayerStatsListener(this), this);
+        ViewerEvents.register(new PhantomListener(this), this);
+        ViewerEvents.register(new MobSpawnListener(this), this);
+        ViewerEvents.register(new EntityPressureListener(this), this);
+        ViewerEvents.register(new PlayerSettingEffectsListener(this), this);
         if (bossSoundRangeFilter != null) {
-            pm.registerEvents(bossSoundRangeFilter, this);
+            ViewerEvents.register(bossSoundRangeFilter, this);
         }
         if (getServer().getPluginManager().isPluginEnabled("ProtocolLib")) {
             worthManager.setPacketDisplayActive(true);
-            pm.registerEvents(new WorthPacketDisplay(this), this);
+            ViewerEvents.register(new WorthPacketDisplay(this), this);
         } else {
-            pm.registerEvents(new WorthDisplayListener(this), this);
+            ViewerEvents.register(new WorthDisplayListener(this), this);
         }
-        pm.registerEvents(new DuelListener(this), this);
-        pm.registerEvents(new FfaListener(this), this);
+        ViewerEvents.register(new DuelListener(this), this);
+        ViewerEvents.register(new FfaListener(this), this);
         PvpListener pvpListener = new PvpListener(this);
-        pm.registerEvents(pvpListener, this);
+        ViewerEvents.register(pvpListener, this);
         if (SpigotScheduler.isFolia()) {
-            pm.registerEvents(new FoliaRespawnListener(
+            ViewerEvents.register(new FoliaRespawnListener(
                     this, respawnListener, pvpListener, joinQuitListener, freezeListener), this);
         }
-        pm.registerEvents(new AmethystToolsListener(this), this);
-        pm.registerEvents(new SpawnerBlockListener(this), this);
-        pm.registerEvents(new SpawnerInteractListener(this), this);
-        pm.registerEvents(new SpawnStashListener(this), this);
-        pm.registerEvents(new PunishmentCommandAliasListener(this), this);
-        pm.registerEvents(new AnvilModerationListener(this), this);
-        pm.registerEvents(new PlayerAdvancementDoneListener(this), this);
-        pm.registerEvents(new ItemDropListener(this), this);
+        ViewerEvents.register(new AmethystToolsListener(this), this);
+        ViewerEvents.register(new SpawnerBlockListener(this), this);
+        ViewerEvents.register(new SpawnerInteractListener(this), this);
+        ViewerEvents.register(new SpawnStashListener(this), this);
+        ViewerEvents.register(new PunishmentCommandAliasListener(this), this);
+        ViewerEvents.register(new AnvilModerationListener(this), this);
+        ViewerEvents.register(new PlayerAdvancementDoneListener(this), this);
+        ViewerEvents.register(new ItemDropListener(this), this);
         if (dialogManager != null) {
-            pm.registerEvents(new com.bx.ultimateDonutSmp2.dialogs.DialogListener(this, dialogManager), this);
+            ViewerEvents.register(new com.bx.ultimateDonutSmp2.dialogs.DialogListener(this, dialogManager), this);
         }
-        pm.registerEvents(chestDialogs, this);
+        ViewerEvents.register(chestDialogs, this);
     }
 
     private void registerCommands() {
@@ -894,11 +893,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             return;
         }
 
-        if (requiredFeatures == null || requiredFeatures.length == 0) {
-            command.setExecutor(executor);
-            return;
-        }
-
         FeatureCommandExecutor featureExecutor = new FeatureCommandExecutor(this, executor, requiredFeatures);
         command.setExecutor(featureExecutor);
         if (executor instanceof TabCompleter) {
@@ -909,7 +903,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     private void registerGodModeCommand(GodModeCommand executor) {
         PluginCommand command = getCommand("god");
         if (command != null) {
-            command.setExecutor(executor);
+            command.setExecutor(new FeatureCommandExecutor(this, executor));
             return;
         }
 
@@ -1148,7 +1142,12 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         intervalTasks.forEach(IntervalTask::refresh);
     }
 
+    /** Some of the texts are kept until the next reload, so they are read in the language of the server. */
     public void reloadAllPluginConfigurations() {
+        Viewer.run(null, this::reloadConfigurations);
+    }
+
+    private void reloadConfigurations() {
         if (teleportManager != null) {
             teleportManager.restoreAllRtpChunkThrottles();
         }

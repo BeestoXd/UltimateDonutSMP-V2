@@ -7,6 +7,7 @@ import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -14,6 +15,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Builds and sends the server-wide announcements configured under SERVER-NOTIFICATIONS.
@@ -60,7 +62,7 @@ public class ServerNotificationManager {
             return;
         }
         broadcast(
-                format(
+                () -> format(
                         message("AUCTION-HOUSE.LISTING"),
                         "{player}", publicName(seller),
                         "{item}", describeAuctionItem(listing.item()),
@@ -78,7 +80,7 @@ public class ServerNotificationManager {
             return;
         }
         broadcast(
-                format(
+                () -> format(
                         message("AUCTION-HOUSE.PURCHASE"),
                         "{player}", publicName(buyer),
                         "{seller}", sellerName(listing),
@@ -96,7 +98,7 @@ public class ServerNotificationManager {
             return;
         }
         broadcast(
-                format(
+                () -> format(
                         message("ORDERS.CREATE"),
                         "{player}", publicName(owner),
                         "{item}", describeOrderItem(order.requestedItem()),
@@ -115,7 +117,7 @@ public class ServerNotificationManager {
             return;
         }
         broadcast(
-                format(
+                () -> format(
                         message("ORDERS.COMPLETE"),
                         "{player}", publicName(deliverer),
                         "{owner}", ownerName(order),
@@ -130,10 +132,7 @@ public class ServerNotificationManager {
         );
     }
 
-    private void broadcast(String message, PlayerSettingUtils.NotificationChannel channel) {
-        if (message == null || message.isBlank()) {
-            return;
-        }
+    private void broadcast(Supplier<String> message, PlayerSettingUtils.NotificationChannel channel) {
         plugin.getSpigotScheduler().forEachOnlinePlayer(viewer -> {
             if (!PlayerSettingUtils.notificationEnabled(
                     plugin,
@@ -145,7 +144,10 @@ public class ServerNotificationManager {
             if (!PlayerSettingUtils.notificationEnabled(plugin, viewer, channel)) {
                 return;
             }
-            viewer.sendMessage(ColorUtils.toComponent(message));
+            String text = Viewer.call(viewer, message);
+            if (text != null && !text.isBlank()) {
+                viewer.sendMessage(ColorUtils.toComponent(text));
+            }
         });
     }
 

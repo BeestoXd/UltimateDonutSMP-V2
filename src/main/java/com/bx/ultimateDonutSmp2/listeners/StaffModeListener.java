@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.managers.FreezeManager;
 import com.bx.ultimateDonutSmp2.managers.StaffModeManager;
 import com.bx.ultimateDonutSmp2.staff.StaffToolType;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -291,21 +292,21 @@ public class StaffModeListener implements Listener {
     private void handleFreezeInteraction(Player staff, Player target) {
         FreezeManager freezeManager = plugin.getFreezeManager();
         if (!freezeManager.isEnabled()) {
-            staff.sendMessage(ColorUtils.toComponent(
+            Viewer.run(staff, () -> staff.sendMessage(ColorUtils.toComponent(
                     freezeManager.getMessage("FEATURE-DISABLED", "&cThe freeze system is disabled.")
-            ));
+            )));
             return;
         }
         if (!freezeManager.canUse(staff)) {
-            staff.sendMessage(ColorUtils.toComponent(
+            Viewer.run(staff, () -> staff.sendMessage(ColorUtils.toComponent(
                     freezeManager.getMessage("NO-PERMISSION", "&cYou are not allowed to do that.")
-            ));
+            )));
             return;
         }
         if (freezeManager.isSelfTarget(staff, target)) {
-            staff.sendMessage(ColorUtils.toComponent(
+            Viewer.run(staff, () -> staff.sendMessage(ColorUtils.toComponent(
                     freezeManager.getMessage("SELF-TARGET", "&cYou cannot freeze yourself.")
-            ));
+            )));
             return;
         }
 
@@ -314,16 +315,16 @@ public class StaffModeListener implements Listener {
             result = freezeManager.unfreeze(staff, target.getUniqueId());
         } else {
             if (!freezeManager.canFreeze(staff, target)) {
-                staff.sendMessage(ColorUtils.toComponent(
+                Viewer.run(staff, () -> staff.sendMessage(ColorUtils.toComponent(
                         freezeManager.getMessage("TARGET-EXEMPT", "&cYou cannot freeze that player.")
-                ));
+                )));
                 return;
             }
             result = freezeManager.freeze(staff, target);
         }
 
         if (result != null) {
-            staff.sendMessage(ColorUtils.toComponent(freezeManager.buildToggleMessage(result)));
+            Viewer.run(staff, () -> staff.sendMessage(ColorUtils.toComponent(freezeManager.buildToggleMessage(result))));
         }
     }
 

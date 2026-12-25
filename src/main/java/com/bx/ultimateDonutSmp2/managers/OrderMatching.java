@@ -7,6 +7,7 @@ import com.bx.ultimateDonutSmp2.models.Order;
 import com.bx.ultimateDonutSmp2.models.OrderSort;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ShulkerBoxSupport;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Material;
 import org.bukkit.block.ShulkerBox;
 import org.bukkit.entity.Player;
@@ -203,12 +204,12 @@ public final class OrderMatching {
     private void tellAboutListings(Player owner, Order order, List<AuctionListing> bought) {
         int amount = bought.stream().mapToInt(listing -> listing.item().getAmount()).sum();
         double price = bought.stream().mapToDouble(AuctionListing::price).sum();
-        owner.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+        Viewer.run(owner, () -> owner.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                 "ORDERS.BOUGHT_FROM_AUCTION",
                 "&7Your order found &f{amount} {item} &7in the auction house for &f{price}&7.",
                 "{amount}", String.valueOf(amount),
                 "{item}", orders.describeItem(order.requestedItem()),
-                "{price}", plugin.getCurrencyManager().formatMoney(price))));
+                "{price}", plugin.getCurrencyManager().formatMoney(price)))));
     }
 
     private Plan plan(

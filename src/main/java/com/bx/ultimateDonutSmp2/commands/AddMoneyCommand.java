@@ -6,6 +6,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -72,7 +73,7 @@ public class AddMoneyCommand implements CommandExecutor {
 
         Player targetPlayer = result.targetUuid() != null ? org.bukkit.Bukkit.getPlayer(result.targetUuid()) : null;
         if (targetPlayer != null && !targetPlayer.equals(sender)) {
-            String received = plugin.getConfigManager().getMessage("BALANCE.ADMIN.ADD-MONEY-RECEIVED",
+            Viewer.tell(targetPlayer, () -> plugin.getConfigManager().getMessage("BALANCE.ADMIN.ADD-MONEY-RECEIVED",
                     "{admin}", sender.getName(),
                     "{amount}", compactAmount(result.amount()),
                     "{amount_full}", fullAmount(result.amount()),
@@ -81,8 +82,7 @@ public class AddMoneyCommand implements CommandExecutor {
                     "{balance}", compactAmount(result.afterBalance()),
                     "{balance_full}", fullAmount(result.afterBalance()),
                     "{balance_money}", plugin.getCurrencyManager().formatMoneyCompact(result.afterBalance()),
-                    "{balance_money_full}", fullMoney(result.afterBalance()));
-            targetPlayer.sendMessage(ColorUtils.toComponent(received));
+                    "{balance_money_full}", fullMoney(result.afterBalance())));
         }
 
         return true;

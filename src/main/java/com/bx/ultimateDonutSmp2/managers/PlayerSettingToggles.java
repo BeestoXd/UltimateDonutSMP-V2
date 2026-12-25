@@ -69,7 +69,7 @@ public final class PlayerSettingToggles {
     /** Human-readable name, used in the chat confirmation after a toggle. */
     public String label(String id) {
         Toggle toggle = toggles.get(normalise(id));
-        return toggle == null ? null : toggle.label();
+        return toggle == null ? null : LanguageManager.translateBuiltInText(toggle.label());
     }
 
     /** Current value as a colourised string, or null when the id is unknown. */
@@ -82,7 +82,7 @@ public final class PlayerSettingToggles {
         if (data == null) {
             return null;
         }
-        return toggle.status().apply(new Context(plugin, player, data));
+        return LanguageManager.translateBuiltInText(toggle.status().apply(new Context(plugin, player, data)));
     }
 
     /**
@@ -100,7 +100,7 @@ public final class PlayerSettingToggles {
         }
         Context context = new Context(plugin, player, data);
         toggle.cycle().accept(context);
-        return toggle.status().apply(context);
+        return LanguageManager.translateBuiltInText(toggle.status().apply(context));
     }
 
     /**

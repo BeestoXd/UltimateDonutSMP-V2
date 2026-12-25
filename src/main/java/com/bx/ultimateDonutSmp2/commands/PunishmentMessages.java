@@ -7,6 +7,7 @@ import com.bx.ultimateDonutSmp2.models.PunishmentRecord;
 import com.bx.ultimateDonutSmp2.models.PunishmentType;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -45,17 +46,17 @@ public class PunishmentMessages {
 
         switch (type) {
             case BAN, BLACKLIST, KICK -> onlineTarget.kickPlayer(ColorUtils.toComponent(build(record)));
-            case WARN -> onlineTarget.sendMessage(ColorUtils.toComponent(
+            case WARN -> Viewer.run(onlineTarget, () -> onlineTarget.sendMessage(ColorUtils.toComponent(
                     plugin.getConfigManager().getMessageOrDefault(
                             "PUNISHMENTS.WARN-RECEIVED",
                             "&cWarning: &f{reason}",
                             "{reason}", record.getReason()
                     )
-            ));
-            case MUTE -> onlineTarget.sendMessage(ColorUtils.toComponent(build(record)));
+            )));
+            case MUTE -> Viewer.run(onlineTarget, () -> onlineTarget.sendMessage(ColorUtils.toComponent(build(record))));
             case VOICE_MUTE -> {
                 refreshVoiceMute(onlineTarget.getUniqueId(), onlineTarget.getName());
-                onlineTarget.sendMessage(ColorUtils.toComponent(build(record)));
+                Viewer.run(onlineTarget, () -> onlineTarget.sendMessage(ColorUtils.toComponent(build(record))));
             }
         }
     }

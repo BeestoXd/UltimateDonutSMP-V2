@@ -2,14 +2,18 @@ package com.bx.ultimateDonutSmp2.commands;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.FeatureManager;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/** Runs a command if its features are on, with whoever used it as the {@link Viewer}. */
 public class FeatureCommandExecutor implements CommandExecutor, TabCompleter {
 
     private final UltimateDonutSmp2 plugin;
@@ -28,6 +32,16 @@ public class FeatureCommandExecutor implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        // A reload reads texts for everybody.
+        Player viewer = sender instanceof Player player && !isReload(args) ? player : null;
+        return Viewer.call(viewer, () -> run(sender, command, label, args));
+    }
+
+    private static boolean isReload(String[] args) {
+        return Arrays.stream(args).limit(2).anyMatch("reload"::equalsIgnoreCase);
+    }
+
+    private boolean run(CommandSender sender, Command command, String label, String[] args) {
         for (FeatureManager.Feature feature : requiredFeatures) {
             if (feature != null && !plugin.getFeatureManager().isEnabled(feature)) {
                 FeatureManager.DisabledCommandAction action = plugin.getFeatureManager().getDisabledCommandAction();

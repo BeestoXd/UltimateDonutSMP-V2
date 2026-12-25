@@ -6,6 +6,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.freeze.FreezeSession;
 import com.bx.ultimateDonutSmp2.models.FreezeState;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
@@ -20,6 +21,7 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.function.Supplier;
 
 public class FreezeManager {
 
@@ -271,10 +273,10 @@ public class FreezeManager {
     private void tellUnfrozen(UUID targetUuid) {
         Player target = Bukkit.getPlayer(targetUuid);
         if (target != null && target.isOnline()) {
-            target.sendMessage(ColorUtils.toComponent(getMessage(
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(getMessage(
                     "UNFROZEN",
                     "&aYou are no longer frozen."
-            )));
+            ))));
         }
     }
 
@@ -356,7 +358,7 @@ public class FreezeManager {
         runtimeSessions.remove(player.getUniqueId());
 
         if (state != null) {
-            broadcastStaffMessage(formatText(
+            broadcastStaffMessage(() -> formatText(
                     getConfig().getString("FREEZE.LOGOUT-MESSAGE", "&c[Freeze] &4%player% &clogged out on &4%server% &cwhile frozen"),
                     state,
                     null
@@ -505,14 +507,13 @@ public class FreezeManager {
         });
     }
 
-    private void broadcastStaffMessage(String message) {
-        if (message == null || message.isBlank()) {
-            return;
-        }
-
+    private void broadcastStaffMessage(Supplier<String> message) {
         for (Player online : Bukkit.getOnlinePlayers()) {
             if (PermissionUtils.has(online, getAlertPermission())) {
-                online.sendMessage(ColorUtils.toComponent(message, online));
+                String text = Viewer.call(online, message);
+                if (text != null && !text.isBlank()) {
+                    online.sendMessage(ColorUtils.toComponent(text, online));
+                }
             }
         }
     }

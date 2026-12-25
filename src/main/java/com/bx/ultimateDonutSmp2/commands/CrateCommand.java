@@ -12,6 +12,7 @@ import com.bx.ultimateDonutSmp2.menus.CrateRewardMenu;
 import com.bx.ultimateDonutSmp2.menus.CratesMenu;
 import com.bx.ultimateDonutSmp2.menus.KeysMenu;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.command.Command;
@@ -386,8 +387,8 @@ public class CrateCommand implements CommandExecutor, TabCompleter {
 
         Player online = Bukkit.getPlayer(target.uuid());
         if (online != null && online.isOnline()) {
-            online.sendMessage(ColorUtils.toComponent("&7Your &b" + plugin.getCrateManager().getReadableCrateName(crate)
-                    + "&7 key balance is now &f" + balance + "&7."));
+            Viewer.run(online, () -> online.sendMessage(ColorUtils.toComponent("&7Your &b" + plugin.getCrateManager().getReadableCrateName(crate)
+                    + "&7 key balance is now &f" + balance + "&7.")));
         }
         return true;
     }

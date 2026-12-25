@@ -124,15 +124,11 @@ public class SpawnerManager {
     private boolean requireSilkTouch;
     private boolean cancelMobSpawn = true;
     private double defaultXpPerCycle;
-    private String mainMenuTitle;
     private int mainMenuSize;
     private String mainMenuFillerMaterial;
-    private String storageTitle;
     private int storageSize;
     private int storageItemsPerPage;
-    private String panelTitle;
     private int panelSize;
-    private String worldListTitle;
     private int worldListSize;
     private String soundOpenMenu;
     private String soundCollectLoot;
@@ -178,16 +174,12 @@ public class SpawnerManager {
         defaultXpPerCycle = Math.max(0.0, config.getDouble("SETTINGS.XP_PER_CYCLE", 3.7));
         hopperExtractionEnabled = config.getBoolean("SETTINGS.HOPPER_EXTRACTION.ENABLED", false);
         hopperExtractionAmountPerCycle = Math.max(1, config.getInt("SETTINGS.HOPPER_EXTRACTION.AMOUNT_PER_CYCLE", 64));
-        mainMenuTitle = menuText("SPAWNER-MENUS.MAIN-MENU.TITLE", "GUI.MAIN_MENU.TITLE", " ");
         mainMenuSize = normalizeSize(menuNumber("SPAWNER-MENUS.MAIN-MENU.SIZE", "GUI.MAIN_MENU.SIZE", 54));
         mainMenuFillerMaterial = menuText("SPAWNER-MENUS.MAIN-MENU.FILLER-MATERIAL", "GUI.MAIN_MENU.FILLER-MATERIAL", "AIR");
-        storageTitle = menuText("SPAWNER-MENUS.STORAGE-MENU.TITLE", "GUI.STORAGE.TITLE", " ");
         storageSize = normalizeSize(menuNumber("SPAWNER-MENUS.STORAGE-MENU.SIZE", "GUI.STORAGE.SIZE", 54));
         storageItemsPerPage = Math.max(9, Math.min(storageSize - 9,
                 menuNumber("SPAWNER-MENUS.STORAGE-MENU.ITEMS-PER-PAGE", "GUI.STORAGE.ITEMS_PER_PAGE", 45)));
-        panelTitle = menuText("SPAWNER-MENUS.PANEL-MENU.TITLE", "GUI.PANEL.TITLE", "&8Spawners");
         panelSize = normalizeSize(menuNumber("SPAWNER-MENUS.PANEL-MENU.SIZE", "GUI.PANEL.SIZE", 54));
-        worldListTitle = menuText("SPAWNER-MENUS.WORLD-LIST-MENU.TITLE", "GUI.WORLD_LIST.TITLE", "&8Spawners panel");
         worldListSize = normalizeSize(menuNumber("SPAWNER-MENUS.WORLD-LIST-MENU.SIZE", "GUI.WORLD_LIST.SIZE", 27));
         FileConfiguration sounds = plugin.getConfigManager().getSounds();
         soundOpenMenu = sounds.getString("SPAWNERS.OPEN-MENU", "minecraft:block.chest.open|1.0|1.0");
@@ -983,7 +975,7 @@ public class SpawnerManager {
             return "&8Spawner";
         }
         String cleanMob = prettifyKey(instance.getMobTypeKey());
-        String title = mainMenuTitle
+        String title = menuText("SPAWNER-MENUS.MAIN-MENU.TITLE", "GUI.MAIN_MENU.TITLE", " ")
                 .replace("{type}", cleanMob)
                 .replace("{mob}", cleanMob)
                 .replace("{stack}", String.valueOf(instance.getStackAmount()));
@@ -1730,7 +1722,7 @@ public class SpawnerManager {
             return "Spawners";
         }
         String cleanMob = prettifyKey(instance.getMobTypeKey());
-        String title = storageTitle
+        String title = menuText("SPAWNER-MENUS.STORAGE-MENU.TITLE", "GUI.STORAGE.TITLE", " ")
                 .replace("{type}", cleanMob)
                 .replace("{mob}", cleanMob)
                 .replace("{page}", String.valueOf(page))
@@ -1749,7 +1741,7 @@ public class SpawnerManager {
     }
 
     public String getPanelTitle(String worldName) {
-        String title = panelTitle.replace("{world}", describeWorld(worldName));
+        String title = menuText("SPAWNER-MENUS.PANEL-MENU.TITLE", "GUI.PANEL.TITLE", "&8Spawners").replace("{world}", describeWorld(worldName));
         return title.length() > 32 ? title.substring(0, 32) : title;
     }
 
@@ -1758,7 +1750,7 @@ public class SpawnerManager {
     }
 
     public String getWorldListTitle() {
-        return worldListTitle;
+        return menuText("SPAWNER-MENUS.WORLD-LIST-MENU.TITLE", "GUI.WORLD_LIST.TITLE", "&8Spawners panel");
     }
 
     public int getWorldListSize() {

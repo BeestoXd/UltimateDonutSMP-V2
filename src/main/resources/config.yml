@@ -9,6 +9,11 @@ LANGUAGE:
   # Supplies any message the active language is missing
   # Available options: Any valid string text
   FALLBACK: en_US
+  # Shows every player the texts in the language of their game, if there is a file for it in the
+  # languages folder. Everybody else and the console get ACTIVE. A text you changed in the file of
+  # ACTIVE or in another config file is shown to everybody the way you wrote it, unless you also
+  # changed it in the file of their language. Available options: true, false
+  PER-PLAYER: true
 # Configuration section for Saved Locations.
 SAVED-LOCATIONS:
   # The text or value for Spawn Point. Available options: Any valid string text

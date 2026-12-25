@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.FriendsManager;
 import com.bx.ultimateDonutSmp2.managers.HideManager;
 import com.bx.ultimateDonutSmp2.models.FollowEntry;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -62,6 +63,10 @@ public class FriendsExpansion extends PlaceholderExpansion {
 
     @Override
     public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
+        return Viewer.callFor(player, () -> answer(player, params));
+    }
+
+    private @Nullable String answer(OfflinePlayer player, @NotNull String params) {
         FriendsManager friends = plugin.getFriendsManager();
         if (player == null || friends == null) {
             return null;

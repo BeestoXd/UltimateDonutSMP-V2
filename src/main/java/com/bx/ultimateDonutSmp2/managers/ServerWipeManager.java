@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.managers;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerLogoutLocationNbt;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
@@ -29,6 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.stream.Stream;
 
@@ -200,12 +202,12 @@ public class ServerWipeManager {
             return OperationResult.failure(lastError);
         }
 
-        String kickMessage = config().getString(
+        Supplier<String> kickMessage = () -> config().getString(
                 "MESSAGES.KICK",
                 "&cA season reset is starting. The server will restart shortly."
         );
         for (Player player : List.copyOf(Bukkit.getOnlinePlayers())) {
-            player.kickPlayer(ColorUtils.toComponent(kickMessage));
+            player.kickPlayer(Viewer.call(player, () -> ColorUtils.toComponent(kickMessage.get())));
         }
 
         plugin.getSpigotScheduler().runGlobalLater(() -> executeCriticalWipe(validation), 2L);

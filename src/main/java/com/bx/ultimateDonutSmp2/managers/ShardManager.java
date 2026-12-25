@@ -8,6 +8,7 @@ import com.bx.ultimateDonutSmp2.utils.LocationUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
@@ -299,6 +300,10 @@ public class ShardManager {
     }
 
     public void sendKillRewardCooldownFeedback(Player killer, UUID victimId) {
+        Viewer.run(killer, () -> showKillRewardCooldown(killer, victimId));
+    }
+
+    private void showKillRewardCooldown(Player killer, UUID victimId) {
         if (killer == null) {
             return;
         }
@@ -455,6 +460,10 @@ public class ShardManager {
     }
 
     public void sendKillRewardFeedback(Player killer, long amount, long multiplier) {
+        Viewer.run(killer, () -> showKillReward(killer, amount, multiplier));
+    }
+
+    private void showKillReward(Player killer, long amount, long multiplier) {
         if (killer == null) {
             return;
         }
@@ -678,7 +687,8 @@ public class ShardManager {
     }
 
     public void sendCuboidRewardFeedback(Player player, ShardCuboidConfig config, long amount, long multiplier) {
-        PlayerSettingUtils.sendActionBar(plugin, player, formatRewardMessage(player, config, amount, multiplier));
+        Viewer.run(player, () -> PlayerSettingUtils.sendActionBar(
+                plugin, player, formatRewardMessage(player, config, amount, multiplier)));
         String soundPath = multiplier > 1 ? "SHARDS.REWARD-BOOSTED" : "SHARDS.REWARD";
         String sound = plugin.getConfigManager().getSound(soundPath);
         if (sound == null || sound.isBlank()) {
@@ -865,7 +875,8 @@ public class ShardManager {
             return;
         }
 
-        PlayerSettingUtils.sendActionBar(plugin, player, formatEverywhereRewardMessage(player, amount, multiplier));
+        Viewer.run(player, () -> PlayerSettingUtils.sendActionBar(
+                plugin, player, formatEverywhereRewardMessage(player, amount, multiplier)));
 
         String soundPath = multiplier > 1 ? "SHARDS.REWARD-BOOSTED" : "SHARDS.REWARD";
         String sound = plugin.getConfigManager().getSound(soundPath);

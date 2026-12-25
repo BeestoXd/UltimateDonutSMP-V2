@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.screens.QuickBuyItemDialog;
+import com.bx.ultimateDonutSmp2.listeners.ViewerEvents;
 import com.bx.ultimateDonutSmp2.menus.QuickBuyItemSelectMenu;
 import com.bx.ultimateDonutSmp2.menus.QuickBuyMenu;
 import com.bx.ultimateDonutSmp2.menus.QuickBuySounds;
@@ -45,7 +46,7 @@ public final class QuickBuyBedrockManager implements Listener {
 
     public QuickBuyBedrockManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
-        Bukkit.getPluginManager().registerEvents(this, plugin);
+        ViewerEvents.register(this, plugin);
     }
 
     @EventHandler

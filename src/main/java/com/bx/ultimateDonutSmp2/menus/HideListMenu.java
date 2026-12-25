@@ -6,6 +6,7 @@ import com.bx.ultimateDonutSmp2.models.HideState;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -97,10 +98,10 @@ public class HideListMenu extends BaseMenu {
                 ), player));
                 Player target = Bukkit.getPlayer(targetUuid);
                 if (target != null) {
-                    target.sendMessage(ColorUtils.toComponent(plugin.getHideManager().message(
+                    Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(plugin.getHideManager().message(
                             "REMOVED-BY-ADMIN",
                             "&cYour hide state has been removed by an administrator."
-                    ), target));
+                    ), target)));
                 }
                 build(player);
                 return;

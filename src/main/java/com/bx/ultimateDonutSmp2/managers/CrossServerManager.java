@@ -6,6 +6,7 @@ import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.PunishmentRecord;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.LazyLocation;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -694,8 +695,8 @@ public class CrossServerManager {
             case ALREADY_IN_TEAM -> "TEAM.TARGET-HAS-TEAM";
             case TURNED_OFF -> "TEAM.TARGET-REFUSES-INVITES";
         };
-        inviter.sendMessage(ColorUtils.toComponent(
-                plugin.getConfigManager().getMessage(message, "{player}", fields.get(1))));
+        Viewer.run(inviter, () -> inviter.sendMessage(ColorUtils.toComponent(
+                plugin.getConfigManager().getMessage(message, "{player}", fields.get(1)))));
     }
 
     private void showTeamLine(String argument) {

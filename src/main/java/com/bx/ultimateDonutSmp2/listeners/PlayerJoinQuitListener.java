@@ -24,6 +24,7 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 public class PlayerJoinQuitListener implements Listener {
 
@@ -276,9 +277,10 @@ public class PlayerJoinQuitListener implements Listener {
                 ? null
                 : plugin.getServerNotificationManager().joinAnnouncement(player, firstJoin);
         if (announcement != null) {
-            broadcastJoin(player, announcement);
+            broadcastJoin(player, () -> plugin.getServerNotificationManager().joinAnnouncement(player, firstJoin));
         } else if (PaperJoinQuitMessages.hasText(joinMsg)) {
-            broadcastJoin(player, withPublicName(player, joinMsg, "multiplayer.player.joined"));
+            Object line = withPublicName(player, joinMsg, "multiplayer.player.joined");
+            broadcastJoin(player, () -> line);
         }
     }
 
@@ -293,19 +295,16 @@ public class PlayerJoinQuitListener implements Listener {
      * tick later, once client-side terrain loading is complete and the in-game chat HUD is ready to
      * render system messages.</p>
      */
-    private void broadcastJoin(Player subject, Object message) {
-        if (!PaperJoinQuitMessages.hasText(message)) {
-            return;
-        }
+    private void broadcastJoin(Player subject, Supplier<Object> message) {
         plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
             if (!p.equals(subject) && shouldReceiveJoinLeaveMessage(p, subject)) {
-                PaperJoinQuitMessages.send(p, message);
+                PaperJoinQuitMessages.send(p, message.get());
             }
         });
         if (subject != null && shouldReceiveJoinLeaveMessage(subject, subject)) {
             plugin.getSpigotScheduler().runEntityLater(subject, () -> {
                 if (subject.isOnline()) {
-                    PaperJoinQuitMessages.send(subject, message);
+                    PaperJoinQuitMessages.send(subject, message.get());
                 }
             }, 1L);
         }
@@ -326,13 +325,10 @@ public class PlayerJoinQuitListener implements Listener {
     /**
      * Sends a leave line to everyone allowed to see it, omitting the quitting player.
      */
-    private void broadcastQuit(Player subject, Object message) {
-        if (!PaperJoinQuitMessages.hasText(message)) {
-            return;
-        }
+    private void broadcastQuit(Player subject, Supplier<Object> message) {
         plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
             if (!p.equals(subject) && shouldReceiveJoinLeaveMessage(p, subject)) {
-                PaperJoinQuitMessages.send(p, message);
+                PaperJoinQuitMessages.send(p, message.get());
             }
         });
     }
@@ -575,9 +571,10 @@ public class PlayerJoinQuitListener implements Listener {
                 ? null
                 : plugin.getServerNotificationManager().leaveAnnouncement(player);
         if (announcement != null) {
-            broadcastQuit(player, announcement);
+            broadcastQuit(player, () -> plugin.getServerNotificationManager().leaveAnnouncement(player));
         } else if (PaperJoinQuitMessages.hasText(quitMsg)) {
-            broadcastQuit(player, withPublicName(player, quitMsg, "multiplayer.player.left"));
+            Object line = withPublicName(player, quitMsg, "multiplayer.player.left");
+            broadcastQuit(player, () -> line);
         }
         if (plugin.getStartupJoinWarmup() != null) {
             plugin.getStartupJoinWarmup().releaseTicketsIfServerEmpty();

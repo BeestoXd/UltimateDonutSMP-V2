@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.commands;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -165,9 +166,9 @@ public class SafetyCommand implements CommandExecutor {
             }
 
             // Notify receiver
-            target.sendMessage(ColorUtils.toComponent(
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(
                     plugin.getLanguageManager().text("MESSAGES.SAFETY.GIVE-SUCCESS-RECEIVER", "&aYou received the safety book.")
-            ));
+            )));
 
             // Notify sender if it is a different entity
             if (!(sender instanceof Player senderPlayer) || !senderPlayer.getUniqueId().equals(target.getUniqueId())) {

@@ -14,6 +14,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.plugin.java.JavaPlugin;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.listeners.ViewerEvents;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -285,7 +286,7 @@ public final class SignInputUtil {
     private static void ensureRegistered(JavaPlugin plugin) {
         String name = plugin.getName();
         if (REGISTERED.add(name)) {
-            Bukkit.getPluginManager().registerEvents(new InternalListener(), plugin);
+            ViewerEvents.register(new InternalListener(), plugin);
         }
     }
 

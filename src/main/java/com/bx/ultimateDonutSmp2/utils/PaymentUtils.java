@@ -111,13 +111,13 @@ public final class PaymentUtils {
     public static void tellMoneyReceived(UltimateDonutSmp2 plugin, Player target, UUID senderUuid, String senderName,
                                          double amount) {
         if (wantsPaymentAlert(plugin, target, senderUuid)) {
-            target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                     "BALANCE.PAY.ARRIVED",
                     "{player}", senderName,
                     "{amount}", compactMoneyAmount(plugin, amount),
                     "{amount_full}", fullMoneyAmount(plugin, amount),
                     "{money}", plugin.getCurrencyManager().formatMoneyCompact(amount),
-                    "{money_full}", fullMoney(plugin, amount))));
+                    "{money_full}", fullMoney(plugin, amount)))));
             SoundUtils.play(plugin, target, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
         }
     }
@@ -185,11 +185,11 @@ public final class PaymentUtils {
     public static void tellShardsReceived(UltimateDonutSmp2 plugin, Player target, UUID senderUuid, String senderName,
                                           long amount) {
         if (wantsPaymentAlert(plugin, target, senderUuid)) {
-            target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                     "SHARD_PAY.ARRIVED",
                     "{player}", senderName,
                     "{amount}", String.valueOf(amount),
-                    "{shards}", plugin.getCurrencyManager().formatShards(amount))));
+                    "{shards}", plugin.getCurrencyManager().formatShards(amount)))));
             SoundUtils.play(plugin, target, plugin.getConfigManager().getSound("PAY.SUCCESS"), PlayerSettingUtils.SoundChannel.NOTIFICATION);
         }
     }

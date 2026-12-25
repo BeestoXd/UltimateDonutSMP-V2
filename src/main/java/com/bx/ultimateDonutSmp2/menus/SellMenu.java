@@ -47,6 +47,7 @@ public class SellMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
+        asking = false;
         refreshSellButton(player);
     }
 

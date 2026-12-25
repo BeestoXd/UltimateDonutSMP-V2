@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.migration.FormerDefaultTexts;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -29,6 +30,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.stream.Stream;
@@ -71,10 +74,14 @@ public class LanguageManager {
             new ConcurrentHashMap<>();
     private final Set<String> warnedMissingKeys = ConcurrentHashMap.newKeySet();
     private final Set<String> warnedInvalidLocales = new HashSet<>();
-    private volatile Map<String, String> builtInTexts = Map.of();
+    // Filled when somebody needs it. All of these go by the language, the last one by that of a client.
+    private volatile Map<String, Map<String, String>> builtInTexts = new ConcurrentHashMap<>();
+    private volatile Map<String, Set<String>> ownTexts = new ConcurrentHashMap<>();
+    private volatile Map<String, String> clientLocales = new ConcurrentHashMap<>();
 
     private volatile String activeLocale = DEFAULT_LOCALE;
     private volatile String fallbackLocale = DEFAULT_LOCALE;
+    private volatile boolean perPlayer;
 
     public LanguageManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
@@ -87,7 +94,10 @@ public class LanguageManager {
         languages = loaded.languages;
         activeLocale = loaded.activeLocale;
         fallbackLocale = loaded.fallbackLocale;
-        builtInTexts = loaded.builtInTexts;
+        perPlayer = loaded.perPlayer;
+        builtInTexts = new ConcurrentHashMap<>();
+        ownTexts = new ConcurrentHashMap<>();
+        clientLocales = new ConcurrentHashMap<>();
         localizedConfigurations = new ConcurrentHashMap<>();
         warnedMissingKeys.clear();
         current = this;
@@ -184,7 +194,7 @@ public class LanguageManager {
                 mergePlayerLegacyCustomizations(langConfig, locale, false);
             }
         }
-        builtInTexts = builtInTexts(bundledLanguages.get(DEFAULT_LOCALE.toLowerCase(Locale.ROOT)), this::findString);
+        perPlayer = config.getBoolean("LANGUAGE.PER-PLAYER", false);
     }
 
     public void reload() {
@@ -203,12 +213,35 @@ public class LanguageManager {
         return List.copyOf(languages.keySet());
     }
 
+    /** The language that texts are in for the {@link Viewer} of this moment. */
+    public String viewerLocale() {
+        Player viewer = perPlayer ? Viewer.current() : null;
+        String client = viewer == null ? null : viewer.getLocale();
+        return client == null || client.isBlank()
+                ? activeLocale
+                : clientLocales.computeIfAbsent(client, this::localeOfClient);
+    }
+
+    /** The file for the language of a client, or for another region of it. The active one if there is none. */
+    String localeOfClient(String client) {
+        String wanted = client.trim().replace('-', '_').toLowerCase(Locale.ROOT);
+        String language = wanted.split("_")[0] + "_";
+        List<String> best = Stream.concat(Stream.of(activeLocale), languages.keySet().stream()).toList();
+        return best.stream().filter(locale -> locale.equalsIgnoreCase(wanted)).findFirst()
+                .or(() -> best.stream()
+                        .filter(locale -> locale.toLowerCase(Locale.ROOT).startsWith(language)).findFirst())
+                .orElse(activeLocale);
+    }
+
     /** What to show for a text that stands in the code, see {@link #builtInTexts}. */
     public static String translateBuiltInText(String text) {
         LanguageManager manager = current;
-        return manager == null || manager.builtInTexts.isEmpty()
-                ? text
-                : manager.builtInTexts.getOrDefault(text, text);
+        return manager == null || text == null ? text : manager.builtInTexts().getOrDefault(text, text);
+    }
+
+    private Map<String, String> builtInTexts() {
+        return builtInTexts.computeIfAbsent(viewerLocale(), ignored -> builtInTexts(
+                bundledLanguages.get(DEFAULT_LOCALE.toLowerCase(Locale.ROOT)), this::findString));
     }
 
     public String text(String path) {
@@ -293,7 +326,8 @@ public class LanguageManager {
             FileConfiguration legacyConfiguration,
             Set<String> removedEntries
     ) {
-        if (legacyConfiguration == null || !hasLanguageSection(rootPath)) {
+        String locale = viewerLocale();
+        if (legacyConfiguration == null || !hasLanguageSection(locale, rootPath)) {
             return legacyConfiguration;
         }
         Map<String, FileConfiguration> byRoot = localizedConfigurations.computeIfAbsent(
@@ -301,9 +335,9 @@ public class LanguageManager {
                 ignored -> new ConcurrentHashMap<>()
         );
         return byRoot.computeIfAbsent(
-                rootPath,
+                rootPath + "@" + locale,
                 ignored -> withoutRemoved(
-                        buildLocalizedConfiguration(rootPath, legacyConfiguration), removedEntries)
+                        buildLocalizedConfiguration(locale, rootPath, legacyConfiguration), removedEntries)
         );
     }
 
@@ -390,6 +424,7 @@ public class LanguageManager {
     }
 
     private FileConfiguration buildLocalizedConfiguration(
+            String locale,
             String rootPath,
             FileConfiguration legacyConfiguration
     ) {
@@ -404,6 +439,14 @@ public class LanguageManager {
                 DEFAULT_LOCALE.equalsIgnoreCase(fallbackLocale));
         if (!activeLocale.equals(fallbackLocale)) {
             applyLanguageSection(localized, activeLocale, rootPath, customized, false);
+        }
+        if (!locale.equals(activeLocale)) {
+            String root = rootPath + ".";
+            Set<String> own = ownTexts(locale);
+            ownTexts(activeLocale).stream()
+                    .filter(path -> path.startsWith(root) && !own.contains(path))
+                    .forEach(path -> customized.add(path.substring(root.length())));
+            applyLanguageSection(localized, locale, rootPath, customized, false);
         }
         return localized;
     }
@@ -475,47 +518,85 @@ public class LanguageManager {
         }
     }
 
-    private boolean hasLanguageSection(String rootPath) {
-        YamlConfiguration active = languages.get(activeLocale);
-        YamlConfiguration fallback = languages.get(fallbackLocale);
-        return (active != null && active.isConfigurationSection(rootPath))
-                || (fallback != null && fallback.isConfigurationSection(rootPath));
+    private boolean hasLanguageSection(String locale, String rootPath) {
+        return Stream.of(locale, activeLocale, fallbackLocale)
+                .map(languages::get)
+                .anyMatch(language -> language != null && language.isConfigurationSection(rootPath));
+    }
+
+    /**
+     * Texts the owner changed in the file of a language. In the active one they are also what players
+     * with another language see, because nobody translated them.
+     */
+    private Set<String> ownTexts(String locale) {
+        return ownTexts.computeIfAbsent(locale, ignored -> {
+            YamlConfiguration language = languages.get(locale);
+            YamlConfiguration shipped = bundledLanguages.get(locale.toLowerCase(Locale.ROOT));
+            if (language == null || shipped == null) {
+                return Set.of();
+            }
+            Set<String> own = new HashSet<>();
+            for (String path : shipped.getKeys(true)) {
+                Object text = shipped.isConfigurationSection(path) ? null : language.get(path);
+                if (isTranslatableValue(text) && !text.equals(shipped.get(path))
+                        && !FormerDefaultTexts.bundled().contains(path, text)) {
+                    own.add(path);
+                }
+            }
+            return own;
+        });
     }
 
     private String findString(String path) {
-        YamlConfiguration active = languages.get(activeLocale);
-        if (active != null && active.isString(path)) {
-            return active.getString(path);
-        }
-        if (active != null && path.startsWith("MESSAGES.") && active.isString(path.substring(9))) {
-            return active.getString(path.substring(9));
-        }
-        YamlConfiguration fallback = languages.get(fallbackLocale);
-        if (fallback != null && fallback.isString(path)) {
-            return fallback.getString(path);
-        }
-        if (fallback != null && path.startsWith("MESSAGES.") && fallback.isString(path.substring(9))) {
-            return fallback.getString(path.substring(9));
-        }
-        return null;
+        return find(path, YamlConfiguration::isString, YamlConfiguration::getString);
     }
 
     private List<String> findStringList(String path) {
-        YamlConfiguration active = languages.get(activeLocale);
-        if (active != null && active.isList(path)) {
-            return active.getStringList(path);
+        return find(path, YamlConfiguration::isList, YamlConfiguration::getStringList);
+    }
+
+    private <T> T find(
+            String path,
+            BiPredicate<YamlConfiguration, String> has,
+            BiFunction<YamlConfiguration, String, T> get
+    ) {
+        String locale = viewerLocale();
+        if (!locale.equals(activeLocale)
+                && (!isOwnText(activeLocale, path) || isOwnText(locale, path))) {
+            T translated = read(locale, path, has, get);
+            if (translated != null) {
+                return translated;
+            }
         }
-        if (active != null && path.startsWith("MESSAGES.") && active.isList(path.substring(9))) {
-            return active.getStringList(path.substring(9));
+        T text = read(activeLocale, path, has, get);
+        return text != null ? text : read(fallbackLocale, path, has, get);
+    }
+
+    private <T> T read(
+            String locale,
+            String path,
+            BiPredicate<YamlConfiguration, String> has,
+            BiFunction<YamlConfiguration, String, T> get
+    ) {
+        YamlConfiguration language = languages.get(locale);
+        if (language == null) {
+            return null;
         }
-        YamlConfiguration fallback = languages.get(fallbackLocale);
-        if (fallback != null && fallback.isList(path)) {
-            return fallback.getStringList(path);
+        if (has.test(language, path)) {
+            return get.apply(language, path);
         }
-        if (fallback != null && path.startsWith("MESSAGES.") && fallback.isList(path.substring(9))) {
-            return fallback.getStringList(path.substring(9));
-        }
-        return null;
+        String inner = withoutMessages(path);
+        return has.test(language, inner) ? get.apply(language, inner) : null;
+    }
+
+    private boolean isOwnText(String locale, String path) {
+        Set<String> own = ownTexts(locale);
+        return own.contains(path) || own.contains(withoutMessages(path));
+    }
+
+    /** Some sections are at the top of the file although their texts are messages. */
+    private static String withoutMessages(String path) {
+        return path.startsWith("MESSAGES.") ? path.substring("MESSAGES.".length()) : path;
     }
 
     private YamlConfiguration loadAndSyncLocale(String locale, File target, YamlConfiguration defaults) {

@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.models.PvpKit;
 import com.bx.ultimateDonutSmp2.models.PvpMatch;
 import com.bx.ultimateDonutSmp2.storage.SchemaErrors;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -646,7 +647,8 @@ public class PvpMatchManager {
 
     private void send(org.bukkit.command.CommandSender target, String text) {
         if (target != null && text != null && !text.isBlank()) {
-            target.sendMessage(ColorUtils.toComponent(text));
+            Viewer.run(target instanceof Player player ? player : null,
+                    () -> target.sendMessage(ColorUtils.toComponent(text)));
         }
     }
 

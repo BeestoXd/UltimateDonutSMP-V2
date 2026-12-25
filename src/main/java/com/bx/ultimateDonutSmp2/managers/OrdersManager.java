@@ -36,6 +36,7 @@ import com.bx.ultimateDonutSmp2.utils.ItemSerializationUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import com.bx.ultimateDonutSmp2.utils.TaxUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -2741,9 +2742,9 @@ public class OrdersManager {
                 "{delivered}", String.valueOf(delivered),
                 "{requested}", String.valueOf(requested)
         };
-        owner.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault("ORDERS.OWNER_DELIVERY",
+        Viewer.run(owner, () -> owner.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault("ORDERS.OWNER_DELIVERY",
                 "&#00FC88{player} &7delivered &f{amount} {item} &7to your order. &8({delivered}/{requested})",
-                placeholders)));
+                placeholders))));
         PlayerSettingUtils.sendActionBar(plugin, owner, ColorUtils.toComponent(plugin.getConfigManager()
                 .getMessageOrDefault("ORDERS.OWNER_DELIVERY_ACTION_BAR",
                         "&#00FC88{player} &7delivered &f{amount} {item}", placeholders)));

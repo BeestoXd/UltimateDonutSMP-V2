@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.PvpManager;
 import com.bx.ultimateDonutSmp2.models.PvpRank;
 import com.bx.ultimateDonutSmp2.models.PvpStats;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -51,6 +52,10 @@ public class PvpExpansion extends PlaceholderExpansion {
 
     @Override
     public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
+        return Viewer.callFor(player, () -> answer(player, params));
+    }
+
+    private @Nullable String answer(OfflinePlayer player, @NotNull String params) {
         PvpManager pvp = plugin.getPvpManager();
         if (pvp == null) {
             return null;

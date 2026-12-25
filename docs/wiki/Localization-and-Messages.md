@@ -14,12 +14,25 @@ fallback for `en_US`. New installs never create one. Edit `MESSAGES` in the lang
 LANGUAGE:
   ACTIVE: en_US
   FALLBACK: en_US
+  PER-PLAYER: true
 ```
 
 `ACTIVE` is the file name without `.yml`. Missing keys fall back to `FALLBACK`, then to a
 hardcoded default, then to `missing language key: <path>`.
 
-Aliases work: `en`, `english`, `id`, `pt-BR`. Language is **server-wide** — no per-player locale.
+Aliases work: `en`, `english`, `id`, `pt-BR`.
+
+### Every player in their own language
+
+With `PER-PLAYER: true` a player reads menus, dialogs, and messages in the language that is set in
+their game, and a change there counts right away. Bedrock players have it too. New servers start with
+it, on a server that was updated it is off.
+
+- `de_at` and `de_ch` get `de_DE` if they have no file of their own. The same goes for every other language.
+- A player whose language has no file gets `ACTIVE`, and so does the console.
+- A text you changed in a YAML file or in the file of `ACTIVE` is what everybody sees. To translate it,
+  change it in the files of the other languages as well.
+- What is shown to all players in one place, for example a hologram, stays in `ACTIVE`.
 
 ## Bundled locales
 

@@ -29,7 +29,7 @@ overwriting it, and drops a copy of the previous version into `config-backups/<t
 
 | Section | Type | Contents |
 | :--- | :--- | :--- |
-| [`LANGUAGE`](#section-language) | section | 2 keys |
+| [`LANGUAGE`](#section-language) | section | 3 keys |
 | [`SAVED-LOCATIONS`](#section-saved-locations) | section | 2 keys |
 | [`PORTAL-SYSTEM`](#section-portal-system) | section | 5 keys |
 | [`SETTINGS`](#section-settings) | section | 22 keys |
@@ -77,6 +77,7 @@ overwriting it, and drops a copy of the previous version into `config-backups/<t
 | :--- | :--- | :--- | :--- | :--- |
 | `LANGUAGE.ACTIVE` | `string` | Any text | `en_US` | Active. |
 | `LANGUAGE.FALLBACK` | `string` | Any text | `en_US` | Supplies any message the active language is missing |
+| `LANGUAGE.PER-PLAYER` | `boolean` | `true`, `false` | `true` | Shows every player the texts in the language of their game, if there is a file for it in the languages folder. Everybody else and the console get ACTIVE. A text you changed in the file of ACTIVE or in another config file is shown to everybody the way you wrote it, unless you also changed it in the file of their language. |
 
 <details>
 <summary>Default <code>LANGUAGE</code> block as shipped</summary>
@@ -93,6 +94,11 @@ LANGUAGE:
   # Supplies any message the active language is missing
   # Available options: Any valid string text
   FALLBACK: en_US
+  # Shows every player the texts in the language of their game, if there is a file for it in the
+  # languages folder. Everybody else and the console get ACTIVE. A text you changed in the file of
+  # ACTIVE or in another config file is shown to everybody the way you wrote it, unless you also
+  # changed it in the file of their language. Available options: true, false
+  PER-PLAYER: true
 ```
 
 </details>

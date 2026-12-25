@@ -3,11 +3,13 @@ package com.bx.ultimateDonutSmp2.managers;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.*;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class ClearLagManager {
 
@@ -212,25 +214,23 @@ public class ClearLagManager {
     }
 
     public void broadcastCountdown(int seconds) {
-        String msg = plugin.getConfigManager().getMessage("ENTITY-SWEEP.COUNTDOWN",
-                "{seconds}", String.valueOf(seconds));
-        broadcastToSubscribedPlayers(msg);
+        broadcastToSubscribedPlayers(() -> plugin.getConfigManager().getMessage("ENTITY-SWEEP.COUNTDOWN",
+                "{seconds}", String.valueOf(seconds)));
     }
 
     public void broadcastSuccess(int total) {
-        String msg = plugin.getConfigManager().getMessage("ENTITY-SWEEP.SUCCESS",
-                "{total}", String.valueOf(total));
-        broadcastToSubscribedPlayers(msg);
+        broadcastToSubscribedPlayers(() -> plugin.getConfigManager().getMessage("ENTITY-SWEEP.SUCCESS",
+                "{total}", String.valueOf(total)));
     }
 
-    private void broadcastToSubscribedPlayers(String message) {
+    private void broadcastToSubscribedPlayers(Supplier<String> message) {
         for (Player player : Bukkit.getOnlinePlayers()) {
             PlayerData data = plugin.getPlayerDataManager().get(player);
             if (data != null && !data.isClearEntitiesMessagesEnabled()) {
                 continue;
             }
 
-            player.sendMessage(ColorUtils.toComponent(message));
+            Viewer.tell(player, message);
         }
     }
 }

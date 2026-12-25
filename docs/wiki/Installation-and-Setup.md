@@ -90,7 +90,8 @@ set it, deaths fall back to vanilla respawn.
 
 Then:
 
-- Pick a language with `LANGUAGE.ACTIVE` in [config.yml](Config-config.yml).
+- Pick a language with `LANGUAGE.ACTIVE` in [config.yml](Config-config.yml). `LANGUAGE.PER-PLAYER` shows every
+  player the language of their own game instead.
 - Turn features on or off with `/ultimatedonutsmp2 features` or `FEATURES.<KEY>.ENABLED`.
 - If this server is part of a network, fill in [database.yml](Config-database.yml) and
   [network.yml](Config-network.yml) before you open the doors.

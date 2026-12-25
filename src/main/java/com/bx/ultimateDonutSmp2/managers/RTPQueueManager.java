@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -526,7 +527,7 @@ public class RTPQueueManager {
     }
 
     private void sendMessage(Player player, String messageKey, String fallback, String... replacements) {
-        String message = formatQueueMessage(messageKey, fallback, replacements);
+        String message = Viewer.call(player, () -> formatQueueMessage(messageKey, fallback, replacements));
         if (message == null || message.isBlank()) {
             return;
         }
@@ -537,7 +538,7 @@ public class RTPQueueManager {
         if (player == null || !player.isOnline() || !canSendActionBar()) {
             return;
         }
-        String message = formatQueueMessage(messageKey, fallback, replacements);
+        String message = Viewer.call(player, () -> formatQueueMessage(messageKey, fallback, replacements));
         if (message == null || message.isBlank()) {
             return;
         }

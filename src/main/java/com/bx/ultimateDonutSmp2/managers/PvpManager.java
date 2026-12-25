@@ -12,6 +12,7 @@ import com.bx.ultimateDonutSmp2.utils.ItemSerializationUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.LocationUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -1485,13 +1486,13 @@ public class PvpManager {
         if (text == null || text.isBlank()) {
             return;
         }
-        String rendered = ColorUtils.toComponent(text);
-        plugin.getSpigotScheduler().forEachOnlinePlayer(online -> online.sendMessage(rendered));
+        plugin.getSpigotScheduler().forEachOnlinePlayer(online -> online.sendMessage(ColorUtils.toComponent(text)));
     }
 
     private void send(CommandSender target, String text) {
         if (target != null && text != null && !text.isBlank()) {
-            target.sendMessage(ColorUtils.toComponent(text));
+            Viewer.run(target instanceof Player player ? player : null,
+                    () -> target.sendMessage(ColorUtils.toComponent(text)));
         }
     }
 

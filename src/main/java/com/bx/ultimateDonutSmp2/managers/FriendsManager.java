@@ -4,11 +4,13 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.FollowEntry;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class FriendsManager {
@@ -123,12 +125,12 @@ public class FriendsManager {
         String senderName = plugin.getHideManager() != null
                 ? plugin.getHideManager().publicName(follower)
                 : follower.getName();
-        onlineTarget.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+        Viewer.run(onlineTarget, () -> onlineTarget.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                 "FRIENDS.FOLLOW_ALERT_RECEIVED",
                 "&e&lFollow &7» &b{player} &7is now following you.",
                 "{player}", senderName,
                 "{follower}", senderName
-        ), onlineTarget));
+        ), onlineTarget)));
     }
 
     public boolean unfollowPlayer(Player follower, UUID followedUuid) {
@@ -275,12 +277,13 @@ public class FriendsManager {
 
         // Notify online followers
         Map<UUID, FollowEntry> followers = getFollowersMap(playerUuid);
-        String joinMsg = plugin.getConfigManager().getMessage("FRIENDS.JOIN_BROADCAST", "{player}", plugin.getHideManager().publicName(player));
+        Supplier<String> joinMsg = () -> plugin.getConfigManager().getMessage("FRIENDS.JOIN_BROADCAST", "{player}", plugin.getHideManager().publicName(player));
         for (FollowEntry entry : followers.values()) {
             if (entry.activityEnabled()) {
                 Player followerPlayer = Bukkit.getPlayer(entry.followerUuid());
                 if (followerPlayer != null && followerPlayer.isOnline()) {
-                    followerPlayer.sendMessage(ColorUtils.toComponent(joinMsg, followerPlayer));
+                    Viewer.run(followerPlayer, () -> followerPlayer.sendMessage(
+                            ColorUtils.toComponent(joinMsg.get(), followerPlayer)));
                 }
             }
         }
@@ -314,12 +317,13 @@ public class FriendsManager {
 
         // Notify online followers
         Map<UUID, FollowEntry> followers = getFollowersMap(playerUuid);
-        String quitMsg = plugin.getConfigManager().getMessage("FRIENDS.QUIT_BROADCAST", "{player}", plugin.getHideManager().publicName(player));
+        Supplier<String> quitMsg = () -> plugin.getConfigManager().getMessage("FRIENDS.QUIT_BROADCAST", "{player}", plugin.getHideManager().publicName(player));
         for (FollowEntry entry : followers.values()) {
             if (entry.activityEnabled()) {
                 Player followerPlayer = Bukkit.getPlayer(entry.followerUuid());
                 if (followerPlayer != null && followerPlayer.isOnline()) {
-                    followerPlayer.sendMessage(ColorUtils.toComponent(quitMsg, followerPlayer));
+                    Viewer.run(followerPlayer, () -> followerPlayer.sendMessage(
+                            ColorUtils.toComponent(quitMsg.get(), followerPlayer)));
                 }
             }
         }

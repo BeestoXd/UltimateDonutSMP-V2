@@ -60,7 +60,7 @@ This README is the quick reference. The full documentation set lives in [`docs/w
 | Detection tools | Spawn-stash bait, fake-player bait, alerts, bypass permissions, and crash protection |
 | Network | Redis staff chat and alerts, server-status menus, maintenance routing, Discord webhooks, and Lunar/Apollo support |
 | Operations | Automatic configuration sync and backups, feature toggles, setup tools, optimization controls, stats wipe, and guarded server wipe |
-| Localization | English, Spanish, Indonesian, Portuguese, German, French, Russian, and Simplified Chinese language packs |
+| Localization | English, Spanish, Indonesian, Portuguese, German, French, Russian, and Simplified Chinese, for the whole server or for every player in the language of their game |
 
 ## Screenshots
 

@@ -6,6 +6,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.SpawnerInstance;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -86,8 +87,8 @@ public class SpawnerCommand implements CommandExecutor {
         var result = plugin.getSpawnerManager().giveSpawner(target, args[2], amount);
         sender.sendMessage(ColorUtils.toComponent(result.message()));
         if (!sender.equals(target)) {
-            target.sendMessage(ColorUtils.toComponent("&aYou received &f" + NumberUtils.format(amount)
-                    + "x " + plugin.getSpawnerManager().getPlainTypeDisplayName(args[2]) + "&a."));
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent("&aYou received &f" + NumberUtils.format(amount)
+                    + "x " + plugin.getSpawnerManager().getPlainTypeDisplayName(args[2]) + "&a.")));
         }
         return true;
     }

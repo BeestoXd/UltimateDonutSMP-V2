@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
@@ -19,6 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Supplier;
 
 /**
  * Manages /tpa and /tpahere requests.
@@ -62,7 +64,7 @@ public class TPAManager {
 
         if (isBlockedByDuel(requester) || isBlockedByDuel(target)) {
             if (requester != null) {
-                requester.sendMessage(ColorUtils.toComponent("&cyou cannot use TPA during a duel."));
+                Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent("&cyou cannot use TPA during a duel.")));
             }
             return false;
         }
@@ -77,7 +79,7 @@ public class TPAManager {
 
         if (isBlockedByDuel(requester) || isBlockedByDuel(target)) {
             if (requester != null) {
-                requester.sendMessage(ColorUtils.toComponent("&cyou cannot use TPA during a duel."));
+                Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent("&cyou cannot use TPA during a duel.")));
             }
             return false;
         }
@@ -689,9 +691,9 @@ public class TPAManager {
         Player target = Bukkit.getPlayer(request.target());
         String targetName = target != null ? publicName(target) : "this player";
         String requestType = request.tpaHere() ? "/tpahere" : "/tpa";
-        requester.sendMessage(ColorUtils.toComponent(
+        Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent(
                 "&7Your &b" + requestType + "&7 request to &f" + targetName + "&7 was cleared because " + reason
-        ));
+        )));
     }
 
     private boolean tryAutoAcceptPendingRequest(UUID targetUuid, boolean tpaHere) {
@@ -728,13 +730,13 @@ public class TPAManager {
             return;
         }
         String requestType = request.tpaHere() ? "/tpahere" : "/tpa";
-        target.sendMessage(ColorUtils.toComponent(
+        Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(
                 "&7Auto-accepting &b" + requestType + "&7 request from &f" + publicName(requester) + "&7."
-        ));
-        requester.sendMessage(ColorUtils.toComponent(
+        )));
+        Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent(
                 "&7" + publicName(target) + " accepts &b" + requestType + "&7 requests automatically. "
                         + "Your request is being processed."
-        ));
+        )));
 
         plugin.getSpigotScheduler().runEntity(target, () -> {
             autoAccepting.remove(request);
@@ -769,47 +771,47 @@ public class TPAManager {
 
         Player requester = Bukkit.getPlayer(request.requester());
         if (requester == null || !requester.isOnline()) {
-            target.sendMessage(ColorUtils.toComponent("&cRequester is no longer online."));
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent("&cRequester is no longer online.")));
             return false;
         }
 
         if (isBlockedByDuel(target) || isBlockedByDuel(requester)) {
-            target.sendMessage(ColorUtils.toComponent("&cyou cannot use TPA during a duel."));
-            requester.sendMessage(ColorUtils.toComponent("&cyou cannot use TPA during a duel."));
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent("&cyou cannot use TPA during a duel.")));
+            Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent("&cyou cannot use TPA during a duel.")));
             return false;
         }
 
         boolean targetCombat = isBlockedByCombat(target);
         boolean requesterCombat = isBlockedByCombat(requester);
         if (targetCombat || requesterCombat) {
-            String blockMsg = plugin.getCombatManager() != null
+            Supplier<String> blockMsg = () -> plugin.getCombatManager() != null
                     ? plugin.getCombatManager().getBlockMessage()
                     : "&cThat command has to wait until you are out of combat.";
             if (targetCombat) {
-                target.sendMessage(ColorUtils.toComponent(blockMsg));
+                Viewer.tell(target, blockMsg);
             } else {
-                target.sendMessage(ColorUtils.toComponent("&cThat player is in a fight right now."));
+                Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent("&cThat player is in a fight right now.")));
             }
             if (requesterCombat) {
-                requester.sendMessage(ColorUtils.toComponent(blockMsg));
+                Viewer.tell(requester, blockMsg);
             } else {
-                requester.sendMessage(ColorUtils.toComponent("&cThat player is in a fight right now."));
+                Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent("&cThat player is in a fight right now.")));
             }
             return false;
         }
 
         if (request.tpaHere()) {
             plugin.getTeleportManager().queue(target, requester.getLocation(), "TPAHERE", null);
-            target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.HERE-ACCEPTED",
-                    "{player}", publicName(requester))));
-            requester.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.TARGET-SAID-YES-HERE",
-                    "{player}", publicName(target))));
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.HERE-ACCEPTED",
+                    "{player}", publicName(requester)))));
+            Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.TARGET-SAID-YES-HERE",
+                    "{player}", publicName(target)))));
         } else {
             plugin.getTeleportManager().queue(requester, target.getLocation(), "TPA", null);
-            target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.ACCEPTED",
-                    "{player}", publicName(requester))));
-            requester.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.TARGET-SAID-YES",
-                    "{player}", publicName(target))));
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.ACCEPTED",
+                    "{player}", publicName(requester)))));
+            Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("TPA.TARGET-SAID-YES",
+                    "{player}", publicName(target)))));
         }
 
         SoundUtils.play(plugin, target, plugin.getConfigManager().getSound("TPA.CONFIRM"),

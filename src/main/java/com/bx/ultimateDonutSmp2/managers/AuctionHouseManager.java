@@ -17,6 +17,7 @@ import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.TaxUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -648,14 +649,13 @@ public final class AuctionHouseManager {
                 "{price}", NumberUtils.format(result.orderPayout()),
                 "{price_formatted}", plugin.getCurrencyManager().formatMoney(result.orderPayout())
         };
-        seller.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+        Viewer.run(seller, () -> seller.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                 "AUCTION_HOUSE.SOLD_TO_ORDER",
                 "&fAn order pays more than you asked: {amount} {item} sold for &a$ &f{price}",
-                placeholders)));
-        PlayerSettingUtils.sendActionBar(plugin, seller, plugin.getConfigManager().getMessageOrDefault(
-                "AUCTION_HOUSE.SOLD_TO_ORDER_ACTION_BAR",
-                "&f{amount} {item} sold for &a$ &f{price}",
-                placeholders));
+                placeholders))));
+        Viewer.run(seller, () -> PlayerSettingUtils.sendActionBar(plugin, seller, plugin.getConfigManager()
+                .getMessageOrDefault("AUCTION_HOUSE.SOLD_TO_ORDER_ACTION_BAR",
+                        "&f{amount} {item} sold for &a$ &f{price}", placeholders)));
         AuctionHouseSounds.play(seller, plugin, AuctionHouseSounds.BOUGHT_YOUR_ITEM);
     }
 
@@ -1415,6 +1415,10 @@ public final class AuctionHouseManager {
         )) {
             return;
         }
+        Viewer.run(seller, () -> tellSeller(seller, listing, buyerName));
+    }
+
+    private void tellSeller(Player seller, AuctionListing listing, String buyerName) {
         String message = plugin.getConfigManager().getMessageOrDefault(
                 "AUCTION_HOUSE.ITEM_SOLD",
                 "&#00FC88{buyer} &7bought your {item} for &#00FC88${price}",

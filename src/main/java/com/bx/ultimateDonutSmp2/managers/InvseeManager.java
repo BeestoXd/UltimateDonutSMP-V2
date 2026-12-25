@@ -7,6 +7,7 @@ import com.bx.ultimateDonutSmp2.invsee.InvseeHolder;
 import com.bx.ultimateDonutSmp2.invsee.InvseeSession;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -296,13 +297,13 @@ public class InvseeManager {
         }
 
         if (shouldNotifyTarget()) {
-            target.sendMessage(ColorUtils.toComponent(formatMessage(
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(formatMessage(
                     "TARGET-NOTIFY",
                     "&eYour inventory is being viewed by staff.",
                     "{viewer}", viewer.getName(),
                     "{player}", viewer.getName(),
                     "{mode}", editable ? "Editable" : "Read-only"
-            )));
+            ))));
         }
 
         if (shouldLogUsage()) {

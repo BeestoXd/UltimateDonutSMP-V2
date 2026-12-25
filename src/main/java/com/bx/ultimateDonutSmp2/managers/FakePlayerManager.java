@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.FakePlayerSkinPolicy;
 import com.bx.ultimateDonutSmp2.utils.FakePlayerSpawnTarget;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -34,6 +35,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -803,7 +805,7 @@ public class FakePlayerManager {
         fakePlayer.alertCooldowns().put(suspected.getUniqueId(), now);
 
         Location location = suspected.getLocation();
-        List<String> lines = messageList("ALERT", List.of(
+        Supplier<List<String>> lines = () -> messageList("ALERT", List.of(
                 "&8[&cFakePlayer&8] &f{player} &7tracked bait &f{fakeplayer}&7 through blocks.",
                 "&7Location: &f{world} {x}, {y}, {z} &8| &7created by: &f{creator}"
         ),
@@ -825,12 +827,12 @@ public class FakePlayerManager {
                 continue;
             }
             if (notified.add(staff.getUniqueId())) {
-                sendClickableAlert(staff, suspected, lines);
+                Viewer.run(staff, () -> sendClickableAlert(staff, suspected, lines.get()));
             }
         }
 
         if (logToConsole) {
-            plugin.getLogger().warning(ColorUtils.strip(String.join(" ", lines)));
+            plugin.getLogger().warning(ColorUtils.strip(String.join(" ", Viewer.call(null, lines))));
         }
     }
 

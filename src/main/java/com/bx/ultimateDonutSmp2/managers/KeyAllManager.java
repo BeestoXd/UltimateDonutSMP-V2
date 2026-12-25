@@ -6,6 +6,7 @@ import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -384,6 +385,10 @@ public class KeyAllManager {
     }
 
     private void notifyPlayer(Player player, SelectedKeyReward reward) {
+        Viewer.run(player, () -> showReward(player, reward));
+    }
+
+    private void showReward(Player player, SelectedKeyReward reward) {
         if (player == null || !player.isOnline()) {
             return;
         }

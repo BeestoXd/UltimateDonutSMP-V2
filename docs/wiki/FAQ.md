@@ -432,7 +432,8 @@ There is no shipped `messages.yml`. Player-facing text lives under `MESSAGES` in
 `languages/<LANGUAGE.ACTIVE>.yml`. A leftover file from an older install is only a last-resort
 fallback for keys the language files do not define — and every bundled key is defined.
 
-See [Localization & Messages](Localization-and-Messages).
+See [Localization & Messages](Localization-and-Messages). With `LANGUAGE.PER-PLAYER` every player gets the file
+of their own language.
 
 ---
 

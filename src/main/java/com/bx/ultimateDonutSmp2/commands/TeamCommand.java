@@ -10,6 +10,7 @@ import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -20,6 +21,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 public class TeamCommand implements CommandExecutor {
 
@@ -162,6 +164,10 @@ public class TeamCommand implements CommandExecutor {
 
     /** The clickable invite line, for an invite from this server or another one. */
     public void showInvite(Player target, String teamName) {
+        Viewer.run(target, () -> showInviteLine(target, teamName));
+    }
+
+    private void showInviteLine(Player target, String teamName) {
         String joinCommand = "/team join " + teamName;
         TextComponent inviteMessage = ColorUtils.toBaseComponent(
                 plugin.getConfigManager().getMessage("TEAM.INVITE-LINE", "{team}", teamName));
@@ -207,16 +213,18 @@ public class TeamCommand implements CommandExecutor {
         send(player, plugin.getConfigManager().getMessage("TEAM.JOINED", "{team}", resolvedTeamName));
 
         if (team != null) {
-            String broadcast = plugin.getConfigManager().getMessage("TEAM.JOIN-BROADCAST", "{player}", publicName(player));
+            Supplier<String> broadcast = () -> plugin.getConfigManager().getMessage(
+                    "TEAM.JOIN-BROADCAST", "{player}", publicName(player));
             for (UUID memberUuid : team.getMemberUuids()) {
                 Player member = Bukkit.getPlayer(memberUuid);
                 if (member != null && !member.getUniqueId().equals(player.getUniqueId())) {
-                    member.sendMessage(ColorUtils.toComponent(broadcast));
+                    Viewer.tell(member, broadcast);
                 }
             }
             if (plugin.getCrossServerManager() != null) {
                 plugin.getCrossServerManager().announceTeamLine(
-                        team.getName(), player.getUniqueId(), ColorUtils.toBaseComponent(broadcast));
+                        team.getName(), player.getUniqueId(),
+                        ColorUtils.toBaseComponent(Viewer.call(null, broadcast)));
             }
         }
     }
