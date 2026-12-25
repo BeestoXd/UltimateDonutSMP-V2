@@ -1,7 +1,7 @@
 META:
   NAME: "Português (Brasil)"
   # Goes up when an update brings better translations. Leave it as it is.
-  VERSION: 1
+  VERSION: 2
 ORDERS:
   DISABLED: "&cOs pedidos estão desativados."
   RELOADED: "&aConfiguração de pedidos recarregada."
@@ -3272,7 +3272,6 @@ BUILTIN:
   5261739a3d1cfe82bcfc: "&aQualquer um"
   6ccd3a39420e2ba63822: "&eCandidate-se ao rank de mídia"
   70269d2ea886a294fad2: "&7Apply the search box.\n&8Example: &fprice"
-  42a616d946e249a8b5b8: "&7Tem certeza de que quer"
   6d565b7d3576395572a3: "&aArena boundary saved."
   b16ac78b14b97495d8ff: "&aArena lobby set to where you are standing."
   9163d58cdeae17f118d4: "&aArena spawn set to where you are standing."
@@ -3382,7 +3381,6 @@ BUILTIN:
   8f20a2fb431926abc667: "&eClique para coletar"
   40e1df09f4b5441f3f67: "&7&oClique para coletar os itens"
   373d630762f5a6529c1b: "&aClique para confirmar &7(o dinheiro fica reservado)"
-  f7f87a9bc5a007b7f5a6: "&7Clique para confirmar a sua morte."
   5643ae016c393f0d144f: "&7Clique para confirmar estes encantamentos"
   93e2f96d6dd2bfe63537: "&fClique para criar um pedido"
   e14ace54a8ab5eaee7a9: "&7Clique para trocar de categoria"
@@ -4603,6 +4601,7 @@ BUILTIN:
   647db4c61a3ea6b6df04: "&cThis subcommand requires a player sender."
   b8ecf77178c1fef4d4bd: "&cthis subcommand requires a player sender."
   8785cdef4f0e52663e4d: "&7This view is mirroring the target's"
+  0e5a9fd7c0de531737d4: "&7Seu personagem vai morrer."
   651ae57bc9799f8f9d90: "&eThose rank groups were not in LuckPerms."
   adf2199ad93b59f3457f: "&7Throw away the edits that were not saved."
   e6423b25370c68f29bbe: "&e&lSincronizar tier"
@@ -4613,7 +4612,6 @@ BUILTIN:
   a4aaa48f6f2dd979e40c: "&#00A4FCDica: &fguarde o saque raro para trocar."
   7426242eb579ef59217b: "&#00A4FCDica: &fsó se teletransporte até"
   56523e99b664977f287a: "&#00A4FCDica: &fsó se teletransporte até"
-  837547a1a242c1f79e86: "&7que seu personagem morra?"
   702e3dd0a17ce1f46e6f: "&7Para oferecer uma recompensa:"
   b471903ff0380cfdd1c6: "&cToggle must be &ftrue &cor &ffalse&c."
   68ffb18fe52586f220f3: "&fLigue opções pessoais como"
@@ -4828,6 +4826,7 @@ BUILTIN:
   b48a1df9150c2e7d1554: "&asim"
   1540f27057c747932ab9: "&fSim, pode seguir"
   41b6f687578a44fb1d91: "&o&7Sim, pode ir"
+  c05dbac7f331d836227c: "&7Sim, quero renascer"
   08b041935798fbf6fd6f: "Você"
   b44b0f14aca54c7ba4c4: "&cVocê já entrou no FFA."
   6652facdf5e548a3b7b6: "&evocê já pediu empate."

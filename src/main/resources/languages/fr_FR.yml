@@ -1,7 +1,7 @@
 META:
   NAME: "Français"
   # Goes up when an update brings better translations. Leave it as it is.
-  VERSION: 1
+  VERSION: 2
 ORDERS:
   DISABLED: "&cLes commandes sont désactivées."
   RELOADED: "&aConfiguration des commandes rechargée."
@@ -3268,7 +3268,6 @@ BUILTIN:
   5261739a3d1cfe82bcfc: "&aTout le monde"
   6ccd3a39420e2ba63822: "&eDemander le grade média"
   70269d2ea886a294fad2: "&7Apply the search box.\n&8Example: &fprice"
-  42a616d946e249a8b5b8: "&7Es-tu sûr de vouloir que"
   6d565b7d3576395572a3: "&aArena boundary saved."
   b16ac78b14b97495d8ff: "&aArena lobby set to where you are standing."
   9163d58cdeae17f118d4: "&aArena spawn set to where you are standing."
@@ -3378,7 +3377,6 @@ BUILTIN:
   8f20a2fb431926abc667: "&eClique pour récupérer"
   40e1df09f4b5441f3f67: "&7&oClique pour récupérer les objets"
   373d630762f5a6529c1b: "&aClique pour confirmer &7(l'argent est mis de côté)"
-  f7f87a9bc5a007b7f5a6: "&7Clique pour confirmer ta mort."
   5643ae016c393f0d144f: "&7Clique pour confirmer ces enchantements"
   93e2f96d6dd2bfe63537: "&fClique pour créer une commande"
   e14ace54a8ab5eaee7a9: "&7Clique pour changer de catégorie"
@@ -4599,6 +4597,7 @@ BUILTIN:
   647db4c61a3ea6b6df04: "&cThis subcommand requires a player sender."
   b8ecf77178c1fef4d4bd: "&cthis subcommand requires a player sender."
   8785cdef4f0e52663e4d: "&7This view is mirroring the target's"
+  0e5a9fd7c0de531737d4: "&7Ton personnage va mourir."
   651ae57bc9799f8f9d90: "&eThose rank groups were not in LuckPerms."
   adf2199ad93b59f3457f: "&7Throw away the edits that were not saved."
   e6423b25370c68f29bbe: "&e&lSynchro du tier"
@@ -4609,7 +4608,6 @@ BUILTIN:
   a4aaa48f6f2dd979e40c: "&#00A4FCConseil : &fgarde le butin rare pour l'échanger."
   7426242eb579ef59217b: "&#00A4FCConseil : &fne te téléporte que vers"
   56523e99b664977f287a: "&#00A4FCConseil : &fne te téléporte que vers"
-  837547a1a242c1f79e86: "&7ton personnage meure ?"
   702e3dd0a17ce1f46e6f: "&7Pour mettre une prime :"
   b471903ff0380cfdd1c6: "&cToggle must be &ftrue &cor &ffalse&c."
   68ffb18fe52586f220f3: "&fRègle tes options comme"
@@ -4824,6 +4822,7 @@ BUILTIN:
   b48a1df9150c2e7d1554: "&aoui"
   1540f27057c747932ab9: "&fOui, vas-y"
   41b6f687578a44fb1d91: "&o&7Oui, continuer"
+  c05dbac7f331d836227c: "&7Oui, fais-moi réapparaître"
   08b041935798fbf6fd6f: "Toi"
   b44b0f14aca54c7ba4c4: "&cTu es déjà en FFA."
   6652facdf5e548a3b7b6: "&etu as déjà demandé l'égalité."
