@@ -6,7 +6,7 @@
 
 <p align="center">
   Free Paper, Purpur, Pufferfish, Spigot, and Folia plugin for DonutSMP-style Minecraft servers.
-  Economy, PvP, marketplace, staff tools, menus, and network utilities in one production-focused plugin.
+  Economy, player market, PvP, menus, staff tools and network features in one jar.
 </p>
 
 <p align="center">
@@ -18,9 +18,9 @@
 
 ## Overview
 
-UltimateDonutSmp V2 is a complete Paper Minecraft server plugin built for DonutSMP-style survival networks. It combines player economy, teams, homes, warps, random teleport, shop, sell, worth, crates, shards, PvP systems, staff utilities, network communication, and GUI-driven workflows into one plugin.
+UltimateDonutSmp V2 runs a DonutSMP-style survival server from one plugin: money and shards, shops, the Auction House and Orders, homes, warps and random teleport, duels and FFA, crates, spawners, and the staff tools around them.
 
-The goal is to reduce the number of separate plugins required for a modern SMP server while keeping configuration, player data, permissions, placeholders, and staff operations consistent across the entire server experience.
+Everything shares one set of config files, one database, and one permission tree, so there are fewer separate plugins to keep in step. Features you don't want can be switched off with `/ultimatedonutsmp2 features`.
 
 ## Documentation
 
@@ -48,18 +48,19 @@ This README is the quick reference. The full documentation set lives in [`docs/w
 
 | Area | Included systems |
 | --- | --- |
-| Platforms | One jar for Paper, Purpur, Pufferfish, Spigot and Folia, with compatibility checks against the latest published APIs |
-| Economy | Money, shards, player payments, Vault provider, shop, sell workflows, sell multipliers, worth browser, and sell history |
-| Marketplaces | Auction House, Orders board, category filters, claims, delivery, and search |
-| Player systems | Teams, friends/follows, homes, warps, private messages, ignore lists, profiles, settings, and custom Ender Chests |
+| Platforms | One jar for Paper, Purpur, Pufferfish, Spigot and Folia. It checks the Minecraft version when it starts |
+| Economy | Money, shards, player payments, a configurable tax (2% on new servers), Vault provider, shop with Quick Buy, sell menus, sell multipliers, worth browser, and sell history |
+| Marketplaces | Auction House and Orders board with search, category filters, claims, and delivery. On new servers `/sell` goes to a player's order first when that pays more |
+| Menus | Dialog API screens on Paper and Folia, the same screens as chests on Spigot, and Bedrock forms with Floodgate |
+| Player systems | Friends/follows, homes, warps, private messages, ignore lists, profiles, settings, custom Ender Chests, and teams (off until you enable them) |
 | Progression | Stats, playtime, leaderboards, scoreboards, tablists, bounties, and PlaceholderAPI expansions |
 | Teleportation | Spawn, AFK areas, TPA, RTP, portals, cuboid triggers, teleport areas, and safe-location checks |
-| PvP | Duels, private invites, map queues, FFA instances, arena rollback, fast crystals, and combat handling |
+| PvP | Duels, private invites, map queues, FFA instances, arena rollback, fast crystals, combat handling, and a ranked arena with Elo and kits (ships off) |
 | Custom content | Crates, virtual keys, Donut-style spawners, amethyst tools, enchantment GUI, filters, and configurable menus |
 | Staff and moderation | Staff mode, freeze, vanish, hide/disguise, invsee, ecsee, punishments, alts, reports, helpop, and anvil moderation |
 | Detection tools | Spawn-stash bait, fake-player bait, alerts, bypass permissions, and crash protection |
-| Network | Redis staff chat and alerts, server-status menus, maintenance routing, Discord webhooks, and Lunar/Apollo support |
-| Operations | Automatic configuration sync and backups, feature toggles, setup tools, optimization controls, stats wipe, and guarded server wipe |
+| Network | Balances, homes, warps, teams, auctions, crate keys and Ender Chests shared between servers, with messages, teleport requests, payments and staff commands that reach players on any of them. Also server-status menus, maintenance routing, Discord webhooks, and Lunar/Apollo support |
+| Operations | Config updates with backups, feature toggles, setup tools, import from UltimateDonutSMP v1, optimization controls, stats wipe, and guarded server wipe |
 | Localization | English, Spanish, Indonesian, Portuguese, German, French, Russian, and Simplified Chinese, for the whole server or for every player in the language of their game |
 
 ## Screenshots
@@ -119,10 +120,11 @@ Gameplay clips:
 | Java client | **1.21.6 or newer.** 1.21.5 and older cannot render Dialog API menus. Block those versions on the proxy or ViaVersion. See [Dialog API & older clients](docs/wiki/Dialog-API-and-Older-Clients.md). |
 | Bedrock (Geyser) | Supported. Menus open as chests and forms. Install **Floodgate** as well, behind a proxy also on every server. See [Bedrock players](docs/wiki/Bedrock-Players.md). |
 | Hard dependencies | PlaceholderAPI and ProtocolLib (declared under `depend` in `plugin.yml`; the plugin will not load without them). On Minecraft 26.4 and 26.4.1, use the [ProtocolLib dev build](docs/wiki/Installation-and-Setup.md#protocollib-on-minecraft-264): the 5.4.0 release can't read items there, so players don't see what their items are worth. Spigot needs a file of its own. |
-| Default storage | SQLite, bundled through the shaded JDBC driver |
-| Alternative storage | MySQL or MongoDB |
-| Optional network layer | Redis for cross-server staff chat, alerts, maintenance, reports, helpop, and server status |
-| Build environment | Maven available as `mvn`, internet access, and a JDK 21 or newer toolchain (CI builds on JDK 25) |
+| Default storage | SQLite, no setup needed |
+| Alternative storage | MySQL (or MariaDB) and MongoDB. Several servers that share player data need MySQL |
+| Optional network layer | Redis, for shared balances, cross-server chat, teleport requests, duels, staff chat, alerts, and maintenance |
+| Internet access | The server downloads the database drivers from the `libraries` list in `plugin.yml` the first time it starts with the plugin |
+| Build environment | Maven available as `mvn`, internet access, and JDK 25. The Paper API the plugin compiles against is built for Java 25, so older JDKs can't read it |
 
 Required plugins (the server will not enable UltimateDonutSmp V2 without them):
 
@@ -131,18 +133,21 @@ Required plugins (the server will not enable UltimateDonutSmp V2 without them):
 
 Optional integrations:
 
-- LuckPerms
-- Vault
-- Apollo
-- SkinsRestorer
-- Multiverse-Core
-- floodgate
-- Simple Voice Chat (`voicechat`)
+| Plugin | What it adds |
+| --- | --- |
+| Vault | Other plugins can read and change money balances |
+| LuckPerms | Rank prefixes in chat and tab list, and a tab list that follows rank changes |
+| SkinsRestorer | Skins for disguises, fake players, and tab list heads |
+| Geyser and Floodgate | Bedrock players, with forms made for them |
+| Simple Voice Chat (`voicechat`) | Consent menu for the microphone, `/vcmute`, and `/vcunmute` |
+| Apollo | Teammate overlay and rich presence for Lunar Client |
+| WorldEdit or FAWE | Pastes the schematic when the ranked arena resets |
+| Multiverse-Core | Load order only, nothing else changes |
 
-The plugin starts without the optional integrations. Their related permission, economy, client, skin, world, voice chat, and Bedrock features activate only when the corresponding plugin is installed.
+The plugin starts without any of them. More in [Placeholders & Integrations](docs/wiki/Placeholders-and-Integrations.md).
 
 > [!WARNING]
-> **Minecraft 1.21.5 and older clients cannot use this plugin's menus.** UltimateDonutSMP V2 uses Mojang's native [Dialog API](https://minecraft.wiki/w/Dialog), added in Java Edition 1.21.6. Those screens are drawn by the Minecraft client itself. A 1.21.5 (or older) client — typically joining through ViaVersion or ViaBackwards — shows a broken, unusable layout. Commands such as `/ah`, `/menu`, `/homes`, `/pay`, and `/settings` will not present a working screen.
+> **Minecraft 1.21.5 and older clients cannot use this plugin's menus.** UltimateDonutSMP V2 uses Mojang's native [Dialog API](https://minecraft.wiki/w/Dialog), added in Java Edition 1.21.6. Those screens are drawn by the Minecraft client itself. A 1.21.5 (or older) client that joins through ViaVersion or ViaBackwards shows a broken, unusable layout. Commands such as `/ah`, `/menu`, `/homes`, `/pay`, and `/settings` will not present a working screen.
 >
 > This is not a plugin bug and cannot be fixed here. Other plugins that use Dialog API behave the same way. There is no switch per client: on Paper and Folia dialogs are sent to every player. On Spigot, and with `ENABLED: false` in `dialog.yml`, everybody gets chest menus instead.
 >
@@ -164,25 +169,22 @@ Or run Maven directly:
 mvn clean package
 ```
 
-The build compiles the codebase against the target API and packages a single unified JAR that automatically detects and adapts to Paper, Purpur, Pufferfish, Spigot, or Folia at runtime.
-
-Generated artifact is saved to the `target/` directory:
-
-- `UltimateDonutSmp2-1.1.jar` (shaded JAR)
+Both run the unit tests and write `target/UltimateDonutSmp2-1.1.jar`. That one jar works on Paper, Purpur, Pufferfish, Spigot, and Folia. Don't use `original-UltimateDonutSmp2-1.1.jar` next to it, because Adventure is missing from that file.
 
 ## Installation
 
-1. Stop the Minecraft server.
-2. Place the plugin jar into the server `plugins/` directory.
-3. Start the server once so the default configuration files are generated.
-4. Configure storage in `database.yml`.
-5. Review the core gameplay files such as `config.yml`, `menus.yml`, `shop.yml`, `worth.yml`, `rtp.yml`, and `languages/<locale>.yml`.
-6. Restart the server after first setup.
+1. Get the jar. The [latest release](https://github.com/BeestoXd/UltimateDonutSMP-V2/releases/latest) is the stable one. Versions ending in `-pre` on the [releases page](https://github.com/BeestoXd/UltimateDonutSMP-V2/releases) are nightly builds of `main`.
+2. Stop the server and put the jar into `plugins/`, together with ProtocolLib and PlaceholderAPI.
+3. Start the server. The config files appear in `plugins/UltimateDonutSmp2/`.
+4. Stand where players should arrive and run `/setspawn`.
+5. For MySQL, MongoDB or Redis, fill in `database.yml` and restart. Everything else can be reloaded with `/ultimatedonutsmp2 reload`.
 
-For production networks, MySQL plus Redis is recommended. For a single-server setup, SQLite is usually enough.
+`/ultimatedonutsmp2 setup` shows what is still missing. SQLite is enough for a single server; a network needs MySQL and Redis, see [Installation & Setup](docs/wiki/Installation-and-Setup.md#sharing-balances-across-servers).
+
+If you come from UltimateDonutSMP v1, keep the old `plugins/UltimateDonutSmp` folder and run `/ultimatedonutsmp2 import v1`. Details are in the [FAQ](docs/wiki/FAQ.md#migrating-from-ultimatedonutsmp-v1).
 
 > [!WARNING]
-> Do not share private customer files, database credentials, Discord tokens, Redis passwords, or other sensitive server data.
+> Do not share database credentials, Discord tokens, Redis passwords, or other sensitive server data.
 
 ## Configuration
 
@@ -217,7 +219,7 @@ For production networks, MySQL plus Redis is recommended. For a single-server se
 | `hide.yml` | Identity scrambling, aliases, disguises, skins, cooldowns, bypass rules, GUI, and messages |
 | `database.yml` | SQLite, MySQL, MongoDB, and Redis connection settings |
 | `server-wipe.yml` | Guarded wipe targets, protected worlds, confirmation token lifetime, backups, and messages |
-| `discord.yml` | Discord webhook endpoints and event-specific webhook controls |
+| `discord.yml` | Discord webhook of the punishment log, with one embed per punishment type |
 | `anvil-moderation.yml` | Banned anvil words, punishments, and per-player moderation data |
 | `offenses.yml` | Preset offense rules, punishment types, and durations used by `/offend` |
 
@@ -232,25 +234,25 @@ Language files are stored under `languages/`:
 - `ru_RU.yml`
 - `zh_CN.yml`
 
-On startup and reload, missing bundled configuration paths are merged into existing files. Existing files are backed up under `config-backups/` before an automatic update. Live crate definitions, duel/FFA arenas, and deployment-specific network server entries are treated as user-managed data and are not restored after removal.
+An update adds the settings you don't have yet and first copies the old file to `config-backups/`. Values you already have stay as they are, and a new setting gets the value that keeps your server the way it was. Buttons, shop items, crates, arenas and network servers you deleted don't come back.
 
 ## Commands
 
-Commands can be disabled through their related feature toggle. Arguments in `<angle brackets>` are required; arguments in `[square brackets]` are optional. Every command has a dedicated permission node registered in `plugin.yml`. Most follow the `ultimatedonutsmp2.command.<command>` pattern; a few staff commands use a `ultimatedonutsmp2.staff.*` node instead, as listed below.
+Commands can be disabled through their related feature toggle. Arguments in `<angle brackets>` are required; arguments in `[square brackets]` are optional. Most commands need `ultimatedonutsmp2.command.<command>`. The punishment commands and a few other staff commands check a `ultimatedonutsmp2.staff.*` node instead, as listed below; for punishments, `ultimatedonutsmp2.command.<command>` works too, because it includes that node.
 
 | Command | Aliases | Usage | Permission Node |
 | --- | --- | --- | --- |
 | `/addmoney` | - | `/addmoney <player> <amount>` | `ultimatedonutsmp2.command.addmoney` |
 | `/addshards` | - | `/addshards <player> <amount>` | `ultimatedonutsmp2.command.addshards` |
-| `/afk` | - | `/afk` | `ultimatedonutsmp2.command.afk` |
+| `/afk` | - | `/afk [set]` | `ultimatedonutsmp2.command.afk` |
 | `/alts` | - | `/alts <player>` | `ultimatedonutsmp2.command.alts` |
 | `/amethysttool` | - | `/amethysttool give <player> <type> [duration]` or `/amethysttool reload` | `ultimatedonutsmp2.command.amethysttool` |
 | `/amod` | - | `/amod <add\|reload>` | `ultimatedonutsmp2.command.amod` |
-| `/arena` | `/duelarena` | `/arena <create\|delete\|setpos1\|setpos2\|setreturn\|setdisplay\|enable\|disable\|queue\|list\|reload>` | `ultimatedonutsmp2.command.arena` |
-| `/auctionhouse` | `/ah`, `/auction` | `/auctionhouse [sell\|my\|claims\|cancel\|limit\|fastbuy\|fastsell\|reload]` | `ultimatedonutsmp2.command.auctionhouse` |
+| `/arena` | `/duelarena` | `/arena <create\|delete\|setpos1\|setpos2\|setspawn1\|setspawn2\|setreturn\|setdisplay\|enable\|disable\|queue\|list\|reload>` | `ultimatedonutsmp2.command.arena` |
+| `/auctionhouse` | `/ah`, `/auction` | `/auctionhouse [sell\|my\|claims\|cancel\|limit\|search\|fastbuy\|fastsell\|reload]` | `ultimatedonutsmp2.command.auctionhouse` |
 | `/balance` | `/bal`, `/money` | `/balance [player]` | `ultimatedonutsmp2.command.balance` |
-| `/ban` | - | `/ban <player> [reason]` | `ultimatedonutsmp2.command.ban` |
-| `/blacklist` | - | `/blacklist <player> [reason]` | `ultimatedonutsmp2.command.blacklist` |
+| `/ban` | - | `/ban <player> [reason]` | `ultimatedonutsmp2.staff.punishments.ban` |
+| `/blacklist` | - | `/blacklist <player> [reason]` | `ultimatedonutsmp2.staff.punishments.blacklist` |
 | `/bounty` | - | `/bounty <add\|set\|info\|list> [player] [amount]` | `ultimatedonutsmp2.command.bounty` |
 | `/chat` | - | `/chat <help\|mute\|unmute\|delay\|clear>` | `ultimatedonutsmp2.command.chat` |
 | `/chatlog` | - | `/chatlog [player]` | `ultimatedonutsmp2.command.chatlog` |
@@ -290,7 +292,7 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/ignore` | `/block` | `/ignore <player\|list>` | `ultimatedonutsmp2.command.ignore` |
 | `/invsee` | `/inventorysee` | `/invsee <player>` or `/invsee reload` | `ultimatedonutsmp2.command.invsee` |
 | `/keys` | - | `/keys` | `ultimatedonutsmp2.command.keys` |
-| `/kick` | - | `/kick <player> [reason]` | `ultimatedonutsmp2.command.kick` |
+| `/kick` | - | `/kick <player> [reason]` | `ultimatedonutsmp2.staff.punishments.create` |
 | `/kill` | - | `/kill` | `ultimatedonutsmp2.command.kill` |
 | `/leaderboard` | `/lb`, `/top`, `/leaderboards`, `/baltop` | `/leaderboard [type]` | `ultimatedonutsmp2.command.leaderboard` |
 | `/leave` | - | `/leave` | `ultimatedonutsmp2.command.leave` |
@@ -299,7 +301,7 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/menu` | `/donut`, `/dialog` | `/menu` | `ultimatedonutsmp2.command.menu` |
 | `/meta` | `/farmingmeta` | `/meta` | `ultimatedonutsmp2.command.meta` |
 | `/msg` | `/message`, `/tell`, `/whisper`, `/w` | `/msg <player> <message>` | `ultimatedonutsmp2.command.msg` |
-| `/mute` | - | `/mute <player> [reason]` | `ultimatedonutsmp2.command.mute` |
+| `/mute` | - | `/mute <player> [reason]` | `ultimatedonutsmp2.staff.punishments.mute` |
 | `/nightvision` | `/nv` | `/nightvision` | `ultimatedonutsmp2.command.nightvision` |
 | `/offend` | `/sus` | `/offend <player> [reason] [time] [wipe]` | `ultimatedonutsmp2.staff.punishments.offend` |
 | `/orders` | `/order` | `/orders [my\|collect\|reload\|search query]` | `ultimatedonutsmp2.command.orders` |
@@ -349,7 +351,7 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/shardshop` | - | `/shardshop` | `ultimatedonutsmp2.command.shardshop` |
 | `/shop` | - | `/shop [reload]` | `ultimatedonutsmp2.command.shop` |
 | `/social` | `/media` | `/social` | `ultimatedonutsmp2.command.social` |
-| `/spawn` | - | `/spawn` | `ultimatedonutsmp2.command.spawn` |
+| `/spawn` | - | `/spawn [set]` | `ultimatedonutsmp2.command.spawn` |
 | `/spawner` | `/spawners` | `/spawner [give\|info\|panel\|reload\|remove\|split]` | `ultimatedonutsmp2.command.spawner` |
 | `/spawnstash` | `/stash` | `/spawnstash [type\|spawn\|list\|remove\|reload]` | `ultimatedonutsmp2.command.spawnstash` |
 | `/staffchat` | `/sc` | `/staffchat <message>` | `ultimatedonutsmp2.command.staffchat` |
@@ -360,9 +362,9 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/subscription` | - | `/subscription` | `ultimatedonutsmp2.command.subscription` |
 | `/team` | - | `/team <create\|disband\|invite\|kick\|join\|leave\|home\|sethome\|delhome\|chat\|info\|pvp>` | `ultimatedonutsmp2.command.team` |
 | `/teleport` | `/tp`, `/tphere`, `/tpall` | `/teleport <player\|here <player>\|all\|top\|x y z [world]>` | `ultimatedonutsmp2.command.teleport` |
-| `/tempban` | - | `/tempban <player> <time> [reason]` | `ultimatedonutsmp2.command.tempban` |
-| `/tempmute` | - | `/tempmute <player> <time> [reason]` | `ultimatedonutsmp2.command.tempmute` |
-| `/topsell` | `/sellstats` | `/topsell [gui\|items\|volume\|sellers\|export]` | `ultimatedonutsmp2.command.topsell` |
+| `/tempban` | - | `/tempban <player> <time> [reason]` | `ultimatedonutsmp2.staff.punishments.ban` |
+| `/tempmute` | - | `/tempmute <player> <time> [reason]` | `ultimatedonutsmp2.staff.punishments.mute` |
+| `/topsell` | `/sellstats` | `/topsell [gui\|items\|volume\|sellers\|export\|web\|html\|reset]` | `ultimatedonutsmp2.command.topsell` |
 | `/tpa` | - | `/tpa [player]` | `ultimatedonutsmp2.command.tpa` |
 | `/tpacancel` | - | `/tpacancel` | `ultimatedonutsmp2.command.tpacancel` |
 | `/tpaccept` | - | `/tpaccept [player]` | `ultimatedonutsmp2.command.tpaccept` |
@@ -372,24 +374,28 @@ Commands can be disabled through their related feature toggle. Arguments in `<an
 | `/tpauto` | - | `/tpauto` | `ultimatedonutsmp2.command.tpauto` |
 | `/twitter` | - | `/twitter` | `ultimatedonutsmp2.command.twitter` |
 | `/uds2a` | - | `/uds2a [ranks]` | `ultimatedonutsmp2.command.uds2a` |
-| `/ultimatedonutsmp2` | `/uds`, `/udsmp` | `/ultimatedonutsmp2 <reload\|statswipe\|optimize\|setup\|features\|maintenance>` | `ultimatedonutsmp2.command.ultimatedonutsmp2` |
-| `/unban` | `/pardon` | `/unban <player> [reason]` | `ultimatedonutsmp2.command.unban` |
-| `/unblacklist` | - | `/unblacklist <player> [reason]` | `ultimatedonutsmp2.command.unblacklist` |
+| `/ultimatedonutsmp2` | `/uds`, `/udsmp` | `/ultimatedonutsmp2 <reload\|statswipe\|optimize\|setup\|features\|import\|maintenance>` | `ultimatedonutsmp2.command.ultimatedonutsmp2` |
+| `/unban` | `/pardon` | `/unban <player> [reason]` | `ultimatedonutsmp2.staff.punishments.unban` |
+| `/unblacklist` | - | `/unblacklist <player> [reason]` | `ultimatedonutsmp2.staff.punishments.unblacklist` |
 | `/unfollow` | - | `/unfollow <player>` | `ultimatedonutsmp2.command.unfollow` |
 | `/unignore` | `/unblock` | `/unignore <player>` | `ultimatedonutsmp2.command.unignore` |
-| `/unmute` | - | `/unmute <player> [reason]` | `ultimatedonutsmp2.command.unmute` |
+| `/unmute` | - | `/unmute <player> [reason]` | `ultimatedonutsmp2.staff.punishments.unmute` |
 | `/vanish` | - | `/vanish` | `ultimatedonutsmp2.command.vanish` |
 | `/vcmute` | - | `/vcmute <player> [reason]` | `ultimatedonutsmp2.staff.vcmute` |
 | `/vcunmute` | - | `/vcunmute <player> [reason]` | `ultimatedonutsmp2.staff.vcunmute` |
 | `/voicechatconsent` | `/vcconsent`, `/voiceconsent` | `/voicechatconsent [revoke]` | `ultimatedonutsmp2.command.voicechatconsent` |
-| `/warn` | - | `/warn <player> [reason]` | `ultimatedonutsmp2.command.warn` |
+| `/warn` | - | `/warn <player> [reason]` | `ultimatedonutsmp2.staff.punishments.create` |
 | `/warp` | - | `/warp [name]` | `ultimatedonutsmp2.command.warp` |
 | `/warpmanager` | - | `/warpmanager <create\|delete\|list> [name]` | `ultimatedonutsmp2.command.warpmanager` |
 | `/website` | - | `/website` | `ultimatedonutsmp2.command.website` |
 | `/whereami` | - | `/whereami` | `ultimatedonutsmp2.command.whereami` |
 | `/worth` | `/prices` | `/worth [hand\|reload]` | `ultimatedonutsmp2.command.worth` |
 
+`/topsell web` needs the built-in web page, which is off by default (`SHOP-GUI.WEB-SERVER` in `shop.yml`). The page has no login, so keep its port closed to the outside.
+
 Temporary punishment durations accept combined values such as `30s`, `15m`, `2h`, `5d`, or `5d 15m 30s`.
+
+`/warn` and `/kick` need `ultimatedonutsmp2.staff.punishments.create`, and that node includes ban, mute and blacklist. To let helpers warn and kick only, set the others to `false` for them.
 
 Running `/baltop` with no arguments opens the money leaderboard directly instead of the leaderboard type menu.
 
@@ -415,7 +421,7 @@ Running `/baltop` with no arguments opens the money leaderboard directly instead
 | `anvilmod.admin` | `op` | Admin access for anvil word moderation |
 | `safety.add` | `op` | Add players to safety check bypass list |
 | `safety.reload` | `op` | Reload safety configuration |
-| `safety.use` | `true` | Standard safety system permission |
+| `safety.use` | `op` | Open the safety book with `/safety`. Players need it together with `ultimatedonutsmp2.command.safety` |
 | `ultimatedonutsmp2.admin.addmoney` | `op` | Add money to player balances |
 | `ultimatedonutsmp2.admin.amethysttool` | `op` | Give and reload amethyst tools |
 | `ultimatedonutsmp2.admin.auctionhouse` | `op` | Reload and manage Auction House settings |
@@ -461,6 +467,7 @@ Running `/baltop` with no arguments opens the money leaderboard directly instead
 | `ultimatedonutsmp2.admin.warpmanager` | `op` | Manage public warps |
 | `ultimatedonutsmp2.admin.worth` | `op` | Reload sell/worth settings |
 | `ultimatedonutsmp2.command.flyspeed` | `op` | Use `/flyspeed` |
+| `ultimatedonutsmp2.command.flyspeed.others` | `op` | Change another player's flying speed with `/flyspeed` |
 | `ultimatedonutsmp2.command.offend` | `op` | Use `/offend` (parent of `ultimatedonutsmp2.staff.punishments.offend`) |
 
 ### Staff Moderation & Alert Permissions
@@ -478,9 +485,9 @@ Running `/baltop` with no arguments opens the money leaderboard directly instead
 | `ultimatedonutsmp2.staff.chat.mute` | `op` | Mute global chat |
 | `ultimatedonutsmp2.staff.chat.unmute` | `op` | Unmute global chat |
 | `ultimatedonutsmp2.staff.chat.use` | `op` | Send and receive staff chat |
-| `ultimatedonutsmp2.staff.fakeplayer` | `op` | Spawn fake player bait entities |
-| `ultimatedonutsmp2.staff.fakeplayer.alert` | `op` | Receive fake player bait attack alerts |
-| `ultimatedonutsmp2.staff.fakeplayer.bypass` | `op` | Bypass fake player bait triggers |
+| `ultimatedonutsmp.staff.fakeplayer` | `op` | Spawn fake player bait entities. This node and the next two have no `2` after `ultimatedonutsmp` |
+| `ultimatedonutsmp.staff.fakeplayer.alert` | `op` | Receive fake player bait attack alerts |
+| `ultimatedonutsmp.staff.fakeplayer.bypass` | `op` | Bypass fake player bait triggers |
 | `ultimatedonutsmp2.staff.feed` | `op` | Feed players |
 | `ultimatedonutsmp2.staff.fly` | `op` | Toggle flight mode |
 | `ultimatedonutsmp2.staff.flyspeed` | `op` | Adjust flying speed for yourself or another player |
@@ -498,6 +505,7 @@ Running `/baltop` with no arguments opens the money leaderboard directly instead
 | `ultimatedonutsmp2.staff.mode.others` | `op` | Toggle staff mode for other players |
 | `ultimatedonutsmp2.staff.mode.randomtp` | `op` | Random teleport in staff mode |
 | `ultimatedonutsmp2.staff.mode.seevanished` | `op` | See vanished staff members |
+| `ultimatedonutsmp2.staff.mode.spectator` | `op` | Toggle spectator from the staff mode hotbar |
 | `ultimatedonutsmp2.staff.mode.stafflist` | `op` | Open online staff list |
 | `ultimatedonutsmp2.staff.mode.vanish` | `op` | Toggle vanish in staff mode |
 | `ultimatedonutsmp2.staff.profileviewer` | `op` | View player profiles and homes |
@@ -524,15 +532,16 @@ Running `/baltop` with no arguments opens the money leaderboard directly instead
 
 | Permission | Default | Description |
 | --- | --- | --- |
-| `donutauction.use` / `ultimatedonutsmp2.auctionhouse.use` | `true` / `false` | Open Auction House GUI |
-| `donutauction.buy` / `ultimatedonutsmp2.auctionhouse.buy` | `true` / `false` | Buy items on Auction House |
-| `donutauction.sell` / `ultimatedonutsmp2.auctionhouse.sell` | `true` / `false` | Sell items on Auction House |
-| `donutauction.my` / `ultimatedonutsmp2.auctionhouse.my` | `true` / `false` | View own listings on Auction House |
-| `donutauction.claims` / `ultimatedonutsmp2.auctionhouse.claims` | `true` / `false` | Collect claims from Auction House |
-| `donutauction.cancel` / `ultimatedonutsmp2.auctionhouse.cancel` | `true` / `false` | Cancel own listings on Auction House |
-| `donutauction.limit` / `ultimatedonutsmp2.auctionhouse.limit` | `true` / `false` | Check listing limits on Auction House |
-| `donutauction.fastbuy` / `ultimatedonutsmp2.auctionhouse.fastbuy` | `false` / `op` | Fast buy command access |
-| `donutauction.fastsell` / `ultimatedonutsmp2.auctionhouse.fastsell` | `false` / `op` | Fast sell command access |
+| `donutauction.use` / `ultimatedonutsmp2.auctionhouse.use` | `true` | Open Auction House GUI |
+| `donutauction.buy` / `ultimatedonutsmp2.auctionhouse.buy` | `true` | Buy items on Auction House |
+| `donutauction.sell` / `ultimatedonutsmp2.auctionhouse.sell` | `true` | Sell items on Auction House |
+| `donutauction.my` / `ultimatedonutsmp2.auctionhouse.my` | `true` | View own listings on Auction House |
+| `donutauction.claims` / `ultimatedonutsmp2.auctionhouse.claims` | `true` | Collect claims from Auction House |
+| `donutauction.cancel` / `ultimatedonutsmp2.auctionhouse.cancel` | `true` | Cancel own listings on Auction House |
+| `donutauction.limit` / `ultimatedonutsmp2.auctionhouse.limit` | `true` | Check listing limits on Auction House |
+| `ultimatedonutsmp2.auctionhouse.fastbuy` | `true` | Switch on Auction Quick Buy, which skips the confirm screen |
+| `ultimatedonutsmp2.auctionhouse.fastsell` | `true` | Switch on Auction Quick Sell, which skips the confirm screen |
+| `ultimatedonutsmp2.chat.color` | `op` | Use colour codes and gradients in private messages and staff chat |
 | `ultimatedonutsmp2.command.friend` | `true` | Use `/friend` |
 | `ultimatedonutsmp2.command.sellmulti` | `true` | Open the sell multiplier menu (`/sellmulti`, `/sellmultiplier`) |
 | `ultimatedonutsmp2.command.sellprogress` | `true` | Open the sell multiplier progress menu (`/sellprogress`) |
@@ -543,6 +552,7 @@ Running `/baltop` with no arguments opens the money leaderboard directly instead
 | `ultimatedonutsmp2.hide.bypass` | `op` | Bypass disguise restrictions |
 | `ultimatedonutsmp2.hide.disguise` | `op` | Change skin and disguise alias |
 | `ultimatedonutsmp2.hide.scramble` | `op` | Scramble public username |
+| `ultimatedonutsmp2.homes.bypassworld` | `op` | Use `/sethome` in worlds listed under `SETTINGS.HOME-DISABLED-WORLDS` |
 | `ultimatedonutsmp2.ignore` | `true` | Ignore and unignore players |
 | `ultimatedonutsmp2.ignore.bypass` | `op` | Bypass private message ignore filter |
 | `ultimatedonutsmp2.message` | `true` | Send and reply to private messages |
@@ -551,42 +561,54 @@ Running `/baltop` with no arguments opens the money leaderboard directly instead
 | `ultimatedonutsmp2.report` | `true` | Report players to online staff |
 | `ultimatedonutsmp2.servers` | `false` | View network server status GUI |
 | `ultimatedonutsmp2.shards.everywhere` | `false` | Receive passive Shards Everywhere rewards |
-| `ultimatedonutsmp2.shardshop` | `true` | Open Shard Shop GUI |
 | `ultimatedonutsmp2.spawner.bypass` | `false` | Break spawners without a Silk Touch pickaxe while `REQUIRE_SILK_TOUCH` is enabled |
 | `media` | `false` | Display configurable Media tablist badge (requires explicit LuckPerms assignment, not auto-granted to OP) |
 | `rank.media` | `false` | Display configurable Media tablist badge legacy alias |
 | `rank.media.plus` | `false` | Display configurable Media+ tablist badge (requires explicit LuckPerms assignment, not auto-granted to OP) |
 | `rank.media.include` | `false` | Include player in media badge handling (requires explicit LuckPerms assignment, not auto-granted to OP) |
 
+### Numbered Permissions
+
+Some limits are part of the node itself, for example `ultimatedonutsmp2.homes.10` for ten homes. Give them exactly; a wildcard doesn't count.
+
+| Permission | Effect |
+| --- | --- |
+| `ultimatedonutsmp2.homes.<n>` | Maximum number of homes. The highest one counts |
+| `ultimatedonutsmp2.auctionhouse.limit.<n>` | Maximum number of auction listings |
+| `ultimatedonutsmp2.orders.limit.<n>` | Maximum number of active orders, up to 90 |
+| `ultimatedonutsmp2.enderchest.rows.<n>` | Ender Chest rows, 1 to 6 |
+| `ultimatedonutsmp2.rtp.cooldown.<seconds>` | RTP cooldown. The lowest one counts |
+| `ultimatedonutsmp2.rtp.priority.<n>` | Priority in the RTP queue. The highest one counts |
+
 ## Placeholders
 
-UltimateDonutSmp V2 includes built-in [PlaceholderAPI](https://placeholderapi.com/) expansion modules for player economy, statistics, locations, countdowns, leaderboards, player ranks, and disguise states.
+UltimateDonutSmp V2 includes built-in [PlaceholderAPI](https://placeholderapi.com/) expansion modules for economy, statistics, countdowns, leaderboards, the ranked arena, disguises, and friends.
 
-Placeholder expansion identifiers supported: `%economy_*%`, `%uds_*%`, `%ultimatedonutsmp2_*%`, `%economylb_*%`, `%economyrank_*%`, `%hide_*%`, and `%friends_*%`.
+Placeholder expansion identifiers supported: `%economy_*%`, `%uds_*%`, `%ultimatedonutsmp2_*%`, `%economylb_*%`, `%economyrank_*%`, `%pvp_*%`, `%hide_*%`, and `%friends_*%`. The first three are names for the same placeholders.
 
 ### Economy & Player Placeholders (`%economy_*%` / `%uds_*%` / `%ultimatedonutsmp2_*%`)
 
 | Placeholder | Description | Example Output |
 | --- | --- | --- |
-| `%economy_money%` | Raw money balance | `12500.50` |
-| `%economy_money_formatted%` | Formatted money with currency symbol | `$12,500.50` |
-| `%economy_money_short%` / `%economy_nicestMoney%` | Compact formatted money amount | `12.5k` |
-| `%economy_money_short_formatted%` | Formatted compact money with symbol | `$12.5k` |
+| `%economy_money%` | Raw money balance | `12,500.5` |
+| `%economy_money_formatted%` | Formatted money with currency symbol | `$12,500.5` |
+| `%economy_money_short%` / `%economy_nicestMoney%` | Compact formatted money amount | `12.5K` |
+| `%economy_money_short_formatted%` | Formatted compact money with symbol | `$12.5K` |
 | `%economy_shards%` | Raw shards balance | `500` |
-| `%economy_shards_formatted%` | Formatted shards balance | `500 Shards` |
-| `%economy_shards_short%` / `%economy_nicestShards%` | Compact formatted shards amount | `1.2k` |
-| `%economy_shards_short_formatted%` | Formatted compact shards with symbol | `1.2k Shards` |
+| `%economy_shards_formatted%` | Formatted shards balance | `★ 500 Shards` |
+| `%economy_shards_short%` / `%economy_nicestShards%` | Compact formatted shards amount | `1.2K` |
+| `%economy_shards_short_formatted%` | Formatted compact shards with symbol | `★ 1.2K Shards` |
 | `%economy_kills%` | Total player kill count | `42` |
 | `%economy_deaths%` | Total player death count | `10` |
 | `%economy_killstreak%` | Current active killstreak | `5` |
 | `%economy_highestkillstreak%` | Highest recorded killstreak | `12` |
-| `%economy_playtime%` | Total formatted playtime duration | `3d 14h 22m` |
+| `%economy_playtime%` | Total playtime, two units at most | `3d 14h` |
 | `%economy_blocksplaced%` | Total blocks placed count | `15400` |
 | `%economy_blocksbroken%` | Total blocks broken count | `48200` |
 | `%economy_mobskilled%` | Total mob kills count | `1280` |
-| `%economy_moneyspent%` | Total money spent in shop/marketplaces | `50000.00` |
-| `%economy_moneymade%` | Total money earned from selling/markets | `120000.00` |
-| `%economy_team%` | Player's team name | `TITANS` or `none` |
+| `%economy_moneyspent%` | Total money spent in shop/marketplaces | `50,000` |
+| `%economy_moneymade%` | Total money earned from selling/markets | `120,000` |
+| `%economy_team%` | Player's team name in capitals | `TITANS` or `none` |
 | `%economy_username%` | Public display username (respects `/hide` disguise) | `Steve` |
 | `%economy_ping%` | Player ping latency in ms | `24` |
 | `%economy_x%` / `%economy_coord_x%` | Player X coordinate (respects coordinate obfuscation) | `120` |
@@ -594,36 +616,39 @@ Placeholder expansion identifiers supported: `%economy_*%`, `%uds_*%`, `%ultimat
 | `%economy_z%` / `%economy_coord_z%` | Player Z coordinate (respects coordinate obfuscation) | `-350` |
 | `%economy_coords%` / `%economy_location%` | Formatted X, Y, Z coordinates string | `120, 64, -350` |
 | `%economy_randomized_coords%` | Returns `true`/`false` if coordinate obfuscation is active | `false` |
-| `%economy_donutplus%` | Displays Donut+ badge if player has permission | `&d&lDonut+ &r` |
-| `%economy_keyall_countdown%` | Formatted countdown until automatic key-all reward | `05:32` |
-| `%economy_booster_countdown%` | Formatted countdown for active shard booster | `14:20` or `inactive` |
-| `%economy_rtp_countdown%` | Formatted countdown for RTP zone cooldown | `00:45` or `disabled` |
-| `%economy_shard_cuboid_display%` | Shard cuboid display status indicator | `[Inside Zone]` |
-| `%economy_shard_cuboid_status%` | Shard cuboid status | `inside` or `outside` |
-| `%economy_shard_cuboid_name%` | Name of active shard cuboid region | `MainShardArea` or `none` |
+| `%economy_donutplus%` | Displays Donut+ badge if player has permission | `&e&lDonut+ &r` |
+| `%economy_keyall_countdown%` | Formatted countdown until automatic key-all reward | `5m 32s` |
+| `%economy_booster_countdown%` | Formatted countdown for active shard booster | `14m 20s` or `inactive` |
+| `%economy_rtp_countdown%` | Formatted countdown of the RTP zone | `45s` or `disabled` |
+| `%economy_shard_cuboid_display%` | Time until the next shard, or why the countdown stands still | `42s`, `Paused`, `AFK`, or `-` |
+| `%economy_shard_cuboid_status%` | State of the shard cuboid the player is in | `ACTIVE`, `PAUSED`, `AFK`, `EXCLUDED_WORLD`, or `Outside` |
+| `%economy_shard_cuboid_name%` | Name of the shard cuboid the player is in | `spawn` or `None` |
+| `%economy_amethyst_pending%` | Amethyst tools waiting to be delivered when the player joins | `0` |
+| `%economy_last_online%` | `online`, or how long ago the player was last seen | `2d 3h` |
+| `%economy_setting_<id>%` | Current state of a toggle from `/settings`, see the [list of ids](docs/wiki/Placeholders-and-Integrations.md#player-settings--economy_setting_id) | `ON` |
 | `%economy_money_symbol%` | Currency symbol for money | `$` |
-| `%economy_money_symbol_colored%` | Colored currency symbol for money | `&$` |
-| `%economy_shards_symbol%` | Currency symbol for shards | `⬟` |
-| `%economy_shards_symbol_colored%` | Colored currency symbol for shards | `&d⬟` |
+| `%economy_money_symbol_colored%` | Colored currency symbol for money | `&a$` |
+| `%economy_shards_symbol%` | Currency symbol for shards | `★` |
+| `%economy_shards_symbol_colored%` | Colored currency symbol for shards | `&#A303F9★` |
 
 ### Leaderboard Placeholders (`%economylb_*%` / `%economy_top_*%`)
 
 Syntax: `%economylb_<type>_<position>_<property>%` or `%economy_top_<type>_<position>_<property>%`
 
-- **Leaderboard Types (`<type>`)**: `money`, `shards`, `kills`, `deaths`, `killstreak`, `highestkillstreak`, `playtime`, `blocksplaced`, `blocksbroken`, `mobskilled`, `moneyspent`, `moneymade`
+- **Leaderboard Types (`<type>`)**: `money`, `shards`, `kills`, `deaths`, `killstreak`, `highestkillstreak`, `playtime`, `blocksplaced`, `blocksbroken`, `mobskilled`, `moneyspent`, `moneymade`, `bounties`, `followers`
 - **Positions (`<position>`)**: Rank index starting from `1` (e.g. `1`, `2`, `3`, `10`)
 - **Properties (`<property>`)**:
   - `name`: Username of the player at position
   - `value`: Full un-truncated value of the player at position
   - `value_short` / `short`: Compact formatted value (e.g. `15.4M`)
   - `rank`: Rank number index
-  - `display`: Pre-formatted entry line e.g. `#1 Notch: $15.4M`
+  - `display`: Pre-formatted entry line e.g. `#1 Notch: 15.4M`
 
 Examples:
 
 ```
 %economylb_money_1_name%       -> Notch
-%economylb_money_1_value%      -> $15,400,000.00
+%economylb_money_1_value%      -> 15,400,000
 %economylb_money_1_value_short% -> 15.4M
 %economylb_kills_3_display%     -> #3 Alex: 450
 %economy_top_shards_1_name%    -> EnderKing
@@ -639,6 +664,10 @@ Examples:
 - `%economyrank_money%` -> `5`
 - `%economyrank_kills%` -> `1`
 
+### Ranked Arena Placeholders (`%pvp_*%`)
+
+`%pvp_arena%`, `%pvp_arena_reset%` and `%pvp_arena_players%` describe the arena and work without a player. The others belong to the player: `%pvp_rank%`, `%pvp_rank_id%`, `%pvp_elo%`, `%pvp_level%`, `%pvp_xp%`, `%pvp_next_xp%`, `%pvp_kills%`, `%pvp_deaths%`, `%pvp_kd%`, `%pvp_streak%`, `%pvp_best_streak%`, `%pvp_joins%`, and `%pvp_in_arena%`. What they mean is on the page about the [Ranked PvP Arena](docs/wiki/Ranked-PvP-Arena.md).
+
 ### Hide & Disguise Placeholders (`%hide_*%`)
 
 Syntax: `%hide_<property>%`
@@ -648,7 +677,7 @@ Syntax: `%hide_<property>%`
 | `%hide_active%` | Returns `true` or `false` if player has an active disguise or alias | `true` |
 | `%hide_name%` / `%hide_public_name%` | Player's formatted public display name | `ShadowNinja` |
 | `%hide_plain_name%` | Player's plain unformatted public display name | `ShadowNinja` |
-| `%hide_mode%` | Active disguise mode (`NONE`, `SCRAMBLE`, `ALIAS`, `DISGUISE`) | `ALIAS` |
+| `%hide_mode%` | Active mode: `NONE`, `SCRAMBLE`, or `DISGUISE` | `DISGUISE` |
 | `%hide_alias%` | Active custom alias string | `ShadowNinja` |
 | `%hide_skin%` | Active custom skin username | `CustomSkin123` |
 
@@ -673,7 +702,7 @@ UltimateDonutSmp V2 is free, proprietary software.
 - The plugin is free to use but remains under a proprietary license.
 - Redistribution, resale, sublicensing, public mirroring, or unauthorized sharing is not permitted without written permission.
 - You may modify the source for use on your own server; modified builds may not be distributed.
-- The shaded jar bundles third-party libraries under their own licenses (Apache 2.0, MIT, and GPLv2 with the Universal FOSS Exception).
+- The jar bundles Adventure, Gson and a few small libraries, and the server downloads the database drivers. All of them keep their own licenses.
 - For full licensing terms, see [LICENSE.md](LICENSE.md).
 - For contribution guidelines and rules, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -686,6 +715,7 @@ Copyright (c) 2026 UltimateDonutSmp V2. All rights reserved.
 | [GitHub Issues](https://github.com/BeestoXd/UltimateDonutSMP-V2/issues) | Bug reports, feature requests, and documentation problems |
 | [Discord](https://dsc.gg/hellstarr) | Setup help, configuration questions, and general discussion |
 | [`docs/wiki/`](docs/wiki) | Guides, configuration reference, and the FAQ |
+| [SECURITY.md](SECURITY.md) | Dupes, permission bypasses, and other security problems. Report these privately, not as an issue |
 
 When reporting an issue, include:
 
