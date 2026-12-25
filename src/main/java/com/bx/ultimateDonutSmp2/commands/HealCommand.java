@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.AttributeUtils;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.command.Command;
@@ -63,9 +64,9 @@ public class HealCommand implements CommandExecutor {
         sender.sendMessage(ColorUtils.toComponent(
                 plugin.getConfigManager().getMessageOrDefault("HEAL.OTHER", "&7You healed &e%player%", "%player%", target.getName())
         ));
-        target.sendMessage(ColorUtils.toComponent(
+        Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(
                 plugin.getConfigManager().getMessageOrDefault("HEAL.NOTIFY", "&7Patched up by &e%sender%", "%sender%", senderName)
-        ));
+        )));
         return true;
     }
 

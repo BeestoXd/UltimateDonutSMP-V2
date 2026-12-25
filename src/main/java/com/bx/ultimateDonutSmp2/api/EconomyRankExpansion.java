@@ -2,6 +2,7 @@ package com.bx.ultimateDonutSmp2.api;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.LeaderboardManager;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -37,6 +38,10 @@ public class EconomyRankExpansion extends PlaceholderExpansion {
 
     @Override
     public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
+        return Viewer.callFor(player, () -> answer(player, params));
+    }
+
+    private @Nullable String answer(OfflinePlayer player, @NotNull String params) {
         if (player == null || params.isBlank()) {
             return "0";
         }

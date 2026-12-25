@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.NetworkRoster;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -34,18 +35,18 @@ public class ReportCommand implements TabExecutor {
         }
 
         if (!PermissionUtils.has(reporter, PERMISSION)) {
-            reporter.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+            Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                     "REPORT.NO_PERMISSION",
                     "&cYou do not have permission to report players."
-            )));
+            ))));
             return true;
         }
 
         if (args.length < 2) {
-            reporter.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+            Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                     "REPORT.USAGE",
                     "&cUsage: /report <player> <reason>"
-            )));
+            ))));
             return true;
         }
 
@@ -59,10 +60,10 @@ public class ReportCommand implements TabExecutor {
             return true;
         }
         if (reported == null) {
-            reporter.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+            Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
                     "REPORT.PLAYER_NOT_FOUND",
                     "&cNo player with that name was found."
-            )));
+            ))));
             return true;
         }
 

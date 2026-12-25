@@ -17,6 +17,7 @@ import com.bx.ultimateDonutSmp2.utils.LocationUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import com.bx.ultimateDonutSmp2.utils.TitleUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -357,10 +358,12 @@ public class DuelManager {
     }
 
     public void sendMessage(CommandSender sender, String key, String def, Object... replacements) {
-        String msg = getMessage(key, def, replacements);
-        if (!msg.isEmpty()) {
-            send(sender, msg);
-        }
+        Viewer.run(sender instanceof Player player ? player : null, () -> {
+            String msg = getMessage(key, def, replacements);
+            if (!msg.isEmpty()) {
+                send(sender, msg);
+            }
+        });
     }
 
     public FileConfiguration getConfig() {
@@ -1746,6 +1749,10 @@ public class DuelManager {
     }
 
     private void sendCountdownTick(Player player, int remaining) {
+        Viewer.run(player, () -> showCountdownTick(player, remaining));
+    }
+
+    private void showCountdownTick(Player player, int remaining) {
         if (player == null || !player.isOnline()) {
             return;
         }
@@ -1774,6 +1781,10 @@ public class DuelManager {
     }
 
     private void sendCountdownStart(Player player) {
+        Viewer.run(player, () -> showCountdownStart(player));
+    }
+
+    private void showCountdownStart(Player player) {
         if (player == null || !player.isOnline()) {
             return;
         }
@@ -5185,7 +5196,8 @@ public class DuelManager {
 
     private void send(CommandSender sender, String message) {
         if (sender != null && message != null && !message.isBlank()) {
-            sender.sendMessage(ColorUtils.toComponent(message));
+            Viewer.run(sender instanceof Player player ? player : null,
+                    () -> sender.sendMessage(ColorUtils.toComponent(message)));
         }
     }
 

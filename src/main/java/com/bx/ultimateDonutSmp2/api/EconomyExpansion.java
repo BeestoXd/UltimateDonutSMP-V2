@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -79,6 +80,10 @@ public class EconomyExpansion extends PlaceholderExpansion {
 
     @Override
     public @Nullable String onRequest(OfflinePlayer offlinePlayer, @NotNull String params) {
+        return Viewer.callFor(offlinePlayer, () -> answer(offlinePlayer, params));
+    }
+
+    private @Nullable String answer(OfflinePlayer offlinePlayer, @NotNull String params) {
         String leaderboardValue = leaderboardPlaceholderResolver.resolve(offlinePlayer, params);
         if (leaderboardValue != null) {
             return leaderboardValue;

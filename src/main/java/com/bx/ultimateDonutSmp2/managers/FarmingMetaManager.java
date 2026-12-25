@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -195,8 +196,6 @@ public class FarmingMetaManager {
             return;
         }
 
-        String message = formatMetaMessage("WORTH.META-ROTATED");
-
         Bukkit.getOnlinePlayers().forEach(player -> {
             if (!PlayerSettingUtils.notificationEnabled(
                     plugin,
@@ -205,7 +204,7 @@ public class FarmingMetaManager {
             )) {
                 return;
             }
-            player.sendMessage(ColorUtils.toComponent(message));
+            Viewer.tell(player, () -> formatMetaMessage("WORTH.META-ROTATED"));
         });
     }
 

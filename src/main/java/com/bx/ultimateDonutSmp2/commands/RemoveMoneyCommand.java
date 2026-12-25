@@ -7,6 +7,7 @@ import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.models.EconomyReason;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -85,7 +86,7 @@ public class RemoveMoneyCommand implements CommandExecutor {
 
         Player targetPlayer = Bukkit.getPlayer(result.targetUuid());
         if (targetPlayer != null && !targetPlayer.equals(sender)) {
-            targetPlayer.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
+            Viewer.run(targetPlayer, () -> targetPlayer.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                     "BALANCE.ADMIN.REMOVE-MONEY-RECEIVED",
                     "{admin}", sender.getName(),
                     "{amount}", compactAmount(result.amount()),
@@ -96,7 +97,7 @@ public class RemoveMoneyCommand implements CommandExecutor {
                     "{balance_full}", fullAmount(result.afterBalance()),
                     "{balance_money}", plugin.getCurrencyManager().formatMoneyCompact(result.afterBalance()),
                     "{balance_money_full}", fullMoney(result.afterBalance())
-            )));
+            ))));
         }
 
         return true;

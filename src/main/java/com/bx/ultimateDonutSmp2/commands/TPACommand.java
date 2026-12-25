@@ -12,6 +12,7 @@ import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -98,7 +99,7 @@ public class TPACommand implements CommandExecutor {
             plugin.getSpigotScheduler().runEntity(player, () -> {
                 plugin.getTeleportManager().queue(player, target.getLocation(), "TPA", null);
                 send(player, plugin.getConfigManager().getMessage("TPA.TARGET-SAID-YES", "{player}", target.getName()));
-                target.sendMessage(ColorUtils.toComponent("&7Auto-accepted teleport request from &b" + player.getName() + "&7."));
+                Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent("&7Auto-accepted teleport request from &b" + player.getName() + "&7.")));
             });
             return;
         }
@@ -261,6 +262,10 @@ public class TPACommand implements CommandExecutor {
 
     /** The message, click and confirm menu for a request that came from another server. */
     public void showRemoteRequest(Player target, String requesterName, String requesterDisplayName, boolean tpaHere) {
+        Viewer.run(target, () -> showRequest(target, requesterName, requesterDisplayName, tpaHere));
+    }
+
+    private void showRequest(Player target, String requesterName, String requesterDisplayName, boolean tpaHere) {
         PlayerData targetData = plugin.getPlayerDataManager().get(target);
         if (targetData != null && !targetData.isTeleportAlertsEnabled()) {
             return;
@@ -350,7 +355,7 @@ public class TPACommand implements CommandExecutor {
         send(player, "&7TPA request denied.");
         Player requester = Bukkit.getPlayer(request.requester());
         if (requester != null) {
-            requester.sendMessage(ColorUtils.toComponent("&7Your teleport request was denied."));
+            Viewer.run(requester, () -> requester.sendMessage(ColorUtils.toComponent("&7Your teleport request was denied.")));
         }
     }
 
@@ -427,7 +432,7 @@ public class TPACommand implements CommandExecutor {
 
     private void acceptFromChat(Player clicker, UUID requesterUuid, boolean tpaHere) {
         if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(clicker.getUniqueId())) {
-            clicker.sendMessage(ColorUtils.toComponent(plugin.getCombatManager().getBlockMessage()));
+            Viewer.run(clicker, () -> clicker.sendMessage(ColorUtils.toComponent(plugin.getCombatManager().getBlockMessage())));
             return;
         }
         if (!plugin.getTPAManager().hasPending(clicker.getUniqueId(), requesterUuid, tpaHere)) {

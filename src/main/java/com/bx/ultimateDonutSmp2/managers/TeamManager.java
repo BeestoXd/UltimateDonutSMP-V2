@@ -6,6 +6,7 @@ import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import net.md_5.bungee.api.chat.BaseComponent;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -121,8 +122,8 @@ public class TeamManager {
 
             Player member = Bukkit.getPlayer(uuid);
             if (member != null) {
-                member.sendMessage(ColorUtils.toComponent(
-                        plugin.getConfigManager().getMessage("TEAM.DISBANDED")));
+                Viewer.run(member, () -> member.sendMessage(ColorUtils.toComponent(
+                        plugin.getConfigManager().getMessage("TEAM.DISBANDED"))));
             }
         }
 
@@ -269,8 +270,8 @@ public class TeamManager {
 
         Player target = Bukkit.getPlayer(targetUuid);
         if (target != null) {
-            target.sendMessage(ColorUtils.toComponent(
-                    plugin.getConfigManager().getMessage("TEAM.REMOVED-NOTICE")));
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(
+                    plugin.getConfigManager().getMessage("TEAM.REMOVED-NOTICE"))));
         } else if (plugin.getCrossServerManager() != null) {
             plugin.getCrossServerManager().sendNotice(targetUuid, CrossServerManager.NOTICE_TEAM_KICKED);
         }
@@ -356,8 +357,8 @@ public class TeamManager {
             for (UUID uuid : before) {
                 Player member = Bukkit.getPlayer(uuid);
                 if (member != null) {
-                    member.sendMessage(ColorUtils.toComponent(
-                            plugin.getConfigManager().getMessage("TEAM.DISBANDED")));
+                    Viewer.run(member, () -> member.sendMessage(ColorUtils.toComponent(
+                            plugin.getConfigManager().getMessage("TEAM.DISBANDED"))));
                 }
             }
         }

@@ -8,6 +8,7 @@ import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -126,7 +127,7 @@ public class ShardAdminCommand implements CommandExecutor {
                 case REMOVE -> "BALANCE.ADMIN.REMOVE-SHARDS-RECEIVED";
                 case SET -> "BALANCE.ADMIN.SET-SHARDS-RECEIVED";
             };
-            target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
+            Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage(
                     receivedKey,
                     "{admin}", sender.getName(),
                     "{player}", account.displayName(),
@@ -142,7 +143,7 @@ public class ShardAdminCommand implements CommandExecutor {
                     "{previous_balance_raw}", String.valueOf(before),
                     "{previous_shards}", formatShards(before),
                     "{previous_shards_compact}", formatShardsCompact(before)
-            )));
+            ))));
         }
 
         return true;

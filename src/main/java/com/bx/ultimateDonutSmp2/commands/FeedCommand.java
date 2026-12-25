@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -61,9 +62,9 @@ public class FeedCommand implements CommandExecutor {
         sender.sendMessage(ColorUtils.toComponent(
                 plugin.getConfigManager().getMessageOrDefault("FEED.OTHER", "&7You fed &e%player%", "%player%", target.getName())
         ));
-        target.sendMessage(ColorUtils.toComponent(
+        Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(
                 plugin.getConfigManager().getMessageOrDefault("FEED.NOTIFY", "&7A meal from &e%sender%", "%sender%", senderName)
-        ));
+        )));
         return true;
     }
 

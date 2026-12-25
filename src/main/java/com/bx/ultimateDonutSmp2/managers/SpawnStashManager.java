@@ -9,6 +9,7 @@ import com.bx.ultimateDonutSmp2.models.SpawnStashTypeDefinition;
 import com.bx.ultimateDonutSmp2.models.SpawnerInstance;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -49,6 +50,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 public class SpawnStashManager {
@@ -579,7 +581,7 @@ public class SpawnStashManager {
         instance.alertCooldowns().put(cooldownKey, now);
 
         Location alertLocation = location == null ? player.getLocation() : location;
-        List<String> lines = messageList("ALERT", List.of(
+        Supplier<List<String>> lines = () -> messageList("ALERT", List.of(
                 "&8[&eSpawnstash&8] &f{player} &7triggered &e{reason}&7 on stash &f#{id}&7 (&f{type}&7)",
                 "&7Location: &f{world} {x}, {y}, {z} &8| &7created by: &f{creator}"
         ),
@@ -606,11 +608,11 @@ public class SpawnStashManager {
             if (!notified.add(staff.getUniqueId())) {
                 continue;
             }
-            sendClickableAlert(staff, player, lines);
+            Viewer.run(staff, () -> sendClickableAlert(staff, player, lines.get()));
         }
 
         if (logToConsole) {
-            plugin.getLogger().warning(ColorUtils.strip(String.join(" ", lines)));
+            plugin.getLogger().warning(ColorUtils.strip(String.join(" ", Viewer.call(null, lines))));
         }
     }
 

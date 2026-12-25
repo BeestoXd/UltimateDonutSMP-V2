@@ -4,6 +4,7 @@ import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.command.Command;
@@ -96,8 +97,8 @@ public class FlyCommand implements CommandExecutor {
         boolean enabled = toggleFlight(target);
         String path = enabled ? "FLY.ENABLED" : "FLY.DISABLED";
         String fallback = enabled ? "&a✈ &7You can &afly now" : "&c✗ &7You are &cback on the ground";
-        String targetMessage = plugin.getConfigManager().getMessageOrDefault(path, fallback);
-        target.sendMessage(ColorUtils.toComponent(targetMessage, target));
+        Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(
+                plugin.getConfigManager().getMessageOrDefault(path, fallback), target)));
 
         if (!(sender instanceof Player player) || !player.getUniqueId().equals(target.getUniqueId())) {
             sender.sendMessage(ColorUtils.toComponent(

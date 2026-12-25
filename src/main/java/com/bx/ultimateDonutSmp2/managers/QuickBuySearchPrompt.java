@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.listeners.ViewerEvents;
 import com.bx.ultimateDonutSmp2.menus.QuickBuyItemSelectMenu;
 import com.bx.ultimateDonutSmp2.menus.QuickBuyMenu;
 import com.bx.ultimateDonutSmp2.menus.QuickBuySounds;
@@ -34,7 +35,7 @@ public final class QuickBuySearchPrompt implements Listener {
 
     public QuickBuySearchPrompt(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
-        Bukkit.getPluginManager().registerEvents(this, plugin);
+        ViewerEvents.register(this, plugin);
     }
 
     public void askListing(Player player, QuickBuyMenu.Filter filter, boolean editMode, String currentQuery) {

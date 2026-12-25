@@ -6,6 +6,7 @@ import com.bx.ultimateDonutSmp2.managers.BedrockScreens;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -42,6 +43,10 @@ public abstract class BaseMenu implements InventoryHolder {
     public void onClose(Player player) {}
 
     public void open(Player player) {
+        Viewer.run(player, () -> buildAndShow(player));
+    }
+
+    private void buildAndShow(Player player) {
         if (player != null) {
             DialogSupport.forget(player.getUniqueId());
         }

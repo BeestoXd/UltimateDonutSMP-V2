@@ -12,6 +12,7 @@ import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import com.bx.ultimateDonutSmp2.utils.TypedColorPolicy;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -283,7 +284,9 @@ public class PrivateMessageManager {
 
         send(sender, applyPlaceholders(sentFormat(), targetName, message));
         String replyName = sender instanceof Player playerSender ? replyName(playerSender) : null;
-        deliverReceived(target, applyPlaceholders(receivedFormat(), senderName, message), replyName);
+        String from = senderName;
+        String text = message;
+        Viewer.run(target, () -> deliverReceived(target, applyPlaceholders(receivedFormat(), from, text), replyName));
         playReceiveSound(target);
 
         boolean logPrivateMessages = plugin.getChatManager().isPrivateChatLoggingEnabled();

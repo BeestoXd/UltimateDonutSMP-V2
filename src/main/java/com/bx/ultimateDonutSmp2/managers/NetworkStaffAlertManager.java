@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.StaffAlertPayload;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.Location;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 public class NetworkStaffAlertManager {
 
@@ -121,12 +123,12 @@ public class NetworkStaffAlertManager {
 
     public void sendReport(Player reporter, Player reported, String rawReason) {
         if (!isReportEnabled()) {
-            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.DISABLED", "&cReports are currently disabled.")));
+            Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(message("REPORT.DISABLED", "&cReports are currently disabled."))));
             return;
         }
 
         if (reported == null || !reported.isOnline()) {
-            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.PLAYER_NOT_FOUND", "&cNo player with that name was found.")));
+            Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(message("REPORT.PLAYER_NOT_FOUND", "&cNo player with that name was found."))));
             return;
         }
         sendReport(reporter, reported.getUniqueId(), reported.getName(), rawReason);
@@ -135,28 +137,28 @@ public class NetworkStaffAlertManager {
     /** Reports a player on this server or any other of the network. */
     public void sendReport(Player reporter, UUID reportedUuid, String reportedName, String rawReason) {
         if (!isReportEnabled()) {
-            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.DISABLED", "&cReports are currently disabled.")));
+            Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(message("REPORT.DISABLED", "&cReports are currently disabled."))));
             return;
         }
 
         if (reporter.getUniqueId().equals(reportedUuid)) {
-            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.SELF_REPORT_BLOCKED", "&cPick somebody else to report.")));
+            Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(message("REPORT.SELF_REPORT_BLOCKED", "&cPick somebody else to report."))));
             return;
         }
 
         String reason = sanitizeUserMessage(rawReason);
         if (reason.isBlank()) {
-            reporter.sendMessage(ColorUtils.toComponent(message("REPORT.USAGE", "&cUsage: /report <player> <reason>")));
+            Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(message("REPORT.USAGE", "&cUsage: /report <player> <reason>"))));
             return;
         }
 
         int maxLength = maxLength("NETWORK.REPORT_MAX_REASON_LENGTH");
         if (reason.length() > maxLength) {
-            reporter.sendMessage(ColorUtils.toComponent(message(
+            Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(message(
                     "REPORT.MESSAGE_TOO_LONG",
                     "&cYour report reason is too long. Max: %max% characters.",
                     "%max%", Integer.toString(maxLength)
-            )));
+            ))));
             return;
         }
 
@@ -185,10 +187,10 @@ public class NetworkStaffAlertManager {
         publishPayloadAsync(payload, reportChannel, reporter, "REPORT.REDIS_UNAVAILABLE",
                 "&eyour report was delivered locally, but redis is unavailable for cross-server delivery.");
 
-        reporter.sendMessage(ColorUtils.toComponent(message(
+        Viewer.run(reporter, () -> reporter.sendMessage(ColorUtils.toComponent(message(
                 "REPORT.CONFIRMATION",
                 "&aStaff have received your report."
-        )));
+        ))));
     }
 
     public void handleIncomingPayload(String rawPayload) {
@@ -218,7 +220,7 @@ public class NetworkStaffAlertManager {
             if (!isHelpopEnabled()) {
                 return;
             }
-            broadcastToStaff(formatLines("HELPOP.FORMAT", defaultHelpopFormat(), payload), PERMISSION_HELPOP_RECEIVE);
+            broadcastToStaff(() -> formatLines("HELPOP.FORMAT", defaultHelpopFormat(), payload), PERMISSION_HELPOP_RECEIVE);
             return;
         }
 
@@ -226,23 +228,23 @@ public class NetworkStaffAlertManager {
             if (!isReportEnabled()) {
                 return;
             }
-            broadcastToStaff(formatLines("REPORT.FORMAT", defaultReportFormat(), payload), PERMISSION_REPORT_RECEIVE);
+            broadcastToStaff(() -> formatLines("REPORT.FORMAT", defaultReportFormat(), payload), PERMISSION_REPORT_RECEIVE);
         }
     }
 
-    private void broadcastToStaff(List<String> lines, String typePermission) {
+    private void broadcastToStaff(Supplier<List<String>> lines, String typePermission) {
         plugin.getSpigotScheduler().forEachOnlinePlayer(target -> {
             if (!canReceive(target, typePermission)) {
                 return;
             }
-            for (String line : lines) {
+            for (String line : lines.get()) {
                 target.sendMessage(ColorUtils.toComponent(line));
             }
         });
 
         if (getNetworkConfig().getBoolean("NETWORK.STAFF_ALERTS_LOG_TO_CONSOLE",
                 getNetworkConfig().getBoolean("NETWORK.LOG_TO_CONSOLE", true))) {
-            for (String line : lines) {
+            for (String line : Viewer.call(null, lines)) {
                 String stripped = ColorUtils.strip(line);
                 if (!stripped.isBlank()) {
                     plugin.getLogger().info(stripped);

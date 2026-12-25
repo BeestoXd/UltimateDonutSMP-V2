@@ -6,6 +6,7 @@ import com.bx.ultimateDonutSmp2.models.EconomyReason;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -15,6 +16,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 public class BountyManager {
 
@@ -175,17 +177,16 @@ public class BountyManager {
 
         PlayerData targetData = plugin.getPlayerDataManager().get(target);
         if (targetData == null || targetData.isBountyAlertsEnabled()) {
-            String msg = plugin.getConfigManager().getMessage("BOUNTY.ALERT",
+            Viewer.tell(target, () -> plugin.getConfigManager().getMessage("BOUNTY.ALERT",
                     "{who}", plugin.getHideManager().publicName(placer),
                     "{price}", NumberUtils.format(amount),
-                    "{price_formatted}", plugin.getCurrencyManager().formatMoney(amount));
-            target.sendMessage(ColorUtils.toComponent(msg));
+                    "{price_formatted}", plugin.getCurrencyManager().formatMoney(amount)));
         }
     }
 
     private void broadcastPlacement(UUID targetUuid, double amount, PlacementResult result) {
         String messageKey = result == PlacementResult.NEW ? "BOUNTY.NEW" : "BOUNTY.INCREASED";
-        String message = plugin.getConfigManager().getMessage(messageKey,
+        Supplier<String> message = () -> plugin.getConfigManager().getMessage(messageKey,
                 "{player}", getDisplayName(targetUuid),
                 "{price}", NumberUtils.format(amount),
                 "{price_formatted}", plugin.getCurrencyManager().formatMoney(amount));
@@ -193,7 +194,7 @@ public class BountyManager {
         for (Player online : Bukkit.getOnlinePlayers()) {
             PlayerData data = plugin.getPlayerDataManager().get(online);
             if (data == null || data.isBountyAlertsEnabled()) {
-                online.sendMessage(ColorUtils.toComponent(message));
+                Viewer.tell(online, message);
             }
         }
     }

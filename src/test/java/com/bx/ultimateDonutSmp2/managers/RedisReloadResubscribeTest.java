@@ -56,7 +56,7 @@ class RedisReloadResubscribeTest {
 
     @Test
     void ordersDuelsAndMaintenanceSubscribeAgainAfterRedisReloads() throws IOException {
-        String reload = methodBody(read(MAIN), "public void reloadAllPluginConfigurations()");
+        String reload = methodBody(read(MAIN), "private void reloadConfigurations()");
         int redisReload = reload.indexOf("networkStaffChatManager.reload();");
         assertTrue(redisReload >= 0);
 

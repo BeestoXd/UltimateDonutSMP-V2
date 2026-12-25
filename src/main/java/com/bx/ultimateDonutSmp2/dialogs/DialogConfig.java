@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.dialogs;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 
@@ -92,7 +93,7 @@ public final class DialogConfig {
 
     public String string(String path, String fallback) {
         String value = config().getString(path);
-        return value == null ? fallback : value;
+        return LanguageManager.translateBuiltInText(value == null ? fallback : value);
     }
 
     public String string(String path, String fallback, Map<String, String> tokens) {
@@ -159,13 +160,13 @@ public final class DialogConfig {
     }
 
     private ButtonSpec toButton(Map<?, ?> entry, Map<String, String> tokens, int defaultWidth) {
-        String label = apply(str(entry, "LABEL"), tokens);
+        String label = apply(text(entry, "LABEL"), tokens);
         if (label == null) {
             return null;
         }
         return new ButtonSpec(
                 label,
-                apply(str(entry, "TOOLTIP"), tokens),
+                apply(text(entry, "TOOLTIP"), tokens),
                 clampWidth(intOr(entry, "WIDTH", defaultWidth)),
                 apply(str(entry, "ACTION"), tokens),
                 apply(str(entry, "COMMAND"), tokens)
@@ -182,7 +183,7 @@ public final class DialogConfig {
             }
             specs.add(new InputSpec(
                     id,
-                    apply(str(entry, "LABEL"), tokens),
+                    apply(text(entry, "LABEL"), tokens),
                     clampWidth(intOr(entry, "WIDTH", 200)),
                     Math.max(1, intOr(entry, "MAX-LENGTH", 32)),
                     apply(str(entry, "INITIAL"), tokens),
@@ -206,7 +207,7 @@ public final class DialogConfig {
             if (id == null || id.isBlank()) {
                 continue;
             }
-            options.add(new OptionSpec(id, apply(str(option, "LABEL"), tokens), boolOr(option, "DEFAULT", false)));
+            options.add(new OptionSpec(id, apply(text(option, "LABEL"), tokens), boolOr(option, "DEFAULT", false)));
         }
         return options;
     }
@@ -238,6 +239,11 @@ public final class DialogConfig {
 
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
+    }
+
+    /** The same for something to read, which can be translated. */
+    private static String text(Map<?, ?> map, String key) {
+        return LanguageManager.translateBuiltInText(str(map, key));
     }
 
     private static String str(Map<?, ?> map, String key) {

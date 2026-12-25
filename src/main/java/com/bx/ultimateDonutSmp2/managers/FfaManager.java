@@ -13,6 +13,7 @@ import com.bx.ultimateDonutSmp2.utils.LocationUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import com.bx.ultimateDonutSmp2.utils.TitleUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -926,11 +927,10 @@ public class FfaManager {
                 && !plugin.getBountyManager().isExcludedWorld(victim.getWorld().getName())) {
             double amount = plugin.getBountyManager().claimBounty(killer, victim.getUniqueId());
             if (amount > 0) {
-                String msg = plugin.getConfigManager().getMessage("BOUNTY.COLLECTED",
+                Viewer.tell(killer, () -> plugin.getConfigManager().getMessage("BOUNTY.COLLECTED",
                         "{amount}", NumberUtils.format(amount),
                         "{amount_formatted}", plugin.getCurrencyManager().formatMoney(amount),
-                        "{player}", plugin.getHideManager().publicName(victim));
-                killer.sendMessage(ColorUtils.toComponent(msg));
+                        "{player}", plugin.getHideManager().publicName(victim)));
             }
         }
     }
@@ -5019,7 +5019,8 @@ public class FfaManager {
 
     private void send(CommandSender sender, String message) {
         if (sender != null && message != null && !message.isBlank()) {
-            sender.sendMessage(ColorUtils.toComponent(message));
+            Viewer.run(sender instanceof Player player ? player : null,
+                    () -> sender.sendMessage(ColorUtils.toComponent(message)));
         }
     }
 

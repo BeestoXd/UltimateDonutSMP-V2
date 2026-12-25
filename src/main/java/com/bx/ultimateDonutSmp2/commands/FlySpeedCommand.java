@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.commands;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -109,8 +110,9 @@ public class FlySpeedCommand implements CommandExecutor {
                 ? String.valueOf(parsedSpeed.intValue())
                 : String.valueOf(parsedSpeed);
 
-        String setMsg = plugin.getConfigManager().getMessageOrDefault("FLYSPEED.SET", "&aYou now fly at speed &f{speed}&a.", "{speed}", speedStr, "%speed%", speedStr);
-        target.sendMessage(ColorUtils.toComponent(setMsg, target));
+        String speedMessage = Viewer.call(target, () -> plugin.getConfigManager().getMessageOrDefault(
+                "FLYSPEED.SET", "&aYou now fly at speed &f{speed}&a.", "{speed}", speedStr, "%speed%", speedStr));
+        target.sendMessage(ColorUtils.toComponent(speedMessage, target));
 
         if (!(sender instanceof Player player) || !player.getUniqueId().equals(target.getUniqueId())) {
             sender.sendMessage(ColorUtils.toComponent(

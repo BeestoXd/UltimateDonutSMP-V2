@@ -7,6 +7,7 @@ import com.bx.ultimateDonutSmp2.models.ThreeChoice;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -19,6 +20,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 public class PlayerDeathListener implements Listener {
 
@@ -66,7 +68,8 @@ public class PlayerDeathListener implements Listener {
 
         boolean ffaHandled = plugin.getFfaManager() != null && plugin.getFfaManager().handleDeath(event);
         plugin.getStaffModeManager().handleDeath(event);
-        String deathMsg = buildDeathMessage(event, victim, killer);
+        Supplier<String> deathMessage = deathMessage(event, victim, killer);
+        String deathMsg = Viewer.call(null, deathMessage);
         if (ffaHandled) {
             event.setDeathMessage(deathMsg);
             return;
@@ -115,11 +118,10 @@ public class PlayerDeathListener implements Listener {
                     .isExcludedWorld(victim.getWorld().getName())) {
                 double amount = plugin.getBountyManager().claimBounty(killer, victim.getUniqueId());
                 if (amount > 0) {
-                    String msg = plugin.getConfigManager().getMessage("BOUNTY.COLLECTED",
+                    Viewer.tell(killer, () -> plugin.getConfigManager().getMessage("BOUNTY.COLLECTED",
                             "{amount}", NumberUtils.format(amount),
                             "{amount_formatted}", plugin.getCurrencyManager().formatMoney(amount),
-                            "{player}", plugin.getHideManager().publicName(victim));
-                    killer.sendMessage(ColorUtils.toComponent(msg));
+                            "{player}", plugin.getHideManager().publicName(victim)));
                 }
             }
         } else {
@@ -137,7 +139,6 @@ public class PlayerDeathListener implements Listener {
         event.setDeathMessage(null);
         if (plugin.getConfigManager().getDeathMessages()
                 .getBoolean("MESSAGES.ENABLED", true)) {
-            final String finalDeathMsg = deathMsg;
             UUID victimId = victim.getUniqueId();
             UUID killerId = killer == null ? victimId : killer.getUniqueId();
             plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
@@ -145,33 +146,38 @@ public class PlayerDeathListener implements Listener {
                 ThreeChoice choice = receiverData == null ? null : receiverData.getDeathMessagesChoice();
                 if (PlayerSettingUtils.showsMessageAbout(plugin, choice, p.getUniqueId(), victimId)
                         || PlayerSettingUtils.showsMessageAbout(plugin, choice, p.getUniqueId(), killerId)) {
-                    p.sendMessage(ColorUtils.toComponent(finalDeathMsg));
+                    Viewer.tell(p, deathMessage);
                 }
             });
             // Clearing the vanilla message above also takes the death out of the server log, which
             // is where an owner looks when nobody was online to read the chat line.
-            org.bukkit.Bukkit.getConsoleSender().sendMessage(finalDeathMsg);
+            org.bukkit.Bukkit.getConsoleSender().sendMessage(deathMsg);
         }
 
         plugin.getCombatManager().clearTag(victim.getUniqueId());
         plugin.getRtpZoneManager().clearState(victim);
     }
 
-    private String buildDeathMessage(PlayerDeathEvent event, Player victim, Player killer) {
-        if (killer != null && !killer.equals(victim)) {
-            return buildPlayerKillMessage(victim, killer);
-        }
-
-        FileConfiguration cfg = plugin.getConfigManager().getDeathMessages();
-        String prefix = cfg.getString("MESSAGES.PREFIX", "&c\u2620 ");
+    /** The line about a death, in the language of whoever it is shown to. */
+    private Supplier<String> deathMessage(PlayerDeathEvent event, Player victim, Player killer) {
+        String victimName = plugin.getHideManager().publicName(victim);
+        boolean slain = killer != null && !killer.equals(victim);
         EntityDamageEvent damageCause = event.getEntity().getLastDamageCause();
-        String cause = damageCause != null
-                ? damageCause.getCause().name()
-                : "DEFAULT";
-        String killerName = resolveNonPlayerKillerName(damageCause, victim);
-        boolean hasNonPlayerKiller = killerName != null;
+        String cause = slain ? "ENTITY_ATTACK" : damageCause != null ? damageCause.getCause().name() : "DEFAULT";
+        String killerName = slain
+                ? plugin.getHideManager().publicName(killer)
+                : resolveNonPlayerKillerName(damageCause, victim);
+        return () -> {
+            FileConfiguration cfg = plugin.getConfigManager().getDeathMessages();
+            return ColorUtils.colorize(cfg.getString("MESSAGES.PREFIX", "&c\u2620 ")
+                    + deathTemplate(cfg, cause, killerName != null)
+                    .replace("{player}", victimName)
+                    .replace("{killer}", killerName != null ? killerName : "unknown"));
+        };
+    }
 
-        String template = switch (cause) {
+    private static String deathTemplate(FileConfiguration cfg, String cause, boolean hasNonPlayerKiller) {
+        return switch (cause) {
             case "BLOCK_EXPLOSION" -> cfg.getString("MESSAGES.BLOCK-EXPLOSION", "{player} did not outrun the explosion");
             case "CONTACT" -> cfg.getString("MESSAGES.CONTACT", "{player} was pricked");
             case "DROWNING" -> hasNonPlayerKiller
@@ -209,12 +215,6 @@ public class PlayerDeathListener implements Listener {
                     : cfg.getString("MESSAGES.ENTITY-EXPLOSION.ALONE", "{player} did not outrun the explosion");
             default -> cfg.getString("MESSAGES.DEFAULT", "{player} did not make it");
         };
-
-        String msg = template
-                .replace("{player}", plugin.getHideManager().publicName(victim))
-                .replace("{killer}", killerName != null ? killerName : "unknown");
-
-        return ColorUtils.colorize(prefix + msg);
     }
 
     private String resolveNonPlayerKillerName(EntityDamageEvent damageCause, Player victim) {
@@ -250,11 +250,5 @@ public class PlayerDeathListener implements Listener {
 
         String name = entity.getName();
         return name == null || name.isBlank() ? entity.getType().name() : name;
-    }
-
-    private String buildPlayerKillMessage(Player victim, Player killer) {
-        String victimName = victim == null ? "unknown" : plugin.getHideManager().publicName(victim);
-        String killerName = killer == null ? "unknown" : plugin.getHideManager().publicName(killer);
-        return ColorUtils.colorize("&c\u2620 " + victimName + " lost a fight against " + killerName);
     }
 }

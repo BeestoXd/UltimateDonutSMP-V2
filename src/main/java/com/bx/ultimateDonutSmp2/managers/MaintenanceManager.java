@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.managers;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.TitleUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -16,6 +17,7 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 public class MaintenanceManager {
@@ -240,7 +242,9 @@ public class MaintenanceManager {
 
         FileConfiguration config = plugin.getConfigManager().getNetwork();
         String bypassPerm = config.getString("MAINTENANCE.BYPASS_PERMISSION", "ULTIMATEDONUTSMP2.ADMIN.MAINTENANCE.BYPASS");
-        String enteringMessage = config.getString("MAINTENANCE.MESSAGES.ENTERING", "&e[Maintenance] &7server is entering maintenance. Moving you to the lobby...");
+        Supplier<String> enteringMessage = () -> plugin.getConfigManager().getNetwork().getString(
+                "MAINTENANCE.MESSAGES.ENTERING",
+                "&e[Maintenance] &7server is entering maintenance. Moving you to the lobby...");
         String lobby = getLobbyServer();
         String localServerId = config.getString("NETWORK.LOCAL_SERVER_ID", "local");
         boolean useProxy = isUseProxy();
@@ -249,8 +253,9 @@ public class MaintenanceManager {
         java.util.Set<UUID> redirected = new java.util.HashSet<>();
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.hasPermission(bypassPerm)) {
-                String bypassJoinMsg = config.getString("MAINTENANCE.MESSAGES.BYPASS_JOIN", "&e[Maintenance] &7you joined while maintenance mode is active.");
-                player.sendMessage(ColorUtils.toComponent(bypassJoinMsg));
+                Viewer.tell(player, () -> plugin.getConfigManager().getNetwork().getString(
+                        "MAINTENANCE.MESSAGES.BYPASS_JOIN",
+                        "&e[Maintenance] &7you joined while maintenance mode is active."));
                 continue;
             }
 
@@ -270,7 +275,7 @@ public class MaintenanceManager {
             }
 
             redirected.add(player.getUniqueId());
-            player.sendMessage(ColorUtils.toComponent(enteringMessage));
+            Viewer.tell(player, enteringMessage);
             if (useProxy) {
                 sendToLobby(player, lobby);
             } else if (localDestination != null) {
@@ -282,11 +287,13 @@ public class MaintenanceManager {
         // with no lobby world set never had anywhere to move them to in the first place
         if (kicksLeftoverPlayers(useProxy, localDestination != null)) {
             plugin.getSpigotScheduler().runGlobalLater(() -> {
-                String kickMessage = config.getString("MAINTENANCE.MESSAGES.KICK_FALLBACK", "&cThis server is in maintenance and no lobby is available.");
+                Supplier<String> kickMessage = () -> plugin.getConfigManager().getNetwork().getString(
+                        "MAINTENANCE.MESSAGES.KICK_FALLBACK",
+                        "&cThis server is in maintenance and no lobby is available.");
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     // Someone who joined in the meantime has their own redirect running.
                     if (redirected.contains(player.getUniqueId()) && !player.hasPermission(bypassPerm)) {
-                        player.kickPlayer(ColorUtils.colorize(kickMessage));
+                        player.kickPlayer(Viewer.call(player, () -> ColorUtils.colorize(kickMessage.get())));
                     }
                 }
             }, 40L);

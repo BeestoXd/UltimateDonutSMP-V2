@@ -15,6 +15,7 @@ import com.bx.ultimateDonutSmp2.staff.StaffToolType;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -46,6 +47,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 public class StaffModeManager {
@@ -799,7 +801,7 @@ public class StaffModeManager {
             ));
         }
 
-        target.sendMessage(ColorUtils.toComponent(
+        Viewer.run(target, () -> target.sendMessage(ColorUtils.toComponent(
                 formatLegacyMessage(
                         getStaffMessage("TARGET_NOTICE", "&6&lStaff mode &7» %status%&7, set by &e%staff%"),
                         actorName,
@@ -809,9 +811,9 @@ public class StaffModeManager {
                         icon
                 ),
                 target
-        ));
+        )));
 
-        String broadcast = formatLegacyMessage(
+        Supplier<String> broadcast = () -> formatLegacyMessage(
                 getStaffMessage("BROADCAST", "&8[&6Staff&8] &e%target% &7staff mode: %status% &7(by &e%staff%&7)"),
                 actorName,
                 target.getName(),
@@ -823,11 +825,7 @@ public class StaffModeManager {
         broadcastToStaff(broadcast, actorUuid, target.getUniqueId());
     }
 
-    private void broadcastToStaff(String message, UUID... excludedUuids) {
-        if (message == null || message.isBlank()) {
-            return;
-        }
-
+    private void broadcastToStaff(Supplier<String> message, UUID... excludedUuids) {
         Set<UUID> excluded = new HashSet<>();
         if (excludedUuids != null) {
             for (UUID excludedUuid : excludedUuids) {
@@ -844,9 +842,9 @@ public class StaffModeManager {
             if (excluded.contains(online.getUniqueId())) {
                 continue;
             }
-            online.sendMessage(ColorUtils.toComponent(message, online));
+            Viewer.run(online, () -> online.sendMessage(ColorUtils.toComponent(message.get(), online)));
         }
-        plugin.getLogger().info(ColorUtils.colorize(message));
+        plugin.getLogger().info(ColorUtils.colorize(Viewer.call(null, message)));
     }
 
     private String formatLegacyMessage(String template,
@@ -935,16 +933,12 @@ public class StaffModeManager {
             return;
         }
 
-        String message = getConfig().getString(
-                "STAFF-MODE.VANISH-ACTIONBAR.MESSAGE",
-                "&avanished &7>> &fyou are hidden from regular players"
-        );
-        if (message == null || message.isBlank()) {
-            return;
-        }
-
         plugin.getSpigotScheduler().forEachOnlinePlayer(player -> {
-            if (isVanished(player.getUniqueId())) {
+            String message = getConfig().getString(
+                    "STAFF-MODE.VANISH-ACTIONBAR.MESSAGE",
+                    "&avanished &7>> &fyou are hidden from regular players"
+            );
+            if (message != null && !message.isBlank() && isVanished(player.getUniqueId())) {
                 PlayerSettingUtils.sendActionBar(plugin, player, message);
             }
         });
@@ -1077,8 +1071,7 @@ public class StaffModeManager {
         if (player == null) {
             return;
         }
-        String msgTemplate = getMessage("FAKE-LEAVE-MESSAGE", "&e{player} left the game");
-        String message = msgTemplate
+        Supplier<String> message = () -> getMessage("FAKE-LEAVE-MESSAGE", "&e{player} left the game")
                 .replace("{player}", player.getName())
                 .replace("%player%", player.getName());
         broadcastFakeVanishMessage(player, message);
@@ -1088,17 +1081,13 @@ public class StaffModeManager {
         if (player == null) {
             return;
         }
-        String msgTemplate = getMessage("FAKE-JOIN-MESSAGE", "&e{player} joined the game");
-        String message = msgTemplate
+        Supplier<String> message = () -> getMessage("FAKE-JOIN-MESSAGE", "&e{player} joined the game")
                 .replace("{player}", player.getName())
                 .replace("%player%", player.getName());
         broadcastFakeVanishMessage(player, message);
     }
 
-    private void broadcastFakeVanishMessage(Player staffPlayer, String legacyMessage) {
-        if (staffPlayer == null || legacyMessage == null || legacyMessage.isEmpty()) {
-            return;
-        }
+    private void broadcastFakeVanishMessage(Player staffPlayer, Supplier<String> message) {
         boolean onlyRegular = shouldSendFakeMessagesOnlyToRegularPlayers();
         String seeVanishedPerm = getSeeVanishedPermission();
 
@@ -1109,7 +1098,10 @@ public class StaffModeManager {
             if (onlyRegular && PermissionUtils.has(viewer, seeVanishedPerm)) {
                 continue;
             }
-            viewer.sendMessage(ColorUtils.toComponent(legacyMessage, viewer));
+            String text = Viewer.call(viewer, message);
+            if (!text.isEmpty()) {
+                viewer.sendMessage(ColorUtils.toComponent(text, viewer));
+            }
         }
     }
 
@@ -1370,14 +1362,14 @@ public class StaffModeManager {
         }
 
         if (!canUseCustomItem(staff, customItem)) {
-            staff.sendMessage(ColorUtils.toComponent(
-                    getMessage("NO-PERMISSION", "&cYou are not allowed to do that."), staff));
+            Viewer.run(staff, () -> staff.sendMessage(ColorUtils.toComponent(
+                    getMessage("NO-PERMISSION", "&cYou are not allowed to do that."), staff)));
             return false;
         }
 
         if (customItem.requireTarget() && target == null) {
-            staff.sendMessage(ColorUtils.toComponent(
-                    getMessage("CUSTOM-ITEM-NO-TARGET", "&cRight-click a player to use this tool."), staff));
+            Viewer.run(staff, () -> staff.sendMessage(ColorUtils.toComponent(
+                    getMessage("CUSTOM-ITEM-NO-TARGET", "&cRight-click a player to use this tool."), staff)));
             return false;
         }
 
