@@ -80,6 +80,10 @@ public class LanguageManager {
     private volatile Map<String, Set<String>> ownTexts = new ConcurrentHashMap<>();
     private volatile Map<String, String> clientLocales = new ConcurrentHashMap<>();
 
+    // What the last reload read, so the next one can leave files alone that nobody changed.
+    private Map<File, FileOnDisk> readBefore = new HashMap<>();
+    private String configTexts = "";
+
     private volatile String activeLocale = DEFAULT_LOCALE;
     private volatile String fallbackLocale = DEFAULT_LOCALE;
     private volatile boolean perPlayer;
@@ -90,7 +94,9 @@ public class LanguageManager {
 
     public void load() {
         LanguageManager loaded = new LanguageManager(plugin);
-        loaded.readFiles();
+        loaded.readFiles(this);
+        readBefore = loaded.readBefore;
+        configTexts = loaded.configTexts;
         bundledLanguages = loaded.bundledLanguages;
         languages = loaded.languages;
         activeLocale = loaded.activeLocale;
@@ -124,13 +130,19 @@ public class LanguageManager {
                 + (activeLocale.equals(fallbackLocale) ? "" : " (fallback: " + fallbackLocale + ")"));
     }
 
-    private void readFiles() {
-        for (String locale : BUNDLED_LOCALES) {
-            bundledLanguages.put(locale.toLowerCase(Locale.ROOT), loadBundledLanguage(locale));
+    private void readFiles(LanguageManager before) {
+        if (before.bundledLanguages.isEmpty()) {
+            for (String locale : BUNDLED_LOCALES) {
+                bundledLanguages.put(locale.toLowerCase(Locale.ROOT), loadBundledLanguage(locale));
+            }
+        } else {
+            bundledLanguages = before.bundledLanguages;
         }
 
         YamlConfiguration englishDefaults = loadBundledLanguage(DEFAULT_LOCALE);
         mergeCurrentPlayerText(englishDefaults);
+        configTexts = englishDefaults.saveToString();
+        Map<File, FileOnDisk> unchanged = configTexts.equals(before.configTexts) ? before.readBefore : Map.of();
 
         Set<String> loadedLocales = new HashSet<>();
 
@@ -148,19 +160,13 @@ public class LanguageManager {
                         String resolvedLocale = resolveLocale(locale);
                         if (resolvedLocale != null) {
                             if (loadedLocales.add(resolvedLocale.toLowerCase(Locale.ROOT))) {
-                                YamlConfiguration defaults;
-                                if (BUNDLED_LOCALES.contains(resolvedLocale)) {
-                                    defaults = loadBundledLanguage(resolvedLocale);
-                                    mergeMissing(defaults, englishDefaults);
-                                } else {
-                                    defaults = englishDefaults;
-                                }
-                                languages.put(resolvedLocale, loadAndSyncLocale(resolvedLocale, file, defaults));
+                                languages.put(resolvedLocale,
+                                        readLocale(resolvedLocale, file, englishDefaults, unchanged));
                             }
                         } else {
                             String key = locale;
                             if (loadedLocales.add(key.toLowerCase(Locale.ROOT))) {
-                                languages.put(key, loadAndSyncLocale(key, file, englishDefaults));
+                                languages.put(key, readLocale(key, file, englishDefaults, unchanged));
                             }
                         }
                     }
@@ -170,10 +176,8 @@ public class LanguageManager {
 
         for (String locale : BUNDLED_LOCALES) {
             if (loadedLocales.add(locale.toLowerCase(Locale.ROOT))) {
-                YamlConfiguration defaults = loadBundledLanguage(locale);
-                mergeMissing(defaults, englishDefaults);
                 File target = new File(folder, locale + ".yml");
-                languages.put(locale, loadAndSyncLocale(locale, target, defaults));
+                languages.put(locale, readLocale(locale, target, englishDefaults, unchanged));
             }
         }
 
@@ -636,6 +640,40 @@ public class LanguageManager {
     /** Some sections are at the top of the file although their texts are messages. */
     private static String withoutMessages(String path) {
         return path.startsWith("MESSAGES.") ? path.substring("MESSAGES.".length()) : path;
+    }
+
+    private YamlConfiguration readLocale(
+            String locale,
+            File target,
+            YamlConfiguration englishDefaults,
+            Map<File, FileOnDisk> unchanged
+    ) {
+        FileOnDisk known = unchanged.get(target);
+        if (known != null && known.isStill(target)) {
+            readBefore.put(target, known);
+            return known.texts();
+        }
+
+        YamlConfiguration defaults = englishDefaults;
+        if (BUNDLED_LOCALES.contains(locale)) {
+            defaults = loadBundledLanguage(locale);
+            mergeMissing(defaults, englishDefaults);
+        }
+        long modified = target.lastModified();
+        long size = target.length();
+        YamlConfiguration texts = loadAndSyncLocale(locale, target, defaults);
+        if (texts != defaults) {
+            readBefore.put(target, new FileOnDisk(modified, size, texts));
+        }
+        return texts;
+    }
+
+    /** The texts of a file and how it looked before it was read. A file that is broken has none. */
+    private record FileOnDisk(long modified, long size, YamlConfiguration texts) {
+
+        private boolean isStill(File file) {
+            return file.isFile() && file.lastModified() == modified && file.length() == size;
+        }
     }
 
     private YamlConfiguration loadAndSyncLocale(String locale, File target, YamlConfiguration defaults) {
