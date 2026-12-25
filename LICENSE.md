@@ -19,7 +19,21 @@ You may modify the source code for use on your own server, and you may build the
 Contributions submitted to the official repository (including pull requests, patches, and documentation) are licensed to the copyright holders under the terms of this license and become part of the project. By submitting a contribution you confirm that you have the right to do so. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### 5. Third-Party Components
-The distributed jar bundles third-party libraries that remain the property of their respective authors and are governed by their own licenses, including:
+The software uses third-party libraries that remain the property of their respective authors and are governed by their own licenses.
+
+The distributed jar contains:
+
+| Component | License |
+| --- | --- |
+| Adventure (`net.kyori:adventure-*`) | MIT License |
+| Option (`net.kyori:option`) | MIT License |
+| Gson (`com.google.code.gson:gson`) | Apache License 2.0 |
+| Error Prone annotations (`com.google.errorprone:error_prone_annotations`) | Apache License 2.0 |
+| AutoService annotations (`com.google.auto.service:auto-service-annotations`) | Apache License 2.0 |
+| JetBrains annotations (`org.jetbrains:annotations`) | Apache License 2.0 |
+| JSpecify (`org.jspecify:jspecify`) | Apache License 2.0 |
+
+The jar does not contain the following libraries. The Minecraft server downloads them, together with the libraries they depend on, when it loads the plugin:
 
 | Component | License |
 | --- | --- |
@@ -28,8 +42,6 @@ The distributed jar bundles third-party libraries that remain the property of th
 | MongoDB Java Driver (`org.mongodb:mongodb-driver-sync`) | Apache License 2.0 |
 | MySQL Connector/J (`com.mysql:mysql-connector-j`) | GPLv2 with the Universal FOSS Exception |
 | Jedis (`redis.clients:jedis`) | MIT License |
-| Apache Commons Pool (`org.apache.commons:commons-pool2`) | Apache License 2.0 |
-| Adventure (`net.kyori:adventure-*`) | MIT License |
 
 Nothing in this license limits your rights under those third-party licenses.
 

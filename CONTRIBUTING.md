@@ -9,6 +9,7 @@ Thank you for your interest in contributing to **UltimateDonutSmp2**! We welcome
 - **Respect Licensing**: UltimateDonutSmp2 is released under a proprietary license. Contributions submitted to this repository become part of the project under its existing licensing terms. See [LICENSE.md](LICENSE.md).
 - **Maintain Clean Code**: Follow the existing Java and Maven project structure. Write readable, well-structured code and keep new code consistent with the surrounding style.
 - **Test Before Submitting**: Make sure the project builds and the unit tests pass (`mvn clean test`, then `mvn package -DskipTests`) before opening a pull request.
+- **Bring Your Own Work**: Code, texts, and images have to be your own, or come with a license that allows using them here.
 - **Keep Docs In Sync**: If you add or change a command, permission node, or configuration key, update [README.md](README.md) and the matching page under [`docs/wiki/`](docs/wiki) in the same pull request.
 
 ---
@@ -18,16 +19,20 @@ Thank you for your interest in contributing to **UltimateDonutSmp2**! We welcome
 | Item | Value |
 | --- | --- |
 | Language level | Java 21 (`maven.compiler.release`) |
-| CI toolchain | JDK 25 (Temurin), as used by `.github/workflows/pr-checks.yml` |
+| JDK for building | 25 or newer. `paper-api` is built for Java 25, so older JDKs can't read it. CI uses Temurin 25 |
 | Build system | Apache Maven (`mvn`) |
 | Target platforms | Paper/Spigot `26.1.2` – `26.4.1`, Folia `26.1.2` – `26.3` |
 | Hard dependencies | PlaceholderAPI, ProtocolLib (declared under `depend` in `plugin.yml`) |
 | Soft dependencies | LuckPerms, Vault, Apollo, Multiverse-Core, floodgate, voicechat (declared under `softdepend` in `plugin.yml`) |
-| Unit tests | JUnit 5, under `src/test/java` |
+| Database drivers | SQLite, MySQL, HikariCP, MongoDB, and Jedis are `provided` in `pom.xml`. The server downloads them from the `libraries` list in `plugin.yml`, which takes the versions from the same properties |
+| Bundled libraries | Adventure and what it needs, added by the shade plugin |
+| Unit tests | JUnit 6, under `src/test/java` |
 
 Guard every soft dependency behind a runtime availability check (for example
 `Bukkit.getPluginManager().isPluginEnabled("LuckPerms")`) so the plugin still loads when it is absent.
 Hard dependencies may be used directly.
+
+The plugin compiles against the oldest supported Spigot API, so a method that only newer servers have breaks the build instead of a server. Classes from `io.papermc.paper` belong in the `dialogs` package only, which Spigot never loads. Schedule work through `SpigotScheduler` and not through Bukkit's scheduler, or it fails on Folia.
 
 Useful commands:
 
@@ -40,7 +45,7 @@ mvn package -DskipTests
 ```
 
 On Windows you can also run `build.bat`, which wraps `mvn clean package`.
-The build produces a single shaded jar in `target/` that detects Paper, Spigot, or Folia at runtime.
+The build writes `target/UltimateDonutSmp2-<version>.jar`, one jar for Paper, Spigot, and Folia. Leave the file that starts with `original-` alone; it has no Adventure in it.
 
 ---
 
@@ -53,6 +58,7 @@ The build produces a single shaded jar in `target/` that detects Paper, Spigot, 
 - Include the plugin version, server software and version, Java version, stack traces, and clear reproduction steps.
 - For setup questions and general help, use the [Discord community](https://dsc.gg/hellstarr) instead of the issue tracker.
 - Never post database credentials, Redis passwords, Discord webhook URLs, or other secrets in an issue.
+- Report dupes, permission bypasses, and other security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ### 2. Submitting Pull Requests (PRs)
 
@@ -71,7 +77,7 @@ The build produces a single shaded jar in `target/` that detects Paper, Spigot, 
 
 ### 3. Pull Request Requirements
 
-Every PR runs `.github/workflows/pr-checks.yml`, which enforces:
+A PR that touches `src/`, `pom.xml`, or the workflows runs `.github/workflows/pr-checks.yml`. The title and description rules apply to every other PR as well. The workflow checks:
 
 - **Conventional PR title** — `type(scope): summary`, where `type` is one of
   `feat`, `fix`, `chore`, `docs`, `style`, `refactor`, `perf`, `test`, `ci`, `build`.
@@ -85,6 +91,17 @@ maintenance work. Reference the issue your PR closes (for example `Closes #111`)
 
 ---
 
+## Changing Settings and Texts
+
+Servers keep their config files when they update, so a change to a shipped file needs a second look:
+
+- **A renamed setting** goes into `src/main/resources/renamed-settings.yml`, old name first. Servers then keep the value they had.
+- **A new setting that changes how the game plays** gets the new behaviour in the shipped file and the old one in `updated-server-defaults.yml`. New servers start with it, and running servers stay as they are.
+- **A text players read** belongs in all eight files under `src/main/resources/languages/`.
+- **A default text you reword** needs the checksum of its old wording in `former-default-texts.txt`. The header of that file says how to compute it. Without the checksum, a running server treats its old default as the owner's own text and stops translating it.
+
+---
+
 ## Documentation Contributions
 
 Long-form documentation lives in [`docs/wiki/`](docs/wiki) and mirrors the published GitHub Wiki:
@@ -95,6 +112,8 @@ Long-form documentation lives in [`docs/wiki/`](docs/wiki) and mirrors the publi
 
 Keep the command and permission tables in `README.md`, `docs/wiki/Commands-and-Permissions.md`,
 and `src/main/resources/plugin.yml` consistent with one another.
+
+The unit tests check the links and headings in `docs/wiki/`. For a faster look, run `python docs/wiki/_check_links.py`; `python docs/wiki/_audit.py` lists config keys that the wiki doesn't mention.
 
 ---
 
