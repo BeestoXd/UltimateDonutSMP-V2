@@ -1,7 +1,7 @@
 META:
   NAME: Bahasa Indonesia
   # Goes up when an update brings better translations. Leave it as it is.
-  VERSION: 1
+  VERSION: 2
 ORDERS:
   DISABLED: '&cOrders sedang dinonaktifkan.'
   NO_ADMIN_PERMISSION: '&cKamu tidak memiliki izin untuk memuat ulang orders.'
@@ -3276,7 +3276,6 @@ BUILTIN:
   5261739a3d1cfe82bcfc: "&aSiapa saja"
   6ccd3a39420e2ba63822: "&eDaftar Rank Media"
   70269d2ea886a294fad2: "&7Apply the search box.\n&8Example: &fprice"
-  42a616d946e249a8b5b8: "&7Kamu yakin mau"
   6d565b7d3576395572a3: "&aArena boundary saved."
   b16ac78b14b97495d8ff: "&aArena lobby set to where you are standing."
   9163d58cdeae17f118d4: "&aArena spawn set to where you are standing."
@@ -3386,7 +3385,6 @@ BUILTIN:
   8f20a2fb431926abc667: "&eKlik untuk mengambil"
   40e1df09f4b5441f3f67: "&7&oKlik untuk mengambil barang"
   373d630762f5a6529c1b: "&aKlik untuk konfirmasi &7(uang ditahan dulu)"
-  f7f87a9bc5a007b7f5a6: "&7Klik untuk memastikan bunuh diri."
   5643ae016c393f0d144f: "&7Klik untuk memastikan enchantment ini"
   93e2f96d6dd2bfe63537: "&fKlik untuk membuat order baru"
   e14ace54a8ab5eaee7a9: "&7Klik untuk mengganti kategori"
@@ -4607,6 +4605,7 @@ BUILTIN:
   647db4c61a3ea6b6df04: "&cThis subcommand requires a player sender."
   b8ecf77178c1fef4d4bd: "&cthis subcommand requires a player sender."
   8785cdef4f0e52663e4d: "&7This view is mirroring the target's"
+  0e5a9fd7c0de531737d4: "&7Karaktermu akan mati."
   651ae57bc9799f8f9d90: "&eThose rank groups were not in LuckPerms."
   adf2199ad93b59f3457f: "&7Throw away the edits that were not saved."
   e6423b25370c68f29bbe: "&e&lSinkron Tier"
@@ -4617,7 +4616,6 @@ BUILTIN:
   a4aaa48f6f2dd979e40c: "&#00A4FCTips: &fsimpan loot langka untuk dijual."
   7426242eb579ef59217b: "&#00A4FCTips: &fhanya teleportasi ke"
   56523e99b664977f287a: "&#00A4FCTips: &fhanya teleportasi ke"
-  837547a1a242c1f79e86: "&7mematikan karaktermu?"
   702e3dd0a17ce1f46e6f: "&7Untuk memasang hadiah buronan:"
   b471903ff0380cfdd1c6: "&cToggle must be &ftrue &cor &ffalse&c."
   68ffb18fe52586f220f3: "&fUbah opsi pribadi seperti"
@@ -4832,6 +4830,7 @@ BUILTIN:
   b48a1df9150c2e7d1554: "&aya"
   1540f27057c747932ab9: "&fYa, lanjutkan"
   41b6f687578a44fb1d91: "&o&7Ya, lanjutkan"
+  c05dbac7f331d836227c: "&7Ya, bangkitkan aku lagi"
   08b041935798fbf6fd6f: "Kamu"
   b44b0f14aca54c7ba4c4: "&cKamu sudah masuk FFA."
   6652facdf5e548a3b7b6: "&ekamu sudah meminta seri."

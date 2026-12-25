@@ -40,16 +40,16 @@ public class ConfirmKillMenu extends BaseMenu {
         if (confirmMaterial == null) confirmMaterial = Material.LIME_STAINED_GLASS_PANE;
         List<String> confirmLore = plugin.getConfigManager().getMenus().getStringList("CONFIRM-KILL-MENU.ACCEPT-BUTTON.LORE");
         if (confirmLore.isEmpty()) {
-            confirmLore = List.of("&7Click to confirm suicide.");
+            confirmLore = List.of("&7Yes, respawn me");
         }
 
-        String skullTitle = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.SKULL-BUTTON.TITLE", "&cKill yourself");
+        String skullTitle = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.SKULL-BUTTON.TITLE", "&cKill your character");
         String skullMaterialStr = plugin.getConfigManager().getMenus().getString("CONFIRM-KILL-MENU.SKULL-BUTTON.MATERIAL", "SKELETON_SKULL");
         Material skullMaterial = Material.matchMaterial(skullMaterialStr);
         if (skullMaterial == null) skullMaterial = Material.SKELETON_SKULL;
         List<String> skullLore = plugin.getConfigManager().getMenus().getStringList("CONFIRM-KILL-MENU.SKULL-BUTTON.LORE");
         if (skullLore.isEmpty()) {
-            skullLore = List.of("&7Are you sure you want", "&7To end your life?");
+            skullLore = List.of("&7This will kill your character.");
         }
 
         int cancelSlot = plugin.getConfigManager().getMenus().getInt("CONFIRM-KILL-MENU.DECLINE-BUTTON.SLOT", 11);

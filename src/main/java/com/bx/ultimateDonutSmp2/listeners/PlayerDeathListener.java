@@ -204,7 +204,7 @@ public class PlayerDeathListener implements Listener {
                     : cfg.getString("MESSAGES.PROJECTILE.ALONE", "{player} was hit from a distance");
             case "STARVATION" -> cfg.getString("MESSAGES.STARVATION", "{player} forgot to eat");
             case "SUFFOCATION" -> cfg.getString("MESSAGES.SUFFOCATION", "{player} had no room left to breathe");
-            case "SUICIDE" -> cfg.getString("MESSAGES.SUICIDE", "{player} took their own life");
+            case "SUICIDE" -> cfg.getString("MESSAGES.SUICIDE", "{player} chose to start over");
             case "THORNS" -> cfg.getString("MESSAGES.THORNS", "{player} found out what thorns do");
             case "VOID" -> hasNonPlayerKiller
                     ? cfg.getString("MESSAGES.VOID.BY-PLAYER", "{killer} showed {player} the way into the void")

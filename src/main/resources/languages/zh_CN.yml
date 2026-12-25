@@ -1,7 +1,7 @@
 META:
   NAME: "简体中文"
   # Goes up when an update brings better translations. Leave it as it is.
-  VERSION: 1
+  VERSION: 2
 ORDERS:
   DISABLED: "&c订单功能当前已禁用。"
   RELOADED: "&a订单配置已重新加载。"
@@ -1268,7 +1268,7 @@ MENUS:
         - "&7Run wipe for &f{target}&7."
         - "&7Affected records: &f{count}"
   CONFIRM-KILL-MENU:
-    TITLE: "&8确认自杀"
+    TITLE: "&8确认死亡"
     ACCEPT-BUTTON:
       TITLE: "&a确认"
       LORE:
@@ -3254,7 +3254,6 @@ BUILTIN:
   5261739a3d1cfe82bcfc: "&a任何人"
   6ccd3a39420e2ba63822: "&e申请媒体头衔"
   70269d2ea886a294fad2: "&7Apply the search box.\n&8Example: &fprice"
-  42a616d946e249a8b5b8: "&7你确定要让"
   6d565b7d3576395572a3: "&aArena boundary saved."
   b16ac78b14b97495d8ff: "&aArena lobby set to where you are standing."
   9163d58cdeae17f118d4: "&aArena spawn set to where you are standing."
@@ -3364,7 +3363,6 @@ BUILTIN:
   8f20a2fb431926abc667: "&e点击领取"
   40e1df09f4b5441f3f67: "&7&o点击领取物品"
   373d630762f5a6529c1b: "&a点击确认 &7（预算将被托管）"
-  f7f87a9bc5a007b7f5a6: "&7点击确认自杀。"
   5643ae016c393f0d144f: "&7点击确认这些附魔"
   93e2f96d6dd2bfe63537: "&f点击创建新订单"
   e14ace54a8ab5eaee7a9: "&7点击切换分类"
@@ -4585,6 +4583,7 @@ BUILTIN:
   647db4c61a3ea6b6df04: "&cThis subcommand requires a player sender."
   b8ecf77178c1fef4d4bd: "&cthis subcommand requires a player sender."
   8785cdef4f0e52663e4d: "&7This view is mirroring the target's"
+  0e5a9fd7c0de531737d4: "&7你的角色将会死亡。"
   651ae57bc9799f8f9d90: "&eThose rank groups were not in LuckPerms."
   adf2199ad93b59f3457f: "&7Throw away the edits that were not saved."
   e6423b25370c68f29bbe: "&e&l段位同步"
@@ -4595,7 +4594,6 @@ BUILTIN:
   a4aaa48f6f2dd979e40c: "&#00A4FC提示：&f留着稀有战利品用来交易。"
   7426242eb579ef59217b: "&#00A4FC提示：&f只传送到"
   56523e99b664977f287a: "&#00A4FC提示：&f只传送到"
-  837547a1a242c1f79e86: "&7你的角色死亡吗？"
   702e3dd0a17ce1f46e6f: "&7发布悬赏请输入："
   b471903ff0380cfdd1c6: "&cToggle must be &ftrue &cor &ffalse&c."
   68ffb18fe52586f220f3: "&f切换个人选项，例如"
@@ -4810,6 +4808,7 @@ BUILTIN:
   b48a1df9150c2e7d1554: "&a是"
   1540f27057c747932ab9: "&f是的，继续"
   41b6f687578a44fb1d91: "&o&7是的，继续"
+  c05dbac7f331d836227c: "&7是的，让我重生"
   08b041935798fbf6fd6f: "你"
   b44b0f14aca54c7ba4c4: "&c你已加入 FFA。"
   6652facdf5e548a3b7b6: "&e你已经请求过平局。"

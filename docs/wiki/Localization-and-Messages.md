@@ -40,14 +40,14 @@ it, on a server that was updated it is off.
 
 | File | Language | Keys |
 | :--- | :--- | ---: |
-| `en_US.yml` | English (US) | 3,860 |
-| `de_DE.yml` | Deutsch | 3,818 |
-| `id_ID.yml` | Bahasa Indonesia | 3,818 |
-| `es_ES.yml` | Español | 3,815 |
-| `fr_FR.yml` | Français | 3,815 |
-| `pt_BR.yml` | Português (Brasil) | 3,813 |
-| `ru_RU.yml` | Русский | 3,817 |
-| `zh_CN.yml` | 简体中文 | 3,817 |
+| `en_US.yml` | English (US) | 3,859 |
+| `de_DE.yml` | Deutsch | 3,817 |
+| `id_ID.yml` | Bahasa Indonesia | 3,817 |
+| `es_ES.yml` | Español | 3,814 |
+| `fr_FR.yml` | Français | 3,814 |
+| `pt_BR.yml` | Português (Brasil) | 3,812 |
+| `ru_RU.yml` | Русский | 3,816 |
+| `zh_CN.yml` | 简体中文 | 3,816 |
 
 `en_US` is the complete file. A text that is missing in another one comes from `FALLBACK`. Nearly
 everything players read is translated; what only staff and admins read is mostly still in English.
@@ -61,7 +61,7 @@ everything players read is translated; what only staff and admins read is mostly
 | `MESSAGES` | 594 | Command and chat replies |
 | `MENUS` | 532 | Chest GUI titles and lore |
 | `CONFIG` | 493 | Overrides for text inside feature YAML |
-| `BUILTIN` | 1,972 | Texts without a section of their own, found by a hash. Change values, never keys |
+| `BUILTIN` | 1,971 | Texts without a section of their own, found by a hash. Change values, never keys |
 | `ORDERS` | 150 | Orders board |
 | Other | 119 | Death messages, time units, Quick Buy, Bedrock forms, common, display, meta |
 
