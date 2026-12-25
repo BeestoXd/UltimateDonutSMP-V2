@@ -24,7 +24,7 @@ its live state is kept separately in `farming-meta-data.yml`.
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`DISPLAY`](#section-display) | section | 1 keys |
-| [`CONTAINER`](#section-container) | section | 4 keys |
+| [`CONTAINER`](#section-container) | section | 5 keys |
 | [`BROWSER`](#section-browser) | section | 9 keys |
 | [`META`](#section-meta) | section | 6 keys |
 | [`PRICES`](#section-prices) | section | 9 keys |
@@ -63,6 +63,7 @@ DISPLAY:
 | :--- | :--- | :--- | :--- | :--- |
 | `CONTAINER.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `CONTAINER` section on or off. |
 | `CONTAINER.INCLUDE-CONTAINER-BASE-PRICE` | `boolean` | `true`, `false` | `true` | On/off for include container base price. |
+| `CONTAINER.RETURN-EMPTY-CONTAINER` | `boolean` | `true`, `false` | `true` | Gives a shulker box or bundle back empty after what was in it is sold. With false it is sold as well, unless something is left in it that nobody buys. |
 | `CONTAINER.ALLOW-NESTED-CONTAINERS` | `boolean` | `true`, `false` | `false` | On/off for allow nested containers. |
 | `CONTAINER.MAX-CONTAINER-DEPTH` | `integer` | Any integer | `1` | Max container depth. |
 
@@ -76,6 +77,9 @@ CONTAINER:
   ENABLED: true
   # Determines whether Include Container Base Price is enabled or disabled. Available options: true, false
   INCLUDE-CONTAINER-BASE-PRICE: true
+  # Gives a shulker box or bundle back empty after what was in it is sold. With false it is sold as
+  # well, unless something is left in it that nobody buys. Available options: true, false
+  RETURN-EMPTY-CONTAINER: true
   # Determines whether Allow Nested Containers is enabled or disabled. Available options: true, false
   ALLOW-NESTED-CONTAINERS: false
   # The numerical value for Max Container Depth. Available options: Any valid integer

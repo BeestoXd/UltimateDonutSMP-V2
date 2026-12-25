@@ -37,6 +37,8 @@ orders.yml:
       SHORT_ENTRIES: false
 
 worth.yml:
+  CONTAINER:
+    RETURN-EMPTY-CONTAINER: false
   BROWSER:
     CONTROLS:
       PREVIOUS: 1
@@ -47,6 +49,13 @@ worth.yml:
       INFO: 3
       CLOSE: 8
     SHORT-ENTRIES: false
+
+menus.yml:
+  PREFERENCES-MENU:
+    BUTTONS:
+      SHULKER_SALE_PROMPTS:
+        ENABLED: false
+        DEFAULT: false
 
 spawners.yml:
   SETTINGS:

@@ -562,6 +562,11 @@ MENUS:
         LORE:
         - '&7Silence the spawn teleport effects'
         - '&fMaintenant : {status}'
+      SHULKER_SALE_PROMPTS:
+        DISPLAY-NAME: "&#6BF18DDemander avant de vendre les shulkers"
+        LORE:
+        - "&7Demande avant de vendre ce qui est dans tes boîtes"
+        - "&fMaintenant : {status}"
   TOP-PLAYERS-MENU:
     TITLE: "&8Leaderboards"
     TYPE-RANKING:
@@ -1130,6 +1135,20 @@ MENUS:
       DISPLAY-NAME: "&cRefuser"
       LORE:
       - "&fLe chat vocal restera désactivé"
+  SELL-SHULKERS-CONFIRM-MENU:
+    TITLE: "&8Vendre le contenu des shulkers ?"
+    ACCEPT-BUTTON:
+      TITLE: "&#00FC00Vendre"
+      LORE:
+      - "&7~&#00FC00$ &f{worth}"
+    DECLINE-BUTTON:
+      TITLE: "&#FC0000Garder"
+      LORE:
+      - "&7Les boîtes sont dans ton inventaire"
+    INFO-BUTTON:
+      TITLE: "&fBoîtes de shulker : {boxes}"
+      LORE:
+      - "&7Ce que personne n'achète reste dedans"
 CONFIG:
   AUCTION_HOUSE:
     GUI:
@@ -3312,6 +3331,7 @@ BUILTIN:
   6a7d02f7d1bc2a4acaa1: "&aChoisi"
   07bd9c4475f5244facbe: "&aSelection complete. &7Cuboid wand removed from your inventory."
   e5a0b67eca557cdab8ff: "&#00A4FCSell"
+  e892baadcdfc9324482e: "&eSell all items"
   596020ed53d55b5bb97b: "&fSell blocks, ores, and drops with"
   50bde5b9ab8353a5d9f0: "&7Sell everything in here"
   8af389e28542ad32562f: "&fSell Full Chests"

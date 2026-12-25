@@ -11,50 +11,51 @@ import org.bukkit.event.inventory.ClickType;
 
 public class SellAllConfirmMenu extends BaseMenu {
 
-    private static final String MENU_PATH = "SELLALL-CONFIRM-MENU";
+    private final String path;
 
     public SellAllConfirmMenu(UltimateDonutSmp2 plugin) {
+        this(plugin, "SELLALL-CONFIRM-MENU");
+    }
+
+    protected SellAllConfirmMenu(UltimateDonutSmp2 plugin, String path) {
         super(
                 plugin,
-                plugin.getConfigManager().getMenus().getString(MENU_PATH + ".TITLE", "&8Confirm sell all"),
-                plugin.getConfigManager().getMenus().getInt(MENU_PATH + ".SIZE", 27)
+                plugin.getConfigManager().getMenus().getString(path + ".TITLE", "&8Confirm sell all"),
+                plugin.getConfigManager().getMenus().getInt(path + ".SIZE", 27)
         );
+        this.path = path;
+    }
+
+    /** Fills in the placeholders of a text in this menu. */
+    protected String fillIn(Player player, String text) {
+        return text;
+    }
+
+    /** @return what the player got for it, 0 if nothing was sold */
+    protected double sell(Player player) {
+        return plugin.getShopManager().sellInventory(player);
     }
 
     @Override
     public void build(Player player) {
         clear();
-        fill(MENU_PATH, Material.GRAY_STAINED_GLASS_PANE);
+        fill(path, Material.GRAY_STAINED_GLASS_PANE);
 
         FileConfiguration menus = plugin.getConfigManager().getMenus();
 
-        String cancelPath = MENU_PATH + ".DECLINE-BUTTON";
-        set(
-                menus.getInt(cancelPath + ".SLOT", 11),
-                ItemUtils.createItem(
-                        ItemUtils.parseMaterial(menus.getString(cancelPath + ".MATERIAL", "RED_STAINED_GLASS_PANE")),
-                        menus.getString(cancelPath + ".TITLE", "&cCancel"),
-                        menus.getStringList(cancelPath + ".LORE")
-                )
-        );
+        button(player, menus, ".DECLINE-BUTTON", 11, "RED_STAINED_GLASS_PANE", "&cCancel");
+        button(player, menus, ".INFO-BUTTON", 13, "CHEST", "&eSell all items");
+        button(player, menus, ".ACCEPT-BUTTON", 15, "LIME_STAINED_GLASS_PANE", "&aConfirm");
+    }
 
-        String infoPath = MENU_PATH + ".INFO-BUTTON";
+    private void button(Player player, FileConfiguration menus, String key, int slot, String material, String title) {
+        String button = path + key;
         set(
-                menus.getInt(infoPath + ".SLOT", 13),
+                menus.getInt(button + ".SLOT", slot),
                 ItemUtils.createItem(
-                        ItemUtils.parseMaterial(menus.getString(infoPath + ".MATERIAL", "CHEST")),
-                        menus.getString(infoPath + ".TITLE", "&eSell all items"),
-                        menus.getStringList(infoPath + ".LORE")
-                )
-        );
-
-        String confirmPath = MENU_PATH + ".ACCEPT-BUTTON";
-        set(
-                menus.getInt(confirmPath + ".SLOT", 15),
-                ItemUtils.createItem(
-                        ItemUtils.parseMaterial(menus.getString(confirmPath + ".MATERIAL", "LIME_STAINED_GLASS_PANE")),
-                        menus.getString(confirmPath + ".TITLE", "&aConfirm"),
-                        menus.getStringList(confirmPath + ".LORE")
+                        ItemUtils.parseMaterial(menus.getString(button + ".MATERIAL", material)),
+                        fillIn(player, menus.getString(button + ".TITLE", title)),
+                        menus.getStringList(button + ".LORE").stream().map(line -> fillIn(player, line)).toList()
                 )
         );
     }
@@ -62,8 +63,8 @@ public class SellAllConfirmMenu extends BaseMenu {
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        int cancelSlot = menus.getInt(MENU_PATH + ".DECLINE-BUTTON.SLOT", 11);
-        int confirmSlot = menus.getInt(MENU_PATH + ".ACCEPT-BUTTON.SLOT", 15);
+        int cancelSlot = menus.getInt(path + ".DECLINE-BUTTON.SLOT", 11);
+        int confirmSlot = menus.getInt(path + ".ACCEPT-BUTTON.SLOT", 15);
 
         if (slot != cancelSlot && slot != confirmSlot) {
             return;
@@ -73,7 +74,7 @@ public class SellAllConfirmMenu extends BaseMenu {
         player.closeInventory();
 
         if (slot == confirmSlot) {
-            double total = plugin.getShopManager().sellInventory(player);
+            double total = sell(player);
             if (total <= 0) {
                 player.sendMessage(ColorUtils.toComponent(
                         plugin.getConfigManager().getMessage("WORTH.NOTHING-TO-SELL", "&cNobody buys this item.")));

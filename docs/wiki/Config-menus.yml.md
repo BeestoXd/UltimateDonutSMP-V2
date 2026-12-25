@@ -41,8 +41,9 @@ customisations.
 | [`SALES-LOG-MENU`](#section-sales-log-menu) | section | 4 keys |
 | [`CHECKOUT-MENU`](#section-checkout-menu) | section | 6 keys |
 | [`KEYS-MENU`](#section-keys-menu) | section | 4 keys |
-| [`PAY-PROMPT-MENU`](#section-pay-prompt-menu) | section | 5 keys |
-| [`SELLALL-CONFIRM-MENU`](#section-sellall-confirm-menu) | section | 5 keys |
+| [`PAY-PROMPT-MENU`](#section-pay-prompt-menu) | section | 6 keys |
+| [`SELLALL-CONFIRM-MENU`](#section-sellall-confirm-menu) | section | 6 keys |
+| [`SELL-SHULKERS-CONFIRM-MENU`](#section-sell-shulkers-confirm-menu) | section | 6 keys |
 | [`GUIDE-MENU`](#section-guide-menu) | section | 3 keys |
 | [`RULE-PAGES-MENU`](#section-rule-pages-menu) | section | 3 keys |
 | [`AFK-PICKER-MENU`](#section-afk-picker-menu) | section | 4 keys |
@@ -789,7 +790,7 @@ PLAYER-STATS-MENU:
 
 ### `PREFERENCES-MENU.BUTTONS`
 
-#### Entry schema (51 entries)
+#### Entry schema (52 entries)
 
 Each entry under `PREFERENCES-MENU.BUTTONS` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -828,6 +829,7 @@ Each entry under `PREFERENCES-MENU.BUTTONS` is keyed by a name you choose, and e
 | `RANDOMIZED_COORDS` | `&#6BF18DRandomized Coords` | `NETHERITE_INGOT` | `30` |
 | `DUEL_REQUESTS` | `&#6BF18DDuel Requests` | `IRON_SWORD` | `31` |
 | `PAY_PROMPTS` | `&#6BF18DAsk Before Paying` | `PAPER` | `32` |
+| `SHULKER_SALE_PROMPTS` | `&#6BF18DAsk Before Selling Shulkers` | `SHULKER_BOX` | `44` |
 | `AUTO_CONFIRM_TPAS` | `&#6BF18DAuto-Confirm Tpas` | `CLOCK` | `33` |
 | `ACCEPT_TEAM_INVITES` | `&#6BF18DTeam Invites` | `SHIELD` | `34` |
 | `DUEL_MUSIC` | `&#6BF18DDuel Music` | `JUKEBOX` | `35` |
@@ -855,6 +857,8 @@ Each entry under `PREFERENCES-MENU.BUTTONS` is keyed by a name you choose, and e
 | `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
 | `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
+| `DEFAULT` | `boolean` | `true`, `false` | Optional (1/52) | On/off for default. |
+| `ENABLED` | `boolean` | `true`, `false` | Optional (1/52) | ENABLED: false takes the setting away, and DEFAULT is what everybody has then |
 
 <details>
 <summary>Default <code>PREFERENCES-MENU</code> block as shipped</summary>
@@ -2437,6 +2441,115 @@ SELLALL-CONFIRM-MENU:
     LORE:
     - '&7This will sell all sellable'
     - '&7items in your inventory.'
+```
+
+</details>
+
+---
+
+## Section: `SELL-SHULKERS-CONFIRM-MENU`
+
+Asks before /sell and /sellhand sell what is in a shulker box, for players who have "Ask Before Selling Shulkers" on in /settings. {boxes}, {worth} and {worth_full} work in the texts.
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `SELL-SHULKERS-CONFIRM-MENU.FILLER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Filler material. |
+| `SELL-SHULKERS-CONFIRM-MENU.TITLE` | `string` | Any text | `&8Sell what is in your shulkers?` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SELL-SHULKERS-CONFIRM-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
+
+### `SELL-SHULKERS-CONFIRM-MENU.ACCEPT-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `SELL-SHULKERS-CONFIRM-MENU.ACCEPT-BUTTON.TITLE` | `string` | Any text | `&#00FC00Sell It` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SELL-SHULKERS-CONFIRM-MENU.ACCEPT-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `SELL-SHULKERS-CONFIRM-MENU.ACCEPT-BUTTON.SLOT` | `integer` | Any integer | `15` | Inventory slot, `0` is the top-left cell. |
+| `SELL-SHULKERS-CONFIRM-MENU.ACCEPT-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>SELL-SHULKERS-CONFIRM-MENU.ACCEPT-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7~&#00FC00$ &f{worth}'
+```
+
+</details>
+
+### `SELL-SHULKERS-CONFIRM-MENU.DECLINE-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `SELL-SHULKERS-CONFIRM-MENU.DECLINE-BUTTON.TITLE` | `string` | Any text | `&#FC0000Keep It` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SELL-SHULKERS-CONFIRM-MENU.DECLINE-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `SELL-SHULKERS-CONFIRM-MENU.DECLINE-BUTTON.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
+| `SELL-SHULKERS-CONFIRM-MENU.DECLINE-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>SELL-SHULKERS-CONFIRM-MENU.DECLINE-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7The boxes are in your inventory'
+```
+
+</details>
+
+### `SELL-SHULKERS-CONFIRM-MENU.INFO-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `SELL-SHULKERS-CONFIRM-MENU.INFO-BUTTON.TITLE` | `string` | Any text | `&fShulker boxes: {boxes}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SELL-SHULKERS-CONFIRM-MENU.INFO-BUTTON.MATERIAL` | `string` | Any text | `SHULKER_BOX` | Bukkit `Material` name for the icon. |
+| `SELL-SHULKERS-CONFIRM-MENU.INFO-BUTTON.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
+| `SELL-SHULKERS-CONFIRM-MENU.INFO-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>SELL-SHULKERS-CONFIRM-MENU.INFO-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7What nobody buys stays inside'
+```
+
+</details>
+
+<details>
+<summary>Default <code>SELL-SHULKERS-CONFIRM-MENU</code> block as shipped</summary>
+
+```yaml
+# Asks before /sell and /sellhand sell what is in a shulker box, for players who have "Ask Before
+# Selling Shulkers" on in /settings. {boxes}, {worth} and {worth_full} work in the texts.
+SELL-SHULKERS-CONFIRM-MENU:
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  TITLE: '&8Sell what is in your shulkers?'
+  SIZE: 27
+  ACCEPT-BUTTON:
+    TITLE: '&#00FC00Sell It'
+    MATERIAL: LIME_STAINED_GLASS_PANE
+    SLOT: 15
+    LORE:
+    - '&7~&#00FC00$ &f{worth}'
+  DECLINE-BUTTON:
+    TITLE: '&#FC0000Keep It'
+    MATERIAL: RED_STAINED_GLASS_PANE
+    SLOT: 11
+    LORE:
+    - '&7The boxes are in your inventory'
+  INFO-BUTTON:
+    TITLE: '&fShulker boxes: {boxes}'
+    MATERIAL: SHULKER_BOX
+    SLOT: 13
+    LORE:
+    - '&7What nobody buys stays inside'
 ```
 
 </details>

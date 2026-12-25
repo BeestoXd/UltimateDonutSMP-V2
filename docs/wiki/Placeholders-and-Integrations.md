@@ -122,7 +122,7 @@ settings display outside the bundled menu. Matching ignores case and hyphens. Mo
 `ON` or `OFF`; the ones dealing with who may contact a player return `OFF`, `Anyone` or
 `Friends/Followed` instead.
 
-There are 47 settings. Chat and messaging: `publicchat`, `privatemessages`, `servermessages`,
+There are 48 settings. Chat and messaging: `publicchat`, `privatemessages`, `servermessages`,
 `hotbarmessages`, `deathmessages`, `advancementmessages`, `joinleavemessages`. Alerts:
 `payalerts`, `tpaalerts`, `bountyalerts`, `auctionalerts`, `orderalerts`, `followalerts`,
 `serversounds`. Combat and visuals: `fastcrystals`, `totemparticles`, `explosionparticles`,
@@ -131,7 +131,7 @@ There are 47 settings. Chat and messaging: `publicchat`, `privatemessages`, `ser
 `tpahere`, `tpauto`, `payments`, `payconfirm`, `privatetransactions`, `randomizedcoords`.
 Scoreboard: `scoreboard`, `showmoney`, `showshards`, `showkills`, `showdeaths`, `showplaytime`,
 `scoreboardstyle`.
-Marketplace: `auctionquickbuy`, `auctionquicksell`, `sellshulkers`. World: `mobspawns`,
+Marketplace: `auctionquickbuy`, `auctionquicksell`, `sellshulkers`, `shulkersaleprompts`. World: `mobspawns`,
 `phantomspawning`. Lunar: `lunarteammates`. Legacy inverted aliases: `disablemobspawn`,
 `disablephantom`.
 

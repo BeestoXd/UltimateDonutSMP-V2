@@ -10,6 +10,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
 import sun.reflect.ReflectionFactory;
@@ -99,6 +100,11 @@ class NamespacedCommandLabelTest {
         public double sellHand(Player player, int amount) {
             sold = true;
             return 1.0D;
+        }
+
+        @Override
+        public List<ItemStack> heldShulkersToAskAbout(Player player) {
+            return List.of();
         }
     }
 

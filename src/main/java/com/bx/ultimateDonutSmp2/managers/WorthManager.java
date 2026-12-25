@@ -5,13 +5,12 @@ import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.SellCategory;
 import com.bx.ultimateDonutSmp2.models.WorthResult;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.ItemContents;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
-import org.bukkit.block.BlockState;
-import org.bukkit.block.Container;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.enchantments.Enchantment;
@@ -19,7 +18,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -100,6 +98,9 @@ public class WorthManager {
             double totalWorth,
             SellCategory category
     ) {}
+
+    /** @param left what the seller keeps of the stack, null if all of it is sold */
+    public record Sale(List<SellWorthEntry> entries, ItemStack left) {}
 
     private record DirectWorthData(
             double worth,
@@ -215,13 +216,20 @@ public class WorthManager {
      *                         Players choose this with the "Include Shulker on Sell" setting.
      */
     public List<SellWorthEntry> resolveSellWorthEntries(ItemStack item, boolean expandContainers) {
-        if (item == null || item.getType().isAir()) {
-            return List.of();
-        }
+        return resolveSale(item, expandContainers).entries();
+    }
 
+    /** The same with what the seller keeps, for example the empty box or what nobody pays for. */
+    public Sale resolveSale(ItemStack item, boolean expandContainers) {
         List<SellWorthEntry> entries = new ArrayList<>();
-        collectSellWorthEntries(item, 1, 0, expandContainers, new HashSet<>(), entries);
-        return List.copyOf(entries);
+        ItemStack left = collectSellWorthEntries(item, 1, 0, expandContainers, new HashSet<>(), entries);
+        return new Sale(List.copyOf(entries), left);
+    }
+
+    /** Whether orders took everything out of a container that the seller gets back empty. */
+    boolean isReturnedEmpty(ItemStack before, ItemStack after) {
+        return returnsEmptyContainers() && ItemContents.hasAny(before)
+                && isSupportedContainer(after) && !ItemContents.hasAny(after);
     }
 
     public SellCategory getSellCategory(ItemStack item) {
@@ -703,28 +711,26 @@ public class WorthManager {
         }
 
         DirectWorthData directWorth = resolveDirectWorth(item);
-        if (isContainerWorthEnabled()
-                && allowNestedExpansion
-                && isSupportedContainer(item)
-                && depth < getMaxContainerDepth()) {
-            double contentsWorth = resolveContainerContentsWorth(item, depth + 1, allowNestedExpansion, visitedContainers);
-            if (contentsWorth > 0) {
-                double baseWorth = directWorth == null ? 0 : directWorth.worth();
-                double totalUnitWorth = contentsWorth + (shouldIncludeContainerBasePrice() ? baseWorth : 0);
-                if (totalUnitWorth > 0) {
-                    return new WorthResult(
-                            true,
-                            true,
-                            totalUnitWorth,
-                            totalUnitWorth * item.getAmount(),
-                            baseWorth,
-                            contentsWorth,
-                            "container",
-                            item.getType().name(),
-                            directWorth == null ? "" : directWorth.categoryKey()
-                    );
-                }
+        if (ItemContents.hasAny(item)) {
+            ContentsWorth contents = resolveContainerContentsWorth(item, depth + 1, allowNestedExpansion, visitedContainers);
+            if (contents.worth() <= 0) {
+                return WorthResult.unsellable();
             }
+            boolean paysForContainer = directWorth != null && contents.complete()
+                    && !returnsEmptyContainers() && shouldIncludeContainerBasePrice();
+            double baseWorth = paysForContainer ? directWorth.worth() : 0;
+            double totalUnitWorth = contents.worth() + baseWorth;
+            return new WorthResult(
+                    true,
+                    true,
+                    totalUnitWorth,
+                    totalUnitWorth * item.getAmount(),
+                    baseWorth,
+                    contents.worth(),
+                    "container",
+                    item.getType().name(),
+                    directWorth == null ? "" : directWorth.categoryKey()
+            );
         }
 
         if (directWorth == null) {
@@ -744,29 +750,26 @@ public class WorthManager {
         );
     }
 
-    private double resolveContainerContentsWorth(
+    /** @param complete whether somebody pays for everything in it */
+    private record ContentsWorth(double worth, boolean complete) {
+        private static final ContentsWorth NONE = new ContentsWorth(0, false);
+    }
+
+    private ContentsWorth resolveContainerContentsWorth(
             ItemStack item,
             int depth,
             boolean allowNestedExpansion,
             Set<Integer> visitedContainers
     ) {
-        if (!(item.getItemMeta() instanceof BlockStateMeta blockStateMeta)) {
-            return 0;
-        }
-
-        BlockState blockState = blockStateMeta.getBlockState();
-        if (!(blockState instanceof Container container)) {
-            return 0;
-        }
-
         int containerIdentity = buildContainerIdentity(item);
         if (!visitedContainers.add(containerIdentity)) {
-            return 0;
+            return ContentsWorth.NONE;
         }
 
         try {
             double total = 0;
-            for (ItemStack content : container.getInventory().getContents()) {
+            boolean complete = true;
+            for (ItemStack content : ItemContents.of(item)) {
                 if (content == null || content.getType().isAir()) {
                     continue;
                 }
@@ -779,15 +782,22 @@ public class WorthManager {
                 );
                 if (contentWorth.sellable()) {
                     total += contentWorth.totalWorth();
+                } else {
+                    complete = false;
                 }
             }
-            return total;
+            return new ContentsWorth(total, complete);
         } finally {
             visitedContainers.remove(containerIdentity);
         }
     }
 
-    private void collectSellWorthEntries(
+    /**
+     * Collects what is paid for a stack.
+     *
+     * @return what the seller keeps of it, null if all of it is sold
+     */
+    private ItemStack collectSellWorthEntries(
             ItemStack item,
             int amountMultiplier,
             int depth,
@@ -795,50 +805,45 @@ public class WorthManager {
             Set<Integer> visitedContainers,
             List<SellWorthEntry> entries
     ) {
-        if (item == null || item.getType().isAir() || amountMultiplier <= 0) {
-            return;
+        if (item == null || item.getType().isAir() || amountMultiplier <= 0 || isBlockedItem(item)) {
+            return item;
         }
-        if (isBlockedItem(item)) {
-            return;
+        if (ItemContents.hasAny(item)) {
+            return willPriceContainerContents(depth, allowNestedExpansion)
+                    ? collectContainerSellWorthEntries(
+                            item, amountMultiplier, depth, allowNestedExpansion, visitedContainers, entries)
+                    : item;
         }
-        if (isUnpricedFullContainer(item, depth, allowNestedExpansion)) {
-            return;
-        }
-
-        boolean container = isSupportedContainer(item);
-        DirectWorthData directWorth = resolveDirectWorth(item);
-        if (directWorth != null
-                && (!container || !isContainerWorthEnabled() || shouldIncludeContainerBasePrice())) {
-            SellCategory category = resolveSellCategory(directWorth, item);
-            if (category != null && directWorth.worth() > 0) {
-                int amount = multiplyAmount(item.getAmount(), amountMultiplier);
-                entries.add(new SellWorthEntry(
-                        item.getType(),
-                        amount,
-                        directWorth.worth() * item.getAmount() * amountMultiplier,
-                        category
-                ));
-            }
-        }
-
-        if (!isContainerWorthEnabled()
-                || !container
-                || !allowNestedExpansion
-                || depth >= getMaxContainerDepth()) {
-            return;
-        }
-
-        collectContainerSellWorthEntries(
-                item,
-                multiplyAmount(item.getAmount(), amountMultiplier),
-                depth + 1,
-                allowNestedExpansion && allowNestedContainers(),
-                visitedContainers,
-                entries
-        );
+        return addOwnSellWorth(item, amountMultiplier, entries) ? null : item;
     }
 
-    private void collectContainerSellWorthEntries(
+    /** Adds what is paid for the item itself, without anything in it. */
+    private boolean addOwnSellWorth(ItemStack item, int amountMultiplier, List<SellWorthEntry> entries) {
+        DirectWorthData directWorth = resolveDirectWorth(item);
+        if (directWorth == null || directWorth.worth() <= 0) {
+            return false;
+        }
+        if (isContainerWorthEnabled() && !shouldIncludeContainerBasePrice() && isSupportedContainer(item)) {
+            return false;
+        }
+        SellCategory category = resolveSellCategory(directWorth, item);
+        if (category == null) {
+            return false;
+        }
+        entries.add(new SellWorthEntry(
+                item.getType(),
+                multiplyAmount(item.getAmount(), amountMultiplier),
+                directWorth.worth() * item.getAmount() * amountMultiplier,
+                category
+        ));
+        return true;
+    }
+
+    /**
+     * Sells what is in a container. The container goes with it if it is empty then and somebody pays
+     * for it, otherwise the seller keeps it with whatever nobody wanted.
+     */
+    private ItemStack collectContainerSellWorthEntries(
             ItemStack item,
             int amountMultiplier,
             int depth,
@@ -846,24 +851,33 @@ public class WorthManager {
             Set<Integer> visitedContainers,
             List<SellWorthEntry> entries
     ) {
-        if (!(item.getItemMeta() instanceof BlockStateMeta blockStateMeta)) {
-            return;
-        }
-
-        BlockState blockState = blockStateMeta.getBlockState();
-        if (!(blockState instanceof Container container)) {
-            return;
-        }
-
         int containerIdentity = buildContainerIdentity(item);
         if (!visitedContainers.add(containerIdentity)) {
-            return;
+            return item;
         }
 
         try {
-            for (ItemStack content : container.getInventory().getContents()) {
-                collectSellWorthEntries(content, amountMultiplier, depth, allowNestedExpansion, visitedContainers, entries);
+            List<SellWorthEntry> sold = new ArrayList<>();
+            ItemStack[] contents = ItemContents.of(item);
+            for (int slot = 0; slot < contents.length; slot++) {
+                contents[slot] = collectSellWorthEntries(
+                        contents[slot],
+                        multiplyAmount(item.getAmount(), amountMultiplier),
+                        depth + 1,
+                        allowNestedExpansion && allowNestedContainers(),
+                        visitedContainers,
+                        sold
+                );
             }
+            if (sold.isEmpty()) {
+                return item;
+            }
+            entries.addAll(sold);
+            if (!ItemContents.hasAny(contents) && !returnsEmptyContainers()
+                    && addOwnSellWorth(item, amountMultiplier, entries)) {
+                return null;
+            }
+            return ItemContents.with(item, contents);
         } finally {
             visitedContainers.remove(containerIdentity);
         }
@@ -887,9 +901,7 @@ public class WorthManager {
     }
 
     private boolean isSupportedContainer(ItemStack item) {
-        return item != null
-                && item.getItemMeta() instanceof BlockStateMeta blockStateMeta
-                && blockStateMeta.getBlockState() instanceof Container;
+        return ItemContents.of(item) != null;
     }
 
     /**
@@ -908,7 +920,7 @@ public class WorthManager {
     private boolean isUnpricedFullContainer(ItemStack item, int depth, boolean allowNestedExpansion) {
         return isSupportedContainer(item)
                 && !willPriceContainerContents(depth, allowNestedExpansion)
-                && containerHasContents(item);
+                && ItemContents.hasAny(item);
     }
 
     /** The same test the collectors use before they walk into a container. */
@@ -916,19 +928,6 @@ public class WorthManager {
         return isContainerWorthEnabled()
                 && allowNestedExpansion
                 && depth < getMaxContainerDepth();
-    }
-
-    private boolean containerHasContents(ItemStack item) {
-        if (!(item.getItemMeta() instanceof BlockStateMeta blockStateMeta)
-                || !(blockStateMeta.getBlockState() instanceof Container container)) {
-            return false;
-        }
-        for (ItemStack content : container.getInventory().getContents()) {
-            if (content != null && !content.getType().isAir()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private boolean isBlockedItem(ItemStack item) {
@@ -968,6 +967,10 @@ public class WorthManager {
 
     private boolean shouldIncludeContainerBasePrice() {
         return plugin.getConfigManager().getWorth().getBoolean("CONTAINER.INCLUDE-CONTAINER-BASE-PRICE", true);
+    }
+
+    private boolean returnsEmptyContainers() {
+        return plugin.getConfigManager().getWorth().getBoolean("CONTAINER.RETURN-EMPTY-CONTAINER", false);
     }
 
     private boolean allowNestedContainers() {

@@ -378,7 +378,9 @@ CATEGORIES:
       LABEL: 'Auction Quick Buy: %ultimatedonutsmp2_setting_auctionquickbuy%', TOOLTIP: 'Buys
         an item with one click, without a question'}, {ACTION: 'ultimatedonutsmp2:toggle_auctionquicksell',
       LABEL: 'Auction Quick Sell: %ultimatedonutsmp2_setting_auctionquicksell%', TOOLTIP: Lists
-        an item without a question}, {ACTION: 'ultimatedonutsmp2:toggle_worthdisplay',
+        an item without a question}, {ACTION: 'ultimatedonutsmp2:toggle_shulkersaleprompts',
+      LABEL: 'Ask Before Selling Shulkers: %ultimatedonutsmp2_setting_shulkersaleprompts%',
+      TOOLTIP: Asks before what is in your boxes is sold}, {ACTION: 'ultimatedonutsmp2:toggle_worthdisplay',
       LABEL: 'Price Tags: %ultimatedonutsmp2_setting_worthdisplay%', TOOLTIP: Shows
         on every item what it sells for}], ID: economy, LABEL: '<item:emerald> Economy',
   NAME: Economy}

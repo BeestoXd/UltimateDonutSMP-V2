@@ -634,6 +634,11 @@ MENUS:
         LORE:
         - '&7Silence the spawn teleport effects'
         - '&fSekarang: {status}'
+      SHULKER_SALE_PROMPTS:
+        DISPLAY-NAME: "&#6BF18DTanya Sebelum Menjual Shulker"
+        LORE:
+        - "&7Bertanya sebelum isi kotakmu dijual"
+        - "&fSekarang: {status}"
   TOP-PLAYERS-MENU:
     TITLE: "&8Leaderboards"
     TYPE-RANKING:
@@ -1202,6 +1207,20 @@ MENUS:
       DISPLAY-NAME: "&cTolak"
       LORE:
       - "&fVoice chat akan tetap mati"
+  SELL-SHULKERS-CONFIRM-MENU:
+    TITLE: "&8Jual isi shulker kamu?"
+    ACCEPT-BUTTON:
+      TITLE: "&#00FC00Jual"
+      LORE:
+      - "&7~&#00FC00$ &f{worth}"
+    DECLINE-BUTTON:
+      TITLE: "&#FC0000Simpan"
+      LORE:
+      - "&7Kotaknya ada di inventarismu"
+    INFO-BUTTON:
+      TITLE: "&fKotak shulker: {boxes}"
+      LORE:
+      - "&7Yang tidak ada pembelinya tetap di dalam"
 CONFIG:
   AUCTION_HOUSE:
     GUI:
@@ -3379,6 +3398,7 @@ BUILTIN:
   6a7d02f7d1bc2a4acaa1: "&aTerpilih"
   07bd9c4475f5244facbe: "&aSelection complete. &7Cuboid wand removed from your inventory."
   e5a0b67eca557cdab8ff: "&#00A4FCSell"
+  e892baadcdfc9324482e: "&eSell all items"
   596020ed53d55b5bb97b: "&fSell blocks, ores, and drops with"
   50bde5b9ab8353a5d9f0: "&7Sell everything in here"
   8af389e28542ad32562f: "&fSell Full Chests"

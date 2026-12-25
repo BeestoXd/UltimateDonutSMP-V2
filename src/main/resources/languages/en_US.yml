@@ -764,6 +764,11 @@ MENUS:
         LORE:
         - '&7Switch between Modern and Legacy layouts'
         - '&fNow: {status}'
+      SHULKER_SALE_PROMPTS:
+        DISPLAY-NAME: '&#6BF18DAsk Before Selling Shulkers'
+        LORE:
+        - '&7Asks before what is in your boxes is sold'
+        - '&fNow: {status}'
   TOP-PLAYERS-MENU:
     TITLE: '&8Leaderboards'
     TYPE-RANKING:
@@ -1460,6 +1465,20 @@ MENUS:
       pay_add_prompt: OAK_SIGN
       stats_add_prompt: OAK_SIGN
       tpa_add_prompt: OAK_SIGN
+  SELL-SHULKERS-CONFIRM-MENU:
+    TITLE: '&8Sell what is in your shulkers?'
+    ACCEPT-BUTTON:
+      TITLE: '&#00FC00Sell It'
+      LORE:
+      - '&7~&#00FC00$ &f{worth}'
+    DECLINE-BUTTON:
+      TITLE: '&#FC0000Keep It'
+      LORE:
+      - '&7The boxes are in your inventory'
+    INFO-BUTTON:
+      TITLE: '&fShulker boxes: {boxes}'
+      LORE:
+      - '&7What nobody buys stays inside'
 CONFIG:
   AUCTION_HOUSE:
     GUI:
@@ -3974,6 +3993,7 @@ BUILTIN:
   6a7d02f7d1bc2a4acaa1: '&aselected'
   07bd9c4475f5244facbe: '&aSelection complete. &7Cuboid wand removed from your inventory.'
   e5a0b67eca557cdab8ff: '&#00A4FCSell'
+  e892baadcdfc9324482e: '&eSell all items'
   596020ed53d55b5bb97b: '&fSell blocks, ores, and drops with'
   50bde5b9ab8353a5d9f0: '&7Sell everything in here'
   8af389e28542ad32562f: '&fSell Full Chests'

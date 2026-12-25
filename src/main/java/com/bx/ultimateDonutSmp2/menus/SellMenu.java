@@ -3,7 +3,9 @@ package com.bx.ultimateDonutSmp2.menus;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.ShopManager;
+import com.bx.ultimateDonutSmp2.models.EconomyReason;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.ItemContents;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import org.bukkit.Material;
@@ -12,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -19,10 +22,9 @@ import java.util.List;
 /**
  * The sell grid.
  *
- * <p>Selling is always confirmed: items sit in the grid until the player clicks the sell button,
- * and closing the menu hands everything back. There is no instant or sell-on-close mode — the
- * button's label carries the running total so a player always sees the price before agreeing to
- * it. Category multiplier progress lives on {@code /sellmulti}.
+ * <p>Items sit in the grid until the player clicks the sell button, or closes the menu if the server
+ * sells on close. The button's label carries the running total, so a player always sees the price
+ * before agreeing to it. Category multiplier progress lives on {@code /sellmulti}.
  */
 public class SellMenu extends BaseMenu {
 
@@ -32,6 +34,7 @@ public class SellMenu extends BaseMenu {
 
     private final int sellButtonSlot;
     private boolean refreshScheduled;
+    private boolean asking;
 
     public SellMenu(UltimateDonutSmp2 plugin) {
         super(plugin, plugin.getConfigManager().getMenus().getString(
@@ -83,8 +86,13 @@ public class SellMenu extends BaseMenu {
         }
 
         SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
-        ShopManager.SellResult result = plugin.getShopManager()
-                .sellInventoryContents(player, inventory, 0, sellButtonSlot);
+        List<ItemStack> boxes = plugin.getShopManager().shulkersToAskAbout(player, stacks());
+        ShopManager.SellResult result = sell(player, boxes);
+        if (!boxes.isEmpty()) {
+            asking = true;
+            new SellShulkersConfirmMenu(plugin, boxes).open(player);
+            return;
+        }
         if (result.status() == ShopManager.SellStatus.NO_SELLABLE_ITEMS) {
             player.sendMessage(ColorUtils.toComponent(
                     plugin.getConfigManager().getMessageOrDefault("WORTH.NOTHING-TO-SELL", "&cNobody buys this item.")
@@ -92,6 +100,44 @@ public class SellMenu extends BaseMenu {
         }
         refreshSellButton(player);
         player.updateInventory();
+    }
+
+    /**
+     * Sells the grid without the boxes the player is asked about, and hands back whatever was emptied
+     * by that. It would be for sale itself if it stayed in here.
+     */
+    private ShopManager.SellResult sell(Player player, List<ItemStack> askedAbout) {
+        ItemStack[] before = stacks();
+        ShopManager.SellResult result = plugin.getShopManager().sellInventoryContents(
+                player, inventory, 0, sellButtonSlot,
+                item -> askedAbout.isEmpty() || !ShopManager.isFullShulker(item),
+                EconomyReason.SELL_PAYOUT, true);
+        for (int slot = 0; slot < sellButtonSlot; slot++) {
+            if (ItemContents.hasAny(before[slot]) && !before[slot].equals(inventory.getItem(slot))) {
+                giveBack(player, slot);
+            }
+        }
+        return result;
+    }
+
+    /** Copies of what is in the grid. */
+    private ItemStack[] stacks() {
+        ItemStack[] stacks = new ItemStack[sellButtonSlot];
+        for (int slot = 0; slot < sellButtonSlot; slot++) {
+            ItemStack item = inventory.getItem(slot);
+            stacks[slot] = item == null ? null : item.clone();
+        }
+        return stacks;
+    }
+
+    private void giveBack(Player player, int slot) {
+        ItemStack item = inventory.getItem(slot);
+        if (item == null || item.getType().isAir()) {
+            return;
+        }
+        inventory.setItem(slot, null);
+        player.getInventory().addItem(item).values()
+                .forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
     }
 
     public void handleInventoryClick(InventoryClickEvent event) {
@@ -144,20 +190,30 @@ public class SellMenu extends BaseMenu {
     public void onClose(Player player) {
         // SELL-CHEST-MENU.SELL-ON-CLOSE (#277): closing the menu sells the grid like the button does.
         // Whatever is not sellable is still handed back below.
-        if (plugin.getConfigManager().getMenus().getBoolean("SELL-CHEST-MENU.SELL-ON-CLOSE", false)
+        List<ItemStack> boxes = List.of();
+        if (!asking && plugin.getConfigManager().getMenus().getBoolean("SELL-CHEST-MENU.SELL-ON-CLOSE", false)
                 && plugin.getShopManager().previewSellWorth(player, inventory, 0, sellButtonSlot) > 0D) {
-            plugin.getShopManager().sellInventoryContents(player, inventory, 0, sellButtonSlot);
+            boxes = plugin.getShopManager().shulkersToAskAbout(player, stacks());
+            sell(player, boxes);
         }
         for (int slot = 0; slot < sellButtonSlot; slot++) {
-            ItemStack item = inventory.getItem(slot);
-            if (item == null || item.getType().isAir()) {
-                continue;
-            }
-
-            player.getInventory().addItem(item).values()
-                    .forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
-            inventory.setItem(slot, null);
+            giveBack(player, slot);
         }
+        askAbout(player, boxes);
+    }
+
+    /** Asks a tick later, because no menu can open while this one closes. */
+    private void askAbout(Player player, List<ItemStack> boxes) {
+        if (boxes.isEmpty()) {
+            return;
+        }
+        plugin.getSpigotScheduler().runEntityLater(player, () -> {
+            InventoryType open = player.getOpenInventory().getType();
+            if (player.isOnline() && !player.isDead()
+                    && (open == InventoryType.CRAFTING || open == InventoryType.CREATIVE)) {
+                new SellShulkersConfirmMenu(plugin, boxes).open(player);
+            }
+        }, 1L);
     }
 
     /**
