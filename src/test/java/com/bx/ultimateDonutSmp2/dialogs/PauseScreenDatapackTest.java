@@ -2,14 +2,23 @@ package com.bx.ultimateDonutSmp2.dialogs;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import io.papermc.paper.datapack.Datapack;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -29,6 +38,11 @@ class PauseScreenDatapackTest {
     static void loadConfig() throws Exception {
         dialogConfig = new YamlConfiguration();
         dialogConfig.load(Path.of("src/main/resources/dialog.yml").toFile());
+    }
+
+    @BeforeEach
+    void startTheServerAgain() {
+        PauseScreenDatapack.restartNeeded = false;
     }
 
     @Test
@@ -202,5 +216,93 @@ class PauseScreenDatapackTest {
                 dialog.get("title").isJsonObject() || dialog.get("title").isJsonPrimitive(),
                 "the client parses this with the component codec"
         );
+    }
+
+    @Test
+    void theFirstStartSaysThatTheButtonNeedsARestart(@TempDir Path world) {
+        // Paper can switch the pack on while it runs, but the dialog in it only loads on a start.
+        AtomicBoolean enabled = new AtomicBoolean(false);
+        List<String> log = new ArrayList<>();
+        PauseScreenDatapack pack = new PauseScreenDatapack(plugin(log));
+
+        pack.write(dialogConfig, world.resolve("pack"));
+        pack.reportStatus(dialogConfig, datapack(enabled));
+
+        assertTrue(enabled.get(), "the pack has to be on, or the next start skips it");
+        assertTrue(log.getLast().contains("Restart the server once"), log.toString());
+    }
+
+    @Test
+    void aStartThatLoadedThePackSaysNothing(@TempDir Path world) {
+        List<String> log = new ArrayList<>();
+        new PauseScreenDatapack(plugin(log)).write(dialogConfig, world.resolve("pack"));
+        startTheServerAgain();
+        log.clear();
+
+        PauseScreenDatapack pack = new PauseScreenDatapack(plugin(log));
+        pack.write(dialogConfig, world.resolve("pack"));
+        pack.reportStatus(dialogConfig, datapack(new AtomicBoolean(true)));
+
+        assertEquals(List.of(), log);
+    }
+
+    @Test
+    void aNewLabelSaysThatItNeedsARestart(@TempDir Path world) throws Exception {
+        List<String> log = new ArrayList<>();
+        new PauseScreenDatapack(plugin(log)).write(dialogConfig, world.resolve("pack"));
+        startTheServerAgain();
+        log.clear();
+        YamlConfiguration renamed = YamlConfiguration.loadConfiguration(Path.of("src/main/resources/dialog.yml").toFile());
+        renamed.set("MAIN-SCREEN.EXTERNAL-TITLE", "Server Menu");
+
+        PauseScreenDatapack pack = new PauseScreenDatapack(plugin(log));
+        pack.write(renamed, world.resolve("pack"));
+        pack.reportStatus(renamed, datapack(new AtomicBoolean(true)));
+
+        assertTrue(log.getLast().contains("Restart the server once"), log.toString());
+    }
+
+    @Test
+    void aServerThatSwitchedTheButtonOffHearsNothingAboutIt() {
+        YamlConfiguration off = new YamlConfiguration();
+        off.set("PAUSE-SCREEN.ENABLED", false);
+        List<String> log = new ArrayList<>();
+
+        new PauseScreenDatapack(plugin(log)).reportStatus(off, null);
+
+        assertEquals(List.of(), log);
+    }
+
+    private static Plugin plugin(List<String> log) {
+        Logger logger = Logger.getAnonymousLogger();
+        logger.setUseParentHandlers(false);
+        logger.addHandler(new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                log.add(record.getMessage());
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        });
+        return (Plugin) Proxy.newProxyInstance(Plugin.class.getClassLoader(), new Class<?>[]{Plugin.class},
+                (proxy, method, arguments) -> method.getName().equals("getLogger") ? logger : null);
+    }
+
+    private static Datapack datapack(AtomicBoolean enabled) {
+        return (Datapack) Proxy.newProxyInstance(Datapack.class.getClassLoader(), new Class<?>[]{Datapack.class},
+                (proxy, method, arguments) -> switch (method.getName()) {
+                    case "isEnabled" -> enabled.get();
+                    case "setEnabled" -> {
+                        enabled.set((Boolean) arguments[0]);
+                        yield null;
+                    }
+                    default -> null;
+                });
     }
 }

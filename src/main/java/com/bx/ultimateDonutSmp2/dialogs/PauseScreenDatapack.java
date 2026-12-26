@@ -43,9 +43,8 @@ import java.util.logging.Level;
  * {@code DATAPACK_DISCOVERY} lifecycle event is bootstrap-only too, so the menu is mirrored into
  * a generated datapack on disk instead.
  *
- * <p>The write happens in {@code onLoad}, which is the last moment before Minecraft reads the
- * world's datapacks. Writing it from {@code onEnable} instead would always be one restart behind:
- * the pack would land after the load that was supposed to pick it up.
+ * <p>Minecraft reads the world's datapacks before any plugin is loaded, so a pack that is new or
+ * changed only counts from the next start on. {@link #reportStatus} tells the owner to restart then.
  *
  * <p>Only the labels are a snapshot. Every button in the generated dialog is a static
  * {@code minecraft:custom} click carrying one of this plugin's own action ids, so pressing one
@@ -69,6 +68,9 @@ public final class PauseScreenDatapack {
             .build();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
+    /** True once this run of the server wrote or switched on something that only the next start loads. */
+    static volatile boolean restartNeeded;
+
     private final Plugin plugin;
 
     public PauseScreenDatapack(Plugin plugin) {
@@ -76,10 +78,9 @@ public final class PauseScreenDatapack {
     }
 
     /**
-     * Writes the pack from {@code onLoad}, before the world's datapacks are read, so the button
-     * is there on this start rather than the next one. The config manager does not exist yet at
-     * that point, so {@code dialog.yml} is read straight off disk — or out of the jar on a first
-     * run, where the file has not been saved yet.
+     * Writes the pack from {@code onLoad}. The config manager does not exist yet at that point, so
+     * {@code dialog.yml} is read straight off disk — or out of the jar on a first run, where the
+     * file has not been saved yet.
      */
     public static void writeBeforeWorldLoad(Plugin plugin) {
         if (!DialogSupport.isAvailable()) {
@@ -170,7 +171,7 @@ public final class PauseScreenDatapack {
         }
         deleteStrayPacks();
         write(dialogConfig, resolvePackRoot());
-        reportStatus(dialogConfig);
+        reportStatus(dialogConfig, findPack());
     }
 
     /**
@@ -192,7 +193,7 @@ public final class PauseScreenDatapack {
     }
 
     /** Writes the three files, or removes the pack when the feature is off. */
-    private void write(FileConfiguration dialogConfig, Path packRoot) {
+    void write(FileConfiguration dialogConfig, Path packRoot) {
         if (!dialogConfig.getBoolean("PAUSE-SCREEN.ENABLED", true)) {
             delete(packRoot);
             Datapack pack = findPack();
@@ -224,6 +225,7 @@ public final class PauseScreenDatapack {
             );
 
             if (changed) {
+                restartNeeded = true;
                 plugin.getLogger().info("Wrote the pause-screen datapack to " + packRoot + ".");
             }
         } catch (IOException exception) {
@@ -233,35 +235,33 @@ public final class PauseScreenDatapack {
     }
 
     /**
-     * Says whether the server picked the pack up. If the pack is installed but disabled,
-     * enables it so the pause screen button appears without requiring a manual command.
+     * Switches the pack on if it is off, and says when the button needs a restart. Switching it on
+     * is not enough by itself: the dialog in it belongs to a registry that is only read on a start.
      */
-    private void reportStatus(FileConfiguration dialogConfig) {
+    void reportStatus(FileConfiguration dialogConfig, Datapack pack) {
         if (!dialogConfig.getBoolean("PAUSE-SCREEN.ENABLED", true)) {
             return;
         }
-        Datapack pack = findPack();
         if (pack == null) {
-            plugin.getLogger().info("The pause-screen datapack is written but this server has not"
-                    + " loaded it yet - restart once and the ESC menu button appears.");
-            return;
-        }
-        if (!pack.isEnabled()) {
+            restartNeeded = true;
+        } else if (!pack.isEnabled()) {
             try {
                 pack.setEnabled(true);
-                plugin.getLogger().info("Enabled the pause-screen datapack (" + pack.getName() + ").");
             } catch (RuntimeException exception) {
-                if (pack.getCompatibility() == Datapack.Compatibility.COMPATIBLE) {
-                    // Folia can't switch a datapack on while it runs. It does so by itself on a start.
-                    plugin.getLogger().info("The pause-screen datapack is installed. Restart the server"
-                            + " once and the ESC menu button appears.");
+                // Folia can't switch a datapack on while it runs. It does so by itself on a start.
+                if (pack.getCompatibility() != Datapack.Compatibility.COMPATIBLE) {
+                    plugin.getLogger().warning("The pause-screen datapack is installed but disabled,"
+                            + " compatibility " + pack.getCompatibility() + ". Enable it with"
+                            + " /datapack enable \"file/" + PACK_NAME + "\", or if it reports as incompatible"
+                            + " raise PAUSE-SCREEN.PACK-FORMAT in dialog.yml.");
                     return;
                 }
-                plugin.getLogger().warning("The pause-screen datapack is installed but disabled,"
-                        + " compatibility " + pack.getCompatibility() + ". Enable it with"
-                        + " /datapack enable \"file/" + PACK_NAME + "\", or if it reports as incompatible"
-                        + " raise PAUSE-SCREEN.PACK-FORMAT in dialog.yml.");
             }
+            restartNeeded = true;
+        }
+        if (restartNeeded) {
+            plugin.getLogger().info("The button on the ESC screen is new or has changed."
+                    + " Restart the server once and players see it.");
         }
     }
 

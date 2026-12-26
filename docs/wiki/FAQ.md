@@ -4,6 +4,7 @@ Reload is `/ultimatedonutsmp2 reload` (`/uds reload`, `/udsmp reload`).
 
 Jump: [won't start](#the-plugin-disabled-itself-on-startup) ·
 [old clients](#menus-are-broken-on-1215-or-older) ·
+[ESC screen button](#a-button-for-the-menu-on-the-esc-screen) ·
 [Bedrock / Geyser](#shop-or-menus-do-not-work-on-bedrock-geyser) ·
 [placeholders](#economy_money-shows-as-raw-text) ·
 [Vault](#another-plugin-cannot-see-money-balances) ·
@@ -42,6 +43,23 @@ no switch per client. If you have to let these players in, set `ENABLED: false` 
 
 **Block Java clients below 1.21.6** on the proxy or ViaVersion. Do not allow 1.21.5-and-older
 players onto a live network. Full write-up: [Dialog API & older clients](Dialog-API-and-Older-Clients).
+
+---
+
+## A button for the menu on the ESC screen
+
+The plugin has one, and it is on by default. It opens the same menu as `/menu`. If you don't see it, go
+through these:
+
+1. **Restart the server once.** The server only reads the button while it starts, before any plugin
+   loads. After the first start with the plugin it is still missing, and the console tells you to restart.
+2. **Check the server software.** The button needs Paper, Purpur, Pufferfish or Folia. Spigot has no
+   dialogs, so there is only `/menu`.
+3. **Check your client.** It needs Java Edition 1.21.6 or newer.
+4. **Check [dialog.yml](Config-dialog.yml).** `PAUSE-SCREEN` → `ENABLED` has to be `true`.
+
+The text on the button is `EXTERNAL-TITLE` in `MAIN-SCREEN`, and the entries of the menu are `BUTTONS`
+below it. After a change, run `/uds reload` and then restart once.
 
 ---
 

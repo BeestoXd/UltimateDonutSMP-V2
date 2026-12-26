@@ -162,7 +162,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     /**
      * Runs before the worlds and their datapacks are read. A committed server wipe has to move
      * reset-world folders here, because Paper will not unload the overworld while the process is
-     * up. The pause-screen datapack also has to land in this window so it is present on this start.
+     * up. The pause-screen datapack is written here too.
      */
     @Override
     public void onLoad() {
