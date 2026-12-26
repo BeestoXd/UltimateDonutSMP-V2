@@ -113,7 +113,7 @@ Gameplay clips:
 
 | Requirement | Notes |
 | --- | --- |
-| Plugin version | `1.1` |
+| Plugin version | `1.2` |
 | Java | Bytecode targets Java 21. The supported Minecraft versions (26.1.2 and newer) require a Java 25 server runtime. |
 | Paper / Purpur / Pufferfish / Spigot | Minecraft `26.1.2` through `26.4.1` |
 | Folia | Minecraft `26.1.2` through `26.3`, the newest version Folia has. The plugin already accepts `26.4.1`. |
@@ -170,7 +170,7 @@ Or run Maven directly:
 mvn clean package
 ```
 
-Both run the unit tests and write `target/UltimateDonutSmp2-1.1.jar`. That one jar works on Paper, Purpur, Pufferfish, Spigot, and Folia. Don't use `original-UltimateDonutSmp2-1.1.jar` next to it, because Adventure is missing from that file.
+Both run the unit tests and write `target/UltimateDonutSmp2-1.2.jar`. That one jar works on Paper, Purpur, Pufferfish, Spigot, and Folia. Don't use `original-UltimateDonutSmp2-1.2.jar` next to it, because Adventure is missing from that file.
 
 ## Installation
 

@@ -31,8 +31,8 @@ A proxy alone already works: each server then keeps its own money, homes and auc
 - One MySQL or MariaDB database that every server can reach. SQLite and MongoDB can't be shared.
 - One Redis that every server can reach.
 - Version 1.1 or newer of this plugin, the same one on every server, with ProtocolLib and PlaceholderAPI next to
-  it. Version 1.0 can't share data between servers yet. As long as 1.1 isn't a full release, take the build with
-  `-pre` in its name from the [releases page](https://github.com/BeestoXd/UltimateDonutSMP-V2/releases).
+  it. Version 1.0 can't share data between servers yet. Every version is on the
+  [releases page](https://github.com/BeestoXd/UltimateDonutSMP-V2/releases).
 
 The servers don't have to run the same software. Paper, Purpur, Spigot and Folia can be mixed, with one
 limit: Spigot can't use Velocity's `MODERN` forwarding.

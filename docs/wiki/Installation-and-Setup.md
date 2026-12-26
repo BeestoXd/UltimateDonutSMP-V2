@@ -73,7 +73,7 @@ every server, with the same `key.pem`. Step by step: [Bedrock players](Bedrock-P
    ```bash
    mvn clean package
    ```
-   The shaded artifact is `target/UltimateDonutSmp2-1.1.jar`.
+   The shaded artifact is `target/UltimateDonutSmp2-1.2.jar`.
 2. Copy it into the server's `plugins/` folder, next to ProtocolLib and PlaceholderAPI.
 3. Start the server. On first boot the plugin writes `plugins/UltimateDonutSmp2/` and extracts every
    bundled YAML file plus `languages/`.
