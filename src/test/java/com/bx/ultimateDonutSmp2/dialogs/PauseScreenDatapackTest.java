@@ -273,6 +273,58 @@ class PauseScreenDatapackTest {
         assertEquals(List.of(), log);
     }
 
+    @Test
+    void theButtonNeedsBothSwitches(@TempDir Path world) {
+        // With ENABLED off every click is ignored, so the button would open a menu that does nothing.
+        for (String off : List.of("ENABLED", "PAUSE-SCREEN.ENABLED")) {
+            Path root = world.resolve(off);
+            PauseScreenDatapack pack = new PauseScreenDatapack(plugin(new ArrayList<>()));
+            pack.write(dialogConfig, root);
+            assertTrue(Files.isRegularFile(root.resolve("pack.mcmeta")));
+            YamlConfiguration switchedOff = new YamlConfiguration();
+            switchedOff.set(off, false);
+
+            pack.write(switchedOff, root);
+
+            assertFalse(Files.exists(root), off + ": false has to remove the pack");
+        }
+    }
+
+    @Test
+    void aFileWithoutTheSwitchesKeepsTheButton(@TempDir Path world) {
+        Path root = world.resolve("pack");
+
+        new PauseScreenDatapack(plugin(new ArrayList<>())).write(new YamlConfiguration(), root);
+
+        assertTrue(Files.isRegularFile(root.resolve("pack.mcmeta")));
+    }
+
+    @Test
+    void aServerWithoutDialogsLeavesThePackOff() {
+        YamlConfiguration off = new YamlConfiguration();
+        off.set("ENABLED", false);
+        AtomicBoolean enabled = new AtomicBoolean(false);
+        List<String> log = new ArrayList<>();
+
+        new PauseScreenDatapack(plugin(log)).reportStatus(off, datapack(enabled));
+
+        assertFalse(enabled.get());
+        assertEquals(List.of(), log);
+    }
+
+    @Test
+    void aPackThatCannotBeSwitchedOffWhileTheServerRunsNeedsARestart() {
+        // Folia refuses to switch a datapack off, so players keep the button until the next start.
+        YamlConfiguration off = new YamlConfiguration();
+        off.set("ENABLED", false);
+        List<String> log = new ArrayList<>();
+
+        new PauseScreenDatapack(plugin(log)).reportStatus(off, datapack(new AtomicBoolean(true)));
+
+        assertEquals(1, log.size(), log.toString());
+        assertTrue(log.getFirst().contains("Restart the server once"), log.toString());
+    }
+
     private static Plugin plugin(List<String> log) {
         Logger logger = Logger.getAnonymousLogger();
         logger.setUseParentHandlers(false);

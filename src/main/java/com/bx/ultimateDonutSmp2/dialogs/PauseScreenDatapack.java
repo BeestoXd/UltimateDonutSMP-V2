@@ -192,9 +192,14 @@ public final class PauseScreenDatapack {
         }
     }
 
+    /** With the master switch off the plugin ignores every click, so the button must not be there either. */
+    static boolean isSwitchedOn(FileConfiguration dialogConfig) {
+        return dialogConfig.getBoolean("ENABLED", true) && dialogConfig.getBoolean("PAUSE-SCREEN.ENABLED", true);
+    }
+
     /** Writes the three files, or removes the pack when the feature is off. */
     void write(FileConfiguration dialogConfig, Path packRoot) {
-        if (!dialogConfig.getBoolean("PAUSE-SCREEN.ENABLED", true)) {
+        if (!isSwitchedOn(dialogConfig)) {
             delete(packRoot);
             Datapack pack = findPack();
             if (pack != null && pack.isEnabled()) {
@@ -239,7 +244,12 @@ public final class PauseScreenDatapack {
      * is not enough by itself: the dialog in it belongs to a registry that is only read on a start.
      */
     void reportStatus(FileConfiguration dialogConfig, Datapack pack) {
-        if (!dialogConfig.getBoolean("PAUSE-SCREEN.ENABLED", true)) {
+        if (!isSwitchedOn(dialogConfig)) {
+            if (pack != null && pack.isEnabled()) {
+                // Folia can't switch a datapack off while it runs either.
+                plugin.getLogger().info("The button on the ESC screen is switched off."
+                        + " Restart the server once and players no longer see it.");
+            }
             return;
         }
         if (pack == null) {

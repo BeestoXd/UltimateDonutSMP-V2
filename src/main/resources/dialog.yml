@@ -23,7 +23,8 @@
 # COLUMNS controls how many buttons sit side by side.
 # ==============================================================================
 
-# Master switch. false keeps every command on the old chest menus even on Paper.
+# Master switch. false keeps every command on the old chest menus even on Paper,
+# and takes the button off the ESC screen.
 ENABLED: true
 
 # The ESC screen. The vanilla #minecraft:pause_screen_additions tag lives in a
@@ -31,7 +32,8 @@ ENABLED: true
 # writes a small datapack into the main world folder mirroring MAIN-SCREEN.
 # The server only reads it while it starts, so a new plugin needs one restart
 # before players see the button. After a change here or in MAIN-SCREEN, run
-# /uds reload and then restart once. Turning it off deletes the generated pack.
+# /uds reload and then restart once. The button needs ENABLED at the top of this
+# file too. Turning either one off deletes the generated pack.
 #
 # The text on the button is MAIN-SCREEN.EXTERNAL-TITLE.
 #

@@ -19,7 +19,8 @@ versions on the proxy. Full write-up: [Dialog API & older clients](Dialog-API-an
 `PAUSE-SCREEN` puts a button on the ESC screen that opens the same menu as `/menu`. It is written out
 as a datapack, and the server only reads datapacks while it starts, before any plugin loads. So the
 button appears after one restart, and the console tells you when one is needed. After a change to
-`PAUSE-SCREEN` or `MAIN-SCREEN`, run `/uds reload` and then restart once.
+`PAUSE-SCREEN` or `MAIN-SCREEN`, run `/uds reload` and then restart once. The button needs `ENABLED` at
+the top of the file as well: with either switch on `false` the datapack is deleted and the button is gone.
 
 The pause screen offers its buttons at any time, so every button follows the rules of the command it
 stands for. A player who is frozen, in a duel, in FFA or in combat gets the same message as for
@@ -101,17 +102,18 @@ COLUMNS controls how many buttons sit side by side.
 
 ## Section: `ENABLED`
 
-Master switch. false keeps every command on the old chest menus even on Paper.
+Master switch. false keeps every command on the old chest menus even on Paper, and takes the button off the ESC screen.
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ENABLED` | `boolean` | `true`, `false` | `true` | Master switch. false keeps every command on the old chest menus even on Paper. |
+| `ENABLED` | `boolean` | `true`, `false` | `true` | Master switch. false keeps every command on the old chest menus even on Paper, and takes the button off the ESC screen. |
 
 <details>
 <summary>Default <code>ENABLED</code> block as shipped</summary>
 
 ```yaml
-# Master switch. false keeps every command on the old chest menus even on Paper.
+# Master switch. false keeps every command on the old chest menus even on Paper,
+# and takes the button off the ESC screen.
 ENABLED: true
 ```
 
@@ -138,7 +140,8 @@ ENABLED: true
 # writes a small datapack into the main world folder mirroring MAIN-SCREEN.
 # The server only reads it while it starts, so a new plugin needs one restart
 # before players see the button. After a change here or in MAIN-SCREEN, run
-# /uds reload and then restart once. Turning it off deletes the generated pack.
+# /uds reload and then restart once. The button needs ENABLED at the top of this
+# file too. Turning either one off deletes the generated pack.
 #
 # The text on the button is MAIN-SCREEN.EXTERNAL-TITLE.
 #

@@ -56,7 +56,8 @@ through these:
 2. **Check the server software.** The button needs Paper, Purpur, Pufferfish or Folia. Spigot has no
    dialogs, so there is only `/menu`.
 3. **Check your client.** It needs Java Edition 1.21.6 or newer.
-4. **Check [dialog.yml](Config-dialog.yml).** `PAUSE-SCREEN` → `ENABLED` has to be `true`.
+4. **Check [dialog.yml](Config-dialog.yml).** `ENABLED` at the top and `PAUSE-SCREEN` → `ENABLED` both
+   have to be `true`.
 
 The text on the button is `EXTERNAL-TITLE` in `MAIN-SCREEN`, and the entries of the menu are `BUTTONS`
 below it. After a change, run `/uds reload` and then restart once.
