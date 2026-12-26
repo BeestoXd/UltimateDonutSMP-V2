@@ -16,8 +16,10 @@ a usable UI. Mojang added the Dialog API in 1.21.6; the old client has no render
 cannot be patched in the plugin. Require Java clients 1.21.6+ and block older protocol
 versions on the proxy. Full write-up: [Dialog API & older clients](Dialog-API-and-Older-Clients).
 
-`PAUSE-SCREEN` is written out as a datapack during `onLoad()`, before worlds load, so
-changes there need a full server restart rather than a reload.
+`PAUSE-SCREEN` puts a button on the ESC screen that opens the same menu as `/menu`. It is written out
+as a datapack, and the server only reads datapacks while it starts, before any plugin loads. So the
+button appears after one restart, and the console tells you when one is needed. After a change to
+`PAUSE-SCREEN` or `MAIN-SCREEN`, run `/uds reload` and then restart once.
 
 The pause screen offers its buttons at any time, so every button follows the rules of the command it
 stands for. A player who is frozen, in a duel, in FFA or in combat gets the same message as for
@@ -123,7 +125,7 @@ ENABLED: true
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PAUSE-SCREEN.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `PAUSE-SCREEN` section on or off. |
+| `PAUSE-SCREEN.ENABLED` | `boolean` | `true`, `false` | `true` | The button on the ESC screen that opens the main menu. |
 | `PAUSE-SCREEN.KEY` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Key. |
 | `PAUSE-SCREEN.PACK-FORMAT` | `integer` | Any integer | `80` | Only read by a loader that ignores supported_formats. Raise it if the server ever logs the generated pack as incompatible. |
 
@@ -133,9 +135,12 @@ ENABLED: true
 ```yaml
 # The ESC screen. The vanilla #minecraft:pause_screen_additions tag lives in a
 # frozen registry, so only a datapack can add to it. With this on, the plugin
-# writes a small datapack into the main world folder mirroring MAIN-SCREEN,
-# and the button appears after the next restart (or /datapack reload). Turning it
-# off deletes the generated pack again.
+# writes a small datapack into the main world folder mirroring MAIN-SCREEN.
+# The server only reads it while it starts, so a new plugin needs one restart
+# before players see the button. After a change here or in MAIN-SCREEN, run
+# /uds reload and then restart once. Turning it off deletes the generated pack.
+#
+# The text on the button is MAIN-SCREEN.EXTERNAL-TITLE.
 #
 # Only the button labels are a snapshot: every button is a click that lands back
 # in the plugin, so what it opens always follows the live config below.

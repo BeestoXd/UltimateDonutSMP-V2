@@ -28,9 +28,12 @@ ENABLED: true
 
 # The ESC screen. The vanilla #minecraft:pause_screen_additions tag lives in a
 # frozen registry, so only a datapack can add to it. With this on, the plugin
-# writes a small datapack into the main world folder mirroring MAIN-SCREEN,
-# and the button appears after the next restart (or /datapack reload). Turning it
-# off deletes the generated pack again.
+# writes a small datapack into the main world folder mirroring MAIN-SCREEN.
+# The server only reads it while it starts, so a new plugin needs one restart
+# before players see the button. After a change here or in MAIN-SCREEN, run
+# /uds reload and then restart once. Turning it off deletes the generated pack.
+#
+# The text on the button is MAIN-SCREEN.EXTERNAL-TITLE.
 #
 # Only the button labels are a snapshot: every button is a click that lands back
 # in the plugin, so what it opens always follows the live config below.

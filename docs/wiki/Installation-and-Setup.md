@@ -267,8 +267,8 @@ If a file can't be read, the console names the file and the line, and the plugin
 last version that worked, after a restart with the shipped one. The file itself is not touched, so
 correct it and reload again.
 
-The one exception is `dialog.yml` → `PAUSE-SCREEN`. That datapack is written during `onLoad()`,
-before worlds load, so a change there needs a full server restart.
+The one exception is the button on the ESC screen, `PAUSE-SCREEN` and `MAIN-SCREEN` in `dialog.yml`. The
+server only reads it while it starts, so run `/uds reload` and then restart once.
 
 ---
 
