@@ -160,7 +160,8 @@ dialog.yml:
     `PAUSE-SCREEN` puts a button on the ESC screen that opens the same menu as `/menu`. It is written out
     as a datapack, and the server only reads datapacks while it starts, before any plugin loads. So the
     button appears after one restart, and the console tells you when one is needed. After a change to
-    `PAUSE-SCREEN` or `MAIN-SCREEN`, run `/uds reload` and then restart once.
+    `PAUSE-SCREEN` or `MAIN-SCREEN`, run `/uds reload` and then restart once. The button needs `ENABLED` at
+    the top of the file as well: with either switch on `false` the datapack is deleted and the button is gone.
 
 discord.yml:
   manager: '`DiscordWebhookManager`'
