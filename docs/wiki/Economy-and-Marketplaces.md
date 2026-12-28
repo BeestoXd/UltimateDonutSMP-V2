@@ -418,7 +418,7 @@ category under `PRICES.<CATEGORY>.<MATERIAL>`. An item without a price, or one l
 
 | Command | Purpose |
 | :--- | :--- |
-| `/sell` | Open the sell container. The button sells what is in it, and closing it hands everything back, or sells it too with `SELL-CHEST-MENU.SELL-ON-CLOSE` in `menus.yml` |
+| `/sell` | Open the sell container. Defaults to `confirm` mode (`SELL-CHEST-MENU.MODE` in `menus.yml`), where the button sells what is in it and closing hands everything back (or sells it with `SELL-CHEST-MENU.SELL-ON-CLOSE: true`). Set `MODE: auto` to hide the button and sell items as soon as they are dropped into any of the 54 slots |
 | `/sellhand [amount]` | Sell the item in the main hand |
 | `/sellall` | Sell every sellable item in the inventory |
 | `/sellmulti [category]`, `/sellmultiplier [category]` | Open the sell multiplier menu |

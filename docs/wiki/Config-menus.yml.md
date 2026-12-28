@@ -33,7 +33,7 @@ customisations.
 | [`PREFERENCES-MENU`](#section-preferences-menu) | section | 3 keys |
 | [`TOP-PLAYERS-MENU`](#section-top-players-menu) | section | 5 keys |
 | [`SELL-PROGRESS-MENU`](#section-sell-progress-menu) | section | 9 keys |
-| [`SELL-CHEST-MENU`](#section-sell-chest-menu) | section | 3 keys |
+| [`SELL-CHEST-MENU`](#section-sell-chest-menu) | section | 4 keys |
 | [`PRICE-LIST-MENU`](#section-price-list-menu) | section | 8 keys |
 | [`TPA-PROMPT-MENU`](#section-tpa-prompt-menu) | section | 4 keys |
 | [`BOUNTY-BOARD-MENU`](#section-bounty-board-menu) | section | 9 keys |
@@ -1471,10 +1471,12 @@ SELL-PROGRESS-MENU:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SELL-CHEST-MENU.TITLE` | `string` | Any text | `&8Put in what you want to sell` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SELL-CHEST-MENU.MODE` | `string` | `confirm`, `auto` | `confirm` | `confirm` waits for the sell button (or close with `SELL-ON-CLOSE`); `auto` hides `SELL-NOW-BUTTON`, opens all 54 slots, and sells sellable items as soon as they are placed, shift-clicked, or dragged in. |
+| `SELL-CHEST-MENU.SELL-ON-CLOSE` | `boolean` | `true`, `false` | `false` | In `confirm` mode, also sells the grid when the menu closes; unsellable items are still returned. |
 
 ### `SELL-CHEST-MENU.SELL-NOW-BUTTON`
 
-Selling is always confirmed. Items sit in the grid until the player clicks the sell button, and closing the menu hands them straight back. Everything before SLOT is the sellable grid, so lowering SLOT shrinks the menu.
+Used when `SELL-CHEST-MENU.MODE` is `confirm`. Items sit in the grid until the player clicks this button (or closes the menu with `SELL-ON-CLOSE: true`). Everything before `SLOT` is the sellable grid, so lowering `SLOT` shrinks the menu. Hidden in `auto` mode.
 
 #### Options
 
@@ -1501,9 +1503,17 @@ LORE:
 ```yaml
 SELL-CHEST-MENU:
   TITLE: '&8Put in what you want to sell'
-  # Selling is always confirmed. Items sit in the grid until the player clicks the sell button,
-  # and closing the menu hands them straight back. Everything before SLOT is the sellable grid,
-  # so lowering SLOT shrinks the menu.
+  # Available options: confirm, auto
+  # confirm: items sit in the grid until the player clicks the sell button, and closing the
+  # menu hands them straight back (unless SELL-ON-CLOSE is true). Everything before SLOT is
+  # the sellable grid, so lowering SLOT shrinks the menu.
+  # auto: hides SELL-NOW-BUTTON so all 54 slots accept items, and sells sellable items right
+  # away when placed, shift-clicked, or dragged into the menu. Unsellable items stay safe and
+  # return to the player on close.
+  MODE: confirm
+  # Set SELL-ON-CLOSE to true to also sell the grid when the menu is closed in confirm mode;
+  # items that can't be sold are still returned. Available options: true, false
+  SELL-ON-CLOSE: false
   SELL-NOW-BUTTON:
     MATERIAL: 'LIME_STAINED_GLASS_PANE'
     SLOT: 53
