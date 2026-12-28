@@ -29,6 +29,9 @@ public final class PlayerSettingUtils {
     }
 
     public static boolean hotbarMessagesEnabled(UltimateDonutSmp2 plugin, Player player) {
+        if (plugin == null || plugin.getPlayerDataManager() == null) {
+            return true;
+        }
         PlayerData data = plugin.getPlayerDataManager().get(player);
         return data == null || data.isHotbarMessagesEnabled();
     }
@@ -90,6 +93,9 @@ public final class PlayerSettingUtils {
     }
 
     public static boolean rtpCoordinatesEnabled(UltimateDonutSmp2 plugin, Player player) {
+        if (plugin == null || plugin.getPlayerDataManager() == null) {
+            return true;
+        }
         PlayerData data = plugin.getPlayerDataManager().get(player);
         return data == null || data.isRtpCoordinatesEnabled();
     }
@@ -113,7 +119,7 @@ public final class PlayerSettingUtils {
     }
 
     public static void sendActionBar(UltimateDonutSmp2 plugin, Player player, String text) {
-        if (!hotbarMessagesEnabled(plugin, player)) return;
+        if (player == null || !hotbarMessagesEnabled(plugin, player)) return;
         if (text == null || text.isBlank()) return;
         try {
             java.lang.reflect.Method m = player.getClass().getMethod("sendActionBar", net.kyori.adventure.text.Component.class);
@@ -122,12 +128,16 @@ public final class PlayerSettingUtils {
             return;
         } catch (Throwable ignored) {
         }
-        player.spigot().sendMessage(ChatMessageType.ACTION_BAR, ColorUtils.toBaseComponents(text, player));
+        if (player.spigot() != null) {
+            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, ColorUtils.toBaseComponents(text, player));
+        }
     }
 
     public static void sendActionBar(UltimateDonutSmp2 plugin, Player player, BaseComponent... component) {
-        if (!hotbarMessagesEnabled(plugin, player)) return;
-        player.spigot().sendMessage(ChatMessageType.ACTION_BAR, component);
+        if (player == null || !hotbarMessagesEnabled(plugin, player)) return;
+        if (player.spigot() != null) {
+            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, component);
+        }
     }
 
     public static void clearActionBar(Player player) {

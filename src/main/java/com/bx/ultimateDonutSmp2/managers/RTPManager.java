@@ -1504,12 +1504,16 @@ public class RTPManager {
             plugin.getRtpQueueManager().leave(player);
         }
 
+        sendSearchingFeedback(player, worldName, true);
+
         Location origin = sameWorldOrigin(player, worldName);
         Location preCached = pollPreCachedLocation(worldName, origin);
         if (preCached != null) {
             finishSearch(player, worldName, preCached);
             return;
         }
+
+        SoundUtils.play(player, plugin.getConfigManager().getSound("RTP.SEARCH-START"));
 
         SearchProgress progress = new SearchProgress(worldName, settings, origin);
         activeSearches.put(player.getUniqueId(), progress);
@@ -1562,6 +1566,10 @@ public class RTPManager {
                 finishSearch(player, progress.worldName, progress.pendingFoundLocation);
             }
             return;
+        }
+
+        if (progress.elapsedTicks % 20L == 0L) {
+            sendSearchingFeedback(player, progress.worldName, false);
         }
 
         int maxConcurrent = Math.max(1, getSearchAttemptsPerTick());
@@ -1756,7 +1764,8 @@ public class RTPManager {
     private void finishSearch(Player player, String worldName, Location found) {
         markRtpUsed(player.getUniqueId(), worldName);
 
-        PlayerSettingUtils.clearActionBar(player);
+        SoundUtils.play(player, plugin.getConfigManager().getSound("RTP.SEARCH-FOUND"));
+        sendFoundActionBar(player, worldName, found, 0L);
         UUID playerId = player.getUniqueId();
 
         final long foundDisplayTicks = getFoundDisplayTicks();
@@ -1864,6 +1873,32 @@ public class RTPManager {
             ).replace("{world}", describeWorld(worldName));
         }
         sendPersistentActionBar(player, actionBar, refreshTick);
+    }
+
+    String formatSearchingMessage(String worldName) {
+        if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getRtp() == null) {
+            return "";
+        }
+        String raw = plugin.getConfigManager().getRtp()
+                .getString("MESSAGES.SEARCHING", "&aLooking for safe ground in {world}...");
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        return raw.replace("{world}", describeWorld(worldName));
+    }
+
+    void sendSearchingFeedback(Player player, String worldName, boolean sendChat) {
+        if (player == null) {
+            return;
+        }
+        String message = formatSearchingMessage(worldName);
+        if (message.isBlank()) {
+            return;
+        }
+        if (sendChat) {
+            player.sendMessage(ColorUtils.toComponent(message));
+        }
+        sendPersistentActionBar(player, message, 0L);
     }
 
     private LocationAttempt tryFindSafeLocationAttempt(SearchSettings settings) {

@@ -37,6 +37,7 @@ Players can mute the lot for themselves with the `serversounds` toggle in `/sett
 | [`KEY-GIVEAWAY`](#section-key-giveaway) | section | 1 keys |
 | [`CRATES`](#section-crates) | section | 5 keys |
 | [`SPAWNERS`](#section-spawners) | section | 10 keys |
+| [`PVP`](#section-pvp) | section | 4 keys |
 
 ---
 
@@ -244,7 +245,7 @@ TPA:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `TELEPORT.SUCCESS` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Success. |
-| `TELEPORT.COUNTDOWN` | `string` | Any text | `minecraft:entity.enderman.teleport\|1.0\|1.0` | Countdown. |
+| `TELEPORT.COUNTDOWN` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|1.0` | Countdown. |
 | `TELEPORT.CANCELLED` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Cancelled. |
 
 <details>
@@ -256,7 +257,7 @@ TELEPORT:
   # The text or value for Success. Available options: Any valid string text
   SUCCESS: minecraft:entity.experience_orb.pickup|1.0|1.0
   # The text or value for Countdown. Available options: Any valid string text
-  COUNTDOWN: minecraft:entity.enderman.teleport|1.0|1.0
+  COUNTDOWN: minecraft:block.note_block.pling|0.9|1.0
   # The text or value for Cancelled. Available options: Any valid string text
   CANCELLED: minecraft:entity.villager.no|1.0|1.0
 ```
@@ -271,7 +272,7 @@ TELEPORT:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GROUP-RTP.COUNTDOWN` | `string` | Any text | `minecraft:block.note_block.hat\|0.9\|1.5` | Countdown. |
+| `GROUP-RTP.COUNTDOWN` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|1.1` | Countdown. |
 | `GROUP-RTP.CANCELLED` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Cancelled. |
 
 <details>
@@ -281,7 +282,7 @@ TELEPORT:
 # Configuration section for Group Rtp.
 GROUP-RTP:
   # The text or value for Countdown. Available options: Any valid string text
-  COUNTDOWN: minecraft:block.note_block.hat|0.9|1.5
+  COUNTDOWN: minecraft:block.note_block.pling|0.9|1.1
   # The text or value for Cancelled. Available options: Any valid string text
   CANCELLED: minecraft:entity.villager.no|1.0|1.0
 ```
@@ -594,7 +595,7 @@ ORDERS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `DUELS.START-COUNTDOWN.START-SOUND` | `string` | Any text | `minecraft:entity.firework_rocket.blast\|1.0\|1.0` | Bukkit `Sound` name, or empty to play nothing. |
+| `DUELS.START-COUNTDOWN.START-SOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.5` | Bukkit `Sound` name, or empty to play nothing. |
 
 #### `DUELS.START-COUNTDOWN.PER-SECOND`
 
@@ -602,11 +603,11 @@ ORDERS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `DUELS.START-COUNTDOWN.PER-SECOND.5` | `string` | Any text | `minecraft:block.note_block.hat\|1.0\|1.0` | 5. |
-| `DUELS.START-COUNTDOWN.PER-SECOND.4` | `string` | Any text | `minecraft:block.note_block.hat\|1.0\|1.0` | 4. |
-| `DUELS.START-COUNTDOWN.PER-SECOND.3` | `string` | Any text | `minecraft:block.note_block.hat\|1.0\|1.0` | 3. |
-| `DUELS.START-COUNTDOWN.PER-SECOND.2` | `string` | Any text | `minecraft:block.note_block.hat\|1.0\|1.0` | 2. |
-| `DUELS.START-COUNTDOWN.PER-SECOND.1` | `string` | Any text | `minecraft:block.note_block.hat\|1.0\|1.0` | 1. |
+| `DUELS.START-COUNTDOWN.PER-SECOND.5` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|0.8` | 5. |
+| `DUELS.START-COUNTDOWN.PER-SECOND.4` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|0.9` | 4. |
+| `DUELS.START-COUNTDOWN.PER-SECOND.3` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|1.0` | 3. |
+| `DUELS.START-COUNTDOWN.PER-SECOND.2` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|1.15` | 2. |
+| `DUELS.START-COUNTDOWN.PER-SECOND.1` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|1.3` | 1. |
 
 <details>
 <summary>Default <code>DUELS</code> block as shipped</summary>
@@ -627,17 +628,17 @@ DUELS:
     # Configuration section for Per Second.
     PER-SECOND:
       # The text or value for 5. Available options: Any valid string text
-      5: minecraft:block.note_block.hat|1.0|1.0
+      5: minecraft:block.note_block.pling|0.9|0.8
       # The text or value for 4. Available options: Any valid string text
-      4: minecraft:block.note_block.hat|1.0|1.0
+      4: minecraft:block.note_block.pling|0.9|0.9
       # The text or value for 3. Available options: Any valid string text
-      3: minecraft:block.note_block.hat|1.0|1.0
+      3: minecraft:block.note_block.pling|0.9|1.0
       # The text or value for 2. Available options: Any valid string text
-      2: minecraft:block.note_block.hat|1.0|1.0
+      2: minecraft:block.note_block.pling|0.9|1.15
       # The text or value for 1. Available options: Any valid string text
-      1: minecraft:block.note_block.hat|1.0|1.0
+      1: minecraft:block.note_block.pling|0.9|1.3
     # The text or value for Start Sound. Available options: Any valid string text
-    START-SOUND: minecraft:entity.firework_rocket.blast|1.0|1.0
+    START-SOUND: minecraft:entity.experience_orb.pickup|1.0|1.5
   # The text or value for Match Found. Available options: Any valid string text
   MATCH-FOUND: minecraft:block.beacon.activate|1.0|1.1
   # The text or value for Match Start. Available options: Any valid string text
@@ -743,6 +744,37 @@ SPAWNERS:
   FILTER-OPEN: minecraft:ui.button.click|1.0|1.2
   FILTER-TOGGLE: minecraft:ui.button.click|1.0|1.0
   STACK: minecraft:block.trial_spawner.place|1.0|1.0
+```
+
+</details>
+
+---
+
+## Section: `PVP`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `PVP.MATCH-COUNTDOWN` | `string` | Any text | `minecraft:block.note_block.pling\|0.9\|1.0` | Played each second during the match start countdown |
+| `PVP.MATCH-START` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.5` | Played when the match countdown finishes and combat begins |
+| `PVP.RESPAWN-COUNTDOWN` | `string` | Any text | `minecraft:block.note_block.pling\|0.85\|1.0` | Played each second during the arena respawn countdown |
+| `PVP.RESPAWN-READY` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.2` | Played when respawn finishes and the kit menu opens |
+
+<details>
+<summary>Default <code>PVP</code> block as shipped</summary>
+
+```yaml
+# Configuration section for Ranked PvP.
+PVP:
+  # Played each second during the match start countdown
+  MATCH-COUNTDOWN: minecraft:block.note_block.pling|0.9|1.0
+  # Played when the match countdown finishes and combat begins
+  MATCH-START: minecraft:entity.experience_orb.pickup|1.0|1.5
+  # Played each second during the arena respawn countdown
+  RESPAWN-COUNTDOWN: minecraft:block.note_block.pling|0.85|1.0
+  # Played when respawn finishes and the kit menu opens
+  RESPAWN-READY: minecraft:entity.experience_orb.pickup|1.0|1.2
 ```
 
 </details>

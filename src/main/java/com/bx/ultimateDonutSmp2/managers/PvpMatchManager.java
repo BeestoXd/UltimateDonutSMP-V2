@@ -5,6 +5,8 @@ import com.bx.ultimateDonutSmp2.models.PvpKit;
 import com.bx.ultimateDonutSmp2.models.PvpMatch;
 import com.bx.ultimateDonutSmp2.storage.SchemaErrors;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -495,15 +497,32 @@ public class PvpMatchManager {
                 long seconds = Math.max(1L, (match.getCountdownEndsAt() - now + 999L) / 1000L);
                 String text = message("MATCH_COUNTDOWN", "&fStarting in &c{seconds}&f...")
                         .replace("{seconds}", String.valueOf(seconds));
-                send(Bukkit.getPlayer(match.getFirstUuid()), text);
-                send(Bukkit.getPlayer(match.getSecondUuid()), text);
+                Player first = Bukkit.getPlayer(match.getFirstUuid());
+                Player second = Bukkit.getPlayer(match.getSecondUuid());
+                send(first, text);
+                send(second, text);
+                playSound(first, "PVP.MATCH-COUNTDOWN");
+                playSound(second, "PVP.MATCH-COUNTDOWN");
                 continue;
+            }
+
+            if (match.getCountdownEndsAt() > 0L) {
+                match.setCountdownEndsAt(0L);
+                playSound(Bukkit.getPlayer(match.getFirstUuid()), "PVP.MATCH-START");
+                playSound(Bukkit.getPlayer(match.getSecondUuid()), "PVP.MATCH-START");
             }
 
             if (cap > 0 && now - match.getStartedAt() > cap) {
                 endMatch(match, null, PvpMatch.Result.DRAW, false);
             }
         }
+    }
+
+    private void playSound(Player player, String path) {
+        if (player == null || plugin == null || plugin.getConfigManager() == null) {
+            return;
+        }
+        SoundUtils.play(plugin, player, plugin.getConfigManager().getSound(path), PlayerSettingUtils.SoundChannel.DUEL);
     }
 
     // ── History ───────────────────────────────────────────────────────────────

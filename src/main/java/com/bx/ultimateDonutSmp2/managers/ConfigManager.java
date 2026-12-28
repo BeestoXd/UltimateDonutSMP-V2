@@ -744,6 +744,34 @@ public class ConfigManager {
         return changed;
     }
 
+    /**
+     * Replaces the older shipped countdown cues (enderman teleport, dry hi-hat, firework blast)
+     * with note block pling / experience orb cues while leaving custom edits and explicit mutes intact.
+     */
+    static boolean migrateCountdownSounds(FileConfiguration sounds) {
+        if (sounds == null) {
+            return false;
+        }
+        String[][] replacements = {
+                {"TELEPORT.COUNTDOWN", "minecraft:entity.enderman.teleport|1.0|1.0", "minecraft:block.note_block.pling|0.9|1.0"},
+                {"GROUP-RTP.COUNTDOWN", "minecraft:block.note_block.hat|0.9|1.5", "minecraft:block.note_block.pling|0.9|1.1"},
+                {"DUELS.START-COUNTDOWN.PER-SECOND.5", "minecraft:block.note_block.hat|1.0|1.0", "minecraft:block.note_block.pling|0.9|0.8"},
+                {"DUELS.START-COUNTDOWN.PER-SECOND.4", "minecraft:block.note_block.hat|1.0|1.0", "minecraft:block.note_block.pling|0.9|0.9"},
+                {"DUELS.START-COUNTDOWN.PER-SECOND.3", "minecraft:block.note_block.hat|1.0|1.0", "minecraft:block.note_block.pling|0.9|1.0"},
+                {"DUELS.START-COUNTDOWN.PER-SECOND.2", "minecraft:block.note_block.hat|1.0|1.0", "minecraft:block.note_block.pling|0.9|1.15"},
+                {"DUELS.START-COUNTDOWN.PER-SECOND.1", "minecraft:block.note_block.hat|1.0|1.0", "minecraft:block.note_block.pling|0.9|1.3"},
+                {"DUELS.START-COUNTDOWN.START-SOUND", "minecraft:entity.firework_rocket.blast|1.0|1.0", "minecraft:entity.experience_orb.pickup|1.0|1.5"}
+        };
+        boolean changed = false;
+        for (String[] entry : replacements) {
+            if (entry[1].equals(sounds.getString(entry[0]))) {
+                sounds.set(entry[0], entry[2]);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
     static boolean isUserManagedBundledPath(String resourceName, String path) {
         // Crate definitions are live server content. The bundled CRATES tree is only
         // an initial example and must not be merged back after admins edit/delete it.
@@ -1003,6 +1031,13 @@ public class ConfigManager {
                     configuration.save(file);
                 } catch (IOException saveException) {
                     plugin.getLogger().log(Level.WARNING, "Could not save the renamed Amethyst Crate rewards", saveException);
+                }
+            }
+            if ("sounds.yml".equals(name) && migrateCountdownSounds(configuration)) {
+                try {
+                    configuration.save(file);
+                } catch (IOException saveException) {
+                    plugin.getLogger().log(Level.WARNING, "Could not save the updated countdown sounds", saveException);
                 }
             }
             String text = readText(file);
@@ -1398,7 +1433,24 @@ public class ConfigManager {
             }
             return "minecraft:block.note_block.bell|1.0|1.2";
         }
-        return "";
+        String upper = path.toUpperCase(Locale.ROOT);
+        if (upper.startsWith("DUELS.START-COUNTDOWN.PER-SECOND.")) {
+            return "minecraft:block.note_block.pling|0.9|1.0";
+        }
+        return switch (upper) {
+            case "TELEPORT.COUNTDOWN" -> "minecraft:block.note_block.pling|0.9|1.0";
+            case "TELEPORT.SUCCESS" -> "minecraft:entity.experience_orb.pickup|1.0|1.0";
+            case "GROUP-RTP.COUNTDOWN" -> "minecraft:block.note_block.pling|0.9|1.1";
+            case "RTP.SEARCH-START" -> "minecraft:block.note_block.pling|0.9|1.1";
+            case "RTP.SEARCH-FOUND" -> "minecraft:entity.experience_orb.pickup|1.0|1.35";
+            case "RTP.SEARCH-FAIL" -> "minecraft:entity.villager.no|1.0|1.0";
+            case "DUELS.START-COUNTDOWN.START-SOUND" -> "minecraft:entity.experience_orb.pickup|1.0|1.5";
+            case "PVP.MATCH-COUNTDOWN" -> "minecraft:block.note_block.pling|0.9|1.0";
+            case "PVP.MATCH-START" -> "minecraft:entity.experience_orb.pickup|1.0|1.5";
+            case "PVP.RESPAWN-COUNTDOWN" -> "minecraft:block.note_block.pling|0.85|1.0";
+            case "PVP.RESPAWN-READY" -> "minecraft:entity.experience_orb.pickup|1.0|1.2";
+            default -> "";
+        };
     }
 
     private String ordersSoundFallback(String path) {
