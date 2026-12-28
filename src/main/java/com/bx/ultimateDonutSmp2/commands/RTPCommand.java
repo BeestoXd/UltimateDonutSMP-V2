@@ -40,6 +40,10 @@ public class RTPCommand implements CommandExecutor {
         }
 
         if (args.length == 0) {
+            if (plugin.getDialogManager() != null && plugin.getDialogManager().openRtp(player)) {
+                return true;
+            }
+
             if (isMenuEnabled() && plugin.getRtpManager().hasMenuDestinations()) {
                 new RTPMenu(plugin).open(player);
                 return true;

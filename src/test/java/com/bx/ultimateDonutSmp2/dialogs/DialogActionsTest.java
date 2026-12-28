@@ -110,10 +110,20 @@ class DialogActionsTest {
                 .loadConfiguration(new java.io.File("src/main/resources/dialog.yml")).getConfigurationSection("SCREENS");
         for (String action : java.util.List.of(DialogActions.MAIN_MENU, DialogActions.SETTINGS, DialogActions.PAY_MENU,
                 DialogActions.STATS_MENU, DialogActions.LEADERBOARDS_MENU, DialogActions.HOMES, DialogActions.HOMES_MENU,
-                DialogActions.FRIENDS, DialogActions.TPA, DialogActions.RTP_QUEUE)) {
+                DialogActions.FRIENDS, DialogActions.TPA, DialogActions.RTP, DialogActions.RTP_QUEUE)) {
             assertTrue(switches.contains(DialogActions.screenOf(action)), action);
             assertNotNull(DialogActions.commandOf(action), action);
         }
         assertNull(DialogActions.screenOf(DialogActions.HOME_CREATE_PROMPT));
+    }
+
+    @Test
+    void rtpActionsMapToRtpWithoutShadowingRtpQueue() {
+        assertEquals("rtp", DialogActions.commandOf(DialogActions.RTP));
+        assertEquals("rtp", DialogActions.commandOf(DialogActions.RTP_WORLD + "overworld"));
+        assertEquals("RTP", DialogActions.screenOf(DialogActions.RTP));
+        assertEquals("rtpq", DialogActions.commandOf(DialogActions.RTP_QUEUE));
+        assertEquals("rtpq", DialogActions.commandOf(DialogActions.RTP_QUEUE_ACCEPT));
+        assertEquals("RTP-QUEUE", DialogActions.screenOf(DialogActions.RTP_QUEUE));
     }
 }

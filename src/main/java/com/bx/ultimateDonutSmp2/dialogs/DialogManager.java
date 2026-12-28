@@ -11,6 +11,7 @@ import com.bx.ultimateDonutSmp2.dialogs.screens.PayDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.QuickBuyItemDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.OrdersDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.RanksDialog;
+import com.bx.ultimateDonutSmp2.dialogs.screens.RtpDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.RtpQueueDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.SettingsDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.StatsDialog;
@@ -49,6 +50,7 @@ public final class DialogManager {
     private final HomesDialog homes;
     private final FriendsDialog friends;
     private final TeleportDialog teleport;
+    private final RtpDialog rtp;
     private final RtpQueueDialog rtpQueue;
     private final RanksDialog ranks;
     private final LinkDialog links;
@@ -72,6 +74,7 @@ public final class DialogManager {
         this.homes = new HomesDialog(plugin, config, sessions);
         this.friends = new FriendsDialog(plugin, config, sessions);
         this.teleport = new TeleportDialog(plugin, config, sessions);
+        this.rtp = new RtpDialog(plugin, config, sessions);
         this.rtpQueue = new RtpQueueDialog(plugin, config, sessions);
         this.ranks = new RanksDialog(plugin, config, sessions);
         this.links = new LinkDialog(plugin, config, sessions);
@@ -82,7 +85,7 @@ public final class DialogManager {
         this.adminConfig = new com.bx.ultimateDonutSmp2.dialogs.screens.AdminConfigDialog(plugin, config, sessions);
         this.donutRanks = new com.bx.ultimateDonutSmp2.dialogs.screens.DonutRankDialog(plugin);
         // Ordered so the cheap exact-match screens answer before the prefix-matching ones.
-        this.screens = List.of(main, settings, pay, stats, leaderboards, homes, friends, teleport, rtpQueue, bounty, amethyst, orders, quickBuyItem);
+        this.screens = List.of(main, settings, pay, stats, leaderboards, homes, friends, teleport, rtp, rtpQueue, bounty, amethyst, orders, quickBuyItem);
         this.pauseScreen = new PauseScreenDatapack(plugin);
     }
 
@@ -175,6 +178,10 @@ public final class DialogManager {
 
     public boolean openTeleport(Player player) {
         return config.isScreenEnabled("TELEPORT") && teleport.open(player);
+    }
+
+    public boolean openRtp(Player player) {
+        return config.isScreenEnabled("RTP") && rtp.open(player);
     }
 
     public boolean openRtpQueue(Player player) {

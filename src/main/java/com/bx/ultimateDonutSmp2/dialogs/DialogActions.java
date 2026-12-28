@@ -77,6 +77,8 @@ public final class DialogActions {
     public static final String TPA_TARGET = "tpa_target_";
     public static final String TPA_TO = "tpa_to_";
     public static final String TPA_HERE = "tpa_here_";
+    public static final String RTP = "rtp";
+    public static final String RTP_WORLD = "rtp_world_";
     public static final String RTP_QUEUE = "rtp_queue";
     public static final String RTP_QUEUE_ACCEPT = "rtp_queue_accept";
     public static final String RTP_QUEUE_DENY = "rtp_queue_deny";
@@ -135,17 +137,18 @@ public final class DialogActions {
     private static final Map<String, String> COMMANDS = commands();
 
     /** The buttons that open a screen, and its name below SCREENS in dialog.yml. */
-    private static final Map<String, String> SCREENS = Map.of(
-            MAIN_MENU, "MAIN",
-            SETTINGS, "SETTINGS",
-            PAY_MENU, "PAY",
-            STATS_MENU, "STATS",
-            LEADERBOARDS_MENU, "LEADERBOARDS",
-            HOMES, "HOMES",
-            HOMES_MENU, "HOMES",
-            FRIENDS, "FRIENDS",
-            TPA, "TELEPORT",
-            RTP_QUEUE, "RTP-QUEUE");
+    private static final Map<String, String> SCREENS = Map.ofEntries(
+            Map.entry(MAIN_MENU, "MAIN"),
+            Map.entry(SETTINGS, "SETTINGS"),
+            Map.entry(PAY_MENU, "PAY"),
+            Map.entry(STATS_MENU, "STATS"),
+            Map.entry(LEADERBOARDS_MENU, "LEADERBOARDS"),
+            Map.entry(HOMES, "HOMES"),
+            Map.entry(HOMES_MENU, "HOMES"),
+            Map.entry(FRIENDS, "FRIENDS"),
+            Map.entry(TPA, "TELEPORT"),
+            Map.entry(RTP, "RTP"),
+            Map.entry(RTP_QUEUE, "RTP-QUEUE"));
 
     private DialogActions() {
     }
@@ -165,6 +168,8 @@ public final class DialogActions {
         commands.put(TPA_EXECUTE, "tpa");
         commands.put(TPA_ADD_EXECUTE, "tpa");
         commands.put(RTP_QUEUE, "rtpq");
+        commands.put(RTP_WORLD, "rtp");
+        commands.put(RTP, "rtp");
         commands.put("pay_", "pay");
         commands.put(PAY_ADD_EXECUTE, "pay");
         commands.put("stats_", "stats");

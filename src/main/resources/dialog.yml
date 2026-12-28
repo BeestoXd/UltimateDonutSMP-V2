@@ -57,6 +57,7 @@ SCREENS:
   HOMES: true
   FRIENDS: true
   TELEPORT: true
+  RTP: true
   RTP-QUEUE: true
   AMETHYST: true
   # /ranks as a dialog. The Ranks button in the shard shop opens the chest version either way
@@ -770,6 +771,31 @@ FRIEND-RIGHTS-SCREEN:
   RETURN-LABEL: "Back"
   STATE-ON: "&aON"
   STATE-OFF: "&cOFF"
+
+# /rtp without a world argument. Set SCREENS.RTP above to false to fall back to RTP-PICKER-MENU
+# or direct default-world RTP from rtp.yml.
+RTP-SCREEN:
+  TITLE: "Random Teleport"
+  EXTERNAL-TITLE: "Random Teleport"
+  DESCRIPTION: "&7Choose a world to randomly teleport to"
+  CAN-CLOSE-WITH-ESCAPE: true
+  AFTER-ACTION: NONE
+  PAUSE: false
+  COLUMNS: 3
+  CELL-WIDTH: 110
+  BUTTONS:
+    OVERWORLD:
+      LABEL: "<item:block/grass_block_side> &#4B72FFOverworld"
+      WORLD: "world"
+      TOOLTIP: "&fLand somewhere in Overworld\n&7Players: &b{players}\n&7Range: &b{min_radius}-{max_radius}\n&7Cooldown: &b{cooldown}s"
+    NETHER:
+      LABEL: "<item:block/netherrack> &#FF4B4BNether"
+      WORLD: "world_nether"
+      TOOLTIP: "&fLand somewhere in Nether\n&7Players: &b{players}\n&7Range: &b{min_radius}-{max_radius}\n&7Cooldown: &b{cooldown}s\n&7Required playtime: &b{required_playtime}"
+    THE_END:
+      LABEL: "<item:block/end_stone> &#A84BFFThe End"
+      WORLD: "world_the_end"
+      TOOLTIP: "&fLand somewhere in The End\n&7Players: &b{players}\n&7Range: &b{min_radius}-{max_radius}\n&7Cooldown: &b{cooldown}s\n&7Required playtime: &b{required_playtime}"
 
 RTP-QUEUE-SCREEN:
   TITLE: "RTP Queue"

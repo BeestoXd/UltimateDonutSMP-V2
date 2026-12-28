@@ -64,7 +64,7 @@ COLUMNS controls how many buttons sit side by side.
 | :--- | :--- | :--- |
 | [`ENABLED`](#section-enabled) | boolean | `true` |
 | [`PAUSE-SCREEN`](#section-pause-screen) | section | 3 keys |
-| [`SCREENS`](#section-screens) | section | 13 keys |
+| [`SCREENS`](#section-screens) | section | 14 keys |
 | [`OTHER-SERVER`](#section-other-server) | string | ` &7(%server%)` |
 | [`MAIN-SCREEN`](#section-main-screen) | section | 8 keys |
 | [`SETTINGS-SCREEN`](#section-settings-screen) | section | 15 keys |
@@ -94,6 +94,7 @@ COLUMNS controls how many buttons sit side by side.
 | [`FOLLOW-RESULTS-SCREEN`](#section-follow-results-screen) | section | 9 keys |
 | [`FRIEND-PROFILE-SCREEN`](#section-friend-profile-screen) | section | 20 keys |
 | [`FRIEND-RIGHTS-SCREEN`](#section-friend-rights-screen) | section | 16 keys |
+| [`RTP-SCREEN`](#section-rtp-screen) | section | 9 keys |
 | [`RTP-QUEUE-SCREEN`](#section-rtp-queue-screen) | section | 14 keys |
 | [`RANKS-SCREEN`](#section-ranks-screen) | section | 5 keys |
 | [`LINK-SCREEN`](#section-link-screen) | section | 7 keys |
@@ -175,6 +176,7 @@ Per-screen overrides. Set one to false to force that command back to its chest m
 | `SCREENS.HOMES` | `boolean` | `true`, `false` | `true` | On/off for homes. |
 | `SCREENS.FRIENDS` | `boolean` | `true`, `false` | `true` | On/off for friends. |
 | `SCREENS.TELEPORT` | `boolean` | `true`, `false` | `true` | On/off for teleport. |
+| `SCREENS.RTP` | `boolean` | `true`, `false` | `true` | On/off for the `/rtp` world picker dialog. Setting this to `false` falls back to `RTP-PICKER-MENU` or direct default-world RTP in `rtp.yml`. |
 | `SCREENS.RTP-QUEUE` | `boolean` | `true`, `false` | `true` | On/off for rtp queue. |
 | `SCREENS.AMETHYST` | `boolean` | `true`, `false` | `true` | On/off for the `/amethysttool` Dialog API give flow. |
 | `SCREENS.RANKS` | `boolean` | `true`, `false` | `true` | /ranks as a dialog. The Ranks button in the shard shop opens the chest version either way |
@@ -196,6 +198,7 @@ SCREENS:
   HOMES: true
   FRIENDS: true
   TELEPORT: true
+  RTP: true
   RTP-QUEUE: true
   AMETHYST: true
   # /ranks as a dialog. The Ranks button in the shard shop opens the chest version either way
@@ -1993,6 +1996,58 @@ FRIEND-RIGHTS-SCREEN:
   RETURN-LABEL: "Back"
   STATE-ON: "&aON"
   STATE-OFF: "&cOFF"
+```
+
+</details>
+
+---
+
+## Section: `RTP-SCREEN`
+
+`/rtp` without a world argument. Set `SCREENS.RTP` above to `false` to fall back to `RTP-PICKER-MENU` or direct default-world RTP from `rtp.yml`.
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `RTP-SCREEN.TITLE` | `string` | Any text | `Random Teleport` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `RTP-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Random Teleport` | External title. |
+| `RTP-SCREEN.DESCRIPTION` | `string` | Any text | `&7Choose a world to randomly teleport to` | Description shown above the world buttons. |
+| `RTP-SCREEN.CAN-CLOSE-WITH-ESCAPE` | `boolean` | `true`, `false` | `true` | On/off for closing the dialog with Escape. |
+| `RTP-SCREEN.AFTER-ACTION` | `string` | Any text | `NONE` | After action. |
+| `RTP-SCREEN.PAUSE` | `boolean` | `true`, `false` | `false` | On/off for pausing singleplayer/dialog pause state. |
+| `RTP-SCREEN.COLUMNS` | `integer` | `1`–`8` | `3` | Number of button columns. |
+| `RTP-SCREEN.CELL-WIDTH` | `integer` | `1`–`1024` | `110` | Button width in GUI pixels. |
+| `RTP-SCREEN.BUTTONS` | `section` | Map of world button entries | `OVERWORLD`, `NETHER`, `THE_END` | World choices shown in the popup. Each entry takes `LABEL`, `WORLD`, optional `TOOLTIP` (supports `\n` and `{players}`, `{ping}`, `{world}`, `{min_radius}`, `{max_radius}`, `{cooldown}`, `{required_playtime}`, `{status}`), optional `WIDTH`, and optional `ENABLED`. |
+
+<details>
+<summary>Default <code>RTP-SCREEN</code> block as shipped</summary>
+
+```yaml
+# /rtp without a world argument. Set SCREENS.RTP above to false to fall back to RTP-PICKER-MENU
+# or direct default-world RTP from rtp.yml.
+RTP-SCREEN:
+  TITLE: "Random Teleport"
+  EXTERNAL-TITLE: "Random Teleport"
+  DESCRIPTION: "&7Choose a world to randomly teleport to"
+  CAN-CLOSE-WITH-ESCAPE: true
+  AFTER-ACTION: NONE
+  PAUSE: false
+  COLUMNS: 3
+  CELL-WIDTH: 110
+  BUTTONS:
+    OVERWORLD:
+      LABEL: "<item:block/grass_block_side> &#4B72FFOverworld"
+      WORLD: "world"
+      TOOLTIP: "&fLand somewhere in Overworld\n&7Players: &b{players}\n&7Range: &b{min_radius}-{max_radius}\n&7Cooldown: &b{cooldown}s"
+    NETHER:
+      LABEL: "<item:block/netherrack> &#FF4B4BNether"
+      WORLD: "world_nether"
+      TOOLTIP: "&fLand somewhere in Nether\n&7Players: &b{players}\n&7Range: &b{min_radius}-{max_radius}\n&7Cooldown: &b{cooldown}s\n&7Required playtime: &b{required_playtime}"
+    THE_END:
+      LABEL: "<item:block/end_stone> &#A84BFFThe End"
+      WORLD: "world_the_end"
+      TOOLTIP: "&fLand somewhere in The End\n&7Players: &b{players}\n&7Range: &b{min_radius}-{max_radius}\n&7Cooldown: &b{cooldown}s\n&7Required playtime: &b{required_playtime}"
 ```
 
 </details>
