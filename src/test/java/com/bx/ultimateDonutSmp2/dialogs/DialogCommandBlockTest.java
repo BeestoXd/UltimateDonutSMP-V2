@@ -49,6 +49,8 @@ class DialogCommandBlockTest {
         assertEquals("homes", DialogActions.commandOf("manage_home_0"));
         assertEquals("tpahere", DialogActions.commandOf("tpa_here_00000000-0000-0000-0000-000000000001"));
         assertEquals("tpa", DialogActions.commandOf("execute_tpa_request"));
+        assertEquals("rtp", DialogActions.commandOf("rtp"));
+        assertEquals("rtp", DialogActions.commandOf("rtp_world_overworld"));
         assertEquals("rtpq", DialogActions.commandOf("rtp_queue_accept"));
         assertEquals("pay", DialogActions.commandOf("pay_execute_250"));
     }

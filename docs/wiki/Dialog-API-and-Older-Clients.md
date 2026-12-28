@@ -13,7 +13,7 @@ ViaVersion / ViaBackwards. Do not let those clients onto a live network.
 
 Join on 1.21.5 or lower (usually through ViaVersion or ViaBackwards) and dialog screens
 render as a broken, unusable layout. Commands that open those screens do not present a
-usable UI: `/menu`, `/homes`, `/pay`, `/settings`, `/stats`, `/friends`, `/tpa`,
+usable UI: `/menu`, `/homes`, `/pay`, `/settings`, `/stats`, `/friends`, `/tpa`, `/rtp`,
 `/leaderboard`, `/baltop`, `/ranks`, `/store`, `/website`, the question of `/rtpqueue`, and the
 searches of `/ah` and `/orders`.
 Menus that are chests for everybody, such as the pages of `/ah`, still work for that player.

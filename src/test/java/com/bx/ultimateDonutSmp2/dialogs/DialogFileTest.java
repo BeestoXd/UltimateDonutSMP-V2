@@ -121,7 +121,7 @@ class DialogFileTest {
             DialogActions.FRIENDS_SEARCH_PROMPT, DialogActions.FRIENDS_SEARCH_EXECUTE,
             DialogActions.FRIENDS_FOLLOW_PROMPT, DialogActions.FRIENDS_FOLLOW_EXECUTE,
             DialogActions.TPA, DialogActions.TPA_EXECUTE, DialogActions.TPA_ADD_PROMPT, DialogActions.TPA_ADD_EXECUTE,
-            DialogActions.RTP_QUEUE, DialogActions.RTP_QUEUE_ACCEPT, DialogActions.RTP_QUEUE_DENY,
+            DialogActions.RTP, DialogActions.RTP_QUEUE, DialogActions.RTP_QUEUE_ACCEPT, DialogActions.RTP_QUEUE_DENY,
             DialogActions.ORDERS, DialogActions.ORDERS_MENU,
             DialogActions.AMETHYST_MENU, DialogActions.AMETHYST_TYPES, DialogActions.AMETHYST_PLAYERS,
             DialogActions.AMETHYST_SEARCH, DialogActions.AMETHYST_SEARCH_GO, DialogActions.AMETHYST_SEARCH_CAN,
@@ -143,6 +143,7 @@ class DialogFileTest {
             DialogActions.FRIENDS_UNFOLLOW, DialogActions.FRIENDS_SETTINGS,
             DialogActions.FRIENDS_SETTING_TOGGLE,
             DialogActions.TPA_TARGET, DialogActions.TPA_TO, DialogActions.TPA_HERE,
+            DialogActions.RTP_WORLD,
             DialogActions.AMETHYST_TYPE, DialogActions.AMETHYST_PLAYER,
             DialogActions.AMETHYST_PAGE, DialogActions.AMETHYST_TIME
     );
@@ -482,6 +483,35 @@ class DialogFileTest {
         assertEquals(List.of(3, 9, 27, 90), dialog.getIntegerList("HOMES-SCREEN.TIERS"));
         assertEquals(90, dialog.getInt("HOMES-SCREEN.TOTAL-SLOTS"));
         assertEquals("+ More", dialog.getString("HOMES-SCREEN.EXPAND-LABEL"));
+    }
+
+    @Test
+    void rtpDialogMatchesTheWorldPickerLayout() {
+        assertTrue(dialog.getBoolean("SCREENS.RTP"), "SCREENS.RTP should default to true");
+        assertEquals("Random Teleport", dialog.getString("RTP-SCREEN.TITLE"));
+        assertEquals("Random Teleport", dialog.getString("RTP-SCREEN.EXTERNAL-TITLE"));
+        assertEquals("&7Choose a world to randomly teleport to", dialog.getString("RTP-SCREEN.DESCRIPTION"));
+        assertTrue(dialog.getBoolean("RTP-SCREEN.CAN-CLOSE-WITH-ESCAPE"));
+        assertEquals("NONE", dialog.getString("RTP-SCREEN.AFTER-ACTION"));
+        assertFalse(dialog.getBoolean("RTP-SCREEN.PAUSE"));
+        assertEquals(3, dialog.getInt("RTP-SCREEN.COLUMNS"));
+        assertEquals(110, dialog.getInt("RTP-SCREEN.CELL-WIDTH"));
+
+        ConfigurationSection buttons = dialog.getConfigurationSection("RTP-SCREEN.BUTTONS");
+        assertNotNull(buttons);
+        assertEquals(List.of("OVERWORLD", "NETHER", "THE_END"), new ArrayList<>(buttons.getKeys(false)));
+        assertEquals("world", buttons.getString("OVERWORLD.WORLD"));
+        assertEquals("world_nether", buttons.getString("NETHER.WORLD"));
+        assertEquals("world_the_end", buttons.getString("THE_END.WORLD"));
+
+        for (String key : List.of("OVERWORLD", "NETHER", "THE_END")) {
+            String label = buttons.getString(key + ".LABEL");
+            assertNotNull(label, key + " label missing");
+            String json = net.kyori.adventure.text.serializer.gson.GsonComponentSerializer.gson()
+                    .serialize(DialogText.of(label, null));
+            assertTrue(json.contains("\"sprite\":\"minecraft:block/"), key + " should resolve to a block sprite: " + json);
+            assertFalse(json.contains("<item:"), key + " raw tag leaked: " + json);
+        }
     }
 
     @Test

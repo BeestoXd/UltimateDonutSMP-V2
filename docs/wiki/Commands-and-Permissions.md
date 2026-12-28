@@ -154,7 +154,7 @@ Buying from the browse menu is checked against `ultimatedonutsmp2.auctionhouse.b
 | `/setspawn` | — | `/setspawn` | `ultimatedonutsmp2.command.setspawn`; also accepts `ultimatedonutsmp2.admin.setup` | Set the server spawn location. |
 | `/afk` | — | `/afk [set\|setafk\|setup]` | `ultimatedonutsmp2.command.afk`; the sub-arguments require `ultimatedonutsmp2.command.setafk` or `ultimatedonutsmp2.admin.setup` | Go to the AFK zone, or set its location. |
 | `/setafk` | — | `/setafk` | `ultimatedonutsmp2.command.setafk`; also accepts `ultimatedonutsmp2.admin.setup` | Set the AFK zone location. |
-| `/rtp` | — | `/rtp [world]` | `ultimatedonutsmp2.command.rtp` | Random teleport, into the named world or the one from `SETTINGS.DEFAULT-WORLD` in `rtp.yml`. `RTP-PICKER-MENU.ENABLED: true` opens a menu of worlds for `/rtp` without one. The cooldown comes from the RTP cooldown tier. |
+| `/rtp` | — | `/rtp [world]` | `ultimatedonutsmp2.command.rtp` | Random teleport into the named world. Without a world argument, opens the `/rtp` Dialog API world picker when `SCREENS.RTP` is enabled in `dialog.yml`, or falls back to `RTP-PICKER-MENU` (when `ENABLED: true`) or `SETTINGS.DEFAULT-WORLD` in `rtp.yml`. The cooldown comes from the RTP cooldown tier. |
 | `/rtpq` | `/rtpqueue` | `/rtpq [join\|leave]` | `ultimatedonutsmp2.command.rtpq` | Join or leave the RTP matchmaking queue. Queue position uses the RTP priority tier. |
 | `/warp` | — | `/warp [name]` | `ultimatedonutsmp2.command.warp` | Teleport to a public warp, or open the warp list. |
 | `/warpmanager` | — | `/warpmanager <create\|delete\|list> [name]` | `ultimatedonutsmp2.command.warpmanager`; action checks `ultimatedonutsmp2.admin.warpmanager`, `.setwarp`, `.delwarp` | Manage public warps. |
