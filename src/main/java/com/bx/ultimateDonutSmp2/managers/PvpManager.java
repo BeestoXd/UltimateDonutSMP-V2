@@ -12,6 +12,8 @@ import com.bx.ultimateDonutSmp2.utils.ItemSerializationUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.LocationUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
+import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
+import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -1356,6 +1358,8 @@ public class PvpManager {
 
             if (session.getRespawnAt() > 0 && now >= session.getRespawnAt()) {
                 session.setRespawnAt(0L);
+                SoundUtils.play(plugin, player, plugin.getConfigManager().getSound("PVP.RESPAWN-READY"),
+                        PlayerSettingUtils.SoundChannel.DUEL);
                 plugin.getSpigotScheduler().runEntity(player, () -> openKitMenu(player));
                 continue;
             }
@@ -1364,6 +1368,8 @@ public class PvpManager {
                 long seconds = Math.max(1L, (session.getRespawnAt() - now + 999L) / 1000L);
                 send(player, message("RESPAWN_COUNTDOWN", "&fRespawning in &c{seconds}&f...")
                         .replace("{seconds}", String.valueOf(seconds)));
+                SoundUtils.play(plugin, player, plugin.getConfigManager().getSound("PVP.RESPAWN-COUNTDOWN"),
+                        PlayerSettingUtils.SoundChannel.DUEL);
                 continue;
             }
 
