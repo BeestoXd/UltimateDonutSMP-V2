@@ -2433,40 +2433,84 @@ public class ShopManager {
                     "&fYours: {amount} {item} for &5{price} shards"
             );
         } else {
-            template = plugin.getConfigManager().getShop().getString("QUICK-BUY.ACTIONBAR-TEXT");
-            if (template == null || template.isBlank()) {
-                template = plugin.getConfigManager().getMessageOrDefault(
-                        "QUICK_BUY.ACTION_BAR",
-                        "&fYours: {amount} {item} for &a$ &f{price}"
-                );
+            String owned = plugin.getConfigManager().ownText("shop.yml", "QUICK-BUY.ACTIONBAR-TEXT");
+            if (owned != null) {
+                template = owned;
+            } else {
+                template = plugin.getConfigManager().getShop().getString("QUICK-BUY.ACTIONBAR-TEXT");
+                if (template == null || template.isBlank()) {
+                    template = plugin.getConfigManager().getMessageOrDefault(
+                            "QUICK_BUY.ACTION_BAR",
+                            "&fYours: {amount} {item} for &a$ &f{price}"
+                    );
+                }
             }
         }
 
-        if (template.equalsIgnoreCase("none") || template.equalsIgnoreCase("disabled") || template.isBlank()) {
+        if (isDisabledMessageTemplate(template)) {
             return;
         }
 
+        String msg = formatQuickBuyMessage(template, rawItemName, amount, price, currency, true);
+        PlayerSettingUtils.sendActionBar(plugin, player, msg);
+    }
+
+    /**
+     * Resolves the Quick Buy chat purchase message. Uses {@code QUICK-BUY.PURCHASE-MESSAGE} in
+     * {@code shop.yml} when customized (including {@code ''} or {@code none} to disable it), and
+     * falls back to {@code MESSAGES.QUICK_BUY.BOUGHT} in the active language file otherwise.
+     *
+     * @return the formatted chat line, or {@code null} when disabled
+     */
+    public String resolveQuickBuyPurchaseMessage(String rawItemName, int amount, double price) {
+        String template = plugin.getConfigManager().ownText("shop.yml", "QUICK-BUY.PURCHASE-MESSAGE");
+        if (template == null) {
+            template = plugin.getConfigManager().getMessageOrDefault(
+                    "QUICK_BUY.BOUGHT",
+                    "&aPurchased &f{amount}x {item}&a for &f${price}&a!"
+            );
+        }
+        if (isDisabledMessageTemplate(template)) {
+            return null;
+        }
+        return formatQuickBuyMessage(template, rawItemName, amount, price, Currency.MONEY, false);
+    }
+
+    static boolean isDisabledMessageTemplate(String template) {
+        return template == null
+                || template.isBlank()
+                || template.equalsIgnoreCase("none")
+                || template.equalsIgnoreCase("disabled");
+    }
+
+    private String formatQuickBuyMessage(
+            String template,
+            String rawItemName,
+            int amount,
+            double price,
+            Currency currency,
+            boolean pluralizeItem
+    ) {
         String cleanItemName = rawItemName != null ? ColorUtils.strip(rawItemName).trim() : "Item";
-        String pluralItem = formatPurchasedItemName(cleanItemName, amount);
+        String itemText = pluralizeItem ? formatPurchasedItemName(cleanItemName, amount) : cleanItemName;
         String nicePrice = NumberUtils.formatNice(price);
         String formattedPrice = currency == Currency.SHARD
                 ? (long) price + " Shards"
                 : plugin.getCurrencyManager().formatMoney(price);
         String rawPrice = NumberUtils.format(price);
+        String primaryPrice = pluralizeItem ? nicePrice : rawPrice;
 
-        String msg = template
+        return template
                 .replace("{amount}", String.valueOf(amount))
                 .replace("{quantity}", String.valueOf(amount))
-                .replace("{item}", pluralItem)
-                .replace("{item-name}", pluralItem)
-                .replace("{item_name}", pluralItem)
+                .replace("{item}", itemText)
+                .replace("{item-name}", itemText)
+                .replace("{item_name}", itemText)
                 .replace("{item_singular}", cleanItemName)
-                .replace("{price}", nicePrice)
+                .replace("{price}", primaryPrice)
                 .replace("{price_nice}", nicePrice)
                 .replace("{price_formatted}", formattedPrice)
                 .replace("{price_raw}", rawPrice);
-
-        PlayerSettingUtils.sendActionBar(plugin, player, msg);
     }
 
     public static String formatPurchasedItemName(String baseName, int amount) {

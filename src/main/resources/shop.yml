@@ -960,9 +960,13 @@ QUICK-BUY:
   # /shop opens Quick Buy. false opens the category menu instead, and /shop legacy always does
   ENABLED: true
 
-  # Action bar message displayed above the hotbar when purchasing an item
+  # Action bar message displayed above the hotbar when purchasing an item. Set to '' or 'none' to disable.
   # Placeholders: {amount}, {item}, {price}, {price_formatted}
   ACTIONBAR-TEXT: "&fYours: {amount} {item} for &a$ &f{price}"
+
+  # Chat message sent when purchasing an item from Quick Buy. Set to '' or 'none' to disable.
+  # Placeholders: {amount}, {item}, {price}, {price_formatted}
+  PURCHASE-MESSAGE: "&aPurchased &f{amount}x {item}&a for &f${price}&a!"
 
   # Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED.
   PURCHASE-SOUND: "minecraft:entity.experience_orb.pickup|1.0|1.0"
