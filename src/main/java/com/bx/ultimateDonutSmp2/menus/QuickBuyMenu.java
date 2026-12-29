@@ -393,14 +393,14 @@ public class QuickBuyMenu extends BaseMenu {
                 plugin.getSpigotScheduler().runEntity(player, () -> {
                     if (result.success()) {
                         QuickBuySounds.playPurchase(player, plugin);
-                        String successMsg = plugin.getConfigManager().getMessageOrDefault(
-                                "QUICK_BUY.BOUGHT",
-                                "&aPurchased &f{amount}x {item}&a for &f${price}&a!",
-                                "{amount}", String.valueOf(result.amountBought()),
-                                "{item}", itemName(entry.material()),
-                                "{price}", NumberUtils.format(result.pricePaid())
+                        String successMsg = plugin.getShopManager().resolveQuickBuyPurchaseMessage(
+                                itemName(entry.material()),
+                                result.amountBought(),
+                                result.pricePaid()
                         );
-                        player.sendMessage(ColorUtils.toComponent(successMsg));
+                        if (successMsg != null && !successMsg.isBlank()) {
+                            player.sendMessage(ColorUtils.toComponent(successMsg));
+                        }
                         plugin.getShopManager().sendPurchaseActionBar(
                                 player,
                                 itemName(entry.material()),

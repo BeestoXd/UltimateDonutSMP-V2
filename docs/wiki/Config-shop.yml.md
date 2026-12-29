@@ -299,7 +299,8 @@ Quick Buy configuration (/shop overhaul)
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `true` | /shop opens Quick Buy. false opens the category menu instead, and /shop legacy always does |
-| `QUICK-BUY.ACTIONBAR-TEXT` | `string` | Any text | `&fYours: {amount} {item} for &a$ &f{price}` | Action bar message displayed above the hotbar when purchasing an item Placeholders: {amount}, {item}, {price}, {price_formatted} |
+| `QUICK-BUY.ACTIONBAR-TEXT` | `string` | Any text | `&fYours: {amount} {item} for &a$ &f{price}` | Action bar message displayed above the hotbar when purchasing an item. Set to `''` or `'none'` to disable. Placeholders: {amount}, {item}, {price}, {price_formatted} |
+| `QUICK-BUY.PURCHASE-MESSAGE` | `string` | Any text | `&aPurchased &f{amount}x {item}&a for &f${price}&a!` | Chat message sent when purchasing an item from Quick Buy. Set to `''` or `'none'` to disable. Placeholders: {amount}, {item}, {price}, {price_formatted} |
 | `QUICK-BUY.PURCHASE-SOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED. |
 | `QUICK-BUY.TITLE` | `string` | Any text | `&8Quick Buy` | Main GUI title and inventory size |
 | `QUICK-BUY.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
@@ -458,9 +459,13 @@ QUICK-BUY:
   # /shop opens Quick Buy. false opens the category menu instead, and /shop legacy always does
   ENABLED: true
 
-  # Action bar message displayed above the hotbar when purchasing an item
+  # Action bar message displayed above the hotbar when purchasing an item. Set to '' or 'none' to disable.
   # Placeholders: {amount}, {item}, {price}, {price_formatted}
   ACTIONBAR-TEXT: "&fYours: {amount} {item} for &a$ &f{price}"
+
+  # Chat message sent when purchasing an item from Quick Buy. Set to '' or 'none' to disable.
+  # Placeholders: {amount}, {item}, {price}, {price_formatted}
+  PURCHASE-MESSAGE: "&aPurchased &f{amount}x {item}&a for &f${price}&a!"
 
   # Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED.
   PURCHASE-SOUND: "minecraft:entity.experience_orb.pickup|1.0|1.0"
