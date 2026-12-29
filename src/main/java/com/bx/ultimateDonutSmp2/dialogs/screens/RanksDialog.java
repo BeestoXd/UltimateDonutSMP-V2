@@ -30,12 +30,17 @@ public final class RanksDialog extends DialogScreen {
         if (ranks.isEmpty()) {
             return false;
         }
-        Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
         String store = BedrockPlayers.isBedrock(player)
                 ? null
                 : LinkDialog.addressIn(plugin.getConfigManager().getMessages().getStringList("SOCIAL.STORE"));
-        DialogFactory.Screen screen = screen(player)
-                .title(config.string(PATH + ".TITLE", "Ranks", tokens))
+        DialogFactory.Screen screen = screen(player);
+        populate(player, screen, ranks, store);
+        return show(player, screen.build());
+    }
+
+    void populate(Player player, DialogFactory.Screen screen, List<List<String>> ranks, String store) {
+        Map<String, String> tokens = DialogConfig.tokens("player", player.getName());
+        screen.title(config.string(PATH + ".TITLE", "Ranks", tokens))
                 .externalTitle(config.string(PATH + ".EXTERNAL-TITLE", null, tokens))
                 .columns(1);
         for (List<String> rank : ranks) {
@@ -48,10 +53,12 @@ public final class RanksDialog extends DialogScreen {
             screen.text(text);
         }
         if (store != null) {
-            screen.linkExit(config.string(PATH + ".STORE-LABEL", "Open the Store", tokens),
+            // Put the store link in the button list rather than exitAction: Minecraft runs
+            // exitAction when the player presses ESC, which popped up the open-URL confirmation
+            // screen instead of closing /ranks (#546).
+            screen.linkButton(config.string(PATH + ".STORE-LABEL", "Open the Store", tokens),
                     config.buttonWidth(PATH, 150), store);
         }
-        return show(player, screen.build());
     }
 
     @Override
