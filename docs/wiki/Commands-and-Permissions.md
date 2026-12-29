@@ -77,6 +77,7 @@ Tab completion is suppressed for any command whose feature group is disabled, re
 | Command | Aliases | Usage | Permission | Description |
 |---------|---------|-------|------------|-------------|
 | `/shop` | — | `/shop [reload\|legacy]` | `ultimatedonutsmp2.command.shop`; `reload` requires `ultimatedonutsmp2.admin.shop` | Open the shop menu. `legacy` opens the pre-dialog chest interface. |
+| `/quickbuy` | `/qb` | `/quickbuy` | `ultimatedonutsmp2.command.quickbuy` | Open the Quick Buy menu directly, even when `QUICK-BUY.ENABLED` is `false` for `/shop`. |
 | `/shardshop` | — | `/shardshop [reload\|legacy]` | `ultimatedonutsmp2.command.shardshop`; `reload` requires `ultimatedonutsmp2.admin.shop` | Open the shard-currency shop. Shares the executor with `/shop`. |
 | `/sell` | — | `/sell` | `ultimatedonutsmp2.command.sell` | Open the sell menu. |
 | `/sellall` | — | `/sellall` | `ultimatedonutsmp2.command.sellall` | Open the confirmation menu to sell every sellable item in your inventory. |
@@ -603,7 +604,7 @@ Every node below is declared in `src/main/resources/plugin.yml`, 260 in total. D
 
 Nodes with default `true` (available to everyone):
 
-`afk`, `auctionhouse`, `balance`, `bounty`, `chat`, `crates`, `delhome`, `discord`, `draw`, `duel`, `enderchest`, `ffa`, `ffastats`, `follow`, `friend`, `friends`, `help`, `helpop`, `home`, `homes`, `ignore`, `keys`, `leaderboard`, `leave`, `menu`, `meta`, `msg`, `nightvision`, `orders`, `pay`, `phantom`, `ping`, `playtime`, `pm`, `pvp`, `queue`, `ranks`, `renamehome`, `reply`, `report`, `rtp`, `rtpq`, `rules`, `sell`, `sellall`, `sellhand`, `sellhistory`, `sellmulti`, `sellprogress`, `sethome`, `settings`, `shardpay`, `shards`, `shardshop`, `shop`, `social`, `spawn`, `spawner`, `stats`, `store`, `team`, `tpa`, `tpacancel`, `tpaccept`, `tpadeny`, `tpahere`, `tpahereauto`, `tpauto`, `twitter`, `unfollow`, `unignore`, `voicechatconsent`, `warp`, `website`, `whereami`, `worth`.
+`afk`, `auctionhouse`, `balance`, `bounty`, `chat`, `crates`, `delhome`, `discord`, `draw`, `duel`, `enderchest`, `ffa`, `ffastats`, `follow`, `friend`, `friends`, `help`, `helpop`, `home`, `homes`, `ignore`, `keys`, `leaderboard`, `leave`, `menu`, `meta`, `msg`, `nightvision`, `orders`, `pay`, `phantom`, `ping`, `playtime`, `pm`, `pvp`, `queue`, `quickbuy`, `ranks`, `renamehome`, `reply`, `report`, `rtp`, `rtpq`, `rules`, `sell`, `sellall`, `sellhand`, `sellhistory`, `sellmulti`, `sellprogress`, `sethome`, `settings`, `shardpay`, `shards`, `shardshop`, `shop`, `social`, `spawn`, `spawner`, `stats`, `store`, `team`, `tpa`, `tpacancel`, `tpaccept`, `tpadeny`, `tpahere`, `tpahereauto`, `tpauto`, `twitter`, `unfollow`, `unignore`, `voicechatconsent`, `warp`, `website`, `whereami`, `worth`.
 
 Nodes with default `op`:
 

@@ -136,6 +136,13 @@ commands:
     usage: /shop [reload]
     permission: ultimatedonutsmp2.command.shop
     permission-message: "&cYou do not have permission to use /shop."
+  quickbuy:
+    description: Open the Quick Buy menu
+    usage: /quickbuy
+    aliases:
+    - qb
+    permission: ultimatedonutsmp2.command.quickbuy
+    permission-message: "&cYou do not have permission to use /quickbuy."
   orders:
     description: Open the Orders board
     usage: /orders [my|collect|reload|<search>]
@@ -1356,6 +1363,7 @@ permissions:
       ultimatedonutsmp2.command.rtp: true
       ultimatedonutsmp2.command.rtpq: true
       ultimatedonutsmp2.command.shop: true
+      ultimatedonutsmp2.command.quickbuy: true
       ultimatedonutsmp2.command.orders: true
       ultimatedonutsmp2.command.duel: true
       ultimatedonutsmp2.command.queue: true
@@ -1542,6 +1550,9 @@ permissions:
     default: true
   ultimatedonutsmp2.command.shop:
     description: Access to /shop command
+    default: true
+  ultimatedonutsmp2.command.quickbuy:
+    description: Access to /quickbuy command
     default: true
   ultimatedonutsmp2.command.orders:
     description: Access to /orders command

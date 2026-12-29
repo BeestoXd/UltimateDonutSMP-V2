@@ -39,6 +39,12 @@ public class ShopCommand implements CommandExecutor {
             return true;
         }
 
+        if (command.getName().equalsIgnoreCase("quickbuy")) {
+            QuickBuySounds.play(player, plugin, QuickBuySounds.OPEN);
+            new QuickBuyMenu(plugin).open(player);
+            return true;
+        }
+
         if (args.length == 0) {
             boolean quickBuyEnabled = plugin.getConfigManager().getShop().getBoolean("QUICK-BUY.ENABLED", true);
             if (quickBuyEnabled) {

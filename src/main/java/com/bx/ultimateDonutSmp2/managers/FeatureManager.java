@@ -240,7 +240,7 @@ public class FeatureManager {
             case "tpauto", "tpahereauto" -> new Feature[]{Feature.TPA, Feature.TPA_AUTO};
             case "shards", "shardpay", "addshards", "removeshards", "setshards" -> new Feature[]{Feature.SHARDS};
             case "crate", "crates", "keys" -> new Feature[]{Feature.CRATES};
-            case "shop" -> new Feature[]{Feature.SHOP};
+            case "shop", "quickbuy", "qb" -> new Feature[]{Feature.SHOP};
             case "shardshop" -> new Feature[]{Feature.SHOP, Feature.SHARDS};
             case "orders" -> new Feature[]{Feature.ORDERS};
             case "duel", "create", "queue", "draw", "arena" -> new Feature[]{Feature.DUELS};
