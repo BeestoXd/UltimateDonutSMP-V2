@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.menus;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.LeaderboardManager;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
+import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import org.bukkit.Bukkit;
@@ -135,7 +136,7 @@ public class LeaderboardTypeMenu extends BaseMenu {
         String value = plugin.getLeaderboardManager().formatValue(type, entry.playerData());
 
         Map<String, String> placeholders = new LinkedHashMap<>();
-        placeholders.put("player", playerName);
+        placeholders.put("player", ColorUtils.preserveCase(playerName));
         placeholders.put("type", typeName);
         placeholders.put("value", value);
         placeholders.put("position", String.valueOf(entry.position()));
@@ -171,7 +172,7 @@ public class LeaderboardTypeMenu extends BaseMenu {
         PlayerData data = entry.playerData();
         ItemStack item = button("OWN-RANK-BUTTON", Material.PLAYER_HEAD, "&eYour rank",
                 List.of("&7Player: &f{player}", "&7Position: &f#{position}", "&7Value: &f{value}"),
-                Map.of("player", data.getUsername(),
+                Map.of("player", ColorUtils.preserveCase(data.getUsername()),
                         "position", String.valueOf(entry.position()),
                         "value", plugin.getLeaderboardManager().formatValue(type, data)));
 
