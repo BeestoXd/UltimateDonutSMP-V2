@@ -690,6 +690,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         // Shop / Sell / Worth
         ShopCommand shopCommand = new ShopCommand(this);
         setExecutor("shop", shopCommand, FeatureManager.Feature.SHOP);
+        setExecutor("quickbuy", shopCommand, FeatureManager.Feature.SHOP);
         setExecutor("shardshop", shopCommand, FeatureManager.Feature.SHOP, FeatureManager.Feature.SHARDS);
         setExecutor("orders", new OrdersCommand(this), FeatureManager.Feature.ORDERS);
         setExecutor("duel", new DuelCommand(this), FeatureManager.Feature.DUELS);
