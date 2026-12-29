@@ -530,12 +530,12 @@ public final class PacketSidebarRenderer {
 
     private Object component(String legacyText) throws ReflectiveOperationException {
         String text = legacyText == null ? "" : legacyText;
-        if (SidebarObjectTags.hasObjects(text)) {
+        if (SidebarObjectTags.hasRichTags(text)) {
             Object vanilla = SidebarObjectTags.toVanilla(text);
             if (vanilla != null) {
                 return vanilla;
             }
-            text = SidebarObjectTags.strip(text);   // fallback: no icon, but no garbage either
+            text = SidebarObjectTags.strip(text);   // fallback: no icon/shadow, but no garbage either
         }
         Class<?> craftChatMessage = loadOptionalClass("org.bukkit.craftbukkit.util.CraftChatMessage");
         if (craftChatMessage != null) {

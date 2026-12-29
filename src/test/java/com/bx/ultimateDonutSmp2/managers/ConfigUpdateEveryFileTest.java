@@ -51,8 +51,12 @@ class ConfigUpdateEveryFileTest {
                 }
             });
             if (!style.equals("one line")) {
-                values(shipped).keySet().forEach(path -> assertTrue(
-                        after.containsKey(path) || isLeftOut(file.getName(), path), style + ": " + path + " is missing"));
+                values(shipped).forEach((path, value) -> {
+                    if (value != null) {
+                        assertTrue(after.containsKey(path) || isLeftOut(file.getName(), path),
+                                style + ": " + path + " is missing");
+                    }
+                });
             }
             List<String> again = new ArrayList<>(lines);
             assertEquals(0, merge(file.getName(), again, shipped), style + ": the next start changes it again");

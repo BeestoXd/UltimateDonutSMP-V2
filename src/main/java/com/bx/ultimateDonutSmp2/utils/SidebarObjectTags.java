@@ -35,6 +35,11 @@ public final class SidebarObjectTags {
         return text != null && text.indexOf(OPEN) >= 0;
     }
 
+    /** True when the string needs the Adventure component path (inline icons or text shadows). */
+    public static boolean hasRichTags(String text) {
+        return hasObjects(text) || TextShadowTags.hasShadowTokens(text);
+    }
+
     /** Run before ColorUtils.colorize: turns <head>/<item>/<sprite> into self-contained tokens. */
     public static String encode(String raw, Player player) {
         if (raw == null || raw.indexOf('<') < 0) {
@@ -69,7 +74,7 @@ public final class SidebarObjectTags {
 
     /** Coloured (§) text with tokens to an Adventure component. */
     public static Component toComponent(String colored) {
-        return LegacyComponentSerializer.legacySection().deserialize(colored)
+        return TextShadowTags.deserialize(colored)
                 .replaceText(TextReplacementConfig.builder()
                         .match(MARK)
                         .replacement((result, builder) -> object(result.group(1).charAt(0), result.group(2)))
@@ -111,6 +116,9 @@ public final class SidebarObjectTags {
     }
 
     public static String strip(String text) {
-        return MARK.matcher(text).replaceAll("");
+        if (text == null) {
+            return null;
+        }
+        return TextShadowTags.stripTokens(MARK.matcher(text).replaceAll(""));
     }
 }

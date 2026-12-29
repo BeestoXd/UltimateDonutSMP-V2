@@ -67,13 +67,50 @@ public class ShardManager {
             String pausedMessage,
             String afkPausedMessage,
             String excludedWorldMessage,
-            Set<String> excludedWorlds
+            Set<String> excludedWorlds,
+            Map<String, Long> rankAmounts
     ) {
+        public ShardCuboidConfig(
+                String id,
+                String cuboidName,
+                String world,
+                Location rewardLocation,
+                double rewardRadius,
+                int priority,
+                int intervalSeconds,
+                long amountPerInterval,
+                String countdownMessage,
+                String rewardMessage,
+                String boostedRewardMessage,
+                String leaveMessage,
+                int afkTimeoutSeconds,
+                String afkCuboidName,
+                Location afkLocation,
+                String afkMessage,
+                boolean teleportOnAfk,
+                boolean resetOnLeave,
+                int recentMovementWindowSeconds,
+                int minimumMovementBlocks,
+                String pausedMessage,
+                String afkPausedMessage,
+                String excludedWorldMessage,
+                Set<String> excludedWorlds
+        ) {
+            this(
+                    id, cuboidName, world, rewardLocation, rewardRadius, priority, intervalSeconds,
+                    amountPerInterval, countdownMessage, rewardMessage, boostedRewardMessage,
+                    leaveMessage, afkTimeoutSeconds, afkCuboidName, afkLocation, afkMessage,
+                    teleportOnAfk, resetOnLeave, recentMovementWindowSeconds, minimumMovementBlocks,
+                    pausedMessage, afkPausedMessage, excludedWorldMessage, excludedWorlds, Map.of()
+            );
+        }
+
         public ShardCuboidConfig {
             rewardLocation = rewardLocation == null ? null : rewardLocation.clone();
             rewardRadius = Math.max(0D, rewardRadius);
             afkLocation = afkLocation == null ? null : afkLocation.clone();
             excludedWorlds = excludedWorlds == null ? Set.of() : Set.copyOf(excludedWorlds);
+            rankAmounts = rankAmounts == null || rankAmounts.isEmpty() ? Map.of() : Map.copyOf(rankAmounts);
         }
 
         public boolean matches(Player player, CuboidManager cuboidManager) {
@@ -783,6 +820,110 @@ public class ShardManager {
         return plugin.getConfigManager().getConfig().getLong("SHARDS.SERVER-WIDE.AMOUNT", 1);
     }
 
+    /**
+     * Resolves the shard payout for one region cycle after checking permission-based
+     * {@code RANK-AMOUNTS} overrides and direct numbered permissions
+     * ({@code ultimatedonutsmp2.shards.afk.amount.<amount>} and
+     * {@code ultimatedonutsmp2.shards.region.<id>.amount.<amount>}).
+     */
+    public long resolveCuboidAmount(Player player, ShardCuboidConfig config) {
+        if (config == null) {
+            return 0L;
+        }
+        long base = Math.max(1L, config.amountPerInterval());
+        if (player == null) {
+            return base;
+        }
+        String regionPrefix = "ultimatedonutsmp2.shards.region." + config.id().toLowerCase(Locale.ROOT) + ".amount.";
+        return resolveRankAmount(
+                player,
+                base,
+                config.rankAmounts(),
+                regionPrefix,
+                "ultimatedonutsmp2.shards.afk.amount."
+        );
+    }
+
+    /**
+     * Resolves the server-wide shard payout after checking {@code SHARDS.SERVER-WIDE.RANK-AMOUNTS}
+     * and direct numbered permissions ({@code ultimatedonutsmp2.shards.everywhere.amount.<amount>}).
+     */
+    public long resolveEverywhereAmount(Player player) {
+        long base = Math.max(0L, getEverywhereAmount());
+        if (player == null) {
+            return base;
+        }
+        ConfigurationSection section = plugin.getConfigManager().getConfig()
+                .getConfigurationSection("SHARDS.SERVER-WIDE.RANK-AMOUNTS");
+        return resolveRankAmount(
+                player,
+                base,
+                readRankAmounts(section),
+                "ultimatedonutsmp2.shards.everywhere.amount."
+        );
+    }
+
+    static long resolveRankAmount(
+            Player player,
+            long fallback,
+            Map<String, Long> configuredPermissions,
+            String... numberedPrefixes
+    ) {
+        long highest = Long.MIN_VALUE;
+        if (configuredPermissions != null && !configuredPermissions.isEmpty()) {
+            for (Map.Entry<String, Long> entry : configuredPermissions.entrySet()) {
+                String permission = entry.getKey();
+                Long amount = entry.getValue();
+                if (permission == null || permission.isBlank() || amount == null || amount <= 0L) {
+                    continue;
+                }
+                if (PermissionUtils.has(player, permission) && amount > highest) {
+                    highest = amount;
+                }
+            }
+        }
+
+        if (numberedPrefixes != null && numberedPrefixes.length > 0) {
+            for (org.bukkit.permissions.PermissionAttachmentInfo info : player.getEffectivePermissions()) {
+                String perm = info.getPermission();
+                if (perm == null || !info.getValue()) {
+                    continue;
+                }
+                String normalized = perm.toLowerCase(Locale.ROOT);
+                for (String prefix : numberedPrefixes) {
+                    if (prefix == null || prefix.isEmpty() || !normalized.startsWith(prefix)) {
+                        continue;
+                    }
+                    try {
+                        long parsed = Long.parseLong(normalized.substring(prefix.length()).trim());
+                        if (parsed > 0L && parsed > highest) {
+                            highest = parsed;
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+        }
+
+        return highest == Long.MIN_VALUE ? fallback : highest;
+    }
+
+    static Map<String, Long> readRankAmounts(ConfigurationSection section) {
+        if (section == null) {
+            return Map.of();
+        }
+        Map<String, Long> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> entry : section.getValues(true).entrySet()) {
+            if (entry.getValue() instanceof Number number) {
+                long value = number.longValue();
+                if (value > 0L) {
+                    out.put(entry.getKey(), value);
+                }
+            }
+        }
+        return out;
+    }
+
     public String getEverywhereRequiredPermission() {
         return emptyToNull(plugin.getConfigManager().getConfig()
                 .getString("SHARDS.SERVER-WIDE.REQUIRED-PERMISSION", "ultimatedonutsmp2.shards.everywhere"));
@@ -960,7 +1101,8 @@ public class ShardManager {
                     section.getString("EXCLUDED-WORLD-MESSAGE", "&cshards are disabled in this world"),
                     section.getStringList("SKIPPED-WORLDS").stream()
                             .map(world -> world.toLowerCase(Locale.ROOT))
-                            .collect(Collectors.toSet())
+                            .collect(Collectors.toSet()),
+                    readRankAmounts(section.getConfigurationSection("RANK-AMOUNTS"))
             );
 
             shardCuboidConfigs.add(config);
@@ -998,7 +1140,8 @@ public class ShardManager {
                         plugin.getCurrencyManager().plural(CurrencyManager.CurrencyType.SHARDS)),
                 "&cyou are afk. move to resume shard gain",
                 "&cshards are disabled in this world",
-                Set.of()
+                Set.of(),
+                readRankAmounts(cfg.getConfigurationSection("SHARDS.RANK-AMOUNTS"))
         );
     }
 

@@ -788,6 +788,13 @@ public class ConfigManager {
             return true;
         }
 
+        // Per-rank shard payouts are keyed by permission nodes managed by server admins.
+        if ("config.yml".equals(resourceName)
+                && (path.startsWith("SHARDS.SERVER-WIDE.RANK-AMOUNTS.")
+                || path.matches("SHARDS\\.CUBOIDS\\.REGIONS\\.[^.]+\\.RANK-AMOUNTS\\..+"))) {
+            return true;
+        }
+
         // Arena sections are written by admin commands and store live map/region data.
         if (("duels.yml".equals(resourceName) || "ffa.yml".equals(resourceName))
                 && (path.equals("ARENA_SETTINGS") || path.startsWith("ARENA_SETTINGS."))) {

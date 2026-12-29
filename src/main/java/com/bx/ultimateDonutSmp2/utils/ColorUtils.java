@@ -92,6 +92,34 @@ public class ColorUtils {
         return applyColors(applyPlaceholders(text, player));
     }
 
+    /**
+     * Resolves placeholders and translates colours while keeping {@code <shadow:...>} tags encoded
+     * as internal tokens so Adventure and BungeeCord renderers can apply text shadows.
+     */
+    public static String colorizePreservingShadows(String text, Player player) {
+        if (text == null) {
+            return "";
+        }
+
+        String resolved = applyPlaceholders(text, player);
+        if (!TextShadowTags.hasShadowTags(resolved) && !TextShadowTags.hasShadowTokens(resolved)) {
+            return applyColors(resolved);
+        }
+        return applyColors(TextShadowTags.encode(resolved));
+    }
+
+    /** Resolves placeholders, colours, and {@code <shadow:...>} tags into an Adventure component. */
+    public static net.kyori.adventure.text.Component toAdventureComponent(String text, Player player) {
+        if (text == null || text.isEmpty()) {
+            return net.kyori.adventure.text.Component.empty();
+        }
+        return TextShadowTags.deserialize(colorizePreservingShadows(text, player));
+    }
+
+    public static net.kyori.adventure.text.Component toAdventureComponent(String text) {
+        return toAdventureComponent(text, PlayerContext.get());
+    }
+
     public static String colorizeOffline(String text, OfflinePlayer player) {
         if (text == null) {
             return "";
@@ -136,11 +164,17 @@ public class ColorUtils {
     }
 
     public static BaseComponent[] toBaseComponents(String text) {
-        return TextComponent.fromLegacyText(colorize(text));
+        return toBaseComponents(text, PlayerContext.get());
     }
 
     public static BaseComponent[] toBaseComponents(String text, Player player) {
-        return TextComponent.fromLegacyText(colorize(text, player));
+        if (text == null) {
+            return new BaseComponent[0];
+        }
+        String colored = colorizePreservingShadows(text, player);
+        return TextShadowTags.hasShadowTokens(colored)
+                ? TextShadowTags.toBaseComponents(colored)
+                : TextComponent.fromLegacyText(colored);
     }
 
     public static TextComponent toBaseComponent(String text) {
@@ -188,7 +222,8 @@ public class ColorUtils {
             return "";
         }
 
-        String base = text.indexOf('<') >= 0 ? stripMiniMessageTags(text) : text;
+        String base = TextShadowTags.stripTokens(SidebarObjectTags.strip(text));
+        base = base.indexOf('<') >= 0 ? stripMiniMessageTags(base) : base;
         return base.replaceAll("&#[A-Fa-f0-9]{6}", "")
                 .replaceAll("\\{#[A-Fa-f0-9]{6}\\}", "")
                 .replaceAll("<#?[A-Fa-f0-9]{6}>", "")
@@ -244,6 +279,12 @@ public class ColorUtils {
 
         for (int i = 0; i < text.length(); i++) {
             char current = text.charAt(i);
+            int internalEnd = internalMarkerEnd(text, i);
+            if (internalEnd > i) {
+                output.append(text, i, internalEnd);
+                i = internalEnd - 1;
+                continue;
+            }
             if ((current == '&' || current == SECTION_CHAR) && i + 1 < text.length()) {
                 char code = Character.toLowerCase(text.charAt(++i));
                 if (code == 'r' || "0123456789abcdef".indexOf(code) >= 0) {
@@ -272,10 +313,28 @@ public class ColorUtils {
         return (int) Math.round(start + (end - start) * ratio);
     }
 
+    private static int internalMarkerEnd(String text, int start) {
+        char open = text.charAt(start);
+        if (open == SidebarObjectTags.OPEN) {
+            int close = text.indexOf(SidebarObjectTags.CLOSE, start + 1);
+            return close >= 0 ? close + 1 : start;
+        }
+        if (open == TextShadowTags.OPEN) {
+            int close = text.indexOf(TextShadowTags.CLOSE, start + 1);
+            return close >= 0 ? close + 1 : start;
+        }
+        return start;
+    }
+
     private static int countVisibleCharacters(String text) {
         int count = 0;
         for (int i = 0; i < text.length(); i++) {
             char current = text.charAt(i);
+            int internalEnd = internalMarkerEnd(text, i);
+            if (internalEnd > i) {
+                i = internalEnd - 1;
+                continue;
+            }
             if ((current == '&' || current == SECTION_CHAR) && i + 1 < text.length()) {
                 i++;
                 continue;
@@ -310,10 +369,27 @@ public class ColorUtils {
         int cutAt = total - trailingVisible;
         String activeColor = "";
         StringBuilder activeFormats = new StringBuilder();
+        List<String> activeShadows = new ArrayList<>();
         int visible = 0;
         int index = 0;
         while (index < text.length() && visible < cutAt) {
             char current = text.charAt(index);
+            int internalEnd = internalMarkerEnd(text, index);
+            if (internalEnd > index) {
+                if (current == TextShadowTags.OPEN) {
+                    String token = text.substring(index, internalEnd);
+                    char kind = token.length() >= 3 ? token.charAt(1) : 0;
+                    if (kind == 'S' || kind == 'N') {
+                        activeShadows.add(token);
+                    } else if (kind == 'P' && !activeShadows.isEmpty()) {
+                        activeShadows.remove(activeShadows.size() - 1);
+                    } else if (kind == 'R') {
+                        activeShadows.clear();
+                    }
+                }
+                index = internalEnd;
+                continue;
+            }
             if ((current == '&' || current == SECTION_CHAR) && index + 1 < text.length()) {
                 int hexLength = legacyHexLength(text, index);
                 if (hexLength > 0) {
@@ -342,9 +418,13 @@ public class ColorUtils {
             index++;
         }
 
+        StringBuilder shadowPrefix = new StringBuilder();
+        for (String shadow : activeShadows) {
+            shadowPrefix.append(shadow);
+        }
         return new String[]{
                 text.substring(0, index),
-                activeColor + activeFormats + text.substring(index)
+                shadowPrefix + activeColor + activeFormats + text.substring(index)
         };
     }
 
@@ -500,7 +580,8 @@ public class ColorUtils {
 
     public static String stripColorCodesAndPlaceholders(String text) {
         if (text == null || text.isEmpty()) return "";
-        String s = HEX_COLOR_PATTERN.matcher(text).replaceAll("");
+        String s = TextShadowTags.stripTokens(SidebarObjectTags.strip(text));
+        s = HEX_COLOR_PATTERN.matcher(s).replaceAll("");
         s = LEGACY_COLOR_PATTERN.matcher(s).replaceAll("");
         s = PLACEHOLDER_PATTERN.matcher(s).replaceAll("");
         s = CURRENTLY_PATTERN.matcher(s).replaceAll("");
@@ -558,6 +639,12 @@ public class ColorUtils {
         int len = text.length();
 
         while (i < len) {
+            int internalEnd = internalMarkerEnd(text, i);
+            if (internalEnd > i) {
+                result.append(text, i, internalEnd);
+                i = internalEnd;
+                continue;
+            }
             // Check braced hex color {#ffffff}
             if (text.charAt(i) == '{' && i + 9 <= len && text.charAt(i + 8) == '}') {
                 String sub = text.substring(i, i + 9);
@@ -632,6 +719,9 @@ public class ColorUtils {
             StringBuilder textToken = new StringBuilder();
             while (i < len) {
                 char current = text.charAt(i);
+                if (internalMarkerEnd(text, i) > i) {
+                    break;
+                }
                 if (current == '&' || current == '\u00A7' || current == '{' || current == '%' || current == '<' || current == '#') {
                     if (current == '&' || current == '\u00A7') {
                         if (i + 1 < len && "0123456789abcdefklmnorx#".indexOf(Character.toLowerCase(text.charAt(i + 1))) >= 0) {
@@ -702,6 +792,12 @@ public class ColorUtils {
         int len = text.length();
 
         while (i < len) {
+            int internalEnd = internalMarkerEnd(text, i);
+            if (internalEnd > i) {
+                result.append(text, i, internalEnd);
+                i = internalEnd;
+                continue;
+            }
             // Check hex color &#ffffff
             if (i + 7 < len && text.charAt(i) == '&' && text.charAt(i + 1) == '#' && isHexColor(text, i + 2)) {
                 result.append(text, i, i + 8);
@@ -755,6 +851,9 @@ public class ColorUtils {
             StringBuilder textToken = new StringBuilder();
             while (i < len) {
                 char current = text.charAt(i);
+                if (internalMarkerEnd(text, i) > i) {
+                    break;
+                }
                 if (current == '&' || current == '\u00A7' || current == '{' || current == '%' || current == '<') {
                     if (current == '&' || current == '\u00A7') {
                         if (i + 1 < len && "0123456789abcdefklmnorx#".indexOf(Character.toLowerCase(text.charAt(i + 1))) >= 0) {
@@ -936,6 +1035,11 @@ public class ColorUtils {
             if (gradientTag) {
                 out.append("&r");
                 appendActiveStyle(out, color, decorations);
+                i = close + 1;
+                continue;
+            }
+
+            if (TextShadowTags.isRecognisedShadowTag(raw)) {
                 i = close + 1;
                 continue;
             }
@@ -1122,6 +1226,12 @@ public class ColorUtils {
             StringBuilder chunk = new StringBuilder();
             while (cursor < content.length() && consumed < target) {
                 char current = content.charAt(cursor);
+                int internalEnd = internalMarkerEnd(content, cursor);
+                if (internalEnd > cursor) {
+                    chunk.append(content, cursor, internalEnd);
+                    cursor = internalEnd;
+                    continue;
+                }
                 if ((current == '&' || current == SECTION_CHAR) && cursor + 1 < content.length()) {
                     chunk.append(current).append(content.charAt(cursor + 1));
                     cursor += 2;
@@ -1250,6 +1360,9 @@ public class ColorUtils {
     }
 
     private static boolean isRecognisedMiniTag(String raw) {
+        if (TextShadowTags.isRecognisedShadowTag(raw)) {
+            return true;
+        }
         boolean closing = raw.startsWith("/");
         String body = closing ? raw.substring(1) : raw;
         int separator = body.indexOf(':');

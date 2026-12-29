@@ -2,22 +2,24 @@ package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.utils.SidebarObjectTags;
 import net.kyori.adventure.text.Component;
+import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Team;
 
 import java.lang.reflect.Method;
 
 final class PaperSidebarBridge {
-    private static final Method PREFIX = find("prefix");
-    private static final Method SUFFIX = find("suffix");
+    private static final Method PREFIX = find(Team.class, "prefix");
+    private static final Method SUFFIX = find(Team.class, "suffix");
+    private static final Method DISPLAY_NAME = find(Objective.class, "displayName");
 
     private PaperSidebarBridge() {
     }
 
-    private static Method find(String name) {
+    private static Method find(Class<?> owner, String name) {
         try {
-            return Team.class.getMethod(name, Component.class);
+            return owner.getMethod(name, Component.class);
         } catch (ReflectiveOperationException | LinkageError e) {
-            return null;   // Spigot: no component API on Team
+            return null;   // Spigot: no component API on Team/Objective
         }
     }
 
@@ -33,5 +35,17 @@ final class PaperSidebarBridge {
         }
         team.setPrefix(SidebarObjectTags.strip(text));   // Spigot / failure: text only
         team.setSuffix("");
+    }
+
+    static void applyTitle(Objective objective, String text) {
+        if (DISPLAY_NAME != null) {
+            try {
+                DISPLAY_NAME.invoke(objective, SidebarObjectTags.toComponent(text));
+                return;
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+                // fall through to legacy display name
+            }
+        }
+        objective.setDisplayName(SidebarObjectTags.strip(text));
     }
 }

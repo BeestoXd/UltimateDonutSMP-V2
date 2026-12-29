@@ -1,16 +1,20 @@
 package com.bx.ultimateDonutSmp2.dialogs;
 
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.TextShadowTags;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ObjectComponent;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -37,6 +41,12 @@ public final class DialogText {
             Pattern.CASE_INSENSITIVE
     );
 
+    private static final Pattern OBJECT_OR_SHADOW_PATTERN = Pattern.compile(
+            "<(item|sprite|head):([a-zA-Z0-9_:/.-]+)>|"
+                    + TextShadowTags.OPEN + "([SNPR])([0-9A-F]{0,8})" + TextShadowTags.CLOSE,
+            Pattern.CASE_INSENSITIVE
+    );
+
     private DialogText() {
     }
 
@@ -45,9 +55,14 @@ public final class DialogText {
         if (raw == null || raw.isEmpty()) {
             return Component.empty();
         }
-        String colorized = ColorUtils.colorize(raw, viewer);
-        if (!hasSpriteTag(colorized)) {
+        String colorized = ColorUtils.colorizePreservingShadows(raw, viewer);
+        boolean hasSprites = hasSpriteTag(colorized);
+        boolean hasShadows = TextShadowTags.hasShadowTokens(colorized);
+        if (!hasSprites && !hasShadows) {
             return upright(SERIALIZER.deserialize(colorized));
+        }
+        if (!hasSprites) {
+            return upright(TextShadowTags.deserialize(colorized));
         }
         return upright(parseWithSprites(colorized));
     }
@@ -140,12 +155,13 @@ public final class DialogText {
     }
 
     private static Component parseWithSprites(String colorized) {
-        Matcher matcher = OBJECT_TAG_PATTERN.matcher(colorized);
+        Matcher matcher = OBJECT_OR_SHADOW_PATTERN.matcher(colorized);
         if (!matcher.find()) {
-            return SERIALIZER.deserialize(colorized);
+            return TextShadowTags.deserialize(colorized);
         }
 
         Component result = Component.empty();
+        Deque<ShadowColor> shadowStack = new ArrayDeque<>();
         int lastIndex = 0;
         String activeFormatting = "";
 
@@ -155,16 +171,20 @@ public final class DialogText {
 
             if (start > lastIndex) {
                 String segment = colorized.substring(lastIndex, start);
+                result = appendSegment(result, segment, activeFormatting, shadowStack.peek());
                 activeFormatting = extractTrailingFormatting(segment, activeFormatting);
-                result = result.append(SERIALIZER.deserialize(segment));
             }
 
-            String tagArg = matcher.group(2);
-            Component sprite = "head".equalsIgnoreCase(matcher.group(1))
-                    ? playerHead(tagArg)
-                    : itemSprite(tagArg);
-            if (sprite != null) {
-                result = result.append(sprite);
+            if (matcher.group(1) != null) {
+                String tagArg = matcher.group(2);
+                Component sprite = "head".equalsIgnoreCase(matcher.group(1))
+                        ? playerHead(tagArg)
+                        : itemSprite(tagArg);
+                if (sprite != null) {
+                    result = result.append(sprite);
+                }
+            } else {
+                applyShadowToken(shadowStack, matcher.group(3).charAt(0), matcher.group(4));
             }
 
             lastIndex = end;
@@ -172,15 +192,49 @@ public final class DialogText {
 
         if (lastIndex < colorized.length()) {
             String remainder = colorized.substring(lastIndex);
-            if (!activeFormatting.isEmpty()
-                    && !remainder.startsWith(String.valueOf(LegacyComponentSerializer.SECTION_CHAR))) {
-                result = result.append(SERIALIZER.deserialize(activeFormatting + remainder));
-            } else {
-                result = result.append(SERIALIZER.deserialize(remainder));
-            }
+            result = appendSegment(result, remainder, activeFormatting, shadowStack.peek());
         }
 
         return result;
+    }
+
+    private static Component appendSegment(
+            Component base,
+            String segment,
+            String activeFormatting,
+            ShadowColor shadow
+    ) {
+        if (segment.isEmpty()) {
+            return base;
+        }
+        String input = (!activeFormatting.isEmpty()
+                && !segment.startsWith(String.valueOf(LegacyComponentSerializer.SECTION_CHAR)))
+                ? activeFormatting + segment
+                : segment;
+        Component part = SERIALIZER.deserialize(input);
+        if (shadow != null) {
+            part = TextShadowTags.applyShadow(part, shadow);
+        }
+        return base.append(part);
+    }
+
+    private static void applyShadowToken(Deque<ShadowColor> stack, char kind, String data) {
+        switch (kind) {
+            case 'S' -> {
+                if (data != null && data.length() == 8) {
+                    stack.push(ShadowColor.shadowColor((int) Long.parseLong(data, 16)));
+                }
+            }
+            case 'N' -> stack.push(ShadowColor.none());
+            case 'P' -> {
+                if (!stack.isEmpty()) {
+                    stack.pop();
+                }
+            }
+            case 'R' -> stack.clear();
+            default -> {
+            }
+        }
     }
 
     private static final Key ITEMS_ATLAS = Key.key("minecraft", "items");

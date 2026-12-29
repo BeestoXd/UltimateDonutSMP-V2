@@ -608,6 +608,13 @@ SHARDS:
         INTERVAL: 60
         # The numerical value for Amount. Available options: Any valid integer
         AMOUNT: 1
+        # Optional permission-based shard payouts per rank (highest matching permission wins).
+        # Example:
+        #   "ultimatedonutsmp2.shards.rank.vip": 2
+        #   "ultimatedonutsmp2.shards.rank.mvp": 5
+        # Players can also be granted ultimatedonutsmp2.shards.afk.amount.<amount> or
+        # ultimatedonutsmp2.shards.region.<region>.amount.<amount> directly in LuckPerms.
+        RANK-AMOUNTS: {}
         # The text or value for Countdown Message. Available options: Any valid string text
         COUNTDOWN-MESSAGE: '&7A shard arrives in &#A303F9%time%'
         # The text or value for Reward Message. Available options: Any valid string text
@@ -649,6 +656,9 @@ SHARDS:
     INTERVAL-MINUTES: 10
     # The numerical value for Amount. Available options: Any valid integer
     AMOUNT: 1
+    # Optional permission-based server-wide shard payouts per rank (highest matching permission wins).
+    # Players can also be granted ultimatedonutsmp2.shards.everywhere.amount.<amount> directly in LuckPerms.
+    RANK-AMOUNTS: {}
     # Only players with this permission get them. Leave it empty for everybody.
     REQUIRED-PERMISSION: ''
     # true gives nothing to players who are AFK. Available options: true, false

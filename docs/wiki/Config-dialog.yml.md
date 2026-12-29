@@ -26,6 +26,10 @@ The pause screen offers its buttons at any time, so every button follows the rul
 stands for. A player who is frozen, in a duel, in FFA or in combat gets the same message as for
 `/homes` or `/pay`, and commands that another plugin blocks stay blocked here too.
 
+All dialog titles, descriptions, button labels, and tooltips support `&` colour codes, `&#RRGGBB` /
+`<#RRGGBB>` hex colours, gradients, MiniMessage formatting tags, and MiniMessage text shadows such as
+`<shadow:#000000FF>text</shadow>`, `<shadow:black:0.8>text</shadow>`, or `<!shadow>text`.
+
 Comment at the top of the shipped file:
 
 ```text
