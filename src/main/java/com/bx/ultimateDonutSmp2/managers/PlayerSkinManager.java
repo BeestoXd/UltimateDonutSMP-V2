@@ -259,7 +259,7 @@ public class PlayerSkinManager {
         // 5. Check SkinsRestorer only when off the primary thread (blocking storage/HTTP I/O)
         if ((uuid != null || (name != null && !name.isBlank()))
                 && Bukkit.getServer() != null
-                && !Bukkit.isPrimaryThread()) {
+                && !isPrimaryThread()) {
             try {
                 if (Bukkit.getPluginManager() != null && Bukkit.getPluginManager().isPluginEnabled("SkinsRestorer")) {
                     SkinTexture sr = SkinsRestorerSkinLookup.resolve(uuid, name);
@@ -275,7 +275,7 @@ public class PlayerSkinManager {
         }
 
         // 6. Check Paper OfflinePlayer profile cache only when off the primary thread
-        if (uuid != null && Bukkit.getServer() != null && !Bukkit.isPrimaryThread()) {
+        if (uuid != null && Bukkit.getServer() != null && !isPrimaryThread()) {
             try {
                 OfflinePlayer offline = Bukkit.getOfflinePlayer(uuid);
                 Object profile = offline.getClass().getMethod("getPlayerProfile").invoke(offline);
@@ -420,6 +420,14 @@ public class PlayerSkinManager {
         } catch (Throwable ignored) {
         }
         return null;
+    }
+
+    private static boolean isPrimaryThread() {
+        try {
+            return Bukkit.getServer() != null && Bukkit.isPrimaryThread();
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private SkinTexture fetchOnlineProfileTexture(UUID uuid, String name) {

@@ -101,8 +101,23 @@ class DialogPlayerHeadsNonBlockingTest {
         int asyncIdx = playerSkin.indexOf("public void resolveSkinTextureAsync(");
         assertTrue(resolveIdx >= 0 && asyncIdx > resolveIdx);
         String resolveBody = playerSkin.substring(resolveIdx, asyncIdx);
-        assertTrue(resolveBody.contains("!Bukkit.isPrimaryThread()"),
+        assertTrue(resolveBody.contains("!isPrimaryThread()") && playerSkin.contains("Bukkit.isPrimaryThread()"),
                 "PlayerSkinManager.resolveSkinTexture must guard blocking SkinsRestorer/OfflinePlayer lookups");
+    }
+
+    @Test
+    void resolveSkinTextureHandlesMinimalServerProxyReturningNullForPrimaryThread() throws Exception {
+        previousServer = Bukkit.getServer();
+        serverReplaced = true;
+        Server minimalServer = (Server) Proxy.newProxyInstance(
+                Server.class.getClassLoader(),
+                new Class<?>[]{Server.class},
+                (proxy, method, args) -> null
+        );
+        setBukkitServer(minimalServer);
+
+        PlayerSkinManager skinManager = new PlayerSkinManager(null, Path.of("target/test-skins-" + UUID.randomUUID()).toFile());
+        assertNull(skinManager.resolveSkinTexture(UUID.randomUUID(), "Steve"));
     }
 
     private void installPrimaryThreadServer(AtomicInteger asyncCalls) throws Exception {
