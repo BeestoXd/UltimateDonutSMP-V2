@@ -1730,6 +1730,9 @@ public class TablistManager {
 
     private SkinTexture resolveSkinsRestorerStoredTextureSync(UUID playerId) {
         try {
+            if (Bukkit.isPrimaryThread()) {
+                return null;
+            }
             Class<?> providerClass = findSkinsRestorerClass("net.skinsrestorer.api.SkinsRestorerProvider");
             Object skinsRestorer = invokeStaticNoArg(providerClass, "get");
             if (skinsRestorer == null) {
