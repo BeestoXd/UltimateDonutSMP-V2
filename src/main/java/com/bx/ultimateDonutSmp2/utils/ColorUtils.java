@@ -16,6 +16,8 @@ import java.util.regex.Pattern;
 public class ColorUtils {
 
     private static final char SECTION_CHAR = '\u00A7';
+    private static final char PRESERVE_CASE_OPEN = '\uFDD4';
+    private static final char PRESERVE_CASE_CLOSE = '\uFDD5';
     private static final Pattern HEX_PATTERN = Pattern.compile("(?:&#|\\{#|&x#|<#|#)([A-Fa-f0-9]{6})\\}?>?");
     private static final Pattern TAGGED_GRADIENT_PATTERN = Pattern.compile(
             "<#([A-Fa-f0-9]{6})>(.*?)</#([A-Fa-f0-9]{6})>",
@@ -57,19 +59,66 @@ public class ColorUtils {
         return applyColors(applyPlaceholders(text, null));
     }
 
+    /**
+     * Marks a literal segment (such as a player's username) so {@link #transformAllCaps(String)}
+     * leaves its exact letter casing untouched while still allowing colour codes around it.
+     */
+    public static String preserveCase(String text) {
+        if (text == null || text.isEmpty()) {
+            return text == null ? "" : text;
+        }
+        return PRESERVE_CASE_OPEN + text + PRESERVE_CASE_CLOSE;
+    }
+
+    private static String stripPreserveCaseMarkers(String text) {
+        if (text == null || (text.indexOf(PRESERVE_CASE_OPEN) < 0 && text.indexOf(PRESERVE_CASE_CLOSE) < 0)) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c != PRESERVE_CASE_OPEN && c != PRESERVE_CASE_CLOSE) {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    private static String removePreserveCaseSpans(String text) {
+        if (text == null || text.indexOf(PRESERVE_CASE_OPEN) < 0) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder(text.length());
+        int i = 0;
+        int len = text.length();
+        while (i < len) {
+            if (text.charAt(i) == PRESERVE_CASE_OPEN) {
+                int close = text.indexOf(PRESERVE_CASE_CLOSE, i + 1);
+                if (close >= 0) {
+                    i = close + 1;
+                    continue;
+                }
+            }
+            out.append(text.charAt(i));
+            i++;
+        }
+        return out.toString();
+    }
+
     private static String applyColors(String text) {
         if (text == null || text.isEmpty()) {
             return "";
         }
         if (text.indexOf('&') < 0 && text.indexOf('#') < 0 && text.indexOf('<') < 0
                 && text.indexOf('{') < 0 && text.indexOf('%') < 0 && text.indexOf('\u00A7') < 0) {
-            return text;
+            return stripPreserveCaseMarkers(text);
         }
         String result = normalizeText(text);
         if (result.indexOf('<') >= 0) {
             result = translateMiniMessage(result);
         }
         result = transformAllCaps(result);
+        result = stripPreserveCaseMarkers(result);
         // Every pattern below needs a literal marker character, so a missing marker rules the pass
         // out without building a Matcher. Scoreboard lines run this ten times a second per player.
         if (result.indexOf("</#") >= 0) {
@@ -222,7 +271,7 @@ public class ColorUtils {
             return "";
         }
 
-        String base = TextShadowTags.stripTokens(SidebarObjectTags.strip(text));
+        String base = stripPreserveCaseMarkers(TextShadowTags.stripTokens(SidebarObjectTags.strip(text)));
         base = base.indexOf('<') >= 0 ? stripMiniMessageTags(base) : base;
         return base.replaceAll("&#[A-Fa-f0-9]{6}", "")
                 .replaceAll("\\{#[A-Fa-f0-9]{6}\\}", "")
@@ -580,7 +629,7 @@ public class ColorUtils {
 
     public static String stripColorCodesAndPlaceholders(String text) {
         if (text == null || text.isEmpty()) return "";
-        String s = TextShadowTags.stripTokens(SidebarObjectTags.strip(text));
+        String s = removePreserveCaseSpans(TextShadowTags.stripTokens(SidebarObjectTags.strip(text)));
         s = HEX_COLOR_PATTERN.matcher(s).replaceAll("");
         s = LEGACY_COLOR_PATTERN.matcher(s).replaceAll("");
         s = PLACEHOLDER_PATTERN.matcher(s).replaceAll("");
@@ -630,7 +679,7 @@ public class ColorUtils {
         if (!isAllCaps(stripped)) {
             return text;
         }
-        if (isRomanNumeral(stripped)) {
+        if (isRomanNumeral(stripped) || countAllCapsPlainWords(stripped) < 2) {
             return text;
         }
 
@@ -639,6 +688,14 @@ public class ColorUtils {
         int len = text.length();
 
         while (i < len) {
+            if (text.charAt(i) == PRESERVE_CASE_OPEN) {
+                int close = text.indexOf(PRESERVE_CASE_CLOSE, i + 1);
+                if (close >= 0) {
+                    result.append(text, i, close + 1);
+                    i = close + 1;
+                    continue;
+                }
+            }
             int internalEnd = internalMarkerEnd(text, i);
             if (internalEnd > i) {
                 result.append(text, i, internalEnd);
@@ -719,7 +776,7 @@ public class ColorUtils {
             StringBuilder textToken = new StringBuilder();
             while (i < len) {
                 char current = text.charAt(i);
-                if (internalMarkerEnd(text, i) > i) {
+                if (current == PRESERVE_CASE_OPEN || internalMarkerEnd(text, i) > i) {
                     break;
                 }
                 if (current == '&' || current == '\u00A7' || current == '{' || current == '%' || current == '<' || current == '#') {
@@ -748,26 +805,92 @@ public class ColorUtils {
         return result.toString();
     }
 
-    private static String toTitleCase(String text) {
-        StringBuilder sb = new StringBuilder();
-        boolean capitalizeNext = true;
-        for (int i = 0; i < text.length(); i++) {
+    private static int countAllCapsPlainWords(String text) {
+        int words = 0;
+        int len = text.length();
+        int i = 0;
+        while (i < len) {
+            while (i < len && Character.isWhitespace(text.charAt(i))) {
+                i++;
+            }
+            if (i >= len) {
+                break;
+            }
+            int start = i;
+            while (i < len && !Character.isWhitespace(text.charAt(i))) {
+                i++;
+            }
+            if (isPlainUppercaseWord(text, start, i)) {
+                words++;
+            }
+        }
+        return words;
+    }
+
+    private static boolean isPlainUppercaseWord(String text, int start, int end) {
+        boolean hasLetter = false;
+        for (int i = start; i < end; i++) {
             char c = text.charAt(i);
-            if (Character.isLetter(c)) {
-                if (capitalizeNext) {
-                    sb.append(Character.toUpperCase(c));
-                    capitalizeNext = false;
-                } else {
-                    sb.append(Character.toLowerCase(c));
-                }
-            } else {
+            if (c == '_' || Character.isDigit(c)) {
+                return false;
+            }
+            if (Character.isUpperCase(c)) {
+                hasLetter = true;
+            } else if (Character.isLetter(c)) {
+                return false;
+            }
+        }
+        return hasLetter;
+    }
+
+    private static String toTitleCase(String text) {
+        StringBuilder sb = new StringBuilder(text.length());
+        int len = text.length();
+        int i = 0;
+        while (i < len) {
+            char c = text.charAt(i);
+            if (Character.isWhitespace(c)) {
                 sb.append(c);
-                if (Character.isWhitespace(c) || c == '-' || c == '/' || c == '_') {
-                    capitalizeNext = true;
+                i++;
+                continue;
+            }
+            int start = i;
+            while (i < len && !Character.isWhitespace(text.charAt(i))) {
+                i++;
+            }
+            if (containsIdentifierChar(text, start, i)) {
+                sb.append(text, start, i);
+                continue;
+            }
+            boolean capitalizeNext = true;
+            for (int j = start; j < i; j++) {
+                char ch = text.charAt(j);
+                if (Character.isLetter(ch)) {
+                    if (capitalizeNext) {
+                        sb.append(Character.toUpperCase(ch));
+                        capitalizeNext = false;
+                    } else {
+                        sb.append(Character.toLowerCase(ch));
+                    }
+                } else {
+                    sb.append(ch);
+                    if (ch == '-' || ch == '/' || ch == '_') {
+                        capitalizeNext = true;
+                    }
                 }
             }
         }
         return sb.toString();
+    }
+
+    private static boolean containsIdentifierChar(String text, int start, int end) {
+        for (int i = start; i < end; i++) {
+            char c = text.charAt(i);
+            if (c == '_' || Character.isDigit(c)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isHexColor(String text, int start) {
@@ -792,6 +915,14 @@ public class ColorUtils {
         int len = text.length();
 
         while (i < len) {
+            if (text.charAt(i) == PRESERVE_CASE_OPEN) {
+                int close = text.indexOf(PRESERVE_CASE_CLOSE, i + 1);
+                if (close >= 0) {
+                    result.append(text, i, close + 1);
+                    i = close + 1;
+                    continue;
+                }
+            }
             int internalEnd = internalMarkerEnd(text, i);
             if (internalEnd > i) {
                 result.append(text, i, internalEnd);

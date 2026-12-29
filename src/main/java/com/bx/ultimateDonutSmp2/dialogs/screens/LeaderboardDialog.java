@@ -9,6 +9,7 @@ import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
 import com.bx.ultimateDonutSmp2.dialogs.DialogText;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.LeaderboardManager;
+import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import io.papermc.paper.dialog.DialogResponseView;
 import net.kyori.adventure.nbt.api.BinaryTagHolder;
 import net.kyori.adventure.text.Component;
@@ -112,7 +113,7 @@ public final class LeaderboardDialog extends DialogScreen {
                 "rank", String.valueOf(entry.position()),
                 "rank_color", rankColor,
                 "name_color", entry.position() <= 3 ? rankColor : "&f",
-                "player", name,
+                "player", ColorUtils.preserveCase(name),
                 "value", value,
                 "score", score(value)
         );
