@@ -256,8 +256,10 @@ public class PlayerSkinManager {
             }
         }
 
-        // 5. Check SkinsRestorer if installed
-        if ((uuid != null || (name != null && !name.isBlank())) && Bukkit.getServer() != null) {
+        // 5. Check SkinsRestorer only when off the primary thread (blocking storage/HTTP I/O)
+        if ((uuid != null || (name != null && !name.isBlank()))
+                && Bukkit.getServer() != null
+                && !Bukkit.isPrimaryThread()) {
             try {
                 if (Bukkit.getPluginManager() != null && Bukkit.getPluginManager().isPluginEnabled("SkinsRestorer")) {
                     SkinTexture sr = SkinsRestorerSkinLookup.resolve(uuid, name);
@@ -272,8 +274,8 @@ public class PlayerSkinManager {
             }
         }
 
-        // 6. Check Paper OfflinePlayer profile cache if available
-        if (uuid != null && Bukkit.getServer() != null) {
+        // 6. Check Paper OfflinePlayer profile cache only when off the primary thread
+        if (uuid != null && Bukkit.getServer() != null && !Bukkit.isPrimaryThread()) {
             try {
                 OfflinePlayer offline = Bukkit.getOfflinePlayer(uuid);
                 Object profile = offline.getClass().getMethod("getPlayerProfile").invoke(offline);
@@ -421,6 +423,19 @@ public class PlayerSkinManager {
     }
 
     private SkinTexture fetchOnlineProfileTexture(UUID uuid, String name) {
+        // 0. SkinsRestorer lookup (safe here because fetchOnlineProfileTexture runs asynchronously)
+        if ((uuid != null || (name != null && !name.isBlank())) && Bukkit.getServer() != null) {
+            try {
+                if (Bukkit.getPluginManager() != null && Bukkit.getPluginManager().isPluginEnabled("SkinsRestorer")) {
+                    SkinTexture sr = SkinsRestorerSkinLookup.resolve(uuid, name);
+                    if (sr != null && sr.isValid()) {
+                        return sr;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+
         // 1. Paper profile update
         if (Bukkit.getServer() != null) {
             try {

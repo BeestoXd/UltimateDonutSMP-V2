@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.dialogs.screens;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.PlayerSkinManager;
 import com.bx.ultimateDonutSmp2.managers.SkinsRestorerSkinLookup;
 import com.bx.ultimateDonutSmp2.managers.TablistManager;
 import com.destroystokyo.paper.profile.ProfileProperty;
@@ -15,6 +16,7 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -31,8 +33,9 @@ import java.util.concurrent.ConcurrentHashMap;
 final class DialogPlayerHeads {
 
     private static final Map<UUID, CacheEntry> TEXTURE_CACHE = new ConcurrentHashMap<>();
+    private static final Set<UUID> PENDING_LOOKUPS = ConcurrentHashMap.newKeySet();
     private static final long CACHE_TTL_MS = 60_000L;
-    private static final long NEGATIVE_CACHE_TTL_MS = 10_000L;
+    private static final long NEGATIVE_CACHE_TTL_MS = 60_000L;
 
     private record CacheEntry(TablistManager.SkinTexture texture, long timestamp, boolean isNegative) {
         boolean isExpired() {
@@ -57,14 +60,27 @@ final class DialogPlayerHeads {
             name = offlineName(uuid);
         }
 
-        if (online == null && uuid != null) {
+        TablistManager.SkinTexture cached = resolveInMemorySkinTexture(uuid, online);
+        if (valid(cached)) {
+            if (uuid != null) {
+                TEXTURE_CACHE.put(uuid, new CacheEntry(cached, System.currentTimeMillis(), false));
+            }
+            return cached;
+        }
+
+        if (uuid != null) {
             CacheEntry entry = TEXTURE_CACHE.get(uuid);
             if (entry != null && !entry.isExpired()) {
                 return entry.texture();
             }
         }
 
-        TablistManager.SkinTexture texture = resolveFreshSkinTexture(uuid, name, online);
+        if (isPrimaryThread()) {
+            scheduleAsyncWarmup(uuid, name);
+            return null;
+        }
+
+        TablistManager.SkinTexture texture = resolveBlockingSkinTexture(uuid, name);
         if (uuid != null) {
             TEXTURE_CACHE.put(uuid, new CacheEntry(
                     valid(texture) ? texture : null,
@@ -147,9 +163,11 @@ final class DialogPlayerHeads {
         }
     }
 
-    private static TablistManager.SkinTexture resolveFreshSkinTexture(UUID uuid, String name, Player online) {
+    /** Non-blocking in-memory lookups only; safe on the primary tick thread for any list size. */
+    private static TablistManager.SkinTexture resolveInMemorySkinTexture(UUID uuid, Player online) {
         UltimateDonutSmp2 plugin = UltimateDonutSmp2.getInstance();
         TablistManager tablist = plugin != null ? plugin.getTablistManager() : null;
+        PlayerSkinManager skinManager = plugin != null ? plugin.getPlayerSkinManager() : null;
 
         if (online != null) {
             TablistManager.SkinTexture worn = resolvePaperProfileTexture(online);
@@ -157,9 +175,9 @@ final class DialogPlayerHeads {
                 return worn;
             }
             if (tablist != null) {
-                TablistManager.SkinTexture current = tablist.resolveCurrentSkinTexture(online);
-                if (valid(current)) {
-                    return current;
+                TablistManager.SkinTexture live = tablist.resolveLiveGameProfileSkinTexture(online);
+                if (valid(live)) {
+                    return live;
                 }
             }
         }
@@ -171,16 +189,10 @@ final class DialogPlayerHeads {
             }
         }
 
-        if (skinsRestorerEnabled()) {
-            try {
-                TablistManager.SkinTexture srTexture = SkinsRestorerSkinLookup.resolve(uuid, name);
-                if (valid(srTexture)) {
-                    if (uuid != null && tablist != null) {
-                        tablist.updateSkinTexture(uuid, srTexture.value(), srTexture.signature());
-                    }
-                    return srTexture;
-                }
-            } catch (Throwable ignored) {
+        if (skinManager != null && uuid != null) {
+            TablistManager.SkinTexture diskCached = skinManager.getCachedSkin(uuid);
+            if (valid(diskCached)) {
+                return diskCached;
             }
         }
 
@@ -191,21 +203,97 @@ final class DialogPlayerHeads {
             }
         }
 
-        if (online != null && tablist != null) {
-            TablistManager.SkinTexture live = tablist.resolveLiveGameProfileSkinTexture(online);
-            if (valid(live)) {
-                return live;
+        return null;
+    }
+
+    /** Blocking storage/network lookups; only called from background threads. */
+    private static TablistManager.SkinTexture resolveBlockingSkinTexture(UUID uuid, String name) {
+        UltimateDonutSmp2 plugin = UltimateDonutSmp2.getInstance();
+        TablistManager tablist = plugin != null ? plugin.getTablistManager() : null;
+        PlayerSkinManager skinManager = plugin != null ? plugin.getPlayerSkinManager() : null;
+
+        if (skinsRestorerEnabled()) {
+            try {
+                TablistManager.SkinTexture srTexture = SkinsRestorerSkinLookup.resolve(uuid, name);
+                if (valid(srTexture)) {
+                    if (uuid != null) {
+                        if (tablist != null) {
+                            tablist.updateSkinTexture(uuid, srTexture.value(), srTexture.signature());
+                        }
+                        if (skinManager != null) {
+                            skinManager.cacheSkin(uuid, srTexture);
+                        }
+                    }
+                    return srTexture;
+                }
+            } catch (Throwable ignored) {
             }
         }
 
         if (tablist != null) {
             TablistManager.SkinTexture stored = tablist.resolveSkinTextureForFakePlayer(uuid, name);
             if (valid(stored)) {
+                if (uuid != null && skinManager != null) {
+                    skinManager.cacheSkin(uuid, stored);
+                }
                 return stored;
             }
         }
 
         return null;
+    }
+
+    /**
+     * Queues a single deduplicated async lookup for an uncached player so opening a dialog with
+     * many uncached or skinless players never blocks the tick thread (#547).
+     */
+    private static void scheduleAsyncWarmup(UUID uuid, String name) {
+        if (uuid == null) {
+            return;
+        }
+        UltimateDonutSmp2 plugin = UltimateDonutSmp2.getInstance();
+        if (plugin == null || plugin.getSpigotScheduler() == null) {
+            return;
+        }
+        if (!PENDING_LOOKUPS.add(uuid)) {
+            return;
+        }
+        // Negative-cache immediately so repeated opens within the same tick don't keep queueing work.
+        TEXTURE_CACHE.put(uuid, new CacheEntry(null, System.currentTimeMillis(), true));
+
+        String lookupName = name;
+        plugin.getSpigotScheduler().runAsync(() -> {
+            try {
+                TablistManager.SkinTexture resolved = resolveBlockingSkinTexture(uuid, lookupName);
+                if (valid(resolved)) {
+                    TEXTURE_CACHE.put(uuid, new CacheEntry(resolved, System.currentTimeMillis(), false));
+                    return;
+                }
+                PlayerSkinManager skinManager = plugin.getPlayerSkinManager();
+                if (skinManager != null) {
+                    skinManager.resolveSkinTextureAsync(uuid, lookupName, fetched -> {
+                        if (valid(fetched)) {
+                            TEXTURE_CACHE.put(uuid, new CacheEntry(fetched, System.currentTimeMillis(), false));
+                        }
+                    });
+                }
+            } finally {
+                PENDING_LOOKUPS.remove(uuid);
+            }
+        });
+    }
+
+    private static boolean isPrimaryThread() {
+        try {
+            return Bukkit.isPrimaryThread();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    static void clearCacheForTests() {
+        TEXTURE_CACHE.clear();
+        PENDING_LOOKUPS.clear();
     }
 
     private static TablistManager.SkinTexture resolvePaperProfileTexture(Player player) {

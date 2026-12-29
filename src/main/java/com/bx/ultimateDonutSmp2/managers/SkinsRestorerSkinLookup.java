@@ -6,6 +6,7 @@ import net.skinsrestorer.api.property.SkinIdentifier;
 import net.skinsrestorer.api.property.SkinProperty;
 import net.skinsrestorer.api.storage.PlayerStorage;
 import net.skinsrestorer.api.storage.SkinStorage;
+import org.bukkit.Bukkit;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -17,6 +18,12 @@ public final class SkinsRestorerSkinLookup {
 
     public static TablistManager.SkinTexture resolve(UUID playerId, String playerName) {
         if (playerId == null && (playerName == null || playerName.isBlank())) {
+            return null;
+        }
+        // SkinsRestorer storage and Mojang/MineSkin lookups perform blocking I/O and HTTP calls.
+        // Never run them on the server primary thread: when several skinless players appear in a
+        // dialog (e.g. /leaderboards -> Top Money), sequential misses freeze the tick thread (#547).
+        if (isOnPrimaryThread()) {
             return null;
         }
 
@@ -128,6 +135,14 @@ public final class SkinsRestorerSkinLookup {
             return fromProperty(skinStorage.getSkinDataByIdentifier(identifier.get()).orElse(null));
         } catch (Throwable ignored) {
             return null;
+        }
+    }
+
+    private static boolean isOnPrimaryThread() {
+        try {
+            return Bukkit.getServer() != null && Bukkit.isPrimaryThread();
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 
