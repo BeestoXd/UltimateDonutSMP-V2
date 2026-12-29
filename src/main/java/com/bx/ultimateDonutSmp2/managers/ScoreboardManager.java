@@ -352,7 +352,8 @@ public class ScoreboardManager {
         clearCacheSpigot(player.getUniqueId());
 
         Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
-        Objective obj = board.registerNewObjective("sidebar", Criteria.DUMMY, getTitle(player, settings));
+        Objective obj = board.registerNewObjective("sidebar", Criteria.DUMMY,
+                SidebarObjectTags.strip(getTitle(player, settings)));
         obj.setDisplaySlot(DisplaySlot.SIDEBAR);
 
         playerBoards.put(player.getUniqueId(), board);
@@ -411,10 +412,14 @@ public class ScoreboardManager {
             String rawTitle = applySidebarPlaceholders(titles.get(titleIndex % titles.size()), values);
             // A title that already rendered to this exact string is still on screen.
             if (!rawTitle.equals(playerLastRawTitle.get(uuid))) {
-                String formattedTitle = ColorUtils.toComponent(rawTitle, player);
+                String formattedTitle = ColorUtils.colorizePreservingShadows(rawTitle, player);
                 String oldTitle = playerLastTitle.get(uuid);
                 if (oldTitle == null || !oldTitle.equals(formattedTitle)) {
-                    obj.setDisplayName(formattedTitle);
+                    if (SidebarObjectTags.hasRichTags(formattedTitle)) {
+                        PaperSidebarBridge.applyTitle(obj, formattedTitle);
+                    } else {
+                        obj.setDisplayName(formattedTitle);
+                    }
                     playerLastTitle.put(uuid, formattedTitle);
                 }
                 playerLastRawTitle.put(uuid, rawTitle);
@@ -445,10 +450,11 @@ public class ScoreboardManager {
             if (sidebarRawUnchanged(oldRawLines[i], raw)) {
                 continue;
             }
-            String text = ColorUtils.colorize(spriteStyle ? SidebarObjectTags.encode(raw, player) : raw, player);
+            String text = ColorUtils.colorizePreservingShadows(
+                    spriteStyle ? SidebarObjectTags.encode(raw, player) : raw, player);
             text = alignSidebarIconColumn(text, settings);
             if (rememberFormattedLine(oldLines, oldRawLines, i, raw, text)) {
-                if (SidebarObjectTags.hasObjects(text)) {
+                if (SidebarObjectTags.hasRichTags(text)) {
                     PaperSidebarBridge.apply(team, text);
                 } else {
                     applyLineSpigot(team, text);
@@ -1072,7 +1078,8 @@ public class ScoreboardManager {
             return ColorUtils.colorize("&#00A4FC&lYour Server", player);
         }
         SidebarValues values = snapshotSidebar(player, settings);
-        return ColorUtils.colorize(applySidebarPlaceholders(titles.get(titleIndex % titles.size()), values), player);
+        return ColorUtils.colorizePreservingShadows(
+                applySidebarPlaceholders(titles.get(titleIndex % titles.size()), values), player);
     }
 
     private List<String> getRenderedLines(Player player, SidebarSettings settings) {
@@ -1083,7 +1090,7 @@ public class ScoreboardManager {
             if (rendered.size() >= MAX_LINES) {
                 break;
             }
-            String text = ColorUtils.colorize(
+            String text = ColorUtils.colorizePreservingShadows(
                     styleOf(player) == ScoreboardStyle.SPRITE ? SidebarObjectTags.encode(line, player) : line,
                     player);
             rendered.add(alignSidebarIconColumn(text, settings));

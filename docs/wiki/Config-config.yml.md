@@ -1283,6 +1283,7 @@ LUNAR:
 | `SHARDS.CUBOIDS.REGIONS.spawn.RADIUS` | `integer` | Any integer | `16` | Radius in blocks for the point-based fallbacks. LOCATION gets a sphere this wide that pays shards alongside CUBOID, and the AFK point gets one that counts as the AFK area when no AFK cuboid is bound. One number covers both. Set 0 to switch the shard sphere off and leave the AFK sphere at its built-in 16. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.INTERVAL` | `integer` | Any integer | `60` | Interval. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.AMOUNT` | `integer` | Any integer | `1` | How many to give or take. |
+| `SHARDS.CUBOIDS.REGIONS.spawn.RANK-AMOUNTS` | `map` | Permission node to positive integer | `{}` | Optional per-rank shard payout overrides (highest matching permission wins). Players can also be granted `ultimatedonutsmp2.shards.afk.amount.<amount>` or `ultimatedonutsmp2.shards.region.<region>.amount.<amount>` directly in LuckPerms. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.COUNTDOWN-MESSAGE` | `string` | Any text | `&7A shard arrives in &#A303F9%time%` | Countdown message. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shard &7(Total: &#A303F9%to…` | Reward message. |
 | `SHARDS.CUBOIDS.REGIONS.spawn.BOOSTED-REWARD-MESSAGE` | `string` | Any text | `&#A303F9You received %amount% Shards &7(&ax%multiplier%&7…` | Boosted reward message. |
@@ -1321,6 +1322,7 @@ Shards for everybody who is online, wherever they are.
 | `SHARDS.SERVER-WIDE.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `SERVER-WIDE` section on or off. |
 | `SHARDS.SERVER-WIDE.INTERVAL-MINUTES` | `integer` | Any integer | `10` | Minutes between two rewards |
 | `SHARDS.SERVER-WIDE.AMOUNT` | `integer` | Any integer | `1` | How many to give or take. |
+| `SHARDS.SERVER-WIDE.RANK-AMOUNTS` | `map` | Permission node to positive integer | `{}` | Optional per-rank server-wide shard payout overrides (highest matching permission wins). Players can also be granted `ultimatedonutsmp2.shards.everywhere.amount.<amount>` directly in LuckPerms. |
 | `SHARDS.SERVER-WIDE.REQUIRED-PERMISSION` | `string` | Any text | `''` | Only players with this permission get them. Leave it empty for everybody. |
 | `SHARDS.SERVER-WIDE.SKIP-AFK-PLAYERS` | `boolean` | `true`, `false` | `false` | true gives nothing to players who are AFK. |
 | `SHARDS.SERVER-WIDE.RECENT-MOVEMENT-WINDOW` | `integer` | Any integer | `0` | Any number above 0 gives nothing to players who haven't moved since the last reward. 0 doesn't look at it. |

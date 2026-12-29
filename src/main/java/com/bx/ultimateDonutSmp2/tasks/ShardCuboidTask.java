@@ -112,7 +112,7 @@ public class ShardCuboidTask implements Runnable {
         }
 
         long multiplier = shardManager.getMultiplier(uuid);
-        long amount = current.amountPerInterval() * multiplier;
+        long amount = ShardManager.applyMultiplier(shardManager.resolveCuboidAmount(player, current), multiplier);
         shardManager.giveShards(player, amount, false);
         shardManager.sendCuboidRewardFeedback(player, current, amount, multiplier);
 

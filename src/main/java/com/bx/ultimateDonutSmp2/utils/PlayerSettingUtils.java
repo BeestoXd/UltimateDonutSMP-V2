@@ -112,10 +112,32 @@ public final class PlayerSettingUtils {
 
     /** Answers a command of a player. */
     public static void answer(UltimateDonutSmp2 plugin, Player player, String text) {
-        player.sendMessage(ColorUtils.toComponent(text, player));
+        sendChatLine(player, text);
         if (answersInHotbar(plugin)) {
             sendActionBar(plugin, player, text);
         }
+    }
+
+    private static void sendChatLine(Player player, String text) {
+        if (player == null) {
+            return;
+        }
+        String colored = ColorUtils.colorizePreservingShadows(text, player);
+        if (TextShadowTags.hasShadowTokens(colored)) {
+            try {
+                java.lang.reflect.Method m = player.getClass().getMethod("sendMessage", net.kyori.adventure.text.Component.class);
+                m.invoke(player, TextShadowTags.deserialize(colored));
+                return;
+            } catch (Throwable ignored) {
+            }
+            if (player.spigot() != null) {
+                player.spigot().sendMessage(TextShadowTags.toBaseComponents(colored));
+                return;
+            }
+            player.sendMessage(TextShadowTags.stripTokens(colored));
+            return;
+        }
+        player.sendMessage(colored);
     }
 
     public static void sendActionBar(UltimateDonutSmp2 plugin, Player player, String text) {
@@ -123,8 +145,7 @@ public final class PlayerSettingUtils {
         if (text == null || text.isBlank()) return;
         try {
             java.lang.reflect.Method m = player.getClass().getMethod("sendActionBar", net.kyori.adventure.text.Component.class);
-            m.invoke(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
-                    .legacySection().deserialize(ColorUtils.colorize(text, player)));
+            m.invoke(player, ColorUtils.toAdventureComponent(text, player));
             return;
         } catch (Throwable ignored) {
         }

@@ -40,7 +40,7 @@ public class ShardTask implements Runnable {
         }
 
         long multiplier = sm.getMultiplier(player.getUniqueId());
-        long amount = sm.getEverywhereAmount() * multiplier;
+        long amount = ShardManager.applyMultiplier(sm.resolveEverywhereAmount(player), multiplier);
 
         sm.giveShards(player, amount, false);
         sm.sendEverywhereRewardFeedback(player, amount, multiplier);

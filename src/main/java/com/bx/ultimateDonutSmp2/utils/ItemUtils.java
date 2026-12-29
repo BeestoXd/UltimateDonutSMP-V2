@@ -78,14 +78,14 @@ public class ItemUtils {
         if (meta == null) return item;
 
         if (displayName != null && !displayName.isEmpty()) {
-            meta.setDisplayName(ColorUtils.colorize(displayName));
+            applyDisplayName(meta, displayName);
         } else {
             meta.setDisplayName("");
         }
 
         boolean hasLore = lore != null && !lore.isEmpty();
         if (hasLore) {
-            meta.setLore(ColorUtils.colorizeList(cleanLoreList(lore)));
+            applyLore(meta, cleanLoreList(lore));
         }
         if (!hasLore && isBlankLabel(displayName)) {
             hideTooltip(meta);
@@ -104,7 +104,7 @@ public class ItemUtils {
         if (displayName == null) {
             return true;
         }
-        String plain = displayName
+        String plain = ColorUtils.strip(displayName)
                 .replaceAll("(?i)[&\u00A7]#[0-9a-f]{6}", "")
                 .replaceAll("(?i)[&\u00A7]x([&\u00A7][0-9a-f]){6}", "")
                 .replaceAll("(?i)[&\u00A7][0-9a-fk-or]", "");
@@ -139,10 +139,10 @@ public class ItemUtils {
         if (meta == null) return copy;
 
         if (displayName != null && !displayName.isEmpty()) {
-            meta.setDisplayName(ColorUtils.colorize(displayName));
+            applyDisplayName(meta, displayName);
         }
         if (lore != null && !lore.isEmpty()) {
-            meta.setLore(ColorUtils.colorizeList(cleanLoreList(lore)));
+            applyLore(meta, cleanLoreList(lore));
         }
 
         copy.setItemMeta(meta);
@@ -160,11 +160,71 @@ public class ItemUtils {
         if (meta == null) return copy;
 
         if (lore != null && !lore.isEmpty()) {
-            meta.setLore(ColorUtils.colorizeList(cleanLoreList(lore)));
+            applyLore(meta, cleanLoreList(lore));
         }
 
         copy.setItemMeta(meta);
         return copy;
+    }
+
+    private static void applyDisplayName(ItemMeta meta, String rawDisplayName) {
+        String encoded = ColorUtils.colorizePreservingShadows(rawDisplayName, PlayerContext.get());
+        if (TextShadowTags.hasShadowTokens(encoded) && tryApplyAdventureDisplayName(meta, encoded)) {
+            return;
+        }
+        meta.setDisplayName(TextShadowTags.stripTokens(encoded));
+    }
+
+    private static void applyLore(ItemMeta meta, List<String> rawLore) {
+        List<String> encoded = new ArrayList<>(rawLore.size());
+        boolean anyShadow = false;
+        for (String line : rawLore) {
+            String colored = ColorUtils.colorizePreservingShadows(line, PlayerContext.get());
+            if (TextShadowTags.hasShadowTokens(colored)) {
+                anyShadow = true;
+            }
+            encoded.add(colored);
+        }
+        if (anyShadow && tryApplyAdventureLore(meta, encoded)) {
+            return;
+        }
+        List<String> legacy = new ArrayList<>(encoded.size());
+        for (String line : encoded) {
+            legacy.add(TextShadowTags.stripTokens(line));
+        }
+        meta.setLore(legacy);
+    }
+
+    private static boolean tryApplyAdventureDisplayName(ItemMeta meta, String encoded) {
+        try {
+            java.lang.reflect.Method method = meta.getClass().getMethod(
+                    "displayName", net.kyori.adventure.text.Component.class);
+            method.invoke(meta, upright(TextShadowTags.deserialize(encoded)));
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean tryApplyAdventureLore(ItemMeta meta, List<String> encodedLines) {
+        try {
+            java.lang.reflect.Method method = meta.getClass().getMethod("lore", List.class);
+            List<net.kyori.adventure.text.Component> components = new ArrayList<>(encodedLines.size());
+            for (String line : encodedLines) {
+                components.add(upright(TextShadowTags.deserialize(line)));
+            }
+            method.invoke(meta, components);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static net.kyori.adventure.text.Component upright(net.kyori.adventure.text.Component component) {
+        return component.decorationIfAbsent(
+                net.kyori.adventure.text.format.TextDecoration.ITALIC,
+                net.kyori.adventure.text.format.TextDecoration.State.FALSE
+        );
     }
 
     public static ItemStack hideMenuNoise(ItemStack item, boolean hideAdditionalTooltip) {

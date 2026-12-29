@@ -38,10 +38,18 @@ public final class TitleUtils {
         UUID uuid = player.getUniqueId();
         cancelPendingReset(uuid);
 
-        String colorTitle = ColorUtils.colorize(title);
-        String colorSubtitle = ColorUtils.colorize(subtitle);
+        String encodedTitle = ColorUtils.colorizePreservingShadows(title, player);
+        String encodedSubtitle = ColorUtils.colorizePreservingShadows(subtitle, player);
 
-        whileSendingOwnTitle(() -> player.sendTitle(colorTitle, colorSubtitle, fadeIn, stay, fadeOut));
+        if (TextShadowTags.hasShadowTokens(encodedTitle) || TextShadowTags.hasShadowTokens(encodedSubtitle)) {
+            if (!trySendAdventureTitle(player, encodedTitle, encodedSubtitle, fadeIn, stay, fadeOut)) {
+                String legacyTitle = TextShadowTags.stripTokens(encodedTitle);
+                String legacySubtitle = TextShadowTags.stripTokens(encodedSubtitle);
+                whileSendingOwnTitle(() -> player.sendTitle(legacyTitle, legacySubtitle, fadeIn, stay, fadeOut));
+            }
+        } else {
+            whileSendingOwnTitle(() -> player.sendTitle(encodedTitle, encodedSubtitle, fadeIn, stay, fadeOut));
+        }
 
         if (fadeIn != DEFAULT_FADE_IN || stay != DEFAULT_STAY || fadeOut != DEFAULT_FADE_OUT) {
             int totalTicks = Math.max(1, fadeIn + stay + fadeOut);
@@ -101,6 +109,43 @@ public final class TitleUtils {
             action.run();
         } finally {
             SENDING_OWN_TITLE.remove();
+        }
+    }
+
+    private static boolean trySendAdventureTitle(
+            Player player,
+            String encodedTitle,
+            String encodedSubtitle,
+            int fadeIn,
+            int stay,
+            int fadeOut
+    ) {
+        try {
+            net.kyori.adventure.text.Component titleComponent = encodedTitle == null || encodedTitle.isEmpty()
+                    ? net.kyori.adventure.text.Component.empty()
+                    : TextShadowTags.deserialize(encodedTitle);
+            net.kyori.adventure.text.Component subtitleComponent = encodedSubtitle == null || encodedSubtitle.isEmpty()
+                    ? net.kyori.adventure.text.Component.empty()
+                    : TextShadowTags.deserialize(encodedSubtitle);
+            net.kyori.adventure.title.Title.Times times = net.kyori.adventure.title.Title.Times.times(
+                    java.time.Duration.ofMillis(Math.max(0, fadeIn) * 50L),
+                    java.time.Duration.ofMillis(Math.max(0, stay) * 50L),
+                    java.time.Duration.ofMillis(Math.max(0, fadeOut) * 50L)
+            );
+            net.kyori.adventure.title.Title adventureTitle =
+                    net.kyori.adventure.title.Title.title(titleComponent, subtitleComponent, times);
+            java.lang.reflect.Method showTitle = player.getClass().getMethod(
+                    "showTitle", net.kyori.adventure.title.Title.class);
+            whileSendingOwnTitle(() -> {
+                try {
+                    showTitle.invoke(player, adventureTitle);
+                } catch (ReflectiveOperationException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+            return true;
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 

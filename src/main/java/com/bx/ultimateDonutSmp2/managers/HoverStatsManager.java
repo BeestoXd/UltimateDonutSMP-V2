@@ -5,6 +5,7 @@ import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.TextShadowTags;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -63,10 +64,10 @@ public class HoverStatsManager {
             // Everything up to and including the name is coloured in one pass, so a gradient opened
             // before %player% still runs across the name instead of being cut in half and printed as
             // plain text. The result is split apart again afterwards to keep the hover on the name.
-            String colorizedHead = ColorUtils.colorize(beforePlayer + displayName, speaker);
+            String colorizedHead = ColorUtils.colorizePreservingShadows(beforePlayer + displayName, speaker);
             int nameLength = ColorUtils.visibleLength(ColorUtils.colorize(displayName, speaker));
             String[] head = ColorUtils.splitTrailingVisible(colorizedHead, nameLength);
-            append(root, TextComponent.fromLegacyText(head[0]));
+            append(root, TextShadowTags.toBaseComponents(head[0]));
             TextComponent nameComponent = legacyComponent(head[1]);
             if (isEnabled()) {
                 applyEvents(nameComponent, hover, click);
@@ -217,7 +218,11 @@ public class HoverStatsManager {
     private BaseComponent[] buildMessageComponent(Player speaker, String rawMessage) {
         String messageColor = plugin.getChatManager().resolveMessageColor(speaker);
         String prefix = messageColor == null || messageColor.isBlank() ? "&f" : messageColor;
-        return TextComponent.fromLegacyText(ColorUtils.colorize(prefix) + (rawMessage == null ? "" : rawMessage));
+        String encodedPrefix = ColorUtils.colorizePreservingShadows(prefix, speaker);
+        String body = rawMessage == null ? "" : rawMessage;
+        return TextShadowTags.hasShadowTokens(encodedPrefix)
+                ? TextShadowTags.toBaseComponents(encodedPrefix + body)
+                : TextComponent.fromLegacyText(encodedPrefix + body);
     }
 
     private String resolvePrefix(Player player, String fallbackPrefix) {
@@ -262,7 +267,7 @@ public class HoverStatsManager {
 
     private TextComponent legacyComponent(String legacy) {
         TextComponent component = new TextComponent();
-        for (BaseComponent part : TextComponent.fromLegacyText(legacy)) {
+        for (BaseComponent part : TextShadowTags.toBaseComponents(legacy)) {
             component.addExtra(part);
         }
         return component;
