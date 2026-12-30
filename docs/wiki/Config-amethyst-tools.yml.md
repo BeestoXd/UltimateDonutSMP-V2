@@ -125,6 +125,7 @@ Each entry under `AMETHYST-GEAR` is keyed by a name you choose, and every entry 
 | `LOG-BLOCKS` | `list` | A list of values | Optional (1/7) | The log blocks list. |
 | `MAX-DRAIN` | `integer` | Any integer | Optional (1/7) | Max drain. |
 | `MAX-LOGS` | `integer` | Any integer | Optional (1/7) | Max logs. |
+| `RIGHT-CLICK` | `boolean` | `true`, `false` | Optional (1/7) | Sell Axe only. `true` sells a chest or barrel on right-click; `false` requires breaking it with the Sell Axe to sell its contents. |
 
 #### `AMETHYST-GEAR.<entry>.SHARD-SHOP`
 

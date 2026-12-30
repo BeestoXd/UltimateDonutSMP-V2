@@ -261,6 +261,7 @@ The question before an item is bought
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `GUI.CONFIRM_PURCHASE.TITLE` | `string` | Any text | `&8Confirm purchase` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GUI.CONFIRM_PURCHASE.FILL-GAPS` | `boolean` | `true`, `false` | `true` | Fills unused slots with gray stained glass panes when `true`; leaves them as air when `false`. |
 | `GUI.CONFIRM_PURCHASE.PREVIEW_LORE` | `string` | Any text | `&8Click to look inside` | Preview lore. |
 
 #### `GUI.CONFIRM_PURCHASE.ITEM`

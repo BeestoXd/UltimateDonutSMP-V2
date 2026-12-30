@@ -56,7 +56,9 @@ public final class ConfirmPurchaseGui extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill(Material.GRAY_STAINED_GLASS_PANE);
+        if (shouldFillGaps(plugin.getConfigManager().getAuctionHouse())) {
+            fill(Material.GRAY_STAINED_GLASS_PANE);
+        }
         ItemStack display = AuctionHouseMenuSupport.createListingDisplay(
                 plugin,
                 plugin.getAuctionHouseManager(),
@@ -165,6 +167,19 @@ public final class ConfirmPurchaseGui extends BaseMenu {
                 request.sort(),
                 request.category().name()
         ).open(player);
+    }
+
+    static boolean shouldFillGaps(org.bukkit.configuration.file.FileConfiguration auctionHouse) {
+        if (auctionHouse == null) {
+            return true;
+        }
+        if (auctionHouse.contains("GUI.CONFIRM_PURCHASE.FILL-GAPS")) {
+            return auctionHouse.getBoolean("GUI.CONFIRM_PURCHASE.FILL-GAPS", true);
+        }
+        if (auctionHouse.contains("GUI.CONFIRM_PURCHASE.FILL_GAPS")) {
+            return auctionHouse.getBoolean("GUI.CONFIRM_PURCHASE.FILL_GAPS", true);
+        }
+        return true;
     }
 
     @Override
