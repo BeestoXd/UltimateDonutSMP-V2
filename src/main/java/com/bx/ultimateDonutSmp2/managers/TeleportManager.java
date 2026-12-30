@@ -74,7 +74,11 @@ public class TeleportManager {
         }
 
         String normalizedType = normalizeType(type);
-        int cooldownSecs = warmupSeconds(plugin.getConfigManager().getConfig(), normalizedType);
+        int cooldownSecs = effectiveWarmupSeconds(
+                plugin.getConfigManager().getConfig(),
+                plugin.getConfigManager().getRtp(),
+                normalizedType
+        );
         boolean quietSpawn = "SPAWN".equals(normalizedType)
                 && PlayerSettingUtils.quietSpawnEnabled(plugin, player);
         cancel(player.getUniqueId());
@@ -193,6 +197,7 @@ public class TeleportManager {
             return;
         }
         boolean rtpThrottleActive = "RTP".equals(normalizedType) && applyRtpChunkThrottle(player);
+        boolean fastRtp = isFastRtp(normalizedType);
         boolean quietSpawn = "SPAWN".equals(normalizedType)
                 && PlayerSettingUtils.quietSpawnEnabled(plugin, player);
         plugin.getSpigotScheduler().teleport(player, destination).whenComplete((success, throwable) ->
@@ -217,8 +222,10 @@ public class TeleportManager {
                     }
 
                     if (!quietSpawn) {
-                        String msg = plugin.getConfigManager().getMessage("TELEPORT.SUCCESS");
-                        player.sendMessage(ColorUtils.toComponent(msg));
+                        if (!fastRtp) {
+                            String msg = plugin.getConfigManager().getMessage("TELEPORT.SUCCESS");
+                            player.sendMessage(ColorUtils.toComponent(msg));
+                        }
                         SoundUtils.play(player, plugin.getConfigManager().getSound("TELEPORT.SUCCESS"));
                     }
                     if ("RTP".equals(normalizedType)) {
@@ -299,6 +306,25 @@ public class TeleportManager {
         }
         int defaultCooldown = ("RTP".equals(normalized) || "HOME".equals(normalized)) ? 0 : 5;
         return Math.max(0, config.getInt("TELEPORT-WARMUP." + normalized, defaultCooldown));
+    }
+
+    static int effectiveWarmupSeconds(
+            org.bukkit.configuration.ConfigurationSection config,
+            org.bukkit.configuration.ConfigurationSection rtpConfig,
+            String type
+    ) {
+        String normalized = normalizeType(type);
+        if ("RTP".equals(normalized) && RTPManager.isFastRtpEnabled(rtpConfig)) {
+            return 0;
+        }
+        return warmupSeconds(config, normalized);
+    }
+
+    private boolean isFastRtp(String normalizedType) {
+        return "RTP".equals(normalizedType)
+                && plugin != null
+                && plugin.getConfigManager() != null
+                && RTPManager.isFastRtpEnabled(plugin.getConfigManager().getRtp());
     }
 
     static boolean movedEnoughToCancel(double fromX, double fromZ, double toX, double toZ) {

@@ -27,7 +27,7 @@ UltimateDonutSMP2 - Random Teleport (RTP) Configuration
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`ENABLED`](#section-enabled) | boolean | `true` |
-| [`SETTINGS`](#section-settings) | section | 27 keys |
+| [`SETTINGS`](#section-settings) | section | 28 keys |
 | [`QUEUE`](#section-queue) | section | 6 keys |
 | [`MESSAGES`](#section-messages) | section | 13 keys |
 | [`BLOCKED-WORLDS`](#section-blocked-worlds) | list | 1 entries |
@@ -66,6 +66,7 @@ General RTP settings
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SETTINGS.DEFAULT-WORLD` | `string` | Any text | `overworld` | The world for /rtp without a name. The others stay reachable with /rtp nether and /rtp end. Leave it empty to search the world the player is in |
+| `SETTINGS.RTP-FAST` | `boolean` | `true`, `false` | `false` | Instant DonutSMP-style RTP: skips searching, found, and teleport success messages and action bars, display delays, pre-teleport chunk preloading, and any RTP warmup countdown (true / false) |
 | `SETTINGS.CONCURRENT-SEARCHES` | `integer` | Any integer | `3` | Maximum number of players allowed to perform RTP simultaneously |
 | `SETTINGS.SEARCH-TRIES` | `integer` | Any integer | `64` | Maximum safe location search attempts per RTP request |
 | `SETTINGS.MAX-CHUNK-SAMPLES` | `integer` | Any integer | `128` | Maximum chunk samples to inspect while looking for a valid location |
@@ -157,6 +158,9 @@ SETTINGS:
   # The world for /rtp without a name. The others stay reachable with /rtp nether and /rtp end.
   # Leave it empty to search the world the player is in
   DEFAULT-WORLD: overworld
+  # Instant DonutSMP-style RTP: skips searching, found, and teleport success messages and action
+  # bars, display delays, pre-teleport chunk preloading, and any RTP warmup countdown (true / false)
+  RTP-FAST: false
   # Maximum number of players allowed to perform RTP simultaneously
   CONCURRENT-SEARCHES: 3
   # Maximum safe location search attempts per RTP request

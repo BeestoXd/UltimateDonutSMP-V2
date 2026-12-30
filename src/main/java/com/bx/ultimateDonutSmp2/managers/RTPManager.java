@@ -87,6 +87,7 @@ public class RTPManager {
     private static final String FOUND_DISPLAY_TICKS_SETTING = "SETTINGS.FOUND-DISPLAY-TICKS";
     private static final String PRELOAD_TELEPORT_CHUNKS_SETTING = "SETTINGS.PRELOAD-TELEPORT-CHUNKS";
     private static final String PRELOAD_MAX_TICKS_SETTING = "SETTINGS.PRELOAD-MAX-TICKS";
+    private static final String RTP_FAST_SETTING = "SETTINGS.RTP-FAST";
     private static final String MIN_PLAYER_DISTANCE_SETTING = "SETTINGS.MIN-PLAYER-DISTANCE";
     private static final int DEFAULT_MIN_PLAYER_DISTANCE = 2000;
     private static final String COOLDOWN_PERMISSION_PREFIX = "ultimatedonutsmp2.rtp.cooldown.";
@@ -391,6 +392,16 @@ public class RTPManager {
         return Math.max(1, plugin.getConfigManager().getRtp().getInt("SETTINGS.SEARCH-ATTEMPTS-PER-TICK", DEFAULT_SEARCH_ATTEMPTS_PER_TICK));
     }
 
+    public boolean isFastRtpEnabled() {
+        return isFastRtpEnabled(plugin == null || plugin.getConfigManager() == null
+                ? null
+                : plugin.getConfigManager().getRtp());
+    }
+
+    static boolean isFastRtpEnabled(ConfigurationSection rtp) {
+        return rtp != null && rtp.getBoolean(RTP_FAST_SETTING, false);
+    }
+
     /**
      * How long the searching display is held before the teleport is allowed to start, in ticks.
      *
@@ -398,6 +409,9 @@ public class RTPManager {
      * on screen after a spot is already known. 0 teleports as soon as a spot is known.</p>
      */
     public long getMinSearchDisplayTicks() {
+        if (isFastRtpEnabled()) {
+            return 0L;
+        }
         if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getRtp() == null) {
             return DEFAULT_MIN_SEARCH_DISPLAY_TICKS;
         }
@@ -413,6 +427,9 @@ public class RTPManager {
      * waiting for surrounding chunks.</p>
      */
     public long getFoundDisplayTicks() {
+        if (isFastRtpEnabled()) {
+            return 0L;
+        }
         if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getRtp() == null) {
             return DEFAULT_FOUND_DISPLAY_TICKS;
         }
@@ -1513,7 +1530,9 @@ public class RTPManager {
             return;
         }
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("RTP.SEARCH-START"));
+        if (!isFastRtpEnabled()) {
+            SoundUtils.play(player, plugin.getConfigManager().getSound("RTP.SEARCH-START"));
+        }
 
         SearchProgress progress = new SearchProgress(worldName, settings, origin);
         activeSearches.put(player.getUniqueId(), progress);
@@ -1764,8 +1783,10 @@ public class RTPManager {
     private void finishSearch(Player player, String worldName, Location found) {
         markRtpUsed(player.getUniqueId(), worldName);
 
-        SoundUtils.play(player, plugin.getConfigManager().getSound("RTP.SEARCH-FOUND"));
-        sendFoundActionBar(player, worldName, found, 0L);
+        if (!isFastRtpEnabled()) {
+            SoundUtils.play(player, plugin.getConfigManager().getSound("RTP.SEARCH-FOUND"));
+            sendFoundActionBar(player, worldName, found, 0L);
+        }
         UUID playerId = player.getUniqueId();
 
         final long foundDisplayTicks = getFoundDisplayTicks();
@@ -1860,6 +1881,9 @@ public class RTPManager {
     }
 
     private void sendFoundActionBar(Player player, String worldName, Location found, long refreshTick) {
+        if (isFastRtpEnabled()) {
+            return;
+        }
         String actionBar = plugin.getConfigManager().getRtp()
                 .getString("MESSAGES.SEARCH-FOUND-ACTIONBAR", "&aSafe location found in {world}! &7Preparing teleport...")
                 .replace("{world}", describeWorld(worldName))
@@ -1888,7 +1912,7 @@ public class RTPManager {
     }
 
     void sendSearchingFeedback(Player player, String worldName, boolean sendChat) {
-        if (player == null) {
+        if (player == null || isFastRtpEnabled()) {
             return;
         }
         String message = formatSearchingMessage(worldName);
@@ -2074,7 +2098,8 @@ public class RTPManager {
 
     CompletableFuture<Void> preloadTeleportChunks(Location destination) {
         CompletableFuture<Void> future = new CompletableFuture<>();
-        if (!plugin.getConfigManager().getRtp().getBoolean(PRELOAD_TELEPORT_CHUNKS_SETTING, true)
+        if (isFastRtpEnabled()
+                || !plugin.getConfigManager().getRtp().getBoolean(PRELOAD_TELEPORT_CHUNKS_SETTING, true)
                 || destination == null
                 || destination.getWorld() == null
                 || plugin.getSpigotScheduler() == null) {
