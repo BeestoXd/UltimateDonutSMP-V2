@@ -10,6 +10,9 @@ SETTINGS:
   # The world for /rtp without a name. The others stay reachable with /rtp nether and /rtp end.
   # Leave it empty to search the world the player is in
   DEFAULT-WORLD: overworld
+  # Instant DonutSMP-style RTP: skips searching, found, and teleport success messages and action
+  # bars, display delays, pre-teleport chunk preloading, and any RTP warmup countdown (true / false)
+  RTP-FAST: false
   # Maximum number of players allowed to perform RTP simultaneously
   CONCURRENT-SEARCHES: 3
   # Maximum safe location search attempts per RTP request
