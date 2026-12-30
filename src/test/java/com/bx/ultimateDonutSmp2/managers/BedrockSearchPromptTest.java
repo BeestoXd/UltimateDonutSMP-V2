@@ -22,7 +22,7 @@ class BedrockSearchPromptTest {
     void auctionBrowseSearchAsksInChatBeforeTheDialogAndTheSign() throws Exception {
         String region = between(
                 source("src/main/java/com/bx/ultimateDonutSmp2/menus/AuctionHouseBrowseMenu.java"),
-                "slot == controlSlot(\"SEARCH\", 50)",
+                "layout.matchesControl(\"SEARCH\", slot)",
                 "PLAYER_ITEMS"
         );
         assertChatBeforeDialogAndSign(region);
@@ -33,8 +33,8 @@ class BedrockSearchPromptTest {
     void yourItemsSearchAsksInChatBeforeTheDialogAndTheSign() throws Exception {
         String region = between(
                 source("src/main/java/com/bx/ultimateDonutSmp2/menus/AuctionYourItemsMenu.java"),
-                "if (slot == searchSlot)",
-                "if (slot == transSlot)"
+                "layout.matchesControl(\"SEARCH\", slot)",
+                "layout.matchesControl(\"TRANSACTIONS\", slot)"
         );
         assertChatBeforeDialogAndSign(region);
         assertTrue(region.contains("input == null"));
@@ -55,8 +55,8 @@ class BedrockSearchPromptTest {
     void bountySearchAsksInChatBeforeTheDialogAndTheSign() throws Exception {
         String region = between(
                 source("src/main/java/com/bx/ultimateDonutSmp2/menus/BountyMenu.java"),
-                "if (slot == searchSlot)",
-                "if (slot == nextSlot"
+                "layout.matchesControl(\"SEARCH\", slot)",
+                "layout.matchesControl(\"NEXT\", slot)"
         );
         assertChatBeforeDialogAndSign(region);
         assertTrue(region.contains("BOUNTY.BEDROCK_SEARCH_PROMPT"));

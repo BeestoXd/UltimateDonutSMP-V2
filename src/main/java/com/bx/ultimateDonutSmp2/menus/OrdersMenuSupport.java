@@ -34,7 +34,33 @@ final class OrdersMenuSupport {
     static final int MY_ORDERS_SLOT = 51;
     static final int NEXT_SLOT = 53;
 
+    static final List<MenuGridLayout.ControlSpec> NAVIGATION_SPECS = List.of(
+            new MenuGridLayout.ControlSpec("PREV", "BUTTONS.PREV", 'P', PREV_SLOT),
+            new MenuGridLayout.ControlSpec("FILTER", "BUTTONS.FILTER", 'F', FILTER_SLOT),
+            new MenuGridLayout.ControlSpec("SHARD_SHOP", "BUTTONS.SHARD_SHOP", 'H', SHARD_SHOP_SLOT),
+            new MenuGridLayout.ControlSpec("INFO", "BUTTONS.INFO", 'O', INFO_SLOT),
+            new MenuGridLayout.ControlSpec("SEARCH", "BUTTONS.SEARCH", 'S', SEARCH_SLOT),
+            new MenuGridLayout.ControlSpec("MY_ORDERS", "BUTTONS.MY_ORDERS", 'M', MY_ORDERS_SLOT),
+            new MenuGridLayout.ControlSpec("NEXT", "BUTTONS.NEXT", 'N', NEXT_SLOT)
+    );
+
     private OrdersMenuSupport() {
+    }
+
+    static MenuGridLayout browseLayout(UltimateDonutSmp2 plugin) {
+        return MenuGridLayout.parse(
+                plugin.getConfigManager().getOrders().getConfigurationSection("GUI.MAIN"),
+                NAVIGATION_SPECS
+        );
+    }
+
+    static MenuGridLayout myOrdersLayout(UltimateDonutSmp2 plugin) {
+        org.bukkit.configuration.file.FileConfiguration orders = plugin.getConfigManager().getOrders();
+        return MenuGridLayout.parse(
+                orders.getConfigurationSection("GUI.MY_ORDERS"),
+                orders.getConfigurationSection("GUI.MAIN"),
+                NAVIGATION_SPECS
+        );
     }
 
     static int slot(UltimateDonutSmp2 plugin, String path, int fallback) {
@@ -278,17 +304,26 @@ final class OrdersMenuSupport {
             OrderSort sort,
             String query
     ) {
-        UltimateDonutSmp2 plugin = menu.plugin;
-        int prevSlot = slot(plugin, "GUI.MAIN.BUTTONS.PREV.SLOT", PREV_SLOT);
-        int filterSlot = slot(plugin, "GUI.MAIN.BUTTONS.FILTER.SLOT", FILTER_SLOT);
-        int shardSlot = slot(plugin, "GUI.MAIN.BUTTONS.SHARD_SHOP.SLOT", SHARD_SHOP_SLOT);
-        int infoSlot = slot(plugin, "GUI.MAIN.BUTTONS.INFO.SLOT", INFO_SLOT);
-        int searchSlot = slot(plugin, "GUI.MAIN.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
-        int myOrdersSlot = slot(plugin, "GUI.MAIN.BUTTONS.MY_ORDERS.SLOT", MY_ORDERS_SLOT);
-        int nextSlot = slot(plugin, "GUI.MAIN.BUTTONS.NEXT.SLOT", NEXT_SLOT);
+        placeNavigation(menu, browseLayout(menu.plugin), player, includeSearch, alwaysShowNext, page, hasPrev, hasNext, sort, query);
+    }
 
-        if (hasPrev) {
-            menu.set(prevSlot, button(
+    static void placeNavigation(
+            BaseMenu menu,
+            MenuGridLayout layout,
+            Player player,
+            boolean includeSearch,
+            boolean alwaysShowNext,
+            int page,
+            boolean hasPrev,
+            boolean hasNext,
+            OrderSort sort,
+            String query
+    ) {
+        UltimateDonutSmp2 plugin = menu.plugin;
+        MenuGridLayout active = layout != null ? layout : browseLayout(plugin);
+
+        if (hasPrev || hasNavCommand(plugin, "PREV")) {
+            active.place(menu, "PREV", button(
                     plugin, "GUI.MAIN.BUTTONS.PREV", "ORDERS.GUI.MAIN.PREV",
                     Material.ARROW, "&fPrevious page",
                     List.of("&f&oOne page back")
@@ -306,36 +341,36 @@ final class OrdersMenuSupport {
                     "ORDER_SORTS", value.name(), value.displayName()
             ));
         }
-        menu.set(filterSlot, ItemUtils.createItem(
+        active.place(menu, "FILTER", ItemUtils.createItem(
                 material(plugin, "GUI.MAIN.BUTTONS.FILTER.MATERIAL", Material.HOPPER),
                 text(plugin, "ORDERS.GUI.MAIN.FILTER.NAME", "&fFilter"),
                 filterLore
         ));
-        menu.set(shardSlot, button(
+        active.place(menu, "SHARD_SHOP", button(
                 plugin, "GUI.MAIN.BUTTONS.SHARD_SHOP", "ORDERS.GUI.MAIN.SHARD_SHOP",
                 Material.AMETHYST_SHARD, "&fShard Shop", List.of("&7Open it")
         ));
-        menu.set(infoSlot, button(
+        active.place(menu, "INFO", button(
                 plugin, "GUI.MAIN.BUTTONS.INFO", "ORDERS.GUI.MAIN.INFO",
                 Material.BOOK, "&fOrders", List.of("&7Request and deliver items")
         ));
-        if (includeSearch) {
+        if (includeSearch || hasNavCommand(plugin, "SEARCH")) {
             List<String> searchLore = new ArrayList<>(list(
                     plugin, "ORDERS.GUI.MAIN.SEARCH.LORE", List.of("&7Start a search")
             ));
             searchLore.addAll(ActiveSearch.lore(plugin, player, query));
-            menu.set(searchSlot, ItemUtils.createItem(
+            active.place(menu, "SEARCH", ItemUtils.createItem(
                     material(plugin, "GUI.MAIN.BUTTONS.SEARCH.MATERIAL", Material.OAK_SIGN),
                     text(plugin, "ORDERS.GUI.MAIN.SEARCH.NAME", "&fSearch"),
                     searchLore
             ));
         }
-        menu.set(myOrdersSlot, button(
+        active.place(menu, "MY_ORDERS", button(
                 plugin, "GUI.MAIN.BUTTONS.MY_ORDERS", "ORDERS.GUI.MAIN.MY_ORDERS",
                 Material.CHEST, "&fYour Orders", List.of("&7Open it")
         ));
-        if (hasNext || alwaysShowNext) {
-            menu.set(nextSlot, button(
+        if (hasNext || alwaysShowNext || hasNavCommand(plugin, "NEXT")) {
+            active.place(menu, "NEXT", button(
                     plugin, "GUI.MAIN.BUTTONS.NEXT", "ORDERS.GUI.MAIN.NEXT",
                     Material.ARROW, "&fNext page",
                     List.of("&f&oOne page forward")
@@ -356,60 +391,128 @@ final class OrdersMenuSupport {
             String query,
             boolean fromMyOrders
     ) {
+        return handleNavigationClick(
+                menu,
+                fromMyOrders ? myOrdersLayout(menu.plugin) : browseLayout(menu.plugin),
+                player, slot, clickType, page, hasPrev, hasNext, sort, categoryFilter, query, fromMyOrders
+        );
+    }
+
+    static boolean handleNavigationClick(
+            BaseMenu menu,
+            MenuGridLayout layout,
+            Player player,
+            int slot,
+            ClickType clickType,
+            int page,
+            boolean hasPrev,
+            boolean hasNext,
+            OrderSort sort,
+            String categoryFilter,
+            String query,
+            boolean fromMyOrders
+    ) {
         UltimateDonutSmp2 plugin = menu.plugin;
         OrdersManager manager = plugin.getOrdersManager();
-        int prevSlot = slot(plugin, "GUI.MAIN.BUTTONS.PREV.SLOT", PREV_SLOT);
-        int filterSlot = slot(plugin, "GUI.MAIN.BUTTONS.FILTER.SLOT", FILTER_SLOT);
-        int shardSlot = slot(plugin, "GUI.MAIN.BUTTONS.SHARD_SHOP.SLOT", SHARD_SHOP_SLOT);
-        int infoSlot = slot(plugin, "GUI.MAIN.BUTTONS.INFO.SLOT", INFO_SLOT);
-        int searchSlot = slot(plugin, "GUI.MAIN.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
-        int myOrdersSlot = slot(plugin, "GUI.MAIN.BUTTONS.MY_ORDERS.SLOT", MY_ORDERS_SLOT);
-        int nextSlot = slot(plugin, "GUI.MAIN.BUTTONS.NEXT.SLOT", NEXT_SLOT);
+        MenuGridLayout active = layout != null
+                ? layout
+                : (fromMyOrders ? myOrdersLayout(plugin) : browseLayout(plugin));
 
-        if (slot == prevSlot && hasPrev) {
-            pageTurn(player, plugin);
-            openCurrent(plugin, player, page - 1, sort, categoryFilter, query, fromMyOrders);
-            return true;
+        if (active.matchesControl("PREV", slot)) {
+            if (dispatchNavCommand(menu, plugin, player, "PREV")) {
+                return true;
+            }
+            if (hasPrev) {
+                pageTurn(player, plugin);
+                openCurrent(plugin, player, page - 1, sort, categoryFilter, query, fromMyOrders);
+                return true;
+            }
+            return false;
         }
-        if (slot == nextSlot && hasNext) {
-            pageTurn(player, plugin);
-            openCurrent(plugin, player, page + 1, sort, categoryFilter, query, fromMyOrders);
-            return true;
+        if (active.matchesControl("NEXT", slot)) {
+            if (dispatchNavCommand(menu, plugin, player, "NEXT")) {
+                return true;
+            }
+            if (hasNext) {
+                pageTurn(player, plugin);
+                openCurrent(plugin, player, page + 1, sort, categoryFilter, query, fromMyOrders);
+                return true;
+            }
+            return false;
         }
-        if (slot == filterSlot) {
+        if (active.matchesControl("FILTER", slot)) {
+            if (dispatchNavCommand(menu, plugin, player, "FILTER")) {
+                return true;
+            }
             click(player, plugin);
             OrderSort next = nextSort(plugin, sort);
             manager.getUiState(player.getUniqueId()).sort(next);
             openCurrent(plugin, player, 1, next, categoryFilter, query, fromMyOrders);
             return true;
         }
-        if (slot == shardSlot) {
+        if (active.matchesControl("SHARD_SHOP", slot)) {
+            if (dispatchNavCommand(menu, plugin, player, "SHARD_SHOP")) {
+                return true;
+            }
             click(player, plugin);
             new ShardShopMenu(plugin).open(player);
             return true;
         }
-        if (slot == infoSlot) {
+        if (active.matchesControl("INFO", slot)) {
+            if (dispatchNavCommand(menu, plugin, player, "INFO")) {
+                return true;
+            }
             click(player, plugin);
             if (fromMyOrders) {
                 new OrdersBrowseMenu(plugin, 1, sort, "ALL", "").open(player);
             }
             return true;
         }
-        if (slot == searchSlot && !fromMyOrders) {
-            click(player, plugin);
-            if (clickType != null && clickType.isRightClick()) {
-                new OrdersBrowseMenu(plugin, 1, sort, categoryFilter, "").open(player);
+        if (active.matchesControl("SEARCH", slot)) {
+            if (dispatchNavCommand(menu, plugin, player, "SEARCH")) {
                 return true;
             }
-            openSearch(plugin, player, sort, categoryFilter, query);
-            return true;
+            if (!fromMyOrders) {
+                click(player, plugin);
+                if (clickType != null && clickType.isRightClick()) {
+                    new OrdersBrowseMenu(plugin, 1, sort, categoryFilter, "").open(player);
+                    return true;
+                }
+                openSearch(plugin, player, sort, categoryFilter, query);
+                return true;
+            }
+            return false;
         }
-        if (slot == myOrdersSlot) {
+        if (active.matchesControl("MY_ORDERS", slot)) {
+            if (dispatchNavCommand(menu, plugin, player, "MY_ORDERS")) {
+                return true;
+            }
             click(player, plugin);
             new OrdersMyOrdersMenu(plugin, 1, sort, query).open(player);
             return true;
         }
         return false;
+    }
+
+    private static boolean hasNavCommand(UltimateDonutSmp2 plugin, String key) {
+        return MenuButtonCommand.hasCommand(
+                plugin.getConfigManager().getOrders(),
+                "GUI.MAIN.BUTTONS." + key + ".COMMAND"
+        );
+    }
+
+    private static boolean dispatchNavCommand(BaseMenu menu, UltimateDonutSmp2 plugin, Player player, String key) {
+        if (!hasNavCommand(plugin, key)) {
+            return false;
+        }
+        click(player, plugin);
+        return MenuButtonCommand.dispatchIfConfigured(
+                menu,
+                plugin,
+                player,
+                plugin.getConfigManager().getOrders(),
+                "GUI.MAIN.BUTTONS." + key + ".COMMAND"
+        );
     }
 
     static void openSearch(

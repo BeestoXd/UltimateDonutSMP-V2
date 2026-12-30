@@ -465,6 +465,8 @@ Each entry under `GUI` is keyed by a name you choose, and every entry accepts th
 | `PLUS_PAGE_SLOTS` | `integer` | Any integer | Optional (1/9) | Page 2 fills all five content rows with Donut++ locks (Design/Orders/Your Orders/Next Page). |
 | `SHORT_ENTRIES` | `boolean` | `true`, `false` | Optional (1/9) | true shows the item with its normal name, the price each and how much was delivered. false adds when the order expires and names the enchantments one by one |
 | `VISIBLE_SLOTS` | `integer` | Any integer | Optional (1/9) | Visible slots. |
+| `FILLER-MATERIAL` | `string` | Bukkit `Material` | Optional (`LIGHT_GRAY_STAINED_GLASS_PANE`) | Material rendered on `X` slots when `LAYOUT` is configured on `MAIN` or `MY_ORDERS`. |
+| `LAYOUT` | `list` | Up to 6 nine-character row strings | Optional (`[]`) | Optional letter-grid layout for `MAIN` and `MY_ORDERS`. `I` or `.` marks order slots, `X` marks filler, and control letters (`P`, `F`, `H`, `O`, `S`, `M`, `N`, or each button's `SYMBOL`) place buttons. |
 
 #### `GUI.<entry>.BUTTONS`
 
@@ -478,6 +480,8 @@ Keys under `GUI.<entry>.BUTTONS` are identifiers rather than fixed options; ever
 | :--- | :--- | :--- | :--- | :--- |
 | `SLOT` | `integer` | Any integer | Optional (15/16) | Inventory slot, `0` is the top-left cell. |
 | `MATERIAL` | `string` | Any text | Optional (14/16) | Bukkit `Material` name for the icon. |
+| `SYMBOL` | `string` | Single character | Optional | Custom letter used for this button when `LAYOUT` is configured. |
+| `COMMAND` | `string` | Command string | Optional | Runs a command instead of the built-in action when clicked on `MAIN` navigation buttons. Supports `[player]` (default), `[console]`, `{player}`, and `%player%`. |
 
 <details>
 <summary>Default <code>GUI</code> block as shipped</summary>

@@ -70,6 +70,16 @@ public class AuctionYourItemsMenu extends BaseMenu {
     static final int TRANSACTIONS_SLOT = 51;
     static final int NEXT_SLOT = 53;
 
+    public static final List<MenuGridLayout.ControlSpec> CONTROL_SPECS = List.of(
+            new MenuGridLayout.ControlSpec("PREV", "BUTTONS.PREV", 'P', PREV_SLOT),
+            new MenuGridLayout.ControlSpec("FILTER", "BUTTONS.FILTER", 'F', FILTER_SLOT),
+            new MenuGridLayout.ControlSpec("QUICK-BUY", "BUTTONS.QUICK-BUY", 'Q', QUICK_BUY_SLOT),
+            new MenuGridLayout.ControlSpec("AUCTION", "BUTTONS.AUCTION", 'A', AUCTION_SLOT),
+            new MenuGridLayout.ControlSpec("SEARCH", "BUTTONS.SEARCH", 'S', SEARCH_SLOT),
+            new MenuGridLayout.ControlSpec("TRANSACTIONS", "BUTTONS.TRANSACTIONS", 'T', TRANSACTIONS_SLOT),
+            new MenuGridLayout.ControlSpec("NEXT", "BUTTONS.NEXT", 'N', NEXT_SLOT)
+    );
+
     private final Origin origin;
     private final int page;
     private YourItemsFilter filter = YourItemsFilter.DEFAULT;
@@ -78,6 +88,7 @@ public class AuctionYourItemsMenu extends BaseMenu {
     private int unlockedSlots = DEFAULT_UNLOCKED_SLOTS;
     private int plusPageSlots = DEFAULT_PLUS_PAGE_SLOTS;
     private int plusUnlockedSlots = 0;
+    private MenuGridLayout activeLayout;
 
     public AuctionYourItemsMenu(UltimateDonutSmp2 plugin) {
         this(plugin, Origin.AUCTION, YourItemsFilter.DEFAULT, "", 1);
@@ -119,7 +130,10 @@ public class AuctionYourItemsMenu extends BaseMenu {
                 instanceof Number size) {
             configured = size.intValue();
         }
-        return normalizeSize(configured);
+        return MenuGridLayout.resolveSize(
+                plugin.getConfigManager().getShop().getConfigurationSection("YOUR-ITEMS"),
+                normalizeSize(configured)
+        );
     }
 
     public static int getPlusPageSlots(UltimateDonutSmp2 plugin) {
@@ -160,6 +174,8 @@ public class AuctionYourItemsMenu extends BaseMenu {
     public void build(Player player) {
         clear();
         slotListings.clear();
+        activeLayout = resolveLayout();
+        activeLayout.applyFiller(this);
         var shopCfg = plugin.getConfigManager().getShop();
 
         unlockedSlots = page1UnlockedSlots(player);
@@ -179,15 +195,21 @@ public class AuctionYourItemsMenu extends BaseMenu {
         String expiresFmt = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.EXPIRES-FORMAT", "&7Expires in: &e{time}");
         String cancelLore = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.CANCEL-LORE", "&cTake it off the market");
 
-        int contentSlots = Math.min(GRID_SLOTS, Math.max(0, (inventory != null ? inventory.getSize() : getMenuSize(plugin)) - 9));
-        for (int slot = 0; slot < contentSlots; slot++) {
-            if (slot < listings.size()) {
-                set(slot, listingDisplay(listings.get(slot), priceFmt, expiresFmt, cancelLore));
-                slotListings.put(slot, listings.get(slot));
-            } else if (slot < unlockedSlots) {
-                set(slot, listPane(slot == sellButtonSlot));
+        int contentSlots = activeLayout.isActive()
+                ? activeLayout.contentSlots().size()
+                : Math.min(GRID_SLOTS, Math.max(0, (inventory != null ? inventory.getSize() : getMenuSize(plugin)) - 9));
+        for (int index = 0; index < contentSlots; index++) {
+            int invSlot = activeLayout.contentSlotAt(index);
+            if (invSlot < 0) {
+                break;
+            }
+            if (index < listings.size()) {
+                set(invSlot, listingDisplay(listings.get(index), priceFmt, expiresFmt, cancelLore));
+                slotListings.put(invSlot, listings.get(index));
+            } else if (index < unlockedSlots) {
+                set(invSlot, listPane(index == sellButtonSlot));
             } else {
-                set(slot, lockedPane(false));
+                set(invSlot, lockedPane(false));
             }
         }
 
@@ -199,17 +221,24 @@ public class AuctionYourItemsMenu extends BaseMenu {
         String priceFmt = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.PRICE-FORMAT", "&7Price: &a${price}");
         String expiresFmt = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.EXPIRES-FORMAT", "&7Expires in: &e{time}");
         String cancelLore = shopCfg.getString("YOUR-ITEMS.ACTIVE-ITEM.CANCEL-LORE", "&cTake it off the market");
-        int contentSlots = Math.min(plusPageSlots, Math.max(0, (inventory != null ? inventory.getSize() : getMenuSize(plugin)) - 9));
-        int start = GRID_SLOTS;
-        for (int slot = 0; slot < contentSlots; slot++) {
-            int listingIndex = start + slot;
+        int page1Slots = activeLayout.isActive() ? activeLayout.contentSlots().size() : GRID_SLOTS;
+        int contentSlots = activeLayout.isActive()
+                ? Math.min(plusPageSlots, activeLayout.contentSlots().size())
+                : Math.min(plusPageSlots, Math.max(0, (inventory != null ? inventory.getSize() : getMenuSize(plugin)) - 9));
+        int start = page1Slots;
+        for (int index = 0; index < contentSlots; index++) {
+            int invSlot = activeLayout.contentSlotAt(index);
+            if (invSlot < 0) {
+                break;
+            }
+            int listingIndex = start + index;
             if (listingIndex < listings.size()) {
-                set(slot, listingDisplay(listings.get(listingIndex), priceFmt, expiresFmt, cancelLore));
-                slotListings.put(slot, listings.get(listingIndex));
-            } else if (slot < plusUnlockedSlots) {
-                set(slot, listPane());
+                set(invSlot, listingDisplay(listings.get(listingIndex), priceFmt, expiresFmt, cancelLore));
+                slotListings.put(invSlot, listings.get(listingIndex));
+            } else if (index < plusUnlockedSlots) {
+                set(invSlot, listPane());
             } else {
-                set(slot, lockedPane(true));
+                set(invSlot, lockedPane(true));
             }
         }
     }
@@ -230,10 +259,10 @@ public class AuctionYourItemsMenu extends BaseMenu {
 
     private void buildBottomRow(Player player) {
         var shopCfg = plugin.getConfigManager().getShop();
+        MenuGridLayout layout = activeLayout != null ? activeLayout : resolveLayout();
 
-        if (page > 1) {
-            int prevSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.PREV.SLOT", PREV_SLOT);
-            set(prevSlot, chrome(
+        if (page > 1 || hasButtonCommand("PREV")) {
+            layout.place(this, "PREV", chrome(
                     ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.PREV.MATERIAL", "ARROW")),
                     shopCfg.getString("YOUR-ITEMS.BUTTONS.PREV.NAME", "&fPrevious page"),
                     ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.PREV.LORE",
@@ -241,7 +270,6 @@ public class AuctionYourItemsMenu extends BaseMenu {
             ));
         }
 
-        int filterSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.FILTER.SLOT", FILTER_SLOT);
         List<String> filterLore = new ArrayList<>(ItemUtils.readLore(
                 shopCfg, "YOUR-ITEMS.BUTTONS.FILTER.LORE", List.of("&o&7Next option")));
         filterLore.add("");
@@ -249,49 +277,44 @@ public class AuctionYourItemsMenu extends BaseMenu {
             filterLore.add((f == filter ? "&f▪ " : "&8▪ ")
                     + shopCfg.getString("YOUR-ITEMS.BUTTONS.FILTER.OPTIONS." + f.name(), f.getDisplayName()));
         }
-        set(filterSlot, chrome(
+        layout.place(this, "FILTER", chrome(
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.FILTER.MATERIAL", "HOPPER")),
                 shopCfg.getString("YOUR-ITEMS.BUTTONS.FILTER.NAME", "&fFilter"),
                 filterLore
         ));
 
-        int quickBuySlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.QUICK-BUY.SLOT", QUICK_BUY_SLOT);
-        set(quickBuySlot, chrome(
+        layout.place(this, "QUICK-BUY", chrome(
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.QUICK-BUY.MATERIAL", "ENDER_CHEST")),
                 shopCfg.getString("YOUR-ITEMS.BUTTONS.QUICK-BUY.NAME", "&fQuick Buy"),
                 ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.QUICK-BUY.LORE", List.of("&o&7Open it"))
         ));
 
-        int auctionSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.AUCTION.SLOT", AUCTION_SLOT);
-        set(auctionSlot, chrome(
+        layout.place(this, "AUCTION", chrome(
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.AUCTION.MATERIAL", "ANVIL")),
                 shopCfg.getString("YOUR-ITEMS.BUTTONS.AUCTION.NAME", "&fAuction"),
                 ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.AUCTION.LORE", List.of("&o&7Open it"))
         ));
 
-        int searchSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
         List<String> searchLore = new ArrayList<>(ItemUtils.readLore(
                 shopCfg, "YOUR-ITEMS.BUTTONS.SEARCH.LORE", List.of("&o&7Start a search")));
         searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery, ItemUtils.readLore(
                 shopCfg, "YOUR-ITEMS.BUTTONS.SEARCH.ACTIVE-QUERY-LORE",
                 List.of("&7Current: &e{query}", "&8Right-click to clear"))));
-        set(searchSlot, chrome(
+        layout.place(this, "SEARCH", chrome(
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.SEARCH.MATERIAL", "OAK_SIGN")),
                 shopCfg.getString("YOUR-ITEMS.BUTTONS.SEARCH.NAME", "&fSearch"),
                 searchLore
         ));
 
-        int transSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.TRANSACTIONS.SLOT", TRANSACTIONS_SLOT);
-        set(transSlot, chrome(
+        layout.place(this, "TRANSACTIONS", chrome(
                 ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.TRANSACTIONS.MATERIAL", "WRITABLE_BOOK")),
                 shopCfg.getString("YOUR-ITEMS.BUTTONS.TRANSACTIONS.NAME", "&fTransactions"),
                 ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.TRANSACTIONS.LORE",
                         List.of("&o&7What you bought and sold"))
         ));
 
-        if (page == 1) {
-            int nextSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.NEXT.SLOT", NEXT_SLOT);
-            set(nextSlot, chrome(
+        if (page == 1 || hasButtonCommand("NEXT")) {
+            layout.place(this, "NEXT", chrome(
                     ItemUtils.parseMaterial(shopCfg.getString("YOUR-ITEMS.BUTTONS.NEXT.MATERIAL", "ARROW")),
                     shopCfg.getString("YOUR-ITEMS.BUTTONS.NEXT.NAME", "&fNext page"),
                     ItemUtils.readLore(shopCfg, "YOUR-ITEMS.BUTTONS.NEXT.LORE",
@@ -302,77 +325,40 @@ public class AuctionYourItemsMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        var shopCfg = plugin.getConfigManager().getShop();
-        int prevSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.PREV.SLOT", PREV_SLOT);
-        int filterSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.FILTER.SLOT", FILTER_SLOT);
-        int quickBuySlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.QUICK-BUY.SLOT", QUICK_BUY_SLOT);
-        int auctionSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.AUCTION.SLOT", AUCTION_SLOT);
-        int searchSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
-        int transSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.TRANSACTIONS.SLOT", TRANSACTIONS_SLOT);
-        int nextSlot = shopCfg.getInt("YOUR-ITEMS.BUTTONS.NEXT.SLOT", NEXT_SLOT);
+        MenuGridLayout layout = activeLayout != null ? activeLayout : resolveLayout();
 
-        int contentSlots = Math.min(page > 1 ? plusPageSlots : GRID_SLOTS, Math.max(0, (inventory != null ? inventory.getSize() : getMenuSize(plugin)) - 9));
-        if (slot >= 0 && slot < contentSlots) {
-            AuctionListing listing = slotListings.get(slot);
-            if (listing != null) {
-                click(player);
-                plugin.getAuctionHouseManager().cancelListing(player, listing.id()).thenAccept(result ->
-                        plugin.getSpigotScheduler().runEntity(player, () -> {
-                            if (result.success()) {
-                                AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.CANCEL);
-                                player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                                        "AUCTION_HOUSE.LISTING_CANCELLED",
-                                        "&eListing #{listing_id} &f({item}) &ehas been returned to your inventory.",
-                                        "{listing_id}", String.valueOf(result.listing().id()),
-                                        "{item}", plugin.getAuctionHouseManager().describeItem(result.listing().item())
-                                )));
-                            } else {
-                                AuctionHouseSounds.fail(player, plugin);
-                                if (result.reason() == AuctionHouseManager.CancelFailureReason.INVENTORY_FULL) {
-                                    player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
-                                            "AUCTION_HOUSE.CLAIM_INVENTORY_FULL",
-                                            "&cYou need a free inventory slot to claim that item."
-                                    )));
-                                } else {
-                                    player.sendMessage(ColorUtils.toComponent("&cFailed to cancel listing."));
-                                }
-                            }
-                            reopen(player, page);
-                        }));
+        if (layout.matchesControl("FILTER", slot)) {
+            if (dispatchButtonCommand("FILTER", player)) {
                 return;
             }
-
-            int sellButtonSlot = getSellButtonSlot(plugin);
-            if ((page == 1 && (slot == sellButtonSlot || slot < unlockedSlots)) || (page > 1 && slot < plusUnlockedSlots)) {
-                click(player);
-                new QuickBuyInsertItemMenu(plugin).open(player);
-                return;
-            }
-
-            click(player);
-            return;
-        }
-
-        if (slot == filterSlot) {
             AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.FILTER);
             filter = filter.next();
             reopen(player, 1);
             return;
         }
 
-        if (slot == quickBuySlot) {
+        if (layout.matchesControl("QUICK-BUY", slot)) {
+            if (dispatchButtonCommand("QUICK-BUY", player)) {
+                return;
+            }
             QuickBuySounds.play(player, plugin, QuickBuySounds.OPEN);
             new QuickBuyMenu(plugin).open(player);
             return;
         }
 
-        if (slot == auctionSlot) {
+        if (layout.matchesControl("AUCTION", slot)) {
+            if (dispatchButtonCommand("AUCTION", player)) {
+                return;
+            }
             AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.OPEN);
             new AuctionHouseBrowseMenu(plugin, 1, AuctionHouseManager.AuctionSort.PRICE_LOWEST).open(player);
             return;
         }
 
-        if (slot == searchSlot) {
+        if (layout.matchesControl("SEARCH", slot)) {
+            if (dispatchButtonCommand("SEARCH", player)) {
+                return;
+            }
             if (clickType.isRightClick() && !searchQuery.isBlank()) {
                 AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.SEARCH);
                 searchQuery = "";
@@ -416,22 +402,108 @@ public class AuctionYourItemsMenu extends BaseMenu {
             return;
         }
 
-        if (slot == transSlot) {
+        if (layout.matchesControl("TRANSACTIONS", slot)) {
+            if (dispatchButtonCommand("TRANSACTIONS", player)) {
+                return;
+            }
             click(player);
             new QuickBuyTransactionsMenu(plugin, 0, origin).open(player);
             return;
         }
 
-        if (slot == nextSlot && page == 1) {
-            AuctionHouseSounds.pageTurn(player, plugin);
-            reopen(player, 2);
+        if (layout.matchesControl("NEXT", slot)) {
+            if (dispatchButtonCommand("NEXT", player)) {
+                return;
+            }
+            if (page == 1) {
+                AuctionHouseSounds.pageTurn(player, plugin);
+                reopen(player, 2);
+            }
             return;
         }
 
-        if (slot == prevSlot && page > 1) {
-            AuctionHouseSounds.pageTurn(player, plugin);
-            reopen(player, 1);
+        if (layout.matchesControl("PREV", slot)) {
+            if (dispatchButtonCommand("PREV", player)) {
+                return;
+            }
+            if (page > 1) {
+                AuctionHouseSounds.pageTurn(player, plugin);
+                reopen(player, 1);
+            }
+            return;
         }
+
+        int contentSlots = layout.isActive()
+                ? (page > 1 ? Math.min(plusPageSlots, layout.contentSlots().size()) : layout.contentSlots().size())
+                : Math.min(page > 1 ? plusPageSlots : GRID_SLOTS, Math.max(0, (inventory != null ? inventory.getSize() : getMenuSize(plugin)) - 9));
+        int contentIndex = layout.contentIndexForSlot(slot);
+        if (contentIndex >= 0 && contentIndex < contentSlots) {
+            AuctionListing listing = slotListings.get(slot);
+            if (listing != null) {
+                click(player);
+                plugin.getAuctionHouseManager().cancelListing(player, listing.id()).thenAccept(result ->
+                        plugin.getSpigotScheduler().runEntity(player, () -> {
+                            if (result.success()) {
+                                AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.CANCEL);
+                                player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+                                        "AUCTION_HOUSE.LISTING_CANCELLED",
+                                        "&eListing #{listing_id} &f({item}) &ehas been returned to your inventory.",
+                                        "{listing_id}", String.valueOf(result.listing().id()),
+                                        "{item}", plugin.getAuctionHouseManager().describeItem(result.listing().item())
+                                )));
+                            } else {
+                                AuctionHouseSounds.fail(player, plugin);
+                                if (result.reason() == AuctionHouseManager.CancelFailureReason.INVENTORY_FULL) {
+                                    player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessageOrDefault(
+                                            "AUCTION_HOUSE.CLAIM_INVENTORY_FULL",
+                                            "&cYou need a free inventory slot to claim that item."
+                                    )));
+                                } else {
+                                    player.sendMessage(ColorUtils.toComponent("&cFailed to cancel listing."));
+                                }
+                            }
+                            reopen(player, page);
+                        }));
+                return;
+            }
+
+            int sellButtonSlot = getSellButtonSlot(plugin);
+            if ((page == 1 && (contentIndex == sellButtonSlot || contentIndex < unlockedSlots)) || (page > 1 && contentIndex < plusUnlockedSlots)) {
+                click(player);
+                new QuickBuyInsertItemMenu(plugin).open(player);
+                return;
+            }
+
+            click(player);
+        }
+    }
+
+    private MenuGridLayout resolveLayout() {
+        return MenuGridLayout.parse(
+                plugin.getConfigManager().getShop().getConfigurationSection("YOUR-ITEMS"),
+                CONTROL_SPECS
+        );
+    }
+
+    private boolean hasButtonCommand(String key) {
+        return MenuButtonCommand.hasCommand(
+                plugin.getConfigManager().getShop(),
+                "YOUR-ITEMS.BUTTONS." + key + ".COMMAND"
+        );
+    }
+
+    private boolean dispatchButtonCommand(String key, Player player) {
+        if (!hasButtonCommand(key)) {
+            return false;
+        }
+        click(player);
+        return MenuButtonCommand.dispatchIfConfigured(
+                this,
+                plugin,
+                player,
+                plugin.getConfigManager().getShop(),
+                "YOUR-ITEMS.BUTTONS." + key + ".COMMAND"
+        );
     }
 
     private List<AuctionListing> sortedListings(Player player) {

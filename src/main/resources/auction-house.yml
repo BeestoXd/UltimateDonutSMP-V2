@@ -68,6 +68,13 @@ GUI:
     ITEMS_PER_PAGE: 45
     # true shows an item with its normal name and its price. false adds the seller, the time left and more
     SHORT_ENTRIES: true
+    # Material used for X filler slots when LAYOUT is set (use AIR to leave X slots empty)
+    FILLER-MATERIAL: LIGHT_GRAY_STAINED_GLASS_PANE
+    # Optional 9-character-per-row layout grid (leave empty to use numeric SLOT values below).
+    # Symbols: I or . = listing slot, X = filler (FILLER-MATERIAL), space or - = empty slot.
+    # Default button letters: P=PREVIOUS, F=FILTER, Q=QUICK_BUY, R=REFRESH, S=SEARCH, M=PLAYER_ITEMS, N=NEXT.
+    # Set SYMBOL on any control below to pick your own letter, and COMMAND to run a command on click.
+    LAYOUT: []
     CONTROLS:
       PREVIOUS:
         SLOT: 45
@@ -75,42 +82,49 @@ GUI:
         NAME: '&fPrevious page'
         LORE:
           - '&7Go to page &f{page}'
+        COMMAND: ''
       FILTER:
         SLOT: 47
         MATERIAL: HOPPER
         NAME: '&fFilter'
         LORE:
           - '&o&7Next option'
+        COMMAND: ''
       QUICK_BUY:
         SLOT: 48
         MATERIAL: ENDER_CHEST
         NAME: '&fQuick Buy'
         LORE:
           - '&o&7Open it'
+        COMMAND: ''
       REFRESH:
         SLOT: 49
         MATERIAL: ANVIL
         NAME: '&fAuction'
         LORE:
           - '&o&7Buy and sell items'
+        COMMAND: ''
       SEARCH:
         SLOT: 50
         MATERIAL: SPYGLASS
         NAME: '&fSearch'
         LORE:
           - '&o&7Start a search'
+        COMMAND: ''
       PLAYER_ITEMS:
         SLOT: 51
         MATERIAL: CHEST
         NAME: '&fMy Listings'
         LORE:
           - '&o&7Open it'
+        COMMAND: ''
       NEXT:
         SLOT: 53
         MATERIAL: ARROW
         NAME: '&fNext page'
         LORE:
           - '&7Go to page &f{page}'
+        COMMAND: ''
   # The question before an item is bought
   CONFIRM_PURCHASE:
     TITLE: '&8Confirm purchase'

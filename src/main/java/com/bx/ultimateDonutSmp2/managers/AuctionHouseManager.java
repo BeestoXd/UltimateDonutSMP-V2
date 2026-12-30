@@ -224,11 +224,20 @@ public final class AuctionHouseManager {
     }
 
     public int getBrowseSize() {
-        return normalizeSize(config().getInt("GUI.BROWSE.SIZE", 54));
+        int configured = normalizeSize(config().getInt("GUI.BROWSE.SIZE", 54));
+        return com.bx.ultimateDonutSmp2.menus.MenuGridLayout.resolveSize(
+                config().getConfigurationSection("GUI.BROWSE"),
+                configured
+        );
     }
 
     public int getBrowseItemsPerPage() {
-        return Math.max(1, Math.min(45, config().getInt("GUI.BROWSE.ITEMS_PER_PAGE", 45)));
+        int configured = Math.max(1, Math.min(45, config().getInt("GUI.BROWSE.ITEMS_PER_PAGE", 45)));
+        return com.bx.ultimateDonutSmp2.menus.MenuGridLayout.resolveContentCapacity(
+                config().getConfigurationSection("GUI.BROWSE"),
+                com.bx.ultimateDonutSmp2.menus.AuctionHouseBrowseMenu.CONTROL_SPECS,
+                configured
+        );
     }
 
     public String getCategoryDisplayName(AuctionCategory category) {
