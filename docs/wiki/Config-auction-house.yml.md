@@ -222,6 +222,8 @@ GUI Inventory Titles and Sizes
 | `GUI.BROWSE.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `GUI.BROWSE.ITEMS_PER_PAGE` | `integer` | Any integer | `45` | Items per page. |
 | `GUI.BROWSE.SHORT_ENTRIES` | `boolean` | `true`, `false` | `true` | true shows an item with its normal name and its price. false adds the seller, the time left and more |
+| `GUI.BROWSE.FILLER-MATERIAL` | `string` | Bukkit `Material` | `LIGHT_GRAY_STAINED_GLASS_PANE` | Material rendered on `X` slots when `LAYOUT` is configured (`AIR` leaves them empty). |
+| `GUI.BROWSE.LAYOUT` | `list` | Up to 6 nine-character row strings | `[]` | Optional letter-grid layout. `I` or `.` marks listing slots, `X` marks filler, space or `-` stays empty, and control letters (`P`, `F`, `Q`, `R`, `S`, `M`, `N`, or each control's `SYMBOL`) place buttons. |
 
 #### `GUI.BROWSE.CONTROLS`
 
@@ -247,6 +249,8 @@ Each entry under `GUI.BROWSE.CONTROLS` is keyed by a name you choose, and every 
 | `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
 | `NAME` | `string` | Any text | Required | Display name shown to players. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
+| `SYMBOL` | `string` | Single character | Optional | Custom letter used for this button when `GUI.BROWSE.LAYOUT` is set. |
+| `COMMAND` | `string` | Command string | Optional | Runs a command instead of the built-in action when clicked. Supports `[player]` (default), `[console]`, `{player}`, and `%player%`. |
 
 ### `GUI.CONFIRM_PURCHASE`
 

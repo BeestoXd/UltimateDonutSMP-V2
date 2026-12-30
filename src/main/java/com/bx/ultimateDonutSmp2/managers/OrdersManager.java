@@ -589,11 +589,20 @@ public class OrdersManager {
     }
 
     public int getBrowseSize() {
-        return normalizeSize(config().getInt("GUI.MAIN.SIZE", 54));
+        int configured = normalizeSize(config().getInt("GUI.MAIN.SIZE", 54));
+        return com.bx.ultimateDonutSmp2.menus.MenuGridLayout.resolveSize(
+                config().getConfigurationSection("GUI.MAIN"),
+                configured
+        );
     }
 
     public int getBrowseItemsPerPage() {
-        return Math.max(1, Math.min(45, config().getInt("GUI.MAIN.ITEMS_PER_PAGE", 45)));
+        int configured = Math.max(1, Math.min(45, config().getInt("GUI.MAIN.ITEMS_PER_PAGE", 45)));
+        return com.bx.ultimateDonutSmp2.menus.MenuGridLayout.resolveContentCapacity(
+                config().getConfigurationSection("GUI.MAIN"),
+                com.bx.ultimateDonutSmp2.menus.OrdersBrowseMenu.CONTROL_SPECS,
+                configured
+        );
     }
 
     public String getMyOrdersTitle() {
@@ -601,7 +610,11 @@ public class OrdersManager {
     }
 
     public int getMyOrdersSize() {
-        return normalizeSize(config().getInt("GUI.MY_ORDERS.SIZE", 54));
+        int configured = normalizeSize(config().getInt("GUI.MY_ORDERS.SIZE", 54));
+        return com.bx.ultimateDonutSmp2.menus.MenuGridLayout.resolveSize(
+                config().getConfigurationSection("GUI.MY_ORDERS"),
+                configured
+        );
     }
 
     public int getMyOrdersItemsPerPage() {

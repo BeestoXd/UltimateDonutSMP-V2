@@ -1000,6 +1000,13 @@ QUICK-BUY:
   # Main GUI title and inventory size
   TITLE: '&8Quick Buy'
   SIZE: 54
+  # Material used for X filler slots when LAYOUT is set (use AIR to leave X slots empty)
+  FILLER-MATERIAL: LIGHT_GRAY_STAINED_GLASS_PANE
+  # Optional 9-character-per-row layout grid (leave empty to use numeric SLOT values below).
+  # Symbols: I or . = pinned item slot, X = filler (FILLER-MATERIAL), space or - = empty slot.
+  # Default button letters: F=FILTER, R=REFRESH, A=AUCTION, S=SEARCH, M=YOUR-ITEMS, E=EDIT.
+  # Set SYMBOL on any button below to pick your own letter, and COMMAND to run a command on click.
+  LAYOUT: []
 
   # Item selection dialog configuration (Choose Item screen)
   CHOOSE-ITEM:
@@ -1073,6 +1080,7 @@ QUICK-BUY:
       MATERIAL: HOPPER
       NAME: '&fFilter'
       LORE: '&o&7Next option'
+      COMMAND: ''
       # The names of the options below the lore
       OPTIONS:
         DEFAULT: 'Default'
@@ -1085,12 +1093,14 @@ QUICK-BUY:
       NAME: '&fQuick Buy'
       LORE:
       - '&o&7Load the prices again'
+      COMMAND: ''
     AUCTION:
       SLOT: 49
       MATERIAL: ANVIL
       NAME: '&fAuction'
       LORE:
       - '&o&7Open it'
+      COMMAND: ''
     SEARCH:
       SLOT: 50
       MATERIAL: OAK_SIGN
@@ -1100,18 +1110,21 @@ QUICK-BUY:
       ACTIVE-QUERY-LORE:
       - '&7Current: &e{query}'
       - '&8Right-click to clear'
+      COMMAND: ''
     YOUR-ITEMS:
       SLOT: 51
       MATERIAL: CHEST
       NAME: '&fMy Listings'
       LORE:
       - '&o&7Open it'
+      COMMAND: ''
     EDIT:
       SLOT: 53
       MATERIAL: STICK
       NAME: '&fEdit'
       LORE-NORMAL: '&o&7Change what is in here'
       LORE-EDITING: '&o&7Keep the changes'
+      COMMAND: ''
 
   # Default pinned items for Quick Buy (leave commented out for an empty grid like default DonutSMP)
   # DEFAULT-ENTRIES:
@@ -1153,6 +1166,13 @@ YOUR-ITEMS:
   UNLOCKED-SLOTS: 18
   DONUT-PLUS-SLOTS: 45
   PLUS-PAGE-SLOTS: 45
+  # Material used for X filler slots when LAYOUT is set (use AIR to leave X slots empty)
+  FILLER-MATERIAL: LIGHT_GRAY_STAINED_GLASS_PANE
+  # Optional 9-character-per-row layout grid (leave empty to use numeric SLOT values below).
+  # Symbols: I or . = listing slot, X = filler (FILLER-MATERIAL), space or - = empty slot.
+  # Default button letters: P=PREV, F=FILTER, Q=QUICK-BUY, A=AUCTION, S=SEARCH, T=TRANSACTIONS, N=NEXT.
+  # Set SYMBOL on any button below to pick your own letter, and COMMAND to run a command on click.
+  LAYOUT: []
   SELL-NOW-BUTTON:
     SLOT: 0
     MATERIAL: GRAY_STAINED_GLASS_PANE
@@ -1185,12 +1205,14 @@ YOUR-ITEMS:
       NAME: '&fPrevious page'
       LORE:
       - '&o&7One page back'
+      COMMAND: ''
     FILTER:
       SLOT: 47
       MATERIAL: HOPPER
       NAME: '&fFilter'
       LORE:
       - '&o&7Next option'
+      COMMAND: ''
       # The names of the options below the lore
       OPTIONS:
         DEFAULT: 'Default'
@@ -1203,12 +1225,14 @@ YOUR-ITEMS:
       NAME: '&fQuick Buy'
       LORE:
       - '&o&7Open it'
+      COMMAND: ''
     AUCTION:
       SLOT: 49
       MATERIAL: ANVIL
       NAME: '&fAuction'
       LORE:
       - '&o&7Open it'
+      COMMAND: ''
     SEARCH:
       SLOT: 50
       MATERIAL: SPYGLASS
@@ -1218,18 +1242,21 @@ YOUR-ITEMS:
       ACTIVE-QUERY-LORE:
       - '&7Current: &e{query}'
       - '&8Right-click to clear'
+      COMMAND: ''
     TRANSACTIONS:
       SLOT: 51
       MATERIAL: WRITABLE_BOOK
       NAME: '&fTransactions'
       LORE:
       - '&o&7What you bought and sold'
+      COMMAND: ''
     NEXT:
       SLOT: 53
       MATERIAL: ARROW
       NAME: '&fNext page'
       LORE:
       - '&o&7One page forward'
+      COMMAND: ''
 
 # Put an item up for sale (5-slot hopper menu) configuration
 INSERT-ITEM:

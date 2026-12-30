@@ -304,6 +304,8 @@ Quick Buy configuration (/shop overhaul)
 | `QUICK-BUY.PURCHASE-SOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED. |
 | `QUICK-BUY.TITLE` | `string` | Any text | `&8Quick Buy` | Main GUI title and inventory size |
 | `QUICK-BUY.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `QUICK-BUY.FILLER-MATERIAL` | `string` | Bukkit `Material` | `LIGHT_GRAY_STAINED_GLASS_PANE` | Material rendered on `X` slots when `QUICK-BUY.LAYOUT` is configured. |
+| `QUICK-BUY.LAYOUT` | `list` | Up to 6 nine-character row strings | `[]` | Optional letter-grid layout. `I` or `.` marks quick-buy slots, `X` marks filler, and control letters (`F`, `R`, `A`, `S`, `M`, `E`, or each button's `SYMBOL`) place buttons. |
 
 ### `QUICK-BUY.PRICING`
 
@@ -440,6 +442,8 @@ Each entry under `QUICK-BUY.BUTTONS` is keyed by a name you choose, and every en
 | `LORE-EDITING` | `string` | Any text | Optional (1/6) | Lore editing. |
 | `LORE-NORMAL` | `string` | Any text | Optional (1/6) | Lore normal. |
 | `OPTIONS` | `section` | — | Optional (1/6) | The names of the options below the lore |
+| `SYMBOL` | `string` | Single character | Optional | Custom letter used for this button when `QUICK-BUY.LAYOUT` is configured. |
+| `COMMAND` | `string` | Command string | Optional | Runs a command instead of the built-in action when clicked. Supports `[player]` (default), `[console]`, `{player}`, and `%player%`. |
 
 ##### `QUICK-BUY.BUTTONS.<entry>.OPTIONS`
 
@@ -542,6 +546,8 @@ Auction -> My Listings menu configuration Page 1 (free rank): 18 List slots + 27
 | `YOUR-ITEMS.UNLOCKED-SLOTS` | `integer` | Any integer | `18` | Unlocked slots. |
 | `YOUR-ITEMS.DONUT-PLUS-SLOTS` | `integer` | Any integer | `45` | Donut plus slots. |
 | `YOUR-ITEMS.PLUS-PAGE-SLOTS` | `integer` | Any integer | `45` | Plus page slots. |
+| `YOUR-ITEMS.FILLER-MATERIAL` | `string` | Bukkit `Material` | `LIGHT_GRAY_STAINED_GLASS_PANE` | Material rendered on `X` slots when `YOUR-ITEMS.LAYOUT` is configured. |
+| `YOUR-ITEMS.LAYOUT` | `list` | Up to 6 nine-character row strings | `[]` | Optional letter-grid layout. `I` or `.` marks listing slots, `X` marks filler, and control letters (`P`, `F`, `Q`, `A`, `S`, `T`, `N`, or each button's `SYMBOL`) place buttons. |
 
 ### `YOUR-ITEMS.SELL-NOW-BUTTON`
 
@@ -660,6 +666,8 @@ Each entry under `YOUR-ITEMS.BUTTONS` is keyed by a name you choose, and every e
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
 | `ACTIVE-QUERY-LORE` | `list` | A list of values | Optional (1/7) | The active query lore list. |
 | `OPTIONS` | `section` | — | Optional (1/7) | The names of the options below the lore |
+| `SYMBOL` | `string` | Single character | Optional | Custom letter used for this button when `YOUR-ITEMS.LAYOUT` is configured. |
+| `COMMAND` | `string` | Command string | Optional | Runs a command instead of the built-in action when clicked. Supports `[player]` (default), `[console]`, `{player}`, and `%player%`. |
 
 ##### `YOUR-ITEMS.BUTTONS.<entry>.OPTIONS`
 

@@ -21,7 +21,9 @@ import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -38,13 +40,23 @@ public class BountyMenu extends BaseMenu {
     public static final int NEXT_PAGE_SLOT = 53;
     public static final int MAX_ITEMS_PER_PAGE = 45;
 
+    public static final List<MenuGridLayout.ControlSpec> CONTROL_SPECS = List.of(
+            new MenuGridLayout.ControlSpec("PREV", "PREVIOUS-PAGE-BUTTON", 'P', PREVIOUS_PAGE_SLOT),
+            new MenuGridLayout.ControlSpec("SORT", "ORDER-BUTTON", 'S', SORT_SLOT),
+            new MenuGridLayout.ControlSpec("REFRESH", "RELOAD-BUTTON", 'R', REFRESH_SLOT),
+            new MenuGridLayout.ControlSpec("SEARCH", "FIND-BUTTON", 'F', SEARCH_SLOT),
+            new MenuGridLayout.ControlSpec("NEXT", "NEXT-PAGE-BUTTON", 'N', NEXT_PAGE_SLOT)
+    );
+
     private final List<Bounty> displayedBounties = new ArrayList<>();
+    private final Map<Integer, Bounty> displayedSlotBounties = new HashMap<>();
     private int page;
     private int totalPages = 1;
     private boolean hasPreviousPage;
     private boolean hasNextPage;
     private boolean sortByRecent = true;
     private String searchQuery;
+    private MenuGridLayout activeLayout;
 
     public BountyMenu(UltimateDonutSmp2 plugin) {
         this(plugin, 0, null, true);
@@ -54,7 +66,10 @@ public class BountyMenu extends BaseMenu {
         super(
                 plugin,
                 formatTitle(plugin, page),
-                plugin.getConfigManager().getMenus().getInt("BOUNTY-BOARD-MENU.SIZE", 54)
+                MenuGridLayout.resolveSize(
+                        plugin.getConfigManager().getMenus().getConfigurationSection("BOUNTY-BOARD-MENU"),
+                        plugin.getConfigManager().getMenus().getInt("BOUNTY-BOARD-MENU.SIZE", 54)
+                )
         );
         this.page = Math.max(0, page);
         this.searchQuery = searchQuery;
@@ -70,9 +85,14 @@ public class BountyMenu extends BaseMenu {
     public void build(Player player) {
         clear();
         displayedBounties.clear();
+        displayedSlotBounties.clear();
 
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        int maxItems = menus.getInt("BOUNTY-BOARD-MENU.ENTRIES-PER-PAGE", MAX_ITEMS_PER_PAGE);
+        activeLayout = resolveLayout(menus);
+        activeLayout.applyFiller(this);
+        int maxItems = activeLayout.isActive()
+                ? Math.max(1, activeLayout.contentSlots().size())
+                : menus.getInt("BOUNTY-BOARD-MENU.ENTRIES-PER-PAGE", MAX_ITEMS_PER_PAGE);
 
         List<Bounty> allBounties = new ArrayList<>(plugin.getBountyManager().getAllBounties());
         if (searchQuery != null && !searchQuery.isBlank()) {
@@ -109,9 +129,13 @@ public class BountyMenu extends BaseMenu {
 
         for (int index = startIndex; index < endIndex; index++) {
             Bounty bounty = allBounties.get(index);
-            int slot = index - startIndex;
-            set(slot, createBountyItem(menus, bounty));
+            int invSlot = activeLayout.contentSlotAt(index - startIndex);
+            if (invSlot < 0) {
+                break;
+            }
+            set(invSlot, createBountyItem(menus, bounty));
             displayedBounties.add(bounty);
+            displayedSlotBounties.put(invSlot, bounty);
         }
 
         buildNavigation(player, menus);
@@ -120,19 +144,23 @@ public class BountyMenu extends BaseMenu {
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
         FileConfiguration menus = plugin.getConfigManager().getMenus();
-        int prevSlot = menus.getInt("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.SLOT", PREVIOUS_PAGE_SLOT);
-        int sortSlot = menus.getInt("BOUNTY-BOARD-MENU.ORDER-BUTTON.SLOT", SORT_SLOT);
-        int refreshSlot = menus.getInt("BOUNTY-BOARD-MENU.RELOAD-BUTTON.SLOT", REFRESH_SLOT);
-        int searchSlot = menus.getInt("BOUNTY-BOARD-MENU.FIND-BUTTON.SLOT", SEARCH_SLOT);
-        int nextSlot = menus.getInt("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.SLOT", NEXT_PAGE_SLOT);
+        MenuGridLayout layout = activeLayout != null ? activeLayout : resolveLayout(menus);
 
-        if (slot == prevSlot && hasPreviousPage) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
-            new BountyMenu(plugin, page - 1, searchQuery, sortByRecent).open(player);
+        if (layout.matchesControl("PREV", slot)) {
+            if (dispatchButtonCommand(menus, "PREVIOUS-PAGE-BUTTON", player)) {
+                return;
+            }
+            if (hasPreviousPage) {
+                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
+                new BountyMenu(plugin, page - 1, searchQuery, sortByRecent).open(player);
+            }
             return;
         }
 
-        if (slot == sortSlot) {
+        if (layout.matchesControl("SORT", slot)) {
+            if (dispatchButtonCommand(menus, "ORDER-BUTTON", player)) {
+                return;
+            }
             SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             sortByRecent = !sortByRecent;
             page = 0;
@@ -140,13 +168,19 @@ public class BountyMenu extends BaseMenu {
             return;
         }
 
-        if (slot == refreshSlot) {
+        if (layout.matchesControl("REFRESH", slot)) {
+            if (dispatchButtonCommand(menus, "RELOAD-BUTTON", player)) {
+                return;
+            }
             SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             build(player);
             return;
         }
 
-        if (slot == searchSlot) {
+        if (layout.matchesControl("SEARCH", slot)) {
+            if (dispatchButtonCommand(menus, "FIND-BUTTON", player)) {
+                return;
+            }
             SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
             if (clickType != null && clickType.isRightClick() && searchQuery != null && !searchQuery.isBlank()) {
                 searchQuery = null;
@@ -195,18 +229,23 @@ public class BountyMenu extends BaseMenu {
             return;
         }
 
-        if (slot == nextSlot && hasNextPage) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
-            new BountyMenu(plugin, page + 1, searchQuery, sortByRecent).open(player);
+        if (layout.matchesControl("NEXT", slot)) {
+            if (dispatchButtonCommand(menus, "NEXT-PAGE-BUTTON", player)) {
+                return;
+            }
+            if (hasNextPage) {
+                SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.PAGE-FLIP"));
+                new BountyMenu(plugin, page + 1, searchQuery, sortByRecent).open(player);
+            }
             return;
         }
 
-        if (slot < 0 || slot >= displayedBounties.size()) {
+        Bounty bounty = displayedSlotBounties.get(slot);
+        if (bounty == null) {
             return;
         }
 
         SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
-        Bounty bounty = displayedBounties.get(slot);
         String msg = plugin.getConfigManager().getMessage("BOUNTY.ALREADY-WANTED",
                 "{player}", plugin.getBountyManager().getDisplayName(bounty.getTargetUuid()),
                 "{amount}", NumberUtils.format(bounty.getAmount()),
@@ -272,14 +311,14 @@ public class BountyMenu extends BaseMenu {
         if (textureValue == null || textureValue.isBlank() || targetUuid == null) {
             return;
         }
-        for (int i = 0; i < displayedBounties.size(); i++) {
-            Bounty bounty = displayedBounties.get(i);
-            if (targetUuid.equals(bounty.getTargetUuid())) {
-                ItemStack item = getInventory().getItem(i);
+        for (Map.Entry<Integer, Bounty> entry : displayedSlotBounties.entrySet()) {
+            if (targetUuid.equals(entry.getValue().getTargetUuid())) {
+                int slot = entry.getKey();
+                ItemStack item = getInventory().getItem(slot);
                 if (item != null && item.getItemMeta() instanceof SkullMeta meta) {
                     ItemUtils.applyTextureToSkullMeta(meta, textureValue);
                     item.setItemMeta(meta);
-                    getInventory().setItem(i, item);
+                    getInventory().setItem(slot, item);
                 }
                 break;
             }
@@ -287,21 +326,17 @@ public class BountyMenu extends BaseMenu {
     }
 
     private void buildNavigation(Player player, FileConfiguration menus) {
-        int prevSlot = menus.getInt("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.SLOT", PREVIOUS_PAGE_SLOT);
-        int sortSlot = menus.getInt("BOUNTY-BOARD-MENU.ORDER-BUTTON.SLOT", SORT_SLOT);
-        int refreshSlot = menus.getInt("BOUNTY-BOARD-MENU.RELOAD-BUTTON.SLOT", REFRESH_SLOT);
-        int searchSlot = menus.getInt("BOUNTY-BOARD-MENU.FIND-BUTTON.SLOT", SEARCH_SLOT);
-        int nextSlot = menus.getInt("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.SLOT", NEXT_PAGE_SLOT);
+        MenuGridLayout layout = activeLayout != null ? activeLayout : resolveLayout(menus);
 
-        // Slot 45: Previous page (only if page > 0)
-        if (hasPreviousPage) {
+        // Slot 45: Previous page (only if page > 0 or overridden with COMMAND)
+        if (hasPreviousPage || hasButtonCommand(menus, "PREVIOUS-PAGE-BUTTON")) {
             Material prevMaterial = ItemUtils.parseMaterial(menus.getString("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.MATERIAL", "ARROW"));
             String prevName = menus.getString("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.NAME", "&fPrevious page");
             List<String> prevLore = menus.getStringList("BOUNTY-BOARD-MENU.PREVIOUS-PAGE-BUTTON.LORE");
             if (prevLore.isEmpty()) {
                 prevLore = List.of("&o&7One page back");
             }
-            set(prevSlot, ItemUtils.createItem(prevMaterial, prevName, prevLore));
+            layout.place(this, "PREV", ItemUtils.createItem(prevMaterial, prevName, prevLore));
         }
 
         // Slot 48: Sort (Hopper) matching 1.png and 2.png
@@ -319,7 +354,7 @@ public class BountyMenu extends BaseMenu {
                 sortLore = List.of("&fClick to sort (Recently Set)");
             }
         }
-        set(sortSlot, ItemUtils.createItem(sortMaterial, sortName, sortLore));
+        layout.place(this, "SORT", ItemUtils.createItem(sortMaterial, sortName, sortLore));
 
         // Slot 49: Refresh / Bounties info (Skeleton Skull) matching 3.png
         Material refreshMaterial = ItemUtils.parseMaterial(menus.getString("BOUNTY-BOARD-MENU.RELOAD-BUTTON.MATERIAL", "SKELETON_SKULL"));
@@ -333,7 +368,7 @@ public class BountyMenu extends BaseMenu {
                     "&7/bounty add [player] [amount]"
             );
         }
-        set(refreshSlot, ItemUtils.createItem(refreshMaterial, refreshName, refreshLore));
+        layout.place(this, "REFRESH", ItemUtils.createItem(refreshMaterial, refreshName, refreshLore));
 
         // Slot 50: Search (Oak Sign) matching 4.png
         Material searchMaterial = ItemUtils.parseMaterial(menus.getString("BOUNTY-BOARD-MENU.FIND-BUTTON.MATERIAL", "OAK_SIGN"));
@@ -346,18 +381,40 @@ public class BountyMenu extends BaseMenu {
             searchLore.addAll(rawSearchLore);
         }
         searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery));
-        set(searchSlot, ItemUtils.createItem(searchMaterial, searchName, searchLore));
+        layout.place(this, "SEARCH", ItemUtils.createItem(searchMaterial, searchName, searchLore));
 
-        // Slot 53: Next page (Arrow) - only appears if there is a next page
-        if (hasNextPage) {
+        // Slot 53: Next page (Arrow) - only appears if there is a next page or overridden with COMMAND
+        if (hasNextPage || hasButtonCommand(menus, "NEXT-PAGE-BUTTON")) {
             Material nextMaterial = ItemUtils.parseMaterial(menus.getString("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.MATERIAL", "ARROW"));
             String nextName = menus.getString("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.NAME", "&fNext page");
             List<String> nextLore = menus.getStringList("BOUNTY-BOARD-MENU.NEXT-PAGE-BUTTON.LORE");
             if (nextLore.isEmpty()) {
                 nextLore = List.of("&o&7One page forward");
             }
-            set(nextSlot, ItemUtils.createItem(nextMaterial, nextName, nextLore));
+            layout.place(this, "NEXT", ItemUtils.createItem(nextMaterial, nextName, nextLore));
         }
+    }
+
+    private MenuGridLayout resolveLayout(FileConfiguration menus) {
+        return MenuGridLayout.parse(menus.getConfigurationSection("BOUNTY-BOARD-MENU"), CONTROL_SPECS);
+    }
+
+    private boolean hasButtonCommand(FileConfiguration menus, String buttonKey) {
+        return MenuButtonCommand.hasCommand(menus, "BOUNTY-BOARD-MENU." + buttonKey + ".COMMAND");
+    }
+
+    private boolean dispatchButtonCommand(FileConfiguration menus, String buttonKey, Player player) {
+        if (!hasButtonCommand(menus, buttonKey)) {
+            return false;
+        }
+        SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.CLICK"));
+        return MenuButtonCommand.dispatchIfConfigured(
+                this,
+                plugin,
+                player,
+                menus,
+                "BOUNTY-BOARD-MENU." + buttonKey + ".COMMAND"
+        );
     }
 
     private OfflinePlayer resolveOfflinePlayer(UUID targetUuid) {

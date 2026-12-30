@@ -21,6 +21,7 @@ public class OrdersMyOrdersMenu extends BaseMenu {
     private final int page;
     private final OrderSort sortMode;
     private final String query;
+    private MenuGridLayout activeLayout;
 
     public OrdersMyOrdersMenu(UltimateDonutSmp2 plugin, int ignoredPage, OrderSort sortMode) {
         this(plugin, ignoredPage, sortMode, "");
@@ -36,6 +37,8 @@ public class OrdersMyOrdersMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
+        activeLayout = OrdersMenuSupport.myOrdersLayout(plugin);
+        activeLayout.applyFiller(this);
         boolean hasPlusPlus = plugin.getOrdersManager() != null && plugin.getOrdersManager().hasDonutPlusPlus(player);
         if (page > 1 && !hasPlusPlus) {
             buildPlusPage();
@@ -43,12 +46,19 @@ public class OrdersMyOrdersMenu extends BaseMenu {
         }
 
         List<Order> orders = visibleOrders(player);
-        int start = (page - 1) * ITEMS_PER_PAGE;
+        int pageSlots = activeLayout.isActive()
+                ? activeLayout.contentSlots().size()
+                : Math.min(ITEMS_PER_PAGE, Math.max(0, inventory.getSize() - 9));
+        int start = (page - 1) * Math.max(1, pageSlots);
         int visualSlots = plugin.getOrdersManager().getMyOrdersVisibleSlots(player);
         int maxOrders = plugin.getOrdersManager().getMaxActiveOrders(player);
 
-        for (int slot = 0; slot < ITEMS_PER_PAGE && slot < inventory.getSize() - 9; slot++) {
-            int orderIndex = start + slot;
+        for (int index = 0; index < pageSlots; index++) {
+            int slot = activeLayout.contentSlotAt(index);
+            if (slot < 0) {
+                break;
+            }
+            int orderIndex = start + index;
             if (orderIndex < orders.size()) {
                 set(slot, OrdersMenuSupport.createOrderDisplay(
                         plugin,
@@ -56,7 +66,7 @@ public class OrdersMyOrdersMenu extends BaseMenu {
                         orders.get(orderIndex),
                         true
                 ));
-            } else if (slot < visualSlots && orders.size() < maxOrders) {
+            } else if (index < visualSlots && orders.size() < maxOrders) {
                 set(slot, OrdersMenuSupport.button(
                         plugin,
                         "GUI.MY_ORDERS.BUTTONS.NEW",
@@ -72,6 +82,7 @@ public class OrdersMyOrdersMenu extends BaseMenu {
 
         OrdersMenuSupport.placeNavigation(
                 this,
+                activeLayout,
                 player,
                 false,
                 true,
@@ -85,44 +96,51 @@ public class OrdersMyOrdersMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
+        MenuGridLayout layout = activeLayout != null ? activeLayout : OrdersMenuSupport.myOrdersLayout(plugin);
         boolean hasPrev = page > 1;
         boolean hasNext = page == 1;
 
         if (OrdersMenuSupport.handleNavigationClick(
-                this, player, slot, clickType, page, hasPrev, hasNext,
+                this, layout, player, slot, clickType, page, hasPrev, hasNext,
                 sortMode, "ALL", query, true
         )) {
             return;
         }
 
+        int contentIndex = layout.contentIndexForSlot(slot);
         boolean hasPlusPlus = plugin.getOrdersManager() != null && plugin.getOrdersManager().hasDonutPlusPlus(player);
         if (page > 1 && !hasPlusPlus) {
             int configuredSlots = plugin.getOrdersManager() != null
                     ? plugin.getOrdersManager().getMyOrdersPlusPageSlots()
                     : DEFAULT_PLUS_PAGE_SLOTS;
-            int contentSlots = Math.min(configuredSlots, Math.max(0, inventory.getSize() - 9));
-            if (slot >= 0 && slot < contentSlots) {
+            int contentSlots = layout.isActive()
+                    ? Math.min(configuredSlots, layout.contentSlots().size())
+                    : Math.min(configuredSlots, Math.max(0, inventory.getSize() - 9));
+            if (contentIndex >= 0 && contentIndex < contentSlots) {
                 OrdersMenuSupport.click(player, plugin);
             }
             return;
         }
 
         List<Order> orders = visibleOrders(player);
-        int start = (page - 1) * ITEMS_PER_PAGE;
+        int pageSlots = layout.isActive()
+                ? layout.contentSlots().size()
+                : Math.min(ITEMS_PER_PAGE, Math.max(0, inventory.getSize() - 9));
+        int start = (page - 1) * Math.max(1, pageSlots);
         int visualSlots = plugin.getOrdersManager().getMyOrdersVisibleSlots(player);
         int maxOrders = plugin.getOrdersManager().getMaxActiveOrders(player);
-        int orderIndex = start + slot;
+        int orderIndex = start + contentIndex;
 
-        if (slot >= 0 && slot < ITEMS_PER_PAGE && orderIndex < orders.size()) {
+        if (contentIndex >= 0 && contentIndex < pageSlots && orderIndex < orders.size()) {
             OrdersMenuSupport.click(player, plugin);
             new OrdersEditMenu(plugin, orders.get(orderIndex).id(), true, page, sortMode, "ALL").open(player);
             return;
         }
 
-        if (slot >= 0 && slot < visualSlots && orders.size() < maxOrders) {
+        if (contentIndex >= 0 && contentIndex < visualSlots && orders.size() < maxOrders) {
             OrdersMenuSupport.click(player, plugin);
             plugin.getOrdersManager().openNewOrderMenu(player);
-        } else if (slot >= 0 && slot < ITEMS_PER_PAGE) {
+        } else if (contentIndex >= 0 && contentIndex < pageSlots) {
             OrdersMenuSupport.click(player, plugin);
         }
     }
@@ -132,12 +150,19 @@ public class OrdersMyOrdersMenu extends BaseMenu {
         int configuredSlots = plugin.getOrdersManager() != null
                 ? plugin.getOrdersManager().getMyOrdersPlusPageSlots()
                 : DEFAULT_PLUS_PAGE_SLOTS;
-        int contentSlots = Math.min(configuredSlots, Math.max(0, inventory.getSize() - 9));
-        for (int slot = 0; slot < contentSlots; slot++) {
+        int contentSlots = activeLayout.isActive()
+                ? Math.min(configuredSlots, activeLayout.contentSlots().size())
+                : Math.min(configuredSlots, Math.max(0, inventory.getSize() - 9));
+        for (int index = 0; index < contentSlots; index++) {
+            int slot = activeLayout.contentSlotAt(index);
+            if (slot < 0) {
+                break;
+            }
             set(slot, lockedPane(true));
         }
         OrdersMenuSupport.placeNavigation(
                 this,
+                activeLayout,
                 null,
                 false,
                 false,

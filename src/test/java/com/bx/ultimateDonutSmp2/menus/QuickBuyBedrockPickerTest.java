@@ -37,7 +37,7 @@ class QuickBuyBedrockPickerTest {
     void mainGridSearchDoesNotOpenAJavaDialogForBedrock() throws Exception {
         String source = Files.readString(Path.of(
                 "src/main/java/com/bx/ultimateDonutSmp2/menus/QuickBuyMenu.java"));
-        int search = source.indexOf("if (slot == searchSlot)");
+        int search = source.indexOf("layout.matchesControl(\"SEARCH\", slot)");
         int dialog = source.indexOf("openAuctionSearch", search);
         int bedrock = source.indexOf("BedrockPlayers.isBedrock", search);
         assertTrue(search >= 0 && bedrock > search && dialog > bedrock,

@@ -1070,6 +1070,13 @@ BOUNTY-BOARD-MENU:
   TITLE: '&8Bounties (Page {page})'
   SIZE: 54
   ENTRIES-PER-PAGE: 45
+  # Material used for X filler slots when LAYOUT is set (use AIR to leave X slots empty)
+  FILLER-MATERIAL: LIGHT_GRAY_STAINED_GLASS_PANE
+  # Optional 9-character-per-row layout grid (leave empty to use numeric SLOT values below).
+  # Symbols: I or . = bounty head slot, X = filler (FILLER-MATERIAL), space or - = empty slot.
+  # Default button letters: P=PREVIOUS-PAGE-BUTTON, S=ORDER-BUTTON, R=RELOAD-BUTTON, F=FIND-BUTTON, N=NEXT-PAGE-BUTTON.
+  # Set SYMBOL on any button below to pick your own letter, and COMMAND to run a command on click.
+  LAYOUT: []
   TARGET-BUTTON:
     MATERIAL: PLAYER_HEAD
     NAME: '&#00fc88{player}'
@@ -1081,6 +1088,7 @@ BOUNTY-BOARD-MENU:
     NAME: '&fPrevious page'
     LORE:
     - '&o&7One page back'
+    COMMAND: ''
   ORDER-BUTTON:
     SLOT: 48
     MATERIAL: HOPPER
@@ -1089,6 +1097,7 @@ BOUNTY-BOARD-MENU:
     - '&fClick to sort (Amount)'
     LORE-RECENT:
     - '&fClick to sort (Recently Set)'
+    COMMAND: ''
   RELOAD-BUTTON:
     SLOT: 49
     MATERIAL: SKELETON_SKULL
@@ -1098,18 +1107,21 @@ BOUNTY-BOARD-MENU:
     - ''
     - '&7To put a price on somebody:'
     - '&7/bounty add [player] [amount]'
+    COMMAND: ''
   FIND-BUTTON:
     SLOT: 50
     MATERIAL: SPYGLASS
     NAME: '&fSearch'
     LORE:
     - '&7Start a search'
+    COMMAND: ''
   NEXT-PAGE-BUTTON:
     SLOT: 53
     MATERIAL: ARROW
     NAME: '&fNext page'
     LORE:
     - '&o&7One page forward'
+    COMMAND: ''
 BOUNTY-PROMPT-MENU:
   FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Place this bounty?'

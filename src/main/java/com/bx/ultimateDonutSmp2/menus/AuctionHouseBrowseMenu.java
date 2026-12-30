@@ -29,9 +29,20 @@ import java.util.function.Consumer;
 
 public final class AuctionHouseBrowseMenu extends BaseMenu {
 
+    public static final List<MenuGridLayout.ControlSpec> CONTROL_SPECS = List.of(
+            new MenuGridLayout.ControlSpec("PREVIOUS", "CONTROLS.PREVIOUS", 'P', 45),
+            new MenuGridLayout.ControlSpec("FILTER", "CONTROLS.FILTER", 'F', 47),
+            new MenuGridLayout.ControlSpec("QUICK_BUY", "CONTROLS.QUICK_BUY", 'Q', 48),
+            new MenuGridLayout.ControlSpec("REFRESH", "CONTROLS.REFRESH", 'R', 49),
+            new MenuGridLayout.ControlSpec("SEARCH", "CONTROLS.SEARCH", 'S', 50),
+            new MenuGridLayout.ControlSpec("PLAYER_ITEMS", "CONTROLS.PLAYER_ITEMS", 'M', 51),
+            new MenuGridLayout.ControlSpec("NEXT", "CONTROLS.NEXT", 'N', 53)
+    );
+
     private final AuctionBrowseRequest request;
     private final Map<Integer, AuctionListing> slotMappings = new HashMap<>();
     private AuctionPage renderedPage = new AuctionPage(List.of(), 1, 1, 0);
+    private MenuGridLayout activeLayout;
 
     public AuctionHouseBrowseMenu(
             UltimateDonutSmp2 plugin,
@@ -71,6 +82,8 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
     public void build(Player player) {
         clear();
         slotMappings.clear();
+        activeLayout = resolveLayout();
+        activeLayout.applyFiller(this);
 
         AuctionHouseManager manager = plugin.getAuctionHouseManager();
         AuctionBrowseRequest effective = new AuctionBrowseRequest(
@@ -82,8 +95,12 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
         manager.updateSession(player.getUniqueId(), effective);
         renderedPage = manager.browse(effective);
 
-        int slot = 0;
+        int listingIndex = 0;
         for (AuctionListing listing : renderedPage.listings()) {
+            int slot = activeLayout.contentSlotAt(listingIndex);
+            if (slot < 0) {
+                break;
+            }
             ItemStack display = AuctionHouseMenuSupport.createListingDisplay(
                     plugin,
                     manager,
@@ -115,12 +132,12 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
             }
             set(slot, display);
             slotMappings.put(slot, listing);
-            slot++;
+            listingIndex++;
         }
 
-        // Slot 45: Previous page Arrow (only if hasPrevious())
-        if (renderedPage.hasPrevious()) {
-            set(controlSlot("PREVIOUS", 45), control("PREVIOUS", Material.ARROW, "&fPrevious page",
+        // Slot 45: Previous page Arrow (only if hasPrevious() or overridden with COMMAND)
+        if (renderedPage.hasPrevious() || hasControlCommand("PREVIOUS")) {
+            activeLayout.place(this, "PREVIOUS", control("PREVIOUS", Material.ARROW, "&fPrevious page",
                     List.of("&7Go to page &f{page}"), "{page}", String.valueOf(renderedPage.page() - 1)));
         }
 
@@ -135,7 +152,7 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
                         List.of("&o&7Next option")
                 )
         );
-        set(controlSlot("FILTER", 47), AuctionHouseMenuSupport.controlUsingLore(
+        activeLayout.place(this, "FILTER", AuctionHouseMenuSupport.controlUsingLore(
                 plugin,
                 "GUI.BROWSE.CONTROLS.FILTER",
                 Material.HOPPER,
@@ -144,10 +161,10 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
         ));
 
         // Slot 48: Quick Buy (Ender Chest) matching Design/Auction/Main Gui or Menu/2.png
-        set(controlSlot("QUICK_BUY", 48), control("QUICK_BUY", Material.ENDER_CHEST, "&fQuick Buy", List.of("&o&7Open it")));
+        activeLayout.place(this, "QUICK_BUY", control("QUICK_BUY", Material.ENDER_CHEST, "&fQuick Buy", List.of("&o&7Open it")));
 
         // Slot 49: Auction (Anvil) matching Design/Auction/Main Gui or Menu/3.png
-        set(controlSlot("REFRESH", 49), control("REFRESH", Material.ANVIL, "&fAuction", List.of("&o&7Buy and sell items")));
+        activeLayout.place(this, "REFRESH", control("REFRESH", Material.ANVIL, "&fAuction", List.of("&o&7Buy and sell items")));
 
         // Slot 50: Search (Oak Sign) matching Design/Auction/Main Gui or Menu/4.png
         List<String> searchLore = new ArrayList<>(AuctionHouseMenuSupport.configList(
@@ -156,7 +173,7 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
                 List.of("&o&7Start a search")
         ));
         searchLore.addAll(ActiveSearch.lore(plugin, player, effective.search()));
-        set(controlSlot("SEARCH", 50), AuctionHouseMenuSupport.controlUsingLore(
+        activeLayout.place(this, "SEARCH", AuctionHouseMenuSupport.controlUsingLore(
                 plugin,
                 "GUI.BROWSE.CONTROLS.SEARCH",
                 Material.OAK_SIGN,
@@ -165,11 +182,11 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
         ));
 
         // Slot 51: My Listings (Chest) matching Design/Auction/Main Gui or Menu/5.png
-        set(controlSlot("PLAYER_ITEMS", 51), control("PLAYER_ITEMS", Material.CHEST, "&fMy Listings", List.of("&o&7Open it")));
+        activeLayout.place(this, "PLAYER_ITEMS", control("PLAYER_ITEMS", Material.CHEST, "&fMy Listings", List.of("&o&7Open it")));
 
-        // Slot 53: Next page Arrow (only if hasNext())
-        if (renderedPage.hasNext()) {
-            set(controlSlot("NEXT", 53), control("NEXT", Material.ARROW, "&fNext page",
+        // Slot 53: Next page Arrow (only if hasNext() or overridden with COMMAND)
+        if (renderedPage.hasNext() || hasControlCommand("NEXT")) {
+            activeLayout.place(this, "NEXT", control("NEXT", Material.ARROW, "&fNext page",
                     List.of("&7Go to page &f{page}"), "{page}", String.valueOf(renderedPage.page() + 1)));
         }
     }
@@ -210,22 +227,40 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
             return;
         }
 
-        if (slot == controlSlot("PREVIOUS", 45) && renderedPage.hasPrevious()) {
-            AuctionHouseSounds.pageTurn(player, plugin);
-            open(player, current.withPage(renderedPage.page() - 1), false);
-        } else if (slot == controlSlot("FILTER", 47)) {
+        MenuGridLayout layout = activeLayout != null ? activeLayout : resolveLayout();
+        if (layout.matchesControl("PREVIOUS", slot)) {
+            if (dispatchControlCommand("PREVIOUS", player)) {
+                return;
+            }
+            if (renderedPage.hasPrevious()) {
+                AuctionHouseSounds.pageTurn(player, plugin);
+                open(player, current.withPage(renderedPage.page() - 1), false);
+            }
+        } else if (layout.matchesControl("FILTER", slot)) {
+            if (dispatchControlCommand("FILTER", player)) {
+                return;
+            }
             AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.FILTER);
             open(player, current.withSort(nextSort(current.sort())), false);
-        } else if (slot == controlSlot("QUICK_BUY", 48)) {
+        } else if (layout.matchesControl("QUICK_BUY", slot)) {
+            if (dispatchControlCommand("QUICK_BUY", player)) {
+                return;
+            }
             QuickBuySounds.play(player, plugin, QuickBuySounds.OPEN);
             navigate(player, () -> new QuickBuyMenu(plugin).open(player));
-        } else if (slot == controlSlot("REFRESH", 49)) {
+        } else if (layout.matchesControl("REFRESH", slot)) {
+            if (dispatchControlCommand("REFRESH", player)) {
+                return;
+            }
             AuctionHouseSounds.play(player, plugin, AuctionHouseSounds.REFRESH);
             manager.refreshCache().thenRun(() -> plugin.getSpigotScheduler().runEntity(
                     player,
                     () -> open(player, current, false)
             ));
-        } else if (slot == controlSlot("SEARCH", 50)) {
+        } else if (layout.matchesControl("SEARCH", slot)) {
+            if (dispatchControlCommand("SEARCH", player)) {
+                return;
+            }
             if (clickType.isRightClick()) {
                 clearSearch(player, current);
                 return;
@@ -274,12 +309,20 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
                     .getConfigurationSection("GUI.BROWSE.SEARCH_SIGN");
             manager.startNavigating(player.getUniqueId());
             SignInputUtil.openFromConfig(plugin, player, signConfig, apply);
-        } else if (slot == controlSlot("PLAYER_ITEMS", 51)) {
+        } else if (layout.matchesControl("PLAYER_ITEMS", slot)) {
+            if (dispatchControlCommand("PLAYER_ITEMS", player)) {
+                return;
+            }
             AuctionHouseSounds.click(player, plugin);
             navigate(player, () -> new AuctionYourItemsMenu(plugin, AuctionYourItemsMenu.Origin.AUCTION).open(player));
-        } else if (slot == controlSlot("NEXT", 53) && renderedPage.hasNext()) {
-            AuctionHouseSounds.pageTurn(player, plugin);
-            open(player, current.withPage(renderedPage.page() + 1), false);
+        } else if (layout.matchesControl("NEXT", slot)) {
+            if (dispatchControlCommand("NEXT", player)) {
+                return;
+            }
+            if (renderedPage.hasNext()) {
+                AuctionHouseSounds.pageTurn(player, plugin);
+                open(player, current.withPage(renderedPage.page() + 1), false);
+            }
         }
     }
 
@@ -360,8 +403,32 @@ public final class AuctionHouseBrowseMenu extends BaseMenu {
                 : sorts.get((index + 1) % sorts.size());
     }
 
-    private int controlSlot(String key, int fallback) {
-        return AuctionHouseMenuSupport.slot(plugin, "GUI.BROWSE.CONTROLS." + key, fallback);
+    private MenuGridLayout resolveLayout() {
+        return MenuGridLayout.parse(
+                plugin.getConfigManager().getAuctionHouse().getConfigurationSection("GUI.BROWSE"),
+                CONTROL_SPECS
+        );
+    }
+
+    private boolean hasControlCommand(String key) {
+        return MenuButtonCommand.hasCommand(
+                plugin.getConfigManager().getAuctionHouse(),
+                "GUI.BROWSE.CONTROLS." + key + ".COMMAND"
+        );
+    }
+
+    private boolean dispatchControlCommand(String key, Player player) {
+        if (!hasControlCommand(key)) {
+            return false;
+        }
+        AuctionHouseSounds.click(player, plugin);
+        return MenuButtonCommand.dispatchIfConfigured(
+                this,
+                plugin,
+                player,
+                plugin.getConfigManager().getAuctionHouse(),
+                "GUI.BROWSE.CONTROLS." + key + ".COMMAND"
+        );
     }
 
     private ItemStack control(

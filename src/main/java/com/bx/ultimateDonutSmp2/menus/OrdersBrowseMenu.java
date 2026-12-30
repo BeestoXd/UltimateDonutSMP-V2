@@ -13,10 +13,13 @@ import java.util.Locale;
 
 public class OrdersBrowseMenu extends BaseMenu {
 
+    public static final List<MenuGridLayout.ControlSpec> CONTROL_SPECS = OrdersMenuSupport.NAVIGATION_SPECS;
+
     private final int page;
     private final OrderSort sortMode;
     private final String categoryFilter;
     private final String query;
+    private MenuGridLayout activeLayout;
 
     public OrdersBrowseMenu(UltimateDonutSmp2 plugin, int page, OrderSort sortMode, String categoryFilter) {
         this(plugin, page, sortMode, categoryFilter, "");
@@ -33,6 +36,8 @@ public class OrdersBrowseMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
+        activeLayout = OrdersMenuSupport.browseLayout(plugin);
+        activeLayout.applyFiller(this);
 
         OrdersManager manager = plugin.getOrdersManager();
         OrderUiState state = manager.getUiState(player.getUniqueId());
@@ -42,12 +47,18 @@ public class OrdersBrowseMenu extends BaseMenu {
         state.search(query);
 
         List<Order> orders = visibleOrders();
-        int itemsPerPage = Math.min(45, manager.getBrowseItemsPerPage());
-        int startIndex = (page - 1) * itemsPerPage;
+        int itemsPerPage = activeLayout.isActive()
+                ? activeLayout.contentSlots().size()
+                : Math.min(45, manager.getBrowseItemsPerPage());
+        int startIndex = (page - 1) * Math.max(1, itemsPerPage);
         int endIndex = Math.min(orders.size(), startIndex + itemsPerPage);
-        for (int slot = 0; slot < itemsPerPage; slot++) {
-            int orderIndex = startIndex + slot;
+        for (int index = 0; index < itemsPerPage; index++) {
+            int orderIndex = startIndex + index;
             if (orderIndex >= endIndex) {
+                break;
+            }
+            int slot = activeLayout.contentSlotAt(index);
+            if (slot < 0) {
                 break;
             }
             Order order = orders.get(orderIndex);
@@ -61,6 +72,7 @@ public class OrdersBrowseMenu extends BaseMenu {
 
         OrdersMenuSupport.placeNavigation(
                 this,
+                activeLayout,
                 player,
                 true,
                 false,
@@ -74,22 +86,26 @@ public class OrdersBrowseMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
+        MenuGridLayout layout = activeLayout != null ? activeLayout : OrdersMenuSupport.browseLayout(plugin);
         OrdersManager manager = plugin.getOrdersManager();
         List<Order> orders = visibleOrders();
-        int itemsPerPage = Math.min(45, manager.getBrowseItemsPerPage());
+        int itemsPerPage = layout.isActive()
+                ? layout.contentSlots().size()
+                : Math.min(45, manager.getBrowseItemsPerPage());
         boolean hasNext = hasNextPage(orders.size(), itemsPerPage);
 
         if (OrdersMenuSupport.handleNavigationClick(
-                this, player, slot, clickType, page, page > 1, hasNext,
+                this, layout, player, slot, clickType, page, page > 1, hasNext,
                 sortMode, categoryFilter, query, false
         )) {
             return;
         }
-        if (slot < 0 || slot >= itemsPerPage) {
+        int contentIndex = layout.contentIndexForSlot(slot);
+        if (contentIndex < 0 || contentIndex >= itemsPerPage) {
             return;
         }
 
-        int orderIndex = ((page - 1) * itemsPerPage) + slot;
+        int orderIndex = ((page - 1) * Math.max(1, itemsPerPage)) + contentIndex;
         if (orderIndex >= orders.size()) {
             return;
         }

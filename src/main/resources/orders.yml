@@ -130,28 +130,42 @@ GUI:
     # true shows the item with its normal name, the price each and how much was delivered. false adds
     # when the order expires and names the enchantments one by one
     SHORT_ENTRIES: true
+    # Material used for X filler slots when LAYOUT is set (use AIR to leave X slots empty)
+    FILLER-MATERIAL: LIGHT_GRAY_STAINED_GLASS_PANE
+    # Optional 9-character-per-row layout grid (leave empty to use numeric SLOT values below).
+    # Symbols: I or . = order slot, X = filler (FILLER-MATERIAL), space or - = empty slot.
+    # Default button letters: P=PREV, F=FILTER, H=SHARD_SHOP, O=INFO, S=SEARCH, M=MY_ORDERS, N=NEXT.
+    # Set SYMBOL on any button below to pick your own letter, and COMMAND to run a command on click.
+    LAYOUT: []
     BUTTONS:
       PREV:
         SLOT: 45
         MATERIAL: ARROW
+        COMMAND: ''
       FILTER:
         SLOT: 47
         MATERIAL: HOPPER
+        COMMAND: ''
       SHARD_SHOP:
         SLOT: 48
         MATERIAL: AMETHYST_SHARD
+        COMMAND: ''
       INFO:
         SLOT: 49
         MATERIAL: BOOK
+        COMMAND: ''
       SEARCH:
         SLOT: 50
         MATERIAL: SPYGLASS
+        COMMAND: ''
       MY_ORDERS:
         SLOT: 51
         MATERIAL: CHEST
+        COMMAND: ''
       NEXT:
         SLOT: 53
         MATERIAL: ARROW
+        COMMAND: ''
   MY_ORDERS:
     TITLE: 'Orders -> Your Orders'
     SIZE: 54
@@ -160,6 +174,8 @@ GUI:
     DONUT_PLUS_SLOTS: 45
     # Page 2 fills all five content rows with Donut++ locks (Design/Orders/Your Orders/Next Page).
     PLUS_PAGE_SLOTS: 45
+    FILLER-MATERIAL: LIGHT_GRAY_STAINED_GLASS_PANE
+    LAYOUT: []
     BUTTONS:
       NEW:
         SLOT: 4

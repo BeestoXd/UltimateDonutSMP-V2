@@ -60,11 +60,21 @@ public class QuickBuyMenu extends BaseMenu {
     private static final int EDIT_SLOT = 53;
     private static final int QUICK_BUY_SLOTS = 45;
 
+    public static final List<MenuGridLayout.ControlSpec> CONTROL_SPECS = List.of(
+            new MenuGridLayout.ControlSpec("FILTER", "BUTTONS.FILTER", 'F', FILTER_SLOT),
+            new MenuGridLayout.ControlSpec("REFRESH", "BUTTONS.REFRESH", 'R', REFRESH_SLOT),
+            new MenuGridLayout.ControlSpec("AUCTION", "BUTTONS.AUCTION", 'A', AUCTION_SLOT),
+            new MenuGridLayout.ControlSpec("SEARCH", "BUTTONS.SEARCH", 'S', SEARCH_SLOT),
+            new MenuGridLayout.ControlSpec("YOUR-ITEMS", "BUTTONS.YOUR-ITEMS", 'M', YOUR_ITEMS_SLOT),
+            new MenuGridLayout.ControlSpec("EDIT", "BUTTONS.EDIT", 'E', EDIT_SLOT)
+    );
+
     private Filter filter = Filter.DEFAULT;
     private boolean editMode = false;
     private String searchQuery = "";
     private final Set<Integer> markedForRemoval = new HashSet<>();
     private final Map<Integer, QuickBuyEntry> currentEntries = new HashMap<>();
+    private MenuGridLayout activeLayout;
 
     public QuickBuyMenu(UltimateDonutSmp2 plugin) {
         super(plugin, getMenuTitle(plugin), getMenuSize(plugin));
@@ -82,7 +92,10 @@ public class QuickBuyMenu extends BaseMenu {
             return DEFAULT_SIZE;
         }
         int configured = plugin.getConfigManager().getShop().getInt("QUICK-BUY.SIZE", DEFAULT_SIZE);
-        return normalizeSize(configured);
+        return MenuGridLayout.resolveSize(
+                plugin.getConfigManager().getShop().getConfigurationSection("QUICK-BUY"),
+                normalizeSize(configured)
+        );
     }
 
     private static String getMenuTitle(UltimateDonutSmp2 plugin) {
@@ -97,7 +110,10 @@ public class QuickBuyMenu extends BaseMenu {
         return size - (size % 9);
     }
 
-    private int quickBuySlots() {
+    private int quickBuySlots(MenuGridLayout layout) {
+        if (layout != null && layout.isActive()) {
+            return Math.min(QUICK_BUY_SLOTS, layout.contentSlots().size());
+        }
         return Math.max(0, Math.min(QUICK_BUY_SLOTS, (inventory != null ? inventory.getSize() : getMenuSize(plugin)) - 9));
     }
 
@@ -105,10 +121,12 @@ public class QuickBuyMenu extends BaseMenu {
     public void build(Player player) {
         clear();
         currentEntries.clear();
+        activeLayout = resolveLayout();
+        activeLayout.applyFiller(this);
         Map<Integer, QuickBuyEntry> stored = plugin.getShopManager().getQuickBuyEntries(player.getUniqueId());
 
         List<QuickBuyEntry> displayList = new ArrayList<>();
-        int itemSlots = quickBuySlots();
+        int itemSlots = quickBuySlots(activeLayout);
         for (int slot = 0; slot < itemSlots; slot++) {
             QuickBuyEntry entry = stored.get(slot);
             if (entry != null && !entry.isEmpty()) {
@@ -133,21 +151,29 @@ public class QuickBuyMenu extends BaseMenu {
         }
 
         if (filter == Filter.DEFAULT) {
-            for (int slot = 0; slot < itemSlots; slot++) {
-                QuickBuyEntry entry = stored.get(slot);
+            for (int index = 0; index < itemSlots; index++) {
+                int invSlot = activeLayout.contentSlotAt(index);
+                if (invSlot < 0) {
+                    break;
+                }
+                QuickBuyEntry entry = stored.get(index);
                 if (entry != null && !entry.isEmpty()
                         && (searchQuery.isBlank() || itemName(entry.material()).toLowerCase(Locale.ROOT).contains(searchQuery.toLowerCase(Locale.ROOT)))) {
-                    renderSlot(player, slot, entry);
+                    renderSlot(player, invSlot, entry);
                 } else {
-                    renderEmptySlot(slot);
+                    renderEmptySlot(invSlot);
                 }
             }
         } else {
-            for (int i = 0; i < itemSlots; i++) {
-                if (i < displayList.size()) {
-                    renderSlot(player, i, displayList.get(i));
+            for (int index = 0; index < itemSlots; index++) {
+                int invSlot = activeLayout.contentSlotAt(index);
+                if (invSlot < 0) {
+                    break;
+                }
+                if (index < displayList.size()) {
+                    renderSlot(player, invSlot, displayList.get(index));
                 } else {
-                    renderEmptySlot(i);
+                    renderEmptySlot(invSlot);
                 }
             }
         }
@@ -209,9 +235,9 @@ public class QuickBuyMenu extends BaseMenu {
 
     private void buildBottomRow(Player player) {
         var shopCfg = plugin.getConfigManager().getShop();
+        MenuGridLayout layout = activeLayout != null ? activeLayout : resolveLayout();
 
         // Filter button
-        int filterSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.FILTER.SLOT", FILTER_SLOT);
         Material filterMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.FILTER.MATERIAL", "HOPPER"));
         String filterName = shopCfg.getString("QUICK-BUY.BUTTONS.FILTER.NAME", "&fFilter");
         List<String> filterLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.FILTER.LORE", List.of("&o&7Next option")));
@@ -220,41 +246,36 @@ public class QuickBuyMenu extends BaseMenu {
             filterLore.add((f == filter ? "&f• " : "&8• ")
                     + shopCfg.getString("QUICK-BUY.BUTTONS.FILTER.OPTIONS." + f.name(), f.getDisplayName()));
         }
-        set(filterSlot, ItemUtils.createItem(filterMat, filterName, filterLore));
+        layout.place(this, "FILTER", ItemUtils.createItem(filterMat, filterName, filterLore));
 
         // Ender Chest (Quick Buy / Refresh)
-        int refreshSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.REFRESH.SLOT", REFRESH_SLOT);
         Material refreshMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.REFRESH.MATERIAL", "ENDER_CHEST"));
         String refreshName = shopCfg.getString("QUICK-BUY.BUTTONS.REFRESH.NAME", "&fQuick Buy");
         List<String> refreshLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.REFRESH.LORE", List.of("&o&7Load the prices again"));
-        set(refreshSlot, ItemUtils.createItem(refreshMat, refreshName, refreshLore));
+        layout.place(this, "REFRESH", ItemUtils.createItem(refreshMat, refreshName, refreshLore));
 
         // Anvil (Auction)
-        int auctionSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.AUCTION.SLOT", AUCTION_SLOT);
         Material auctionMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.AUCTION.MATERIAL", "ANVIL"));
         String auctionName = shopCfg.getString("QUICK-BUY.BUTTONS.AUCTION.NAME", "&fAuction");
         List<String> auctionLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.AUCTION.LORE", List.of("&o&7Open it"));
-        set(auctionSlot, ItemUtils.createItem(auctionMat, auctionName, auctionLore));
+        layout.place(this, "AUCTION", ItemUtils.createItem(auctionMat, auctionName, auctionLore));
 
         // Sign (Search)
-        int searchSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
         Material searchMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.SEARCH.MATERIAL", "OAK_SIGN"));
         String searchName = shopCfg.getString("QUICK-BUY.BUTTONS.SEARCH.NAME", "&fSearch");
         List<String> searchLore = new ArrayList<>(ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.SEARCH.LORE", List.of("&o&7Start a search")));
         searchLore.addAll(ActiveSearch.lore(plugin, player, searchQuery, ItemUtils.readLore(
                 shopCfg, "QUICK-BUY.BUTTONS.SEARCH.ACTIVE-QUERY-LORE",
                 List.of("&7Current: &e{query}", "&8Right-click to clear"))));
-        set(searchSlot, ItemUtils.createItem(searchMat, searchName, searchLore));
+        layout.place(this, "SEARCH", ItemUtils.createItem(searchMat, searchName, searchLore));
 
         // Chest (My Listings)
-        int yourItemsSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.YOUR-ITEMS.SLOT", YOUR_ITEMS_SLOT);
         Material yourItemsMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.YOUR-ITEMS.MATERIAL", "CHEST"));
         String yourItemsName = shopCfg.getString("QUICK-BUY.BUTTONS.YOUR-ITEMS.NAME", "&fMy Listings");
         List<String> yourItemsLore = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.YOUR-ITEMS.LORE", List.of("&o&7Open it"));
-        set(yourItemsSlot, ItemUtils.createItem(yourItemsMat, yourItemsName, yourItemsLore));
+        layout.place(this, "YOUR-ITEMS", ItemUtils.createItem(yourItemsMat, yourItemsName, yourItemsLore));
 
         // Stick (Edit)
-        int editSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.EDIT.SLOT", EDIT_SLOT);
         Material editMat = ItemUtils.parseMaterial(shopCfg.getString("QUICK-BUY.BUTTONS.EDIT.MATERIAL", "STICK"));
         String editName = shopCfg.getString("QUICK-BUY.BUTTONS.EDIT.NAME", "&fEdit");
         List<String> editNormal = ItemUtils.readLore(shopCfg, "QUICK-BUY.BUTTONS.EDIT.LORE-NORMAL", List.of("&o&7Change what is in here"));
@@ -265,27 +286,27 @@ public class QuickBuyMenu extends BaseMenu {
                 editMode ? editEditing : editNormal
         );
         ItemUtils.setGlint(stick, true);
-        set(editSlot, stick);
+        layout.place(this, "EDIT", stick);
     }
 
     @Override
     public void handleClick(int slot, Player player, ClickType clickType) {
-        var shopCfg = plugin.getConfigManager().getShop();
-        int filterSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.FILTER.SLOT", FILTER_SLOT);
-        int refreshSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.REFRESH.SLOT", REFRESH_SLOT);
-        int auctionSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.AUCTION.SLOT", AUCTION_SLOT);
-        int searchSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
-        int yourItemsSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.YOUR-ITEMS.SLOT", YOUR_ITEMS_SLOT);
-        int editSlot = shopCfg.getInt("QUICK-BUY.BUTTONS.EDIT.SLOT", EDIT_SLOT);
+        MenuGridLayout layout = activeLayout != null ? activeLayout : resolveLayout();
 
-        if (slot == filterSlot) {
+        if (layout.matchesControl("FILTER", slot)) {
+            if (dispatchButtonCommand("FILTER", player)) {
+                return;
+            }
             QuickBuySounds.play(player, plugin, QuickBuySounds.FILTER);
             filter = filter.next();
             build(player);
             return;
         }
 
-        if (slot == refreshSlot) {
+        if (layout.matchesControl("REFRESH", slot)) {
+            if (dispatchButtonCommand("REFRESH", player)) {
+                return;
+            }
             QuickBuySounds.play(player, plugin, QuickBuySounds.REFRESH);
             if (plugin.getAuctionHouseManager() != null) {
                 plugin.getAuctionHouseManager().refreshCache().thenRun(() ->
@@ -296,13 +317,19 @@ public class QuickBuyMenu extends BaseMenu {
             return;
         }
 
-        if (slot == auctionSlot) {
+        if (layout.matchesControl("AUCTION", slot)) {
+            if (dispatchButtonCommand("AUCTION", player)) {
+                return;
+            }
             click(player);
             new AuctionHouseBrowseMenu(plugin, 1, AuctionHouseManager.AuctionSort.NEWEST).open(player);
             return;
         }
 
-        if (slot == searchSlot) {
+        if (layout.matchesControl("SEARCH", slot)) {
+            if (dispatchButtonCommand("SEARCH", player)) {
+                return;
+            }
             if (clickType.isRightClick() && !searchQuery.isBlank()) {
                 QuickBuySounds.play(player, plugin, QuickBuySounds.SEARCH);
                 searchQuery = "";
@@ -337,13 +364,19 @@ public class QuickBuyMenu extends BaseMenu {
             return;
         }
 
-        if (slot == yourItemsSlot) {
+        if (layout.matchesControl("YOUR-ITEMS", slot)) {
+            if (dispatchButtonCommand("YOUR-ITEMS", player)) {
+                return;
+            }
             click(player);
             new AuctionYourItemsMenu(plugin, AuctionYourItemsMenu.Origin.SHOP).open(player);
             return;
         }
 
-        if (slot == editSlot) {
+        if (layout.matchesControl("EDIT", slot)) {
+            if (dispatchButtonCommand("EDIT", player)) {
+                return;
+            }
             if (editMode) {
                 QuickBuySounds.play(player, plugin, QuickBuySounds.SAVE);
                 for (int removedSlot : markedForRemoval) {
@@ -359,7 +392,8 @@ public class QuickBuyMenu extends BaseMenu {
             return;
         }
 
-        if (slot >= 0 && slot < quickBuySlots()) {
+        int logicalSlot = layout.contentIndexForSlot(slot);
+        if (logicalSlot >= 0 && logicalSlot < quickBuySlots(layout)) {
             QuickBuyEntry entry = currentEntries.get(slot);
             if (editMode) {
                 if (entry != null && !entry.isEmpty()) {
@@ -373,7 +407,7 @@ public class QuickBuyMenu extends BaseMenu {
                     build(player);
                 } else {
                     click(player);
-                    openItemPicker(player, slot);
+                    openItemPicker(player, logicalSlot);
                 }
                 return;
             }
@@ -381,11 +415,33 @@ public class QuickBuyMenu extends BaseMenu {
             // Normal mode
             if (entry == null || entry.isEmpty()) {
                 click(player);
-                openItemPicker(player, slot);
+                openItemPicker(player, logicalSlot);
             } else {
                 executeBuy(player, entry);
             }
         }
+    }
+
+    private MenuGridLayout resolveLayout() {
+        return MenuGridLayout.parse(
+                plugin.getConfigManager().getShop().getConfigurationSection("QUICK-BUY"),
+                CONTROL_SPECS
+        );
+    }
+
+    private boolean dispatchButtonCommand(String key, Player player) {
+        String path = "QUICK-BUY.BUTTONS." + key + ".COMMAND";
+        if (!MenuButtonCommand.hasCommand(plugin.getConfigManager().getShop(), path)) {
+            return false;
+        }
+        click(player);
+        return MenuButtonCommand.dispatchIfConfigured(
+                this,
+                plugin,
+                player,
+                plugin.getConfigManager().getShop(),
+                path
+        );
     }
 
     private void executeBuy(Player player, QuickBuyEntry entry) {

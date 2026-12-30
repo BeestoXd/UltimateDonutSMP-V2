@@ -1695,6 +1695,8 @@ TPA-PROMPT-MENU:
 | `BOUNTY-BOARD-MENU.TITLE` | `string` | Any text | `&8Bounties (Page {page})` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `BOUNTY-BOARD-MENU.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `BOUNTY-BOARD-MENU.ENTRIES-PER-PAGE` | `integer` | Any integer | `45` | Entries per page. |
+| `BOUNTY-BOARD-MENU.FILLER-MATERIAL` | `string` | Bukkit `Material` | `LIGHT_GRAY_STAINED_GLASS_PANE` | Material rendered on `X` slots when `BOUNTY-BOARD-MENU.LAYOUT` is configured. |
+| `BOUNTY-BOARD-MENU.LAYOUT` | `list` | Up to 6 nine-character row strings | `[]` | Optional letter-grid layout. `I` or `.` marks bounty head slots, `X` marks filler, and control letters (`P`, `S`, `R`, `F`, `N`, or each button's `SYMBOL`) place buttons. |
 
 ### Entry schema (6 entries)
 
@@ -1719,6 +1721,8 @@ Each entry under `BOUNTY-BOARD-MENU` is keyed by a name you choose, and every en
 | `SLOT` | `integer` | Any integer | Optional (5/6) | Inventory slot, `0` is the top-left cell. |
 | `LORE-AMOUNT` | `list` | A list of values | Optional (1/6) | The lore amount list. |
 | `LORE-RECENT` | `list` | A list of values | Optional (1/6) | The lore recent list. |
+| `SYMBOL` | `string` | Single character | Optional | Custom letter used for this button when `BOUNTY-BOARD-MENU.LAYOUT` is configured. |
+| `COMMAND` | `string` | Command string | Optional | Runs a command instead of the built-in action when clicked. Supports `[player]` (default), `[console]`, `{player}`, and `%player%`. |
 
 <details>
 <summary>Default <code>BOUNTY-BOARD-MENU</code> block as shipped</summary>
