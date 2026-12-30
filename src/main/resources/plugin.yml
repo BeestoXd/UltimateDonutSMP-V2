@@ -132,8 +132,8 @@ commands:
     permission: ultimatedonutsmp2.command.rtpq
     permission-message: "&cYou do not have permission to use /rtpq."
   shop:
-    description: Open the shop
-    usage: /shop [reload]
+    description: Open or manage the shop
+    usage: /shop [legacy|reload|additem|addpage|setsize|addcommand]
     permission: ultimatedonutsmp2.command.shop
     permission-message: "&cYou do not have permission to use /shop."
   quickbuy:
@@ -991,7 +991,7 @@ permissions:
     description: Set player balances
     default: op
   ultimatedonutsmp2.admin.shop:
-    description: Reload and validate shop settings
+    description: Manage and reload shop settings, pages, and items
     default: op
   ultimatedonutsmp2.admin.orders:
     description: Reload and manage Orders settings

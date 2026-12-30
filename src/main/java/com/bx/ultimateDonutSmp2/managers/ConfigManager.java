@@ -558,9 +558,11 @@ public class ConfigManager {
         Set<String> writtenPaths = Set.copyOf(YamlLines.index(currentLines).keySet());
         Set<String> removed = findRemovedEntries(resourceName, current, bundledDefault, writtenPaths);
         removedEntries.put(resourceName, removed);
+        Set<String> missingShopRoots = missingShopCategoryRoots(resourceName, current, writtenPaths, bundledDefault);
 
         for (String path : bundledDefault.getKeys(true)) {
-            if (isUserManagedBundledPath(resourceName, path)
+            boolean allowMissingShopRoot = missingShopRoots.contains(path);
+            if ((!allowMissingShopRoot && isUserManagedBundledPath(resourceName, path))
                     || isUnderAnyPath(insertedSubtrees, path)
                     || removed.contains(path)
                     || isUnderAnyPath(removed, path)
@@ -588,6 +590,50 @@ public class ConfigManager {
         }
 
         return changes;
+    }
+
+    /**
+     * Older {@code shop.yml} files predate the legacy category shop. When {@code CATEGORIES} is
+     * completely absent, install {@code CATEGORIES} and its bundled category pages once. Once
+     * {@code CATEGORIES} exists in the file, every category and page stays admin-owned so deleted
+     * defaults never come back.
+     */
+    private static Set<String> missingShopCategoryRoots(
+            String resourceName,
+            YamlConfiguration current,
+            Set<String> writtenPaths,
+            YamlConfiguration bundledDefault
+    ) {
+        if (!"shop.yml".equals(resourceName)
+                || current.contains("CATEGORIES", true)
+                || writtenPaths.contains("CATEGORIES")) {
+            return Set.of();
+        }
+        ConfigurationSection bundledCategories = bundledDefault.getConfigurationSection("CATEGORIES");
+        if (bundledCategories == null) {
+            return Set.of();
+        }
+
+        Set<String> roots = new HashSet<>();
+        roots.add("CATEGORIES");
+        for (String key : bundledCategories.getKeys(false)) {
+            ConfigurationSection category = bundledCategories.getConfigurationSection(key);
+            if (category == null) {
+                continue;
+            }
+            String opensPage = category.getString("OPENS-PAGE");
+            if (opensPage == null || opensPage.isBlank()) {
+                continue;
+            }
+            String pageSection = opensPage.replace("{", "").replace("}", "").trim();
+            if (!pageSection.isEmpty()
+                    && bundledDefault.isConfigurationSection(pageSection)
+                    && !current.contains(pageSection, true)
+                    && !writtenPaths.contains(pageSection)) {
+                roots.add(pageSection);
+            }
+        }
+        return roots;
     }
 
     /**

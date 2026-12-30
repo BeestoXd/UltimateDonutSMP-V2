@@ -261,7 +261,7 @@ public class PurchaseShopMenu extends BaseMenu {
         if (plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null || item == null) {
             return null;
         }
-        return plugin.getConfigManager().getShop().getConfigurationSection(item.menuSection() + "." + item.key());
+        return plugin.getShopManager().findItemSection(item);
     }
 
     private void buildCancelButton() {

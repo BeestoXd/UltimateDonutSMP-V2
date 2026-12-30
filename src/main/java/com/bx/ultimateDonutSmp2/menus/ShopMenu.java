@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.BedrockScreens;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.ShopManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -22,12 +23,21 @@ import java.util.Set;
 
 public class ShopMenu extends BaseMenu {
 
+    private static final String CTRL_BACK = "BACK";
+    private static final String CTRL_FAVORITES = "FAVORITES";
+    private static final String CTRL_FIRST = "FIRST_PAGE";
+    private static final String CTRL_PREV = "PREV_PAGE";
+    private static final String CTRL_INFO = "PAGE_INFO";
+    private static final String CTRL_NEXT = "NEXT_PAGE";
+    private static final String CTRL_LAST = "LAST_PAGE";
+
     private final boolean mainMenu;
     private final boolean favoritesMenu;
     private final String menuSection;
     private final Map<Integer, ShopManager.ShopCategory> slotCategories = new HashMap<>();
     private final Map<Integer, ShopManager.ShopItem> slotItems = new HashMap<>();
     private final Map<Integer, ShopManager.AuctionQuote> slotQuotes = new HashMap<>();
+    private MenuGridLayout activeLayout;
     private int page;
     private int totalPages = 1;
     private boolean hasPreviousPage;
@@ -64,7 +74,12 @@ public class ShopMenu extends BaseMenu {
     @Override
     public void build(Player player) {
         clear();
-        fill("SHOP-MENU", Material.GRAY_STAINED_GLASS_PANE);
+        activeLayout = resolveLayout();
+        if (activeLayout.isActive()) {
+            activeLayout.applyFiller(this);
+        } else {
+            fill(resolveFillerMaterial());
+        }
         slotCategories.clear();
         slotItems.clear();
         slotQuotes.clear();
@@ -83,7 +98,7 @@ public class ShopMenu extends BaseMenu {
             return;
         }
 
-        if (slot == getBackSlot()) {
+        if (isBackSlot(slot)) {
             click(player);
             new ShopMenu(plugin).open(player);
             return;
@@ -130,40 +145,85 @@ public class ShopMenu extends BaseMenu {
     }
 
     private void handleMainClick(int slot, Player player) {
-        int favoritesSlot = config().getInt("SHOP-GUI.FAVORITES.BUTTON.SLOT", 26);
-        if (favoritesEnabled() && slot == favoritesSlot) {
+        if (favoritesEnabled() && isFavoritesSlot(slot)) {
             click(player);
             new ShopMenu(plugin, true, 0).open(player);
             return;
         }
 
+        if (totalPages > 1 && handlePageClick(slot, player)) {
+            return;
+        }
+
         ShopManager.ShopCategory category = slotCategories.get(slot);
-        if (category != null) {
-            click(player);
-            new ShopMenu(plugin, category.menuSection(), 0).open(player);
+        if (category == null) {
+            return;
+        }
+
+        click(player);
+        if (category.hasCommands()) {
+            dispatchCategoryCommands(player, category.commands());
+            return;
+        }
+        new ShopMenu(plugin, category.menuSection(), 0).open(player);
+    }
+
+    private void dispatchCategoryCommands(Player player, List<String> commands) {
+        List<MenuButtonCommand.ParsedCommand> parsedCommands = new ArrayList<>();
+        for (String raw : commands) {
+            if (raw == null || raw.isBlank()) {
+                continue;
+            }
+            String normalized = raw
+                    .replace("{username}", player.getName())
+                    .replace("%username%", player.getName());
+            MenuButtonCommand.ParsedCommand parsed = MenuButtonCommand.parse(normalized, player.getName());
+            if (parsed != null) {
+                parsedCommands.add(parsed);
+            }
+        }
+        if (parsedCommands.isEmpty()) {
+            return;
+        }
+
+        close(player);
+        Runnable dispatch = () -> {
+            for (MenuButtonCommand.ParsedCommand parsed : parsedCommands) {
+                if (parsed.console()) {
+                    plugin.getSpigotScheduler().dispatchConsoleCommand(parsed.command());
+                } else if (player.isOnline()) {
+                    plugin.getSpigotScheduler().dispatchPlayerCommand(player, parsed.command());
+                }
+            }
+        };
+        BedrockScreens screens = plugin.getBedrockScreens();
+        if (screens != null) {
+            screens.afterScreen(player, dispatch);
+        } else {
+            dispatch.run();
         }
     }
 
     private boolean handlePageClick(int slot, Player player) {
-        if (slot == getFirstPageSlot() && hasPreviousPage) {
+        if (isControlSlot(CTRL_FIRST, slot, getFirstPageSlot()) && hasPreviousPage) {
             playPageTurn(player);
             page = 0;
             build(player);
             return true;
         }
-        if (slot == getPreviousPageSlot() && hasPreviousPage) {
+        if (isControlSlot(CTRL_PREV, slot, getPreviousPageSlot()) && hasPreviousPage) {
             playPageTurn(player);
             page--;
             build(player);
             return true;
         }
-        if (slot == getNextPageSlot() && hasNextPage) {
+        if (isControlSlot(CTRL_NEXT, slot, getNextPageSlot()) && hasNextPage) {
             playPageTurn(player);
             page++;
             build(player);
             return true;
         }
-        if (slot == getLastPageSlot() && hasNextPage) {
+        if (isControlSlot(CTRL_LAST, slot, getLastPageSlot()) && hasNextPage) {
             playPageTurn(player);
             page = totalPages - 1;
             build(player);
@@ -174,36 +234,114 @@ public class ShopMenu extends BaseMenu {
 
     private void buildMainMenu(Player player) {
         List<ShopManager.ShopCategory> categories = plugin.getShopManager().loadCategories();
-        for (ShopManager.ShopCategory category : categories) {
-            set(category.slot(), ItemUtils.createItem(
-                    category.material(),
-                    plugin.getCurrencyManager().applyStaticPlaceholders(category.displayName()),
-                    plugin.getCurrencyManager().applyStaticPlaceholders(category.lore())
-            ));
-            slotCategories.put(category.slot(), category);
+        if (favoritesEnabled()) {
+            buildFavoritesControl(player);
         }
 
-        if (categories.isEmpty()) {
+        int configuredPages = Math.max(0, config().getInt("CATEGORIES.PAGES", 0));
+        int maxExplicitPage = categories.stream().mapToInt(ShopManager.ShopCategory::page).max().orElse(0);
+        boolean explicitPaging = configuredPages > 1 || maxExplicitPage > 0;
+
+        if (categories.isEmpty() && !explicitPaging) {
+            totalPages = 1;
+            hasPreviousPage = false;
+            hasNextPage = false;
             set(inventory.getSize() / 2, ItemUtils.createItem(
                     Material.BARRIER,
                     text("SHOP-GUI.EMPTY.CATEGORIES.NAME", "&cNo shop categories"),
                     textList("SHOP-GUI.EMPTY.CATEGORIES.LORE", List.of("&7No enabled categories are configured."))
             ));
+            return;
         }
 
-        if (favoritesEnabled()) {
-            buildFavoritesControl(player);
+        if (explicitPaging) {
+            totalPages = Math.max(1, Math.max(configuredPages, maxExplicitPage));
+            if (page >= totalPages) {
+                page = totalPages - 1;
+            }
+            hasPreviousPage = page > 0;
+            hasNextPage = page < totalPages - 1;
+
+            int currentPageNumber = page + 1;
+            List<ShopManager.ShopCategory> pageCategories = categories.stream()
+                    .filter(category -> (category.page() > 0 ? category.page() : 1) == currentPageNumber)
+                    .toList();
+
+            if (!activeLayout.isActive() && canUseConfiguredCategorySlots(pageCategories)) {
+                for (ShopManager.ShopCategory category : pageCategories) {
+                    renderCategory(category.slot(), category);
+                }
+            } else {
+                int[] contentSlots = getHubContentSlots(totalPages > 1);
+                for (int index = 0; index < Math.min(contentSlots.length, pageCategories.size()); index++) {
+                    renderCategory(contentSlots[index], pageCategories.get(index));
+                }
+            }
+
+            if (totalPages > 1) {
+                buildPageButtons(categories.size());
+            }
+            return;
         }
+
+        if (!activeLayout.isActive() && canUseConfiguredCategorySlotsSinglePage(categories)) {
+            totalPages = 1;
+            hasPreviousPage = false;
+            hasNextPage = false;
+            for (ShopManager.ShopCategory category : categories) {
+                renderCategory(category.slot(), category);
+            }
+            return;
+        }
+
+        int[] contentSlots = getHubContentSlots(true);
+        if (contentSlots.length == 0) {
+            totalPages = 1;
+            hasPreviousPage = false;
+            hasNextPage = false;
+            return;
+        }
+        int itemsPerPage = Math.max(1, Math.min(contentSlots.length, getConfiguredItemsPerPage(contentSlots.length)));
+        totalPages = Math.max(1, (int) Math.ceil(categories.size() / (double) itemsPerPage));
+        if (page >= totalPages) {
+            page = totalPages - 1;
+        }
+        hasPreviousPage = page > 0;
+        hasNextPage = page < totalPages - 1;
+
+        int startIndex = page * itemsPerPage;
+        int endIndex = Math.min(startIndex + itemsPerPage, categories.size());
+        for (int index = startIndex; index < endIndex; index++) {
+            renderCategory(contentSlots[index - startIndex], categories.get(index));
+        }
+
+        if (totalPages > 1) {
+            buildPageButtons(categories.size());
+        }
+    }
+
+    private void renderCategory(int slot, ShopManager.ShopCategory category) {
+        set(slot, ItemUtils.createItem(
+                category.material(),
+                plugin.getCurrencyManager().applyStaticPlaceholders(category.displayName()),
+                plugin.getCurrencyManager().applyStaticPlaceholders(category.lore())
+        ));
+        slotCategories.put(slot, category);
     }
 
     private void buildFavoritesControl(Player player) {
         String path = "SHOP-GUI.FAVORITES.BUTTON";
         int count = plugin.getShopManager().getPreference(player.getUniqueId()).favorites().size();
-        set(config().getInt(path + ".SLOT", 26), ItemUtils.createItem(
+        ItemStack icon = ItemUtils.createItem(
                 ItemUtils.parseMaterial(config().getString(path + ".MATERIAL", "NETHER_STAR")),
                 replace(config().getString(path + ".NAME", "&eFavorite items"), "{count}", String.valueOf(count)),
                 replace(config().getStringList(path + ".LORE"), "{count}", String.valueOf(count))
-        ));
+        );
+        if (activeLayout.isActive()) {
+            activeLayout.place(this, CTRL_FAVORITES, icon);
+        } else {
+            set(getFavoritesSlot(), icon);
+        }
     }
 
     private void buildItemsMenu(Player player) {
@@ -212,7 +350,14 @@ public class ShopMenu extends BaseMenu {
                 : plugin.getShopManager().loadMenuItems(menuSection);
         buildBackButton();
 
-        if (items.isEmpty()) {
+        int configuredPages = favoritesMenu ? 0 : Math.max(0, config().getInt(menuPath() + ".PAGES", 0));
+        int maxExplicitPage = favoritesMenu ? 0 : items.stream().mapToInt(ShopManager.ShopItem::page).max().orElse(0);
+        boolean explicitPaging = !favoritesMenu && (configuredPages > 1 || maxExplicitPage > 0);
+
+        if (items.isEmpty() && !explicitPaging) {
+            totalPages = 1;
+            hasPreviousPage = false;
+            hasNextPage = false;
             String emptyPath = favoritesMenu ? "SHOP-GUI.EMPTY.FAVORITES" : "SHOP-GUI.EMPTY.ITEMS";
             set(inventory.getSize() / 2, ItemUtils.createItem(
                     Material.BARRIER,
@@ -223,7 +368,39 @@ public class ShopMenu extends BaseMenu {
         }
 
         int[] contentSlots = getContentSlots();
+
+        if (explicitPaging) {
+            totalPages = Math.max(1, Math.max(configuredPages, maxExplicitPage));
+            if (page >= totalPages) {
+                page = totalPages - 1;
+            }
+            hasPreviousPage = page > 0;
+            hasNextPage = page < totalPages - 1;
+
+            int currentPageNumber = page + 1;
+            List<ShopManager.ShopItem> pageItems = items.stream()
+                    .filter(item -> (item.page() > 0 ? item.page() : 1) == currentPageNumber)
+                    .toList();
+
+            if (!activeLayout.isActive() && canUseConfiguredItemSlots(pageItems)) {
+                for (ShopManager.ShopItem item : pageItems) {
+                    renderItem(player, item.slot(), item);
+                }
+            } else if (contentSlots.length > 0) {
+                for (int index = 0; index < Math.min(contentSlots.length, pageItems.size()); index++) {
+                    renderItem(player, contentSlots[index], pageItems.get(index));
+                }
+            }
+
+            buildPageButtons(items.size());
+            return;
+        }
+
         if (contentSlots.length == 0) {
+            totalPages = 1;
+            hasPreviousPage = false;
+            hasNextPage = false;
+            buildPageButtons(items.size());
             return;
         }
 
@@ -236,7 +413,7 @@ public class ShopMenu extends BaseMenu {
         hasPreviousPage = page > 0;
         hasNextPage = page < totalPages - 1;
 
-        if (!favoritesMenu && canUseConfiguredSlots(items, contentSlots)) {
+        if (!favoritesMenu && !activeLayout.isActive() && totalPages == 1 && canUseConfiguredItemSlots(items)) {
             for (ShopManager.ShopItem item : items) {
                 renderItem(player, item.slot(), item);
             }
@@ -286,8 +463,10 @@ public class ShopMenu extends BaseMenu {
         String displayName = plugin.getCurrencyManager().applyStaticPlaceholders(item.displayName());
         List<String> displayLore = plugin.getCurrencyManager().applyStaticPlaceholders(lore);
 
+        ConfigurationSection itemSection = plugin.getShopManager().findItemSection(item);
         ItemStack custom = plugin.getShopManager().createCustomItem(item);
         if (custom != null) {
+            ItemUtils.applyConfiguredPotion(custom, itemSection);
             return ItemUtils.withDisplay(custom, displayName, displayLore);
         }
 
@@ -298,6 +477,7 @@ public class ShopMenu extends BaseMenu {
         if (item.glint() != null) {
             ItemUtils.setGlint(displayStack, item.glint());
         }
+        ItemUtils.applyConfiguredPotion(displayStack, itemSection);
         return displayStack;
     }
 
@@ -377,15 +557,23 @@ public class ShopMenu extends BaseMenu {
     }
 
     private void buildBackButton() {
-        ConfigurationSection backButton = config().getConfigurationSection("RETURN-BUTTON");
+        ConfigurationSection backButton = config().getConfigurationSection(menuPath() + ".RETURN-BUTTON");
+        if (backButton == null) {
+            backButton = config().getConfigurationSection("RETURN-BUTTON");
+        }
         if (backButton == null) {
             return;
         }
-        set(getBackSlot(), ItemUtils.createItem(
+        ItemStack icon = ItemUtils.createItem(
                 ItemUtils.parseMaterial(backButton.getString("MATERIAL", "RED_STAINED_GLASS_PANE")),
-                backButton.getString("DISPLAY-NAME", "&cBack"),
+                backButton.getString("DISPLAY-NAME", backButton.getString("NAME", "&cBack")),
                 backButton.getStringList("LORE")
-        ));
+        );
+        if (activeLayout.isActive()) {
+            activeLayout.place(this, CTRL_BACK, icon);
+        } else {
+            set(getBackSlot(), icon);
+        }
     }
 
     private void buildPageButtons(int totalItems) {
@@ -393,63 +581,164 @@ public class ShopMenu extends BaseMenu {
         Material arrowMaterial = ItemUtils.parseMaterial(menus.getString("GLOBAL.PAGING.MATERIAL", "ARROW"));
 
         if (hasPreviousPage) {
-            set(getFirstPageSlot(), ItemUtils.createItem(
+            ItemStack first = ItemUtils.createItem(
                     arrowMaterial,
                     menus.getString("GLOBAL.PAGING.START-BUTTON", "&aFirst page"),
                     menus.getStringList("GLOBAL.PAGING.START-LORE")
-            ));
-            set(getPreviousPageSlot(), ItemUtils.createItem(
+            );
+            ItemStack previous = ItemUtils.createItem(
                     arrowMaterial,
                     menus.getString("GLOBAL.PAGING.RETURN-BUTTON", "&aBack"),
                     menus.getStringList("GLOBAL.PAGING.RETURN-LORE")
-            ));
+            );
+            placeControl(CTRL_FIRST, getFirstPageSlot(), first);
+            placeControl(CTRL_PREV, getPreviousPageSlot(), previous);
         }
 
-        set(getPageInfoSlot(), ItemUtils.createItem(
+        ItemStack info = ItemUtils.createItem(
                 Material.BOOK,
                 text("SHOP-GUI.PAGE.NAME", "&ePage {page}&7/&e{pages}",
                         "{page}", String.valueOf(page + 1),
                         "{pages}", String.valueOf(totalPages)),
                 List.of(text("SHOP-GUI.PAGE.ITEMS", "&fItems: &7{items}",
                         "{items}", String.valueOf(totalItems)))
-        ));
+        );
+        placeControl(CTRL_INFO, getPageInfoSlot(), info);
 
         if (hasNextPage) {
-            set(getNextPageSlot(), ItemUtils.createItem(
+            ItemStack next = ItemUtils.createItem(
                     arrowMaterial,
                     menus.getString("GLOBAL.PAGING.FORWARD-BUTTON", "&aNext"),
                     menus.getStringList("GLOBAL.PAGING.FORWARD-LORE")
-            ));
-            set(getLastPageSlot(), ItemUtils.createItem(
+            );
+            ItemStack last = ItemUtils.createItem(
                     arrowMaterial,
                     menus.getString("GLOBAL.PAGING.END-BUTTON", "&aLast page"),
                     menus.getStringList("GLOBAL.PAGING.END-LORE")
-            ));
+            );
+            placeControl(CTRL_NEXT, getNextPageSlot(), next);
+            placeControl(CTRL_LAST, getLastPageSlot(), last);
         }
     }
 
-    private boolean canUseConfiguredSlots(List<ShopManager.ShopItem> items, int[] contentSlots) {
-        if (totalPages > 1 || items.isEmpty()) {
+    private void placeControl(String controlKey, int fallbackSlot, ItemStack item) {
+        if (activeLayout != null && activeLayout.isActive()) {
+            activeLayout.place(this, controlKey, item);
+        } else {
+            set(fallbackSlot, item);
+        }
+    }
+
+    private boolean canUseConfiguredCategorySlotsSinglePage(List<ShopManager.ShopCategory> categories) {
+        if (categories.isEmpty()) {
             return false;
         }
-        Set<Integer> validSlots = new HashSet<>();
-        for (int slot : contentSlots) {
-            validSlots.add(slot);
-        }
-        Set<Integer> usedSlots = new HashSet<>();
-        for (ShopManager.ShopItem item : items) {
-            if (!validSlots.contains(item.slot()) || !usedSlots.add(item.slot())) {
+        int favSlot = favoritesEnabled() ? getFavoritesSlot() : -1;
+        Set<Integer> used = new HashSet<>();
+        for (ShopManager.ShopCategory category : categories) {
+            int slot = category.slot();
+            if (slot < 0 || slot >= inventory.getSize() || slot == favSlot || !used.add(slot)) {
                 return false;
             }
         }
         return true;
     }
 
+    private boolean canUseConfiguredCategorySlots(List<ShopManager.ShopCategory> categories) {
+        if (categories.isEmpty()) {
+            return true;
+        }
+        Set<Integer> reserved = new HashSet<>();
+        if (favoritesEnabled() && getFavoritesSlot() >= 0) {
+            reserved.add(getFavoritesSlot());
+        }
+        if (totalPages > 1) {
+            addActivePageNavSlots(reserved);
+        }
+        Set<Integer> used = new HashSet<>();
+        for (ShopManager.ShopCategory category : categories) {
+            int slot = category.slot();
+            if (slot < 0 || slot >= inventory.getSize() || reserved.contains(slot) || !used.add(slot)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean canUseConfiguredItemSlots(List<ShopManager.ShopItem> items) {
+        if (items.isEmpty()) {
+            return true;
+        }
+        Set<Integer> reserved = new HashSet<>();
+        if (getBackSlot() >= 0) {
+            reserved.add(getBackSlot());
+        }
+        addActivePageNavSlots(reserved);
+
+        Set<Integer> usedSlots = new HashSet<>();
+        for (ShopManager.ShopItem item : items) {
+            int slot = item.slot();
+            if (slot < 0 || slot >= inventory.getSize() || reserved.contains(slot) || !usedSlots.add(slot)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void addActivePageNavSlots(Set<Integer> reserved) {
+        if (getPageInfoSlot() >= 0) {
+            reserved.add(getPageInfoSlot());
+        }
+        if (hasPreviousPage) {
+            if (getFirstPageSlot() >= 0) {
+                reserved.add(getFirstPageSlot());
+            }
+            if (getPreviousPageSlot() >= 0) {
+                reserved.add(getPreviousPageSlot());
+            }
+        }
+        if (hasNextPage) {
+            if (getNextPageSlot() >= 0) {
+                reserved.add(getNextPageSlot());
+            }
+            if (getLastPageSlot() >= 0) {
+                reserved.add(getLastPageSlot());
+            }
+        }
+    }
+
     private int getConfiguredItemsPerPage(int contentSlotCount) {
         return config().getInt(menuPath() + ".ITEMS-PER-PAGE", contentSlotCount);
     }
 
+    private int[] getHubContentSlots(boolean reservePaging) {
+        if (activeLayout != null && activeLayout.isActive()) {
+            return activeLayout.contentSlots().stream().mapToInt(Integer::intValue).toArray();
+        }
+        List<Integer> slots = new ArrayList<>();
+        Set<Integer> reserved = new HashSet<>();
+        if (favoritesEnabled() && getFavoritesSlot() >= 0) {
+            reserved.add(getFavoritesSlot());
+        }
+        if (reservePaging) {
+            reserved.add(getFirstPageSlot());
+            reserved.add(getPreviousPageSlot());
+            reserved.add(getPageInfoSlot());
+            reserved.add(getNextPageSlot());
+            reserved.add(getLastPageSlot());
+        }
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            if (!reserved.contains(slot)) {
+                slots.add(slot);
+            }
+        }
+        return slots.stream().mapToInt(Integer::intValue).toArray();
+    }
+
     private int[] getContentSlots() {
+        if (activeLayout != null && activeLayout.isActive()) {
+            return activeLayout.contentSlots().stream().mapToInt(Integer::intValue).toArray();
+        }
         List<Integer> slots = new ArrayList<>();
         Set<Integer> reserved = new HashSet<>();
         reserved.add(getBackSlot());
@@ -466,8 +755,83 @@ public class ShopMenu extends BaseMenu {
         return slots.stream().mapToInt(Integer::intValue).toArray();
     }
 
+    private MenuGridLayout resolveLayout() {
+        ConfigurationSection section = currentSection();
+        int size = inventory != null ? inventory.getSize() : 27;
+        List<MenuGridLayout.ControlSpec> controls = mainMenu
+                ? hubLayoutControls(size)
+                : categoryLayoutControls(size);
+        return MenuGridLayout.parse(section, controls);
+    }
+
+    private List<MenuGridLayout.ControlSpec> hubLayoutControls(int size) {
+        return List.of(
+                new MenuGridLayout.ControlSpec(CTRL_FAVORITES, "BUTTONS.FAVORITES", 'V', getFavoritesSlot()),
+                new MenuGridLayout.ControlSpec(CTRL_FIRST, "BUTTONS.FIRST-PAGE", 'F', size - 8),
+                new MenuGridLayout.ControlSpec(CTRL_PREV, "BUTTONS.PREVIOUS-PAGE", 'P', size - 7),
+                new MenuGridLayout.ControlSpec(CTRL_INFO, "BUTTONS.PAGE-INFO", 'C', size - 5),
+                new MenuGridLayout.ControlSpec(CTRL_NEXT, "BUTTONS.NEXT-PAGE", 'N', size - 3),
+                new MenuGridLayout.ControlSpec(CTRL_LAST, "BUTTONS.LAST-PAGE", 'L', size - 2)
+        );
+    }
+
+    private List<MenuGridLayout.ControlSpec> categoryLayoutControls(int size) {
+        return List.of(
+                new MenuGridLayout.ControlSpec(CTRL_BACK, "RETURN-BUTTON", 'B', size - 9),
+                new MenuGridLayout.ControlSpec(CTRL_FIRST, "BUTTONS.FIRST-PAGE", 'F', size - 8),
+                new MenuGridLayout.ControlSpec(CTRL_PREV, "BUTTONS.PREVIOUS-PAGE", 'P', size - 7),
+                new MenuGridLayout.ControlSpec(CTRL_INFO, "BUTTONS.PAGE-INFO", 'C', size - 5),
+                new MenuGridLayout.ControlSpec(CTRL_NEXT, "BUTTONS.NEXT-PAGE", 'N', size - 3),
+                new MenuGridLayout.ControlSpec(CTRL_LAST, "BUTTONS.LAST-PAGE", 'L', size - 2)
+        );
+    }
+
+    private ConfigurationSection currentSection() {
+        if (plugin == null || plugin.getConfigManager() == null || config() == null) {
+            return null;
+        }
+        return config().getConfigurationSection(menuPath());
+    }
+
+    private Material resolveFillerMaterial() {
+        ConfigurationSection section = currentSection();
+        String configured = section == null ? null : section.getString("FILLER-MATERIAL");
+        if ((configured == null || configured.isBlank()) && !mainMenu) {
+            configured = config().getString("CATEGORIES.FILLER-MATERIAL");
+        }
+        if (configured == null || configured.isBlank()) {
+            configured = config().getString("SHOP-GUI.FILLER-MATERIAL");
+        }
+        if (configured != null && !configured.isBlank()) {
+            return ItemUtils.parseMaterial(configured, Material.GRAY_STAINED_GLASS_PANE);
+        }
+        return getPlaceholderMaterial("SHOP-MENU", Material.GRAY_STAINED_GLASS_PANE);
+    }
+
     private String menuPath() {
-        return favoritesMenu ? "SHOP-GUI.FAVORITES.MENU" : menuSection;
+        if (favoritesMenu) {
+            return "SHOP-GUI.FAVORITES.MENU";
+        }
+        return mainMenu ? "CATEGORIES" : menuSection;
+    }
+
+    private boolean isBackSlot(int slot) {
+        return isControlSlot(CTRL_BACK, slot, getBackSlot());
+    }
+
+    private boolean isFavoritesSlot(int slot) {
+        return isControlSlot(CTRL_FAVORITES, slot, getFavoritesSlot());
+    }
+
+    private boolean isControlSlot(String controlKey, int slot, int fallbackSlot) {
+        if (activeLayout != null && activeLayout.isActive()) {
+            return activeLayout.matchesControl(controlKey, slot);
+        }
+        return fallbackSlot >= 0 && slot == fallbackSlot;
+    }
+
+    private int getFavoritesSlot() {
+        return config().getInt("SHOP-GUI.FAVORITES.BUTTON.SLOT", 26);
     }
 
     private int getBackSlot() {
@@ -549,29 +913,49 @@ public class ShopMenu extends BaseMenu {
 
     private static String resolveTitle(UltimateDonutSmp2 plugin, String menuSection, boolean favoritesMenu) {
         if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
-            return favoritesMenu ? "&8Favorite shop items" : (menuSection == null ? "&8Shop" : "&8Shop");
+            return favoritesMenu ? "&8Favorite shop items" : "&8Shop";
         }
         FileConfiguration config = plugin.getConfigManager().getShop();
         if (favoritesMenu) {
             return config.getString("SHOP-GUI.FAVORITES.MENU.TITLE", "&8Favorite shop items");
         }
         if (menuSection == null) {
-            return config.getString("CATEGORIES.HUB-TITLE", "&8Shop");
+            String hubTitle = config.getString("CATEGORIES.HUB-TITLE");
+            if (hubTitle != null) {
+                return hubTitle;
+            }
+            return config.getString("CATEGORIES.TITLE", "&8Shop");
         }
         return config.getString(menuSection + ".TITLE", "&8Shop");
+    }
+
+    static int resolveSize(FileConfiguration config, String menuSection, boolean favoritesMenu) {
+        if (config == null) {
+            return favoritesMenu ? 54 : 27;
+        }
+        String sectionPath = favoritesMenu
+                ? "SHOP-GUI.FAVORITES.MENU"
+                : menuSection == null ? "CATEGORIES" : menuSection;
+        ConfigurationSection section = config.getConfigurationSection(sectionPath);
+        int configured;
+        if (favoritesMenu) {
+            configured = config.getInt("SHOP-GUI.FAVORITES.MENU.SIZE", 54);
+        } else if (menuSection == null) {
+            configured = config.contains("CATEGORIES.HUB-SIZE")
+                    ? config.getInt("CATEGORIES.HUB-SIZE", 27)
+                    : config.getInt("CATEGORIES.SIZE", 27);
+        } else {
+            configured = config.getInt(menuSection + ".SIZE", 27);
+        }
+        int layoutSize = MenuGridLayout.resolveSize(section, normalizeSize(configured));
+        return normalizeSize(layoutSize);
     }
 
     private static int resolveSize(UltimateDonutSmp2 plugin, String menuSection, boolean favoritesMenu) {
         if (plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
             return favoritesMenu ? 54 : 27;
         }
-        FileConfiguration config = plugin.getConfigManager().getShop();
-        int configured = favoritesMenu
-                ? config.getInt("SHOP-GUI.FAVORITES.MENU.SIZE", 54)
-                : menuSection == null
-                ? config.getInt("CATEGORIES.HUB-SIZE", 27)
-                : config.getInt(menuSection + ".SIZE", 27);
-        return normalizeSize(configured);
+        return resolveSize(plugin.getConfigManager().getShop(), menuSection, favoritesMenu);
     }
 
     private static int normalizeSize(int configuredSize) {
