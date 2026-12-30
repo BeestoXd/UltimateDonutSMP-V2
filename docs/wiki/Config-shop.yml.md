@@ -32,6 +32,9 @@ UltimateDonutSMP2 Shop Configuration
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`SHARD-STORE`](#section-shard-store) | section | 25 keys |
+| [`CATEGORIES`](#section-categories) | section | Main category hub for `/shop` (when Quick Buy is off) and `/shop legacy` |
+| [`RETURN-BUTTON`](#section-return-button) | section | Shared Back button for category pages |
+| [`Category Pages`](#section-category-pages) | sections | `END-PAGE`, `NETHER-PAGE`, `GEAR-PAGE`, `FOOD-PAGE`, `SHARD-SHOP-PAGE`, and custom `<NAME>-PAGE` sections |
 | [`SHOP-GUI`](#section-shop-gui) | section | 4 keys |
 | [`QUICK-BUY`](#section-quick-buy) | section | 10 keys |
 | [`YOUR-ITEMS`](#section-your-items) | section | 11 keys |
@@ -209,6 +212,99 @@ SHARD-STORE:
 ```
 
 </details>
+
+---
+
+## Section: `CATEGORIES`
+
+Category hub opened by `/shop` when `QUICK-BUY.ENABLED` is `false`, and always reachable via `/shop legacy`. Existing `shop.yml` files that predate this section automatically receive `CATEGORIES` and the five default category pages on startup.
+
+### Hub options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CATEGORIES.HUB-TITLE` | `string` | Any text | `&8Shop` | Main shop chest title (`CATEGORIES.TITLE` also works as a fallback). |
+| `CATEGORIES.HUB-SIZE` | `integer` | `9`, `18`, `27`, `36`, `45`, `54` | `27` | Chest size of the main shop hub (`CATEGORIES.SIZE` also works). |
+| `CATEGORIES.FILLER-MATERIAL` | `string` | Bukkit `Material` or `AIR` | `GRAY_STAINED_GLASS_PANE` | Background filler pane for the hub (also inherited by category pages that omit their own `FILLER-MATERIAL`). |
+| `CATEGORIES.LAYOUT` | `list` | Up to 6 nine-character row strings | `[]` | Optional letter-grid layout. `I` or `.` marks category slots, `X` draws `FILLER-MATERIAL`, space or `-` stays empty, and control letters (`V`=Favorites, `F`=First, `P`=Previous, `C`=Page Info, `N`=Next, `L`=Last) place controls. |
+| `CATEGORIES.ORDER` | `list` | List of category keys | `[END, NETHER, GEAR, FOOD, SHARD]` | Display order for category entries. Categories omitted from `ORDER` still load after the listed ones. |
+| `CATEGORIES.PAGES` | `integer` | Positive integer | `1` | Optional explicit hub page count when placing categories across multiple hub pages. |
+| `CATEGORIES.FIRST-PAGE-SLOT`, `PREVIOUS-PAGE-SLOT`, `PAGE-INFO-SLOT`, `NEXT-PAGE-SLOT`, `LAST-PAGE-SLOT` | `integer` | Slot index or `-1` | Bottom row | Hub pagination button slots (only shown when the hub has more than one page). |
+
+### Category entry schema
+
+Each entry under `CATEGORIES.<KEY>` represents one icon in the shop hub:
+
+| Key | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `ENABLED` | `boolean` | `true`, `false` | `true` | Shows or hides the category. |
+| `OPENS-PAGE` | `string` | Top-level page section name | `<KEY>-MENU` | Category page section to open when clicked (for example `END-PAGE` or `BLOCKS-PAGE`). |
+| `MATERIAL` | `string` | Bukkit `Material` | `STONE` | Icon material. |
+| `DISPLAY-NAME` | `string` | Any text | Entry key | Display name with `&` and `&#RRGGBB` color codes. |
+| `LORE` | `list` | List of strings | `[]` | Tooltip lines. |
+| `SLOT` | `integer` | `0` to `HUB-SIZE - 1` | `0` | Slot inside the hub page. |
+| `PAGE` | `integer` | `1` or higher | `1` | Optional 1-based hub page number for multi-page shop hubs. |
+| `COMMAND` / `COMMANDS` | `string` or `list` | Command string(s) | _none_ | Runs command(s) when clicked instead of opening a page. Plain commands and `[player] ...` run as the clicking player, `[console] ...` runs from console, and `{player}` / `%player%` / `{username}` expand to the player's name. |
+
+---
+
+## Section: `RETURN-BUTTON`
+
+Shared Back button placed on every category page (can also be overridden per page under `<PAGE>.RETURN-BUTTON`):
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `RETURN-BUTTON.MATERIAL` | `string` | Bukkit `Material` | `RED_STAINED_GLASS_PANE` | Icon material. |
+| `RETURN-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Display name. |
+| `RETURN-BUTTON.LORE` | `list` | List of strings | `['&7Return to the shop']` | Tooltip lines. |
+
+---
+
+## Section: Category Pages
+
+Shipped pages are `END-PAGE`, `NETHER-PAGE`, `GEAR-PAGE`, `FOOD-PAGE`, and `SHARD-SHOP-PAGE`. You can add any number of extra `<NAME>-PAGE` sections in `shop.yml` or create them in-game with `/shop addpage <name> [size] [slot] [hubPage]`.
+
+### Page options (configurable separately per category)
+
+| Option | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `TITLE` | `string` | Any text | `&8Shop` | Chest title for this category. |
+| `SIZE` | `integer` | `9`, `18`, `27`, `36`, `45`, `54` | `27` | Chest size for this category independently of other categories and the hub. |
+| `CURRENCY` | `string` | `MONEY`, `SHARD` | `MONEY` | Default currency for items on this page. |
+| `FILLER-MATERIAL` | `string` | Bukkit `Material` or `AIR` | Inherited from `CATEGORIES` | Background glass pane for this category alone. |
+| `LAYOUT` | `list` | Up to 6 nine-character row strings | `[]` | Optional letter-grid layout for this category (`I`/`.` item slots, `X` filler, `B` back, `F`/`P`/`C`/`N`/`L` paging controls). |
+| `PAGES` | `integer` | Positive integer | Auto | Optional explicit number of pages inside this category. |
+| `ITEMS-PER-PAGE` | `integer` | Positive integer | Content slot count | Maximum items per page when auto-paginating. |
+| `RETURN-BUTTON-SLOT` | `integer` | Slot index or `-1` | `SIZE - 9` | Back button slot (`-1` hides it). |
+| `FIRST-PAGE-SLOT`, `PREVIOUS-PAGE-SLOT`, `PAGE-INFO-SLOT`, `NEXT-PAGE-SLOT`, `LAST-PAGE-SLOT` | `integer` | Slot index or `-1` | Bottom row | Pagination control slots (`-1` hides a control). |
+| `RETURN-BUTTON` | `section` | `MATERIAL`, `DISPLAY-NAME`, `LORE` | Top-level `RETURN-BUTTON` | Optional per-category Back button override. |
+
+### Item options under `<PAGE>.ITEMS.<ITEM_KEY>`
+
+| Key | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `MATERIAL` | `string` | Bukkit `Material` | Required | Item material. |
+| `DISPLAY-NAME` | `string` | Any text | Entry key | Display name shown in the shop. |
+| `LORE` | `list` | List of strings | `[]` | Item lore lines. |
+| `SLOT` | `integer` | `0` to `SIZE - 1` | `0` | Slot on its page. |
+| `PAGE` | `integer` | `1` or higher | `1` | Optional 1-based page number inside this category (preserves exact `SLOT` placement per page). |
+| `UNIT-PRICE` | `number` | `0` or higher | `0` | Cost per single item. |
+| `CURRENCY` | `string` | `MONEY`, `SHARD` | Page `CURRENCY` | Overrides currency for this item. |
+| `COMMAND` / `COMMANDS` | `string` or `list` | Command string(s) | _none_ | Command(s) executed on purchase. Plain commands and `[console] ...` run from console; `[player] ...` runs as the buyer. Placeholders: `{player}`, `%player%`, `{username}`, `%username%`, `{amount}`, `%amount%`, `{quantity}`, `%quantity%`. |
+| `HAND-OVER-ITEM` | `boolean` | `true`, `false` | `true` | Set to `false` for command-only items so the physical icon is not given. |
+| `KEEP-DISPLAY` | `boolean` | `true`, `false` | `false` | Keeps the configured display name and lore on the delivered item. |
+| `ENCHANTMENTS` | `list` | `ENCHANT:LEVEL` entries | `[]` | Enchantments applied to the item. |
+| `POTION-EFFECTS` / `POTION-COLOR` | `list` / `string` | Effect specs / hex color | _none_ | Custom potion or tipped arrow effects. |
+| `ITEM-DATA` | `string` | Serialized item data | _none_ | Full NBT/custom item payload saved automatically by `/shop additem`. |
+| `MIN-QUANTITY`, `MAX-QUANTITY`, `DEFAULT-QUANTITY`, `HIDE-QUANTITY-BUTTONS` | `integer` / `boolean` | Numbers / toggle | Global checkout defaults | Per-item checkout quantity limits. |
+
+### Admin shop commands (`ultimatedonutsmp2.admin.shop`)
+
+- `/shop additem <category> <price> [slot|auto] [page] [MONEY|SHARD]` (alias `/shop addhand`): saves the exact item in your main hand (name, lore, enchantments, and full item data) to a category page in `shop.yml`.
+- `/shop addpage <name> [size] [slot|auto] [hubPage]` (alias `/shop addcategory`): creates a new shop category in `CATEGORIES` (using your held item as the icon, or a chest if empty) along with its `<NAME>-PAGE` section.
+- `/shop setsize <hub|category> <9|18|27|36|45|54>`: changes the GUI size of the main shop hub or a single category page.
+- `/shop addcommand <category> <itemKey> <command...>`: attaches a console or `[player]` command to an existing shop item.
+- `/shop reload`: reloads `shop.yml`, `menus.yml`, and `sounds.yml`.
 
 ---
 

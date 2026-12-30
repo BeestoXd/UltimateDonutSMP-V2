@@ -796,6 +796,82 @@ class ConfigManagerTest {
         assertFalse(shop.contains("\n    FIXED-ITEMS:"));
     }
 
+    @Test
+    void shopMergeInstallsMissingCategoriesAndPagesOnceWhenPredatingCategories() throws Exception {
+        List<String> legacyShopLines = lines(
+                "SETTINGS:",
+                "  DROP-ITEMS-IF-FULL: true",
+                "SHARD-STORE:",
+                "  TITLE: \"&8Shard Shop\"",
+                "  SIZE: 54",
+                "SHOP-GUI:",
+                "  SHOW-AUCTION-PRICE: false",
+                "QUICK-BUY:",
+                "  ENABLED: false"
+        );
+        List<String> bundledShopLines = new ArrayList<>(
+                Files.readAllLines(Path.of("src/main/resources/shop.yml"), StandardCharsets.UTF_8)
+        );
+
+        int changes = mergeBundledDefaults("shop.yml", legacyShopLines, bundledShopLines);
+        YamlConfiguration merged = yaml(legacyShopLines);
+
+        assertTrue(changes > 0);
+        assertFalse(merged.getBoolean("QUICK-BUY.ENABLED"), "existing Quick Buy toggle must be preserved");
+        assertTrue(merged.isConfigurationSection("CATEGORIES"), "missing CATEGORIES section must be installed");
+        assertTrue(merged.isConfigurationSection("CATEGORIES.END"));
+        assertTrue(merged.isConfigurationSection("END-PAGE.ITEMS"));
+        assertTrue(merged.isConfigurationSection("NETHER-PAGE.ITEMS"));
+        assertTrue(merged.isConfigurationSection("GEAR-PAGE.ITEMS"));
+        assertTrue(merged.isConfigurationSection("FOOD-PAGE.ITEMS"));
+        assertTrue(merged.isConfigurationSection("SHARD-SHOP-PAGE.ITEMS"));
+        assertTrue(merged.isConfigurationSection("RETURN-BUTTON"));
+
+        // Once CATEGORIES exists, deleting a bundled category/page must keep it deleted on later syncs.
+        List<String> customized = lines(
+                "SETTINGS:",
+                "  DROP-ITEMS-IF-FULL: true",
+                "CATEGORIES:",
+                "  HUB-TITLE: '&8Shop'",
+                "  HUB-SIZE: 27",
+                "  CUSTOM:",
+                "    ENABLED: true",
+                "    OPENS-PAGE: CUSTOM-PAGE",
+                "    MATERIAL: DIAMOND",
+                "    SLOT: 13",
+                "RETURN-BUTTON:",
+                "  MATERIAL: RED_STAINED_GLASS_PANE",
+                "  DISPLAY-NAME: '&cBack'",
+                "  LORE:",
+                "    - '&7Return'",
+                "CUSTOM-PAGE:",
+                "  TITLE: '&8Custom'",
+                "  SIZE: 54",
+                "  ITEMS: {}",
+                "SHOP-GUI:",
+                "  SHOW-AUCTION-PRICE: false",
+                "  ITEM:",
+                "    LORE:",
+                "    - '&7Price: {shop_price}'",
+                "  FAVORITES:",
+                "    ENABLED: false",
+                "  WEB-SERVER:",
+                "    ENABLED: false",
+                "    PORT: 8080",
+                "    PUBLIC-URL: ''",
+                "QUICK-BUY:",
+                "  ENABLED: false",
+                "  PRICING:",
+                "    UNLISTED: WORTH"
+        );
+        int secondChanges = mergeBundledDefaults("shop.yml", customized, bundledShopLines);
+        YamlConfiguration secondMerged = yaml(customized);
+        assertEquals(0, secondChanges);
+        assertFalse(secondMerged.contains("CATEGORIES.END"));
+        assertFalse(secondMerged.contains("END-PAGE"));
+        assertTrue(secondMerged.contains("CUSTOM-PAGE"));
+    }
+
     private static boolean hasLegacyButtons(YamlConfiguration configuration) throws Exception {
         Method method = ConfigManager.class.getDeclaredMethod("hasLegacyButtons", YamlConfiguration.class);
         method.setAccessible(true);

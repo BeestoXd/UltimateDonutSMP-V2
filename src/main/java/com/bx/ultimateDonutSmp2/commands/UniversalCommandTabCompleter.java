@@ -507,7 +507,71 @@ public class UniversalCommandTabCompleter implements TabCompleter {
     }
 
     private List<String> completeShop(CommandSender sender, String[] args) {
-        return completeReloadOnly(sender, args, "ultimatedonutsmp2.admin.shop");
+        boolean isAdmin = has(sender, "ultimatedonutsmp2.admin.shop");
+        if (args.length == 1) {
+            List<String> options = new ArrayList<>();
+            options.add("legacy");
+            if (isAdmin) {
+                options.addAll(List.of("reload", "additem", "addhand", "addpage", "addcategory", "setsize", "addcommand"));
+            }
+            return partial(args[0], options);
+        }
+        if (!isAdmin) {
+            return List.of();
+        }
+        String sub = normalize(args[0]);
+        if (sub.equals("additem") || sub.equals("addhand")) {
+            if (args.length == 2) {
+                return partial(args[1], plugin.getShopManager().getEditableShopTargets());
+            }
+            if (args.length == 3) {
+                return partial(args[2], List.of("100", "500", "1000"));
+            }
+            if (args.length == 4) {
+                return partial(args[3], List.of("auto", "0", "9", "10", "MONEY", "SHARD"));
+            }
+            if (args.length == 5) {
+                return partial(args[4], List.of("1", "2", "MONEY", "SHARD"));
+            }
+            if (args.length == 6) {
+                return partial(args[5], List.of("MONEY", "SHARD"));
+            }
+            return List.of();
+        }
+        if (sub.equals("addpage") || sub.equals("addcategory")) {
+            if (args.length == 3) {
+                return partial(args[2], List.of("9", "18", "27", "36", "45", "54"));
+            }
+            if (args.length == 4) {
+                return partial(args[3], List.of("auto", "10", "11", "12"));
+            }
+            if (args.length == 5) {
+                return partial(args[4], List.of("1", "2"));
+            }
+            return List.of();
+        }
+        if (sub.equals("setsize")) {
+            if (args.length == 2) {
+                List<String> targets = new ArrayList<>();
+                targets.add("hub");
+                targets.addAll(plugin.getShopManager().getEditableShopTargets());
+                return partial(args[1], targets);
+            }
+            if (args.length == 3) {
+                return partial(args[2], List.of("9", "18", "27", "36", "45", "54"));
+            }
+            return List.of();
+        }
+        if (sub.equals("addcommand") || sub.equals("addcmd")) {
+            if (args.length == 2) {
+                return partial(args[1], plugin.getShopManager().getEditableShopTargets());
+            }
+            if (args.length == 3) {
+                return partial(args[2], plugin.getShopManager().getItemKeys(args[1]));
+            }
+            return List.of();
+        }
+        return List.of();
     }
 
     private List<String> completeOnlinePlayer(String[] args, CommandSender sender, boolean includeSelf) {

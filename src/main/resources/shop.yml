@@ -508,10 +508,17 @@ SHARD-STORE:
 
 # ==============================================================================
 # /shop CATEGORIES (End / Nether / Gear / Food / Shard Shop)
+# Opened by /shop when QUICK-BUY.ENABLED is false, and always by /shop legacy.
+# Customize HUB-SIZE (9-54), FILLER-MATERIAL, LAYOUT, and PAGES here, or add
+# categories and pages in-game with /shop addpage, /shop setsize, /shop additem,
+# and /shop addcommand. Each category entry can point to any <NAME>-PAGE section
+# via OPENS-PAGE, or run click commands via COMMAND / COMMANDS.
 # ==============================================================================
 CATEGORIES:
   HUB-TITLE: "&8Shop"
   HUB-SIZE: 27
+  FILLER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  LAYOUT: []
   ORDER: [END, NETHER, GEAR, FOOD, SHARD]
   END:
     ENABLED: true

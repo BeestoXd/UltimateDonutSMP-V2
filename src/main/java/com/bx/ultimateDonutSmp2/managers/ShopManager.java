@@ -25,10 +25,12 @@ import com.bx.ultimateDonutSmp2.utils.Viewer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 
@@ -55,11 +57,31 @@ import java.util.logging.Level;
 
 public class ShopManager {
 
-    private static final Set<String> CATEGORY_META_KEYS = Set.of("HUB-TITLE", "HUB-SIZE", "ORDER");
+    private static final Set<String> CATEGORY_META_KEYS = Set.of(
+            "HUB-TITLE",
+            "HUB-SIZE",
+            "TITLE",
+            "SIZE",
+            "ORDER",
+            "FILLER-MATERIAL",
+            "LAYOUT",
+            "PAGES",
+            "ITEMS-PER-PAGE",
+            "FIRST-PAGE-SLOT",
+            "PREVIOUS-PAGE-SLOT",
+            "PAGE-INFO-SLOT",
+            "NEXT-PAGE-SLOT",
+            "LAST-PAGE-SLOT",
+            "BUTTONS"
+    );
     private static final Set<String> MENU_META_KEYS = Set.of(
             "TITLE",
             "SIZE",
             "CURRENCY",
+            "FILLER-MATERIAL",
+            "LAYOUT",
+            "PAGES",
+            "RETURN-BUTTON",
             "RETURN-BUTTON-SLOT",
             "FIRST-PAGE-SLOT",
             "PREVIOUS-PAGE-SLOT",
@@ -129,8 +151,35 @@ public class ShopManager {
             Material material,
             String displayName,
             List<String> lore,
-            int slot
-    ) {}
+            int slot,
+            int page,
+            List<String> commands
+    ) {
+        public ShopCategory {
+            lore = lore == null ? List.of() : List.copyOf(lore);
+            commands = commands == null ? List.of() : List.copyOf(commands);
+            page = Math.max(0, page);
+        }
+
+        public ShopCategory(
+                String key,
+                String menuSection,
+                Material material,
+                String displayName,
+                List<String> lore,
+                int slot
+        ) {
+            this(key, menuSection, material, displayName, lore, slot, 0, List.of());
+        }
+
+        public boolean hasCommands() {
+            return !commands.isEmpty();
+        }
+    }
+
+    public record ShopEditResult(boolean success, String message) {}
+
+    public record ParsedShopCommand(boolean runAsPlayer, String command) {}
 
     public record ShopRestriction(
             int minQuantity,
@@ -262,8 +311,29 @@ public class ShopManager {
             long amethystDurationSeconds,
             List<String> enchantments,
             Boolean glint,
-            String serializedItemData
+            String serializedItemData,
+            int page,
+            List<String> commands
     ) {
+        public ShopItem {
+            lore = lore == null ? List.of() : List.copyOf(lore);
+            enchantments = enchantments == null ? List.of() : List.copyOf(enchantments);
+            page = Math.max(0, page);
+            List<String> normalizedCommands = new ArrayList<>();
+            if (commands != null) {
+                for (String entry : commands) {
+                    if (entry != null && !entry.isBlank()) {
+                        normalizedCommands.add(entry.trim());
+                    }
+                }
+            }
+            if (normalizedCommands.isEmpty() && command != null && !command.isBlank()) {
+                normalizedCommands.add(command.trim());
+            }
+            commands = List.copyOf(normalizedCommands);
+            command = commands.isEmpty() ? (command == null ? "" : command) : commands.get(0);
+        }
+
         public ShopItem(
                 String key,
                 String menuSection,
@@ -287,7 +357,7 @@ public class ShopManager {
                     key, menuSection, material, displayName, lore, slot, pricePerUnit,
                     currency, command, giveItem, permission, minQuantity, maxQuantity,
                     defaultQuantity, hideQuantityButtons, amethystToolType, amethystDurationSeconds,
-                    List.of(), null, null
+                    List.of(), null, null, 0, List.of()
             );
         }
 
@@ -317,7 +387,37 @@ public class ShopManager {
                     key, menuSection, material, displayName, lore, slot, pricePerUnit,
                     currency, command, giveItem, permission, minQuantity, maxQuantity,
                     defaultQuantity, hideQuantityButtons, amethystToolType, amethystDurationSeconds,
-                    enchantments, glint, null
+                    enchantments, glint, null, 0, List.of()
+            );
+        }
+
+        public ShopItem(
+                String key,
+                String menuSection,
+                Material material,
+                String displayName,
+                List<String> lore,
+                int slot,
+                double pricePerUnit,
+                Currency currency,
+                String command,
+                boolean giveItem,
+                String permission,
+                int minQuantity,
+                int maxQuantity,
+                int defaultQuantity,
+                Boolean hideQuantityButtons,
+                AmethystToolType amethystToolType,
+                long amethystDurationSeconds,
+                List<String> enchantments,
+                Boolean glint,
+                String serializedItemData
+        ) {
+            this(
+                    key, menuSection, material, displayName, lore, slot, pricePerUnit,
+                    currency, command, giveItem, permission, minQuantity, maxQuantity,
+                    defaultQuantity, hideQuantityButtons, amethystToolType, amethystDurationSeconds,
+                    enchantments, glint, serializedItemData, 0, List.of()
             );
         }
 
@@ -1149,17 +1249,58 @@ public class ShopManager {
                 continue;
             }
 
+            List<String> commands = readConfiguredCommands(section);
+            String opensPage = section.getString("OPENS-PAGE");
+            String menuSection = (!commands.isEmpty() && (opensPage == null || opensPage.isBlank()))
+                    ? ""
+                    : normalizeMenuSection(opensPage, key);
+            int page = section.contains("PAGE") ? Math.max(1, section.getInt("PAGE", 1)) : 0;
+
             categories.add(new ShopCategory(
                     key,
-                    normalizeMenuSection(section.getString("OPENS-PAGE"), key),
+                    menuSection,
                     ItemUtils.parseMaterial(section.getString("MATERIAL", "STONE")),
                     section.getString("DISPLAY-NAME", key),
                     section.getStringList("LORE"),
-                    section.getInt("SLOT", 0)
+                    section.getInt("SLOT", 0),
+                    page,
+                    commands
             ));
         }
 
         return List.copyOf(categories);
+    }
+
+    public static List<String> readConfiguredCommands(ConfigurationSection section) {
+        if (section == null) {
+            return List.of();
+        }
+        List<String> result = new ArrayList<>();
+        if (section.isList("COMMAND")) {
+            for (String line : section.getStringList("COMMAND")) {
+                if (line != null && !line.isBlank()) {
+                    result.add(line.trim());
+                }
+            }
+        } else {
+            String single = section.getString("COMMAND", "");
+            if (single != null && !single.isBlank()) {
+                result.add(single.trim());
+            }
+        }
+        if (section.isList("COMMANDS")) {
+            for (String line : section.getStringList("COMMANDS")) {
+                if (line != null && !line.isBlank()) {
+                    result.add(line.trim());
+                }
+            }
+        } else if (section.contains("COMMANDS")) {
+            String single = section.getString("COMMANDS", "");
+            if (single != null && !single.isBlank()) {
+                result.add(single.trim());
+            }
+        }
+        return List.copyOf(result);
     }
 
     public List<ShopItem> loadMenuItems(String menuSection) {
@@ -1202,6 +1343,9 @@ public class ShopManager {
             Boolean glint = itemSec.contains("GLINT") ? itemSec.getBoolean("GLINT") : null;
             AmethystToolType amethystType = AmethystToolType.fromString(itemSec.getString("AMETHYST-TOOL"));
             long amethystDuration = itemSec.getLong("AMETHYST-DURATION", -1L);
+            List<String> commands = readConfiguredCommands(itemSec);
+            String primaryCommand = commands.isEmpty() ? "" : commands.get(0);
+            int page = itemSec.contains("PAGE") ? Math.max(1, itemSec.getInt("PAGE", 1)) : 0;
 
             items.add(new ShopItem(
                     key,
@@ -1212,7 +1356,7 @@ public class ShopManager {
                     itemSec.getInt("SLOT", 0),
                     itemSec.getDouble("UNIT-PRICE", 0),
                     parseCurrency(itemSec.getString("CURRENCY", defaultCurrency.name())),
-                    itemSec.getString("COMMAND", ""),
+                    primaryCommand,
                     itemSec.getBoolean("HAND-OVER-ITEM", true),
                     itemSec.getString("PERMISSION", ""),
                     itemSec.contains("MIN-QUANTITY") ? itemSec.getInt("MIN-QUANTITY") : -1,
@@ -1223,7 +1367,9 @@ public class ShopManager {
                     amethystDuration,
                     enchantments,
                     glint,
-                    itemSec.getString("ITEM-DATA")
+                    itemSec.getString("ITEM-DATA"),
+                    page,
+                    commands
             ));
         }
 
@@ -1231,7 +1377,9 @@ public class ShopManager {
             items.addAll(loadAmethystShardShopItems(menuSection));
         }
 
-        items.sort(Comparator.comparingInt(ShopItem::slot).thenComparing(ShopItem::key, String.CASE_INSENSITIVE_ORDER));
+        items.sort(Comparator.comparingInt(ShopItem::page)
+                .thenComparingInt(ShopItem::slot)
+                .thenComparing(ShopItem::key, String.CASE_INSENSITIVE_ORDER));
         return List.copyOf(items);
     }
 
@@ -1450,34 +1598,79 @@ public class ShopManager {
     }
 
     private RewardDeliveryResult deliverCommandReward(Player player, ShopItem item, int quantity) {
-        if (item == null || item.command() == null || item.command().isBlank()) {
+        if (item == null || item.commands().isEmpty()) {
             return RewardDeliveryResult.ok();
         }
 
-        ManagedSpawnerReward spawnerReward = parseManagedSpawnerReward(item.command());
-        if (spawnerReward != null) {
+        for (String rawCommand : item.commands()) {
+            ManagedSpawnerReward spawnerReward = parseManagedSpawnerReward(rawCommand);
+            if (spawnerReward != null) {
+                try {
+                    var result = plugin.getSpawnerManager().giveSpawner(player, spawnerReward.typeKey(), quantity);
+                    if (!result.success()) {
+                        return RewardDeliveryResult.failure(result.message());
+                    }
+                    continue;
+                } catch (RuntimeException exception) {
+                    return RewardDeliveryResult.failure(
+                            "managed spawner reward threw an exception: " + rawCommand,
+                            exception
+                    );
+                }
+            }
+
+            ParsedShopCommand parsed = parseShopRewardCommand(rawCommand, player.getName(), quantity);
+            if (parsed == null) {
+                continue;
+            }
             try {
-                var result = plugin.getSpawnerManager().giveSpawner(player, spawnerReward.typeKey(), quantity);
-                return result.success()
-                        ? RewardDeliveryResult.ok()
-                        : RewardDeliveryResult.failure(result.message());
+                boolean dispatched = parsed.runAsPlayer()
+                        ? plugin.getSpigotScheduler().dispatchPlayerCommand(player, parsed.command())
+                        : plugin.getSpigotScheduler().dispatchConsoleCommand(parsed.command());
+                if (!dispatched) {
+                    return RewardDeliveryResult.failure("command returned false: " + parsed.command());
+                }
             } catch (RuntimeException exception) {
-                return RewardDeliveryResult.failure(
-                        "managed spawner reward threw an exception: " + item.command(),
-                        exception
-                );
+                return RewardDeliveryResult.failure("command threw an exception: " + parsed.command(), exception);
             }
         }
+        return RewardDeliveryResult.ok();
+    }
 
-        String command = resolveShopCommand(player, item.command(), quantity);
-        try {
-            boolean dispatched = plugin.getSpigotScheduler().dispatchConsoleCommand(command);
-            return dispatched
-                    ? RewardDeliveryResult.ok()
-                    : RewardDeliveryResult.failure("command returned false: " + command);
-        } catch (RuntimeException exception) {
-            return RewardDeliveryResult.failure("command threw an exception: " + command, exception);
+    public static ParsedShopCommand parseShopRewardCommand(String rawCommand, String playerName, int quantity) {
+        if (rawCommand == null || rawCommand.isBlank()) {
+            return null;
         }
+        String resolved = rawCommand.trim();
+        if (playerName != null) {
+            resolved = resolved
+                    .replace("{username}", playerName)
+                    .replace("%username%", playerName)
+                    .replace("{player}", playerName)
+                    .replace("%player%", playerName);
+        }
+        String amountText = String.valueOf(quantity);
+        resolved = resolved
+                .replace("{amount}", amountText)
+                .replace("%amount%", amountText)
+                .replace("{quantity}", amountText)
+                .replace("%quantity%", amountText);
+
+        boolean runAsPlayer = false;
+        String lower = resolved.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("[player]")) {
+            runAsPlayer = true;
+            resolved = resolved.substring("[player]".length()).trim();
+        } else if (lower.startsWith("[console]")) {
+            resolved = resolved.substring("[console]".length()).trim();
+        }
+        if (resolved.startsWith("/")) {
+            resolved = resolved.substring(1).trim();
+        }
+        if (resolved.isBlank()) {
+            return null;
+        }
+        return new ParsedShopCommand(runAsPlayer, resolved);
     }
 
     private static ManagedSpawnerReward parseManagedSpawnerReward(String command) {
@@ -1486,6 +1679,9 @@ public class ShopManager {
         }
 
         String normalized = command.trim();
+        if (normalized.toLowerCase(Locale.ROOT).startsWith("[console]")) {
+            normalized = normalized.substring("[console]".length()).trim();
+        }
         if (normalized.startsWith("/")) {
             normalized = normalized.substring(1).trim();
         }
@@ -1509,23 +1705,23 @@ public class ShopManager {
     static boolean shouldDeliverConfiguredItem(ShopItem item) {
         return item != null
                 && item.giveItem()
-                && !isManagedSpawnerRewardCommand(item.command());
+                && item.commands().stream().noneMatch(ShopManager::isManagedSpawnerRewardCommand);
     }
 
     private static boolean isPlayerPlaceholder(String token) {
         return token != null
-                && (token.equalsIgnoreCase("{username}") || token.equalsIgnoreCase("{player}"));
+                && (token.equalsIgnoreCase("{username}")
+                || token.equalsIgnoreCase("%username%")
+                || token.equalsIgnoreCase("{player}")
+                || token.equalsIgnoreCase("%player%"));
     }
 
     private static boolean isAmountPlaceholder(String token) {
-        return token != null && token.equalsIgnoreCase("{amount}");
-    }
-
-    private String resolveShopCommand(Player player, String command, int quantity) {
-        return command
-                .replace("{username}", player.getName())
-                .replace("{player}", player.getName())
-                .replace("{amount}", String.valueOf(quantity));
+        return token != null
+                && (token.equalsIgnoreCase("{amount}")
+                || token.equalsIgnoreCase("%amount%")
+                || token.equalsIgnoreCase("{quantity}")
+                || token.equalsIgnoreCase("%quantity%"));
     }
 
     private void refundPurchase(Player player, PlayerData data, PurchaseResult purchase, long shardCost) {
@@ -1667,33 +1863,694 @@ public class ShopManager {
         return stack;
     }
 
-    private boolean shouldKeepShopIdentity(ShopItem item) {
+    public ConfigurationSection findItemSection(ShopItem item) {
+        if (item == null || plugin == null || plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
+            return null;
+        }
+        ConfigurationSection shop = plugin.getConfigManager().getShop();
+        ConfigurationSection nested = shop.getConfigurationSection(item.menuSection() + ".ITEMS." + item.key());
+        if (nested != null) {
+            return nested;
+        }
+        return shop.getConfigurationSection(item.menuSection() + "." + item.key());
+    }
+
+    private static final Set<String> NON_PAGE_ROOT_SECTIONS = Set.of(
+            "SETTINGS",
+            "CATEGORIES",
+            "RETURN-BUTTON",
+            "SHOP-GUI",
+            "QUICK-BUY",
+            "YOUR-ITEMS",
+            "INSERT-ITEM",
+            "CONFIRM-LISTING",
+            "TRANSACTIONS"
+    );
+
+    public List<String> getEditableShopTargets() {
+        FileConfiguration shop = plugin.getConfigManager().getOriginalShop();
+        if (shop == null) {
+            return List.of();
+        }
+        List<String> targets = new ArrayList<>();
+        ConfigurationSection categories = shop.getConfigurationSection("CATEGORIES");
+        if (categories != null) {
+            for (String key : categories.getKeys(false)) {
+                if (!CATEGORY_META_KEYS.contains(key.toUpperCase(Locale.US))
+                        && categories.isConfigurationSection(key)) {
+                    targets.add(key);
+                }
+            }
+        }
+        for (String root : shop.getKeys(false)) {
+            if (!NON_PAGE_ROOT_SECTIONS.contains(root.toUpperCase(Locale.US))
+                    && shop.isConfigurationSection(root)
+                    && targets.stream().noneMatch(existing -> existing.equalsIgnoreCase(root))) {
+                targets.add(root);
+            }
+        }
+        return List.copyOf(targets);
+    }
+
+    public List<String> getItemKeys(String categoryOrPage) {
+        FileConfiguration shop = plugin.getConfigManager().getOriginalShop();
+        String pageSection = resolveCategoryMenuSection(shop, categoryOrPage);
+        if (shop == null || pageSection == null) {
+            return List.of();
+        }
+        ConfigurationSection page = shop.getConfigurationSection(pageSection);
+        if (page == null) {
+            return List.of();
+        }
+        ConfigurationSection itemsSection = page.getConfigurationSection("ITEMS");
+        ConfigurationSection source = itemsSection != null ? itemsSection : page;
+        List<String> keys = new ArrayList<>();
+        for (String key : source.getKeys(false)) {
+            if (source == page && MENU_META_KEYS.contains(key.toUpperCase(Locale.US))) {
+                continue;
+            }
+            if (source.isConfigurationSection(key)) {
+                keys.add(key);
+            }
+        }
+        return List.copyOf(keys);
+    }
+
+    public String resolveCategoryMenuSection(String categoryOrPage) {
+        return resolveCategoryMenuSection(plugin.getConfigManager().getOriginalShop(), categoryOrPage);
+    }
+
+    static String resolveCategoryMenuSection(ConfigurationSection shop, String categoryOrPage) {
+        if (shop == null || categoryOrPage == null || categoryOrPage.isBlank()) {
+            return null;
+        }
+        String query = categoryOrPage.trim();
+        ConfigurationSection categories = shop.getConfigurationSection("CATEGORIES");
+        if (categories != null) {
+            for (String key : categories.getKeys(false)) {
+                if (CATEGORY_META_KEYS.contains(key.toUpperCase(Locale.US))
+                        || !categories.isConfigurationSection(key)) {
+                    continue;
+                }
+                if (key.equalsIgnoreCase(query)) {
+                    ConfigurationSection category = categories.getConfigurationSection(key);
+                    String normalized = normalizeMenuSection(
+                            category == null ? null : category.getString("OPENS-PAGE"),
+                            key
+                    );
+                    String existing = findRootSectionIgnoreCase(shop, normalized);
+                    return existing != null ? existing : normalized;
+                }
+            }
+        }
+
+        String direct = findRootSectionIgnoreCase(shop, query);
+        if (direct != null && !NON_PAGE_ROOT_SECTIONS.contains(direct.toUpperCase(Locale.US))) {
+            return direct;
+        }
+        return null;
+    }
+
+    private static String findRootSectionIgnoreCase(ConfigurationSection shop, String target) {
+        if (shop == null || target == null || target.isBlank()) {
+            return null;
+        }
+        for (String key : shop.getKeys(false)) {
+            if (key.equalsIgnoreCase(target) && shop.isConfigurationSection(key)) {
+                return key;
+            }
+        }
+        return null;
+    }
+
+    public ShopEditResult addHandItemToShop(
+            Player player,
+            String categoryOrPage,
+            double unitPrice,
+            Integer requestedSlot,
+            Integer requestedPage,
+            Currency requestedCurrency
+    ) {
+        if (player == null) {
+            return new ShopEditResult(false, "&cOnly players can add a held item to the shop.");
+        }
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (held == null || held.getType().isAir()) {
+            return new ShopEditResult(false, "&cHold the item you want to add in your main hand.");
+        }
+
+        ItemStack cleaned = stripWorthDisplay(held.clone());
+        ItemStack storedItem = cleaned != null ? cleaned.clone() : held.clone();
+        storedItem.setAmount(1);
+
+        if (plugin.getCrashProtectionManager() != null) {
+            CrashProtectionManager.ValidationResult safety = plugin.getCrashProtectionManager()
+                    .validateForStorage(storedItem, CrashProtectionManager.Context.SHOP);
+            if (!safety.allowed()) {
+                plugin.getCrashProtectionManager().logBlockedItem(
+                        "shop " + categoryOrPage,
+                        storedItem,
+                        CrashProtectionManager.Context.SHOP,
+                        safety
+                );
+                return new ShopEditResult(false, plugin.getConfigManager().getMessageOrDefault(
+                        "CRASH_PROTECTION.ITEM_BLOCKED",
+                        "&cThat item cannot be used here because its data looks unsafe. &7Context: &f{context}&7. Reason: &f{reason}",
+                        "{context}", CrashProtectionManager.Context.SHOP.displayName(),
+                        "{reason}", safety.reason()
+                ));
+            }
+        }
+
+        String serializedItemData;
+        try {
+            serializedItemData = ItemSerializationUtils.serialize(storedItem);
+        } catch (IOException exception) {
+            plugin.getLogger().log(Level.WARNING, "Failed to serialize held shop item", exception);
+            return new ShopEditResult(false, "&cFailed to serialize the held item for shop.yml.");
+        }
+
+        FileConfiguration shopConfig = plugin.getConfigManager().getOriginalShop();
+        ShopEditResult written = writeItemToShopConfig(
+                shopConfig,
+                categoryOrPage,
+                storedItem,
+                serializedItemData,
+                unitPrice,
+                requestedSlot,
+                requestedPage,
+                requestedCurrency
+        );
+        if (!written.success()) {
+            return written;
+        }
+        if (!plugin.getConfigManager().saveShop()) {
+            return new ShopEditResult(false, "&cFailed to save shop.yml while adding that item.");
+        }
+        reload();
+        return written;
+    }
+
+    static ShopEditResult writeItemToShopConfig(
+            FileConfiguration shopConfig,
+            String categoryOrPage,
+            ItemStack item,
+            String serializedItemData,
+            double unitPrice,
+            Integer requestedSlot,
+            Integer requestedPage,
+            Currency requestedCurrency
+    ) {
+        if (shopConfig == null || item == null || item.getType().isAir()) {
+            return new ShopEditResult(false, "&cHold a valid item in your main hand.");
+        }
+        if (!Double.isFinite(unitPrice) || unitPrice < 0D) {
+            return new ShopEditResult(false, "&cPrice must be a valid number of 0 or higher.");
+        }
+
+        String pageName = resolveCategoryMenuSection(shopConfig, categoryOrPage);
+        if (pageName == null || !shopConfig.isConfigurationSection(pageName)) {
+            return new ShopEditResult(false, "&cUnknown shop category or page &f" + categoryOrPage
+                    + "&c. Create one first with &e/shop addpage <name> [size]&c.");
+        }
+
+        ConfigurationSection pageSec = shopConfig.getConfigurationSection(pageName);
+        int size = normalizeShopSize(pageSec.getInt("SIZE", "SHARD-STORE".equalsIgnoreCase(pageName) ? 54 : 27));
+        boolean useNestedItems = !"SHARD-STORE".equalsIgnoreCase(pageName) || pageSec.isConfigurationSection("ITEMS");
+        ConfigurationSection itemsRoot = useNestedItems
+                ? (pageSec.isConfigurationSection("ITEMS") ? pageSec.getConfigurationSection("ITEMS") : pageSec.createSection("ITEMS"))
+                : pageSec;
+
+        Set<String> occupiedSlots = new HashSet<>();
+        boolean pageUsesExplicitPages = pageSec.getInt("PAGES", 0) > 1;
+        for (String existingKey : itemsRoot.getKeys(false)) {
+            if (itemsRoot == pageSec && MENU_META_KEYS.contains(existingKey.toUpperCase(Locale.US))) {
+                continue;
+            }
+            ConfigurationSection existing = itemsRoot.getConfigurationSection(existingKey);
+            if (existing == null || !existing.contains("MATERIAL")) {
+                continue;
+            }
+            int existingPage = existing.contains("PAGE") ? Math.max(1, existing.getInt("PAGE", 1)) : 1;
+            if (existing.contains("PAGE")) {
+                pageUsesExplicitPages = true;
+            }
+            occupiedSlots.add(existingPage + ":" + existing.getInt("SLOT", 0));
+        }
+
+        int resolvedPage = requestedPage != null ? Math.max(1, requestedPage) : 1;
+        int resolvedSlot;
+        if (requestedSlot != null) {
+            if (requestedSlot < 0 || requestedSlot >= size) {
+                return new ShopEditResult(false, "&cSlot must be between &f0&c and &f" + (size - 1) + "&c for &f" + pageName + "&c.");
+            }
+            resolvedSlot = requestedSlot;
+        } else {
+            Set<Integer> reserved = collectReservedPageSlots(pageName, pageSec, size);
+            int[] auto = findNextFreeSlot(size, resolvedPage, reserved, occupiedSlots);
+            if (auto == null) {
+                return new ShopEditResult(false, "&cNo open content slots are available in &f" + pageName + "&c.");
+            }
+            resolvedPage = auto[0];
+            resolvedSlot = auto[1];
+        }
+
+        String itemKey = nextUniqueKey(itemsRoot, item.getType().name());
+        ConfigurationSection target = itemsRoot.createSection(itemKey);
+        Currency currency = requestedCurrency != null
+                ? requestedCurrency
+                : parseCurrency(pageSec.getString("CURRENCY", "MONEY"));
+
+        ItemMeta meta = item.getItemMeta();
+        boolean hasCustomDisplay = meta != null && (meta.hasDisplayName() || (meta.hasLore() && meta.getLore() != null && !meta.getLore().isEmpty()));
+        String displayName = (meta != null && meta.hasDisplayName() && meta.getDisplayName() != null)
+                ? meta.getDisplayName().replace('\u00A7', '&')
+                : "&f" + prettifyMaterialName(item.getType());
+
+        target.set("MATERIAL", item.getType().name());
+        target.set("DISPLAY-NAME", displayName);
+        if (meta != null && meta.hasLore() && meta.getLore() != null && !meta.getLore().isEmpty()) {
+            List<String> lore = meta.getLore().stream()
+                    .filter(Objects::nonNull)
+                    .map(line -> line.replace('\u00A7', '&'))
+                    .toList();
+            if (!lore.isEmpty()) {
+                target.set("LORE", lore);
+            }
+        }
+        List<String> enchantments = serializeItemEnchantments(item);
+        if (!enchantments.isEmpty()) {
+            target.set("ENCHANTMENTS", enchantments);
+        }
+        target.set("SLOT", resolvedSlot);
+        if (resolvedPage > 1 || pageUsesExplicitPages || requestedPage != null) {
+            target.set("PAGE", resolvedPage);
+        }
+        target.set("UNIT-PRICE", unitPrice);
+        target.set("CURRENCY", currency.name());
+        target.set("HAND-OVER-ITEM", true);
+        if (hasCustomDisplay) {
+            target.set("KEEP-DISPLAY", true);
+        }
+        if (serializedItemData != null && !serializedItemData.isBlank()) {
+            target.set("ITEM-DATA", serializedItemData);
+        }
+
+        if (resolvedPage > 1 && pageSec.getInt("PAGES", 0) < resolvedPage) {
+            pageSec.set("PAGES", resolvedPage);
+        }
+
+        String priceText = currency == Currency.SHARD
+                ? Math.round(unitPrice) + " Shards"
+                : "$" + NumberUtils.format(unitPrice);
+        return new ShopEditResult(true, "&aAdded &f" + itemKey + "&a to &f" + pageName
+                + "&a (page &f" + resolvedPage + "&a, slot &f" + resolvedSlot + "&a) for &e" + priceText + "&a.");
+    }
+
+    public ShopEditResult addShopPage(
+            String rawName,
+            int requestedSize,
+            Integer requestedSlot,
+            Integer requestedPage,
+            Material iconMaterial,
+            String iconDisplayName
+    ) {
+        FileConfiguration shopConfig = plugin.getConfigManager().getOriginalShop();
+        ShopEditResult written = addShopPageToConfig(
+                shopConfig,
+                rawName,
+                requestedSize,
+                requestedSlot,
+                requestedPage,
+                iconMaterial,
+                iconDisplayName
+        );
+        if (!written.success()) {
+            return written;
+        }
+        if (!plugin.getConfigManager().saveShop()) {
+            return new ShopEditResult(false, "&cFailed to save shop.yml while creating that page.");
+        }
+        reload();
+        return written;
+    }
+
+    static ShopEditResult addShopPageToConfig(
+            FileConfiguration shopConfig,
+            String rawName,
+            int requestedSize,
+            Integer requestedSlot,
+            Integer requestedPage,
+            Material iconMaterial,
+            String iconDisplayName
+    ) {
+        if (shopConfig == null || rawName == null || rawName.isBlank()) {
+            return new ShopEditResult(false, "&cProvide a name for the new shop category page.");
+        }
+        if (!isValidChestSize(requestedSize)) {
+            return new ShopEditResult(false, "&cGUI size must be 9, 18, 27, 36, 45, or 54.");
+        }
+
+        String sanitized = rawName.trim().toUpperCase(Locale.US).replaceAll("[^A-Z0-9_-]", "_");
+        while (sanitized.startsWith("_") || sanitized.startsWith("-")) {
+            sanitized = sanitized.substring(1);
+        }
+        if (sanitized.isEmpty()) {
+            return new ShopEditResult(false, "&cPage name must contain letters or numbers.");
+        }
+
+        String categoryKey = sanitized.endsWith("-PAGE")
+                ? sanitized.substring(0, sanitized.length() - "-PAGE".length())
+                : sanitized.endsWith("_PAGE")
+                ? sanitized.substring(0, sanitized.length() - "_PAGE".length())
+                : sanitized;
+        if (categoryKey.isEmpty() || CATEGORY_META_KEYS.contains(categoryKey)) {
+            return new ShopEditResult(false, "&cThat name is reserved. Pick a different category name.");
+        }
+        String pageSection = categoryKey + "-PAGE";
+        if (NON_PAGE_ROOT_SECTIONS.contains(pageSection)) {
+            return new ShopEditResult(false, "&cThat page name is reserved.");
+        }
+
+        ConfigurationSection categories = shopConfig.getConfigurationSection("CATEGORIES");
+        if (categories == null) {
+            categories = shopConfig.createSection("CATEGORIES");
+            categories.set("HUB-TITLE", "&8Shop");
+            categories.set("HUB-SIZE", 27);
+        }
+        if (categories.isConfigurationSection(categoryKey) || shopConfig.isConfigurationSection(pageSection)) {
+            return new ShopEditResult(false, "&cCategory &f" + categoryKey + "&c already exists in shop.yml.");
+        }
+
+        int hubSize = normalizeShopSize(categories.contains("HUB-SIZE")
+                ? categories.getInt("HUB-SIZE", 27)
+                : categories.getInt("SIZE", 27));
+
+        Set<String> occupied = new HashSet<>();
+        boolean hubUsesExplicitPages = categories.getInt("PAGES", 0) > 1;
+        for (String existingKey : categories.getKeys(false)) {
+            if (CATEGORY_META_KEYS.contains(existingKey.toUpperCase(Locale.US))
+                    || !categories.isConfigurationSection(existingKey)) {
+                continue;
+            }
+            ConfigurationSection existing = categories.getConfigurationSection(existingKey);
+            int existingPage = existing.contains("PAGE") ? Math.max(1, existing.getInt("PAGE", 1)) : 1;
+            if (existing.contains("PAGE")) {
+                hubUsesExplicitPages = true;
+            }
+            occupied.add(existingPage + ":" + existing.getInt("SLOT", 0));
+        }
+
+        int resolvedPage = requestedPage != null ? Math.max(1, requestedPage) : 1;
+        int resolvedSlot;
+        if (requestedSlot != null) {
+            if (requestedSlot < 0 || requestedSlot >= hubSize) {
+                return new ShopEditResult(false, "&cCategory slot must be between &f0&c and &f" + (hubSize - 1) + "&c.");
+            }
+            resolvedSlot = requestedSlot;
+        } else {
+            Set<Integer> reserved = new HashSet<>();
+            if (hubUsesExplicitPages || resolvedPage > 1) {
+                reserved.add(categories.getInt("FIRST-PAGE-SLOT", hubSize - 8));
+                reserved.add(categories.getInt("PREVIOUS-PAGE-SLOT", hubSize - 7));
+                reserved.add(categories.getInt("PAGE-INFO-SLOT", hubSize - 5));
+                reserved.add(categories.getInt("NEXT-PAGE-SLOT", hubSize - 3));
+                reserved.add(categories.getInt("LAST-PAGE-SLOT", hubSize - 2));
+            }
+            int[] auto = findNextFreeSlot(hubSize, resolvedPage, reserved, occupied);
+            if (auto == null) {
+                return new ShopEditResult(false, "&cNo free slot available in the shop hub.");
+            }
+            resolvedPage = auto[0];
+            resolvedSlot = auto[1];
+        }
+
+        Material material = (iconMaterial != null && !iconMaterial.isAir()) ? iconMaterial : Material.CHEST;
+        String prettyTitle = prettifyKeyName(categoryKey);
+        String displayName = (iconDisplayName != null && !iconDisplayName.isBlank())
+                ? iconDisplayName.replace('\u00A7', '&')
+                : "&f&l" + prettyTitle;
+
+        ConfigurationSection catSec = categories.createSection(categoryKey);
+        catSec.set("ENABLED", true);
+        catSec.set("OPENS-PAGE", pageSection);
+        catSec.set("MATERIAL", material.name());
+        catSec.set("DISPLAY-NAME", displayName);
+        catSec.set("SLOT", resolvedSlot);
+        if (resolvedPage > 1 || hubUsesExplicitPages || requestedPage != null) {
+            catSec.set("PAGE", resolvedPage);
+        }
+        catSec.set("LORE", List.of("", "&7Have a look inside"));
+
+        if (categories.isList("ORDER")) {
+            List<String> order = new ArrayList<>(categories.getStringList("ORDER"));
+            if (order.stream().noneMatch(entry -> entry.equalsIgnoreCase(categoryKey))) {
+                order.add(categoryKey);
+                categories.set("ORDER", order);
+            }
+        }
+        if (resolvedPage > 1 && categories.getInt("PAGES", 0) < resolvedPage) {
+            categories.set("PAGES", resolvedPage);
+        }
+
+        ConfigurationSection newPage = shopConfig.createSection(pageSection);
+        newPage.set("TITLE", "&8Shop: " + prettyTitle);
+        newPage.set("SIZE", requestedSize);
+        newPage.set("CURRENCY", Currency.MONEY.name());
+        newPage.set("RETURN-BUTTON-SLOT", requestedSize - 9);
+        newPage.createSection("ITEMS");
+
+        return new ShopEditResult(true, "&aCreated shop category &f" + categoryKey + "&a (&f" + pageSection
+                + "&a, size &f" + requestedSize + "&a) at hub page &f" + resolvedPage + "&a, slot &f" + resolvedSlot + "&a.");
+    }
+
+    public ShopEditResult setShopGuiSize(String target, int size) {
+        FileConfiguration shopConfig = plugin.getConfigManager().getOriginalShop();
+        ShopEditResult result = setShopGuiSizeInConfig(shopConfig, target, size);
+        if (!result.success()) {
+            return result;
+        }
+        if (!plugin.getConfigManager().saveShop()) {
+            return new ShopEditResult(false, "&cFailed to save shop.yml while updating the GUI size.");
+        }
+        reload();
+        return result;
+    }
+
+    static ShopEditResult setShopGuiSizeInConfig(FileConfiguration shopConfig, String target, int size) {
+        if (shopConfig == null || target == null || target.isBlank()) {
+            return new ShopEditResult(false, "&cSpecify 'hub' or a category name.");
+        }
+        if (!isValidChestSize(size)) {
+            return new ShopEditResult(false, "&cGUI size must be 9, 18, 27, 36, 45, or 54.");
+        }
+
+        String trimmed = target.trim();
+        if (trimmed.equalsIgnoreCase("hub")
+                || trimmed.equalsIgnoreCase("main")
+                || trimmed.equalsIgnoreCase("categories")) {
+            ConfigurationSection categories = shopConfig.getConfigurationSection("CATEGORIES");
+            if (categories == null) {
+                categories = shopConfig.createSection("CATEGORIES");
+                categories.set("HUB-TITLE", "&8Shop");
+            }
+            categories.set("HUB-SIZE", size);
+            return new ShopEditResult(true, "&aSet the main shop GUI size to &f" + size + "&a slots.");
+        }
+
+        String pageName = resolveCategoryMenuSection(shopConfig, trimmed);
+        if (pageName == null || !shopConfig.isConfigurationSection(pageName)) {
+            return new ShopEditResult(false, "&cUnknown shop category or page &f" + trimmed + "&c.");
+        }
+        ConfigurationSection pageSec = shopConfig.getConfigurationSection(pageName);
+        int oldSize = normalizeShopSize(pageSec.getInt("SIZE", 27));
+        pageSec.set("SIZE", size);
+        if (pageSec.contains("RETURN-BUTTON-SLOT") && pageSec.getInt("RETURN-BUTTON-SLOT") == oldSize - 9) {
+            pageSec.set("RETURN-BUTTON-SLOT", size - 9);
+        }
+        return new ShopEditResult(true, "&aSet &f" + pageName + "&a GUI size to &f" + size + "&a slots.");
+    }
+
+    public ShopEditResult addCommandToItem(String categoryOrPage, String itemKey, String rawCommand) {
+        FileConfiguration shopConfig = plugin.getConfigManager().getOriginalShop();
+        ShopEditResult result = addCommandToItemInConfig(shopConfig, categoryOrPage, itemKey, rawCommand);
+        if (!result.success()) {
+            return result;
+        }
+        if (!plugin.getConfigManager().saveShop()) {
+            return new ShopEditResult(false, "&cFailed to save shop.yml while adding the item command.");
+        }
+        reload();
+        return result;
+    }
+
+    static ShopEditResult addCommandToItemInConfig(
+            FileConfiguration shopConfig,
+            String categoryOrPage,
+            String itemKey,
+            String rawCommand
+    ) {
+        if (shopConfig == null || rawCommand == null || rawCommand.isBlank()) {
+            return new ShopEditResult(false, "&cProvide a command to attach to the item.");
+        }
+        String pageName = resolveCategoryMenuSection(shopConfig, categoryOrPage);
+        if (pageName == null || !shopConfig.isConfigurationSection(pageName)) {
+            return new ShopEditResult(false, "&cUnknown shop category or page &f" + categoryOrPage + "&c.");
+        }
+        ConfigurationSection pageSec = shopConfig.getConfigurationSection(pageName);
+        ConfigurationSection itemsRoot = pageSec.isConfigurationSection("ITEMS")
+                ? pageSec.getConfigurationSection("ITEMS")
+                : pageSec;
+
+        String matchedKey = null;
+        for (String candidate : itemsRoot.getKeys(false)) {
+            if (candidate.equalsIgnoreCase(itemKey) && itemsRoot.isConfigurationSection(candidate)) {
+                matchedKey = candidate;
+                break;
+            }
+        }
+        if (matchedKey == null) {
+            return new ShopEditResult(false, "&cItem &f" + itemKey + "&c was not found in &f" + pageName + "&c.");
+        }
+
+        ConfigurationSection itemSec = itemsRoot.getConfigurationSection(matchedKey);
+        String trimmedCommand = rawCommand.trim();
+        if (itemSec.isList("COMMANDS")) {
+            List<String> commands = new ArrayList<>(itemSec.getStringList("COMMANDS"));
+            commands.add(trimmedCommand);
+            itemSec.set("COMMANDS", commands);
+        } else {
+            String existingSingle = itemSec.getString("COMMAND", "");
+            if (existingSingle != null && !existingSingle.isBlank()) {
+                itemSec.set("COMMAND", null);
+                itemSec.set("COMMANDS", List.of(existingSingle.trim(), trimmedCommand));
+            } else {
+                itemSec.set("COMMAND", trimmedCommand);
+            }
+        }
+
+        return new ShopEditResult(true, "&aAdded command &f" + trimmedCommand + "&a to &f" + matchedKey
+                + "&a in &f" + pageName + "&a.");
+    }
+
+    public static boolean isValidChestSize(int size) {
+        return size >= 9 && size <= 54 && size % 9 == 0;
+    }
+
+    private static int normalizeShopSize(int configuredSize) {
+        if (configuredSize < 9) {
+            return 27;
+        }
+        if (configuredSize > 54) {
+            return 54;
+        }
+        return configuredSize - (configuredSize % 9);
+    }
+
+    private static Set<Integer> collectReservedPageSlots(String pageName, ConfigurationSection pageSec, int size) {
+        Set<Integer> reserved = new HashSet<>();
+        if ("SHARD-STORE".equalsIgnoreCase(pageName)) {
+            reserved.add(pageSec.getInt("BUTTONS.BALANCE.SLOT", 49));
+            reserved.add(pageSec.getInt("BUTTONS.RANKS.SLOT", 50));
+            return reserved;
+        }
+        reserved.add(pageSec.getInt("RETURN-BUTTON-SLOT", size - 9));
+        reserved.add(pageSec.getInt("FIRST-PAGE-SLOT", size - 8));
+        reserved.add(pageSec.getInt("PREVIOUS-PAGE-SLOT", size - 7));
+        reserved.add(pageSec.getInt("PAGE-INFO-SLOT", size - 5));
+        reserved.add(pageSec.getInt("NEXT-PAGE-SLOT", size - 3));
+        reserved.add(pageSec.getInt("LAST-PAGE-SLOT", size - 2));
+        return reserved;
+    }
+
+    private static int[] findNextFreeSlot(int size, int startPage, Set<Integer> reserved, Set<String> occupied) {
+        int usablePerPage = 0;
+        for (int slot = 0; slot < size; slot++) {
+            if (!reserved.contains(slot)) {
+                usablePerPage++;
+            }
+        }
+        if (usablePerPage == 0) {
+            return null;
+        }
+        for (int page = Math.max(1, startPage); page <= startPage + 100; page++) {
+            for (int slot = 0; slot < size; slot++) {
+                if (!reserved.contains(slot) && !occupied.contains(page + ":" + slot)) {
+                    return new int[]{page, slot};
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String nextUniqueKey(ConfigurationSection parent, String baseKey) {
+        if (parent == null || !parent.contains(baseKey)) {
+            return baseKey;
+        }
+        int suffix = 2;
+        while (parent.contains(baseKey + "_" + suffix)) {
+            suffix++;
+        }
+        return baseKey + "_" + suffix;
+    }
+
+    private static List<String> serializeItemEnchantments(ItemStack item) {
         if (item == null) {
-            return false;
+            return List.of();
         }
-        if (plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
-            return false;
+        List<String> result = new ArrayList<>();
+        Map<org.bukkit.enchantments.Enchantment, Integer> enchants = new java.util.LinkedHashMap<>(item.getEnchantments());
+        if (item.getType() == Material.ENCHANTED_BOOK && item.getItemMeta() instanceof EnchantmentStorageMeta storage) {
+            enchants.putAll(storage.getStoredEnchants());
         }
-        ConfigurationSection section = plugin.getConfigManager().getShop()
-                .getConfigurationSection(item.menuSection() + "." + item.key());
+        for (Map.Entry<org.bukkit.enchantments.Enchantment, Integer> entry : enchants.entrySet()) {
+            if (entry.getKey() != null && entry.getKey().getKey() != null && entry.getValue() != null) {
+                result.add(entry.getKey().getKey().getKey().toUpperCase(Locale.US) + ":" + entry.getValue());
+            }
+        }
+        return result;
+    }
+
+    private static String prettifyMaterialName(Material material) {
+        return prettifyKeyName(material == null ? "ITEM" : material.name());
+    }
+
+    private static String prettifyKeyName(String key) {
+        if (key == null || key.isBlank()) {
+            return "Item";
+        }
+        String[] parts = key.toLowerCase(Locale.US).split("[_\\-]+");
+        StringBuilder builder = new StringBuilder();
+        for (String part : parts) {
+            if (part.isEmpty()) {
+                continue;
+            }
+            if (!builder.isEmpty()) {
+                builder.append(' ');
+            }
+            builder.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+        }
+        return builder.isEmpty() ? key : builder.toString();
+    }
+
+    private boolean shouldKeepShopIdentity(ShopItem item) {
+        ConfigurationSection section = findItemSection(item);
         return section != null && section.getBoolean("KEEP-DISPLAY", false);
     }
 
     private void applyConfiguredItemExtras(ItemStack stack, ShopItem item) {
-        if (stack == null || item == null || plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
+        if (stack == null) {
             return;
         }
-        ConfigurationSection section = plugin.getConfigManager().getShop()
-                .getConfigurationSection(item.menuSection() + "." + item.key());
+        ConfigurationSection section = findItemSection(item);
         ItemUtils.applyConfiguredPotion(stack, section);
     }
 
     private void applyPurchasedDisplayFlags(ItemStack stack, ShopItem item) {
-        if (stack == null || item == null || plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null) {
+        if (stack == null) {
             return;
         }
-        ConfigurationSection section = plugin.getConfigManager().getShop()
-                .getConfigurationSection(item.menuSection() + "." + item.key());
+        ConfigurationSection section = findItemSection(item);
         boolean potion = stack.getType() == Material.POTION
                 || stack.getType() == Material.SPLASH_POTION
                 || stack.getType() == Material.LINGERING_POTION;
@@ -1782,30 +2639,36 @@ public class ShopManager {
             return;
         }
 
-        Set<Integer> usedCategorySlots = new HashSet<>();
+        Set<String> usedCategorySlots = new HashSet<>();
         for (ShopCategory category : loadCategories()) {
-            if (!usedCategorySlots.add(category.slot())) {
+            int categoryPage = category.page() > 0 ? category.page() : 1;
+            if (!usedCategorySlots.add(categoryPage + ":" + category.slot())) {
                 plugin.getLogger().warning("Duplicate shop category slot detected at " + category.slot()
-                        + " for category " + category.key() + ".");
+                        + " (page " + categoryPage + ") for category " + category.key() + ".");
             }
 
-            if (shopConfig.getConfigurationSection(category.menuSection()) == null) {
+            if ((!category.hasCommands() || !category.menuSection().isBlank())
+                    && shopConfig.getConfigurationSection(category.menuSection()) == null) {
                 plugin.getLogger().warning("Shop category " + category.key()
                         + " points to missing menu section " + category.menuSection() + ".");
             }
         }
 
         for (ShopCategory category : loadCategories()) {
-            Set<Integer> usedItemSlots = new HashSet<>();
+            if (category.menuSection().isBlank()) {
+                continue;
+            }
+            Set<String> usedItemSlots = new HashSet<>();
             for (ShopItem item : loadMenuItems(category.menuSection())) {
                 if (item.pricePerUnit() < 0) {
                     plugin.getLogger().warning("Shop item " + item.key() + " in " + category.menuSection()
                             + " has a negative unit-price.");
                 }
 
-                if (item.slot() >= 0 && !usedItemSlots.add(item.slot())) {
+                int itemPage = item.page() > 0 ? item.page() : 1;
+                if (item.slot() >= 0 && !usedItemSlots.add(itemPage + ":" + item.slot())) {
                     plugin.getLogger().warning("Duplicate shop item slot detected at " + item.slot()
-                            + " in " + category.menuSection() + ".");
+                            + " (page " + itemPage + ") in " + category.menuSection() + ".");
                 }
 
                 if (item.currency() == Currency.MONEY) {
