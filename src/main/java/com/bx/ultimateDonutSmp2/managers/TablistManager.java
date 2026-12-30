@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -88,6 +89,7 @@ public class TablistManager {
     private final Map<UUID, Map<String, PermissionOverride>> luckPermsCommandOverrides = new ConcurrentHashMap<>();
     private final Map<UUID, String> lastHeaderFooterCache = new ConcurrentHashMap<>();
     private final Map<UUID, String> lastNameCache = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> lastOrderCache = new ConcurrentHashMap<>();
 
     public TablistManager(UltimateDonutSmp2 plugin) {
         this.plugin = plugin;
@@ -151,6 +153,7 @@ public class TablistManager {
             return;
         }
 
+        updateTablistOrder(player);
         String nameFormat = resolveNameFormat(player);
         refreshSkinHeadTextureIfNeeded(player, nameFormat, false);
         String cached = lastNameCache.get(player.getUniqueId());
@@ -168,6 +171,86 @@ public class TablistManager {
 
         player.setPlayerListName(parseTabText(nameFormat, player));
         lastNameCache.put(player.getUniqueId(), nameFormat);
+    }
+
+    public void updateTablistOrder(Player player) {
+        if (!isEnabled() || player == null) {
+            return;
+        }
+
+        int targetOrder = resolveTablistOrder(player);
+        UUID playerId = player.getUniqueId();
+        Integer cached = lastOrderCache.get(playerId);
+        if (cached != null && cached == targetOrder) {
+            return;
+        }
+        if (cached == null && targetOrder == 0) {
+            try {
+                if (player.getPlayerListOrder() == 0) {
+                    lastOrderCache.put(playerId, 0);
+                    return;
+                }
+            } catch (NoSuchMethodError | RuntimeException ignored) {
+                lastOrderCache.put(playerId, 0);
+                return;
+            }
+        }
+
+        try {
+            player.setPlayerListOrder(targetOrder);
+            lastOrderCache.put(playerId, targetOrder);
+        } catch (NoSuchMethodError | RuntimeException ignored) {
+        }
+    }
+
+    int resolveTablistOrder(Player player) {
+        if (player == null || !isLuckpermsPriority()) {
+            return 0;
+        }
+
+        LuckPermsWeights lpWeights = resolveLuckPermsWeights(player);
+        if (lpWeights.nonDefaultWeight().isPresent() && lpWeights.nonDefaultWeight().getAsInt() > 0) {
+            return lpWeights.nonDefaultWeight().getAsInt();
+        }
+        int builtInDonutWeight = resolveBuiltInDonutRankWeight(player);
+        return computeTablistOrder(lpWeights.nonDefaultWeight(), lpWeights.defaultWeight(), builtInDonutWeight);
+    }
+
+    static int computeTablistOrder(
+            OptionalInt nonDefaultLuckPermsWeight,
+            OptionalInt defaultLuckPermsWeight,
+            int builtInDonutRankWeight
+    ) {
+        if (nonDefaultLuckPermsWeight != null && nonDefaultLuckPermsWeight.isPresent()) {
+            int lpWeight = nonDefaultLuckPermsWeight.getAsInt();
+            if (lpWeight > 0) {
+                return lpWeight;
+            }
+            if (builtInDonutRankWeight > 0) {
+                return builtInDonutRankWeight;
+            }
+            return Math.max(0, lpWeight);
+        }
+        int base = defaultLuckPermsWeight != null && defaultLuckPermsWeight.isPresent()
+                ? Math.max(0, defaultLuckPermsWeight.getAsInt())
+                : 0;
+        return Math.max(base, Math.max(0, builtInDonutRankWeight));
+    }
+
+    static OptionalInt parseWeightNodeKey(String key) {
+        if (key == null) {
+            return OptionalInt.empty();
+        }
+        String trimmed = key.trim();
+        if (trimmed.length() <= "weight.".length()
+                || !trimmed.regionMatches(true, 0, "weight.", 0, "weight.".length())) {
+            return OptionalInt.empty();
+        }
+        try {
+            return OptionalInt.of(Integer.parseInt(trimmed.substring("weight.".length()).trim()));
+        } catch (NumberFormatException ignored) {
+            return OptionalInt.empty();
+        }
     }
 
     /**
@@ -462,10 +545,12 @@ public class TablistManager {
             return;
         }
 
+        updateTablistOrder(player);
         String nameFormat = resolveNameFormat(player);
         refreshSkinHeadTextureIfNeeded(player, nameFormat, false);
         Component adventureComponent = parseTabComponent(nameFormat, player);
         if (adventureComponent != null && componentUpdater.refreshEntry(player, adventureComponent)) {
+            lastNameCache.put(player.getUniqueId(), nameFormat);
             update(player);
             return;
         }
@@ -548,6 +633,7 @@ public class TablistManager {
         luckPermsCommandOverrides.remove(playerId);
         lastHeaderFooterCache.remove(playerId);
         lastNameCache.remove(playerId);
+        lastOrderCache.remove(playerId);
     }
 
     public String createPermissionRefreshSnapshot(Player player) {
@@ -555,7 +641,7 @@ public class TablistManager {
             return "";
         }
 
-        return resolveNameFormat(player);
+        return resolveNameFormat(player) + "\0" + resolveTablistOrder(player);
     }
 
     public void invalidateLuckPermsCachedData(Player player) {
@@ -900,10 +986,13 @@ public class TablistManager {
         String normalized = PermissionUtils.normalizePermissionNode(permission);
         return normalized.equals("ultimatedonutsmp2.donutplus")
                 || normalized.equals("donutplus")
+                || normalized.equals("group.donutplus")
                 || normalized.equals("ultimatedonutsmp2.donutplusplus")
                 || normalized.equals("donutplusplus")
+                || normalized.equals("group.donutplusplus")
                 || normalized.equals("ultimatedonutsmp2.donutplusplusplus")
-                || normalized.equals("donutplusplusplus");
+                || normalized.equals("donutplusplusplus")
+                || normalized.equals("group.donutplusplusplus");
     }
 
     private Optional<Boolean> resolveExplicitLuckPermsPermission(Player player, String permission) {
@@ -1199,6 +1288,145 @@ public class TablistManager {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             return null;
         }
+    }
+
+    private record LuckPermsWeights(OptionalInt nonDefaultWeight, OptionalInt defaultWeight) {
+        static final LuckPermsWeights EMPTY = new LuckPermsWeights(OptionalInt.empty(), OptionalInt.empty());
+    }
+
+    private LuckPermsWeights resolveLuckPermsWeights(Player player) {
+        if (player == null) {
+            return LuckPermsWeights.EMPTY;
+        }
+        try {
+            if (Bukkit.getServer() == null || Bukkit.getPluginManager() == null
+                    || !Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
+                return LuckPermsWeights.EMPTY;
+            }
+            Class<?> providerClass = findOptionalPluginClass("LuckPerms", "net.luckperms.api.LuckPermsProvider");
+            Object luckPerms = invokeStaticNoArg(providerClass, "get");
+            Object adapter = invokeCompatible(luckPerms, "getPlayerAdapter", Player.class);
+            Object user = invokeCompatible(adapter, "getUser", player);
+            if (user == null) {
+                return LuckPermsWeights.EMPTY;
+            }
+
+            Object queryOptions = invokeCompatible(adapter, "getQueryOptions", player);
+            if (queryOptions == null) {
+                queryOptions = invokeNoArg(user, "getQueryOptions");
+            }
+
+            boolean hasNonDefault = false;
+            int maxNonDefault = Integer.MIN_VALUE;
+            boolean hasDefault = false;
+            int defaultWeight = 0;
+
+            Object inheritedGroups = queryOptions != null
+                    ? invokeCompatible(user, "getInheritedGroups", queryOptions)
+                    : null;
+            if (inheritedGroups instanceof Iterable<?> groups) {
+                for (Object group : groups) {
+                    if (group == null) {
+                        continue;
+                    }
+                    OptionalInt weight = readOptionalInt(invokeNoArg(group, "getWeight", "weight"));
+                    if (weight.isEmpty()) {
+                        continue;
+                    }
+                    String groupName = readStringNoArg(group, "getName", "name");
+                    if ("default".equalsIgnoreCase(groupName)) {
+                        hasDefault = true;
+                        defaultWeight = weight.getAsInt();
+                    } else {
+                        hasNonDefault = true;
+                        maxNonDefault = Math.max(maxNonDefault, weight.getAsInt());
+                    }
+                }
+            }
+
+            String primaryGroupName = readStringNoArg(user, "getPrimaryGroup", "primaryGroup");
+            if (primaryGroupName != null && !primaryGroupName.isBlank()) {
+                Object groupManager = invokeNoArg(luckPerms, "getGroupManager");
+                Object primaryGroup = groupManager != null
+                        ? invokeCompatible(groupManager, "getGroup", primaryGroupName)
+                        : null;
+                if (primaryGroup != null) {
+                    OptionalInt weight = readOptionalInt(invokeNoArg(primaryGroup, "getWeight", "weight"));
+                    if (weight.isPresent()) {
+                        if ("default".equalsIgnoreCase(primaryGroupName)) {
+                            if (!hasDefault) {
+                                hasDefault = true;
+                                defaultWeight = weight.getAsInt();
+                            }
+                        } else {
+                            hasNonDefault = true;
+                            maxNonDefault = Math.max(maxNonDefault, weight.getAsInt());
+                        }
+                    }
+                }
+            }
+
+            Object nodesObject = invokeNoArg(user, "getNodes", "nodes");
+            if (nodesObject instanceof Iterable<?> nodes) {
+                for (Object node : nodes) {
+                    if (node == null || isLuckPermsNodeExpired(node)) {
+                        continue;
+                    }
+                    Object value = invokeNoArg(node, "getValue", "value");
+                    if (value instanceof Boolean granted && !granted) {
+                        continue;
+                    }
+                    String key = readStringNoArg(node, "getKey", "key");
+                    OptionalInt weight = parseWeightNodeKey(key);
+                    if (weight.isPresent()) {
+                        hasNonDefault = true;
+                        maxNonDefault = Math.max(maxNonDefault, weight.getAsInt());
+                    }
+                }
+            }
+
+            return new LuckPermsWeights(
+                    hasNonDefault ? OptionalInt.of(maxNonDefault) : OptionalInt.empty(),
+                    hasDefault ? OptionalInt.of(defaultWeight) : OptionalInt.empty()
+            );
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            return LuckPermsWeights.EMPTY;
+        }
+    }
+
+    private OptionalInt readOptionalInt(Object value) {
+        if (value instanceof OptionalInt optionalInt) {
+            return optionalInt;
+        }
+        if (value instanceof Number number) {
+            return OptionalInt.of(number.intValue());
+        }
+        return OptionalInt.empty();
+    }
+
+    private int resolveBuiltInDonutRankWeight(Player player) {
+        if (player == null) {
+            return 0;
+        }
+        if (hasLivePermission(player, "ultimatedonutsmp2.donutplusplusplus")
+                || hasLivePermission(player, "donutplusplusplus")
+                || hasLivePermission(player, "group.donutplusplusplus")) {
+            DonutRankSetup.Rank rank = DonutRankSetup.rank("donutplusplusplus");
+            return rank != null ? rank.weight() : 30;
+        }
+        if (hasLivePermission(player, "ultimatedonutsmp2.donutplusplus")
+                || hasLivePermission(player, "donutplusplus")
+                || hasLivePermission(player, "group.donutplusplus")) {
+            DonutRankSetup.Rank rank = DonutRankSetup.rank("donutplusplus");
+            return rank != null ? rank.weight() : 20;
+        }
+        if (hasLivePermission(player, "ultimatedonutsmp2.donutplus")
+                || hasLivePermission(player, "donutplus")
+                || hasLivePermission(player, "group.donutplus")) {
+            DonutRankSetup.Rank rank = DonutRankSetup.rank("donutplus");
+            return rank != null ? rank.weight() : 10;
+        }
+        return 0;
     }
 
     private Object resolveLuckPermsPlayerAdapter() throws ReflectiveOperationException {
