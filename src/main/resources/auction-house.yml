@@ -128,6 +128,8 @@ GUI:
   # The question before an item is bought
   CONFIRM_PURCHASE:
     TITLE: '&8Confirm purchase'
+    # Fill unused slots with gray stained glass panes (false leaves them as air)
+    FILL-GAPS: true
     ITEM:
       SLOT: 13
     PREVIEW_LORE: '&8Click to look inside'

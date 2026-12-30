@@ -123,6 +123,25 @@ public class AmethystToolsListener implements Listener {
             manager.ensureIdentity(item, player.getUniqueId(), false);
         }
         AmethystToolType type = manager.getToolType(item);
+        if (type == AmethystToolType.SELL_AXE) {
+            if (isSellAxeRightClick(manager.getToolSection(AmethystToolType.SELL_AXE))) {
+                return;
+            }
+            Block broken = event.getBlock();
+            if (!isSellableContainer(broken)) {
+                return;
+            }
+            if (!canUseTool(player, item, type, true, true, EquipmentSlot.HAND)) {
+                event.setCancelled(true);
+                player.sendBlockChange(broken.getLocation(), broken.getBlockData());
+                return;
+            }
+            if (handleSellAxe(broken, player) == ShopManager.SellStatus.TRANSACTION_FAILED) {
+                event.setCancelled(true);
+                player.sendBlockChange(broken.getLocation(), broken.getBlockData());
+            }
+            return;
+        }
         if (type != AmethystToolType.DRILL && type != AmethystToolType.SHOVEL && type != AmethystToolType.CHOPPER) {
             return;
         }
@@ -317,12 +336,15 @@ public class AmethystToolsListener implements Listener {
                 if (event.getAction() != Action.RIGHT_CLICK_BLOCK) {
                     return;
                 }
+                if (!isSellAxeRightClick(manager.getToolSection(AmethystToolType.SELL_AXE))) {
+                    return;
+                }
                 if (!canUseTool(player, item, type, true, true, EquipmentSlot.HAND)) {
                     event.setCancelled(true);
                     return;
                 }
                 event.setCancelled(true);
-                handleSellAxe(event, player);
+                handleSellAxe(event.getClickedBlock(), player);
             }
             case BUCKET -> {
                 if (event.getAction() != Action.RIGHT_CLICK_BLOCK) {
@@ -341,24 +363,41 @@ public class AmethystToolsListener implements Listener {
         }
     }
 
-    private void handleSellAxe(PlayerInteractEvent event, Player player) {
-        manager.suppressVisualSync(player.getUniqueId());
-        Block clicked = event.getClickedBlock();
-        if (clicked == null) {
-            player.sendMessage(ColorUtils.toComponent(manager.getMessage("SELL-NO-CHEST")));
-            return;
+    static boolean isSellAxeRightClick(ConfigurationSection sellAxeSection) {
+        if (sellAxeSection == null) {
+            return true;
         }
+        if (sellAxeSection.contains("RIGHT-CLICK")) {
+            return sellAxeSection.getBoolean("RIGHT-CLICK", true);
+        }
+        if (sellAxeSection.contains("RIGHTCLICK")) {
+            return sellAxeSection.getBoolean("RIGHTCLICK", true);
+        }
+        return true;
+    }
 
-        if (clicked.getType() != Material.CHEST
-                && clicked.getType() != Material.TRAPPED_CHEST
-                && clicked.getType() != Material.BARREL) {
+    static boolean isSellableContainerMaterial(Material material) {
+        return material == Material.CHEST
+                || material == Material.TRAPPED_CHEST
+                || material == Material.BARREL;
+    }
+
+    private static boolean isSellableContainer(Block block) {
+        return block != null
+                && isSellableContainerMaterial(block.getType())
+                && block.getState() instanceof org.bukkit.block.Container;
+    }
+
+    private ShopManager.SellStatus handleSellAxe(Block clicked, Player player) {
+        manager.suppressVisualSync(player.getUniqueId());
+        if (clicked == null || !isSellableContainerMaterial(clicked.getType())) {
             player.sendMessage(ColorUtils.toComponent(manager.getMessage("SELL-NO-CHEST")));
-            return;
+            return ShopManager.SellStatus.NO_SELLABLE_ITEMS;
         }
 
         if (!(clicked.getState() instanceof org.bukkit.block.Container container)) {
             player.sendMessage(ColorUtils.toComponent(manager.getMessage("SELL-NO-CHEST")));
-            return;
+            return ShopManager.SellStatus.NO_SELLABLE_ITEMS;
         }
 
         Inventory containerInventory = container.getInventory();
@@ -373,11 +412,11 @@ public class AmethystToolsListener implements Listener {
 
         if (result.status() == ShopManager.SellStatus.NO_SELLABLE_ITEMS) {
             player.sendMessage(ColorUtils.toComponent(manager.getMessage("SELL-EMPTY")));
-            return;
+            return result.status();
         }
         if (result.status() == ShopManager.SellStatus.TRANSACTION_FAILED) {
             player.sendMessage(ColorUtils.toComponent(manager.getMessage("SELL-FAILED")));
-            return;
+            return result.status();
         }
 
         manager.spawnAmethystParticles(clicked.getLocation().add(0.5, 1, 0.5));
@@ -386,6 +425,7 @@ public class AmethystToolsListener implements Listener {
                 manager.getMessage("SELL-SUCCESS",
                         "{amount}", plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, result.totalPayout()),
                         "{amount_formatted}", plugin.getCurrencyManager().formatMoney(result.totalPayout()))));
+        return result.status();
     }
 
     /**

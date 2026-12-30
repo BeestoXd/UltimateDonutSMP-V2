@@ -175,6 +175,8 @@ AMETHYST-GEAR:
     ENCHANTMENTS:
     - efficiency:5
     - unbreaking:3
+    # When true, right-clicking a chest or barrel sells its contents. When false, players must break the chest or barrel with the Sell Axe to sell its contents. Available options: true, false
+    RIGHT-CLICK: true
     # The numerical value for Duration. Available options: Any valid integer
     DURATION: 86400
     # Configuration section for Shard Shop.

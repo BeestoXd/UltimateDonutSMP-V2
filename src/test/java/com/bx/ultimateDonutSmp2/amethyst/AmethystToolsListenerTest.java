@@ -48,4 +48,29 @@ class AmethystToolsListenerTest {
         assertFalse(source.contains("CHOP-BREAK"), "tree chopping must stay silent");
         assertFalse(source.contains("shouldSendBreakMessages"));
     }
+
+    @Test
+    void sellAxeRightClickDefaultsTrueAndSupportsBreakMode() throws Exception {
+        org.bukkit.configuration.file.YamlConfiguration empty = new org.bukkit.configuration.file.YamlConfiguration();
+        assertTrue(AmethystToolsListener.isSellAxeRightClick(null));
+        assertTrue(AmethystToolsListener.isSellAxeRightClick(empty));
+
+        org.bukkit.configuration.file.YamlConfiguration hyphenFalse = new org.bukkit.configuration.file.YamlConfiguration();
+        hyphenFalse.set("RIGHT-CLICK", false);
+        assertFalse(AmethystToolsListener.isSellAxeRightClick(hyphenFalse));
+
+        org.bukkit.configuration.file.YamlConfiguration plainFalse = new org.bukkit.configuration.file.YamlConfiguration();
+        plainFalse.set("RIGHTCLICK", false);
+        assertFalse(AmethystToolsListener.isSellAxeRightClick(plainFalse));
+
+        assertTrue(AmethystToolsListener.isSellableContainerMaterial(org.bukkit.Material.CHEST));
+        assertTrue(AmethystToolsListener.isSellableContainerMaterial(org.bukkit.Material.TRAPPED_CHEST));
+        assertTrue(AmethystToolsListener.isSellableContainerMaterial(org.bukkit.Material.BARREL));
+        assertFalse(AmethystToolsListener.isSellableContainerMaterial(org.bukkit.Material.OAK_LOG));
+
+        org.bukkit.configuration.file.YamlConfiguration bundled = new org.bukkit.configuration.file.YamlConfiguration();
+        bundled.load(java.nio.file.Path.of("src/main/resources/amethyst-tools.yml").toFile());
+        assertTrue(bundled.contains("AMETHYST-GEAR.SELL-AXE.RIGHT-CLICK"));
+        assertTrue(bundled.getBoolean("AMETHYST-GEAR.SELL-AXE.RIGHT-CLICK"));
+    }
 }
