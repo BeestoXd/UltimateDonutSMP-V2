@@ -1,13 +1,23 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.menus.ShopMenu;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Registry;
+import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemFactory;
 import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -16,6 +26,38 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShopCustomizationAndCommandsTest {
+
+    private Object previousServer;
+
+    /** Items ask the server for their meta and registries, and no other test may have to leave one behind. */
+    @BeforeEach
+    void installFakeServer() throws Exception {
+        ItemFactory items = proxy(ItemFactory.class, Map.of());
+        Field server = serverField();
+        previousServer = server.get(null);
+        // Registry can only be loaded once there is a server, so it is made when somebody asks for it.
+        Supplier<Object> registry = () -> proxy(Registry.class, Map.of());
+        server.set(null, proxy(Server.class, Map.of("getItemFactory", () -> items, "getRegistry", registry)));
+    }
+
+    @AfterEach
+    void restoreServer() throws Exception {
+        serverField().set(null, previousServer);
+    }
+
+    private static Field serverField() throws Exception {
+        Field field = Bukkit.class.getDeclaredField("server");
+        field.setAccessible(true);
+        return field;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T proxy(Class<T> type, Map<String, Supplier<Object>> answers) {
+        return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
+                (self, method, args) -> method.getReturnType() == boolean.class
+                        ? (Object) false
+                        : answers.getOrDefault(method.getName(), () -> null).get());
+    }
 
     @Test
     void shopMenuResolvesSeparateSizesForHubAndEachCategoryAndLayout() throws Exception {
