@@ -554,7 +554,8 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         ViewerEvents.register(joinQuitListener, this);
         ViewerEvents.register(new PlayerDeathListener(this), this);
         ViewerEvents.register(new ChatListener(this), this);
-        ViewerEvents.register(new CombatListener(this), this);
+        CombatListener combatListener = new CombatListener(this);
+        ViewerEvents.register(combatListener, this);
         ViewerEvents.register(new GodModeListener(this), this);
         ViewerEvents.register(new FastCrystalListener(this), this);
         ViewerEvents.register(new ExplosionDamageListener(this), this);
@@ -594,7 +595,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         ViewerEvents.register(pvpListener, this);
         if (SpigotScheduler.isFolia()) {
             ViewerEvents.register(new FoliaRespawnListener(
-                    this, respawnListener, pvpListener, joinQuitListener, freezeListener), this);
+                    this, respawnListener, pvpListener, joinQuitListener, freezeListener, combatListener), this);
         }
         ViewerEvents.register(new AmethystToolsListener(this), this);
         ViewerEvents.register(new SpawnerBlockListener(this), this);

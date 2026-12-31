@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -64,6 +65,8 @@ class CombatListenerTest {
             "COMBAT-TAG.ENABLED",
             "COMBAT-TAG.SECONDS",
             "COMBAT-TAG.KILL-ON-LOGOUT",
+            "COMBAT-TAG.LOGOUT-TITLE",
+            "COMBAT-TAG.LOGOUT-SUBTITLE",
             "COMBAT-TAG.ACTIONBAR-TEXT",
             "COMBAT-TAG.TAG-FROM-MOBS",
             "COMBAT-TAG.TAG-FROM-CRYSTAL",
@@ -93,10 +96,12 @@ class CombatListenerTest {
     }
 
     @Test
-    void bundledConfigDisablesKillOnLogoutByDefault() {
+    void bundledConfigKillsOnLogoutWithATitleByDefault() {
         YamlConfiguration config = bundledConfig();
         assertTrue(config.isBoolean("COMBAT-TAG.KILL-ON-LOGOUT"));
-        assertFalse(config.getBoolean("COMBAT-TAG.KILL-ON-LOGOUT"));
+        assertTrue(config.getBoolean("COMBAT-TAG.KILL-ON-LOGOUT"), "logging out must not be a way out of a fight (#567)");
+        assertEquals("&cYou died", config.getString("COMBAT-TAG.LOGOUT-TITLE"));
+        assertEquals("&fYou logged out in combat", config.getString("COMBAT-TAG.LOGOUT-SUBTITLE"));
     }
 
     private static YamlConfiguration bundledConfig() {

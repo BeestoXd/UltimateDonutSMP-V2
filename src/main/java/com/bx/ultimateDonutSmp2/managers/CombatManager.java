@@ -163,6 +163,17 @@ public class CombatManager {
                 .getBoolean("COMBAT-TAG.KILL-ON-LOGOUT", false);
     }
 
+    /** Shown to a player who comes back after dying for logging out in combat. */
+    public String getLogoutTitle() {
+        return LanguageManager.translateBuiltInText(plugin.getConfigManager().getConfig()
+                .getString("COMBAT-TAG.LOGOUT-TITLE", "&cYou died"));
+    }
+
+    public String getLogoutSubtitle() {
+        return LanguageManager.translateBuiltInText(plugin.getConfigManager().getConfig()
+                .getString("COMBAT-TAG.LOGOUT-SUBTITLE", "&fYou logged out in combat"));
+    }
+
     public boolean isMobCombatEnabled() {
         return plugin.getConfigManager().getConfig()
                 .getBoolean("COMBAT-TAG.TAG-FROM-MOBS", false);

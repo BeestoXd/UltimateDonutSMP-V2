@@ -19,7 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Folia never calls {@link PlayerRespawnEvent}. This listener watches everybody who died and, once
  * they are alive again, runs what the plugin does on a respawn: the way back to spawn, the inventory
- * after an FFA match, leaving a ranked arena, staff mode, freeze and night vision (#435).
+ * after an FFA match, leaving a ranked arena, staff mode, freeze, night vision (#435) and
+ * the title after a combat logout.
  *
  * <p>Only the handlers of this plugin are called. Other plugins on Folia know that the event doesn't
  * exist there.</p>
@@ -33,6 +34,7 @@ public final class FoliaRespawnListener implements Listener {
     private final PvpListener pvp;
     private final PlayerJoinQuitListener joinQuit;
     private final FreezeListener freeze;
+    private final CombatListener combat;
     /** Who is dead, with the world they died in. */
     private final Map<UUID, String> dead = new ConcurrentHashMap<>();
 
@@ -41,13 +43,15 @@ public final class FoliaRespawnListener implements Listener {
             PlayerRespawnListener respawns,
             PvpListener pvp,
             PlayerJoinQuitListener joinQuit,
-            FreezeListener freeze
+            FreezeListener freeze,
+            CombatListener combat
     ) {
         this.plugin = plugin;
         this.respawns = respawns;
         this.pvp = pvp;
         this.joinQuit = joinQuit;
         this.freeze = freeze;
+        this.combat = combat;
         plugin.getSpigotScheduler().runGlobalTimer(
                 this::checkDeadPlayers, CHECK_INTERVAL_TICKS, CHECK_INTERVAL_TICKS);
     }
@@ -100,6 +104,7 @@ public final class FoliaRespawnListener implements Listener {
         pvp.onRespawn(event);
         joinQuit.onRespawn(event);
         freeze.onRespawn(event);
+        combat.onRespawn(event);
 
         Location destination = event.getRespawnLocation();
         if (!destination.equals(arrivedAt)) {

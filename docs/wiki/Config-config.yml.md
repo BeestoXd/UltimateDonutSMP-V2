@@ -1941,7 +1941,9 @@ ENTITY-SWEEP:
 | :--- | :--- | :--- | :--- | :--- |
 | `COMBAT-TAG.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `COMBAT-TAG` section on or off. |
 | `COMBAT-TAG.SECONDS` | `integer` | Any integer | `16` | Seconds. Seconds. |
-| `COMBAT-TAG.KILL-ON-LOGOUT` | `boolean` | `true`, `false` | `false` | Determines whether Kill On Logout is enabled or disabled. When true, a player who disconnects while their combat tag is still running is killed, so logging out mid-fight is not a way to escape a fight. |
+| `COMBAT-TAG.KILL-ON-LOGOUT` | `boolean` | `true`, `false` | `true` | Determines whether Kill On Logout is enabled or disabled. When true, a player who disconnects while their combat tag is still running is killed, so logging out mid-fight is not a way to escape a fight. A server that is updated keeps the value it has. |
+| `COMBAT-TAG.LOGOUT-TITLE` | `string` | Any text | `&cYou died` | Title a player sees after respawning from a death by `KILL-ON-LOGOUT`. `''` for this and the subtitle shows none. |
+| `COMBAT-TAG.LOGOUT-SUBTITLE` | `string` | Any text | `&fYou logged out in combat` | The smaller line below that title. |
 | `COMBAT-TAG.ACTIONBAR-TEXT` | `string` | Any text | `&fIn combat, &b${time}s &fleft` | Actionbar text. |
 | `COMBAT-TAG.TAG-FROM-MOBS` | `boolean` | `true`, `false` | `false` | Determines whether Tag From Mobs is enabled or disabled. When true, damage from mobs also puts players into combat, not just damage dealt by other players. |
 | `COMBAT-TAG.TAG-FROM-CRYSTAL` | `boolean` | `true`, `false` | `true` | On/off for tag from crystal. |
@@ -1988,7 +1990,12 @@ COMBAT-TAG:
   # Determines whether Kill On Logout is enabled or disabled. When true, a player who
   # disconnects while their combat tag is still running is killed, so logging out mid-fight
   # is not a way to escape a fight. Available options: true, false
-  KILL-ON-LOGOUT: false
+  KILL-ON-LOGOUT: true
+  # The title a player sees after respawning from a death by Kill On Logout. '' for both of these
+  # shows none. Available options: Any valid string text
+  LOGOUT-TITLE: '&cYou died'
+  # The smaller line below that title. Available options: Any valid string text
+  LOGOUT-SUBTITLE: '&fYou logged out in combat'
   # The text or value for Actionbar Text. Available options: Any valid string text
   ACTIONBAR-TEXT: '&fIn combat, &b${time}s &fleft'
   # Determines whether Tag From Mobs is enabled or disabled. When true, damage from mobs also puts

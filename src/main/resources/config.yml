@@ -904,7 +904,12 @@ COMBAT-TAG:
   # Determines whether Kill On Logout is enabled or disabled. When true, a player who
   # disconnects while their combat tag is still running is killed, so logging out mid-fight
   # is not a way to escape a fight. Available options: true, false
-  KILL-ON-LOGOUT: false
+  KILL-ON-LOGOUT: true
+  # The title a player sees after respawning from a death by Kill On Logout. '' for both of these
+  # shows none. Available options: Any valid string text
+  LOGOUT-TITLE: '&cYou died'
+  # The smaller line below that title. Available options: Any valid string text
+  LOGOUT-SUBTITLE: '&fYou logged out in combat'
   # The text or value for Actionbar Text. Available options: Any valid string text
   ACTIONBAR-TEXT: '&fIn combat, &b${time}s &fleft'
   # Determines whether Tag From Mobs is enabled or disabled. When true, damage from mobs also puts

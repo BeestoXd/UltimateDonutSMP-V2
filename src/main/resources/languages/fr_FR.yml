@@ -3757,6 +3757,8 @@ BUILTIN:
   dc083866ba3ec34dada5: "&fLieux importants."
   6612d571dfb82eb7c5f9: "&fLieux importants."
   cbb94ad3fdf7d5d5a328: "&fEn combat, &b${time}s &frestantes"
+  ef0d2a0d02a85c9735b6: "&cTu es mort"
+  31a5b813c89e3897132d: "&fTu t'es déconnecté en plein combat"
   727eee6e78f4bc580a5e: "&7Dans la file : &f{1}"
   bc6676793affd6f24a8c: "&cIn-game config needs Paper with dialogs. Edit the yaml files, then use /uds reload."
   3c9bed65935296adb42a: "&cInactif"
