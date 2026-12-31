@@ -324,24 +324,51 @@ public class PlayerSkinManager {
         }
 
         plugin.getSpigotScheduler().runAsync(() -> {
-            try {
-                SkinTexture resolved = fetchOnlineProfileTexture(uuid, name);
-                if (resolved != null && resolved.isValid()) {
-                    if (uuid != null) {
-                        cacheSkin(uuid, resolved);
-                    }
-                    if (callback != null) {
-                        plugin.getSpigotScheduler().runGlobal(() -> callback.accept(resolved));
-                    }
-                } else if (uuid != null) {
-                    negativeCache.put(uuid, System.currentTimeMillis());
-                }
-            } finally {
-                if (uuid != null) {
-                    pendingLookups.remove(uuid);
-                }
+            SkinTexture resolved = fetchAndCache(uuid, name);
+            if (resolved != null && callback != null) {
+                plugin.getSpigotScheduler().runGlobal(() -> callback.accept(resolved));
             }
         });
+    }
+
+    /**
+     * The same for a caller that is on a background thread already and wants to wait for it.
+     *
+     * @return null if there is no skin, or somebody else is looking it up right now
+     */
+    public SkinTexture lookUpSkinTexture(UUID uuid, String name) {
+        if (uuid == null) {
+            return null;
+        }
+        SkinTexture cached = getCachedSkin(uuid);
+        if (cached != null && cached.isValid()) {
+            return cached;
+        }
+        Long negativeTime = negativeCache.get(uuid);
+        if (negativeTime != null && System.currentTimeMillis() - negativeTime < NEGATIVE_CACHE_TTL_MS) {
+            return null;
+        }
+        return pendingLookups.add(uuid) ? fetchAndCache(uuid, name) : null;
+    }
+
+    /** Blocks. Whoever calls this has put the player into {@link #pendingLookups}. */
+    private SkinTexture fetchAndCache(UUID uuid, String name) {
+        try {
+            SkinTexture resolved = fetchOnlineProfileTexture(uuid, name);
+            boolean found = resolved != null && resolved.isValid();
+            if (uuid != null) {
+                if (found) {
+                    cacheSkin(uuid, resolved);
+                } else {
+                    negativeCache.put(uuid, System.currentTimeMillis());
+                }
+            }
+            return found ? resolved : null;
+        } finally {
+            if (uuid != null) {
+                pendingLookups.remove(uuid);
+            }
+        }
     }
 
     private SkinTexture extractLiveSkinTexture(Player player) {
@@ -444,30 +471,9 @@ public class PlayerSkinManager {
             }
         }
 
-        // 1. Paper profile update
-        if (Bukkit.getServer() != null) {
-            try {
-                Object profile = name != null && !name.isBlank()
-                        ? Bukkit.createPlayerProfile(name)
-                        : Bukkit.createPlayerProfile(uuid);
-                Object updateResult = profile.getClass().getMethod("update").invoke(profile);
-                if (updateResult instanceof CompletableFuture<?> future) {
-                    Object updated = future.get(4L, TimeUnit.SECONDS);
-                    if (updated instanceof com.destroystokyo.paper.profile.PlayerProfile paperProfile) {
-                        for (com.destroystokyo.paper.profile.ProfileProperty prop : paperProfile.getProperties()) {
-                            if (prop != null && "textures".equalsIgnoreCase(prop.getName())
-                                    && prop.getValue() != null && !prop.getValue().isBlank()) {
-                                return new SkinTexture(prop.getValue(), prop.getSignature());
-                            }
-                        }
-                    }
-                }
-            } catch (Throwable ignored) {
-            }
-        }
-
-        // 2. Mojang Session Server HTTP fallback
-        if (uuid != null) {
+        // 1. The account itself. Mojang only knows random UUIDs, the ones of offline mode are made
+        // from the name, so asking for those only costs time.
+        if (uuid != null && uuid.version() == 4) {
             String compact = uuid.toString().replace("-", "");
             SkinTexture sessionTexture = fetchMojangSessionTexture("https://sessionserver.mojang.com/session/minecraft/profile/" + compact + "?unsigned=false");
             if (sessionTexture != null && sessionTexture.isValid()) {
@@ -475,6 +481,7 @@ public class PlayerSkinManager {
             }
         }
 
+        // 2. The account with this name
         if (name != null && !name.isBlank()) {
             HttpURLConnection conn = null;
             try {
@@ -487,7 +494,10 @@ public class PlayerSkinManager {
                         JsonObject obj = JsonParser.parseReader(isr).getAsJsonObject();
                         if (obj.has("id")) {
                             String compact = obj.get("id").getAsString();
-                            return fetchMojangSessionTexture("https://sessionserver.mojang.com/session/minecraft/profile/" + compact + "?unsigned=false");
+                            SkinTexture named = fetchMojangSessionTexture("https://sessionserver.mojang.com/session/minecraft/profile/" + compact + "?unsigned=false");
+                            if (named != null && named.isValid()) {
+                                return named;
+                            }
                         }
                     }
                 }
@@ -496,6 +506,26 @@ public class PlayerSkinManager {
                 if (conn != null) {
                     conn.disconnect();
                 }
+            }
+        }
+
+        // 3. What Paper finds. Bukkit.createPlayerProfile gives a profile without the textures there.
+        if (Bukkit.getServer() != null) {
+            try {
+                Object profile = Bukkit.class.getMethod("createProfile", UUID.class, String.class)
+                        .invoke(null, uuid, name == null || name.isBlank() ? null : name);
+                Object updateResult = profile.getClass().getMethod("update").invoke(profile);
+                if (updateResult instanceof CompletableFuture<?> future
+                        && future.get(4L, TimeUnit.SECONDS)
+                        instanceof com.destroystokyo.paper.profile.PlayerProfile paperProfile) {
+                    for (com.destroystokyo.paper.profile.ProfileProperty prop : paperProfile.getProperties()) {
+                        if (prop != null && "textures".equalsIgnoreCase(prop.getName())
+                                && prop.getValue() != null && !prop.getValue().isBlank()) {
+                            return new SkinTexture(prop.getValue(), prop.getSignature());
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
             }
         }
 
@@ -544,9 +574,16 @@ public class PlayerSkinManager {
      * render. {@code setOwningPlayer} on an offline player triggers a profile lookup each time the
      * item is built, so reopening a menu full of heads (leaderboards) piled up lookups until the
      * server crashed (#298). Cached textures are used directly; an uncached skin is fetched once in
-     * the background (deduplicated and negative-cached) and shows up the next time the menu opens.
+     * the background (deduplicated and negative-cached).
+     *
+     * @param whenFound gets a skin that had to be fetched first, so an open menu can still show it
      */
-    public void applyCachedHead(org.bukkit.inventory.meta.SkullMeta meta, UUID uuid, String name) {
+    public void applyCachedHead(
+            org.bukkit.inventory.meta.SkullMeta meta,
+            UUID uuid,
+            String name,
+            Consumer<SkinTexture> whenFound
+    ) {
         if (meta == null || uuid == null) {
             return;
         }
@@ -560,7 +597,7 @@ public class PlayerSkinManager {
             meta.setOwningPlayer(online);
             return;
         }
-        resolveSkinTextureAsync(uuid, name, null);
+        resolveSkinTextureAsync(uuid, name, whenFound);
     }
 
     public boolean hasCachedSkin(UUID uuid) {

@@ -14,10 +14,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -27,13 +29,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * paints the offline-mode default skin for that UUID. One of those defaults is Sunny — the yellow
  * face with two dark eyes. Dialogs never refresh after that, so the placeholder stays.
  *
- * <p>These components therefore send the texture bytes and nothing else: no player UUID, no
- * username. That keeps the profile static with a real skin instead of a default.
+ * <p>These components therefore send the texture and no player UUID or username. That keeps the
+ * profile static with a real skin instead of a default. The id they do carry is made from the
+ * texture: without one the client gives every head the same empty UUID, and whatever remembers skins
+ * by UUID, or falls back to the default skin of a UUID, draws one face for the whole list (#568).
  */
 final class DialogPlayerHeads {
 
     private static final Map<UUID, CacheEntry> TEXTURE_CACHE = new ConcurrentHashMap<>();
-    private static final Set<UUID> PENDING_LOOKUPS = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, CompletableFuture<Void>> PENDING_LOOKUPS = new ConcurrentHashMap<>();
     private static final long CACHE_TTL_MS = 60_000L;
     private static final long NEGATIVE_CACHE_TTL_MS = 60_000L;
 
@@ -91,6 +95,24 @@ final class DialogPlayerHeads {
         return valid(texture) ? texture : null;
     }
 
+    /**
+     * Starts looking up the skins of these players that are not known yet.
+     *
+     * @return done once every lookup is, null if there is nothing to wait for
+     */
+    static CompletableFuture<Void> lookUpMissing(Map<UUID, String> namesById) {
+        List<CompletableFuture<Void>> lookups = new ArrayList<>();
+        namesById.forEach((uuid, name) -> {
+            if (resolveSkinTexture(uuid, name) == null) {
+                CompletableFuture<Void> lookup = PENDING_LOOKUPS.get(uuid);
+                if (lookup != null) {
+                    lookups.add(lookup);
+                }
+            }
+        });
+        return lookups.isEmpty() ? null : CompletableFuture.allOf(lookups.toArray(CompletableFuture[]::new));
+    }
+
     static Component component(UUID uuid, String name) {
         return componentFromTexture(resolveSkinTexture(uuid, name));
     }
@@ -133,6 +155,7 @@ final class DialogPlayerHeads {
                     ? new ProfileProperty("textures", texture.value(), texture.signature())
                     : new ProfileProperty("textures", texture.value());
             ResolvableProfile profile = ResolvableProfile.resolvableProfile()
+                    .uuid(textureId(texture))
                     .addProperty(property)
                     .build();
             return Component.object(ObjectContents.playerHead()
@@ -152,6 +175,7 @@ final class DialogPlayerHeads {
                     : PlayerHeadObjectContents.property("textures", texture.value());
             PlayerHeadObjectContents contents = ObjectContents.playerHead()
                     .hat(true)
+                    .id(textureId(texture))
                     .profileProperties(List.of(property))
                     .build();
             if (contents.profileProperties().isEmpty()) {
@@ -161,6 +185,11 @@ final class DialogPlayerHeads {
         } catch (Throwable ignored) {
             return Component.empty();
         }
+    }
+
+    /** One id per skin that belongs to no player. */
+    private static UUID textureId(TablistManager.SkinTexture texture) {
+        return UUID.nameUUIDFromBytes(("uds-head:" + texture.value()).getBytes(StandardCharsets.UTF_8));
     }
 
     /** Non-blocking in-memory lookups only; safe on the primary tick thread for any list size. */
@@ -255,7 +284,8 @@ final class DialogPlayerHeads {
         if (plugin == null || plugin.getSpigotScheduler() == null) {
             return;
         }
-        if (!PENDING_LOOKUPS.add(uuid)) {
+        CompletableFuture<Void> lookup = new CompletableFuture<>();
+        if (PENDING_LOOKUPS.putIfAbsent(uuid, lookup) != null) {
             return;
         }
         // Negative-cache immediately so repeated opens within the same tick don't keep queueing work.
@@ -265,20 +295,16 @@ final class DialogPlayerHeads {
         plugin.getSpigotScheduler().runAsync(() -> {
             try {
                 TablistManager.SkinTexture resolved = resolveBlockingSkinTexture(uuid, lookupName);
+                PlayerSkinManager skinManager = plugin.getPlayerSkinManager();
+                if (!valid(resolved) && skinManager != null) {
+                    resolved = skinManager.lookUpSkinTexture(uuid, lookupName);
+                }
                 if (valid(resolved)) {
                     TEXTURE_CACHE.put(uuid, new CacheEntry(resolved, System.currentTimeMillis(), false));
-                    return;
-                }
-                PlayerSkinManager skinManager = plugin.getPlayerSkinManager();
-                if (skinManager != null) {
-                    skinManager.resolveSkinTextureAsync(uuid, lookupName, fetched -> {
-                        if (valid(fetched)) {
-                            TEXTURE_CACHE.put(uuid, new CacheEntry(fetched, System.currentTimeMillis(), false));
-                        }
-                    });
                 }
             } finally {
                 PENDING_LOOKUPS.remove(uuid);
+                lookup.complete(null);
             }
         });
     }

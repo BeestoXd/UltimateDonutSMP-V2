@@ -2,7 +2,9 @@ package com.bx.ultimateDonutSmp2.dialogs.screens;
 
 import com.bx.ultimateDonutSmp2.managers.TablistManager;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.ObjectComponent;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.object.PlayerHeadObjectContents;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.junit.jupiter.api.Test;
 
@@ -12,6 +14,8 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,6 +51,29 @@ class DialogPlayerHeadsTest {
     }
 
     @Test
+    void everySkinHasAnIdOfItsOwn() {
+        // Without an id the client gives all heads the same empty UUID, and one face can end up on
+        // the whole leaderboard (#568).
+        String first = idOf("https://textures.minecraft.net/texture/aaaa");
+        String second = idOf("https://textures.minecraft.net/texture/bbbb");
+
+        assertNotEquals(first, second);
+        assertEquals(first, idOf("https://textures.minecraft.net/texture/aaaa"));
+    }
+
+    private static String idOf(String url) {
+        String value = Base64.getEncoder().encodeToString(
+                ("{\"textures\":{\"SKIN\":{\"url\":\"" + url + "\"}}}").getBytes(StandardCharsets.UTF_8));
+        Component component = DialogPlayerHeads.componentFromTexture(new TablistManager.SkinTexture(value, null));
+        PlayerHeadObjectContents head =
+                assertInstanceOf(PlayerHeadObjectContents.class, ((ObjectComponent) component).contents());
+        assertNotNull(head.id());
+        assertNull(head.name());
+        assertEquals(1, head.profileProperties().size());
+        return head.id().toString();
+    }
+
+    @Test
     void texturedHeadEmbedsTheSkinWithoutAPlayerUuid() {
         String value = Base64.getEncoder().encodeToString(
                 "{\"textures\":{\"SKIN\":{\"url\":\"https://textures.minecraft.net/texture/deadbeef\"}}}"
@@ -59,11 +86,10 @@ class DialogPlayerHeadsTest {
         assertTrue(json.contains("\"name\":\"textures\""), json);
         assertFalse(json.contains(playerId.toString()), json);
         assertFalse(json.contains("Ryaa"), json);
-        assertFalse(json.contains("\"id\":"), json);
     }
 
     @Test
-    void signedTextureStillOmitsAProfileIdSoTheClientCannotPickSunny() {
+    void signedTextureStillOmitsThePlayersIdSoTheClientCannotPickSunny() {
         UUID profileId = UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
         String compact = profileId.toString().replace("-", "");
         String value = Base64.getEncoder().encodeToString(
@@ -76,7 +102,9 @@ class DialogPlayerHeadsTest {
 
         assertTrue(json.contains(value), json);
         assertTrue(json.contains("real-signature"), json);
-        assertFalse(json.contains("\"id\":"), json);
+        PlayerHeadObjectContents head =
+                (PlayerHeadObjectContents) ((ObjectComponent) component).contents();
+        assertNotEquals(profileId, head.id());
     }
 
     @Test
