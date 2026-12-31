@@ -298,11 +298,11 @@ public class PlayerJoinQuitListener implements Listener {
      */
     private void broadcastJoin(Player subject, Supplier<Object> message) {
         plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
-            if (!p.equals(subject) && shouldReceiveJoinLeaveMessage(p, subject)) {
+            if (!p.equals(subject) && shouldReceiveJoinLeaveMessage(p, subject, isVanished(subject))) {
                 PaperJoinQuitMessages.send(p, message.get());
             }
         });
-        if (subject != null && shouldReceiveJoinLeaveMessage(subject, subject)) {
+        if (subject != null && shouldReceiveJoinLeaveMessage(subject, subject, isVanished(subject))) {
             plugin.getSpigotScheduler().runEntityLater(subject, () -> {
                 if (subject.isOnline()) {
                     PaperJoinQuitMessages.send(subject, message.get());
@@ -325,10 +325,12 @@ public class PlayerJoinQuitListener implements Listener {
 
     /**
      * Sends a leave line to everyone allowed to see it, omitting the quitting player.
+     *
+     * @param vanished whether the player was vanished when they quit; staff mode may have ended since
      */
-    private void broadcastQuit(Player subject, Supplier<Object> message) {
+    void broadcastQuit(Player subject, boolean vanished, Supplier<Object> message) {
         plugin.getSpigotScheduler().forEachOnlinePlayer(p -> {
-            if (!p.equals(subject) && shouldReceiveJoinLeaveMessage(p, subject)) {
+            if (!p.equals(subject) && shouldReceiveJoinLeaveMessage(p, subject, vanished)) {
                 PaperJoinQuitMessages.send(p, message.get());
             }
         });
@@ -545,6 +547,7 @@ public class PlayerJoinQuitListener implements Listener {
         plugin.getCrateManager().unloadKeyBalanceCache(player.getUniqueId());
         plugin.getCrateVisualManager().handleQuit(player.getUniqueId());
         plugin.getFreezeManager().handleQuit(player);
+        boolean vanished = isVanished(player);
         if (plugin.getFriendsManager() != null) {
             // Before staff mode, which can end here and with it the vanish that friends must not hear about.
             plugin.getFriendsManager().handleQuit(player);
@@ -573,10 +576,10 @@ public class PlayerJoinQuitListener implements Listener {
                 ? null
                 : plugin.getServerNotificationManager().leaveAnnouncement(player);
         if (announcement != null) {
-            broadcastQuit(player, () -> plugin.getServerNotificationManager().leaveAnnouncement(player));
+            broadcastQuit(player, vanished, () -> plugin.getServerNotificationManager().leaveAnnouncement(player));
         } else if (PaperJoinQuitMessages.hasText(quitMsg)) {
             Object line = withPublicName(player, quitMsg, "multiplayer.player.left");
-            broadcastQuit(player, () -> line);
+            broadcastQuit(player, vanished, () -> line);
         }
         if (plugin.getStartupJoinWarmup() != null) {
             plugin.getStartupJoinWarmup().releaseTicketsIfServerEmpty();
@@ -584,19 +587,21 @@ public class PlayerJoinQuitListener implements Listener {
     }
 
     /**
-     * A vanished joiner stays hidden from anyone without the permission to see them. Past that,
+     * Vanished staff stay hidden from anyone without the permission to see them. Past that,
      * every player decides in /settings: everybody, only the people they follow, or nobody.
      */
-    private boolean shouldReceiveJoinLeaveMessage(Player receiver, Player joiner) {
-        if (plugin.getStaffModeManager() != null && plugin.getStaffModeManager().isVanished(joiner.getUniqueId())) {
-            if (!PermissionUtils.has(receiver, plugin.getStaffModeManager().getSeeVanishedPermission())) {
-                return false;
-            }
+    private boolean shouldReceiveJoinLeaveMessage(Player receiver, Player subject, boolean vanished) {
+        if (vanished && !PermissionUtils.has(receiver, plugin.getStaffModeManager().getSeeVanishedPermission())) {
+            return false;
         }
         PlayerData receiverData = plugin.getPlayerDataManager().get(receiver);
         return PlayerSettingUtils.showsMessageAbout(plugin,
                 receiverData == null ? null : receiverData.getJoinLeaveMessagesChoice(),
-                receiver.getUniqueId(), joiner.getUniqueId());
+                receiver.getUniqueId(), subject.getUniqueId());
+    }
+
+    private boolean isVanished(Player player) {
+        return plugin.getStaffModeManager() != null && plugin.getStaffModeManager().isVanished(player.getUniqueId());
     }
 
     private String kickMessage(PunishmentRecord record) {
