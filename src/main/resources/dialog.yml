@@ -24,7 +24,7 @@
 # ==============================================================================
 
 # Master switch. false keeps every command on the old chest menus even on Paper,
-# and takes the button off the ESC screen.
+# and takes the menu off the ESC screen and the G key.
 ENABLED: true
 
 # The ESC screen. The vanilla #minecraft:pause_screen_additions tag lives in a
@@ -33,7 +33,7 @@ ENABLED: true
 # The server only reads it while it starts, so a new plugin needs one restart
 # before players see the button. After a change here or in MAIN-SCREEN, run
 # /uds reload and then restart once. The button needs ENABLED at the top of this
-# file too. Turning either one off deletes the generated pack.
+# file too.
 #
 # The text on the button is MAIN-SCREEN.EXTERNAL-TITLE.
 #
@@ -45,6 +45,13 @@ PAUSE-SCREEN:
   # Only read by a loader that ignores supported_formats. Raise it if the server
   # ever logs the generated pack as incompatible.
   PACK-FORMAT: 80
+
+# The Quick Actions key of Minecraft, which is G unless the player picked another
+# key under Options > Controls. With this on, it opens the same menu as /menu and
+# the ESC screen. It is part of the same datapack and uses the KEY above, so it
+# needs the same restart. The pack is deleted when neither of the two is on.
+QUICK-ACTIONS:
+  ENABLED: true
 
 # Per-screen overrides. Set one to false to force that command back to its chest
 # menu while leaving the rest of the dialog interface alone.

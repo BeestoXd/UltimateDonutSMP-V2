@@ -5,6 +5,7 @@ Reload is `/ultimatedonutsmp2 reload` (`/uds reload`, `/udsmp reload`).
 Jump: [won't start](#the-plugin-disabled-itself-on-startup) ·
 [old clients](#menus-are-broken-on-1215-or-older) ·
 [ESC screen button](#a-button-for-the-menu-on-the-esc-screen) ·
+[G key](#open-the-menu-with-the-g-key) ·
 [Bedrock / Geyser](#shop-or-menus-do-not-work-on-bedrock-geyser) ·
 [placeholders](#economy_money-shows-as-raw-text) ·
 [Vault](#another-plugin-cannot-see-money-balances) ·
@@ -61,6 +62,23 @@ through these:
 
 The text on the button is `EXTERNAL-TITLE` in `MAIN-SCREEN`, and the entries of the menu are `BUTTONS`
 below it. After a change, run `/uds reload` and then restart once.
+
+---
+
+## Open the menu with the G key
+
+Minecraft has a key for this, Quick Actions, and it is G unless the player changed it. On a new server it
+opens the same menu as `/menu`. If your server had the plugin before this was added, turn it on in
+[dialog.yml](Config-dialog.yml), run `/uds reload` and then restart once:
+
+```yaml
+QUICK-ACTIONS:
+  ENABLED: true
+```
+
+It needs the same server software and client as the button on the ESC screen, and `ENABLED` at the top of
+the file has to be `true` as well. A server can't choose the key. Each player can change it under Options →
+Controls.
 
 ---
 

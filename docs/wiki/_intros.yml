@@ -161,7 +161,13 @@ dialog.yml:
     as a datapack, and the server only reads datapacks while it starts, before any plugin loads. So the
     button appears after one restart, and the console tells you when one is needed. After a change to
     `PAUSE-SCREEN` or `MAIN-SCREEN`, run `/uds reload` and then restart once. The button needs `ENABLED` at
-    the top of the file as well: with either switch on `false` the datapack is deleted and the button is gone.
+    the top of the file as well: with either switch on `false` the button is gone.
+
+    `QUICK-ACTIONS` puts the same menu on the Quick Actions key of Minecraft. That is **G**, and every player
+    can pick another key under Options → Controls. It is on for new servers and off on a server that is
+    updated, so set `QUICK-ACTIONS` → `ENABLED` to `true` there. It is part of the same datapack and needs the
+    same restart. If another datapack or plugin adds a dialog to that key too, Minecraft first shows a list
+    to pick from.
 
 discord.yml:
   manager: '`DiscordWebhookManager`'
