@@ -68,7 +68,7 @@ A label can start with a picture: `<item:emerald> Sell` shows the item, `<item:b
 the picture out.
 
 Only for admins, `/uds2a` and the picker of `/amethysttool` need dialogs. `/amethysttool give`
-works everywhere. The additions to the ESC screen exist with dialogs only.
+works everywhere. The menu on the ESC screen and the G key exists with dialogs only.
 
 ---
 

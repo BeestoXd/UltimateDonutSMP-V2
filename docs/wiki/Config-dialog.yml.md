@@ -20,7 +20,13 @@ versions on the proxy. Full write-up: [Dialog API & older clients](Dialog-API-an
 as a datapack, and the server only reads datapacks while it starts, before any plugin loads. So the
 button appears after one restart, and the console tells you when one is needed. After a change to
 `PAUSE-SCREEN` or `MAIN-SCREEN`, run `/uds reload` and then restart once. The button needs `ENABLED` at
-the top of the file as well: with either switch on `false` the datapack is deleted and the button is gone.
+the top of the file as well: with either switch on `false` the button is gone.
+
+`QUICK-ACTIONS` puts the same menu on the Quick Actions key of Minecraft. That is **G**, and every player
+can pick another key under Options → Controls. It is on for new servers and off on a server that is
+updated, so set `QUICK-ACTIONS` → `ENABLED` to `true` there. It is part of the same datapack and needs the
+same restart. If another datapack or plugin adds a dialog to that key too, Minecraft first shows a list
+to pick from.
 
 The pause screen offers its buttons at any time, so every button follows the rules of the command it
 stands for. A player who is frozen, in a duel, in FFA or in combat gets the same message as for
@@ -68,6 +74,7 @@ COLUMNS controls how many buttons sit side by side.
 | :--- | :--- | :--- |
 | [`ENABLED`](#section-enabled) | boolean | `true` |
 | [`PAUSE-SCREEN`](#section-pause-screen) | section | 3 keys |
+| [`QUICK-ACTIONS`](#section-quick-actions) | section | 1 key |
 | [`SCREENS`](#section-screens) | section | 14 keys |
 | [`OTHER-SERVER`](#section-other-server) | string | ` &7(%server%)` |
 | [`MAIN-SCREEN`](#section-main-screen) | section | 8 keys |
@@ -107,18 +114,18 @@ COLUMNS controls how many buttons sit side by side.
 
 ## Section: `ENABLED`
 
-Master switch. false keeps every command on the old chest menus even on Paper, and takes the button off the ESC screen.
+Master switch. false keeps every command on the old chest menus even on Paper, and takes the menu off the ESC screen and the G key.
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ENABLED` | `boolean` | `true`, `false` | `true` | Master switch. false keeps every command on the old chest menus even on Paper, and takes the button off the ESC screen. |
+| `ENABLED` | `boolean` | `true`, `false` | `true` | Master switch. false keeps every command on the old chest menus even on Paper, and takes the menu off the ESC screen and the G key. |
 
 <details>
 <summary>Default <code>ENABLED</code> block as shipped</summary>
 
 ```yaml
 # Master switch. false keeps every command on the old chest menus even on Paper,
-# and takes the button off the ESC screen.
+# and takes the menu off the ESC screen and the G key.
 ENABLED: true
 ```
 
@@ -146,7 +153,7 @@ ENABLED: true
 # The server only reads it while it starts, so a new plugin needs one restart
 # before players see the button. After a change here or in MAIN-SCREEN, run
 # /uds reload and then restart once. The button needs ENABLED at the top of this
-# file too. Turning either one off deletes the generated pack.
+# file too.
 #
 # The text on the button is MAIN-SCREEN.EXTERNAL-TITLE.
 #
@@ -158,6 +165,32 @@ PAUSE-SCREEN:
   # Only read by a loader that ignores supported_formats. Raise it if the server
   # ever logs the generated pack as incompatible.
   PACK-FORMAT: 80
+```
+
+</details>
+
+---
+
+## Section: `QUICK-ACTIONS`
+
+The Quick Actions key of Minecraft, which is G unless the player picked another key under Options > Controls. With this on, it opens the same menu as /menu and the ESC screen. It is part of the same datapack and uses the KEY above, so it needs the same restart. The pack is deleted when neither of the two is on.
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `QUICK-ACTIONS.ENABLED` | `boolean` | `true`, `false` | `true` | Opens the main menu with the Quick Actions key (G). A server that is updated gets `false`. |
+
+<details>
+<summary>Default <code>QUICK-ACTIONS</code> block as shipped</summary>
+
+```yaml
+# The Quick Actions key of Minecraft, which is G unless the player picked another
+# key under Options > Controls. With this on, it opens the same menu as /menu and
+# the ESC screen. It is part of the same datapack and uses the KEY above, so it
+# needs the same restart. The pack is deleted when neither of the two is on.
+QUICK-ACTIONS:
+  ENABLED: true
 ```
 
 </details>

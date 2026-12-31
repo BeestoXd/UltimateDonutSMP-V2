@@ -36,10 +36,12 @@ import java.util.Properties;
 import java.util.logging.Level;
 
 /**
- * Writes the datapack that puts the main menu on the ESC screen.
+ * Writes the datapack that puts the main menu on the ESC screen and on the Quick Actions key, which
+ * is G unless the player changed it.
  *
- * <p>The vanilla {@code #minecraft:pause_screen_additions} tag lives in a frozen registry: only a
- * datapack or a Paper bootstrapper can add to it, and this is a Bukkit plugin. Paper's
+ * <p>The vanilla tags for both, {@code #minecraft:pause_screen_additions} and
+ * {@code #minecraft:quick_actions}, live in a frozen registry: only a datapack or a Paper
+ * bootstrapper can add to them, and this is a Bukkit plugin. Paper's
  * {@code DATAPACK_DISCOVERY} lifecycle event is bootstrap-only too, so the menu is mirrored into
  * a generated datapack on disk instead.
  *
@@ -192,12 +194,24 @@ public final class PauseScreenDatapack {
         }
     }
 
-    /** With the master switch off the plugin ignores every click, so the button must not be there either. */
+    /** With the master switch off the plugin ignores every click, so the menu must not be there either. */
     static boolean isSwitchedOn(FileConfiguration dialogConfig) {
+        return isOnPauseScreen(dialogConfig) || isOnQuickActionsKey(dialogConfig);
+    }
+
+    private static boolean isOnPauseScreen(FileConfiguration dialogConfig) {
         return dialogConfig.getBoolean("ENABLED", true) && dialogConfig.getBoolean("PAUSE-SCREEN.ENABLED", true);
     }
 
-    /** Writes the three files, or removes the pack when the feature is off. */
+    /**
+     * Off without the setting: {@link #writeBeforeWorldLoad} reads the file of a server that was just
+     * updated before the setting is added to it, and an update leaves the key alone.
+     */
+    private static boolean isOnQuickActionsKey(FileConfiguration dialogConfig) {
+        return dialogConfig.getBoolean("ENABLED", true) && dialogConfig.getBoolean("QUICK-ACTIONS.ENABLED", false);
+    }
+
+    /** Writes the menu and the tags that lead to it, or removes the pack when both are off. */
     void write(FileConfiguration dialogConfig, Path packRoot) {
         if (!isSwitchedOn(dialogConfig)) {
             delete(packRoot);
@@ -223,11 +237,9 @@ public final class PauseScreenDatapack {
                     packRoot.resolve("data").resolve(namespace).resolve("dialog").resolve(name + ".json"),
                     GSON.toJson(dialog(dialogConfig))
             );
-            changed |= writeFile(
-                    packRoot.resolve("data").resolve("minecraft").resolve("tags")
-                            .resolve("dialog").resolve("pause_screen_additions.json"),
-                    GSON.toJson(tag(dialogKey))
-            );
+            Path tags = packRoot.resolve("data").resolve("minecraft").resolve("tags").resolve("dialog");
+            changed |= writeTag(tags.resolve("pause_screen_additions.json"), dialogKey, isOnPauseScreen(dialogConfig));
+            changed |= writeTag(tags.resolve("quick_actions.json"), dialogKey, isOnQuickActionsKey(dialogConfig));
 
             if (changed) {
                 restartNeeded = true;
@@ -240,15 +252,15 @@ public final class PauseScreenDatapack {
     }
 
     /**
-     * Switches the pack on if it is off, and says when the button needs a restart. Switching it on
+     * Switches the pack on if it is off, and says when the menu needs a restart. Switching it on
      * is not enough by itself: the dialog in it belongs to a registry that is only read on a start.
      */
     void reportStatus(FileConfiguration dialogConfig, Datapack pack) {
         if (!isSwitchedOn(dialogConfig)) {
             if (pack != null && pack.isEnabled()) {
                 // Folia can't switch a datapack off while it runs either.
-                plugin.getLogger().info("The button on the ESC screen is switched off."
-                        + " Restart the server once and players no longer see it.");
+                plugin.getLogger().info("The main menu is switched off for the ESC screen and the G key."
+                        + " Restart the server once and it is gone there.");
             }
             return;
         }
@@ -270,9 +282,16 @@ public final class PauseScreenDatapack {
             restartNeeded = true;
         }
         if (restartNeeded) {
-            plugin.getLogger().info("The button on the ESC screen is new or has changed."
+            plugin.getLogger().info("The main menu on " + places(dialogConfig) + " is new or has changed."
                     + " Restart the server once and players see it.");
         }
+    }
+
+    private static String places(FileConfiguration dialogConfig) {
+        if (!isOnQuickActionsKey(dialogConfig)) {
+            return "the ESC screen";
+        }
+        return isOnPauseScreen(dialogConfig) ? "the ESC screen and the G key" : "the G key";
     }
 
     /**
@@ -465,6 +484,11 @@ public final class PauseScreenDatapack {
     private static JsonElement text(String raw) {
         Component component = DialogText.of(raw, null);
         return GsonComponentSerializer.gson().serializeToTree(component);
+    }
+
+    /** Writes the tag, or takes it away when the menu does not belong there. Returns true on a change. */
+    private static boolean writeTag(Path path, String dialogKey, boolean wanted) throws IOException {
+        return wanted ? writeFile(path, GSON.toJson(tag(dialogKey))) : Files.deleteIfExists(path);
     }
 
     /** Returns true when the file was created or its content changed. */

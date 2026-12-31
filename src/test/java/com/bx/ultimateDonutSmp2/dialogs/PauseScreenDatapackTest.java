@@ -300,6 +300,83 @@ class PauseScreenDatapackTest {
     }
 
     @Test
+    void aNewServerOpensTheMenuWithTheQuickActionsKeyToo(@TempDir Path world) throws Exception {
+        new PauseScreenDatapack(plugin(new ArrayList<>())).write(dialogConfig, world);
+
+        String expected = Files.readString(tag(world, "pause_screen_additions"));
+        assertTrue(expected.contains(PauseScreenDatapack.dialogKey(dialogConfig)), expected);
+        assertEquals(expected, Files.readString(tag(world, "quick_actions")));
+    }
+
+    @Test
+    void theEscScreenAndTheKeyAreSwitchedOnTheirOwn(@TempDir Path world) {
+        PauseScreenDatapack pack = new PauseScreenDatapack(plugin(new ArrayList<>()));
+        pack.write(dialogConfig, world);
+
+        pack.write(switches(false, true), world);
+        assertFalse(Files.exists(tag(world, "pause_screen_additions")));
+        assertTrue(Files.isRegularFile(tag(world, "quick_actions")));
+
+        pack.write(switches(true, false), world);
+        assertTrue(Files.isRegularFile(tag(world, "pause_screen_additions")));
+        assertFalse(Files.exists(tag(world, "quick_actions")));
+
+        pack.write(switches(false, false), world);
+        assertFalse(Files.exists(world), "nothing leads to the menu any more, so the pack has to go");
+    }
+
+    @Test
+    void theMasterSwitchTakesTheMenuOffTheKey(@TempDir Path world) {
+        PauseScreenDatapack pack = new PauseScreenDatapack(plugin(new ArrayList<>()));
+        pack.write(dialogConfig, world);
+        YamlConfiguration off = switches(true, true);
+        off.set("ENABLED", false);
+
+        pack.write(off, world);
+
+        assertFalse(Files.exists(world));
+    }
+
+    @Test
+    void aFileFromBeforeTheSettingLeavesTheKeyAlone(@TempDir Path world) {
+        // The pack is written before an update adds the setting to the file, and it adds it as false.
+        new PauseScreenDatapack(plugin(new ArrayList<>())).write(new YamlConfiguration(), world);
+
+        assertTrue(Files.isRegularFile(tag(world, "pause_screen_additions")));
+        assertFalse(Files.exists(tag(world, "quick_actions")));
+    }
+
+    @Test
+    void switchingTheKeyOnOrOffSaysThatItNeedsARestart(@TempDir Path world) {
+        List<String> log = new ArrayList<>();
+        PauseScreenDatapack pack = new PauseScreenDatapack(plugin(log));
+        pack.write(switches(true, false), world);
+        startTheServerAgain();
+
+        for (boolean on : List.of(true, false)) {
+            log.clear();
+            YamlConfiguration config = switches(true, on);
+            pack.write(config, world);
+            pack.reportStatus(config, datapack(new AtomicBoolean(true)));
+
+            assertTrue(log.getLast().contains("Restart the server once"), log.toString());
+            assertEquals(on, log.getLast().contains("the G key"), log.toString());
+            startTheServerAgain();
+        }
+    }
+
+    private static Path tag(Path packRoot, String name) {
+        return packRoot.resolve("data/minecraft/tags/dialog").resolve(name + ".json");
+    }
+
+    private static YamlConfiguration switches(boolean escScreen, boolean key) {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("PAUSE-SCREEN.ENABLED", escScreen);
+        config.set("QUICK-ACTIONS.ENABLED", key);
+        return config;
+    }
+
+    @Test
     void aServerWithoutDialogsLeavesThePackOff() {
         YamlConfiguration off = new YamlConfiguration();
         off.set("ENABLED", false);

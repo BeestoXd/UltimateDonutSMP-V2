@@ -69,6 +69,8 @@ rtp.yml:
     DEFAULT-WORLD: ''
 
 dialog.yml:
+  QUICK-ACTIONS:
+    ENABLED: false
   SCREENS:
     RANKS: false
     BALTOP: false
