@@ -10,7 +10,6 @@ import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class FriendsManager {
@@ -275,34 +274,12 @@ public class FriendsManager {
             loadPlayer(playerUuid);
         }
 
-        // Notify online followers
-        Map<UUID, FollowEntry> followers = getFollowersMap(playerUuid);
-        Supplier<String> joinMsg = () -> plugin.getConfigManager().getMessage("FRIENDS.JOIN_BROADCAST", "{player}", plugin.getHideManager().publicName(player));
-        for (FollowEntry entry : followers.values()) {
-            if (entry.activityEnabled()) {
-                Player followerPlayer = Bukkit.getPlayer(entry.followerUuid());
-                if (followerPlayer != null && followerPlayer.isOnline()) {
-                    Viewer.run(followerPlayer, () -> followerPlayer.sendMessage(
-                            ColorUtils.toComponent(joinMsg.get(), followerPlayer)));
-                }
-            }
-        }
-
-        // List online followed players to joining player
-        Map<UUID, FollowEntry> following = getFollowingMap(playerUuid);
-        List<String> onlineFollowed = new ArrayList<>();
-        for (FollowEntry entry : following.values()) {
-            Player followedPlayer = Bukkit.getPlayer(entry.followedUuid());
-            if (followedPlayer != null && followedPlayer.isOnline()) {
-                onlineFollowed.add(plugin.getHideManager().publicName(followedPlayer));
-            } else if (plugin.getCrossServerManager() != null
-                    && plugin.getCrossServerManager().isOnlineAnywhere(entry.followedUuid())) {
-                onlineFollowed.add(plugin.getCrossServerManager().roster().byUuid(entry.followedUuid()).publicName());
-            }
-        }
+        tellFollowers(player, "FRIENDS.JOIN_BROADCAST");
 
         plugin.getSpigotScheduler().runEntityLater(player, () -> {
             if (!player.isOnline()) return;
+            // Looked up now and not on joining: friends come and go in the second between the two (#574).
+            List<String> onlineFollowed = onlineFollowedNames(playerUuid);
             if (onlineFollowed.isEmpty()) {
                 player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("FRIENDS.NO_ONLINE_FOLLOWED"), player));
             } else {
@@ -313,22 +290,45 @@ public class FriendsManager {
     }
 
     public void handleQuit(Player player) {
-        UUID playerUuid = player.getUniqueId();
+        tellFollowers(player, "FRIENDS.QUIT_BROADCAST");
+        unloadPlayer(player.getUniqueId());
+    }
 
-        // Notify online followers
-        Map<UUID, FollowEntry> followers = getFollowersMap(playerUuid);
-        Supplier<String> quitMsg = () -> plugin.getConfigManager().getMessage("FRIENDS.QUIT_BROADCAST", "{player}", plugin.getHideManager().publicName(player));
-        for (FollowEntry entry : followers.values()) {
-            if (entry.activityEnabled()) {
-                Player followerPlayer = Bukkit.getPlayer(entry.followerUuid());
-                if (followerPlayer != null && followerPlayer.isOnline()) {
-                    Viewer.run(followerPlayer, () -> followerPlayer.sendMessage(
-                            ColorUtils.toComponent(quitMsg.get(), followerPlayer)));
-                }
+    /** Whether followers get a line of their own when somebody joins or leaves (#573). */
+    public boolean announcesJoinsAndLeaves() {
+        return plugin.getConfigManager().getConfig().getBoolean("SERVER-NOTIFICATIONS.FRIENDS-JOIN-LEAVE", true);
+    }
+
+    private void tellFollowers(Player player, String messageKey) {
+        if (!announcesJoinsAndLeaves()) {
+            return;
+        }
+        for (FollowEntry entry : getFollowersMap(player.getUniqueId()).values()) {
+            if (!entry.activityEnabled()) {
+                continue;
+            }
+            Player follower = Bukkit.getPlayer(entry.followerUuid());
+            if (follower != null && follower.isOnline()) {
+                Viewer.run(follower, () -> follower.sendMessage(ColorUtils.toComponent(
+                        plugin.getConfigManager().getMessage(messageKey,
+                                "{player}", plugin.getHideManager().publicName(player)),
+                        follower)));
             }
         }
+    }
 
-        unloadPlayer(playerUuid);
+    private List<String> onlineFollowedNames(UUID playerUuid) {
+        List<String> names = new ArrayList<>();
+        for (FollowEntry entry : getFollowingMap(playerUuid).values()) {
+            Player followed = Bukkit.getPlayer(entry.followedUuid());
+            if (followed != null && followed.isOnline()) {
+                names.add(plugin.getHideManager().publicName(followed));
+            } else if (plugin.getCrossServerManager() != null
+                    && plugin.getCrossServerManager().isOnlineAnywhere(entry.followedUuid())) {
+                names.add(plugin.getCrossServerManager().roster().byUuid(entry.followedUuid()).publicName());
+            }
+        }
+        return names;
     }
 
     private Map<UUID, FollowEntry> getFollowingMap(UUID followerUuid) {

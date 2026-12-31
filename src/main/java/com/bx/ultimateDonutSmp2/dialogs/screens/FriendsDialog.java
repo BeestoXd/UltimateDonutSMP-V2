@@ -254,6 +254,9 @@ public final class FriendsDialog extends PlayerListDialog {
                 .text(playerLine(player, target, name));
 
         for (FriendSetting setting : FriendSetting.DISPLAY_ORDER) {
+            if (setting == FriendSetting.ACTIVITY && !plugin.getFriendsManager().announcesJoinsAndLeaves()) {
+                continue;
+            }
             boolean enabled = setting.read(entry);
             String label = config.string(SETTINGS + '.' + setting.labelKey(), setting.name(),
                     DialogConfig.tokens("state", enabled ? on : off, "name", name));

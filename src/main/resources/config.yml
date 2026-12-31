@@ -353,6 +353,10 @@ SERVER-NOTIFICATIONS:
       "ultimatedonutsmp2.notifications.first-join.vip++": '&aWelcome &6{player} &ato the server for the first time!'
       "ultimatedonutsmp2.notifications.first-join.vip+": '&aWelcome &b{player} &ato the server for the first time!'
       "ultimatedonutsmp2.notifications.first-join.vip": '&aWelcome &e{player} &ato the server for the first time!'
+  # The "Friends »" line a player gets when somebody they follow joins or leaves, on top of the
+  # normal join and leave messages. Turn it off if both say the same on your server. Players then
+  # no longer see the button for it in /friends either. Available options: true, false
+  FRIENDS-JOIN-LEAVE: true
   # Announcements for the Auction House. Bot listings are never announced.
   AUCTION-HOUSE:
     # Determines whether Auction House announcements are enabled or disabled. Turning this off

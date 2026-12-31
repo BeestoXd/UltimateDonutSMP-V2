@@ -35,7 +35,7 @@ overwriting it, and drops a copy of the previous version into `config-backups/<t
 | [`SETTINGS`](#section-settings) | section | 22 keys |
 | [`FEATURES_SETTINGS`](#section-features_settings) | section | 1 keys |
 | [`CHAT`](#section-chat) | section | 12 keys |
-| [`SERVER-NOTIFICATIONS`](#section-server-notifications) | section | 5 keys |
+| [`SERVER-NOTIFICATIONS`](#section-server-notifications) | section | 6 keys |
 | [`IDLE-CHECK`](#section-idle-check) | section | 5 keys |
 | [`PREVENT-ITEM-DROP`](#section-prevent-item-drop) | section | 4 keys |
 | [`CUBOID-BINDS`](#section-cuboid-binds) | section | 2 keys |
@@ -590,6 +590,12 @@ CHAT:
 ---
 
 ## Section: `SERVER-NOTIFICATIONS`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `SERVER-NOTIFICATIONS.FRIENDS-JOIN-LEAVE` | `boolean` | `true`, `false` | `true` | The "Friends »" line a player gets when somebody they follow joins or leaves, on top of the normal join and leave messages. Turn it off if both say the same on your server. Players then no longer see the button for it in `/friends` either. |
 
 ### `SERVER-NOTIFICATIONS.JOIN`
 
