@@ -163,15 +163,12 @@ public class PlayerJoinQuitListener implements Listener {
         } else {
             plugin.getIgnoreManager().loadPlayer(player.getUniqueId());
         }
-        if (plugin.getFriendsManager() != null) {
-            if (snapshot != null) {
-                plugin.getFriendsManager().applyPreloaded(
-                        player.getUniqueId(),
-                        snapshot.following(),
-                        snapshot.followers()
-                );
-            }
-            plugin.getFriendsManager().handleJoin(player);
+        if (plugin.getFriendsManager() != null && snapshot != null) {
+            plugin.getFriendsManager().applyPreloaded(
+                    player.getUniqueId(),
+                    snapshot.following(),
+                    snapshot.followers()
+            );
         }
         if (player.getAddress() != null && player.getAddress().getAddress() != null) {
             plugin.getDatabaseManager().savePlayerIpAddressAsync(
@@ -212,6 +209,10 @@ public class PlayerJoinQuitListener implements Listener {
                 snapshot != null
         );
         plugin.getStaffModeManager().handleJoin(player);
+        if (plugin.getFriendsManager() != null) {
+            // After staff mode, which can end here: friends only hear about players they may see.
+            plugin.getFriendsManager().handleJoin(player);
+        }
         plugin.getNetworkStaffChatManager().handleStaffJoin(player);
         if (plugin.getLunarRichPresenceManager() != null) {
             plugin.getLunarRichPresenceManager().handleJoin(player);
@@ -544,13 +545,14 @@ public class PlayerJoinQuitListener implements Listener {
         plugin.getCrateManager().unloadKeyBalanceCache(player.getUniqueId());
         plugin.getCrateVisualManager().handleQuit(player.getUniqueId());
         plugin.getFreezeManager().handleQuit(player);
+        if (plugin.getFriendsManager() != null) {
+            // Before staff mode, which can end here and with it the vanish that friends must not hear about.
+            plugin.getFriendsManager().handleQuit(player);
+        }
         plugin.getStaffModeManager().handleQuit(player);
         plugin.getChatManager().clearPlayerState(player.getUniqueId());
         plugin.getPrivateMessageManager().clearPlayer(player.getUniqueId());
         plugin.getIgnoreManager().unloadPlayer(player.getUniqueId());
-        if (plugin.getFriendsManager() != null) {
-            plugin.getFriendsManager().handleQuit(player);
-        }
         if (plugin.getHideManager() != null) {
             plugin.getHideManager().handleQuit(player.getUniqueId());
         }

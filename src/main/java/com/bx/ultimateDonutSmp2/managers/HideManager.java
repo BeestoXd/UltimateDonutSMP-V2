@@ -300,9 +300,7 @@ public class HideManager {
 
     private boolean isVanishedFrom(CommandSender viewer, Player target) {
         StaffModeManager staffMode = plugin.getStaffModeManager();
-        return viewer instanceof Player player && staffMode != null
-                && staffMode.isVanished(target.getUniqueId())
-                && !staffMode.canSeeVanished(player, target);
+        return viewer instanceof Player player && staffMode != null && staffMode.isVanishedFrom(player, target);
     }
 
     /** Whether somebody is behind an alias or in staff vanish, and must not turn up in the viewer's lists. */
