@@ -3,7 +3,9 @@ package com.bx.ultimateDonutSmp2.listeners;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.TitleUtils;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.EnderCrystal;
@@ -18,8 +20,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.UUID;
@@ -32,6 +37,9 @@ public class CombatListener implements Listener {
         ENDER_CRYSTAL,
         OTHER
     }
+
+    /** Long enough for the world to be on the screen again. */
+    private static final long LOGOUT_TITLE_DELAY_TICKS = 10L;
 
     private final UltimateDonutSmp2 plugin;
 
@@ -185,6 +193,45 @@ public class CombatListener implements Listener {
         if (isHandledBySpecialCombatSession(player)) return;
 
         player.setHealth(0.0D);
+        if (player.isDead()) {
+            // Kept with the player's own data, so the title still comes after a restart.
+            player.getPersistentDataContainer().set(diedOnLogout(), PersistentDataType.BYTE, (byte) 1);
+        }
+    }
+
+    /** Somebody another plugin respawned on joining never sees the death screen. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJoin(PlayerJoinEvent event) {
+        if (!event.getPlayer().isDead()) {
+            explainLogoutDeath(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRespawn(PlayerRespawnEvent event) {
+        explainLogoutDeath(event.getPlayer());
+    }
+
+    /** Tells a player who died for logging out in combat why they died, once they can see it. */
+    private void explainLogoutDeath(Player player) {
+        if (!player.getPersistentDataContainer().has(diedOnLogout(), PersistentDataType.BYTE)) {
+            return;
+        }
+        plugin.getSpigotScheduler().runEntityLater(player, () -> {
+            if (!player.isOnline() || player.isDead()) {
+                return;
+            }
+            player.getPersistentDataContainer().remove(diedOnLogout());
+            String title = plugin.getCombatManager().getLogoutTitle();
+            String subtitle = plugin.getCombatManager().getLogoutSubtitle();
+            if (!title.isBlank() || !subtitle.isBlank()) {
+                TitleUtils.sendTitle(player, title, subtitle);
+            }
+        }, LOGOUT_TITLE_DELAY_TICKS);
+    }
+
+    private NamespacedKey diedOnLogout() {
+        return new NamespacedKey(plugin, "died_on_combat_logout");
     }
 
     private boolean isHandledBySpecialCombatSession(Player player) {
