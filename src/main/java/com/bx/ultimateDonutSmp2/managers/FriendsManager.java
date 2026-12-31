@@ -279,7 +279,7 @@ public class FriendsManager {
         plugin.getSpigotScheduler().runEntityLater(player, () -> {
             if (!player.isOnline()) return;
             // Looked up now and not on joining: friends come and go in the second between the two (#574).
-            List<String> onlineFollowed = onlineFollowedNames(playerUuid);
+            List<String> onlineFollowed = onlineFollowedNames(player);
             if (onlineFollowed.isEmpty()) {
                 player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getMessage("FRIENDS.NO_ONLINE_FOLLOWED"), player));
             } else {
@@ -308,7 +308,7 @@ public class FriendsManager {
                 continue;
             }
             Player follower = Bukkit.getPlayer(entry.followerUuid());
-            if (follower != null && follower.isOnline()) {
+            if (follower != null && follower.isOnline() && !isVanishedFrom(follower, player)) {
                 Viewer.run(follower, () -> follower.sendMessage(ColorUtils.toComponent(
                         plugin.getConfigManager().getMessage(messageKey,
                                 "{player}", plugin.getHideManager().publicName(player)),
@@ -317,18 +317,24 @@ public class FriendsManager {
         }
     }
 
-    private List<String> onlineFollowedNames(UUID playerUuid) {
+    private List<String> onlineFollowedNames(Player viewer) {
         List<String> names = new ArrayList<>();
-        for (FollowEntry entry : getFollowingMap(playerUuid).values()) {
+        for (FollowEntry entry : getFollowingMap(viewer.getUniqueId()).values()) {
             Player followed = Bukkit.getPlayer(entry.followedUuid());
             if (followed != null && followed.isOnline()) {
-                names.add(plugin.getHideManager().publicName(followed));
+                if (!isVanishedFrom(viewer, followed)) {
+                    names.add(plugin.getHideManager().publicName(followed));
+                }
             } else if (plugin.getCrossServerManager() != null
                     && plugin.getCrossServerManager().isOnlineAnywhere(entry.followedUuid())) {
                 names.add(plugin.getCrossServerManager().roster().byUuid(entry.followedUuid()).publicName());
             }
         }
         return names;
+    }
+
+    private boolean isVanishedFrom(Player viewer, Player target) {
+        return plugin.getStaffModeManager() != null && plugin.getStaffModeManager().isVanishedFrom(viewer, target);
     }
 
     private Map<UUID, FollowEntry> getFollowingMap(UUID followerUuid) {

@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.api;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.FriendsManager;
 import com.bx.ultimateDonutSmp2.managers.HideManager;
+import com.bx.ultimateDonutSmp2.managers.StaffModeManager;
 import com.bx.ultimateDonutSmp2.models.FollowEntry;
 import com.bx.ultimateDonutSmp2.utils.Viewer;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
@@ -22,7 +23,7 @@ import java.util.UUID;
  *
  * <ul>
  *     <li>{@code %friends_count%} - number of friends</li>
- *     <li>{@code %friends_online_count%} - friends online right now</li>
+ *     <li>{@code %friends_online_count%} - friends online right now, without staff in vanish the player may not see</li>
  *     <li>{@code %friends_online%} / {@code %friends_list%} - names of the online friends, at most
  *     {@value #DEFAULT_LIMIT}, then "+N more"</li>
  *     <li>{@code %friends_online_<n>%} / {@code %friends_list_<n>%} - the same with your own limit</li>
@@ -78,7 +79,7 @@ public class FriendsExpansion extends PlaceholderExpansion {
             case "count":
                 return String.valueOf(friendIds(friends, uuid).size());
             case "online_count":
-                return String.valueOf(onlineFriendNames(friends, uuid).size());
+                return String.valueOf(onlineFriendNames(friends, player).size());
             case "following_count":
                 return String.valueOf(safeSize(friends.getFollowing(uuid)));
             case "followers_count":
@@ -88,7 +89,7 @@ public class FriendsExpansion extends PlaceholderExpansion {
         }
 
         if (key.equals("online") || key.equals("list") || key.startsWith("online_") || key.startsWith("list_")) {
-            return formatList(onlineFriendNames(friends, uuid), parseLimit(key), NONE);
+            return formatList(onlineFriendNames(friends, player), parseLimit(key), NONE);
         }
         if (key.equals("all") || key.startsWith("all_")) {
             return formatList(allFriendNames(friends, uuid), parseLimit(key), NONE);
@@ -135,11 +136,14 @@ public class FriendsExpansion extends PlaceholderExpansion {
         return ids;
     }
 
-    private List<String> onlineFriendNames(FriendsManager friends, UUID uuid) {
+    private List<String> onlineFriendNames(FriendsManager friends, OfflinePlayer player) {
+        StaffModeManager staffMode = plugin.getStaffModeManager();
+        Player viewer = player.getPlayer();
         List<String> names = new ArrayList<>();
-        for (UUID id : friendIds(friends, uuid)) {
+        for (UUID id : friendIds(friends, player.getUniqueId())) {
             Player online = Bukkit.getPlayer(id);
-            if (online != null && online.isOnline()) {
+            if (online != null && online.isOnline()
+                    && (staffMode == null || !staffMode.isVanishedFrom(viewer, online))) {
                 names.add(displayName(id, online.getName()));
             }
         }

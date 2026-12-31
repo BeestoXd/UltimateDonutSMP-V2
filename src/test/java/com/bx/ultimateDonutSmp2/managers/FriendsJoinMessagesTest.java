@@ -1,7 +1,9 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.api.FriendsExpansion;
 import com.bx.ultimateDonutSmp2.models.FollowEntry;
+import com.bx.ultimateDonutSmp2.models.StaffModeState;
 import com.bx.ultimateDonutSmp2.utils.SpigotScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
@@ -15,30 +17,37 @@ import sun.reflect.ReflectionFactory;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** What friends read when one of them joins or leaves (#573, #574). */
+/** What friends read when one of them joins or leaves (#573, #574), and that staff vanish stays a secret. */
 class FriendsJoinMessagesTest {
 
     private static final String SETTING = "SERVER-NOTIFICATIONS.FRIENDS-JOIN-LEAVE";
+    private static final String SEE_VANISHED = "ultimatedonutsmp2.staff.mode.seevanished";
 
     private final Map<UUID, Player> online = new HashMap<>();
     private final Map<String, List<String>> read = new HashMap<>();
     private final List<Runnable> later = new ArrayList<>();
+    private final Set<String> maySeeVanished = new HashSet<>();
+    private final Map<UUID, StaffModeState> staffStates = new HashMap<>();
     private final YamlConfiguration config = new YamlConfiguration();
     private final Player alpha = player("Alpha");
     private final Player bravo = player("Bravo");
     private Server previousServer;
     private FriendsManager friends;
+    private FriendsExpansion placeholders;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -66,10 +75,19 @@ class FriendsJoinMessagesTest {
         ConfigManager configs = new ConfigManager(plugin);
         setField(configs, "config", config);
         setField(configs, "messages", messages);
+        YamlConfiguration staffMode = new YamlConfiguration();
+        staffMode.load(Path.of("src/main/resources/staff-mode.yml").toFile());
+        setField(configs, "staffMode", staffMode);
         setField(plugin, "configManager", configs);
         setField(plugin, "hideManager", allocate(NobodyHidden.class));
         setField(plugin, "SpigotScheduler", new SpigotScheduler(plugin));
+        StaffModeManager staff = allocate(StaffModeManager.class);
+        setField(staff, "plugin", plugin);
+        setField(staff, "activeStates", staffStates);
+        setField(plugin, "staffModeManager", staff);
         friends = new FriendsManager(plugin);
+        setField(plugin, "friendsManager", friends);
+        placeholders = new FriendsExpansion(plugin);
     }
 
     @AfterEach
@@ -115,6 +133,99 @@ class FriendsJoinMessagesTest {
         assertTrue(friends.announcesJoinsAndLeaves(), "a config.yml from before the setting has them too");
     }
 
+    @Test
+    void nobodyReadsThatVanishedStaffJoinedOrLeft() {
+        vanish(alpha);
+        join(bravo);
+        aSecondPasses();
+        read.clear();
+
+        join(alpha);
+        quit(alpha);
+
+        assertEquals(null, read.get("Bravo"));
+    }
+
+    @Test
+    void whoMaySeeVanishedStaffReadsThatTheyJoinedAndLeft() {
+        maySeeVanished.add("Bravo");
+        vanish(alpha);
+        join(bravo);
+        aSecondPasses();
+        read.clear();
+
+        join(alpha);
+        quit(alpha);
+
+        assertEquals(List.of("Alpha joined", "Alpha left"), read.get("Bravo"));
+    }
+
+    @Test
+    void theListLeavesVanishedStaffOut() {
+        vanish(alpha);
+        join(alpha);
+        join(bravo);
+        aSecondPasses();
+
+        assertEquals(List.of("nobody online"), read.get("Bravo"));
+        assertEquals(List.of("Bravo joined", "online: Bravo"), read.get("Alpha"), "staff read about everybody else");
+    }
+
+    @Test
+    void theListNamesVanishedStaffForWhoMaySeeThem() {
+        maySeeVanished.add("Bravo");
+        vanish(alpha);
+        join(alpha);
+        join(bravo);
+        aSecondPasses();
+
+        assertEquals(List.of("online: Alpha"), read.get("Bravo"));
+    }
+
+    @Test
+    void thePlaceholdersFollowTheSameRule() {
+        join(alpha);
+        join(bravo);
+        assertEquals("Alpha", placeholders.onRequest(bravo, "online"));
+
+        vanish(alpha);
+        assertEquals("None", placeholders.onRequest(bravo, "online"));
+        assertEquals("None", placeholders.onRequest(bravo, "list_3"));
+        assertEquals("0", placeholders.onRequest(bravo, "online_count"));
+        assertEquals("1", placeholders.onRequest(bravo, "count"), "they are still friends");
+
+        maySeeVanished.add("Bravo");
+        assertEquals("Alpha", placeholders.onRequest(bravo, "online"));
+        assertEquals("1", placeholders.onRequest(bravo, "online_count"));
+    }
+
+    @Test
+    void thePlaceholdersOfSomebodyOfflineLeaveVanishedStaffOut() {
+        join(bravo);
+        join(alpha);
+        vanish(alpha);
+        online.remove(bravo.getUniqueId());
+
+        assertEquals("None", placeholders.onRequest(bravo, "online"));
+    }
+
+    /** Staff mode can end while its player joins or quits, and the vanish with it. */
+    @Test
+    void friendsAreToldWhileTheVanishIsStillKnown() throws Exception {
+        String listener = Files.readString(
+                Path.of("src/main/java/com/bx/ultimateDonutSmp2/listeners/PlayerJoinQuitListener.java"));
+
+        assertTrue(listener.indexOf("getFriendsManager().handleQuit(player)")
+                < listener.indexOf("getStaffModeManager().handleQuit(player)"), "without PERSIST-ON-QUIT");
+        assertTrue(listener.indexOf("getStaffModeManager().handleJoin(player)")
+                < listener.indexOf("getFriendsManager().handleJoin(player)"), "without PERSIST-ON-RESTART");
+    }
+
+    private void vanish(Player player) {
+        staffStates.put(player.getUniqueId(), new StaffModeState(player.getUniqueId(), player.getName(), 0L, "local",
+                true, false, true, false, false, 0, false, null));
+    }
+
     private void join(Player player) {
         Player other = player == alpha ? bravo : alpha;
         online.put(player.getUniqueId(), player);
@@ -144,6 +255,9 @@ class FriendsJoinMessagesTest {
             case "getUniqueId" -> args -> id;
             case "getName" -> args -> name;
             case "isOnline" -> args -> online.containsKey(id);
+            case "getPlayer" -> args -> online.get(id);
+            case "hasPermission" -> args -> SEE_VANISHED.equals(args[0]) && maySeeVanished.contains(name);
+            case "getEffectivePermissions" -> args -> Set.of();
             case "sendMessage" -> args -> read.computeIfAbsent(name, key -> new ArrayList<>()).add((String) args[0]);
             default -> null;
         });
@@ -157,6 +271,11 @@ class FriendsJoinMessagesTest {
         @Override
         public String publicName(Player player) {
             return player.getName();
+        }
+
+        @Override
+        public String plainPublicName(UUID playerUuid, String fallback) {
+            return fallback;
         }
     }
 

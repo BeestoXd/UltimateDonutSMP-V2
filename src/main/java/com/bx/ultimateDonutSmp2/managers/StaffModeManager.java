@@ -1213,6 +1213,11 @@ public class StaffModeManager {
                 || PermissionUtils.has(viewer, getSeeVanishedPermission()));
     }
 
+    /** Whether somebody is in staff vanish and the viewer must not learn that they are here. */
+    public boolean isVanishedFrom(Player viewer, Player target) {
+        return target != null && isVanished(target.getUniqueId()) && !canSeeVanished(viewer, target);
+    }
+
     private void rebuildTools(Player player) {
         if (player == null || !isInStaffMode(player.getUniqueId())) {
             return;
