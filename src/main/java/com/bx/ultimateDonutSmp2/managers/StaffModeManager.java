@@ -84,7 +84,7 @@ public class StaffModeManager {
         if (!shouldPersistOnRestart()) {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (isInStaffMode(player.getUniqueId())) {
-                    disableSilently(player, true);
+                    disableSilently(player, true, true);
                 }
             }
         }
@@ -324,7 +324,7 @@ public class StaffModeManager {
             return new StaffModeToggleResult(false, false, getMessage("PLAYER-ONLY", "&cOnly players can use this command."));
         }
 
-        boolean restored = disableSilently(player, true);
+        boolean restored = disableSilently(player, true, true);
         if (!restored) {
             return new StaffModeToggleResult(false, false, getMessage("RESTORE-FAILED", "&cStaff mode restore failed. Contact an admin."));
         }
@@ -568,7 +568,7 @@ public class StaffModeManager {
         }
 
         if (restartRecoveryOnly.remove(player.getUniqueId())) {
-            if (disableSilently(player, true)) {
+            if (disableSilently(player, true, false)) {
                 player.sendMessage(ColorUtils.toComponent(getMessage(
                         "RECOVERED-AFTER-RESTART",
                         "&eStaff mode was disabled because the server restarted. Your inventory was restored."
@@ -610,7 +610,7 @@ public class StaffModeManager {
         }
 
         if (!shouldPersistOnQuit()) {
-            disableSilently(player, true);
+            disableSilently(player, true, false);
             return;
         }
 
@@ -886,7 +886,7 @@ public class StaffModeManager {
             }
 
             if (restartRecoveryOnly.remove(player.getUniqueId())) {
-                disableSilently(player, true);
+                disableSilently(player, true, true);
                 player.sendMessage(ColorUtils.toComponent(getMessage(
                         "RECOVERED-AFTER-RESTART",
                         "&eStaff mode was disabled because the server restarted. Your inventory was restored."
@@ -944,7 +944,11 @@ public class StaffModeManager {
         });
     }
 
-    private boolean disableSilently(Player player, boolean restoreInventory) {
+    /**
+     * @param fakeJoin whether players may read that a vanished player joined. Not while they really join,
+     *                 which has its own message, and not while they quit, which must stay a secret.
+     */
+    private boolean disableSilently(Player player, boolean restoreInventory, boolean fakeJoin) {
         StaffModeState state = getState(player.getUniqueId());
         if (state == null) {
             return true;
@@ -954,7 +958,7 @@ public class StaffModeManager {
 
         if (state.isVanishActive()) {
             applyVanish(player, false);
-            if (shouldSendFakeJoinOnUnvanish() && player.isOnline()) {
+            if (fakeJoin && shouldSendFakeJoinOnUnvanish() && player.isOnline()) {
                 broadcastFakeJoin(player);
             }
         } else {
