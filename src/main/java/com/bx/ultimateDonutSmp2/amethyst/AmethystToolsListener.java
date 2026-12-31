@@ -131,14 +131,11 @@ public class AmethystToolsListener implements Listener {
             if (!isSellableContainer(broken)) {
                 return;
             }
-            if (!canUseTool(player, item, type, true, true, EquipmentSlot.HAND)) {
-                event.setCancelled(true);
-                player.sendBlockChange(broken.getLocation(), broken.getBlockData());
-                return;
-            }
-            if (handleSellAxe(broken, player) == ShopManager.SellStatus.TRANSACTION_FAILED) {
-                event.setCancelled(true);
-                player.sendBlockChange(broken.getLocation(), broken.getBlockData());
+            // Breaking only sells what is inside. The container and what nobody buys stay (#565).
+            event.setCancelled(true);
+            player.sendBlockChange(broken.getLocation(), broken.getBlockData());
+            if (canUseTool(player, item, type, true, true, EquipmentSlot.HAND)) {
+                handleSellAxe(broken, player);
             }
             return;
         }
@@ -388,16 +385,16 @@ public class AmethystToolsListener implements Listener {
                 && block.getState() instanceof org.bukkit.block.Container;
     }
 
-    private ShopManager.SellStatus handleSellAxe(Block clicked, Player player) {
+    private void handleSellAxe(Block clicked, Player player) {
         manager.suppressVisualSync(player.getUniqueId());
         if (clicked == null || !isSellableContainerMaterial(clicked.getType())) {
             player.sendMessage(ColorUtils.toComponent(manager.getMessage("SELL-NO-CHEST")));
-            return ShopManager.SellStatus.NO_SELLABLE_ITEMS;
+            return;
         }
 
         if (!(clicked.getState() instanceof org.bukkit.block.Container container)) {
             player.sendMessage(ColorUtils.toComponent(manager.getMessage("SELL-NO-CHEST")));
-            return ShopManager.SellStatus.NO_SELLABLE_ITEMS;
+            return;
         }
 
         Inventory containerInventory = container.getInventory();
@@ -412,11 +409,11 @@ public class AmethystToolsListener implements Listener {
 
         if (result.status() == ShopManager.SellStatus.NO_SELLABLE_ITEMS) {
             player.sendMessage(ColorUtils.toComponent(manager.getMessage("SELL-EMPTY")));
-            return result.status();
+            return;
         }
         if (result.status() == ShopManager.SellStatus.TRANSACTION_FAILED) {
             player.sendMessage(ColorUtils.toComponent(manager.getMessage("SELL-FAILED")));
-            return result.status();
+            return;
         }
 
         manager.spawnAmethystParticles(clicked.getLocation().add(0.5, 1, 0.5));
@@ -425,7 +422,7 @@ public class AmethystToolsListener implements Listener {
                 manager.getMessage("SELL-SUCCESS",
                         "{amount}", plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, result.totalPayout()),
                         "{amount_formatted}", plugin.getCurrencyManager().formatMoney(result.totalPayout()))));
-        return result.status();
+        plugin.getShopManager().showSaleAboveHotbar(player, result.totalPayout());
     }
 
     /**

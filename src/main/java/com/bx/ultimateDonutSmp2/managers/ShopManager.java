@@ -3261,12 +3261,25 @@ public class ShopManager {
     }
 
     private void sendSellFeedback(Player player, double totalPayout) {
-        String sellMsg = applySellPricePlaceholders(
-                plugin.getConfigManager().getConfig().getString("SETTINGS.SALE-MESSAGE", "&a+{price_formatted}"),
+        String chatLine = saleText("SETTINGS.SALE-CHAT-MESSAGE", "", totalPayout);
+        if (!chatLine.isBlank()) {
+            player.sendMessage(ColorUtils.toComponent(chatLine, player));
+        }
+        showSaleAboveHotbar(player, totalPayout);
+    }
+
+    /** Shows what a sale paid above the hotbar. */
+    public void showSaleAboveHotbar(Player player, double totalPayout) {
+        PlayerSettingUtils.sendActionBar(plugin, player,
+                saleText("SETTINGS.SALE-MESSAGE", "&a+{price_formatted}", totalPayout));
+    }
+
+    private String saleText(String path, String fallback, double totalPayout) {
+        return applySellPricePlaceholders(
+                plugin.getConfigManager().getConfig().getString(path, fallback),
                 plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, totalPayout),
                 plugin.getCurrencyManager().formatMoney(totalPayout)
         );
-        PlayerSettingUtils.sendActionBar(plugin, player, sellMsg);
     }
 
     public static String applySellPricePlaceholders(String text, String compactPrice, String formattedPrice) {

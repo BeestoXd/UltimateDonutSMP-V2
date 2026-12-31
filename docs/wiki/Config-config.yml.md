@@ -230,7 +230,8 @@ PORTAL-SYSTEM:
 | `SETTINGS.KILL-SHARD-COOLDOWN-MESSAGE` | `string` | Any text | `&cNo Shard &7(killed recently, {time} left)` | Kill shard cooldown message. |
 | `SETTINGS.STARTING-BALANCE` | `decimal` | Any decimal number | `1000.0` | Starting balance. |
 | `SETTINGS.PAYMENT-TAX-PERCENT` | `integer` | Any integer | `2` | What /pay costs the sender on top of the amount, in percent. Nobody gets it, which keeps inflation down. The other player always gets the full amount. 0 switches it off. Auctions and orders have a TAX_PERCENT of their own in auction-house.yml and orders.yml. |
-| `SETTINGS.SALE-MESSAGE` | `string` | Any text | `&a+$%price%` | Sale message. |
+| `SETTINGS.SALE-MESSAGE` | `string` | Any text | `&a$ &f%price%` | What a sale paid, shown above the hotbar. `%price%` is short, `%price_formatted%` is the full amount. |
+| `SETTINGS.SALE-CHAT-MESSAGE` | `string` | Any text | `&a$ &f%price%` | The same in the chat, for `/sell` (also when it sells on closing), `/sellall` and `/sellhand`. `''` sends nothing, which is what a server gets that is updated from an older version. |
 | `SETTINGS.SPAWN-PICKER-MENU` | `boolean` | `true`, `false` | `true` | On/off for spawn picker menu. |
 | `SETTINGS.AFK-PICKER-MENU` | `boolean` | `true`, `false` | `true` | On/off for afk picker menu. |
 | `SETTINGS.TELEPORT-SPAWN-ON-FIRST-JOIN` | `boolean` | `true`, `false` | `true` | Determines whether players are teleported to the spawn location the first time they join the server. Ignored while First Join Rtp Enabled is true. |
