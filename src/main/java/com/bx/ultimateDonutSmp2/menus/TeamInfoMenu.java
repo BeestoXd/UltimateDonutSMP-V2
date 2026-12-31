@@ -100,7 +100,7 @@ public class TeamInfoMenu extends BaseMenu {
         HideManager hideManager = plugin.getHideManager();
         boolean disguised = hideManager.isHidden(memberUuid) && !hideManager.canSeeRealIdentity(viewer);
         OfflinePlayer member = Bukkit.getOfflinePlayer(memberUuid);
-        boolean online = member.isOnline();
+        boolean online = plugin.getStaffModeManager().isOnlineFor(viewer, memberUuid);
 
         List<String> lore = new ArrayList<>();
         lore.add((online

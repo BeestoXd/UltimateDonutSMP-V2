@@ -14,6 +14,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 public class TeamMenu extends BaseMenu {
 
@@ -61,7 +62,8 @@ public class TeamMenu extends BaseMenu {
 
         List<UUID> members = new ArrayList<>(team.getMemberUuids());
         members.removeIf(memberUuid -> !matchesSearch(memberUuid));
-        members.sort(sortMode.comparator(team));
+        members.sort(sortMode.comparator(team,
+                memberUuid -> plugin.getStaffModeManager().isOnlineFor(player, memberUuid)));
 
         int maxItemsPerPage = Math.max(1, menus().getInt(MENU_PATH + ".ENTRIES-PER-PAGE", 45));
         int totalPages = Math.max(1, (int) Math.ceil(members.size() / (double) maxItemsPerPage));
@@ -194,7 +196,7 @@ public class TeamMenu extends BaseMenu {
         com.bx.ultimateDonutSmp2.managers.HideManager hideManager = plugin.getHideManager();
         String rawName = member.getName() != null ? member.getName() : "unknown";
         String name = hideManager != null ? hideManager.publicName(memberUuid, rawName) : rawName;
-        boolean online = member.isOnline();
+        boolean online = plugin.getStaffModeManager().isOnlineFor(viewer, memberUuid);
         boolean disguised = hideManager != null && hideManager.isHidden(memberUuid) && !hideManager.canSeeRealIdentity(viewer);
 
         List<String> lore = new ArrayList<>();
@@ -413,7 +415,7 @@ public class TeamMenu extends BaseMenu {
     public enum SortMode {
         DEFAULT("Default") {
             @Override
-            Comparator<UUID> comparator(Team team) {
+            Comparator<UUID> comparator(Team team, Predicate<UUID> online) {
                 return Comparator.comparingInt(uuid -> {
                     int index = 0;
                     for (UUID memberUuid : team.getMemberUuids()) {
@@ -428,9 +430,9 @@ public class TeamMenu extends BaseMenu {
         },
         ONLINE_FIRST("Online first") {
             @Override
-            Comparator<UUID> comparator(Team team) {
+            Comparator<UUID> comparator(Team team, Predicate<UUID> online) {
                 return Comparator
-                        .comparing((UUID uuid) -> !Bukkit.getOfflinePlayer(uuid).isOnline())
+                        .comparing((UUID uuid) -> !online.test(uuid))
                         .thenComparing(uuid -> {
                             String name = Bukkit.getOfflinePlayer(uuid).getName();
                             return name == null ? "zzzz" : name.toLowerCase();
@@ -439,7 +441,7 @@ public class TeamMenu extends BaseMenu {
         },
         ALPHABETICAL("alphabetical") {
             @Override
-            Comparator<UUID> comparator(Team team) {
+            Comparator<UUID> comparator(Team team, Predicate<UUID> online) {
                 return Comparator.comparing(uuid -> {
                     String name = Bukkit.getOfflinePlayer(uuid).getName();
                     return name == null ? "zzzz" : name.toLowerCase();
@@ -453,7 +455,7 @@ public class TeamMenu extends BaseMenu {
             this.displayName = displayName;
         }
 
-        abstract Comparator<UUID> comparator(Team team);
+        abstract Comparator<UUID> comparator(Team team, Predicate<UUID> online);
 
         SortMode next() {
             SortMode[] values = values();

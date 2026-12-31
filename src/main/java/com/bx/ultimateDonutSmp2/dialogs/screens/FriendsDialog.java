@@ -42,7 +42,7 @@ public final class FriendsDialog extends PlayerListDialog {
     private static final String DETAILS = "FRIEND-PROFILE-SCREEN";
     private static final String SETTINGS = "FRIEND-RIGHTS-SCREEN";
 
-    private record FriendRow(UUID uuid, String name, boolean following, boolean follower) {
+    record FriendRow(UUID uuid, String name, boolean following, boolean follower) {
         boolean isFriend() {
             return following && follower;
         }
@@ -110,7 +110,7 @@ public final class FriendsDialog extends PlayerListDialog {
             for (FriendRow entry : entries) {
                 screen.icon(playerIcon(entry.uuid(), entry.name())).button(
                         playerLine(player, entry.uuid(), entry.name()),
-                        tooltipComponent(player, relationshipTooltip(entry)),
+                        tooltipComponent(player, relationshipTooltip(player, entry)),
                         cellWidth,
                         DialogActions.FRIENDS_VIEW + entry.uuid()
                 );
@@ -488,7 +488,7 @@ public final class FriendsDialog extends PlayerListDialog {
         openSettings(player, target);
     }
 
-    private List<FriendRow> collect(Player viewer, DialogSession.FriendFilter filter, String search) {
+    List<FriendRow> collect(Player viewer, DialogSession.FriendFilter filter, String search) {
         UUID viewerId = viewer.getUniqueId();
         Map<UUID, FriendRow> entries = new LinkedHashMap<>();
 
@@ -544,8 +544,8 @@ public final class FriendsDialog extends PlayerListDialog {
             list.add(row);
         }
         list.sort((left, right) -> {
-            boolean leftOnline = isOnline(left.uuid());
-            boolean rightOnline = isOnline(right.uuid());
+            boolean leftOnline = isOnline(viewer, left.uuid());
+            boolean rightOnline = isOnline(viewer, right.uuid());
             if (leftOnline != rightOnline) {
                 return leftOnline ? -1 : 1;
             }
@@ -554,11 +554,12 @@ public final class FriendsDialog extends PlayerListDialog {
         return list;
     }
 
-    /** Online here or on another server of the network. */
-    private boolean isOnline(UUID uuid) {
-        return plugin.getCrossServerManager() == null
-                ? Bukkit.getPlayer(uuid) != null
-                : plugin.getCrossServerManager().isOnlineAnywhere(uuid);
+    /** Online here or on another server of the network, as far as the viewer may know. */
+    private boolean isOnline(Player viewer, UUID uuid) {
+        if (Bukkit.getPlayer(uuid) != null) {
+            return plugin.getStaffModeManager().isOnlineFor(viewer, uuid);
+        }
+        return plugin.getCrossServerManager() != null && plugin.getCrossServerManager().isOnlineAnywhere(uuid);
     }
 
     private int countFriends(UUID viewer) {
@@ -624,7 +625,7 @@ public final class FriendsDialog extends PlayerListDialog {
         return DialogConfig.apply(template, tokens);
     }
 
-    private String relationshipTooltip(FriendRow row) {
+    String relationshipTooltip(Player viewer, FriendRow row) {
         String path = MENU + ".RELATION-HINTS.";
         String relation;
         if (row.isFriend()) {
@@ -636,7 +637,7 @@ public final class FriendsDialog extends PlayerListDialog {
         } else {
             relation = "";
         }
-        boolean online = isOnline(row.uuid());
+        boolean online = isOnline(viewer, row.uuid());
         String status = online
                 ? config.string(path + "ONLINE", "&#00FC00Online")
                 : config.string(path + "OFFLINE", "&7Offline");
