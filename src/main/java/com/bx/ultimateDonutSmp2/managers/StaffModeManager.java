@@ -1218,6 +1218,12 @@ public class StaffModeManager {
         return target != null && isVanished(target.getUniqueId()) && !canSeeVanished(viewer, target);
     }
 
+    /** Whether somebody is on this server as far as the viewer may know. */
+    public boolean isOnlineFor(Player viewer, UUID uuid) {
+        Player target = Bukkit.getPlayer(uuid);
+        return target != null && !isVanishedFrom(viewer, target);
+    }
+
     private void rebuildTools(Player player) {
         if (player == null || !isInStaffMode(player.getUniqueId())) {
             return;
