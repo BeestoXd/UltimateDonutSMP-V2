@@ -17,7 +17,12 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DialogPlayerHeadsNonBlockingTest {
 
+    private final List<Runnable> asyncTasks = new CopyOnWriteArrayList<>();
     private Server previousServer;
     private UltimateDonutSmp2 previousPlugin;
     private boolean serverReplaced;
@@ -78,6 +84,45 @@ class DialogPlayerHeadsNonBlockingTest {
 
         // 3. SkinsRestorerSkinLookup itself refuses to run on the primary thread
         assertNull(SkinsRestorerSkinLookup.resolve(skinlessId, "Silverkif"));
+    }
+
+    @Test
+    void theListWaitsOnlyForSkinsThatAreNotKnownYet() throws Exception {
+        DialogPlayerHeads.clearCacheForTests();
+        AtomicInteger asyncCalls = new AtomicInteger();
+        installPrimaryThreadServer(asyncCalls);
+        UltimateDonutSmp2 plugin = allocate(UltimateDonutSmp2.class);
+        setField(plugin, "isEnabled", true);
+        UUID offline = UUID.randomUUID();
+        PlayerSkinManager skins = new PlayerSkinManager(
+                plugin, Path.of("target/test-skins-" + UUID.randomUUID()).toFile()) {
+            @Override
+            public TablistManager.SkinTexture lookUpSkinTexture(UUID uuid, String name) {
+                TablistManager.SkinTexture found = new TablistManager.SkinTexture("b2ZmbGluZQ==", null);
+                cacheSkin(uuid, found);
+                return found;
+            }
+        };
+        setField(plugin, "playerSkinManager", skins);
+        setField(plugin, "SpigotScheduler", new SpigotScheduler(plugin));
+        installPluginInstance(plugin);
+        UUID known = UUID.randomUUID();
+        skins.cacheSkin(known, new TablistManager.SkinTexture("a25vd24=", null));
+        asyncTasks.clear();
+
+        assertNull(DialogPlayerHeads.lookUpMissing(Map.of(known, "Known")), "nothing to wait for");
+
+        CompletableFuture<Void> missing = DialogPlayerHeads.lookUpMissing(Map.of(known, "Known", offline, "Offline"));
+        assertNotNull(missing);
+        assertFalse(missing.isDone());
+        assertNull(DialogPlayerHeads.resolveSkinTexture(offline, "Offline"));
+
+        assertEquals(1, asyncTasks.size());
+        Thread worker = new Thread(asyncTasks.getFirst());
+        worker.start();
+        missing.get(5, TimeUnit.SECONDS);
+        assertEquals("b2ZmbGluZQ==", DialogPlayerHeads.resolveSkinTexture(offline, "Offline").value());
+        assertNull(DialogPlayerHeads.lookUpMissing(Map.of(offline, "Offline")));
     }
 
     @Test
@@ -135,6 +180,7 @@ class DialogPlayerHeadsNonBlockingTest {
                 (proxy, method, args) -> {
                     if ("runTaskAsynchronously".equals(method.getName())) {
                         asyncCalls.incrementAndGet();
+                        asyncTasks.add((Runnable) args[1]);
                     }
                     return null;
                 }

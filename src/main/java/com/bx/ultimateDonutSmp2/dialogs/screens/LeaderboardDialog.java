@@ -16,9 +16,13 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.entity.Player;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Leaderboards: a category grid, a top-ten view, and an expanded view.
@@ -32,6 +36,7 @@ public final class LeaderboardDialog extends DialogScreen {
     private static final String MORE = "LEADERBOARDS-MORE-SCREEN";
     private static final String DETAIL = "LEADERBOARD-RANKING-SCREEN";
     private static final String COLORS = DETAIL + ".RANK-COLORS";
+    private static final long SKIN_WAIT_MILLIS = 3_000L;
 
     public LeaderboardDialog(UltimateDonutSmp2 plugin, DialogConfig config, DialogSession.Store sessions) {
         super(plugin, config, sessions);
@@ -57,8 +62,48 @@ public final class LeaderboardDialog extends DialogScreen {
                 .build());
     }
 
+    /**
+     * A dialog can't be redrawn once it is open. So the first time somebody is on a list whose skin
+     * isn't known yet, the list waits a moment for it instead of leaving the head out (#568).
+     */
     private boolean openDetail(Player player, LeaderboardManager.LeaderboardType type, boolean full) {
         int limit = Math.max(1, config.integer(DETAIL + (full ? ".FULL-LIMIT" : ".SHORT-LIMIT"), full ? 100 : 10));
+        List<LeaderboardManager.LeaderboardEntry> entries =
+                plugin.getLeaderboardManager().getEntries(type, 0, limit);
+        CompletableFuture<Void> missingSkins = rowFormat().contains("%skin%")
+                ? DialogPlayerHeads.lookUpMissing(namesById(entries))
+                : null;
+        if (missingSkins == null) {
+            return showDetail(player, type, full, limit, entries);
+        }
+        missingSkins.completeOnTimeout(null, SKIN_WAIT_MILLIS, TimeUnit.MILLISECONDS)
+                .thenRun(() -> plugin.getSpigotScheduler().runEntity(player, () -> {
+                    if (player.isOnline()) {
+                        showDetail(player, type, full, limit, entries);
+                    }
+                }));
+        return true;
+    }
+
+    private String rowFormat() {
+        return config.string(DETAIL + ".ROW-FORMAT", "&e#%rank% &f%player% &8- &f%value%");
+    }
+
+    private Map<UUID, String> namesById(List<LeaderboardManager.LeaderboardEntry> entries) {
+        Map<UUID, String> names = new LinkedHashMap<>();
+        for (LeaderboardManager.LeaderboardEntry entry : entries) {
+            names.put(entry.playerData().getUuid(), entry.playerData().getUsername());
+        }
+        return names;
+    }
+
+    private boolean showDetail(
+            Player player,
+            LeaderboardManager.LeaderboardType type,
+            boolean full,
+            int limit,
+            List<LeaderboardManager.LeaderboardEntry> entries
+    ) {
         String category = plugin.getLeaderboardManager().getDisplayName(type);
         Map<String, String> tokens = DialogConfig.tokens(
                 "category", category,
@@ -72,12 +117,10 @@ public final class LeaderboardDialog extends DialogScreen {
                 .externalTitle(config.string(DETAIL + ".EXTERNAL-TITLE", null, tokens))
                 .columns(config.columns(DETAIL, 2));
 
-        List<LeaderboardManager.LeaderboardEntry> entries =
-                plugin.getLeaderboardManager().getEntries(type, 0, limit);
         if (entries.isEmpty()) {
             screen.text(config.string(DETAIL + ".EMPTY-TEXT", "&cNobody is on this list yet."));
         } else {
-            String format = config.string(DETAIL + ".ROW-FORMAT", "&e#%rank% &f%player% &8- &f%value%");
+            String format = rowFormat();
             for (LeaderboardManager.LeaderboardEntry entry : entries) {
                 screen.text(renderEntry(player, format, entry, type));
             }

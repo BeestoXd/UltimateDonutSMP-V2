@@ -57,7 +57,7 @@ public class LeaderboardTypeMenu extends BaseMenu {
                 plugin.getLeaderboardManager().getEntries(type, offset, ENTRY_SLOTS.length);
 
         for (int i = 0; i < entries.size() && i < ENTRY_SLOTS.length; i++) {
-            set(ENTRY_SLOTS[i], createEntryItem(entries.get(i)));
+            set(ENTRY_SLOTS[i], createEntryItem(entries.get(i), ENTRY_SLOTS[i]));
         }
 
         if (entries.isEmpty()) {
@@ -126,7 +126,7 @@ public class LeaderboardTypeMenu extends BaseMenu {
         );
     }
 
-    private ItemStack createEntryItem(LeaderboardManager.LeaderboardEntry entry) {
+    private ItemStack createEntryItem(LeaderboardManager.LeaderboardEntry entry, int slot) {
         ConfigurationSection buttonSection = plugin.getConfigManager().getMenus().getConfigurationSection(MENU_PATH + ".BUTTON");
         String rawName = entry.playerData().getUsername();
         String playerName = plugin.getHideManager() != null
@@ -149,7 +149,7 @@ public class LeaderboardTypeMenu extends BaseMenu {
         );
 
         if (material == Material.PLAYER_HEAD && item.getItemMeta() instanceof SkullMeta meta) {
-            applyHead(meta, entry.playerData().getUuid(), entry.playerData().getUsername());
+            applyHead(meta, entry.playerData().getUuid(), entry.playerData().getUsername(), slot);
             item.setItemMeta(meta);
         }
         return item;
@@ -183,14 +183,28 @@ public class LeaderboardTypeMenu extends BaseMenu {
         return item;
     }
 
-    private void applyHead(SkullMeta meta, java.util.UUID uuid, String name) {
+    private void applyHead(SkullMeta meta, java.util.UUID uuid, String name, int slot) {
         if (plugin.getPlayerSkinManager() != null) {
-            plugin.getPlayerSkinManager().applyCachedHead(meta, uuid, name);
+            int shownPage = page;
+            plugin.getPlayerSkinManager().applyCachedHead(meta, uuid, name, texture -> {
+                if (page == shownPage) {
+                    showFetchedSkin(slot, texture.value());
+                }
+            });
             return;
         }
         Player online = uuid == null ? null : Bukkit.getPlayer(uuid);
         if (online != null) {
             meta.setOwningPlayer(online);
+        }
+    }
+
+    private void showFetchedSkin(int slot, String texture) {
+        ItemStack item = inventory.getItem(slot);
+        if (item != null && item.getItemMeta() instanceof SkullMeta meta
+                && ItemUtils.applyTextureToSkullMeta(meta, texture)) {
+            item.setItemMeta(meta);
+            inventory.setItem(slot, item);
         }
     }
 
