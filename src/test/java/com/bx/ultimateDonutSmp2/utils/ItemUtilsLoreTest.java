@@ -40,4 +40,20 @@ class ItemUtilsLoreTest {
         List<String> result = ItemUtils.readLore(config, "BUTTONS.SEARCH.LORE", List.of("fallback"));
         assertEquals(List.of("&o&7Click to search"), result);
     }
+
+    @Test
+    void splitEncodedLoreLinesSplitsNewlinesAndCarriesColors() {
+        assertEquals(
+                List.of("§7Line 1", "§7Line 2", "§aLine 3"),
+                ItemUtils.splitEncodedLoreLines(List.of("§7Line 1\nLine 2\n§aLine 3"))
+        );
+        assertEquals(
+                List.of("§7Top", "", "§7Bottom"),
+                ItemUtils.splitEncodedLoreLines(List.of("§7Top\n\nBottom"))
+        );
+        assertEquals(
+                List.of("plain1", "plain2"),
+                ItemUtils.splitEncodedLoreLines(List.of("plain1\r\nplain2"))
+        );
+    }
 }

@@ -185,6 +185,7 @@ public class ItemUtils {
             }
             encoded.add(colored);
         }
+        encoded = splitEncodedLoreLines(encoded);
         if (anyShadow && tryApplyAdventureLore(meta, encoded)) {
             return;
         }
@@ -193,6 +194,58 @@ public class ItemUtils {
             legacy.add(TextShadowTags.stripTokens(line));
         }
         meta.setLore(legacy);
+    }
+
+    /**
+     * Splits any lore entry containing newline characters into separate tooltip lines so multi-line
+     * strings from language files render properly instead of showing missing-glyph boxes.
+     */
+    static List<String> splitEncodedLoreLines(List<String> encodedLines) {
+        if (encodedLines == null || encodedLines.isEmpty()) {
+            return List.of();
+        }
+        List<String> split = new ArrayList<>(encodedLines.size());
+        for (String line : encodedLines) {
+            if (line == null) {
+                continue;
+            }
+            if (line.indexOf('\n') < 0 && line.indexOf('\r') < 0) {
+                split.add(line);
+                continue;
+            }
+            String normalized = line.replace("\r\n", "\n").replace('\r', '\n');
+            String[] parts = normalized.split("\n", -1);
+            String inheritedColors = "";
+            for (int i = 0; i < parts.length; i++) {
+                String part = parts[i];
+                if (i > 0 && !part.isEmpty() && !inheritedColors.isEmpty() && !startsWithColorOrReset(part)) {
+                    part = inheritedColors + part;
+                }
+                split.add(part);
+                String lastColors = org.bukkit.ChatColor.getLastColors(part);
+                if (!lastColors.isEmpty()) {
+                    inheritedColors = lastColors;
+                }
+            }
+        }
+        return split;
+    }
+
+    private static boolean startsWithColorOrReset(String line) {
+        int index = 0;
+        int len = line.length();
+        while (index < len && line.charAt(index) == TextShadowTags.OPEN) {
+            int close = line.indexOf(TextShadowTags.CLOSE, index + 1);
+            if (close < 0) {
+                break;
+            }
+            index = close + 1;
+        }
+        if (index + 1 >= len || line.charAt(index) != '\u00A7') {
+            return false;
+        }
+        char code = Character.toLowerCase(line.charAt(index + 1));
+        return (code >= '0' && code <= '9') || (code >= 'a' && code <= 'f') || code == 'r' || code == 'x';
     }
 
     private static boolean tryApplyAdventureDisplayName(ItemMeta meta, String encoded) {

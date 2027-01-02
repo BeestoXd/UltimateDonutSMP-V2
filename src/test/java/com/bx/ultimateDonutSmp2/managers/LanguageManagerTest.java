@@ -503,6 +503,52 @@ class LanguageManagerTest {
         assertSame(legacy, manager.localize("CONFIG.SHOP", legacy));
     }
 
+    @Test
+    void decodeNewlinesExpandsLiteralBackslashNAndPreservesEscapedAndUnicode() {
+        assertEquals("example\nexample", LanguageManager.decodeNewlines("example\\nexample"));
+        assertEquals("a\nb\nc", LanguageManager.decodeNewlines("a\\nb\\nc"));
+        assertEquals("example\\nexample", LanguageManager.decodeNewlines("example\\\\nexample"));
+        assertEquals("\\u2713 ok\nline2", LanguageManager.decodeNewlines("\\u2713 ok\\nline2"));
+        assertEquals("already\nmultiline", LanguageManager.decodeNewlines("already\nmultiline"));
+    }
+
+    @Test
+    void languageFileNewlinesExpandBeforePlaceholderSubstitutionAndInLocalizedOverlays() throws Exception {
+        LanguageManager manager = new LanguageManager(null);
+        YamlConfiguration shipped = language("MESSAGES.SPAWN.TELEPORTED", "&aTeleported to spawn.");
+        shipped.set("MENUS.TEST.LORE", List.of("&7Default line"));
+
+        YamlConfiguration edited = language("MESSAGES.SPAWN.TELEPORTED", "&aLine 1\\n&7{player} said: {msg}");
+        edited.set("MENUS.TEST.LORE", List.of("&7First\\n&7Second"));
+        edited.set("SAFETY.BOOK-PAGES", List.of("Page line 1\\nPage line 2"));
+
+        useLanguages(
+                manager,
+                "en_US",
+                "en_US",
+                Map.of("en_US", edited),
+                Map.of("en_us", shipped)
+        );
+
+        // Template \n expands, while player-supplied placeholder values stay literal.
+        String rendered = manager.message(
+                "SPAWN.TELEPORTED",
+                null,
+                "{player}", "Alex",
+                "{msg}", "hello\\nfake"
+        );
+        assertEquals("&aLine 1\n&7Alex said: hello\\nfake", rendered);
+
+        // List entries keep their page count while expanding \n inside each entry.
+        assertEquals(List.of("Page line 1\nPage line 2"), manager.list("SAFETY.BOOK-PAGES", List.of()));
+
+        // Localized feature/menu overlays decode \n on edited language entries.
+        YamlConfiguration menus = new YamlConfiguration();
+        menus.set("TEST.LORE", List.of("&7Default line"));
+        FileConfiguration localized = manager.localize("MENUS", menus);
+        assertEquals(List.of("&7First\n&7Second"), localized.getStringList("TEST.LORE"));
+    }
+
     private static YamlConfiguration language(String path, String value) {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.set(path, value);
