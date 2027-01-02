@@ -557,7 +557,7 @@ public class LanguageManager {
                     || FormerDefaultTexts.bundled().contains(rootPath + "." + key, value))) {
                 continue;
             }
-            target.set(key, copyValue(value));
+            target.set(key, decodeLocalizedValue(value));
         }
     }
 
@@ -591,11 +591,73 @@ public class LanguageManager {
     }
 
     private String findString(String path) {
-        return find(path, YamlConfiguration::isString, YamlConfiguration::getString);
+        return decodeNewlines(find(path, YamlConfiguration::isString, YamlConfiguration::getString));
     }
 
     private List<String> findStringList(String path) {
-        return find(path, YamlConfiguration::isList, YamlConfiguration::getStringList);
+        List<String> raw = find(path, YamlConfiguration::isList, YamlConfiguration::getStringList);
+        if (raw == null) {
+            return null;
+        }
+        List<String> decoded = new ArrayList<>(raw.size());
+        for (String line : raw) {
+            decoded.add(decodeNewlines(line));
+        }
+        return decoded;
+    }
+
+    /**
+     * Expands literal {@code \n} escapes written inside single-quoted YAML language strings into
+     * real newlines, while letting {@code \\n} stay literal and leaving unicode escapes untouched.
+     */
+    static String decodeNewlines(String text) {
+        if (text == null || text.indexOf('\\') < 0) {
+            return text;
+        }
+        StringBuilder out = null;
+        int len = text.length();
+        for (int i = 0; i < len; i++) {
+            char c = text.charAt(i);
+            if (c == '\\' && i + 1 < len) {
+                char next = text.charAt(i + 1);
+                if (next == '\\' && i + 2 < len && text.charAt(i + 2) == 'n') {
+                    if (out == null) {
+                        out = new StringBuilder(len);
+                        out.append(text, 0, i);
+                    }
+                    out.append("\\n");
+                    i += 2;
+                    continue;
+                }
+                if (next == 'n') {
+                    if (out == null) {
+                        out = new StringBuilder(len);
+                        out.append(text, 0, i);
+                    }
+                    out.append('\n');
+                    i++;
+                    continue;
+                }
+            }
+            if (out != null) {
+                out.append(c);
+            }
+        }
+        return out == null ? text : out.toString();
+    }
+
+    private static Object decodeLocalizedValue(Object value) {
+        if (value instanceof String text) {
+            return decodeNewlines(text);
+        }
+        if (value instanceof List<?> list) {
+            List<Object> copy = new ArrayList<>(list.size());
+            for (Object item : list) {
+                copy.add(item instanceof String text ? decodeNewlines(text) : item);
+            }
+            return copy;
+        }
+        return copyValue(value);
     }
 
     private <T> T find(

@@ -121,6 +121,7 @@ from before is in `language-backups/`.
 
 `&a`, `&#RRGGBB`, and MiniMessage tags (`<red>`, `<#RRGGBB>`) can share a line.
 `%economy_*%` and `{player}` / `{amount}` tokens work in language strings.
+Write `\n` anywhere in a language value (single-quoted or double-quoted) to start a new line, or `\\n` to show a literal `\n`. In menu lore lists, `\n` splits into separate tooltip lines.
 
 ---
 
