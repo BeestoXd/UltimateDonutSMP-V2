@@ -35,7 +35,7 @@ UltimateDonutSMP2 Shop Configuration
 | [`CATEGORIES`](#section-categories) | section | Main category hub for `/shop` (when Quick Buy is off) and `/shop legacy` |
 | [`RETURN-BUTTON`](#section-return-button) | section | Shared Back button for category pages |
 | [`Category Pages`](#section-category-pages) | sections | `END-PAGE`, `NETHER-PAGE`, `GEAR-PAGE`, `FOOD-PAGE`, `SHARD-SHOP-PAGE`, and custom `<NAME>-PAGE` sections |
-| [`SHOP-GUI`](#section-shop-gui) | section | 4 keys |
+| [`SHOP-GUI`](#section-shop-gui) | section | 5 keys |
 | [`QUICK-BUY`](#section-quick-buy) | section | 10 keys |
 | [`YOUR-ITEMS`](#section-your-items) | section | 11 keys |
 | [`INSERT-ITEM`](#section-insert-item) | section | 4 keys |
@@ -316,7 +316,8 @@ Configuration section for Shop Web Analytics Server
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHOP-GUI.SHOW-AUCTION-PRICE` | `boolean` | `true`, `false` | `false` | On/off for show auction price. |
+| `SHOP-GUI.SHOW-AUCTION-PRICE` | `boolean` | `true`, `false` | `false` | Show the cheapest Auction House price on legacy shop items. When `false` (or for command-only items such as spawners and crate keys), `{auction_line}` and `{auction_action}` are omitted from `SHOP-GUI.ITEM.LORE`. |
+| `SHOP-GUI.USE-LEGACY-SHARD-SHOP` | `boolean` | `true`, `false` | `false` | When `true`, `/shardshop` opens the legacy shop's Shard Shop category page (`CATEGORIES.SHARD.OPENS-PAGE`, default `SHARD-SHOP-PAGE`) instead of `SHARD-STORE`. |
 
 ### `SHOP-GUI.ITEM`
 
@@ -363,6 +364,7 @@ LORE:
 # Configuration section for Shop Web Analytics Server
 SHOP-GUI:
   SHOW-AUCTION-PRICE: false
+  USE-LEGACY-SHARD-SHOP: false
   # Configuration section for Item.
   ITEM:
     # Configuration section for Lore.

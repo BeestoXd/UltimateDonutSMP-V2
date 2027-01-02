@@ -455,7 +455,7 @@ final class OrdersMenuSupport {
                 return true;
             }
             click(player, plugin);
-            new ShardShopMenu(plugin).open(player);
+            ShardShopMenu.openShop(plugin, player);
             return true;
         }
         if (active.matchesControl("INFO", slot)) {

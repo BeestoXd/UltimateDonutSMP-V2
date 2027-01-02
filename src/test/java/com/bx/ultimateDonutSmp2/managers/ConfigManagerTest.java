@@ -850,6 +850,7 @@ class ConfigManagerTest {
                 "  ITEMS: {}",
                 "SHOP-GUI:",
                 "  SHOW-AUCTION-PRICE: false",
+                "  USE-LEGACY-SHARD-SHOP: false",
                 "  ITEM:",
                 "    LORE:",
                 "    - '&7Price: {shop_price}'",

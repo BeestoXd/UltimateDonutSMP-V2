@@ -9,6 +9,7 @@ import com.bx.ultimateDonutSmp2.utils.NumberUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -38,7 +39,24 @@ public final class ShardShopMenu extends BaseMenu {
     }
 
     public static void openShop(UltimateDonutSmp2 plugin, Player player) {
+        String legacySection = resolveLegacyShardSection(plugin.getConfigManager().getShop());
+        if (legacySection != null) {
+            new ShopMenu(plugin, legacySection).open(player);
+            return;
+        }
         new ShardShopMenu(plugin).open(player);
+    }
+
+    static String resolveLegacyShardSection(FileConfiguration shop) {
+        if (shop == null || !shop.getBoolean("SHOP-GUI.USE-LEGACY-SHARD-SHOP", false)) {
+            return null;
+        }
+        String configured = shop.getString("CATEGORIES.SHARD.OPENS-PAGE", "SHARD-SHOP-PAGE");
+        if (configured == null || configured.isBlank()) {
+            configured = "SHARD-SHOP-PAGE";
+        }
+        String trimmed = configured.trim();
+        return shop.isConfigurationSection(trimmed) ? trimmed : null;
     }
 
     @Override

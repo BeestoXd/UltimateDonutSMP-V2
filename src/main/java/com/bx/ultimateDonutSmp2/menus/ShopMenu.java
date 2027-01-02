@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 public class ShopMenu extends BaseMenu {
 
@@ -445,19 +446,22 @@ public class ShopMenu extends BaseMenu {
         List<String> lore = item.lore().stream()
                 .map(line -> replaceShopItemCurrencyPlaceholders(line, item))
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
-        if (!lore.isEmpty()) {
-            lore.add("");
-        }
 
         boolean favoritesEnabled = favoritesEnabled();
         boolean favorite = favoritesEnabled
                 && plugin.getShopManager().isFavorite(player.getUniqueId(), item);
-        for (String line : config().getStringList("SHOP-GUI.ITEM.LORE")) {
-            if (!favoritesEnabled
-                    && (line.contains("{favorite_line}") || line.contains("{favorite_action}"))) {
-                continue;
+        boolean auctionApplicable = plugin.getShopManager().isAuctionPriceApplicable(item);
+        List<String> sharedLore = buildSharedItemLore(
+                config().getStringList("SHOP-GUI.ITEM.LORE"),
+                favoritesEnabled,
+                auctionApplicable,
+                line -> replaceShopGuiPlaceholders(line, item, quote, favorite)
+        );
+        if (!sharedLore.isEmpty()) {
+            if (!lore.isEmpty()) {
+                lore.add("");
             }
-            lore.add(replaceShopGuiPlaceholders(line, item, quote, favorite));
+            lore.addAll(sharedLore);
         }
 
         String displayName = plugin.getCurrencyManager().applyStaticPlaceholders(item.displayName());
@@ -479,6 +483,43 @@ public class ShopMenu extends BaseMenu {
         }
         ItemUtils.applyConfiguredPotion(displayStack, itemSection);
         return displayStack;
+    }
+
+    static List<String> buildSharedItemLore(
+            List<String> template,
+            boolean favoritesEnabled,
+            boolean auctionPriceApplicable,
+            Function<String, String> replacer
+    ) {
+        if (template == null || template.isEmpty()) {
+            return List.of();
+        }
+        List<String> result = new ArrayList<>(template.size());
+        boolean omittedConditional = false;
+        for (String line : template) {
+            if (line == null) {
+                continue;
+            }
+            boolean hasFavoritePlaceholder = line.contains("{favorite_line}") || line.contains("{favorite_action}");
+            boolean hasAuctionPlaceholder = line.contains("{auction_line}") || line.contains("{auction_action}");
+            if ((!favoritesEnabled && hasFavoritePlaceholder)
+                    || (!auctionPriceApplicable && hasAuctionPlaceholder)) {
+                omittedConditional = true;
+                continue;
+            }
+            String resolved = replacer.apply(line);
+            if ((hasFavoritePlaceholder || hasAuctionPlaceholder) && (resolved == null || resolved.isEmpty())) {
+                omittedConditional = true;
+                continue;
+            }
+            result.add(resolved == null ? "" : resolved);
+        }
+        if (omittedConditional) {
+            while (!result.isEmpty() && result.get(result.size() - 1).isEmpty()) {
+                result.remove(result.size() - 1);
+            }
+        }
+        return result;
     }
 
     private String replaceShopGuiPlaceholders(
