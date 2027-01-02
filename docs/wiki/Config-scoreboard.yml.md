@@ -10,6 +10,10 @@ plus a few tokens specific to this file: `{team}`, `{shard_booster}` and `{shard
 expand to their line or vanish when not applicable, and `{money_icon}`, `{shards_icon}` and
 `{sb_icon:<glyph>}` handle the aligned icon column.
 
+`<shard>` is the purple shard picture of the shard shop. `COMPACT` comes with it, and you can write it into a
+line of any other layout too, for example in place of the `★` in `LABELED`. Bedrock players and everybody on
+Spigot see the `SYMBOL` of `CURRENCY.SHARDS` in [config.yml](Config-config.yml) instead.
+
 Leave `TITLE-FRAME-TICKS` at `20` unless the title itself is an animation. Statistics such
 as ping and playtime do not need to refresh ten times a second, and this task runs for
 every online player.
@@ -160,11 +164,11 @@ TITLE:
 
 ```yaml
 LINES:
-  - '&#00FC00$ &f%economy_nicestMoney%'
-  - '&#A303F9★ &f%economy_nicestShards%'
-  - '&#FC0000🗡 &f%economy_kills%'
-  - '&#F97603☠ &f%economy_deaths%'
-  - '&#FCE300⌚ &f%economy_playtime%'
+  - '&#00FF00$ &f%economy_nicestMoney%'
+  - '<shard> &f%economy_nicestShards%'
+  - '&#FF0000🗡 &f%economy_kills%'
+  - '&#FC7703☠ &f%economy_deaths%'
+  - '&#FFE600⌚ &f%economy_playtime%  '
   - '{team}'
   - '{shard_booster}'
 ```

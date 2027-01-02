@@ -217,8 +217,14 @@ in it is paid for in shards (`CURRENCY: SHARD`). Each entry sets its own `SLOT`,
 `MATERIAL`, `ENCHANTMENTS`, `DISPLAY-NAME` and `LORE`, and quantity limits through `MIN-QUANTITY`,
 `MAX-QUANTITY`, `DEFAULT-QUANTITY` and `HIDE-QUANTITY-BUTTONS`. An entry can hand out an ordinary item
 (`HAND-OVER-ITEM`), run a console command (`COMMAND`), or grant a timed amethyst tool through
-`AMETHYST-TOOL` and `AMETHYST-DURATION` — the bundled shard pickaxes and axes use the last of those,
-which is why their lore mentions a self-destruct timer.
+`AMETHYST-TOOL` and `AMETHYST-DURATION` — the bundled shard sword, pickaxe, axes and potion use the last
+of those, which is why their lore mentions a self-destruct timer.
+
+A player who picks an item without having enough shards for it gets a page with the packs of shards that your
+store sells, and so does a click on the amethyst shard at the bottom. The packs are in `SHARDS-SCREEN` of
+[dialog.yml](Config-dialog.yml), and the button below them leads to the address in `SOCIAL.STORE` of the
+language files. Without that address, on Spigot, for Bedrock players and with `SCREENS.SHARDS: false` there is
+no such page, and the item opens its checkout as usual. An update leaves `SCREENS.SHARDS` off.
 
 #### Adding spawners to the Shard Shop
 
@@ -245,7 +251,7 @@ These have to be true at the same time, or the purchase refunds the shards and t
 | The command | `COMMAND` | The five-word line above. Anything else is dispatched as a normal console command. |
 | No vanilla item | `HAND-OVER-ITEM: false` | A matching command already gives the managed spawner and skips the icon. `HAND-OVER-ITEM: true` with any other command also gives a plain spawner block. |
 | A shard price | `UNIT-PRICE` | Cost of one spawner. The menu `CURRENCY: SHARD` already applies, so the entry can omit `CURRENCY`. |
-| A free slot | `SLOT` | Shipped items occupy `0`–`20`. Balance is `49`, Ranks is `50`, and those two are drawn on top of an item you put there. Open slots in the 54-slot chest are `21`–`48` and `51`–`53`. |
+| A free slot | `SLOT` | Shipped items occupy `0`–`4` and `9`–`22`, or `0`–`20` in a `shop.yml` from before January 2027. Balance is `49`, Ranks is `50`, and those two are drawn on top of an item you put there. Open slots in the 54-slot chest are `5`–`8`, `23`–`48` and `51`–`53`. |
 | How many per click | `MIN-QUANTITY`, `MAX-QUANTITY`, `DEFAULT-QUANTITY` | `{amount}` follows this. `HIDE-QUANTITY-BUTTONS: false` shows the amount buttons. |
 | Button text | `DISPLAY-NAME`, `LORE` | Menu text only. The item in the inventory uses `DISPLAY_NAME` from `spawners.yml`. Write the shard price into the lore; the menu does not add it. |
 
@@ -276,10 +282,10 @@ examples; change `UNIT-PRICE` and the matching lore line, then save.
   PIG-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&ePig Spawner"
-    SLOT: 21
+    SLOT: 27
     UNIT-PRICE: 300
     LORE:
-      - "&#A303F9300 Shards"
+      - "<shard> &#B34BFF&l300"
     COMMAND: "spawner give {player} pig {amount}"
     HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
@@ -290,10 +296,10 @@ examples; change `UNIT-PRICE` and the matching lore line, then save.
   COW-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eCow Spawner"
-    SLOT: 22
+    SLOT: 28
     UNIT-PRICE: 380
     LORE:
-      - "&#A303F9380 Shards"
+      - "<shard> &#B34BFF&l380"
     COMMAND: "spawner give {player} cow {amount}"
     HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
@@ -304,10 +310,10 @@ examples; change `UNIT-PRICE` and the matching lore line, then save.
   ZOMBIE-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eZombie Spawner"
-    SLOT: 23
+    SLOT: 29
     UNIT-PRICE: 440
     LORE:
-      - "&#A303F9440 Shards"
+      - "<shard> &#B34BFF&l440"
     COMMAND: "spawner give {player} zombie {amount}"
     HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
@@ -318,10 +324,10 @@ examples; change `UNIT-PRICE` and the matching lore line, then save.
   SPIDER-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eSpider Spawner"
-    SLOT: 24
+    SLOT: 30
     UNIT-PRICE: 520
     LORE:
-      - "&#A303F9520 Shards"
+      - "<shard> &#B34BFF&l520"
     COMMAND: "spawner give {player} spider {amount}"
     HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
@@ -332,10 +338,10 @@ examples; change `UNIT-PRICE` and the matching lore line, then save.
   SKELETON-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eSkeleton Spawner"
-    SLOT: 25
+    SLOT: 31
     UNIT-PRICE: 560
     LORE:
-      - "&#A303F9560 Shards"
+      - "<shard> &#B34BFF&l560"
     COMMAND: "spawner give {player} skeleton {amount}"
     HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
@@ -346,10 +352,10 @@ examples; change `UNIT-PRICE` and the matching lore line, then save.
   CREEPER-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eCreeper Spawner"
-    SLOT: 26
+    SLOT: 32
     UNIT-PRICE: 900
     LORE:
-      - "&#A303F9900 Shards"
+      - "<shard> &#B34BFF&l900"
     COMMAND: "spawner give {player} creeper {amount}"
     HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
@@ -360,10 +366,10 @@ examples; change `UNIT-PRICE` and the matching lore line, then save.
   PIGLIN-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&ePiglin Spawner"
-    SLOT: 27
+    SLOT: 33
     UNIT-PRICE: 820
     LORE:
-      - "&#A303F9820 Shards"
+      - "<shard> &#B34BFF&l820"
     COMMAND: "spawner give {player} piglin {amount}"
     HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
@@ -374,10 +380,10 @@ examples; change `UNIT-PRICE` and the matching lore line, then save.
   BLAZE-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eBlaze Spawner"
-    SLOT: 28
+    SLOT: 34
     UNIT-PRICE: 1250
     LORE:
-      - "&#A303F91250 Shards"
+      - "<shard> &#B34BFF&l1,250"
     COMMAND: "spawner give {player} blaze {amount}"
     HAND-OVER-ITEM: false
     MIN-QUANTITY: 1
@@ -388,10 +394,10 @@ examples; change `UNIT-PRICE` and the matching lore line, then save.
   IRON-GOLEM-SPAWNER-ITEM:
     MATERIAL: SPAWNER
     DISPLAY-NAME: "&eIron Golem Spawner"
-    SLOT: 29
+    SLOT: 35
     UNIT-PRICE: 2200
     LORE:
-      - "&#A303F92200 Shards"
+      - "<shard> &#B34BFF&l2,200"
     COMMAND: "spawner give {player} iron_golem {amount}"
     HAND-OVER-ITEM: false
     MIN-QUANTITY: 1

@@ -10,21 +10,29 @@ SETTINGS:
   # if someone spam buys something it doesn't lag your server.
   DROP-ITEMS-IF-FULL: true
 
-# Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
+# Shard Shop Menu (/shardshop). Items, slots, prices and texts are those of donutsmp.net in January 2027.
+#
+# <shard> in a lore is the purple shard picture. Bedrock players and everybody on Spigot see the SYMBOL of
+# CURRENCY.SHARDS in config.yml instead. A line with <shard> and a number is the price: it stays out of the
+# lore of the item that the player gets.
+#
+# With VANILLA-NAME an item has the name that Minecraft gives it, in the language of the player. NAME-COLOR
+# colors it, because the name of an enchanted item would be aqua. Spigot can't do that.
 SHARD-STORE:
-  TITLE: "&8Shard Shop"
+  TITLE: "Shard Shop"
   SIZE: 54
   CURRENCY: SHARD
 
   BUTTONS:
+    # Opens the page that sells shards, SHARDS-SCREEN in dialog.yml
     BALANCE:
       SLOT: 49
       MATERIAL: AMETHYST_SHARD
       NAME: "&fShard Shop"
       LORE:
-        - "&fYou have &#A303F9{shards} Shards"
+        - "&7You have <shard> &#B34BFF&l{shards}"
         - ""
-        - "&fVisit our website to purchase shards"
+        - "&7&oVisit our website to purchase shards"
     RANKS:
       SLOT: 50
       MATERIAL: PLAYER_HEAD
@@ -32,7 +40,43 @@ SHARD-STORE:
       HEAD-TEXTURE: ""
       NAME: "&fRanks"
       LORE:
-        - "&fHave a look"
+        - "&7&oClick to view"
+
+  SWORD-AUTOATTACK:
+    CURRENCY: SHARD
+    MATERIAL: "NETHERITE_SWORD"
+    HIDE-ENCHANTS: true
+    ENCHANTMENTS:
+      - "SHARPNESS:5"
+      - "SWEEPING_EDGE:3"
+      - "FIRE_ASPECT:2"
+      - "KNOCKBACK:2"
+      - "LOOTING:3"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+    DISPLAY-NAME: "&#B34BFFShard Sword"
+    SLOT: 0
+    UNIT-PRICE: 1500
+    LORE:
+      - "&7Attacks Mobs For You"
+      - "&7Sharpness V"
+      - "&7Sweeping Edge III"
+      - "&7Fire Aspect II"
+      - "&7Knockback II"
+      - "&7Looting III"
+      - "&7Unbreaking III"
+      - "&7Mending"
+      - "&cSelf Destruct: 24h"
+      - "<shard> &#B34BFF&l1.5K"
+    COMMAND: ""
+    AMETHYST-TOOL: SHARD_SWORD
+    AMETHYST-DURATION: 86400
+    HAND-OVER-ITEM: true
+    KEEP-DISPLAY: true
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 1
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: true
 
   PICKAXE-SILK:
     CURRENCY: SHARD
@@ -43,47 +87,17 @@ SHARD-STORE:
       - "SILK_TOUCH:1"
       - "UNBREAKING:3"
       - "MENDING:1"
-    DISPLAY-NAME: "&#A303F9Shard Pickaxe"
-    SLOT: 0
+    DISPLAY-NAME: "&#B34BFFShard Pickaxe"
+    SLOT: 1
     UNIT-PRICE: 1500
     LORE:
-      - "&fBreaks 9 Blocks at Once"
+      - "&7Breaks 9 Blocks at Once"
       - "&7Silk Touch"
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cLasts 24h"
-      - "&#A303F91.5K Shards"
-    COMMAND: ""
-    AMETHYST-TOOL: DRILL
-    AMETHYST-DURATION: 86400
-    HAND-OVER-ITEM: true
-    KEEP-DISPLAY: true
-    MIN-QUANTITY: 1
-    MAX-QUANTITY: 1
-    DEFAULT-QUANTITY: 1
-    HIDE-QUANTITY-BUTTONS: true
-
-  PICKAXE-FORTUNE:
-    CURRENCY: SHARD
-    MATERIAL: "NETHERITE_PICKAXE"
-    HIDE-ENCHANTS: true
-    ENCHANTMENTS:
-      - "EFFICIENCY:5"
-      - "FORTUNE:3"
-      - "UNBREAKING:3"
-      - "MENDING:1"
-    DISPLAY-NAME: "&#A303F9Shard Pickaxe"
-    SLOT: 1
-    UNIT-PRICE: 1500
-    LORE:
-      - "&fBreaks 9 Blocks at Once"
-      - "&7Fortune III"
-      - "&7Efficiency V"
-      - "&7Unbreaking III"
-      - "&7Mending"
-      - "&cLasts 24h"
-      - "&#A303F91.5K Shards"
+      - "&cSelf Destruct: 24h"
+      - "<shard> &#B34BFF&l1.5K"
     COMMAND: ""
     AMETHYST-TOOL: DRILL
     AMETHYST-DURATION: 86400
@@ -102,16 +116,16 @@ SHARD-STORE:
       - "EFFICIENCY:5"
       - "UNBREAKING:3"
       - "MENDING:1"
-    DISPLAY-NAME: "&#A303F9Shard Axe"
+    DISPLAY-NAME: "&#B34BFFShard Axe"
     SLOT: 2
     UNIT-PRICE: 1500
     LORE:
-      - "&fBreaks Full Tree"
+      - "&7Breaks Full Tree"
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cLasts 24h"
-      - "&#A303F91.5K Shards"
+      - "&cSelf Destruct: 24h"
+      - "<shard> &#B34BFF&l1.5K"
     COMMAND: ""
     AMETHYST-TOOL: CHOPPER
     AMETHYST-DURATION: 86400
@@ -130,78 +144,18 @@ SHARD-STORE:
       - "EFFICIENCY:5"
       - "UNBREAKING:3"
       - "MENDING:1"
-    DISPLAY-NAME: "&#A303F9Shard Selling Axe"
+    DISPLAY-NAME: "&#B34BFFShard Sell Axe"
     SLOT: 3
     UNIT-PRICE: 1500
     LORE:
-      - "&fSell Full Chests"
+      - "&7Sell Full Chests"
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cLasts 24h"
-      - "&#A303F91.5K Shards"
+      - "&cSelf Destruct: 24h"
+      - "<shard> &#B34BFF&l1.5K"
     COMMAND: ""
     AMETHYST-TOOL: SELL_AXE
-    AMETHYST-DURATION: 86400
-    HAND-OVER-ITEM: true
-    KEEP-DISPLAY: true
-    MIN-QUANTITY: 1
-    MAX-QUANTITY: 1
-    DEFAULT-QUANTITY: 1
-    HIDE-QUANTITY-BUTTONS: true
-
-  SHOVEL-SILK:
-    CURRENCY: SHARD
-    MATERIAL: "NETHERITE_SHOVEL"
-    HIDE-ENCHANTS: true
-    ENCHANTMENTS:
-      - "EFFICIENCY:5"
-      - "SILK_TOUCH:1"
-      - "UNBREAKING:3"
-      - "MENDING:1"
-    DISPLAY-NAME: "&#A303F9Shard Shovel"
-    SLOT: 4
-    UNIT-PRICE: 1500
-    LORE:
-      - "&fBreaks 9 Blocks at Once"
-      - "&7Silk Touch"
-      - "&7Efficiency V"
-      - "&7Unbreaking III"
-      - "&7Mending"
-      - "&cLasts 24h"
-      - "&#A303F91.5K Shards"
-    COMMAND: ""
-    AMETHYST-TOOL: SHOVEL
-    AMETHYST-DURATION: 86400
-    HAND-OVER-ITEM: true
-    KEEP-DISPLAY: true
-    MIN-QUANTITY: 1
-    MAX-QUANTITY: 1
-    DEFAULT-QUANTITY: 1
-    HIDE-QUANTITY-BUTTONS: true
-
-  SHOVEL-FORTUNE:
-    CURRENCY: SHARD
-    MATERIAL: "NETHERITE_SHOVEL"
-    HIDE-ENCHANTS: true
-    ENCHANTMENTS:
-      - "EFFICIENCY:5"
-      - "FORTUNE:3"
-      - "UNBREAKING:3"
-      - "MENDING:1"
-    DISPLAY-NAME: "&#A303F9Shard Shovel"
-    SLOT: 5
-    UNIT-PRICE: 1500
-    LORE:
-      - "&fBreaks 9 Blocks at Once"
-      - "&7Fortune III"
-      - "&7Efficiency V"
-      - "&7Unbreaking III"
-      - "&7Mending"
-      - "&cLasts 24h"
-      - "&#A303F91.5K Shards"
-    COMMAND: ""
-    AMETHYST-TOOL: SHOVEL
     AMETHYST-DURATION: 86400
     HAND-OVER-ITEM: true
     KEEP-DISPLAY: true
@@ -214,15 +168,22 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "POTION"
     HIDE-ENCHANTS: true
-    DISPLAY-NAME: "&#A303F9Shard Potion of Haste"
-    SLOT: 6
+    # Leaves out the lines that Minecraft writes about the effects, because LORE has its own
+    HIDE-EFFECTS: true
+    GLINT: true
+    DISPLAY-NAME: "&#B34BFFShard Potion of Haste"
+    SLOT: 4
     UNIT-PRICE: 250
     LORE:
-      - "&cLasts 24h"
-      - "&#A303F9250 Shards"
+      - "&9Haste II (00:08:00)"
+      - ""
+      - "&5When Applied:"
+      - "&9+40% Mining Speed"
+      - "&cSelf Destructs in 24h"
+      - "<shard> &#B34BFF&l250"
     POTION-EFFECTS:
       - "haste:1:9600"
-    POTION-COLOR: "A303F9"
+    POTION-COLOR: "AA00FF"
     AMETHYST-TOOL: HASTE_POTION
     AMETHYST-DURATION: 86400
     KEEP-DISPLAY: true
@@ -236,6 +197,7 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_HELMET"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "PROTECTION:4"
       - "RESPIRATION:3"
@@ -243,10 +205,10 @@ SHARD-STORE:
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Helmet"
-    SLOT: 7
+    SLOT: 9
     UNIT-PRICE: 750
     LORE:
-      - "&#A303F9750 Shards"
+      - "<shard> &#B34BFF&l750"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -256,15 +218,16 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_CHESTPLATE"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "PROTECTION:4"
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Chestplate"
-    SLOT: 8
+    SLOT: 10
     UNIT-PRICE: 750
     LORE:
-      - "&#A303F9750 Shards"
+      - "<shard> &#B34BFF&l750"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -274,16 +237,17 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_LEGGINGS"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "PROTECTION:4"
       - "SWIFT_SNEAK:3"
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Leggings"
-    SLOT: 9
+    SLOT: 11
     UNIT-PRICE: 750
     LORE:
-      - "&#A303F9750 Shards"
+      - "<shard> &#B34BFF&l750"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -293,6 +257,7 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_BOOTS"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "PROTECTION:4"
       - "FEATHER_FALLING:4"
@@ -301,10 +266,10 @@ SHARD-STORE:
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Boots"
-    SLOT: 10
+    SLOT: 12
     UNIT-PRICE: 750
     LORE:
-      - "&#A303F9750 Shards"
+      - "<shard> &#B34BFF&l750"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -314,6 +279,7 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_SWORD"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "SHARPNESS:5"
       - "SWEEPING_EDGE:3"
@@ -323,10 +289,10 @@ SHARD-STORE:
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Sword"
-    SLOT: 11
+    SLOT: 13
     UNIT-PRICE: 750
     LORE:
-      - "&#A303F9750 Shards"
+      - "<shard> &#B34BFF&l750"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -336,16 +302,17 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_PICKAXE"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "SILK_TOUCH:1"
       - "EFFICIENCY:5"
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Pickaxe"
-    SLOT: 12
+    SLOT: 14
     UNIT-PRICE: 500
     LORE:
-      - "&#A303F9500 Shards"
+      - "<shard> &#B34BFF&l500"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -355,16 +322,17 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_PICKAXE"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "FORTUNE:3"
       - "EFFICIENCY:5"
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Pickaxe"
-    SLOT: 13
+    SLOT: 15
     UNIT-PRICE: 500
     LORE:
-      - "&#A303F9500 Shards"
+      - "<shard> &#B34BFF&l500"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -374,15 +342,16 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_SHOVEL"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "EFFICIENCY:5"
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Shovel"
-    SLOT: 14
+    SLOT: 16
     UNIT-PRICE: 400
     LORE:
-      - "&#A303F9400 Shards"
+      - "<shard> &#B34BFF&l400"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -392,15 +361,16 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_AXE"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "EFFICIENCY:5"
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Axe"
-    SLOT: 15
+    SLOT: 17
     UNIT-PRICE: 300
     LORE:
-      - "&#A303F9300 Shards"
+      - "<shard> &#B34BFF&l300"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -410,6 +380,7 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "MACE"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "WIND_BURST:3"
       - "DENSITY:5"
@@ -417,10 +388,10 @@ SHARD-STORE:
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fMace"
-    SLOT: 16
+    SLOT: 18
     UNIT-PRICE: 1000
     LORE:
-      - "&#A303F91K Shards"
+      - "<shard> &#B34BFF&l1K"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -430,6 +401,7 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_SPEAR"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "LUNGE:3"
       - "SHARPNESS:5"
@@ -439,10 +411,10 @@ SHARD-STORE:
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Spear"
-    SLOT: 17
+    SLOT: 19
     UNIT-PRICE: 750
     LORE:
-      - "&#A303F9750 Shards"
+      - "<shard> &#B34BFF&l750"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -452,16 +424,17 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "NETHERITE_HOE"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "SILK_TOUCH:1"
       - "EFFICIENCY:5"
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fNetherite Hoe"
-    SLOT: 18
+    SLOT: 20
     UNIT-PRICE: 250
     LORE:
-      - "&#A303F9250 Shards"
+      - "<shard> &#B34BFF&l250"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -471,16 +444,17 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "CROSSBOW"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
     ENCHANTMENTS:
       - "PIERCING:4"
       - "QUICK_CHARGE:3"
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fCrossbow"
-    SLOT: 19
+    SLOT: 21
     UNIT-PRICE: 250
     LORE:
-      - "&#A303F9250 Shards"
+      - "<shard> &#B34BFF&l250"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1
@@ -490,6 +464,9 @@ SHARD-STORE:
     CURRENCY: SHARD
     MATERIAL: "BOW"
     VANILLA-NAME: true
+    NAME-COLOR: "&f"
+    # Written out in LORE, because Minecraft leaves out the I of Flame I
+    HIDE-ENCHANTS: true
     ENCHANTMENTS:
       - "POWER:5"
       - "FLAME:1"
@@ -497,10 +474,15 @@ SHARD-STORE:
       - "UNBREAKING:3"
       - "MENDING:1"
     DISPLAY-NAME: "&fBow"
-    SLOT: 20
+    SLOT: 22
     UNIT-PRICE: 250
     LORE:
-      - "&#A303F9250 Shards"
+      - "&7Power V"
+      - "&7Flame I"
+      - "&7Punch II"
+      - "&7Unbreaking III"
+      - "&7Mending"
+      - "<shard> &#B34BFF&l250"
     MIN-QUANTITY: 1
     MAX-QUANTITY: 1
     DEFAULT-QUANTITY: 1

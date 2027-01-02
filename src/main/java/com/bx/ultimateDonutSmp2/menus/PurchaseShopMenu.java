@@ -7,9 +7,9 @@ import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.ShopManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
+import com.bx.ultimateDonutSmp2.utils.ShardIcon;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -149,13 +149,6 @@ public class PurchaseShopMenu extends BaseMenu {
     }
 
     private void buildPreviewItem(ShopManager.ShopRestriction restriction) {
-        ConfigurationSection section = itemSection();
-        boolean vanillaName = section != null && section.getBoolean("VANILLA-NAME", false);
-        boolean hideEnchants = section != null && section.getBoolean("HIDE-ENCHANTS", false);
-        boolean potion = item.material() == Material.POTION
-                || item.material() == Material.SPLASH_POTION
-                || item.material() == Material.LINGERING_POTION;
-
         List<String> lore = previewLore(
                 item.lore(),
                 replaceCommonPlaceholders(getCurrencyPreviewLore()),
@@ -166,29 +159,7 @@ public class PurchaseShopMenu extends BaseMenu {
                 plugin.getCurrencyManager().plural(currencyType())
         );
 
-        ItemStack custom = plugin.getShopManager().createCustomItem(item);
-        ItemStack preview;
-        if (custom != null) {
-            preview = custom;
-        } else {
-            preview = new ItemStack(item.material());
-            if (item.enchantments() != null && !item.enchantments().isEmpty()) {
-                ItemUtils.addEnchantments(preview, item.enchantments());
-            }
-            if (item.glint() != null) {
-                ItemUtils.setGlint(preview, item.glint());
-            }
-        }
-        ItemUtils.applyConfiguredPotion(preview, section);
-        if (vanillaName) {
-            preview = ItemUtils.withLore(preview, lore);
-        } else {
-            preview = ItemUtils.withDisplay(preview, item.displayName(), lore);
-        }
-        ItemUtils.hideMenuNoise(preview, !potion);
-        if (hideEnchants) {
-            ItemUtils.hideEnchantments(preview);
-        }
+        ItemStack preview = plugin.getShopManager().createDisplay(item, lore);
         preview.setAmount(Math.min(quantity, preview.getMaxStackSize()));
         set(getPreviewSlot(), preview);
     }
@@ -247,7 +218,7 @@ public class PurchaseShopMenu extends BaseMenu {
         if (plain.isEmpty() || AmethystToolAppearance.isTimerLine(plain)) {
             return false;
         }
-        return plain.contains("shards") && plain.matches(".*\\d.*");
+        return (plain.contains("shards") || ShardIcon.isIn(plain)) && plain.matches(".*\\d.*");
     }
 
     static String collapseRedundantShardSuffix(String text) {
@@ -255,13 +226,6 @@ public class PurchaseShopMenu extends BaseMenu {
             return "";
         }
         return SHARD_PRICE_SUFFIX.matcher(text).replaceAll("{price_formatted}");
-    }
-
-    private ConfigurationSection itemSection() {
-        if (plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null || item == null) {
-            return null;
-        }
-        return plugin.getShopManager().findItemSection(item);
     }
 
     private void buildCancelButton() {

@@ -25,7 +25,8 @@ public final class SidebarObjectTags {
     public static final char CLOSE = '\uFDD1';
 
     private static final Pattern TAG = Pattern.compile("<(head|sprite|item)(?::([^>]*))?>", Pattern.CASE_INSENSITIVE);
-    private static final Pattern MARK = Pattern.compile(OPEN + "([HS])([^" + CLOSE + "]*)" + CLOSE);
+    private static final Pattern MARK = Pattern.compile(OPEN + "([HSI])([^" + CLOSE + "]*)" + CLOSE);
+    private static final String SHARD_TOKEN = OPEN + "I" + CLOSE;
     private static volatile Method asVanilla;
 
     private SidebarObjectTags() {
@@ -40,12 +41,12 @@ public final class SidebarObjectTags {
         return hasObjects(text) || TextShadowTags.hasShadowTokens(text);
     }
 
-    /** Run before ColorUtils.colorize: turns <head>/<item>/<sprite> into self-contained tokens. */
+    /** Run before ColorUtils.colorize: turns <head>/<item>/<sprite>/<shard> into self-contained tokens. */
     public static String encode(String raw, Player player) {
         if (raw == null || raw.indexOf('<') < 0) {
             return raw;
         }
-        Matcher m = TAG.matcher(raw);
+        Matcher m = TAG.matcher(encodeShard(raw));
         StringBuilder out = new StringBuilder();
         while (m.find()) {
             String arg = m.group(2) == null ? "" : m.group(2);
@@ -72,6 +73,16 @@ public final class SidebarObjectTags {
         return out.toString();
     }
 
+    /** The same for <shard> alone. Elsewhere the other tags can be meant literally, like <item> in a command. */
+    public static String encodeShard(String raw) {
+        return ShardIcon.isIn(raw) ? raw.replace(ShardIcon.TAG, SHARD_TOKEN) : raw;
+    }
+
+    /** Coloured text as this player can see it. Geyser would write out the names of the pictures (#390). */
+    public static String shownTo(Player player, String colored) {
+        return hasObjects(colored) && BedrockPlayers.isBedrock(player) ? strip(colored) : colored;
+    }
+
     /** Coloured (§) text with tokens to an Adventure component. */
     public static Component toComponent(String colored) {
         return TextShadowTags.deserialize(colored)
@@ -83,6 +94,9 @@ public final class SidebarObjectTags {
 
     private static Component object(char kind, String data) {
         try {
+            if (kind == 'I') {
+                return ShardIcon.component();
+            }
             if (kind == 'H') {
                 try {
                     return Component.object(ObjectContents.playerHead(UUID.fromString(data)));
@@ -115,10 +129,29 @@ public final class SidebarObjectTags {
         }
     }
 
+    /** Coloured text without pictures. Only the shards have a symbol that can stand in for theirs. */
     public static String strip(String text) {
         if (text == null) {
             return null;
         }
-        return TextShadowTags.stripTokens(MARK.matcher(text).replaceAll(""));
+        return TextShadowTags.stripTokens(MARK.matcher(withShardSymbol(text)).replaceAll(""));
+    }
+
+    private static String withShardSymbol(String text) {
+        int at = text.indexOf(SHARD_TOKEN);
+        if (at < 0) {
+            return text;
+        }
+        String symbol = ColorUtils.colorize(ShardIcon.symbol());
+        StringBuilder out = new StringBuilder(text.length() + symbol.length());
+        int from = 0;
+        for (; at >= 0; at = text.indexOf(SHARD_TOKEN, from)) {
+            out.append(text, from, at);
+            // The symbol brings its own color, so what follows gets back the one it had.
+            String formatting = TextShadowTags.extractTrailingFormatting(out.toString(), "");
+            out.append(symbol).append("\u00A7r").append(formatting);
+            from = at + SHARD_TOKEN.length();
+        }
+        return out.append(text, from, text.length()).toString();
     }
 }

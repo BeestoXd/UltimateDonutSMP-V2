@@ -23,7 +23,8 @@ Checked with Bedrock 26.71 on Windows, Geyser 2.12.2 and Floodgate 2.2.5 behind 
   a shulker box in the auction house, click the listing and then the box in the confirm menu. Shift-click
   extras, such as shop favorites and spawner loot filters, are Java only.
 - Icons in button labels and the "Sprite" scoreboard style don't exist there. Labels come without icons,
-  and players who chose "Sprite" see "Modern".
+  and players who chose "Sprite" see "Modern". In place of the purple shard on the scoreboard and in the
+  shard shop they see `★`, the `SYMBOL` of `CURRENCY.SHARDS` in [config.yml](Config-config.yml).
 - Chat lines can't be clicked. Teleport requests and team invites name the command to type.
 
 **Names start with a dot.** Floodgate puts a `.` in front of Bedrock names, so that they can't clash with
