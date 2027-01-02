@@ -746,7 +746,7 @@ public class LanguageManager {
         mergeTranslatableSection(target, "MENUS", config.getLegacyMenus(), true, MENU_EXCLUDED_PATHS, force);
         mergeFeature(target, "RTP", config.getRtp(), List.of("BLOCKED-WORLDS", "WORLD-RANGES", "LOBBY-WORLDS"), force);
         mergeFeature(target, "AMETHYST_TOOLS", config.getAmethystTools(),
-                List.of("AMETHYST-GEAR.DRILL.DISABLED-BLOCKS"), force);
+                List.of("AMETHYST-GEAR.DRILL.DISABLED-BLOCKS", "AMETHYST-GEAR.SHARD-SWORD.SKIPPED-MOBS"), force);
         mergeFeature(target, "ENDER_CHEST", config.getEnderChest(), List.of(), force);
         mergeFeature(target, "INVSEE", config.getInvsee(), List.of(), force);
         mergeFeature(target, "FREEZE", config.getFreeze(), List.of("FREEZE.SERVER-NAME", "FREEZE.ALLOWED-COMMANDS"), force);

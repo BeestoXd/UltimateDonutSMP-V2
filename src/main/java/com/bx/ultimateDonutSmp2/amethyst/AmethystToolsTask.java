@@ -17,6 +17,7 @@ public class AmethystToolsTask implements Runnable {
 
     public static void start(UltimateDonutSmp2 plugin) {
         plugin.getSpigotScheduler().runGlobalTimer(new AmethystToolsTask(plugin), 20L, 20L); // every second
+        ShardSwordAutoAttackTask.start(plugin);
     }
 
     @Override

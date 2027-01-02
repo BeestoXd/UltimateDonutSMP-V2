@@ -1644,6 +1644,18 @@ CONFIG:
         NAME: "&#A303F9Ramuan Haste Shard"
         LORE:
         - "&cSisa waktu: {time}"
+      SHARD-SWORD:
+        NAME: "&#A303F9Pedang Shard"
+        LORE:
+        - "&fMenyerang mob secara otomatis"
+        - "&7Sharpness V"
+        - "&7Sweeping Edge III"
+        - "&7Fire Aspect II"
+        - "&7Knockback II"
+        - "&7Looting III"
+        - "&7Unbreaking III"
+        - "&7Mending"
+        - "&cSisa waktu: {time}"
     AMETHYST-MESSAGES:
       PREFIX: "&#9B59B6[Amethyst] &r"
       EXPIRED: "{prefix}&#BDC3C7&e{tool} &7milikmu &ckedaluwarsa &7dan hancur sendiri!"
@@ -1668,7 +1680,7 @@ CONFIG:
       DURATION-INVALID: "{prefix}&#BDC3C7Durasi tidak valid. Gunakan &e1h&7, &e5h&7, &e1d&7, atau jumlah detik."
       DIALOG-UNAVAILABLE: "{prefix}&#BDC3C7Dialog tidak tersedia. Usage: &e/amethysttool give <player> <type> [duration]"
       GIVE-USAGE: "{prefix}&#BDC3C7Usage: &e/amethysttool &7or &e/amethysttool give <player> <type> [duration]"
-      GIVE-INVALID-TYPE: "{prefix}&#BDC3C7Invalid tool type. Types: DRILL, CHOPPER, SELL_AXE, SHOVEL, BUCKET, SHARD_BOOSTER, HASTE_POTION"
+      GIVE-INVALID-TYPE: "{prefix}&#BDC3C7Invalid tool type. Types: DRILL, CHOPPER, SELL_AXE, SHOVEL, BUCKET, SHARD_BOOSTER, HASTE_POTION, SHARD_SWORD"
       RELOAD-SUCCESS: "{prefix}&#BDC3C7Configuration reloaded."
   ENDER_CHEST:
     ENDER-CHEST:

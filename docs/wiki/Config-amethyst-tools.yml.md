@@ -26,7 +26,7 @@ are replaced in the received-chat line; `{time}` is `1h` / `5d`, never `3600`.
 
 | Section | Type | Contents |
 | :--- | :--- | :--- |
-| [`AMETHYST-GEAR`](#section-amethyst-gear) | section | 12 keys |
+| [`AMETHYST-GEAR`](#section-amethyst-gear) | section | 13 keys |
 | [`AMETHYST-MESSAGES`](#section-amethyst-messages) | section | 25 keys |
 
 ---
@@ -92,7 +92,7 @@ SKIPPED-WORLDS:
 | `AMETHYST-GEAR.COUNTDOWN.ENABLED` | `boolean` | `true`, `false` | `true` | Turns live lore countdown updates on or off. |
 | `AMETHYST-GEAR.COUNTDOWN.PREVENT-HELD-TOOL-ANIMATION` | `boolean` | `true`, `false` | `true` | Prevents held tools from constantly re-equipping and moving in hand by suppressing lore countdown ticks while held. Lore updates when switching items, clicking inventories, or opening containers. |
 
-### Entry schema (7 entries)
+### Entry schema (8 entries)
 
 Each entry under `AMETHYST-GEAR` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -107,6 +107,7 @@ Each entry under `AMETHYST-GEAR` is keyed by a name you choose, and every entry 
 | `BUCKET` | `&#9B59B6&lAmethyst Bucket` | `BUCKET` |
 | `SHARD-BOOSTER` | `&#9B59B6&lShard Booster` | `POTION` |
 | `HASTE-POTION` | `&#A303F9Shard Potion of Haste` | `POTION` |
+| `SHARD-SWORD` | `&#A303F9Shard Sword` | `NETHERITE_SWORD` |
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
@@ -115,17 +116,25 @@ Each entry under `AMETHYST-GEAR` is keyed by a name you choose, and every entry 
 | `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
 | `NAME` | `string` | Any text | Required | Display name shown to players. |
 | `SHARD-SHOP` | `section` | — | Required | Options for shard shop, listed below. |
-| `ENCHANTMENTS` | `list` | A list of values | Optional (4/7) | The enchantments list. |
-| `RADIUS` | `integer` | Any integer | Optional (2/7) | Radius. Blocks. |
-| `DOWN` | `string` | `FACE`, `COLUMN` | Optional (1/7) | Drill only. FACE keeps one flat square when you look down. COLUMN is one row for RADIUS * 2 + 1 layers down. |
-| `DIGGABLE-BLOCKS` | `list` | A list of values | Optional (1/7) | The diggable blocks list. |
-| `BOOSTER-DURATION` | `integer` | Any integer | Optional (1/7) | Booster duration. |
-| `DISABLED-BLOCKS` | `list` | A list of values | Optional (1/7) | The disabled blocks list. |
-| `DRAIN-RADIUS` | `integer` | Any integer | Optional (1/7) | Drain radius. Blocks. |
-| `LOG-BLOCKS` | `list` | A list of values | Optional (1/7) | The log blocks list. |
-| `MAX-DRAIN` | `integer` | Any integer | Optional (1/7) | Max drain. |
-| `MAX-LOGS` | `integer` | Any integer | Optional (1/7) | Max logs. |
-| `RIGHT-CLICK` | `boolean` | `true`, `false` | Optional (1/7) | Sell Axe only. `true` sells a chest or barrel on right-click; `false` sells when a player breaks it with the Sell Axe. The chest or barrel stays where it is, with whatever could not be sold. |
+| `ENCHANTMENTS` | `list` | A list of values | Optional (5/8) | The enchantments list. |
+| `RADIUS` | `integer` | Any integer | Optional (2/8) | Radius. Blocks. |
+| `DOWN` | `string` | `FACE`, `COLUMN` | Optional (1/8) | Drill only. FACE keeps one flat square when you look down. COLUMN is one row for RADIUS * 2 + 1 layers down. |
+| `DIGGABLE-BLOCKS` | `list` | A list of values | Optional (1/8) | The diggable blocks list. |
+| `BOOSTER-DURATION` | `integer` | Any integer | Optional (1/8) | Booster duration. |
+| `DISABLED-BLOCKS` | `list` | A list of values | Optional (1/8) | The disabled blocks list. |
+| `DRAIN-RADIUS` | `integer` | Any integer | Optional (1/8) | Drain radius. Blocks. |
+| `LOG-BLOCKS` | `list` | A list of values | Optional (1/8) | The log blocks list. |
+| `MAX-DRAIN` | `integer` | Any integer | Optional (1/8) | Max drain. |
+| `MAX-LOGS` | `integer` | Any integer | Optional (1/8) | Max logs. |
+| `RIGHT-CLICK` | `boolean` | `true`, `false` | Optional (1/8) | Sell Axe only. `true` sells a chest or barrel on right-click; `false` sells when a player breaks it with the Sell Axe. The chest or barrel stays where it is, with whatever could not be sold. |
+| `RANGE` | `decimal` | `1.0` to `16.0` | Optional (1/8) | Shard Sword only. Distance in blocks to auto-attack mobs while holding the sword. |
+| `ATTACK-INTERVAL-TICKS` | `integer` | `>= 5` | Optional (1/8) | Shard Sword only. Ticks between automatic swings (20 ticks = 1 second). |
+| `MAX-TARGETS` | `integer` | `>= 1` | Optional (1/8) | Shard Sword only. Mobs directly struck per swing. Sweeping Edge still hits adjacent mobs. |
+| `ONLY-HOSTILE` | `boolean` | `true`, `false` | Optional (1/8) | Shard Sword only. When `true`, passive and neutral mobs are ignored. |
+| `IGNORE-TAMED` | `boolean` | `true`, `false` | Optional (1/8) | Shard Sword only. Skips tamed pets such as wolves, cats, and horses. |
+| `IGNORE-NAMED` | `boolean` | `true`, `false` | Optional (1/8) | Shard Sword only. Skips mobs with a custom nametag. |
+| `REQUIRE-LINE-OF-SIGHT` | `boolean` | `true`, `false` | Optional (1/8) | Shard Sword only. Keep `false` so AFK mob farms behind a half-slab still work. |
+| `SKIPPED-MOBS` | `list` | Bukkit `EntityType` names | Optional (1/8) | Shard Sword only. Mob types the sword never attacks. |
 
 #### `AMETHYST-GEAR.<entry>.SHARD-SHOP`
 

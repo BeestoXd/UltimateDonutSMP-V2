@@ -13,6 +13,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.Inventory;
@@ -225,6 +226,36 @@ public class AmethystToolsManager {
                 List.of(),
                 null,
                 3600L
+        ),
+        SHARD_SWORD(
+                null,
+                "Shard Sword",
+                "&#A303F9Shard Sword",
+                AmethystToolType.SHARD_SWORD,
+                Material.NETHERITE_SWORD,
+                List.of(
+                        "SHARPNESS:5",
+                        "SWEEPING_EDGE:3",
+                        "FIRE_ASPECT:2",
+                        "KNOCKBACK:2",
+                        "LOOTING:3",
+                        "UNBREAKING:3",
+                        "MENDING:1"
+                ),
+                List.of(
+                        "&fAttacks Mobs For You",
+                        "&7Sharpness V",
+                        "&7Sweeping Edge III",
+                        "&7Fire Aspect II",
+                        "&7Knockback II",
+                        "&7Looting III",
+                        "&7Unbreaking III",
+                        "&7Mending",
+                        "&cLasts {time}"
+                ),
+                List.of(),
+                null,
+                86400L
         );
 
         private final String shopKey;
@@ -293,6 +324,7 @@ public class AmethystToolsManager {
             case "haste-potion", "hastepotion", "potion" -> ShardToolVariant.HASTE_POTION;
             case "bucket", "amethyst-bucket", "amethystbucket" -> ShardToolVariant.BUCKET;
             case "shard-booster", "shardbooster", "booster" -> ShardToolVariant.SHARD_BOOSTER;
+            case "shard-sword", "shardsword", "sword" -> ShardToolVariant.SHARD_SWORD;
             default -> {
                 AmethystToolType type = AmethystToolType.fromString(input);
                 if (type == null) {
@@ -306,6 +338,7 @@ public class AmethystToolsManager {
                     case HASTE_POTION -> ShardToolVariant.HASTE_POTION;
                     case BUCKET -> ShardToolVariant.BUCKET;
                     case SHARD_BOOSTER -> ShardToolVariant.SHARD_BOOSTER;
+                    case SHARD_SWORD -> ShardToolVariant.SHARD_SWORD;
                 };
             }
         };
@@ -1378,6 +1411,65 @@ public class AmethystToolsManager {
             return 86400L;
         }
         return Math.max(1L, section.getLong("BOOSTER-DURATION", 86400L));
+    }
+
+    public double getShardSwordRange() {
+        ConfigurationSection section = getToolSection(AmethystToolType.SHARD_SWORD);
+        double range = section == null ? 4.5D : section.getDouble("RANGE", 4.5D);
+        if (!Double.isFinite(range)) {
+            return 4.5D;
+        }
+        return Math.max(1.0D, Math.min(16.0D, range));
+    }
+
+    public long getShardSwordAttackIntervalTicks() {
+        ConfigurationSection section = getToolSection(AmethystToolType.SHARD_SWORD);
+        long ticks = section == null ? 15L : section.getLong("ATTACK-INTERVAL-TICKS", 15L);
+        return Math.max(5L, ticks);
+    }
+
+    public int getShardSwordMaxTargets() {
+        ConfigurationSection section = getToolSection(AmethystToolType.SHARD_SWORD);
+        int maxTargets = section == null ? 1 : section.getInt("MAX-TARGETS", 1);
+        return Math.max(1, maxTargets);
+    }
+
+    public boolean isShardSwordOnlyHostile() {
+        ConfigurationSection section = getToolSection(AmethystToolType.SHARD_SWORD);
+        return section != null && section.getBoolean("ONLY-HOSTILE", false);
+    }
+
+    public boolean isShardSwordIgnoreTamed() {
+        ConfigurationSection section = getToolSection(AmethystToolType.SHARD_SWORD);
+        return section == null || section.getBoolean("IGNORE-TAMED", true);
+    }
+
+    public boolean isShardSwordIgnoreNamed() {
+        ConfigurationSection section = getToolSection(AmethystToolType.SHARD_SWORD);
+        return section != null && section.getBoolean("IGNORE-NAMED", false);
+    }
+
+    public boolean isShardSwordRequireLineOfSight() {
+        ConfigurationSection section = getToolSection(AmethystToolType.SHARD_SWORD);
+        return section != null && section.getBoolean("REQUIRE-LINE-OF-SIGHT", false);
+    }
+
+    public Set<EntityType> getShardSwordSkippedMobs() {
+        ConfigurationSection section = getToolSection(AmethystToolType.SHARD_SWORD);
+        if (section == null) {
+            return EnumSet.noneOf(EntityType.class);
+        }
+        Set<EntityType> skipped = EnumSet.noneOf(EntityType.class);
+        for (String name : section.getStringList("SKIPPED-MOBS")) {
+            if (name == null || name.isBlank()) {
+                continue;
+            }
+            try {
+                skipped.add(EntityType.valueOf(name.toUpperCase(Locale.ROOT).trim().replace('-', '_').replace(' ', '_')));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return skipped;
     }
 
     public Set<Material> getDisabledBlocks() {

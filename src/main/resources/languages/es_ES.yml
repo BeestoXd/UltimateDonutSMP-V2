@@ -1639,6 +1639,18 @@ CONFIG:
         NAME: "&#A303F9Poción de prisa de shards"
         LORE:
         - "&cTiempo restante: {time}"
+      SHARD-SWORD:
+        NAME: "&#A303F9Espada de shards"
+        LORE:
+        - "&fAtaca mobs por ti"
+        - "&7Filo V"
+        - "&7Filo arrasador III"
+        - "&7Aspecto ígneo II"
+        - "&7Empuje II"
+        - "&7Botín III"
+        - "&7Irrompibilidad III"
+        - "&7Reparación"
+        - "&cTiempo restante: {time}"
     AMETHYST-MESSAGES:
       PREFIX: "&#9B59B6[Amatista] &r"
       EXPIRED: "{prefix}&#BDC3C7Tu &e{tool} &7ha &ccaducado &7y se ha destruido."
@@ -1663,8 +1675,7 @@ CONFIG:
       DURATION-INVALID: "{prefix}&#BDC3C7Invalid duration. Use &e1h&7, &e5h&7, &e1d&7, or a number of seconds."
       DIALOG-UNAVAILABLE: "{prefix}&#BDC3C7Dialogs are unavailable. Usage: &e/amethysttool give <player> <type> [duration]"
       GIVE-USAGE: "{prefix}&#BDC3C7Usage: &e/amethysttool &7or &e/amethysttool give <player> <type> [duration]"
-      GIVE-INVALID-TYPE: "{prefix}&#BDC3C7Invalid tool type. types: taladro, picador,
-        sell_axe, pala, cubo, shard_booster"
+      GIVE-INVALID-TYPE: "{prefix}&#BDC3C7Invalid tool type. Types: DRILL, CHOPPER, SELL_AXE, SHOVEL, BUCKET, SHARD_BOOSTER, HASTE_POTION, SHARD_SWORD"
       RELOAD-SUCCESS: "{prefix}&#BDC3C7Configuration reloaded."
   ENDER_CHEST:
     ENDER-CHEST:
