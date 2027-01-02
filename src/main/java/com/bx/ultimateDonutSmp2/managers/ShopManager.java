@@ -1140,14 +1140,17 @@ public class ShopManager {
                 + item.key().trim().toUpperCase(Locale.ROOT);
     }
 
+    public boolean isAuctionPriceApplicable(ShopItem item) {
+        return item != null
+                && shouldDeliverConfiguredItem(item)
+                && !item.isAmethystToolReward()
+                && isAuctionPriceEnabled()
+                && plugin.getAuctionHouseManager() != null
+                && plugin.getAuctionHouseManager().isEnabled();
+    }
+
     public AuctionQuote findBestAuctionQuote(Player buyer, ShopItem item) {
-        if (buyer == null
-                || item == null
-                || !shouldDeliverConfiguredItem(item)
-                || item.isAmethystToolReward()
-                || !isAuctionPriceEnabled()
-                || plugin.getAuctionHouseManager() == null
-                || !plugin.getAuctionHouseManager().isEnabled()) {
+        if (buyer == null || !isAuctionPriceApplicable(item)) {
             return null;
         }
         ItemStack desiredItem = createPurchasedItem(item, 1);

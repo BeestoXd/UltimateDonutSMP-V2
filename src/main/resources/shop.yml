@@ -944,6 +944,9 @@ SHARD-SHOP-PAGE:
 # Configuration section for Shop Web Analytics Server
 SHOP-GUI:
   SHOW-AUCTION-PRICE: false
+  # When true, /shardshop opens the legacy shop's Shard Shop category page
+  # (CATEGORIES.SHARD.OPENS-PAGE, default SHARD-SHOP-PAGE) instead of SHARD-STORE.
+  USE-LEGACY-SHARD-SHOP: false
   # Configuration section for Item.
   ITEM:
     # Configuration section for Lore.
