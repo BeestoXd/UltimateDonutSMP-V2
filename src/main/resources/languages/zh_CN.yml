@@ -1639,6 +1639,18 @@ CONFIG:
         NAME: "&#A303F9碎片急迫药水"
         LORE:
         - "&c剩余时间：{time}"
+      SHARD-SWORD:
+        NAME: "&#A303F9碎片剑"
+        LORE:
+        - "&f自动攻击附近生物"
+        - "&7锋利 V"
+        - "&7横扫之刃 III"
+        - "&7火焰附加 II"
+        - "&7击退 II"
+        - "&7抢夺 III"
+        - "&7耐久 III"
+        - "&7经验修补"
+        - "&c剩余时间：{time}"
     AMETHYST-MESSAGES:
       PREFIX: "&#9B59B6[紫水晶] &r"
       EXPIRED: "{prefix}&#BDC3C7你的 &e{tool} &7已&c过期&7并自毁！"
@@ -1663,7 +1675,7 @@ CONFIG:
       DURATION-INVALID: "{prefix}&#BDC3C7Invalid duration. Use &e1h&7, &e5h&7, &e1d&7, or a number of seconds."
       DIALOG-UNAVAILABLE: "{prefix}&#BDC3C7Dialogs are unavailable. Usage: &e/amethysttool give <player> <type> [duration]"
       GIVE-USAGE: "{prefix}&#BDC3C7Usage: &e/amethysttool &7or &e/amethysttool give <player> <type> [duration]"
-      GIVE-INVALID-TYPE: "{prefix}&#BDC3C7Invalid tool type。 types：钻头、砍刀、卖斧头、铲子、桶、碎片助推器"
+      GIVE-INVALID-TYPE: "{prefix}&#BDC3C7Invalid tool type. Types: DRILL, CHOPPER, SELL_AXE, SHOVEL, BUCKET, SHARD_BOOSTER, HASTE_POTION, SHARD_SWORD"
       RELOAD-SUCCESS: "{prefix}&#BDC3C7Configuration reloaded."
   ENDER_CHEST:
     ENDER-CHEST:

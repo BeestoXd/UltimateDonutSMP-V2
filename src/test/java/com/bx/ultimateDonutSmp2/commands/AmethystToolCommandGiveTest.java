@@ -28,6 +28,9 @@ class AmethystToolCommandGiveTest {
         assertEquals(ShardToolVariant.SHOVEL_SILK, AmethystToolsManager.resolveVariant("shovel-silk"));
         assertEquals(ShardToolVariant.SHOVEL_FORTUNE, AmethystToolsManager.resolveVariant("shovel-fortune"));
         assertEquals(ShardToolVariant.HASTE_POTION, AmethystToolsManager.resolveVariant("haste-potion"));
+        assertEquals(ShardToolVariant.SHARD_SWORD, AmethystToolsManager.resolveVariant("shard-sword"));
+        assertEquals(ShardToolVariant.SHARD_SWORD, AmethystToolsManager.resolveVariant("Shard Sword"));
+        assertEquals(ShardToolVariant.SHARD_SWORD, AmethystToolsManager.resolveVariant("sword"));
     }
 
     @Test
@@ -69,6 +72,8 @@ class AmethystToolCommandGiveTest {
             assertEquals(ShardToolVariant.HASTE_POTION, AmethystToolsManager.resolveVariant("HASTE-POTION"));
             assertEquals(ShardToolVariant.BUCKET, AmethystToolsManager.resolveVariant("BUCKET"));
             assertEquals(ShardToolVariant.SHARD_BOOSTER, AmethystToolsManager.resolveVariant("SHARD-BOOSTER"));
+            assertEquals(ShardToolVariant.SHARD_SWORD, AmethystToolsManager.resolveVariant("SHARD-SWORD"));
+            assertEquals(ShardToolVariant.SHARD_SWORD, AmethystToolsManager.resolveVariant("SHARD SWORD"));
         } finally {
             Locale.setDefault(previous);
         }
@@ -88,6 +93,7 @@ class AmethystToolCommandGiveTest {
         assertTrue(completions.contains("shovel-silk"));
         assertTrue(completions.contains("shovel-fortune"));
         assertTrue(completions.contains("haste-potion"));
+        assertTrue(completions.contains("shard-sword"));
         assertTrue(completions.contains("drill"));
         assertTrue(completions.contains("chopper"));
         assertTrue(completions.contains("shovel"));
@@ -132,6 +138,11 @@ class AmethystToolCommandGiveTest {
         assertEquals(86400L, ShardToolVariant.SHOVEL_SILK.getDefaultDuration());
         assertEquals(86400L, ShardToolVariant.SHOVEL_FORTUNE.getDefaultDuration());
         assertEquals(86400L, ShardToolVariant.HASTE_POTION.getDefaultDuration());
+        assertEquals(Material.NETHERITE_SWORD, ShardToolVariant.SHARD_SWORD.getDefaultMaterial());
+        assertTrue(ShardToolVariant.SHARD_SWORD.getDefaultEnchantments().contains("SHARPNESS:5"));
+        assertTrue(ShardToolVariant.SHARD_SWORD.getDefaultEnchantments().contains("SWEEPING_EDGE:3"));
+        assertTrue(ShardToolVariant.SHARD_SWORD.getDefaultEnchantments().contains("LOOTING:3"));
+        assertEquals(86400L, ShardToolVariant.SHARD_SWORD.getDefaultDuration());
     }
 
     @Test

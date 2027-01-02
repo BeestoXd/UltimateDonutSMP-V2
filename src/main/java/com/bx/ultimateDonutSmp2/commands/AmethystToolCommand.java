@@ -34,6 +34,7 @@ public class AmethystToolCommand implements CommandExecutor, TabCompleter {
             "shovel-silk",
             "shovel-fortune",
             "haste-potion",
+            "shard-sword",
             "drill",
             "chopper",
             "shovel",

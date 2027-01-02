@@ -235,7 +235,7 @@ class LanguageManagerTest {
         added += mergeText(target, "CONFIG.RTP", "rtp.yml", false,
                 List.of("BLOCKED-WORLDS", "WORLD-RANGES", "LOBBY-WORLDS"));
         added += mergeText(target, "CONFIG.AMETHYST_TOOLS", "amethyst-tools.yml", false,
-                List.of("AMETHYST-GEAR.DRILL.DISABLED-BLOCKS"));
+                List.of("AMETHYST-GEAR.DRILL.DISABLED-BLOCKS", "AMETHYST-GEAR.SHARD-SWORD.SKIPPED-MOBS"));
         added += mergeText(target, "CONFIG.ENDER_CHEST", "ender-chest.yml", false, List.of());
         added += mergeText(target, "CONFIG.INVSEE", "invsee.yml", false, List.of());
         added += mergeText(target, "CONFIG.FREEZE", "freeze.yml", false,

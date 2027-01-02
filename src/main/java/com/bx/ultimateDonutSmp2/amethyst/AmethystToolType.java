@@ -9,7 +9,8 @@ public enum AmethystToolType {
     SHOVEL("Shard Shovel"),
     BUCKET("Amethyst Bucket"),
     SHARD_BOOSTER("shard booster"),
-    HASTE_POTION("Shard Potion of Haste");
+    HASTE_POTION("Shard Potion of Haste"),
+    SHARD_SWORD("Shard Sword");
 
     private final String displayName;
 
@@ -41,6 +42,7 @@ public enum AmethystToolType {
             case BUCKET      -> "BUCKET";
             case SHARD_BOOSTER -> "SHARD-BOOSTER";
             case HASTE_POTION -> "HASTE-POTION";
+            case SHARD_SWORD -> "SHARD-SWORD";
         };
     }
 }

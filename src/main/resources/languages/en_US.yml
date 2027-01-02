@@ -1687,6 +1687,18 @@ CONFIG:
         NAME: '&#A303F9Shard Potion of Haste'
         LORE:
         - '&cTime left: {time}'
+      SHARD-SWORD:
+        NAME: '&#A303F9Shard Sword'
+        LORE:
+        - '&fAttacks Mobs For You'
+        - '&7Sharpness V'
+        - '&7Sweeping Edge III'
+        - '&7Fire Aspect II'
+        - '&7Knockback II'
+        - '&7Looting III'
+        - '&7Unbreaking III'
+        - '&7Mending'
+        - '&cLasts {time}'
     AMETHYST-MESSAGES:
       PREFIX: '&#9B59B6[Amethyst] &r'
       EXPIRED: '{prefix}&#BDC3C7Your &e{tool} &7has &cexpired &7and self-destructed!'
@@ -1718,7 +1730,7 @@ CONFIG:
       GIVE-USAGE: '{prefix}&#BDC3C7Usage: &e/amethysttool &7or &e/amethysttool give
         <player> <type> [duration]'
       GIVE-INVALID-TYPE: '{prefix}&#BDC3C7Invalid tool type. Types: DRILL, CHOPPER,
-        SELL_AXE, SHOVEL, BUCKET, SHARD_BOOSTER, HASTE_POTION'
+        SELL_AXE, SHOVEL, BUCKET, SHARD_BOOSTER, HASTE_POTION, SHARD_SWORD'
       RELOAD-SUCCESS: '{prefix}&#BDC3C7Configuration reloaded.'
   ENDER_CHEST:
     ENDER-CHEST:
