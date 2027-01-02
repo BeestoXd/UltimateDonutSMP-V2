@@ -24,23 +24,23 @@ class AmethystToolAppearanceTest {
                 shop.getStringList("SHARD-STORE.PICKAXE-SILK.ENCHANTMENTS")
         );
 
-        assertEquals("&#A303F9Shard Pickaxe", appearance.name());
+        assertEquals("&#B34BFFShard Pickaxe", appearance.name());
         assertEquals(List.of(
-                "&fBreaks 9 Blocks at Once",
+                "&7Breaks 9 Blocks at Once",
                 "&7Silk Touch",
                 "&7Efficiency V",
                 "&7Unbreaking III",
                 "&7Mending",
-                "&cLasts {time}"
+                "&cSelf Destruct: {time}"
         ), appearance.loreTemplate());
-        assertFalse(appearance.loreTemplate().stream().anyMatch(line -> line.contains("Shards")));
+        assertFalse(appearance.loreTemplate().stream().anyMatch(line -> line.contains("<shard>")));
         assertFalse(appearance.loreTemplate().stream().anyMatch(line -> line.contains("Amethyst Drill")));
         assertEquals(List.of("EFFICIENCY:5", "SILK_TOUCH:1", "UNBREAKING:3", "MENDING:1"), appearance.enchantments());
 
         List<String> owned = AmethystToolAppearance.resolveLore(appearance.loreTemplate(), 86399L);
         assertEquals(shopLore.subList(0, 5), owned.subList(0, 5));
-        assertEquals("&cLasts 23h 59m 59s", owned.get(5));
-        assertFalse(owned.stream().anyMatch(line -> line.contains("Shards")));
+        assertEquals("&cSelf Destruct: 23h 59m 59s", owned.get(5));
+        assertFalse(owned.stream().anyMatch(line -> line.contains("<shard>")));
     }
 
     @Test
@@ -50,35 +50,38 @@ class AmethystToolAppearanceTest {
 
         assertEquals(
                 List.of(
-                        "&fBreaks Full Tree",
+                        "&7Breaks Full Tree",
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cLasts {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 AmethystToolAppearance.ownedLoreTemplate(shop.getStringList("SHARD-STORE.AXE-TREECHOP.LORE"))
         );
         assertEquals(
                 List.of(
-                        "&fSell Full Chests",
+                        "&7Sell Full Chests",
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cLasts {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 AmethystToolAppearance.ownedLoreTemplate(shop.getStringList("SHARD-STORE.AXE-SELL.LORE"))
         );
         assertEquals(
                 List.of(
-                        "&fBreaks 9 Blocks at Once",
-                        "&7Fortune III",
-                        "&7Efficiency V",
+                        "&7Attacks Mobs For You",
+                        "&7Sharpness V",
+                        "&7Sweeping Edge III",
+                        "&7Fire Aspect II",
+                        "&7Knockback II",
+                        "&7Looting III",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cLasts {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 AmethystToolAppearance.ownedLoreTemplate(
-                        shop.getStringList("SHARD-STORE.PICKAXE-FORTUNE.LORE")
+                        shop.getStringList("SHARD-STORE.SWORD-AUTOATTACK.LORE")
                 )
         );
     }
@@ -108,20 +111,26 @@ class AmethystToolAppearanceTest {
         List<String> owned = AmethystToolAppearance.stripPriceLines(
                 shop.getStringList("SHARD-STORE.POTION-HASTE.LORE")
         );
-        assertEquals(List.of("&cLasts 24h"), owned);
-        assertEquals(List.of("&cLasts {time}"), AmethystToolAppearance.ownedLoreTemplate(
+        assertEquals(List.of(
+                "&9Haste II (00:08:00)",
+                "",
+                "&5When Applied:",
+                "&9+40% Mining Speed",
+                "&cSelf Destructs in 24h"
+        ), owned);
+        assertEquals("&cSelf Destructs in {time}", AmethystToolAppearance.ownedLoreTemplate(
                 shop.getStringList("SHARD-STORE.POTION-HASTE.LORE")
-        ));
-        assertFalse(owned.stream().anyMatch(line -> line.contains("Shards")));
+        ).getLast());
+        assertFalse(owned.stream().anyMatch(line -> line.contains("<shard>")));
         assertFalse(owned.stream().anyMatch(line -> line.contains("250")));
     }
 
     @Test
     void keepsTheCountdownOnLoreFromEarlierVersions() {
         assertEquals(
-                List.of("&cSelf Destruct: {time}", "&cSelf Destructs in {time}", "&cTime left: {time}"),
-                AmethystToolAppearance.ownedLoreTemplate(
-                        List.of("&cSelf Destruct: 24h", "&cSelf Destructs in 24h", "&cTime left: 5h"))
+                List.of("&cLasts {time}", "&cSelf Destructs in {time}", "&cTime left: {time}"),
+                AmethystToolAppearance.ownedLoreTemplate(List.of(
+                        "&cLasts 24h", "&#A303F91.5K Shards", "&cSelf Destructs in 24h", "&cTime left: 5h"))
         );
         assertFalse(AmethystToolAppearance.isTimerLine("Breaks 9 Blocks at Once"));
     }

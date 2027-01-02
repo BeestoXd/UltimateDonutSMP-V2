@@ -29,6 +29,17 @@ class BuiltInTextsTest {
     private static final Pattern UNICODE = Pattern.compile("(?<!\\\\)\\\\u([0-9a-fA-F]{4})");
     private static final Pattern LITERAL = Pattern.compile("\"((?:[^\"\\\\\\n]|\\\\.)*)\"");
 
+    /**
+     * The shard shop as it was shipped until January 2027. An update leaves shop.yml and the buttons of the
+     * main menu alone, so servers from before then still show these texts, in every language.
+     */
+    private static final List<String> FORMER_SHARD_SHOP = List.of(
+            "<item:amethyst_shard> &#AD46FFShard Shop", "&fYou have &#A303F9{shards} Shards",
+            "&fVisit our website to purchase shards", "&fHave a look", "&#A303F9Shard Pickaxe", "&#A303F9Shard Axe",
+            "&#A303F9Shard Selling Axe", "&#A303F9Shard Shovel", "&#A303F9Shard Potion of Haste",
+            "&fSell Full Chests", "&cLasts 24h", "&#A303F91.5K Shards", "&#A303F91K Shards", "&#A303F9750 Shards",
+            "&#A303F9500 Shards", "&#A303F9400 Shards", "&#A303F9300 Shards", "&#A303F9250 Shards");
+
     @Test
     void aChangedTextReplacesTheOneInTheCode() throws Exception {
         YamlConfiguration shipped = yaml("BUILTIN:", "  a: '&aYes'", "  b: '&cNo'", "  c: '&7Maybe'");
@@ -51,7 +62,9 @@ class BuiltInTextsTest {
         YamlConfiguration filter = new YamlConfiguration();
         filter.load(Path.of("src/main/resources/filter.yml").toFile());
         literals.addAll(filter.getKeys(false));
-        literals.add(AmethystToolAppearance.ownedLoreTemplate(List.of("&cLasts 24h")).getFirst());
+        literals.addAll(FORMER_SHARD_SHOP);
+        literals.addAll(AmethystToolAppearance.ownedLoreTemplate(
+                List.of("&cLasts 24h", "&cSelf Destruct: 24h", "&cSelf Destructs in 24h")));
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         List<String> unknown = new ArrayList<>();
         for (String key : texts.getKeys(false)) {

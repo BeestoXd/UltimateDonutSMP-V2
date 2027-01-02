@@ -82,17 +82,17 @@ public class AmethystToolsManager {
         PICKAXE_SILK(
                 "PICKAXE-SILK",
                 "Shard Pickaxe (Silk Touch)",
-                "&#A303F9Shard Pickaxe",
+                "&#B34BFFShard Pickaxe",
                 AmethystToolType.DRILL,
                 Material.NETHERITE_PICKAXE,
                 List.of("EFFICIENCY:5", "SILK_TOUCH:1", "UNBREAKING:3", "MENDING:1"),
                 List.of(
-                        "&fBreaks 9 Blocks at Once",
+                        "&7Breaks 9 Blocks at Once",
                         "&7Silk Touch",
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cTime left: {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 List.of(),
                 null,
@@ -101,17 +101,17 @@ public class AmethystToolsManager {
         PICKAXE_FORTUNE(
                 "PICKAXE-FORTUNE",
                 "Shard Pickaxe (Fortune III)",
-                "&#A303F9Shard Pickaxe",
+                "&#B34BFFShard Pickaxe",
                 AmethystToolType.DRILL,
                 Material.NETHERITE_PICKAXE,
                 List.of("EFFICIENCY:5", "FORTUNE:3", "UNBREAKING:3", "MENDING:1"),
                 List.of(
-                        "&fBreaks 9 Blocks at Once",
+                        "&7Breaks 9 Blocks at Once",
                         "&7Fortune III",
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cTime left: {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 List.of(),
                 null,
@@ -120,16 +120,16 @@ public class AmethystToolsManager {
         AXE(
                 "AXE-TREECHOP",
                 "Shard Axe",
-                "&#A303F9Shard Axe",
+                "&#B34BFFShard Axe",
                 AmethystToolType.CHOPPER,
                 Material.NETHERITE_AXE,
                 List.of("EFFICIENCY:5", "UNBREAKING:3", "MENDING:1"),
                 List.of(
-                        "&fBreaks Full Tree",
+                        "&7Breaks Full Tree",
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cTime left: {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 List.of(),
                 null,
@@ -137,17 +137,17 @@ public class AmethystToolsManager {
         ),
         SELL_AXE(
                 "AXE-SELL",
-                "Shard Selling Axe",
-                "&#A303F9Shard Selling Axe",
+                "Shard Sell Axe",
+                "&#B34BFFShard Sell Axe",
                 AmethystToolType.SELL_AXE,
                 Material.NETHERITE_AXE,
                 List.of("EFFICIENCY:5", "UNBREAKING:3", "MENDING:1"),
                 List.of(
-                        "&fSell Full Chests",
+                        "&7Sell Full Chests",
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cTime left: {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 List.of(),
                 null,
@@ -156,17 +156,17 @@ public class AmethystToolsManager {
         SHOVEL_SILK(
                 "SHOVEL-SILK",
                 "Shard Shovel (Silk Touch)",
-                "&#A303F9Shard Shovel",
+                "&#B34BFFShard Shovel",
                 AmethystToolType.SHOVEL,
                 Material.NETHERITE_SHOVEL,
                 List.of("EFFICIENCY:5", "SILK_TOUCH:1", "UNBREAKING:3", "MENDING:1"),
                 List.of(
-                        "&fBreaks 9 Blocks at Once",
+                        "&7Breaks 9 Blocks at Once",
                         "&7Silk Touch",
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cTime left: {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 List.of(),
                 null,
@@ -175,17 +175,17 @@ public class AmethystToolsManager {
         SHOVEL_FORTUNE(
                 "SHOVEL-FORTUNE",
                 "Shard Shovel (Fortune III)",
-                "&#A303F9Shard Shovel",
+                "&#B34BFFShard Shovel",
                 AmethystToolType.SHOVEL,
                 Material.NETHERITE_SHOVEL,
                 List.of("EFFICIENCY:5", "FORTUNE:3", "UNBREAKING:3", "MENDING:1"),
                 List.of(
-                        "&fBreaks 9 Blocks at Once",
+                        "&7Breaks 9 Blocks at Once",
                         "&7Fortune III",
                         "&7Efficiency V",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cTime left: {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 List.of(),
                 null,
@@ -194,13 +194,19 @@ public class AmethystToolsManager {
         HASTE_POTION(
                 "POTION-HASTE",
                 "Shard Potion of Haste",
-                "&#A303F9Shard Potion of Haste",
+                "&#B34BFFShard Potion of Haste",
                 AmethystToolType.HASTE_POTION,
                 Material.POTION,
                 List.of(),
-                List.of("&cTime left: {time}"),
+                List.of(
+                        "&9Haste II (00:08:00)",
+                        "",
+                        "&5When Applied:",
+                        "&9+40% Mining Speed",
+                        "&cSelf Destructs in {time}"
+                ),
                 List.of("haste:1:9600"),
-                "A303F9",
+                "AA00FF",
                 86400L
         ),
         BUCKET(
@@ -228,9 +234,9 @@ public class AmethystToolsManager {
                 3600L
         ),
         SHARD_SWORD(
-                null,
+                "SWORD-AUTOATTACK",
                 "Shard Sword",
-                "&#A303F9Shard Sword",
+                "&#B34BFFShard Sword",
                 AmethystToolType.SHARD_SWORD,
                 Material.NETHERITE_SWORD,
                 List.of(
@@ -243,7 +249,7 @@ public class AmethystToolsManager {
                         "MENDING:1"
                 ),
                 List.of(
-                        "&fAttacks Mobs For You",
+                        "&7Attacks Mobs For You",
                         "&7Sharpness V",
                         "&7Sweeping Edge III",
                         "&7Fire Aspect II",
@@ -251,7 +257,7 @@ public class AmethystToolsManager {
                         "&7Looting III",
                         "&7Unbreaking III",
                         "&7Mending",
-                        "&cLasts {time}"
+                        "&cSelf Destruct: {time}"
                 ),
                 List.of(),
                 null,
@@ -363,6 +369,11 @@ public class AmethystToolsManager {
             shopSec = plugin.getConfigManager().getShop().getConfigurationSection("SHARD-STORE." + variant.getShopKey());
         }
 
+        if (shopSec == null && variant == ShardToolVariant.SHARD_SWORD) {
+            // Unlike the other tools, the sword has its own name and lore in amethyst-tools.yml.
+            return createTool(variant.getBaseType(), ownerUuid, durationSeconds);
+        }
+
         String displayName = shopSec != null && shopSec.isString("DISPLAY-NAME")
                 ? shopSec.getString("DISPLAY-NAME")
                 : variant.getDefaultDisplayName();
@@ -418,6 +429,9 @@ public class AmethystToolsManager {
                 if (c != null) {
                     potionMeta.setColor(c);
                 }
+            }
+            if (shopSec == null || shopSec.getBoolean("HIDE-EFFECTS", false)) {
+                ItemUtils.hideAdditionalTooltip(potionMeta);
             }
             item.setItemMeta(potionMeta);
         }

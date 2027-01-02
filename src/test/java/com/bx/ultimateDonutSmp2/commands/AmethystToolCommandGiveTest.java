@@ -9,8 +9,10 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.lang.reflect.Field;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -128,7 +130,7 @@ class AmethystToolCommandGiveTest {
         // Haste Potion
         assertEquals(Material.POTION, ShardToolVariant.HASTE_POTION.getDefaultMaterial());
         assertTrue(ShardToolVariant.HASTE_POTION.getDefaultPotionEffects().contains("haste:1:9600"));
-        assertEquals("A303F9", ShardToolVariant.HASTE_POTION.getDefaultPotionColor());
+        assertEquals("AA00FF", ShardToolVariant.HASTE_POTION.getDefaultPotionColor());
 
         // All timed variants have 86400 duration (24h)
         assertEquals(86400L, ShardToolVariant.PICKAXE_SILK.getDefaultDuration());
@@ -149,8 +151,11 @@ class AmethystToolCommandGiveTest {
     void shopKeysMatchShopYmlConfiguration() {
         YamlConfiguration shop = YamlConfiguration.loadConfiguration(new File("src/main/resources/shop.yml"));
 
+        // donutsmp.net stopped selling these three, but shops from before then still have them.
+        Set<ShardToolVariant> notSold = EnumSet.of(
+                ShardToolVariant.PICKAXE_FORTUNE, ShardToolVariant.SHOVEL_SILK, ShardToolVariant.SHOVEL_FORTUNE);
         for (ShardToolVariant variant : ShardToolVariant.values()) {
-            if (variant.getShopKey() != null) {
+            if (variant.getShopKey() != null && !notSold.contains(variant)) {
                 String path = "SHARD-STORE." + variant.getShopKey();
                 assertTrue(shop.isConfigurationSection(path),
                         "Expected shop section for " + variant + " at " + path);

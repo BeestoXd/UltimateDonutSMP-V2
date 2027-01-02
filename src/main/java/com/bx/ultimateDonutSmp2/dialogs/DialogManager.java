@@ -14,6 +14,7 @@ import com.bx.ultimateDonutSmp2.dialogs.screens.RanksDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.RtpDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.RtpQueueDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.SettingsDialog;
+import com.bx.ultimateDonutSmp2.dialogs.screens.ShardsDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.StatsDialog;
 import com.bx.ultimateDonutSmp2.dialogs.screens.TeleportDialog;
 import com.bx.ultimateDonutSmp2.managers.LeaderboardManager.LeaderboardType;
@@ -53,6 +54,7 @@ public final class DialogManager {
     private final RtpDialog rtp;
     private final RtpQueueDialog rtpQueue;
     private final RanksDialog ranks;
+    private final ShardsDialog shards;
     private final LinkDialog links;
     private final QuickBuyItemDialog quickBuyItem;
     private final OrdersDialog orders;
@@ -77,6 +79,7 @@ public final class DialogManager {
         this.rtp = new RtpDialog(plugin, config, sessions);
         this.rtpQueue = new RtpQueueDialog(plugin, config, sessions);
         this.ranks = new RanksDialog(plugin, config, sessions);
+        this.shards = new ShardsDialog(plugin, config, sessions);
         this.links = new LinkDialog(plugin, config, sessions);
         this.quickBuyItem = new QuickBuyItemDialog(plugin, config, sessions);
         this.orders = new OrdersDialog(plugin, config, sessions);
@@ -157,6 +160,11 @@ public final class DialogManager {
 
     public boolean openRanks(Player player) {
         return config.isScreenEnabled("RANKS") && ranks.open(player);
+    }
+
+    /** Where to get more shards, for the shard shop. */
+    public boolean openShards(Player player) {
+        return config.isScreenEnabled("SHARDS") && shards.open(player);
     }
 
     /** Offers to open the web page that a chat message leads to. */

@@ -75,6 +75,7 @@ dialog.yml:
     RANKS: false
     BALTOP: false
     LINKS: false
+    SHARDS: false
   LEADERBOARD-RANKING-SCREEN:
     ROW-TOOLTIP: ''
     RANK-COLORS:

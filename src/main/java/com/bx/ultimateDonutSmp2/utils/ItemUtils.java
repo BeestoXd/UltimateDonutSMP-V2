@@ -1,5 +1,6 @@
 package com.bx.ultimateDonutSmp2.utils;
 
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.bukkit.Bukkit;
@@ -167,9 +168,33 @@ public class ItemUtils {
         return copy;
     }
 
+    /**
+     * Gives Minecraft's own name of an item this color, where an enchanted one would have it in aqua. The name
+     * stays in the language of whoever looks at it. Spigot can't do that and keeps the name as it is.
+     */
+    public static ItemStack colorVanillaName(ItemStack item, String color) {
+        ItemMeta meta = item == null || color == null || color.isBlank() ? null : item.getItemMeta();
+        if (meta == null) {
+            return item;
+        }
+        var style = TextShadowTags.deserialize(ColorUtils.colorize(color + "x")).style();
+        if (tryApplyAdventureDisplayName(meta, upright(
+                net.kyori.adventure.text.Component.translatable(item.getTranslationKey()).style(style)))) {
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    /** Long lines in the tooltip stay in one piece. This comes before the item flags, see {@link PaperTooltips}. */
+    public static ItemStack keepLinesWhole(ItemStack item) {
+        PaperTooltips.keepLinesWhole(item);
+        return item;
+    }
+
     private static void applyDisplayName(ItemMeta meta, String rawDisplayName) {
         String encoded = ColorUtils.colorizePreservingShadows(rawDisplayName, PlayerContext.get());
-        if (TextShadowTags.hasShadowTokens(encoded) && tryApplyAdventureDisplayName(meta, encoded)) {
+        if (TextShadowTags.hasShadowTokens(encoded)
+                && tryApplyAdventureDisplayName(meta, upright(TextShadowTags.deserialize(encoded)))) {
             return;
         }
         meta.setDisplayName(TextShadowTags.stripTokens(encoded));
@@ -177,21 +202,26 @@ public class ItemUtils {
 
     private static void applyLore(ItemMeta meta, List<String> rawLore) {
         List<String> encoded = new ArrayList<>(rawLore.size());
-        boolean anyShadow = false;
+        boolean anyRich = false;
         for (String line : rawLore) {
-            String colored = ColorUtils.colorizePreservingShadows(line, PlayerContext.get());
-            if (TextShadowTags.hasShadowTokens(colored)) {
-                anyShadow = true;
+            // Translated first, because the language files know the line with the tag in it.
+            String text = ShardIcon.isIn(line)
+                    ? SidebarObjectTags.encodeShard(LanguageManager.translateColoredText(line))
+                    : line;
+            String colored = SidebarObjectTags.shownTo(Viewer.current(),
+                    ColorUtils.colorizePreservingShadows(text, PlayerContext.get()));
+            if (SidebarObjectTags.hasRichTags(colored)) {
+                anyRich = true;
             }
             encoded.add(colored);
         }
         encoded = splitEncodedLoreLines(encoded);
-        if (anyShadow && tryApplyAdventureLore(meta, encoded)) {
+        if (anyRich && tryApplyAdventureLore(meta, encoded)) {
             return;
         }
         List<String> legacy = new ArrayList<>(encoded.size());
         for (String line : encoded) {
-            legacy.add(TextShadowTags.stripTokens(line));
+            legacy.add(SidebarObjectTags.strip(line));
         }
         meta.setLore(legacy);
     }
@@ -248,11 +278,11 @@ public class ItemUtils {
         return (code >= '0' && code <= '9') || (code >= 'a' && code <= 'f') || code == 'r' || code == 'x';
     }
 
-    private static boolean tryApplyAdventureDisplayName(ItemMeta meta, String encoded) {
+    private static boolean tryApplyAdventureDisplayName(ItemMeta meta, net.kyori.adventure.text.Component name) {
         try {
             java.lang.reflect.Method method = meta.getClass().getMethod(
                     "displayName", net.kyori.adventure.text.Component.class);
-            method.invoke(meta, upright(TextShadowTags.deserialize(encoded)));
+            method.invoke(meta, name);
             return true;
         } catch (Throwable ignored) {
             return false;
@@ -264,7 +294,7 @@ public class ItemUtils {
             java.lang.reflect.Method method = meta.getClass().getMethod("lore", List.class);
             List<net.kyori.adventure.text.Component> components = new ArrayList<>(encodedLines.size());
             for (String line : encodedLines) {
-                components.add(upright(TextShadowTags.deserialize(line)));
+                components.add(upright(SidebarObjectTags.toComponent(line)));
             }
             method.invoke(meta, components);
             return true;
@@ -290,10 +320,7 @@ public class ItemUtils {
         }
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         if (hideAdditionalTooltip) {
-            try {
-                meta.addItemFlags(ItemFlag.valueOf("HIDE_ADDITIONAL_TOOLTIP"));
-            } catch (IllegalArgumentException ignored) {
-            }
+            hideAdditionalTooltip(meta);
         }
         item.setItemMeta(meta);
         return item;
@@ -329,9 +356,21 @@ public class ItemUtils {
         if (color != null) {
             meta.setColor(color);
         }
+        if (section.getBoolean("HIDE-EFFECTS", false)) {
+            hideAdditionalTooltip(meta);
+        }
 
         item.setItemMeta(meta);
         return item;
+    }
+
+    /** Leaves out what Minecraft writes below the name by itself, like the effects of a potion. */
+    public static void hideAdditionalTooltip(ItemMeta meta) {
+        try {
+            meta.addItemFlags(ItemFlag.valueOf("HIDE_ADDITIONAL_TOOLTIP"));
+        } catch (IllegalArgumentException ignored) {
+            // not in this version of the API
+        }
     }
 
     public static PotionEffect parsePotionEffect(String entry) {

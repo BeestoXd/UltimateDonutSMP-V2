@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.menus;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
+import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.managers.ShopManager;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
@@ -19,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Dedicated /shardshop chest matching {@code Design/Shards Shop}.
+ * The chest of /shardshop, with the layout of donutsmp.net.
  * Empty slots stay empty; the bottom row only shows shard balance and Ranks.
  */
 public final class ShardShopMenu extends BaseMenu {
@@ -33,7 +34,10 @@ public final class ShardShopMenu extends BaseMenu {
     public ShardShopMenu(UltimateDonutSmp2 plugin) {
         super(
                 plugin,
-                plugin.getConfigManager().getShop().getString(MENU_SECTION + ".TITLE", "&8Shard Shop"),
+                // Only texts with a color code are translated where they get their colors. This title has none,
+                // so that it looks like the title of any other chest.
+                LanguageManager.translateBuiltInText(
+                        plugin.getConfigManager().getShop().getString(MENU_SECTION + ".TITLE", "Shard Shop")),
                 clampSize(plugin.getConfigManager().getShop().getInt(MENU_SECTION + ".SIZE", 54))
         );
     }
@@ -73,7 +77,7 @@ public final class ShardShopMenu extends BaseMenu {
             if (item.slot() < 0 || item.slot() >= inventory.getSize()) {
                 continue;
             }
-            set(item.slot(), createDisplay(item));
+            set(item.slot(), plugin.getShopManager().createDisplay(item, item.lore()));
             slotItems.put(item.slot(), item);
         }
 
@@ -90,6 +94,7 @@ public final class ShardShopMenu extends BaseMenu {
         }
         if (slot == balanceSlot) {
             click(player);
+            openShardsPage(player);
             return;
         }
 
@@ -99,41 +104,24 @@ public final class ShardShopMenu extends BaseMenu {
         }
 
         click(player);
+        if (lacksShards(player, item) && openShardsPage(player)) {
+            return;
+        }
         new PurchaseShopMenu(plugin, item, MENU_SECTION, 0).open(player);
     }
 
-    private ItemStack createDisplay(ShopManager.ShopItem item) {
-        ConfigurationSection section = itemSection(item.key());
-        boolean vanillaName = section != null && section.getBoolean("VANILLA-NAME", false);
-        boolean hideEnchants = section != null && section.getBoolean("HIDE-ENCHANTS", false);
-        boolean potion = item.material() == Material.POTION
-                || item.material() == Material.SPLASH_POTION
-                || item.material() == Material.LINGERING_POTION;
+    /** The page that says where to get more shards. Without dialogs or a store address there is none. */
+    private boolean openShardsPage(Player player) {
+        return plugin.getDialogManager() != null && plugin.getDialogManager().openShards(player);
+    }
 
-        ItemStack stack = plugin.getShopManager().createCustomItem(item);
-        if (stack == null) {
-            stack = new ItemStack(item.material());
-            if (item.enchantments() != null && !item.enchantments().isEmpty()) {
-                ItemUtils.addEnchantments(stack, item.enchantments());
-            }
-            if (item.glint() != null) {
-                ItemUtils.setGlint(stack, item.glint());
-            }
+    private boolean lacksShards(Player player, ShopManager.ShopItem item) {
+        PlayerData data = plugin.getPlayerDataManager().get(player);
+        if (data == null || item.currency() != ShopManager.Currency.SHARD) {
+            return false;
         }
-        ItemUtils.applyConfiguredPotion(stack, section);
-
-        List<String> lore = item.lore() == null ? List.of() : item.lore();
-        if (vanillaName) {
-            stack = ItemUtils.withLore(stack, lore);
-        } else {
-            stack = ItemUtils.withDisplay(stack, item.displayName(), lore);
-        }
-
-        ItemUtils.hideMenuNoise(stack, !potion);
-        if (hideEnchants) {
-            ItemUtils.hideEnchantments(stack);
-        }
-        return stack;
+        int quantity = plugin.getShopManager().getPurchaseRestriction(item).minQuantity();
+        return !data.hasShards(Math.round(item.pricePerUnit() * quantity));
     }
 
     private ItemStack createBalanceButton(Player player, ConfigurationSection buttons) {
@@ -143,7 +131,7 @@ public final class ShardShopMenu extends BaseMenu {
         );
         String name = section == null ? "&fShard Shop" : section.getString("NAME", "&fShard Shop");
         List<String> lore = section == null
-                ? List.of("&fYou have &#A303F9{shards} Shards", "", "&fVisit our website to purchase shards")
+                ? List.of("&7You have <shard> &#B34BFF&l{shards}", "", "&7&oVisit our website to purchase shards")
                 : section.getStringList("LORE");
 
         PlayerData data = plugin.getPlayerDataManager() == null ? null : plugin.getPlayerDataManager().get(player);
@@ -151,16 +139,14 @@ public final class ShardShopMenu extends BaseMenu {
         String amount = NumberUtils.formatNice(shards);
         lore = lore.stream().map(line -> line.replace("{shards}", amount)).toList();
 
-        ItemStack item = ItemUtils.createItem(material, name, lore);
-        ItemUtils.hideMenuNoise(item, true);
-        return item;
+        return ItemUtils.hideMenuNoise(ItemUtils.keepLinesWhole(ItemUtils.createItem(material, name, lore)), true);
     }
 
     private ItemStack createRanksButton(ConfigurationSection buttons) {
         ConfigurationSection section = buttons == null ? null : buttons.getConfigurationSection("RANKS");
         String name = section == null ? "&fRanks" : section.getString("NAME", "&fRanks");
         List<String> lore = section == null
-                ? List.of("&fHave a look")
+                ? List.of("&7&oClick to view")
                 : section.getStringList("LORE");
         Material material = ItemUtils.parseMaterial(
                 section == null ? "PLAYER_HEAD" : section.getString("MATERIAL", "PLAYER_HEAD")
@@ -171,16 +157,18 @@ public final class ShardShopMenu extends BaseMenu {
         if (material == Material.PLAYER_HEAD && texture != null && !texture.isBlank()) {
             item = ItemUtils.createHeadFromSkinUrl(texture, name, lore);
         } else {
-            // An unowned player head is Minecraft's default Steve, matching Design/Shards Shop.
+            // An unowned player head is Minecraft's default Steve, like on donutsmp.net.
             item = ItemUtils.createItem(material, name, lore);
         }
-        ItemUtils.hideMenuNoise(item, true);
-        return item;
+        return ItemUtils.hideMenuNoise(ItemUtils.keepLinesWhole(item), true);
     }
 
     private void openRanks(Player player) {
         if (!plugin.getConfigManager().isCommandEnabled("RANKS")) {
             player.sendMessage(ColorUtils.toComponent("&cRanks command is currently disabled."));
+            return;
+        }
+        if (plugin.getDialogManager() != null && plugin.getDialogManager().openRanks(player)) {
             return;
         }
         RanksMenu menu = new RanksMenu(plugin);
@@ -189,10 +177,6 @@ public final class ShardShopMenu extends BaseMenu {
             return;
         }
         menu.open(player);
-    }
-
-    private ConfigurationSection itemSection(String key) {
-        return plugin.getConfigManager().getShop().getConfigurationSection(MENU_SECTION + "." + key);
     }
 
     private static int slot(ConfigurationSection buttons, String key, int fallback) {

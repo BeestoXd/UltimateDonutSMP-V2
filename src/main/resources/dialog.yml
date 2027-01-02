@@ -67,8 +67,11 @@ SCREENS:
   RTP: true
   RTP-QUEUE: true
   AMETHYST: true
-  # /ranks as a dialog. The Ranks button in the shard shop opens the chest version either way
+  # /ranks as a dialog, also for the Ranks button in the shard shop
   RANKS: true
+  # Where to get more shards. Opens from the amethyst shard in the shard shop, and when a player
+  # picks an item there without having enough shards for it
+  SHARDS: true
   # /baltop as a dialog. It needs LEADERBOARDS too
   BALTOP: true
   # /store and /website offer to open the page. false writes the address into the chat
@@ -90,8 +93,9 @@ MAIN-SCREEN:
   PAUSE: false
   COLUMNS: 2
   CELL-WIDTH: 160
-  # A label can start with a picture: <item:emerald> for an item, <item:block/stone> for a block and
-  # <head:entity/player/slim/alex> for the face of a skin that is part of the game.
+  # A label can start with a picture: <item:emerald> for an item, <item:block/stone> for a block,
+  # <head:entity/player/slim/alex> for the face of a skin that is part of the game and <shard> for
+  # the purple shard that stands in front of every price in the shard shop.
   BUTTONS:
     - LABEL: "<item:oak_door> Homes"
       ACTION: "ultimatedonutsmp2:homes"
@@ -111,7 +115,7 @@ MAIN-SCREEN:
       ACTION: "ultimatedonutsmp2:pay_menu"
     - LABEL: "<item:golden_helmet> Leaderboards"
       ACTION: "ultimatedonutsmp2:leaderboards_menu"
-    - LABEL: "<item:amethyst_shard> &#AD46FFShard Shop"
+    - LABEL: "<shard> &#B34BFFShard Shop"
       COMMAND: "shardshop"
     - LABEL: "Settings"
       ACTION: "ultimatedonutsmp2:settings"
@@ -827,6 +831,32 @@ RANKS-SCREEN:
   # Leads to the address in SOCIAL.STORE of the messages. Without an address there is no button
   STORE-LABEL: "Open the Store"
   STORE-TOOLTIP: "&fOpen the store"
+  CELL-WIDTH: 150
+
+# Where to get more shards. Like /ranks, it leads to the address in SOCIAL.STORE of the messages, and
+# without an address it doesn't open.
+SHARDS-SCREEN:
+  TITLE: "Shards"
+  EXTERNAL-TITLE: "Shards"
+  DESCRIPTION: "&7Get more shards"
+  # One line per pack that your store sells. BONUS is in percent, and a pack without one doesn't need
+  # it. Add a URL to a pack if it has a page of its own in the store.
+  PACKS:
+    - AMOUNT: 400
+    - AMOUNT: 2500
+    - AMOUNT: 5500
+      BONUS: 10
+    - AMOUNT: 12000
+      BONUS: 20
+    - AMOUNT: 32000
+      BONUS: 28
+    - AMOUNT: 70000
+      BONUS: 40
+  PACK-LABEL: "<shard> &#B34BFF&l%amount%"
+  # Goes behind PACK-LABEL
+  BONUS-LABEL: "&#B34BFF  +%bonus%% Bonus"
+  PACK-TOOLTIP: "&7Click to buy"
+  STORE-LABEL: "Visit the Store"
   CELL-WIDTH: 150
 
 # /store and /website. The address comes from the lines in SOCIAL of the messages.

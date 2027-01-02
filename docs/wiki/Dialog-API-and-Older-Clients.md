@@ -63,9 +63,9 @@ choices:
 `SCREENS` in `dialog.yml` switches single dialogs off, for their command and for the buttons that lead to
 them. The others stay dialogs then.
 
-A label can start with a picture: `<item:emerald> Sell` shows the item, `<item:block/stone>` a block, and
-`<head:entity/player/slim/alex>` the face of a skin that is part of the game. Chest menus and Bedrock leave
-the picture out.
+A label can start with a picture: `<item:emerald> Sell` shows the item, `<item:block/stone>` a block,
+`<head:entity/player/slim/alex>` the face of a skin that is part of the game, and `<shard>` the purple shard
+of the shard shop. Chest menus and Bedrock leave the picture out.
 
 Only for admins, `/uds2a` and the picker of `/amethysttool` need dialogs. `/amethysttool give`
 works everywhere. The menu on the ESC screen and the G key exists with dialogs only.

@@ -27,7 +27,7 @@ class AdminConfigDocumentTest {
                 AdminConfigDocument.ScalarNode.class,
                 document.resolve(List.of("SHARD-STORE", "TITLE"))
         );
-        assertEquals("&8Shard Shop", title.raw());
+        assertEquals("Shard Shop", title.raw());
 
         String updated = document.apply(List.of(
                 AdminConfigDocument.Edit.scalar(List.of("SHARD-STORE", "TITLE"), "&8New Shop")
@@ -57,7 +57,7 @@ class AdminConfigDocumentTest {
                 document.resolve(List.of("SHARD-STORE", "PICKAXE-SILK", "LORE"))
         );
         assertTrue(lore.scalarElements());
-        assertEquals("&fBreaks 9 Blocks at Once", assertInstanceOf(
+        assertEquals("&7Breaks 9 Blocks at Once", assertInstanceOf(
                 AdminConfigDocument.ScalarNode.class, lore.elements().get(0)).raw());
 
         String updated = document.apply(List.of(AdminConfigDocument.Edit.list(

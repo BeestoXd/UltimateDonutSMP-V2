@@ -3,6 +3,7 @@ package com.bx.ultimateDonutSmp2.amethyst;
 import com.bx.ultimateDonutSmp2.managers.LanguageManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
+import com.bx.ultimateDonutSmp2.utils.ShardIcon;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +16,8 @@ import java.util.regex.Pattern;
  */
 public record AmethystToolAppearance(String name, List<String> loreTemplate, List<String> enchantments) {
 
-    private static final Pattern PRICE_LINE = Pattern.compile(".*\\d.*shards.*", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PRICE_LINE = Pattern.compile(
+            ".*\\d.*shards.*|" + ShardIcon.TAG + ".*\\d.*", Pattern.CASE_INSENSITIVE);
     private static final Pattern DURATION_TOKEN = Pattern.compile(
             "(?i)\\d+d(?:\\s+\\d+h)?(?:\\s+\\d+m)?(?:\\s+\\d+s)?"
                     + "|\\d+h(?:\\s+\\d+m)?(?:\\s+\\d+s)?"

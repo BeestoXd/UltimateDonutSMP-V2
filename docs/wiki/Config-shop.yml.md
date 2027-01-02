@@ -46,19 +46,29 @@ UltimateDonutSMP2 Shop Configuration
 
 ## Section: `SHARD-STORE`
 
-Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
+Shard Shop Menu (`/shardshop`). Items, slots, prices and texts are those of donutsmp.net in January 2027.
+A server that already has a `shop.yml` keeps the shop that is in it.
+
+`<shard>` in a lore is the purple shard picture. Bedrock players and everybody on Spigot see the `SYMBOL` of
+`CURRENCY.SHARDS` in [config.yml](Config-config.yml) instead. A line with `<shard>` and a number is the price:
+it stays out of the lore of the item that the player gets.
+
+With `VANILLA-NAME` an item has the name that Minecraft gives it, in the language of the player. `NAME-COLOR`
+colors that name, which would be aqua on an enchanted item. Spigot can't do that.
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARD-STORE.TITLE` | `string` | Any text | `&8Shard Shop` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SHARD-STORE.TITLE` | `string` | Any text | `Shard Shop` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `SHARD-STORE.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `SHARD-STORE.CURRENCY` | `string` | Any text | `SHARD` | `MONEY` or `SHARD`. |
 
 ### `SHARD-STORE.BUTTONS`
 
 #### `SHARD-STORE.BUTTONS.BALANCE`
+
+Opens the page that sells shards, SHARDS-SCREEN in dialog.yml
 
 ##### Options
 
@@ -74,9 +84,9 @@ Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
 
 ```yaml
 LORE:
-  - '&fYou have &#A303F9{shards} Shards'
+  - '&7You have <shard> &#B34BFF&l{shards}'
   - ''
-  - '&fVisit our website to purchase shards'
+  - '&7&oVisit our website to purchase shards'
 ```
 
 </details>
@@ -98,12 +108,12 @@ LORE:
 
 ```yaml
 LORE:
-  - '&fHave a look'
+  - '&7&oClick to view'
 ```
 
 </details>
 
-### Entry schema (21 entries)
+### Entry schema (19 entries)
 
 Each entry under `SHARD-STORE` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -111,27 +121,25 @@ Each entry under `SHARD-STORE` is keyed by a name you choose, and every entry ac
 
 | Entry key | `DISPLAY-NAME` | `MATERIAL` | `SLOT` |
 | :--- | :--- | :--- | :--- |
-| `PICKAXE-SILK` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `0` |
-| `PICKAXE-FORTUNE` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `1` |
-| `AXE-TREECHOP` | `&#A303F9Shard Axe` | `NETHERITE_AXE` | `2` |
-| `AXE-SELL` | `&#A303F9Shard Selling Axe` | `NETHERITE_AXE` | `3` |
-| `SHOVEL-SILK` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `4` |
-| `SHOVEL-FORTUNE` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `5` |
-| `POTION-HASTE` | `&#A303F9Shard Potion of Haste` | `POTION` | `6` |
-| `ARMOR-HELMET` | `&fNetherite Helmet` | `NETHERITE_HELMET` | `7` |
-| `ARMOR-CHESTPLATE` | `&fNetherite Chestplate` | `NETHERITE_CHESTPLATE` | `8` |
-| `ARMOR-LEGGINGS` | `&fNetherite Leggings` | `NETHERITE_LEGGINGS` | `9` |
-| `ARMOR-BOOTS` | `&fNetherite Boots` | `NETHERITE_BOOTS` | `10` |
-| `WEAPON-SWORD` | `&fNetherite Sword` | `NETHERITE_SWORD` | `11` |
-| `TOOL-PICKAXE-SILK` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `12` |
-| `TOOL-PICKAXE-FORTUNE` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `13` |
-| `TOOL-SHOVEL` | `&fNetherite Shovel` | `NETHERITE_SHOVEL` | `14` |
-| `TOOL-AXE` | `&fNetherite Axe` | `NETHERITE_AXE` | `15` |
-| `WEAPON-MACE` | `&fMace` | `MACE` | `16` |
-| `WEAPON-SPEAR` | `&fNetherite Spear` | `NETHERITE_SPEAR` | `17` |
-| `TOOL-HOE` | `&fNetherite Hoe` | `NETHERITE_HOE` | `18` |
-| `WEAPON-CROSSBOW` | `&fCrossbow` | `CROSSBOW` | `19` |
-| `WEAPON-BOW` | `&fBow` | `BOW` | `20` |
+| `SWORD-AUTOATTACK` | `&#B34BFFShard Sword` | `NETHERITE_SWORD` | `0` |
+| `PICKAXE-SILK` | `&#B34BFFShard Pickaxe` | `NETHERITE_PICKAXE` | `1` |
+| `AXE-TREECHOP` | `&#B34BFFShard Axe` | `NETHERITE_AXE` | `2` |
+| `AXE-SELL` | `&#B34BFFShard Sell Axe` | `NETHERITE_AXE` | `3` |
+| `POTION-HASTE` | `&#B34BFFShard Potion of Haste` | `POTION` | `4` |
+| `ARMOR-HELMET` | `&fNetherite Helmet` | `NETHERITE_HELMET` | `9` |
+| `ARMOR-CHESTPLATE` | `&fNetherite Chestplate` | `NETHERITE_CHESTPLATE` | `10` |
+| `ARMOR-LEGGINGS` | `&fNetherite Leggings` | `NETHERITE_LEGGINGS` | `11` |
+| `ARMOR-BOOTS` | `&fNetherite Boots` | `NETHERITE_BOOTS` | `12` |
+| `WEAPON-SWORD` | `&fNetherite Sword` | `NETHERITE_SWORD` | `13` |
+| `TOOL-PICKAXE-SILK` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `14` |
+| `TOOL-PICKAXE-FORTUNE` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `15` |
+| `TOOL-SHOVEL` | `&fNetherite Shovel` | `NETHERITE_SHOVEL` | `16` |
+| `TOOL-AXE` | `&fNetherite Axe` | `NETHERITE_AXE` | `17` |
+| `WEAPON-MACE` | `&fMace` | `MACE` | `18` |
+| `WEAPON-SPEAR` | `&fNetherite Spear` | `NETHERITE_SPEAR` | `19` |
+| `TOOL-HOE` | `&fNetherite Hoe` | `NETHERITE_HOE` | `20` |
+| `WEAPON-CROSSBOW` | `&fCrossbow` | `CROSSBOW` | `21` |
+| `WEAPON-BOW` | `&fBow` | `BOW` | `22` |
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
@@ -143,38 +151,49 @@ Each entry under `SHARD-STORE` is keyed by a name you choose, and every entry ac
 | `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
 | `MAX-QUANTITY` | `integer` | Any integer | Required | Max quantity. |
 | `MIN-QUANTITY` | `integer` | Any integer | Required | Min quantity. |
-| `UNIT-PRICE` | `integer` | Any integer | Required | Price for one item. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `ENCHANTMENTS` | `list` | A list of values | Optional (20/21) | The enchantments list. |
-| `VANILLA-NAME` | `boolean` | `true`, `false` | Optional (14/21) | On/off for vanilla name. |
-| `AMETHYST-DURATION` | `integer` | Any integer | Optional (7/21) | Amethyst duration. |
-| `AMETHYST-TOOL` | `string` | Any text | Optional (7/21) | Amethyst tool. |
-| `HAND-OVER-ITEM` | `boolean` | `true`, `false` | Optional (7/21) | On/off for hand over item. |
-| `HIDE-ENCHANTS` | `boolean` | `true`, `false` | Optional (7/21) | On/off for hide enchants. |
-| `KEEP-DISPLAY` | `boolean` | `true`, `false` | Optional (7/21) | On/off for keep display. |
-| `COMMAND` | `string` | Any text | Optional (6/21) | Console command, without a leading slash. Empty means none. |
-| `POTION-COLOR` | `string` | Any text | Optional (1/21) | Potion color. |
-| `POTION-EFFECTS` | `list` | A list of values | Optional (1/21) | The potion effects list. |
+| `UNIT-PRICE` | `integer` | Any integer | Required | Price for one item. |
+| `ENCHANTMENTS` | `list` | A list of values | Optional (18/19) | The enchantments list. |
+| `NAME-COLOR` | `string` | Any text | Optional (14/19) | Name color. |
+| `VANILLA-NAME` | `boolean` | `true`, `false` | Optional (14/19) | On/off for vanilla name. |
+| `HIDE-ENCHANTS` | `boolean` | `true`, `false` | Optional (6/19) | On/off for hide enchants. |
+| `AMETHYST-DURATION` | `integer` | Any integer | Optional (5/19) | Amethyst duration. |
+| `AMETHYST-TOOL` | `string` | Any text | Optional (5/19) | Amethyst tool. |
+| `HAND-OVER-ITEM` | `boolean` | `true`, `false` | Optional (5/19) | On/off for hand over item. |
+| `KEEP-DISPLAY` | `boolean` | `true`, `false` | Optional (5/19) | On/off for keep display. |
+| `COMMAND` | `string` | Any text | Optional (4/19) | Console command, without a leading slash. Empty means none. |
+| `GLINT` | `boolean` | `true`, `false` | Optional (1/19) | On/off for glint. |
+| `HIDE-EFFECTS` | `boolean` | `true`, `false` | Optional (1/19) | Leaves out the lines that Minecraft writes about the effects, because LORE has its own |
+| `POTION-COLOR` | `string` | Any text | Optional (1/19) | Potion color. |
+| `POTION-EFFECTS` | `list` | A list of values | Optional (1/19) | The potion effects list. |
 
 <details>
 <summary>Default <code>SHARD-STORE</code> block as shipped</summary>
 
 ```yaml
-# Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
+# Shard Shop Menu (/shardshop). Items, slots, prices and texts are those of donutsmp.net in January 2027.
+#
+# <shard> in a lore is the purple shard picture. Bedrock players and everybody on Spigot see the SYMBOL of
+# CURRENCY.SHARDS in config.yml instead. A line with <shard> and a number is the price: it stays out of the
+# lore of the item that the player gets.
+#
+# With VANILLA-NAME an item has the name that Minecraft gives it, in the language of the player. NAME-COLOR
+# colors it, because the name of an enchanted item would be aqua. Spigot can't do that.
 SHARD-STORE:
-  TITLE: "&8Shard Shop"
+  TITLE: "Shard Shop"
   SIZE: 54
   CURRENCY: SHARD
 
   BUTTONS:
+    # Opens the page that sells shards, SHARDS-SCREEN in dialog.yml
     BALANCE:
       SLOT: 49
       MATERIAL: AMETHYST_SHARD
       NAME: "&fShard Shop"
       LORE:
-        - "&fYou have &#A303F9{shards} Shards"
+        - "&7You have <shard> &#B34BFF&l{shards}"
         - ""
-        - "&fVisit our website to purchase shards"
+        - "&7&oVisit our website to purchase shards"
     RANKS:
       SLOT: 50
       MATERIAL: PLAYER_HEAD
@@ -182,32 +201,24 @@ SHARD-STORE:
       HEAD-TEXTURE: ""
       NAME: "&fRanks"
       LORE:
-        - "&fHave a look"
+        - "&7&oClick to view"
 
-  PICKAXE-SILK:
+  SWORD-AUTOATTACK:
     CURRENCY: SHARD
-    MATERIAL: "NETHERITE_PICKAXE"
+    MATERIAL: "NETHERITE_SWORD"
     HIDE-ENCHANTS: true
     ENCHANTMENTS:
-      - "EFFICIENCY:5"
-      - "SILK_TOUCH:1"
+      - "SHARPNESS:5"
+      - "SWEEPING_EDGE:3"
+      - "FIRE_ASPECT:2"
+      - "KNOCKBACK:2"
+      - "LOOTING:3"
       - "UNBREAKING:3"
       - "MENDING:1"
-    DISPLAY-NAME: "&#A303F9Shard Pickaxe"
+    DISPLAY-NAME: "&#B34BFFShard Sword"
     SLOT: 0
     UNIT-PRICE: 1500
     LORE:
-      - "&fBreaks 9 Blocks at Once"
-      - "&7Silk Touch"
-      - "&7Efficiency V"
-      - "&7Unbreaking III"
-      - "&7Mending"
-      - "&cLasts 24h"
-      - "&#A303F91.5K Shards"
-    COMMAND: ""
-    AMETHYST-TOOL: DRILL
-    AMETHYST-DURATION: 86400
-    HAND-OVER-ITEM: true
 # ... section continues, see the file on disk for the full block
 ```
 

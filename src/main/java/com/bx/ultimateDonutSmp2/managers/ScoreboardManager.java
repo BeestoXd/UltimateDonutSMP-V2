@@ -441,8 +441,6 @@ public class ScoreboardManager {
             playerLastRawLines.put(uuid, oldRawLines);
         }
 
-        boolean spriteStyle = styleOf(player) == ScoreboardStyle.SPRITE;
-
         for (int i = 0; i < count; i++) {
             Team team = teams[i];
             if (team == null) continue;
@@ -450,9 +448,7 @@ public class ScoreboardManager {
             if (sidebarRawUnchanged(oldRawLines[i], raw)) {
                 continue;
             }
-            String text = ColorUtils.colorizePreservingShadows(
-                    spriteStyle ? SidebarObjectTags.encode(raw, player) : raw, player);
-            text = alignSidebarIconColumn(text, settings);
+            String text = alignSidebarIconColumn(formatLine(raw, player), settings);
             if (rememberFormattedLine(oldLines, oldRawLines, i, raw, text)) {
                 if (SidebarObjectTags.hasRichTags(text)) {
                     PaperSidebarBridge.apply(team, text);
@@ -1090,12 +1086,15 @@ public class ScoreboardManager {
             if (rendered.size() >= MAX_LINES) {
                 break;
             }
-            String text = ColorUtils.colorizePreservingShadows(
-                    styleOf(player) == ScoreboardStyle.SPRITE ? SidebarObjectTags.encode(line, player) : line,
-                    player);
-            rendered.add(alignSidebarIconColumn(text, settings));
+            rendered.add(alignSidebarIconColumn(formatLine(line, player), settings));
         }
         return rendered;
+    }
+
+    /** Colours of a line, with its icon tags as tokens. They work in every style, not only in SPRITE. */
+    private static String formatLine(String raw, Player player) {
+        return SidebarObjectTags.shownTo(player,
+                ColorUtils.colorizePreservingShadows(SidebarObjectTags.encode(raw, player), player));
     }
 
     /** True while the player is in the ranked PvP arena and it wants the sidebar. */

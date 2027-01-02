@@ -75,7 +75,7 @@ COLUMNS controls how many buttons sit side by side.
 | [`ENABLED`](#section-enabled) | boolean | `true` |
 | [`PAUSE-SCREEN`](#section-pause-screen) | section | 3 keys |
 | [`QUICK-ACTIONS`](#section-quick-actions) | section | 1 key |
-| [`SCREENS`](#section-screens) | section | 14 keys |
+| [`SCREENS`](#section-screens) | section | 15 keys |
 | [`OTHER-SERVER`](#section-other-server) | string | ` &7(%server%)` |
 | [`MAIN-SCREEN`](#section-main-screen) | section | 8 keys |
 | [`SETTINGS-SCREEN`](#section-settings-screen) | section | 15 keys |
@@ -108,6 +108,7 @@ COLUMNS controls how many buttons sit side by side.
 | [`RTP-SCREEN`](#section-rtp-screen) | section | 9 keys |
 | [`RTP-QUEUE-SCREEN`](#section-rtp-queue-screen) | section | 14 keys |
 | [`RANKS-SCREEN`](#section-ranks-screen) | section | 5 keys |
+| [`SHARDS-SCREEN`](#section-shards-screen) | section | 9 keys |
 | [`LINK-SCREEN`](#section-link-screen) | section | 7 keys |
 
 ---
@@ -216,7 +217,8 @@ Per-screen overrides. Set one to false to force that command back to its chest m
 | `SCREENS.RTP` | `boolean` | `true`, `false` | `true` | On/off for the `/rtp` world picker dialog. Setting this to `false` falls back to `RTP-PICKER-MENU` or direct default-world RTP in `rtp.yml`. |
 | `SCREENS.RTP-QUEUE` | `boolean` | `true`, `false` | `true` | On/off for rtp queue. |
 | `SCREENS.AMETHYST` | `boolean` | `true`, `false` | `true` | On/off for the `/amethysttool` Dialog API give flow. |
-| `SCREENS.RANKS` | `boolean` | `true`, `false` | `true` | /ranks as a dialog. The Ranks button in the shard shop opens the chest version either way |
+| `SCREENS.RANKS` | `boolean` | `true`, `false` | `true` | /ranks as a dialog, also for the Ranks button in the shard shop |
+| `SCREENS.SHARDS` | `boolean` | `true`, `false` | `true` | Where to get more shards. Opens from the amethyst shard in the shard shop, and when a player picks an item there without having enough shards for it |
 | `SCREENS.BALTOP` | `boolean` | `true`, `false` | `true` | /baltop as a dialog. It needs LEADERBOARDS too |
 | `SCREENS.LINKS` | `boolean` | `true`, `false` | `true` | /store and /website offer to open the page. false writes the address into the chat |
 
@@ -238,8 +240,11 @@ SCREENS:
   RTP: true
   RTP-QUEUE: true
   AMETHYST: true
-  # /ranks as a dialog. The Ranks button in the shard shop opens the chest version either way
+  # /ranks as a dialog, also for the Ranks button in the shard shop
   RANKS: true
+  # Where to get more shards. Opens from the amethyst shard in the shard shop, and when a player
+  # picks an item there without having enough shards for it
+  SHARDS: true
   # /baltop as a dialog. It needs LEADERBOARDS too
   BALTOP: true
   # /store and /website offer to open the page. false writes the address into the chat
@@ -284,7 +289,7 @@ OTHER-SERVER: " &7(%server%)"
 | `MAIN-SCREEN.PAUSE` | `boolean` | `true`, `false` | `false` | On/off for pause. |
 | `MAIN-SCREEN.COLUMNS` | `integer` | Any integer | `2` | Columns. |
 | `MAIN-SCREEN.CELL-WIDTH` | `integer` | Any integer | `160` | Cell width. |
-| `MAIN-SCREEN.BUTTONS` | `list` | A list of values | _list of 11 items_ | A label can start with a picture: &lt;item:emerald&gt; for an item, &lt;item:block/stone&gt; for a block and &lt;head:entity/player/slim/alex&gt; for the face of a skin that is part of the game. |
+| `MAIN-SCREEN.BUTTONS` | `list` | A list of values | _list of 11 items_ | A label can start with a picture: &lt;item:emerald&gt; for an item, &lt;item:block/stone&gt; for a block, &lt;head:entity/player/slim/alex&gt; for the face of a skin that is part of the game and &lt;shard&gt; for the purple shard that stands in front of every price in the shard shop. |
 
 <details>
 <summary>Default contents of <code>MAIN-SCREEN.BUTTONS</code> (11 items)</summary>
@@ -300,7 +305,7 @@ BUTTONS:
   - {ACTION: 'ultimatedonutsmp2:stats_menu', LABEL: '<item:book> Stats'}
   - {ACTION: 'ultimatedonutsmp2:pay_menu', LABEL: '<item:emerald> Pay'}
   - {ACTION: 'ultimatedonutsmp2:leaderboards_menu', LABEL: '<item:golden_helmet> Leaderboards'}
-  - {COMMAND: shardshop, LABEL: '<item:amethyst_shard> &#AD46FFShard Shop'}
+  - {COMMAND: shardshop, LABEL: <shard> &#B34BFFShard Shop}
   - {ACTION: 'ultimatedonutsmp2:settings', LABEL: Settings}
 ```
 
@@ -322,8 +327,9 @@ MAIN-SCREEN:
   PAUSE: false
   COLUMNS: 2
   CELL-WIDTH: 160
-  # A label can start with a picture: <item:emerald> for an item, <item:block/stone> for a block and
-  # <head:entity/player/slim/alex> for the face of a skin that is part of the game.
+  # A label can start with a picture: <item:emerald> for an item, <item:block/stone> for a block,
+  # <head:entity/player/slim/alex> for the face of a skin that is part of the game and <shard> for
+  # the purple shard that stands in front of every price in the shard shop.
   BUTTONS:
     - LABEL: "<item:oak_door> Homes"
       ACTION: "ultimatedonutsmp2:homes"
@@ -343,7 +349,7 @@ MAIN-SCREEN:
       ACTION: "ultimatedonutsmp2:pay_menu"
     - LABEL: "<item:golden_helmet> Leaderboards"
       ACTION: "ultimatedonutsmp2:leaderboards_menu"
-    - LABEL: "<item:amethyst_shard> &#AD46FFShard Shop"
+    - LABEL: "<shard> &#B34BFFShard Shop"
       COMMAND: "shardshop"
     - LABEL: "Settings"
       ACTION: "ultimatedonutsmp2:settings"
@@ -2162,6 +2168,74 @@ RANKS-SCREEN:
   # Leads to the address in SOCIAL.STORE of the messages. Without an address there is no button
   STORE-LABEL: "Open the Store"
   STORE-TOOLTIP: "&fOpen the store"
+  CELL-WIDTH: 150
+```
+
+</details>
+
+---
+
+## Section: `SHARDS-SCREEN`
+
+Where to get more shards. Like /ranks, it leads to the address in SOCIAL.STORE of the messages, and without an address it doesn't open.
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `SHARDS-SCREEN.TITLE` | `string` | Any text | `Shards` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SHARDS-SCREEN.EXTERNAL-TITLE` | `string` | Any text | `Shards` | External title. |
+| `SHARDS-SCREEN.DESCRIPTION` | `string` | Any text | `&7Get more shards` | Description. |
+| `SHARDS-SCREEN.PACKS` | `list` | A list of values | _list of 6 items_ | One line per pack that your store sells. BONUS is in percent, and a pack without one doesn't need it. Add a URL to a pack if it has a page of its own in the store. |
+| `SHARDS-SCREEN.PACK-LABEL` | `string` | Any text | `&lt;shard&gt; &#B34BFF&l%amount%` | Pack label. |
+| `SHARDS-SCREEN.BONUS-LABEL` | `string` | Any text | `&#B34BFF  +%bonus%% Bonus` | Goes behind PACK-LABEL |
+| `SHARDS-SCREEN.PACK-TOOLTIP` | `string` | Any text | `&7Click to buy` | Pack tooltip. |
+| `SHARDS-SCREEN.STORE-LABEL` | `string` | Any text | `Visit the Store` | Store label. |
+| `SHARDS-SCREEN.CELL-WIDTH` | `integer` | Any integer | `150` | Cell width. |
+
+<details>
+<summary>Default contents of <code>SHARDS-SCREEN.PACKS</code> (6 items)</summary>
+
+```yaml
+PACKS:
+  - {AMOUNT: 400}
+  - {AMOUNT: 2500}
+  - {AMOUNT: 5500, BONUS: 10}
+  - {AMOUNT: 12000, BONUS: 20}
+  - {AMOUNT: 32000, BONUS: 28}
+  - {AMOUNT: 70000, BONUS: 40}
+```
+
+</details>
+
+<details>
+<summary>Default <code>SHARDS-SCREEN</code> block as shipped</summary>
+
+```yaml
+# Where to get more shards. Like /ranks, it leads to the address in SOCIAL.STORE of the messages, and
+# without an address it doesn't open.
+SHARDS-SCREEN:
+  TITLE: "Shards"
+  EXTERNAL-TITLE: "Shards"
+  DESCRIPTION: "&7Get more shards"
+  # One line per pack that your store sells. BONUS is in percent, and a pack without one doesn't need
+  # it. Add a URL to a pack if it has a page of its own in the store.
+  PACKS:
+    - AMOUNT: 400
+    - AMOUNT: 2500
+    - AMOUNT: 5500
+      BONUS: 10
+    - AMOUNT: 12000
+      BONUS: 20
+    - AMOUNT: 32000
+      BONUS: 28
+    - AMOUNT: 70000
+      BONUS: 40
+  PACK-LABEL: "<shard> &#B34BFF&l%amount%"
+  # Goes behind PACK-LABEL
+  BONUS-LABEL: "&#B34BFF  +%bonus%% Bonus"
+  PACK-TOOLTIP: "&7Click to buy"
+  STORE-LABEL: "Visit the Store"
   CELL-WIDTH: 150
 ```
 

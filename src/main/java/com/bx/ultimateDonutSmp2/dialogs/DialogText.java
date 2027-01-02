@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.dialogs;
 
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
+import com.bx.ultimateDonutSmp2.utils.ShardIcon;
 import com.bx.ultimateDonutSmp2.utils.TextShadowTags;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -43,7 +44,8 @@ public final class DialogText {
 
     private static final Pattern OBJECT_OR_SHADOW_PATTERN = Pattern.compile(
             "<(item|sprite|head):([a-zA-Z0-9_:/.-]+)>|"
-                    + TextShadowTags.OPEN + "([SNPR])([0-9A-F]{0,8})" + TextShadowTags.CLOSE,
+                    + TextShadowTags.OPEN + "([SNPR])([0-9A-F]{0,8})" + TextShadowTags.CLOSE
+                    + "|" + ShardIcon.TAG,
             Pattern.CASE_INSENSITIVE
     );
 
@@ -151,6 +153,7 @@ public final class DialogText {
         return text.indexOf('<') >= 0 && (
                 text.contains("<item:") || text.contains("<sprite:") || text.contains("<head:")
                         || text.contains("<ITEM:") || text.contains("<SPRITE:") || text.contains("<HEAD:")
+                        || ShardIcon.isIn(text)
         );
     }
 
@@ -183,8 +186,10 @@ public final class DialogText {
                 if (sprite != null) {
                     result = result.append(sprite);
                 }
-            } else {
+            } else if (matcher.group(3) != null) {
                 applyShadowToken(shadowStack, matcher.group(3).charAt(0), matcher.group(4));
+            } else {
+                result = result.append(ShardIcon.component());
             }
 
             lastIndex = end;

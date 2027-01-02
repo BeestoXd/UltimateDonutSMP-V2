@@ -419,6 +419,10 @@ scoreboard.yml:
     expand to their line or vanish when not applicable, and `{money_icon}`, `{shards_icon}` and
     `{sb_icon:<glyph>}` handle the aligned icon column.
 
+    `<shard>` is the purple shard picture of the shard shop. `COMPACT` comes with it, and you can write it into a
+    line of any other layout too, for example in place of the `★` in `LABELED`. Bedrock players and everybody on
+    Spigot see the `SYMBOL` of `CURRENCY.SHARDS` in [config.yml](Config-config.yml) instead.
+
     Leave `TITLE-FRAME-TICKS` at `20` unless the title itself is an animation. Statistics such
     as ping and playtime do not need to refresh ten times a second, and this task runs for
     every online player.

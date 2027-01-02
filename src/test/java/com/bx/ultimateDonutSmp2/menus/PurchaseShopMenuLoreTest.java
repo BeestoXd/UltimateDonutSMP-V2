@@ -67,9 +67,22 @@ class PurchaseShopMenuLoreTest {
                 "Shards"
         );
 
-        assertEquals(List.of("&cLasts 24h", "&#A303F9250 Shards"), lore);
+        assertEquals(shopLore, lore);
+        assertEquals("<shard> &#B34BFF&l250", lore.getLast());
         assertFalse(lore.stream().anyMatch(line -> line.contains("BUY PRICE")));
         assertFalse(lore.stream().anyMatch(line -> line.contains("No Effects")));
+    }
+
+    /** Shops from earlier versions write the price out, and an update leaves their shop.yml alone. */
+    @Test
+    void bothWaysToWriteAShardPriceCountAsOne() {
+        for (String price : List.of("<shard> &#B34BFF&l1.5K", "&#A303F91.5K Shards")) {
+            assertTrue(PurchaseShopMenu.isShopPriceLine(price), price);
+            assertEquals(List.of("&7Silk Touch", price), PurchaseShopMenu.previewLore(
+                    List.of("&7Silk Touch", price), "&fCost: 1.5K", false, 1, 1, 1, "Shards"));
+        }
+        assertFalse(PurchaseShopMenu.isShopPriceLine("&7Breaks 9 Blocks at Once"));
+        assertFalse(PurchaseShopMenu.isShopPriceLine("&7You have <shard>"));
     }
 
     @Test

@@ -27,6 +27,10 @@ SCOREBOARD:
   # A scoreboard.yml written before the split can leave LABELED and COMPACT out and keep using the
   # flat TITLE / LINES / TEAM-LINE / BOOSTER-LINE / CUBOID-LINE keys — both styles fall back to
   # them. Anything a style leaves unset falls back the same way.
+  #
+  # <shard> is the purple shard picture of the shard shop, and it works in every layout, so you can
+  # also put it in place of the ★ below. Bedrock players and everybody on Spigot see the SYMBOL of
+  # CURRENCY.SHARDS in config.yml instead.
 
   # Labelled layout: your server name over one line per statistic. Give TITLE more than one
   # line to animate it.
@@ -57,11 +61,12 @@ SCOREBOARD:
     TITLE:
       - '&f%economy_username%'
     LINES:
-      - '&#00FC00$ &f%economy_nicestMoney%'
-      - '&#A303F9★ &f%economy_nicestShards%'
-      - '&#FC0000🗡 &f%economy_kills%'
-      - '&#F97603☠ &f%economy_deaths%'
-      - '&#FCE300⌚ &f%economy_playtime%'
+      - '&#00FF00$ &f%economy_nicestMoney%'
+      - '<shard> &f%economy_nicestShards%'
+      - '&#FF0000🗡 &f%economy_kills%'
+      - '&#FC7703☠ &f%economy_deaths%'
+      # The two spaces at the end give the board the same width as on donutsmp.net
+      - '&#FFE600⌚ &f%economy_playtime%  '
       - '{team}'
       - '{shard_booster}'
     TEAM-LINE: '&6Team: &f%economy_team%'

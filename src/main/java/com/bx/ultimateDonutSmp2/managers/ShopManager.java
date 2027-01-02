@@ -1575,6 +1575,7 @@ public class ShopManager {
                     );
                 }
                 applyConfiguredItemExtras(reward, item);
+                ItemUtils.setGlint(reward, item.glint());
                 rewards.add(reward);
             }
             plugin.getWorthManager().stripStorageWorthDisplayForNativePickup(player);
@@ -2561,6 +2562,36 @@ public class ShopManager {
         if (section != null && section.getBoolean("HIDE-ENCHANTS", false)) {
             ItemUtils.hideEnchantments(stack);
         }
+    }
+
+    /** What an item looks like in a menu: the way it is sold, with this lore below its name. */
+    public ItemStack createDisplay(ShopItem item, List<String> lore) {
+        ConfigurationSection section = findItemSection(item);
+        boolean potion = item.material() == Material.POTION
+                || item.material() == Material.SPLASH_POTION
+                || item.material() == Material.LINGERING_POTION;
+
+        ItemStack stack = createCustomItem(item);
+        if (stack == null) {
+            stack = ItemUtils.keepLinesWhole(new ItemStack(item.material()));
+            if (item.enchantments() != null && !item.enchantments().isEmpty()) {
+                ItemUtils.addEnchantments(stack, item.enchantments());
+            }
+            if (item.glint() != null) {
+                ItemUtils.setGlint(stack, item.glint());
+            }
+        }
+        ItemUtils.applyConfiguredPotion(stack, section);
+        if (section != null && section.getBoolean("VANILLA-NAME", false)) {
+            stack = ItemUtils.colorVanillaName(ItemUtils.withLore(stack, lore), section.getString("NAME-COLOR"));
+        } else {
+            stack = ItemUtils.withDisplay(stack, item.displayName(), lore);
+        }
+        ItemUtils.hideMenuNoise(stack, !potion);
+        if (section != null && section.getBoolean("HIDE-ENCHANTS", false)) {
+            ItemUtils.hideEnchantments(stack);
+        }
+        return stack;
     }
 
     /**
